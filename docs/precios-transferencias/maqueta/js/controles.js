@@ -58,6 +58,7 @@
   /* El despachador pregunta aqui antes de correr cualquier accion (clic o campo) */
   M.rolGuard = function (k, el, campo) {
     var roles = ROL_ACC[k];
+    if (M.guardCal && !M.guardCal(k, el, campo)) { return false; }
     if (!roles || roles.indexOf(M.ME.rol) >= 0 || PROPIO[k]) { return true; }
     var que = ((el && (el.getAttribute('title') || el.textContent)) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
     M.toast('Esta acci\u00f3n es de ' + rolesTxt(roles) + '. Usted entr\u00f3 como ' + M.ME.rolTxt + '.');

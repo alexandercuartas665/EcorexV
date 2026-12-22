@@ -201,7 +201,7 @@
   /* NV-A06: cerrar y entregar el expediente a un cliente que se retira */
   M.novCerrarBtn = function (e) {
     if (M.ME.cara !== 'firma' || (e.lateral && e.lateral.estado !== 'Suspendido')) { return ''; }
-    return (e.presentado || (e.doc && e.doc.pub)) ? '<button class="btn btn-sm" data-act="novCerrar" id="nv-cerrar">' + I('download') + 'Cerrar y entregar expediente</button>' : '';
+    return (e.presentado || (e.doc && e.doc.pub)) ? '<button class="btn btn-sm" data-act="novCerrar" id="nv-cerrar">' + I('download') + 'Cerrar por retiro del cliente</button>' : '';
   };
   ACT.novCerrar = function () {
     var e = M.F.e; if (!soloSocio()) { return; }
@@ -467,7 +467,7 @@
     return '<div id="nv-ing">' + a.map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.ok ? 't-green' : 't-rose') + '">' + h(x.res) + '</span><span>' + h(x.n) + '</span><span class="sp"></span><span class="muted" style="font-size:11px">' + h(x.det) + (!cl && x.cli ? ' \u00b7 lo carg\u00f3 ' + h(M.user(x.por).nombre) : '') + '</span></div>'; }).join('') + '</div>';
   }
   M.novKdmHtml = function (e) {
-    if (e.presentado || e.lateral) { return ''; }
+    if (e.presentado || e.lateral || ['C-LEC', 'C-INV'].indexOf(M.ME.rol) >= 0) { return ''; }
     var cl = M.ME.cara === 'cliente', s = e.subida, al = e.eeffAlerta, x;
     if (cl) {
       x = '<div class="sec" id="nv-kdm"><div class="sec-h">' + I('upload') + '<h5>Archivos para la firma</h5><span class="sp"></span>' +
@@ -694,7 +694,7 @@
   ACT.novRetiro = function (el) {
     var u = M.user(el.getAttribute('data-u')), ts = M.TAREAS.filter(function (t) { return t.responsableId === u.id && !t.hecho && !t.cancelada; }), es = M.ENCARGOS.filter(function (x) { return x.docId === u.id; });
     M.F.nvRet = u.id;
-    var ops = M.USERS.filter(function (x) { return x.cara === 'firma' && x.id !== u.id && x.activo !== false; });
+    var ops = M.USERS.filter(function (x) { return x.cara === 'firma' && x.id !== u.id && x.activo !== false && ['T-ADM', 'T-SOP'].indexOf(x.rol) < 0; });
     M.modal('<div class="modal-head"><h3>Retiro de ' + h(u.nombre) + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="src-box" id="nv-carga">Carga actual: <b>' + ts.length + ' tarea(s) abiertas</b> en el tablero y <b>' + es.length + ' encargo(s)</b> como documentador. Sus borradores pasan con su historial.</div>' +
       '<div class="fld" style="margin-top:10px"><label>Reasignar todo a</label><select class="in" id="nv-reasig"><option value="">(elija)</option>' + ops.map(function (x) { return '<option value="' + x.id + '">' + h(x.nombre) + ' \u00b7 ' + h(x.rolTxt) + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novRetiroOk" id="nv-retiro-ok">Reasignar y desactivar</button></div>', 'md');

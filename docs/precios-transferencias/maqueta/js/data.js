@@ -21,8 +21,12 @@
     { id: 'u-soc2', nombre: 'Ricardo Socio', rol: 'T-SOC', rolTxt: 'Socio', cara: 'firma', color: '#475569', correo: 'ricardo@firmademo.test' },
     { id: 'u-doc', nombre: 'Diego Documentador', rol: 'T-DOC', rolTxt: 'Documentador / analista', cara: 'firma', color: '#16A34A', correo: 'diego@firmademo.test' },
     { id: 'u-qa', nombre: 'Carla Calidad', rol: 'T-QA', rolTxt: 'Revisora de calidad', cara: 'firma', color: '#C77A06', correo: 'carla@firmademo.test' },
+    { id: 'u-adm', nombre: 'Pablo Plataforma', rol: 'T-ADM', rolTxt: 'Administrador de plataforma', cara: 'firma', color: '#0F766E', correo: 'pablo@firmademo.test' },
+    { id: 'u-sop', nombre: 'Sara Soporte', rol: 'T-SOP', rolTxt: 'Soporte', cara: 'firma', color: '#64748B', correo: 'sara@firmademo.test' },
     { id: 'c-adm', nombre: 'Mario Cliente', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#E11D48', correo: 'mario@empresademo.test' },
     { id: 'c-col', nombre: 'Paula Colaboradora', rol: 'C-COL', rolTxt: 'Colaboradora del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#0891B2', correo: 'paula@empresademo.test' },
+    { id: 'c-lec', nombre: 'Luis Lector', rol: 'C-LEC', rolTxt: 'Lector del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#4F46E5', correo: 'luis@empresademo.test' },
+    { id: 'c-inv', nombre: 'Helga Holding', rol: 'C-INV', rolTxt: 'Invitada externa (casa matriz)', cara: 'cliente', clienteId: 'cl-1', color: '#BE185D', correo: 'helga@grupodemo.test' },
     { id: 'c-adm2', nombre: 'Elena Comercial', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-2', color: '#9333EA', correo: 'elena@comercialejemplo.test' },
     { id: 'c-adm3', nombre: 'Tatiana Cliente', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-6', color: '#0D9488', correo: 'tatiana@tecnologiasimulada.test' },
     { id: 'c-adm8', nombre: 'Rosa Farma', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-8', color: '#B45309', correo: 'rosa@farmademostrativa.test' }
@@ -123,13 +127,13 @@
       vinculados: [V('v-7', 'Muestra Chemicals AG', 'Suiza', 1, 'CHE-101.202.303', 'Basilea'), V('v-8', 'Muestra Brasil Ltda.', 'Brasil', 5, 'BR-11222333000144', 'S\u00e3o Paulo')],
       operaciones: [O('30', 'v-7', 5400 * MM, { metodo: 'TU', pli: 'MCG' }), O('34', 'v-7', 900 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-8', 1700 * MM, { metodo: 'TU', pli: 'MO' })],
       eeff: { egresosVinc: 6300 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 6.1, ventasParte: 8800 * MM, costosParte: 8294 * MM,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 28, hallazgos: [{ id: 'h-1', sev: 'B', tipo: 'RANGO', txt: 'Tabla de rango sin r\u00f3tulo de Q3', ri: 'RI-06', estado: 'Abierto' }], avance: 58 },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 28, hallazgos: [{ id: 'h-1', cod: 'C3-1', capa: 'C3', sev: 'B', tipo: 'RANGO', txt: 'Tabla de rango sin r\u00f3tulo de Q3', ri: 'RI-06', estado: 'Abierto' }], avance: 58 },
     { id: 'enc-4', clienteId: 'cl-4', ag: 2025, etapa: 'Documento y QA', patrimonio: 6100 * MM, ingresos: 5200 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Prueba Software LLC (Estados Unidos)',
       vinculados: [V('v-9', 'Prueba Software LLC', 'Estados Unidos', 1, 'US-88-7766', 'Austin')],
       operaciones: [O('04', 'v-9', 2900 * MM, { metodo: 'TU', pli: 'MCG' }), O('54', 'v-9', 640 * MM, { metodo: 'TU', pli: 'MO' })],
       eeff: { egresosVinc: 640 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 8.4, ventasParte: 5200 * MM, costosParte: 4797 * MM,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 20, hallazgos: [{ id: 'h-2', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI (cotejo AL-DI)', ri: 'RI-07', estado: 'Abierto' }], avance: 76 },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 20, hallazgos: [{ id: 'h-2', cod: 'C2-1', capa: 'C2', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI (cotejo AL-DI)', ri: 'RI-07', estado: 'Abierto' }], avance: 76 },
     { id: 'enc-5', clienteId: 'cl-5', ag: 2025, etapa: 'Por iniciar', patrimonio: 1900 * MM, ingresos: 2100 * MM, grupoMultinacional: false, matrizColombiana: false,
       vinculados: [V('v-10', 'Flores Ficticias BV', 'Pa\u00edses Bajos', 5, 'NL-8899', '\u00c1msterdam')],
       operaciones: [O('01', 'v-10', 640 * MM, { metodo: 'PC' })], eeff: {}, forms: formsBase(), comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 5, hallazgos: [], avance: 0 },
@@ -138,7 +142,7 @@
       vinculados: [V('v-11', 'Simulada Tech Corp', 'Estados Unidos', 1, 'US-12-3456', 'San Jos\u00e9'), V('v-12', 'Simulada Qatar LLC', 'Qatar', 5, 'QA-7781', 'Doha')],
       operaciones: [O('31', 'v-11', 3900 * MM, { metodo: 'PR', pli: 'MB' }), O('36', 'v-12', 560 * MM, { metodo: 'TU', pli: 'MCG' })],
       eeff: { egresosVinc: 4460 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.9, ventasParte: 6400 * MM, costosParte: 5931 * MM, cvParte: 5894400000,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 8, hallazgos: [{ id: 'h-3', sev: 'C', tipo: 'FORMATO', txt: 'Formato de miles inconsistente en anexo', ri: 'RI-02', estado: 'Cerrado' }], avance: 92 },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 8, hallazgos: [{ id: 'h-3', cod: 'C5-1', capa: 'C5', sev: 'C', tipo: 'FORMATO', txt: 'Formato de miles inconsistente en anexo', ri: 'RI-02', estado: 'Cerrado' }], avance: 92 },
     { id: 'enc-7', clienteId: 'cl-7', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 5300 * MM, ingresos: 3300 * MM, grupoMultinacional: false, matrizColombiana: false,
       vinculados: [V('v-13', 'Ejemplar Shipping Inc.', 'Panam\u00e1', 5, 'PA-6610', 'Col\u00f3n')],
       operaciones: [O('43', 'v-13', 2350 * MM, { metodo: 'PC' })], eeff: { egresosVinc: 2350 * MM }, forms: formsBase({ F1: 'Devuelto', MAT: 'Aceptado' }), comparables: [],
@@ -148,7 +152,7 @@
       vinculados: [V('v-14', 'Farma Demo Per\u00fa S.A.C.', 'Per\u00fa', 1, 'PE-20555', 'Lima'), V('v-15', 'Farma Demo Espa\u00f1a S.L.', 'Espa\u00f1a', 1, 'ES-B11223344', 'Barcelona')],
       operaciones: [O('01', 'v-14', 6200 * MM, { metodo: 'TU', pli: 'MO' }), O('25', 'v-15', 2600 * MM, { metodo: 'TU', pli: 'MO' })],
       eeff: { egresosVinc: 0 }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.0, ventasParte: 15000 * MM, costosParte: 13950 * MM,
-      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [{ id: 'h-4', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI en la operaci\u00f3n 25 (cotejo AL-DI)', ri: 'RI-07', estado: 'Cerrado', evidencia: 'Matriz de la DI corregida antes de presentar (RI-02)' }], avance: 100, presentado: true },
+      gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [{ id: 'h-4', cod: 'C2-1', capa: 'C2', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI en la operaci\u00f3n 25 (cotejo AL-DI)', ri: 'RI-07', estado: 'Cerrado', evidencia: 'Matriz de la DI corregida antes de presentar (RI-02)' }], avance: 100, presentado: true },
     // modo "propia": EMPRESA DEMO S.A.S. gestiona su grupo
     { id: 'enc-9', clienteId: 'cl-9', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 2600 * MM, ingresos: 3400 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
@@ -163,8 +167,8 @@
      correccion de ese ano y una empresa del grupo (DEMO ENVASES ANDINA) con su propio encargo */
   E.push(
     { id: 'enc-11', clienteId: 'cl-1', ag: 2024, etapa: 'Presentado', patrimonio: 8400 * MM, ingresos: 4300 * MM, grupoMultinacional: true, matrizColombiana: false, ingresosConsolidados: 860000 * MM,
-      matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: true, IM: true, CBC: false },
-      vinculados: [V('v-31', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-32', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau'), V('v-33', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, '', 'Monterrey')],
+      matriz: 'Grupo Demo Holdings (Panam\u00e1)', alcance: { DI: true, IL: true, IM: true, CBC: true },
+      vinculados: [V('v-31', 'Grupo Demo Holdings', 'Panam\u00e1', 1, 'PA-778812', 'Ciudad de Panam\u00e1'), V('v-32', 'Demo Trading Ltd.', 'Bahamas', 5, 'BS-55120', 'Nassau'), V('v-33', 'Demo Envases M\u00e9xico', 'M\u00e9xico', 5, 'MX-DEM-440912', 'Monterrey')],
       operaciones: [O('30', 'v-32', 2400 * MM, { metodo: 'TU', pli: 'MCG' }), O('01', 'v-33', 2250 * MM, { metodo: 'TU', pli: 'MCG' }), O('55', 'v-31', 110 * MM, { metodo: 'TU', pli: 'MCG' })],
       eeff: { egresosVinc: 2900 * MM, ingresosNetos: 4300 * MM }, forms: formsBase('all'), comparables: comps(false), pliParte: 6.2, ventasParte: 4300 * MM, costosParte: 4048964218,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [], avance: 100, presentado: true },
@@ -189,6 +193,8 @@
   E[3].bitacora.unshift({ f: '2026-07-10', u: 'u-qa', t: 'Hallazgo A registrado: cotejo AL-DI, la DI declara TU y el informe local analiza CA (RI-07)' });
   E[5].metodoIL = 'PR'; E[5].pliIL = 'MB'; E[5].justMetodo = 'PR con MB: distribuidor de equipos sin transformaci\u00f3n; hechos, informaci\u00f3n, comparabilidad y ajustes revisados.'; E[5].descarte = desc('PR');
   E[7].metodoIL = 'TU'; E[7].pliIL = 'MO'; E[7].justMetodo = 'TU con MO: distribuidor de rutina; los 4 criterios revisados.'; E[7].descarte = desc('TU'); E[7].aprobadoPor = 'u-soc';
+  /* El encargo del 2024 ya se entrego: su analisis quedo guardado y la socia aprobo la emision */
+  E[10].metodoIL = 'TU'; E[10].pliIL = 'MCG'; E[10].justMetodo = 'TU con MCG: comercializadora de rutina; hechos, informaci\u00f3n, comparabilidad y ajustes revisados.'; E[10].descarte = desc('TU'); E[10].aprobadoPor = 'u-soc';
   return E;
   }
   try {
@@ -209,7 +215,8 @@
     if (!e.alcance) { e.alcance = { DI: e.suj.obligaciones.DI.aplica, IL: e.suj.obligaciones.IL.aplica, IM: e.suj.obligaciones.IM.aplica, CBC: e.suj.obligaciones.CBC.aplica }; }
     if (!e.oblEstado) {
       e.oblEstado = {};
-      ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { e.oblEstado[k] = { estado: !e.alcance[k] ? 'No aplica' : e.presentado ? 'Presentada' : 'Pendiente', acuse: e.presentado ? 'Acuse DIAN 9100' + Math.floor(10000 + Math.random() * 89999) + ' (simulado)' : '' }; });
+      ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { var f120 = k === 'CBC' && e.alcance.CBC && e.alcance.DI && e.suj.obligaciones.CBC.modo !== 'Presenta';
+        e.oblEstado[k] = { estado: !e.alcance[k] ? 'No aplica' : e.presentado ? (f120 ? 'Notificada' : 'Presentada') : 'Pendiente', acuse: !e.presentado || !e.alcance[k] ? '' : f120 ? 'Notificada en el Formulario 120, con el acuse de la declaraci\u00f3n informativa' : 'Acuse DIAN 9100' + Math.floor(10000 + Math.random() * 89999) + ' (simulado)' }; });
     }
     e.sem = L.semaforo(e);
     return e;
@@ -235,6 +242,9 @@
   };
 
   /* ---------------- Flujos de proceso (BPMN en ECOREX) ---------------- */
+  /* Estados del encargo segun el requerimiento (nota 10, seccion 7). Las columnas de abajo son las del tablero de tareas. */
+  M.ESTADOS = ['Borrador', 'Activo', 'En recolecci\u00f3n', 'En validaci\u00f3n', 'Arranque aprobado', 'En elaboraci\u00f3n', 'En revisi\u00f3n de calidad', 'Emisi\u00f3n aprobada', 'Entregado', 'Cerrado', 'Archivado'];
+  M.ESTADOS_LAT = ['Suspendido', 'Cancelado'];
   M.COLUMNAS = ['Por iniciar', 'Insumos del cliente', 'Validaci\u00f3n (C-ARR)', 'An\u00e1lisis', 'Documento y QA', 'Aprobaci\u00f3n (C-EMI)', 'Presentado'];
   M.FLUJOS = {
     'FLW-PT-DI': { nombre: 'Declaraci\u00f3n informativa (F120 + 1125)', obl: 'DI', pasos: [

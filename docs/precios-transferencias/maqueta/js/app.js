@@ -22,7 +22,8 @@
     cartera: ['Cartera de encargos', 'Encargos por etapa, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
     portal: ['Mis encargos', 'Sus encargos de precios de transferencia: cada uno se cumple en 3 pasos.'],
     centreg: ['Entregables', 'Los archivos que la firma le publica en cada encargo. Se descargan desde el encargo con un enlace temporal.'],
-    ccal: ['Calendario de vencimientos', 'Las fechas de cada obligaci\u00f3n de sus encargos, en mes, semana, d\u00eda o lista.']
+    ccal: ['Calendario de vencimientos', 'Las fechas de cada obligaci\u00f3n de sus encargos, en mes, semana, d\u00eda o lista.'],
+    admin: ['Usuarios y accesos', 'Administraci\u00f3n de la plataforma: qui\u00e9n entra, con qu\u00e9 rol y c\u00f3mo est\u00e1 su acceso. Este rol no lee el contenido de los encargos.']
   };
   /* Donde vive cada pantalla en el menu del sistema: [grupo, icono] */
   var GRUPO = { tablero: ['Mis Procesos', 'list', 'procesos'], prog: ['Mis Procesos', 'list', 'procesos'], flujos: ['Automatizaci\u00f3n', 'flow', 'auto'], formularios: ['Automatizaci\u00f3n', 'flow', 'auto'], sim: ['Maqueta', 'play', ''] };
@@ -33,15 +34,19 @@
     if (M.ME.cara === 'cliente' && t === 'plan') { t = 'ccal'; }
     if (M.ME.cara === 'cliente' && ['portal', 'sim', 'centreg', 'ccal'].indexOf(t) < 0) { t = 'portal'; }
     if (M.ME.cara !== 'cliente' && (t === 'centreg' || t === 'ccal')) { t = 'encargos'; }
+    /* Administrador de plataforma y soporte: solo usuarios y accesos (y el simulador de la maqueta) */
+    var plat = M.esPlat && M.esPlat();
+    if (plat && t !== 'sim') { t = 'admin'; }
+    if (!plat && t === 'admin') { t = M.ME.cara === 'cliente' ? 'portal' : 'encargos'; }
     TAB = t;
-    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'equipo', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
+    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'equipo', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal', 'admin'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
     var gr = GRUPO[t] || ['Precios de Transferencia', 'globe', 'pt'];
     M.$$('.nav-sub .nav-link, #cli-mnav .cm-b').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
     M.$$('.nav-grp').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-g') === gr[2]); });
     M.$('#mod-name').textContent = gr[0]; M.$('#mod-ico').innerHTML = I(gr[1]); M.$('#crumb-mod').textContent = gr[0];
-    M.$('#ag-chip').style.display = t === 'sim' || M.ME.cara === 'cliente' ? 'none' : '';
+    M.$('#ag-chip').style.display = t === 'sim' || plat || M.ME.cara === 'cliente' ? 'none' : '';
     document.documentElement.classList.toggle('vista-sim', t === 'sim');
-    M.$('#head-actions').style.display = M.ME.cara === 'cliente' || GRUPO[t] ? 'none' : '';
+    M.$('#head-actions').style.display = M.ME.cara === 'cliente' || plat || GRUPO[t] ? 'none' : '';
     var tt = TITLES[t]; if (t === 'clientes' && M.MODO === 'propia') { tt = ['Entidades del grupo', 'En autogesti\u00f3n la empresa administra sus propias entidades y sus encargos por a\u00f1o.']; }
     M.$('#page-title').textContent = tt[0]; M.$('#page-sub').textContent = tt[1];
     M.$('#crumb-cur').textContent = tt[0];
@@ -63,6 +68,7 @@
     if (TAB === 'bib') { M.renderBib(); }
     if (TAB === 'cartera') { M.renderCartera(); }
     if (TAB === 'equipo' && M.renderEquipo) { M.renderEquipo(); }
+    if (TAB === 'admin') { M.renderAdmin(); }
     counts();
   }
   M.refreshAll = function () { M.ENCARGOS.forEach(function (e) { e.sem = M.L.semaforo(e); }); renderTab(); };
@@ -82,6 +88,7 @@
     M.$('#u-nm').textContent = M.ME.nombre; M.$('#u-rl').textContent = M.ME.rol + ' \u00b7 ' + M.ME.rolTxt; M.$('#top-user').textContent = M.ME.nombre + ' (' + (cli ? 'cliente' : M.ME.rol) + ')';
     M.$('#top-av').textContent = ini; M.$('#top-av').style.background = M.ME.color; M.$('#top-nm').textContent = M.ME.nombre;
     document.documentElement.classList.toggle('cara-cliente', cli);
+    document.documentElement.classList.toggle('cara-plat', !!(M.esPlat && M.esPlat()));
     if (cli) { M.$('#ptop-firma').textContent = M.TENANTS.firma.nombre; M.$('#ptop-logo').textContent = M.TENANTS.firma.tile; M.$('#ptop-emp').textContent = M.cliente(M.ME.clienteId).nombre; M.$('#ptop-av').textContent = ini; M.$('#ptop-av').style.background = M.ME.color; M.$('#ptop-nm').textContent = M.ME.nombre; }
     M.vp();
     var lbl = M.MODO === 'propia' ? 'Entidades del grupo' : 'Clientes';

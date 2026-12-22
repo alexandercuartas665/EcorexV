@@ -51,10 +51,13 @@
         : 'Rechazada por ' + M.user(x.por).nombre + cuando({ f: x.fDec }) + ': ' + x.nota + '. La IA no consulta fuentes externas';
     return g;
   };
+  /* Un hallazgo sigue sin resolver mientras este Abierto o Parcial; Cerrado y Aceptado con motivacion ya no bloquean */
+  M.hzAbierto = function (x) { return x.estado === 'Abierto' || x.estado === 'Parcial'; };
+  M.hzAcepTxt = function (e) { var n = (e.hallazgos || []).filter(function (x) { return x.estado === 'Aceptado con motivaci\u00f3n'; }).length; return n ? ', con ' + n + ' hallazgo(s) aceptado(s) con motivaci\u00f3n a la vista' : ''; };
   /* Todo lo que debe estar en orden para emitir (y para que una emision aprobada siga valiendo) */
   M.emiFaltas = function (e) {
     var out = [], forms = M.formsCliente(e).filter(function (k) { return e.forms[k].estado !== 'Aceptado'; });
-    var hallA = (e.hallazgos || []).filter(function (x) { return x.sev === 'A' && x.estado !== 'Cerrado'; });
+    var hallA = (e.hallazgos || []).filter(function (x) { return x.sev === 'A' && M.hzAbierto(x); });
     if (hallA.length) { out.push(hallA.length + ' hallazgo(s) A abiertos (RN-PT-92)'); }
     if (forms.length || !e.arrPor) { out.push('falta C-ARR'); }
     M.chequeos(e).forEach(function (c) { if (!c.ok) { out.push(c.n.toLowerCase() + ': ' + c.motivo); } });
@@ -64,6 +67,7 @@
     var resid = M.docResiduos ? M.docResiduos(e).length : 0;
     if (resid) { out.push(resid + ' residuo(s) en el documento (RN-PT-88)'); }
     if (e.alcance.IL && M.docEstado && ['Candidato', 'Publicado'].indexOf(M.docEstado(e)) < 0) { out.push('el documento no est\u00e1 en Candidato; falta la verificaci\u00f3n cruzada (RN-PT-86)'); }
+    var revF = M.revFalta ? M.revFalta(e) : ''; if (revF) { out.push(revF); }
     if (e.alcance.IM && M.imPendiente) { var ip = M.imPendiente(e); if (ip) { out.push('informe maestro sin terminar: ' + ip); } }
     if (e.alcance.DI && !e.correccion && (!e.paquete || e.paquete.estado !== 'Generado')) { out.push('paquete de soporte de la DI ' + (e.paquete ? 'desactualizado' : 'sin generar') + ' (RN-PT-81)'); }
     if (e.alcance.CBC && M.cbcPendiente) { var cp = M.cbcPendiente(e); if (cp) { out.push('pa\u00eds por pa\u00eds: ' + cp); } }
@@ -117,12 +121,12 @@
     if (M.ME.cara === 'cliente') { M.$('#f-side').innerHTML = ''; return; }
     var e = F.e, c = M.cliente(e.clienteId), html = '';
     html += '<div class="who-c"><span class="tile" style="background:' + c.color + '">' + h(c.nombre.charAt(0)) + '</span><div><div class="nm">' + h(c.nombre) + '</div><div class="sb">NIT ' + L.nitFmt(c.nit) + ' \u00b7 ' + h(c.ciudad) + '</div></div></div>';
-    html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.etapaPill(e.etapa) + '<span class="pill t-violet">AG ' + e.ag + '</span>' + (e.correccion ? '<span class="pill t-amber">Correcci\u00f3n</span>' : '') + '</div>';
+    html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.estadoPill(e) + '<span class="pill t-violet">AG ' + e.ag + '</span>' + (e.correccion ? '<span class="pill t-amber">Correcci\u00f3n</span>' : '') + '</div>';
     html += '<div class="muted" style="font-size:11.5px">' + h(e.sem.txt) + ' \u00b7 regla de sem\u00e1foro RN-PT-92</div>';
     html += '<h6>Obligaciones y vencimientos</h6>' + (M.sujOrigenHtml ? M.sujOrigenHtml(e) : '') + '<div>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       var on = e.alcance[k], st = e.oblEstado[k] || {}, v = M.venceObl(e, k), nt = on && k === 'CBC' && M.cbcModo(e) === 'Notifica' ? ' <span class="src" id="cbc-como" title="Quien solo notifica lo hace en la fecha de la declaraci\u00f3n informativa; diciembre es para quien presenta el informe">' + (e.alcance.DI ? 'va en el F120' : 'por correo') + '</span>' : '';
-      html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) + nt : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? '<span class="pill ' + (st.estado === 'Presentada' || st.estado === 'Notificada' ? 't-green' : 't-amber') + '" title="' + h(st.acuse || '') + '">' + h(st.estado) + '</span>' : '') + (M.novOblBtn ? M.novOblBtn(e, k) : '') + '</div>';
+      html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) + nt : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? M.oblEstPill(e, k) : '') + (M.novOblBtn ? M.novOblBtn(e, k) : '') + '</div>';
     });
     html += '</div><div class="src-box">Vence el <b>' + (e.venceOrd ? e.venceOrd + '.\u00ba d\u00eda h\u00e1bil' : M.fd(e.vence)) + '</b>' + (e.venceOrd ? ' de septiembre de ' + (e.ag + 1) : '') + ' por d\u00edgito ' + L.ultimoDigito(c.nit) + ' del NIT \u00b7 D. 2229/2023 art. 1.6.1.13.2.28.' + (e.alcance.CBC ? (M.cbcModo(e) === 'Presenta' ? ' Pa\u00eds por pa\u00eds: presenta el informe, 10.\u00ba h\u00e1bil de diciembre.' : ' Pa\u00eds por pa\u00eds: solo notifica, ' + (e.alcance.DI ? 'dentro de la declaraci\u00f3n informativa' : 'por correo') + ', en esa misma fecha.') : '') + '</div>';
     if (M.ME.cara === 'firma') {
@@ -153,7 +157,7 @@
     var html = '<div class="f-top"><div style="flex:1"><span class="code">' + e.codigo + '</span><div class="f-title">' + h(M.cliente(e.clienteId).nombre) + ' \u00b7 AG ' + e.ag + (e.correccion ? ' \u00b7 correcci\u00f3n' : '') + '</div>';
     html += '<div class="f-meta"><span class="chip">' + I('globe') + (e.grupoMultinacional ? 'Grupo multinacional' : 'Sin grupo multinacional') + '</span>' + (e.matriz ? '<span class="chip">' + I('building') + h(e.matriz) + '</span>' : '') + '<span class="chip">' + I('dollar') + M.money(M.opsTotal(e)) + ' en operaciones</span>' + (e.borrador ? '<span class="pill t-amber" id="f-borrador">Borrador \u00b7 por activar</span>' : '') + (M.novPill ? M.novPill(e) : '') + '</div></div>';
     html += '<button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
-    if (!cl) {
+    if (!cl && M.encSoloLectura(e)) { html += M.cierreBarra(e); } else if (!cl) {
       html += '<div class="f-actions">' + (M.novBtns ? M.novBtns(e) : '') + (e.borrador ? '<button class="btn btn-sm btn-primary" data-act="fActivar" id="f-activar">' + I('zap') + 'Activar encargo</button>' : '') + '<button class="btn btn-sm" data-act="fRecalc">' + I('calc') + 'Recalcular obligaciones</button><button class="btn btn-sm" data-act="fArr" id="f-arr">' + I('gate') + 'Aprobar insumos (C-ARR)</button><button class="btn btn-sm" data-act="fAprobar">' + I('shield') + 'Aprobar emisi\u00f3n (C-EMI)</button><button class="btn btn-sm" data-act="fPublicar" id="f-pub">' + I('share') + 'Publicar versi\u00f3n</button><button class="btn btn-sm btn-ghost" data-act="fPaquete">' + I('download') + 'Paquete 1125 (simulado)</button></div>';
     }
     html += '<div class="f-tabs">' + tabs.map(function (t) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fTab" data-t="' + t[0] + '">' + I(t[2]) + t[1] + '</button>'; }).join('') + '</div>';
@@ -189,45 +193,29 @@
     html += '<div class="sec full"><div class="sec-h">' + I('sheet') + '<h5>Sujeci\u00f3n por tipo de operaci\u00f3n (tope ' + M.num(p.topeTipo) + ' UVT; parte JNC ' + M.num(p.topeJnc) + ' UVT)</h5></div><table class="dt"><thead><tr><th>Tipo</th><th class="num">Monto base</th><th class="num">UVT</th><th class="num">Parte JNC (UVT)</th><th>Resultado</th></tr></thead><tbody>';
     s.tipos.forEach(function (t) { html += '<tr><td class="ro">' + h(L.tipoTxt(t.tipo)) + (L.esPrestamo(t.tipo) ? ' <span class="src" title="Los pr\u00e9stamos se miden por el principal (DUR 1.2.2.1.2)">principal</span>' : '') + '</td><td class="ro num">' + M.money(t.total) + '</td><td class="ro num">' + M.num(t.uvt) + '</td><td class="ro num">' + M.num(t.jncUvt) + '</td><td class="ro">' + (t.documenta ? '<span class="pill t-blue">Documenta en IL</span>' : t.incompleta ? '<span class="pill t-amber">Incompleta</span>' : '<span class="pill t-slate">Solo se declara</span>') + ' <span class="muted">' + h(t.motivo) + '</span></td></tr>'; });
     html += '</tbody></table></div>';
-    html += '<div class="sec"><div class="sec-h">' + I('gauge') + '<h5>Avance</h5></div>' + M.barHtml(e.avance) + '<div class="step-chain" style="margin-top:10px">' + M.COLUMNAS.map(function (c, i) { var k = M.COLUMNAS.indexOf(e.etapa); return (i ? '<i>\u203a</i>' : '') + '<span class="' + (i < k ? 'done' : i === k ? 'cur' : '') + '">' + h(c) + '</span>'; }).join('') + '</div></div>';
+    html += '<div class="sec"><div class="sec-h">' + I('gauge') + '<h5>Avance</h5></div>' + M.barHtml(e.avance) + M.estadoCadena(e) + '</div>';
     if (M.ME.cara === 'firma') {
-      html += '<div class="sec" id="hz-sec"><div class="sec-h">' + I('alert') + '<h5>Hallazgos de calidad</h5><span class="sp"></span><button class="btn btn-sm" data-act="newHallazgo">' + I('plus') + 'Hallazgo</button></div>';
-      html += (e.hallazgos || []).length ? e.hallazgos.map(function (x) { return '<div class="obl-row" data-hz="' + x.id + '"><span class="pill ' + (x.sev === 'A' ? 't-rose' : x.sev === 'B' ? 't-amber' : 't-slate') + '">' + x.sev + '</span><span>' + h(x.txt) + ' <span class="src">' + x.ri + '</span>' + (x.tipo ? ' <span class="src" title="Tipo de hallazgo">' + x.tipo + '</span>' : '') + (x.evidencia ? '<br><span class="muted" style="font-size:11.5px">Evidencia de la correcci\u00f3n: ' + h(x.evidencia) + '</span>' : '') + '</span><span class="sp"></span>' + (x.estado === 'Cerrado' ? '<span class="pill t-green">Cerrado</span>' : '<button class="btn btn-sm" data-act="closeHallazgo" data-id="' + x.id + '">Cerrar</button>') + '</div>'; }).join('') : '<div class="muted" style="font-size:12.5px">Sin hallazgos.</div>';
-      html += '</div>';
+      html += M.hzSecHtml(e);
     } else { html += M.entregablesHtml(e); }
     html += '</div>';
     return html;
   }
   ACT.fRecalc = function () { M.recalc(F.e); M.log(F.e, 'Obligaciones recalculadas con par\u00e1metros AG ' + F.e.ag); M.refreshFicha(); M.toast('Obligaciones recalculadas: ' + ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return F.e.alcance[k]; }).map(function (k) { return M.OBL_CORTO[k]; }).join(', ')); };
-  ACT.newHallazgo = function () {
-    var ris = (F.e.expediente || []).map(function (x) { return '<option value="' + x.ri + '">' + x.ri + ' \u00b7 ' + h(x.nombre) + '</option>'; }).join('');
-    var body = '<div class="fx"><div class="fld"><label>Severidad <span class="req">*</span></label><select class="in" id="hz-sev"><option>A</option><option>B</option><option>C</option></select></div><div class="fld"><label>Tipo <span class="req">*</span></label><select class="in" id="hz-tipo"><option value="">Seleccione...</option>' + Object.keys(M.HZ_TIPOS).map(function (k) { return '<option value="' + k + '">' + h(M.HZ_TIPOS[k]) + '</option>'; }).join('') + '</select></div><div class="fld w3"><label>Evidencia en el expediente (RI-nn) <span class="req">*</span></label><select class="in" id="hz-ri"><option value="">Seleccione...</option>' + ris + '</select><span class="help">RN-PT-91: sin RI-nn no se guarda</span></div><div class="fld w6"><label>Descripci\u00f3n <span class="req">*</span></label><input class="in" id="hz-txt" placeholder="Ej.: tasa del pr\u00e9stamo con error de escala"></div></div>';
-    M.modal('<div class="modal-head"><h3>Nuevo hallazgo de calidad</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="saveHallazgo" id="hz-save">Guardar</button></div>', 'sm');
-  };
-  ACT.saveHallazgo = function () {
-    var ri = M.$('#hz-ri').value, txt = M.$('#hz-txt').value.trim();
-    if (!ri) { M.$('#hz-ri').closest('.fld').classList.add('err'); M.toast('RN-PT-91: un hallazgo sin RI-nn no se guarda'); return false; }
-    if (!txt) { M.$('#hz-txt').closest('.fld').classList.add('err'); return false; }
-    var tp = M.$('#hz-tipo').value; if (!tp) { M.$('#hz-tipo').closest('.fld').classList.add('err'); M.toast('Elija el tipo de hallazgo'); return false; }
-    F.e.hallazgos.push({ id: M.uid('h'), sev: M.$('#hz-sev').value, tipo: tp, ri: ri, txt: txt, estado: 'Abierto', por: M.ME.id });
-    if (M.novHallazgoPost) { M.novHallazgoPost(F.e, M.$('#hz-sev').value); }
-    M.log(F.e, 'Hallazgo ' + M.$('#hz-sev').value + ' registrado (' + ri + ')'); M.closeModal(); M.refreshFicha(); M.toast('Hallazgo registrado; sem\u00e1foro: ' + F.e.sem.c);
-    return true;
-  };
+  /* El registro del hallazgo, su cierre parcial, la aceptacion motivada y el informe de revision viven en calidad.js */
   M.HZ_TIPOS = { 'AL-DI': 'Informe local distinto a la declaraci\u00f3n (cotejo AL-DI)', RANGO: 'Rango o tabla de comparables', CIFRA: 'Cifra sin fuente', RESIDUO: 'Residuo en el texto', FORMATO: 'Formato y presentaci\u00f3n', INSUMO: 'Insumo incompleto del cliente' };
   ACT.closeHallazgo = function (el) {
     var x = F.e.hallazgos.filter(function (y) { return y.id === el.getAttribute('data-id'); })[0];
     if (M.ME.rol === 'T-QA' && M.ME.id === F.e.docId) { M.log(F.e, 'Intento bloqueado por segregaci\u00f3n: ' + M.ME.nombre + ' quiso cerrar un hallazgo sobre su propio trabajo'); M.persist(); M.toast('Segregaci\u00f3n: nadie revisa ni aprueba lo que \u00e9l mismo hizo'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
     if (M.ME.rol !== 'T-QA') { M.toast('Solo Calidad (T-QA) cierra un hallazgo, con evidencia de la correcci\u00f3n. Usuario actual: ' + M.ME.rolTxt); return false; }
     var ris = '<option value="">(opcional)</option>' + (F.e.expediente || []).map(function (r) { return '<option value="' + r.ri + '">' + r.ri + ' \u00b7 ' + h(r.nombre) + '</option>'; }).join('');
-    M.modal('<div class="modal-head"><h3>Cerrar hallazgo ' + x.sev + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><p class="muted" style="margin:0 0 10px">' + h(x.txt) + ' (' + x.ri + ')</p><div class="fx"><div class="fld w6"><label>Evidencia de la correcci\u00f3n <span class="req">*</span></label><textarea class="in" id="hc-ev" placeholder="Qu\u00e9 se corrigi\u00f3 y d\u00f3nde se ve"></textarea></div><div class="fld w3"><label>Soporte en el expediente</label><select class="in" id="hc-ri">' + ris + '</select></div></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="saveCierre" data-id="' + x.id + '" id="hc-ok">Cerrar hallazgo</button></div>', 'sm');
+    M.modal('<div class="modal-head"><h3>Cerrar hallazgo ' + (x.cod || x.sev) + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><p class="muted" style="margin:0 0 10px">' + h(x.txt) + ' (' + x.ri + ')</p><div class="fx"><div class="fld w6"><label>Evidencia de la correcci\u00f3n <span class="req">*</span></label><textarea class="in" id="hc-ev" placeholder="Qu\u00e9 se corrigi\u00f3 y d\u00f3nde se ve"></textarea></div><div class="fld w3"><label>Soporte en el expediente</label><select class="in" id="hc-ri">' + ris + '</select></div></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="saveCierre" data-id="' + x.id + '" id="hc-ok">Cerrar hallazgo</button></div>', 'sm');
     return true;
   };
   ACT.saveCierre = function (el) {
     var x = F.e.hallazgos.filter(function (y) { return y.id === el.getAttribute('data-id'); })[0], ev = M.$('#hc-ev').value.trim(), ri = M.$('#hc-ri').value;
     if (!ev) { M.$('#hc-ev').closest('.fld').classList.add('err'); M.toast('Sin evidencia de la correcci\u00f3n el hallazgo no se cierra'); return false; }
     x.estado = 'Cerrado'; x.evidencia = ev + (ri ? ' (' + ri + ')' : ''); x.cerradoPor = M.ME.id; x.fCierre = M.iso(M.TODAY);
-    M.log(F.e, 'Hallazgo ' + x.sev + ' cerrado por ' + M.ME.nombre + ' con evidencia: ' + x.evidencia); M.closeModal(); M.refreshFicha(); M.toast('Hallazgo cerrado; sem\u00e1foro: ' + F.e.sem.c);
+    M.log(F.e, 'Hallazgo ' + (x.cod ? x.cod + ' (' + x.sev + ')' : x.sev) + ' cerrado por ' + M.ME.nombre + ' con evidencia: ' + x.evidencia); M.closeModal(); M.refreshFicha(); M.toast('Hallazgo cerrado; sem\u00e1foro: ' + F.e.sem.c);
     return true;
   };
   ACT.fArr = function () {
@@ -267,7 +255,7 @@
     if (e.aprobadoPor) { M.toast('La emisi\u00f3n ya est\u00e1 aprobada por ' + M.user(e.aprobadoPor).nombre); return false; }
     var falt = M.emiFaltas(e);
     if (falt.length) { M.toast('C-EMI bloqueada: ' + falt[0] + (falt.length > 1 ? ' (y ' + (falt.length - 1) + ' pendiente(s) m\u00e1s)' : '')); M.log(e, 'Intento de aprobar la emisi\u00f3n bloqueado: ' + falt.join('; ')); M.persist(); return false; }
-    e.aprobadoPor = M.ME.id; e.emiF = M.iso(M.TODAY); e.emiHuella = M.emiHuella ? M.emiHuella(e) : null; e.etapa = 'Aprobaci\u00f3n (C-EMI)'; var ajE = M.ajusteDe ? M.ajusteDe(e) : null; M.log(e, 'Emisi\u00f3n aprobada por ' + M.ME.nombre + ' (C-EMI)' + (ajE && ajE.conf && ajE.conf.monto > 0 ? ', con el ajuste a la mediana de ' + M.money(ajE.conf.monto) + ' a la vista' : '')); M.moveTasksTo(e, 5); M.refreshFicha(); M.toast('Compuerta C-EMI aprobada');
+    e.aprobadoPor = M.ME.id; e.emiF = M.iso(M.TODAY); e.emiHuella = M.emiHuella ? M.emiHuella(e) : null; e.etapa = 'Aprobaci\u00f3n (C-EMI)'; var ajE = M.ajusteDe ? M.ajusteDe(e) : null; M.log(e, 'Emisi\u00f3n aprobada por ' + M.ME.nombre + ' (C-EMI)' + M.hzAcepTxt(e) + (ajE && ajE.conf && ajE.conf.monto > 0 ? ', con el ajuste a la mediana de ' + M.money(ajE.conf.monto) + ' a la vista' : '')); M.moveTasksTo(e, 5); M.refreshFicha(); M.toast('Compuerta C-EMI aprobada');
     return true;
   };
   /* La firma no presenta ante la DIAN ni registra acuses: presenta el cliente y carga el soporte (doc.js, acuses) */
@@ -467,7 +455,7 @@
   ACT.openCliente = function (el) {
     var c = M.cliente(el.getAttribute('data-id')), encs = M.ENCARGOS.filter(function (e) { return e.clienteId === c.id; });
     var body = '<div class="kv"><div><div class="k">NIT</div><div class="v">' + L.nitFmt(c.nit) + '</div></div><div><div class="k">Actividad</div><div class="v">' + h(c.actividad) + '</div></div><div><div class="k">Ciudad</div><div class="v">' + h(c.ciudad) + '</div></div><div><div class="k">Contacto</div><div class="v">' + h(c.contacto) + '</div></div></div>';
-    body += '<h5 style="margin:16px 0 8px">Encargos por a\u00f1o gravable</h5><div class="flist">' + (encs.length ? encs.map(function (e) { return '<div class="fitem" data-act="openEnc" data-id="' + e.id + '"><span class="code">' + e.codigo + '</span><div><div class="t">AG ' + e.ag + '</div><div class="s">Vence ' + M.fd(e.vence) + '</div></div><span class="sp"></span>' + M.oblHtml(e) + M.etapaPill(e.etapa) + '</div>'; }).join('') : '<div class="muted">Sin encargos.</div>') + '</div>';
+    body += '<h5 style="margin:16px 0 8px">Encargos por a\u00f1o gravable</h5><div class="flist">' + (encs.length ? encs.map(function (e) { return '<div class="fitem" data-act="openEnc" data-id="' + e.id + '"><span class="code">' + e.codigo + '</span><div><div class="t">AG ' + e.ag + '</div><div class="s">Vence ' + M.fd(e.vence) + '</div></div><span class="sp"></span>' + M.oblHtml(e) + M.estadoPill(e) + '</div>'; }).join('') : '<div class="muted">Sin encargos.</div>') + '</div>';
     M.modal('<div class="modal-head"><h3>' + h(c.nombre) + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn btn-primary" data-act="newEncargo" data-cli="' + c.id + '">' + I('plus') + 'Nuevo encargo para este cliente</button></div>', 'md');
   };
 })();

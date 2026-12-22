@@ -267,8 +267,8 @@
   /* ---------------- Semaforo (nota 13 sec. 9, RN-PT-92) ---------------- */
   L.semaforo = function (enc) {
     var v = enc.vence ? M.diffDays(enc.vence, M.TODAY) : 999, rest = enc.diasRestantes == null ? 20 : enc.diasRestantes;
-    var holgura = v - rest, hallA = (enc.hallazgos || []).some(function (x) { return x.sev === 'A' && x.estado !== 'Cerrado'; });
-    var hallB = (enc.hallazgos || []).some(function (x) { return x.sev === 'B' && x.estado !== 'Cerrado'; });
+    var holgura = v - rest, sinRes = function (x) { return x.estado === 'Abierto' || x.estado === 'Parcial'; }, hallA = (enc.hallazgos || []).some(function (x) { return x.sev === 'A' && sinRes(x); });
+    var hallB = (enc.hallazgos || []).some(function (x) { return x.sev === 'B' && sinRes(x); });
     if (enc.etapa === 'Presentado') { return { c: 'verde', txt: 'Presentado' }; }
     if (holgura < 0 || hallA) { return { c: 'rojo', txt: hallA ? 'Hallazgo A abierto' : 'Holgura negativa (' + holgura + ' d)' }; }
     if (holgura < 5 || hallB) { return { c: 'amarillo', txt: hallB ? 'Hallazgo B abierto' : 'Holgura de ' + holgura + ' d' }; }

@@ -214,7 +214,7 @@
     document.documentElement.classList.add('en-movil'); if (M.vp) { M.vp(); }
   }
   function amResumen(e) {
-    var gates = M.gates(e), hallA = (e.hallazgos || []).filter(function (x) { return x.sev === 'A' && x.estado !== 'Cerrado'; }).length, de = M.docEstado ? M.docEstado(e) : '-';
+    var gates = M.gates(e), hallA = (e.hallazgos || []).filter(function (x) { return x.sev === 'A' && M.hzAbierto(x); }).length, de = M.docEstado ? M.docEstado(e) : '-';
     var html = '<div class="am-card" id="am-enc"><div class="muted" style="font-size:12px">' + esc(e.codigo) + ' \u00b7 AG ' + e.ag + '</div><h3 style="margin:2px 0 6px">' + esc(M.cliente(e.clienteId).nombre) + '</h3><div class="muted" style="font-size:12.5px">Vence el ' + M.fd(e.vence) + ' \u00b7 documento: <b>' + esc(de) + '</b></div></div>';
     html += '<div class="am-card" id="am-gates"><h5 style="margin:0 0 6px">Compuertas</h5>' + gates.map(function (g) { return '<div class="am-row"><span>' + (g.ok ? '\u2714' : '\u2716') + ' ' + esc(g.id) + '</span><span class="muted" style="font-size:12px">' + esc(g.ok ? g.n : g.motivo || g.n) + '</span></div>'; }).join('') + '</div>';
     html += '<div class="am-card"><div class="am-row"><span>Hallazgos A abiertos</span><b id="am-hall">' + hallA + '</b></div><div class="am-row"><span>Residuos en el texto</span><b>' + (M.docResiduos ? M.docResiduos(e).length : 0) + '</b></div></div>';

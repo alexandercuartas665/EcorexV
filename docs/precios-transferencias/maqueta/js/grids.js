@@ -9,7 +9,7 @@
   M.oblHtml = function (e) {
     return '<span class="obl">' + ['DI', 'IL', 'IM', 'CBC'].map(function (k) {
       var on = e.alcance[k], st = e.oblEstado[k] && e.oblEstado[k].estado;
-      return '<span class="' + (st === 'Presentada' || st === 'Notificada' ? 'ok' : on ? 'on' : '') + '" title="' + M.OBL_TXT[k] + ': ' + (on ? st : 'No aplica') + '">' + M.OBL_CORTO[k] + '</span>';
+      return '<span class="' + (st === 'Presentada' || st === 'Notificada' ? 'ok' : on ? 'on' : '') + '" title="' + M.OBL_TXT[k] + ': ' + (on ? (M.oblEst ? M.oblEst(e, k) : st) : 'No aplica') + '">' + M.OBL_CORTO[k] + '</span>';
     }).join('') + '</span>';
   };
   M.barHtml = function (p) { return '<span class="bar-p"><i><b style="width:' + p + '%"></b></i><em>' + p + '%</em></span>'; };
@@ -55,8 +55,8 @@
         '<div style="display:flex;gap:8px;align-items:center"><span class="code">' + e.codigo + '</span><span style="flex:1"></span>' + L.semHtml(e.sem) + '</div>' +
         '<div style="font-weight:800;margin:8px 0 2px"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + c.color + ';margin-right:6px"></i>' + h(c.nombre) + '</div>' +
         '<div class="muted" style="font-size:12px">NIT ' + L.nitFmt(c.nit) + ' \u00b7 AG ' + e.ag + '</div>' +
-        '<div style="display:flex;gap:6px;align-items:center;margin:10px 0">' + M.oblHtml(e) + '<span style="flex:1"></span>' + M.dueHtml(e.vence) + '</div>' +
-        '<div style="display:flex;gap:8px;align-items:center">' + M.etapaPill(e.etapa) + '<span style="flex:1"></span>' + M.barHtml(e.avance) + '</div></div>';
+        '<div style="display:flex;gap:6px;align-items:center;margin:10px 0">' + M.oblHtml(e) + '<span style="flex:1"></span>' + (M.dueEnc ? M.dueEnc(e) : M.dueHtml(e.vence)) + '</div>' +
+        '<div style="display:flex;gap:8px;align-items:center">' + M.estadoPill(e) + '<span style="flex:1"></span>' + M.barHtml(e.avance) + '</div></div>';
     },
     cols: function () {
       return [
@@ -66,8 +66,8 @@
         { k: 'ag', l: 'AG', t: 'text', get: function (e) { return String(e.ag); } },
         { k: 'modalidad', l: 'Modalidad', t: 'text', get: function (e) { return e.tenant === 'firma' ? 'Firma asesora' : e.tenant === 'propia' ? 'Autogesti\u00f3n' : 'Firma + autogesti\u00f3n'; } },
         { k: 'obligaciones', l: 'Obligaciones', t: 'text', get: function (e) { return ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return e.alcance[k]; }).map(function (k) { return M.OBL_CORTO[k]; }); }, cell: M.oblHtml },
-        { k: 'vence', l: 'Vence DI/IL', t: 'date', get: function (e) { return e.vence; }, gv: function (e) { return bucket(e.vence); }, order: BUCKETS, cell: function (e) { return M.dueHtml(e.vence) + (e.venceOrd ? ' <span class="src" title="D\u00eda h\u00e1bil ' + e.venceOrd + ' de septiembre por \u00faltimo d\u00edgito del NIT (D. 2229/2023)">' + e.venceOrd + '.\u00ba h\u00e1bil</span>' : ''); } },
-        { k: 'etapa', l: 'Etapa', t: 'text', get: function (e) { return e.etapa; }, order: M.COLUMNAS, cell: function (e) { return M.etapaPill(e.etapa); } },
+        { k: 'vence', l: 'Vence DI/IL', t: 'date', get: function (e) { return e.vence; }, gv: function (e) { return bucket(e.vence); }, order: BUCKETS, cell: function (e) { return (M.dueEnc ? M.dueEnc(e) : M.dueHtml(e.vence)) + (e.venceOrd ? ' <span class="src" title="D\u00eda h\u00e1bil ' + e.venceOrd + ' de septiembre por \u00faltimo d\u00edgito del NIT (D. 2229/2023)">' + e.venceOrd + '.\u00ba h\u00e1bil</span>' : ''); } },
+        { k: 'etapa', l: 'Estado', t: 'text', get: function (e) { return M.encEstado ? M.encEstado(e) : e.etapa; }, order: M.ESTADOS.concat(M.ESTADOS_LAT), cell: function (e) { return M.estadoPill(e); } },
         { k: 'avance', l: 'Avance', t: 'num', get: function (e) { return e.avance; }, cell: function (e) { return M.barHtml(e.avance); } },
         { k: 'semaforo', l: 'Sem\u00e1foro', t: 'text', get: function (e) { return e.sem.c.charAt(0).toUpperCase() + e.sem.c.slice(1); }, order: ['Rojo', 'Amarillo', 'Verde'], sk: function (e) { return { rojo: 0, amarillo: 1, verde: 2 }[e.sem.c]; }, cell: function (e) { return L.semHtml(e.sem); } },
         { k: 'opsTotal', l: 'Operaciones', t: 'num', get: opsTotal, cell: function (e) { return M.money(opsTotal(e)); } },
@@ -77,7 +77,7 @@
         { k: 'ingresos', l: 'Ingresos (UVT)', t: 'num', get: function (e) { return Math.round(L.uvt(e.ingresos, e.ag)); }, cell: function (e) { return M.num(L.uvt(e.ingresos, e.ag)); } },
         { k: 'gerente', l: 'Gerente', t: 'text', get: function (e) { return M.user(e.gerenteId).nombre; }, cell: function (e) { return M.avatar(M.user(e.gerenteId)); } },
         { k: 'socio', l: 'Socio', t: 'text', get: function (e) { return M.user(e.socioId).nombre; }, cell: function (e) { return M.avatar(M.user(e.socioId)); } },
-        { k: 'hallazgos', l: 'Hallazgos abiertos', t: 'num', get: function (e) { return (e.hallazgos || []).filter(function (x) { return x.estado !== 'Cerrado'; }).length; }, cell: function (e) { var a = (e.hallazgos || []).filter(function (x) { return x.estado !== 'Cerrado'; }); return a.length ? a.map(function (x) { return '<span class="pill ' + (x.sev === 'A' ? 't-rose' : x.sev === 'B' ? 't-amber' : 't-slate') + '">' + x.sev + '</span>'; }).join(' ') : '<span class="muted">\u2014</span>'; } }
+        { k: 'hallazgos', l: 'Hallazgos abiertos', t: 'num', get: function (e) { return (e.hallazgos || []).filter(function (x) { return M.hzAbierto(x); }).length; }, cell: function (e) { var a = (e.hallazgos || []).filter(function (x) { return M.hzAbierto(x); }); return a.length ? a.map(function (x) { return '<span class="pill ' + (x.sev === 'A' ? 't-rose' : x.sev === 'B' ? 't-amber' : x.sev === 'D' ? 't-blue' : 't-slate') + '">' + x.sev + '</span>'; }).join(' ') : '<span class="muted">\u2014</span>'; } }
       ];
     }
   });
@@ -100,7 +100,7 @@
         { k: 'actividad', l: 'Actividad', t: 'text', get: function (c) { return c.actividad; } },
         { k: 'ciudad', l: 'Ciudad', t: 'text', get: function (c) { return c.ciudad; } },
         { k: 'encargos', l: 'Encargos', t: 'num', get: function (c) { return encsDe(c).length; } },
-        { k: 'estadoPt', l: 'Estado AG 2025', t: 'text', get: function (c) { var e = encsDe(c).filter(function (x) { return x.ag === 2025; })[0]; return e ? e.etapa : 'Sin encargo'; }, cell: function (c) { var e = encsDe(c).filter(function (x) { return x.ag === 2025; })[0]; return e ? M.etapaPill(e.etapa) : '<span class="pill t-slate">Sin encargo</span>'; } },
+        { k: 'estadoPt', l: 'Estado AG 2025', t: 'text', get: function (c) { var e = encsDe(c).filter(function (x) { return x.ag === 2025; })[0]; return e ? M.encEstado(e) : 'Sin encargo'; }, cell: function (c) { var e = encsDe(c).filter(function (x) { return x.ag === 2025; })[0]; return e ? M.estadoPill(e) : '<span class="pill t-slate">Sin encargo</span>'; } },
         { k: 'digito', l: '\u00daltimo d\u00edgito NIT', t: 'text', get: function (c) { return String(L.ultimoDigito(c.nit)); } },
         { k: 'contacto', l: 'Contacto', t: 'text', get: function (c) { return c.contacto; } }
       ];

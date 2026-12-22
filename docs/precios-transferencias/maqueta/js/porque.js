@@ -679,15 +679,24 @@ window.PORQUE = {
    "2": "Aparece el formulario del hallazgo porque Calidad es el unico rol que registra hallazgos, con severidad, tipo y evidencia obligatorios desde el inicio.",
    "3": "Se rechaza el guardado porque RN-PT-91 exige que todo hallazgo apunte a una evidencia RI-nn del expediente; sin ella nadie podria verificarlo despues.",
    "4": "El tipo AL-DI clasifica el hallazgo como una diferencia entre el informe local y la declaracion informativa; ese tipo luego alimenta la mejora continua (RN-PT-94).",
-   "5": "Con la evidencia RI-07 el hallazgo se guarda y, por ser de severidad A y estar abierto, RN-PT-92 pone el semaforo del encargo en rojo."
+   "5": "La capa (C2) dice en qu\u00e9 parte de la revisi\u00f3n de calidad se encontr\u00f3 el error. Es obligatoria porque el c\u00f3digo del hallazgo se arma con ella: este ser\u00e1 el C2-1.",
+   "6": "Con la evidencia RI-07 el hallazgo se guarda y, por ser de severidad A y estar abierto, RN-PT-92 pone el semaforo del encargo en rojo."
   },
   "q": "Registrar un hallazgo de calidad sobre el encargo de modo que quede amarrado a una evidencia del expediente y se refleje de inmediato en el semaforo.",
   "r": "RN-PT-91: un hallazgo sin referencia de evidencia RI-nn no se guarda. RN-PT-92: un hallazgo de severidad A abierto pone el semaforo del encargo en rojo.",
-  "s": "El sistema exige severidad, tipo y una evidencia RI-nn antes de guardar el hallazgo; al guardarlo recalcula el semaforo del encargo y, por ser severidad A, lo pone en rojo para que la socia y el gerente lo vean en la cartera."
+  "s": "El sistema exige severidad, capa, tipo y una evidencia RI-nn antes de guardar el hallazgo; al guardarlo recalcula el semaforo del encargo y, por ser severidad A, lo pone en rojo para que la socia y el gerente lo vean en la cartera."
  },
  "G02": {
   "p": {
    "1": "Diego abre el encargo porque la maqueta muestra la misma ficha a cada rol, pero las acciones disponibles dependen del cargo de quien entra.",
+   "2": "Se rechaza porque RN-PT-93 reserva la compuerta C-EMI a un socio distinto del documentador: quien redacta el informe no puede aprobar su propio trabajo.",
+   "3": "El cambio de usuario simula el relevo real entre roles; la bitacora registra quien actua en cada paso para probar la segregacion de funciones.",
+   "4": "La socia abre el encargo porque la aprobacion de la emision se hace desde el resumen, donde se ven compuertas, hallazgos y residuos.",
+   "5": "La socia es el rol correcto, pero C-EMI se bloquea porque RN-PT-92 marca rojo cualquier hallazgo A abierto y la firma no emite en rojo.",
+   "6": "Se rechaza porque solo Calidad cierra hallazgos (control interno de la firma): la socia no puede levantar el bloqueo que la revision independiente impuso.",
+   "7": "Vuelve el documentador porque corregir el fondo del hallazgo es tarea de elaboracion, no de la socia ni de la revisora de calidad.",
+   "8": "Se abre la matriz porque el hallazgo AL-DI senala que la declaracion informativa difiere del informe; la DI se corrige en la matriz de operaciones.",
+   "9": "Se corrige el metodo de la fila 2 porque el cotejo exige el mismo metodo en la matriz 1125 y en el informe local (R1125-15, RN-PT-87).",
    "10": "El paquete 1125 se regenera porque sale de la matriz: al cambiar una fila el anterior queda Desactualizado (RN-PT-81) y con un paquete viejo la emisi\u00f3n no se aprueba.",
    "11": "Se va a Analisis porque el cambio de metodo debe quedar justificado en el F-C3, el formulario interno donde una persona decide el metodo (RN-PT-60).",
    "12": "La justificacion es obligatoria porque RN-PT-61 exige explicar el metodo elegido con los cuatro criterios de comparabilidad del articulo 260-3 del ET.",
@@ -698,23 +707,16 @@ window.PORQUE = {
    "17": "Entra Calidad porque el hallazgo sigue abierto aunque la causa este corregida: solo la revisora puede constatar la correccion y cerrarlo.",
    "18": "Carla abre el encargo para ver el hallazgo A que ella registro y la evidencia nueva que la correccion dejo en el expediente.",
    "19": "Aparece el formulario de cierre porque cerrar exige describir la correccion y elegir una evidencia RI-nn; no basta un clic para cerrar.",
-   "2": "Se rechaza porque RN-PT-93 reserva la compuerta C-EMI a un socio distinto del documentador: quien redacta el informe no puede aprobar su propio trabajo.",
    "20": "Se escribe la evidencia porque la practica de la firma exige dejar constancia verificable de como se corrigio, para la trazabilidad del expediente.",
    "21": "Con la evidencia RI-02 el hallazgo se cierra y RN-PT-92 recalcula el semaforo: sin hallazgos A ni B abiertos queda en verde.",
-   "22": "Vuelve la socia porque, cerrado el hallazgo y con el documento en Candidato, ya se cumplen las condiciones de la compuerta C-EMI.",
-   "23": "La socia abre el encargo para confirmar en el resumen el semaforo verde, cero residuos y el documento en Candidato antes de aprobar.",
-   "24": "C-EMI se aprueba porque se cumplen todas sus condiciones: socia distinta del documentador, sin hallazgos A, sin residuos y documento en Candidato.",
-   "3": "El cambio de usuario simula el relevo real entre roles; la bitacora registra quien actua en cada paso para probar la segregacion de funciones.",
-   "4": "La socia abre el encargo porque la aprobacion de la emision se hace desde el resumen, donde se ven compuertas, hallazgos y residuos.",
-   "5": "La socia es el rol correcto, pero C-EMI se bloquea porque RN-PT-92 marca rojo cualquier hallazgo A abierto y la firma no emite en rojo.",
-   "6": "Se rechaza porque solo Calidad cierra hallazgos (control interno de la firma): la socia no puede levantar el bloqueo que la revision independiente impuso.",
-   "7": "Vuelve el documentador porque corregir el fondo del hallazgo es tarea de elaboracion, no de la socia ni de la revisora de calidad.",
-   "8": "Se abre la matriz porque el hallazgo AL-DI senala que la declaracion informativa difiere del informe; la DI se corrige en la matriz de operaciones.",
-   "9": "Se corrige el metodo de la fila 2 porque el cotejo exige el mismo metodo en la matriz 1125 y en el informe local (R1125-15, RN-PT-87)."
+   "22": "Calidad emite el informe de revisi\u00f3n porque cerrar el hallazgo no basta: la emisi\u00f3n exige una revisi\u00f3n de calidad vigente, con su informe y su matriz de hallazgos en el expediente. Al cerrar el hallazgo cambi\u00f3 el estado de la revisi\u00f3n y por eso hay que emitirla.",
+   "23": "Vuelve la socia porque, cerrado el hallazgo y con el documento en Candidato, ya se cumplen las condiciones de la compuerta C-EMI.",
+   "24": "La socia abre el encargo para confirmar en el resumen el semaforo verde, cero residuos y el documento en Candidato antes de aprobar.",
+   "25": "C-EMI se aprueba porque se cumplen todas sus condiciones: socia distinta del documentador, sin hallazgos A, sin residuos y documento en Candidato."
   },
   "q": "Lograr que la emision del informe de SERVICIOS PRUEBA se apruebe solo cuando la persona correcta lo haga y el hallazgo A este cerrado con evidencia.",
   "r": "RN-PT-93 (C-EMI la aprueba un socio distinto del documentador), RN-PT-92 (A abierto es rojo), RN-PT-87 (cotejo AL-DI), RN-PT-61 (justificacion del metodo) y la compuerta C-EMI.",
-  "s": "El sistema bloquea la aprobacion de C-EMI a quien no es socio y a la socia mientras haya un hallazgo A abierto; obliga a corregir la causa en la matriz, reverificar el documento y que Calidad cierre con evidencia antes de aprobar. Como la correcci\u00f3n cambia la matriz, tambi\u00e9n exige regenerar el paquete 1125 antes de aprobar."
+  "s": "El sistema bloquea la aprobacion de C-EMI a quien no es socio y a la socia mientras haya un hallazgo A abierto; obliga a corregir la causa en la matriz, reverificar el documento y que Calidad cierre con evidencia y emita su informe de revisi\u00f3n antes de aprobar. Como la correcci\u00f3n cambia la matriz, tambi\u00e9n exige regenerar el paquete 1125 antes de aprobar."
  },
  "G03": {
   "p": {
@@ -805,10 +807,6 @@ window.PORQUE = {
  "G08": {
   "p": {
    "1": "El semaforo esta amarillo porque RN-PT-92 pinta amarillo cuando hay un hallazgo B abierto y ningun hallazgo A.",
-   "10": "La severidad C es menor (forma o estilo); RN-PT-92 la considera verde porque no afecta el fondo tecnico del informe.",
-   "11": "El tipo Formato clasifica el hallazgo para la bitacora de mejora continua; los tipos repetidos en tres encargos disparan la alerta RN-PT-94.",
-   "12": "La evidencia RI-01 es obligatoria incluso para una C porque RN-PT-91 no distingue severidades: ningun hallazgo se guarda sin RI-nn.",
-   "13": "El hallazgo C se guarda y el semaforo sigue verde porque RN-PT-92 solo lo cambia con hallazgos A (rojo) o B (amarillo).",
    "2": "Se rechaza porque solo Calidad cierra hallazgos: el gerente que dirige el encargo no puede levantar las observaciones de la revision independiente.",
    "3": "Entra Carla porque ella es la revisora de calidad del encargo, el unico rol con permiso para cerrar hallazgos.",
    "4": "Carla abre el encargo para ver el hallazgo B abierto y la evidencia de la correccion disponible en el expediente.",
@@ -816,7 +814,12 @@ window.PORQUE = {
    "6": "Se bloquea porque cerrar sin evidencia dejaria un hallazgo resuelto sin prueba; la practica de la firma exige constancia verificable de la correccion.",
    "7": "Se escribe la evidencia para que quien audite el expediente entienda que se corrigio y donde esta el soporte de la correccion.",
    "8": "Con la evidencia RI-06 el hallazgo se cierra y el semaforo pasa a verde porque ya no quedan hallazgos A ni B abiertos (RN-PT-92).",
-   "9": "Se registra otro hallazgo para demostrar que una severidad menor no cambia el color del semaforo del encargo."
+   "9": "Se registra otro hallazgo para demostrar que una severidad menor no cambia el color del semaforo del encargo.",
+   "10": "La severidad C es menor (forma o estilo); RN-PT-92 la considera verde porque no afecta el fondo tecnico del informe.",
+   "11": "El tipo Formato clasifica el hallazgo para la bitacora de mejora continua; los tipos repetidos en tres encargos disparan la alerta RN-PT-94.",
+   "12": "La evidencia RI-01 es obligatoria incluso para una C porque RN-PT-91 no distingue severidades: ningun hallazgo se guarda sin RI-nn.",
+   "13": "La capa C5 se elige porque sin capa el hallazgo no recibe c\u00f3digo, sea cual sea su severidad.",
+   "14": "El hallazgo C se guarda y el semaforo sigue verde porque RN-PT-92 solo lo cambia con hallazgos A (rojo) o B (amarillo)."
   },
   "q": "Cerrar un hallazgo de calidad con la persona y la evidencia correctas, y ver como cada severidad mueve el semaforo del encargo.",
   "r": "RN-PT-92: semaforo rojo con A abierto, amarillo con B sin A, verde con solo C o D. Practica de la firma: solo Calidad cierra hallazgos y con evidencia RI-nn de la correccion.",
@@ -842,13 +845,14 @@ window.PORQUE = {
    "2": "Aparece el formulario porque Calidad registra hallazgos con severidad, tipo y evidencia obligatorios en cada encargo.",
    "3": "El tipo AL-DI es la clave del caso: el sistema cuenta hallazgos por tipo para detectar patrones entre encargos (RN-PT-94).",
    "4": "La evidencia RI-07 es obligatoria por RN-PT-91; sin ella el hallazgo no existe y no cuenta para el patron de la mejora continua.",
-   "5": "Se guarda y el semaforo pasa a rojo porque es severidad A (RN-PT-92); con este ya son tres encargos con hallazgos AL-DI.",
-   "6": "La alerta aparece porque RN-PT-94 considera que tres encargos con el mismo tipo son un defecto del proceso, no un error individual.",
-   "7": "La propuesta va al 3.2 porque ese nodo (metodo) es donde el protocolo puede exigir el cotejo con la DI antes de aprobar la seccion.",
-   "8": "Entra Laura porque solo Metodologia modifica la biblioteca; Calidad propone y Metodologia decide (RF-MET-08).",
-   "9": "Aceptada por metodolog\u00eda, la propuesta se convierte en la versi\u00f3n 4 en aprobaci\u00f3n: todo cambio de la biblioteca pasa por las dos manos (RF-MET-08), tambi\u00e9n el que nace de un hallazgo.",
-   "10": "Entra la socia porque la versi\u00f3n no rige hasta que ella la apruebe.",
-   "12": "Sube a v4 con el control nuevo en el protocolo del 3.2. Los encargos activos siguen anclados a su versi\u00f3n (RN-PT-04) y los nuevos usan la v4."
+   "5": "El hallazgo lleva su capa de revisi\u00f3n porque el requerimiento lo cita por un c\u00f3digo C{capa}-{n}: con la capa elegida nace el c\u00f3digo con que aparecer\u00e1 en la matriz de hallazgos.",
+   "6": "Se guarda y el semaforo pasa a rojo porque es severidad A (RN-PT-92); con este ya son tres encargos con hallazgos AL-DI.",
+   "7": "La alerta aparece porque RN-PT-94 considera que tres encargos con el mismo tipo son un defecto del proceso, no un error individual.",
+   "8": "La propuesta va al 3.2 porque ese nodo (metodo) es donde el protocolo puede exigir el cotejo con la DI antes de aprobar la seccion.",
+   "9": "Entra Laura porque solo Metodologia modifica la biblioteca; Calidad propone y Metodologia decide (RF-MET-08).",
+   "10": "Aceptada por metodolog\u00eda, la propuesta se convierte en la versi\u00f3n 4 en aprobaci\u00f3n: todo cambio de la biblioteca pasa por las dos manos (RF-MET-08), tambi\u00e9n el que nace de un hallazgo.",
+   "11": "Entra la socia porque la versi\u00f3n no rige hasta que ella la apruebe.",
+   "13": "Sube a v4 con el control nuevo en el protocolo del 3.2. Los encargos activos siguen anclados a su versi\u00f3n (RN-PT-04) y los nuevos usan la v4."
   },
   "q": "Convertir un error que se repite en varios encargos en una mejora del protocolo de la biblioteca, para que no vuelva a pasar.",
   "r": "RN-PT-94: el mismo tipo de hallazgo en tres encargos genera una alerta de defecto del proceso. RF-MET-08: metodolog\u00eda prepara el cambio de la biblioteca y el socio lo aprueba. RN-PT-04: los encargos activos no cambian.",
@@ -964,12 +968,12 @@ window.PORQUE = {
   "p": {
    "1": "Cargar acuses est\u00e1 en el paso 3 porque, en el lenguaje del cliente, el paso 3 es \"presentar\": la presentaci\u00f3n ante la DIAN la hace el cliente, no la firma.",
    "13": "El informe local tiene su propio acuse (formato 1729) porque es una obligaci\u00f3n distinta aunque venza el mismo d\u00eda que la DI.",
-   "18": "Con el \u00faltimo acuse el encargo pasa a Presentado porque ya no queda obligaci\u00f3n del alcance sin soporte de presentaci\u00f3n.",
+   "18": "Con el \u00faltimo acuse todas las obligaciones quedan Presentadas porque ya no queda ninguna del alcance sin soporte de presentaci\u00f3n. El encargo sigue Entregado hasta que la socia lo cierre.",
    "4": "Sin el archivo no se registra porque el acuse es la prueba de la presentaci\u00f3n; el n\u00famero solo no demuestra nada.",
    "7": "La DI queda Presentada con qui\u00e9n carg\u00f3 el acuse, cu\u00e1ndo present\u00f3 y sobre qu\u00e9 versi\u00f3n: es la evidencia que la firma guarda.",
    "8": "El pa\u00eds por pa\u00eds queda Notificado sin cargar nada m\u00e1s porque la notificaci\u00f3n viaja en las casillas 37 a 44 del Formulario 120: su soporte es el mismo acuse de la declaraci\u00f3n."
   },
-  "q": "Que la cliente registre, con su soporte, los acuses que la DIAN le dio por cada obligaci\u00f3n para que el encargo quede formalmente Presentado y la firma lo sepa.",
+  "q": "Que la cliente registre, con su soporte, los acuses que la DIAN le dio por cada obligaci\u00f3n para que cada obligaci\u00f3n quede formalmente Presentada y la firma lo sepa.",
   "r": "La presentaci\u00f3n la hace el contribuyente; el estado Presentada solo nace con un acuse que tenga archivo, n\u00famero y fecha, sobre una versi\u00f3n publicada. Res. 227 art. 1.6.4.5 par. 1: quien declara notifica el pa\u00eds por pa\u00eds en las casillas 37 a 44 del Formulario 120.",
   "s": "El sistema muestra una fila por obligaci\u00f3n, pide el archivo del acuse, su n\u00famero y la fecha de presentaci\u00f3n, lee del archivo NIT, a\u00f1o y formulario y lo guarda en el expediente ligado a la versi\u00f3n publicada. La notificaci\u00f3n del pa\u00eds por pa\u00eds queda cubierta con el acuse de la declaraci\u00f3n informativa, porque va dentro de ella; al completar DI, IL e IM el encargo pasa a Presentado."
  },
@@ -1391,14 +1395,15 @@ window.PORQUE = {
    "3": "La severidad A se elige porque es la que bloquea la emisi\u00f3n; RN-PT-92 define que un A abierto pone el sem\u00e1foro en rojo.",
    "4": "El tipo AL-DI clasifica el error de c\u00e1lculo como inconsistencia entre an\u00e1lisis y declaraci\u00f3n, lo que RN-PT-87 considera motivo de bloqueo de C-EMI.",
    "5": "Se exige elegir la evidencia RI-07 porque RN-PT-91 no guarda hallazgos sin referencia de evidencia: todo hallazgo debe poder rastrearse al expediente.",
-   "6": "Al guardar, C-EMI vuelve sola a Pendiente y el sem\u00e1foro pasa a rojo porque RN-PT-105 se dispara autom\u00e1ticamente con un hallazgo A posterior a la aprobaci\u00f3n; la aprobaci\u00f3n original queda en el historial.",
-   "7": "El sistema cambia al gerente para probar que el bloqueo no depende de qui\u00e9n mira: el estado de la compuerta manda sobre cualquier rol.",
-   "8": "El documento abre con la marca de agua BORRADOR de nuevo porque RN-PT-89 la exige en todo lo no aprobado, y la compuerta ya no est\u00e1 aprobada.",
-   "9": "Se bloquea Publicar porque falta la aprobaci\u00f3n C-EMI del socio: el hallazgo A la revirti\u00f3 y RN-PT-87 impide emitir mientras exista un A abierto."
+   "6": "El hallazgo lleva su capa de revisi\u00f3n porque el requerimiento lo cita por un c\u00f3digo C{capa}-{n}: con la capa elegida nace el c\u00f3digo con que aparecer\u00e1 en la matriz de hallazgos.",
+   "7": "Al guardar, C-EMI vuelve sola a Pendiente y el sem\u00e1foro pasa a rojo porque RN-PT-105 se dispara autom\u00e1ticamente con un hallazgo A posterior a la aprobaci\u00f3n; la aprobaci\u00f3n original queda en el historial.",
+   "8": "El sistema cambia al gerente para probar que el bloqueo no depende de qui\u00e9n mira: el estado de la compuerta manda sobre cualquier rol.",
+   "9": "El documento abre con la marca de agua BORRADOR de nuevo porque RN-PT-89 la exige en todo lo no aprobado, y la compuerta ya no est\u00e1 aprobada.",
+   "10": "Se bloquea Publicar porque falta la aprobaci\u00f3n C-EMI del socio: el hallazgo A la revirti\u00f3 y RN-PT-87 impide emitir mientras exista un A abierto."
   },
   "q": "La revisora de calidad quiere registrar un hallazgo A encontrado despu\u00e9s de aprobada la emisi\u00f3n y evitar que el informe se publique con el error.",
   "r": "RN-PT-105 aplicada de forma autom\u00e1tica (compuerta Aprobada vuelve a Pendiente), RN-PT-91 hallazgo con evidencia RI-nn, RN-PT-92 sem\u00e1foro rojo con A abierto y RN-PT-87 bloquea C-EMI con hallazgo A.",
-  "s": "El sistema exige severidad, tipo y evidencia para guardar el hallazgo; al ser A, devuelve C-EMI a Pendiente con el motivo, pone el sem\u00e1foro en rojo, avisa a la socia y bloquea el bot\u00f3n Publicar del gerente."
+  "s": "El sistema exige severidad, capa, tipo y evidencia para guardar el hallazgo; al ser A, devuelve C-EMI a Pendiente con el motivo, pone el sem\u00e1foro en rojo, avisa a la socia y bloquea el bot\u00f3n Publicar del gerente."
  },
  "NV-B04": {
   "q": "El cliente encontr\u00f3 un error en el informe ya publicado. Hay que corregirlo sin tocar la versi\u00f3n que ya se entreg\u00f3.",
@@ -1422,7 +1427,7 @@ window.PORQUE = {
    "15": "Entra calidad porque quien corrigi\u00f3 no puede revisar su propia correcci\u00f3n (RN-PT-93).",
    "16": "La ficha avisa que la versi\u00f3n 2 est\u00e1 corregida y espera la revisi\u00f3n de calidad.",
    "17": "El sistema muestra qu\u00e9 cambi\u00f3 frente a la versi\u00f3n 1 porque calidad revisa la diferencia.",
-   "18": "Con la conclusi\u00f3n escrita la correcci\u00f3n queda revisada.",
+   "18": "Con la conclusi\u00f3n escrita la correcci\u00f3n queda revisada y el sistema deja emitida la ronda de revisi\u00f3n de calidad de la versi\u00f3n 2: la emisi\u00f3n exige una revisi\u00f3n vigente y la de la versi\u00f3n 1 ya no lo era.",
    "19": "Entra la socia porque ahora s\u00ed hay algo que aprobar.",
    "20": "La compuerta de emisi\u00f3n ya no tiene pendientes.",
    "21": "La socia aprueba la emisi\u00f3n de la versi\u00f3n 2.",
@@ -2685,42 +2690,46 @@ window.PORQUE = {
  },
  "h10": {
   "p": {
-   "10": "Pasa a Candidato porque el cotejo ya no tiene diferencias y se cumplen las dem\u00e1s condiciones de RN-PT-86.",
-   "11": "El cierre exige evidencia porque el hallazgo se cierra probando la correcci\u00f3n, no declar\u00e1ndola; el soporte va al expediente.",
-   "12": "El sem\u00e1foro vuelve a verde porque RN-PT-92 lo recalcula sin hallazgos A ni B abiertos.",
-   "13": "El F-C3 lo guarda el documentador porque es quien elabora el an\u00e1lisis; la socia no lo diligencia porque despu\u00e9s es ella quien aprueba la emisi\u00f3n (RN-PT-93).",
-   "14": "El paquete se regenera porque RN-PT-81 lo dej\u00f3 Desactualizado al cambiar el m\u00e9todo: la declaraci\u00f3n debe salir con el mismo m\u00e9todo e indicador del informe.",
-   "15": "El chequeo del an\u00e1lisis queda en verde porque el F-C3 est\u00e1 guardado con justificaci\u00f3n y descarte (RN-PT-61); con el paquete vigente y sin compuertas pendientes ya no hay nada que bloquee C-EMI.",
-   "16": "La emisi\u00f3n queda aprobada con fecha porque C-EMI es un acto del socio, auditable, que habilita al gerente para publicar (P-14).",
    "2": "El hallazgo no se guarda porque RN-PT-91 exige referencia RI-nn: sin evidencia del expediente no hay forma de verificar ni corregir lo se\u00f1alado.",
+   "3": "La capa (C2) entra al c\u00f3digo del hallazgo: nace como C2-1 y as\u00ed se cita en la matriz de hallazgos. Sin capa no se guarda.",
    "4": "El sem\u00e1foro pasa a rojo porque RN-PT-92 lo define as\u00ed con un A abierto; B da amarillo y C o D no lo cambian.",
    "5": "El documentador no aprueba porque RN-PT-93 reserva C-EMI a un socio distinto de quien document\u00f3: nadie revisa su propio trabajo.",
    "6": "C-EMI no pasa porque la nota 10 devuelve a elaboraci\u00f3n mientras haya un hallazgo A abierto; el sem\u00e1foro rojo lo refleja (RN-PT-92).",
    "7": "La socia no cierra porque el control de cierre es de calidad (PRO-RAL-01): quien encontr\u00f3 el hallazgo verifica la correcci\u00f3n con evidencia.",
-   "8": "La verificaci\u00f3n detecta TU frente a CA porque RN-PT-87 coteja AL y DI campo por campo; una diferencia de m\u00e9todo es severidad A y bloquea Candidato y C-EMI."
+   "8": "La verificaci\u00f3n detecta TU frente a CA porque RN-PT-87 coteja AL y DI campo por campo; una diferencia de m\u00e9todo es severidad A y bloquea Candidato y C-EMI.",
+   "10": "El an\u00e1lisis va antes de volver a verificar porque la verificaci\u00f3n coteja el informe contra el paquete vigente de la declaraci\u00f3n. El F-C3 lo guarda el documentador porque es quien elabora el an\u00e1lisis; la socia no lo diligencia porque despu\u00e9s es ella quien aprueba la emisi\u00f3n (RN-PT-93).",
+   "11": "El paquete se regenera porque RN-PT-81 lo dej\u00f3 Desactualizado al cambiar el m\u00e9todo: la declaraci\u00f3n debe salir con el mismo m\u00e9todo e indicador del informe.",
+   "12": "Pasa a Candidato porque el cotejo ya no tiene diferencias y se cumplen las dem\u00e1s condiciones de RN-PT-86.",
+   "13": "El cierre exige evidencia porque el hallazgo se cierra probando la correcci\u00f3n, no declar\u00e1ndola; el soporte va al expediente.",
+   "14": "El sem\u00e1foro vuelve a verde porque RN-PT-92 lo recalcula sin hallazgos A ni B abiertos.",
+   "15": "El informe de revisi\u00f3n cierra la ronda de calidad: deja en el expediente el informe y la matriz de hallazgos con el sem\u00e1foro del momento. La socia no puede aprobar sin una revisi\u00f3n vigente, y la revisi\u00f3n deja de valer si despu\u00e9s cambia el documento o el estado de un hallazgo.",
+   "16": "El chequeo del an\u00e1lisis queda en verde porque el F-C3 est\u00e1 guardado con justificaci\u00f3n y descarte (RN-PT-61); con el paquete vigente y sin compuertas pendientes ya no hay nada que bloquee C-EMI.",
+   "17": "La emisi\u00f3n queda aprobada con fecha porque C-EMI es un acto del socio, auditable, que habilita al gerente para publicar (P-14)."
   },
-  "q": "Pasar de la revisi\u00f3n de calidad a la emisi\u00f3n: registrar y cerrar un hallazgo con evidencia, corregir el cotejo AL-DI y aprobar C-EMI.",
+  "q": "Pasar de la revisi\u00f3n de calidad a la emisi\u00f3n: registrar y cerrar un hallazgo con evidencia, corregir el cotejo AL-DI, emitir el informe de revisi\u00f3n y aprobar C-EMI.",
   "r": "RN-PT-91 (evidencia RI-nn), RN-PT-92 (sem\u00e1foro), RN-PT-93 (socio distinto del documentador), RN-PT-87 (cotejo AL-DI, art. 260-11) y compuerta C-EMI de la nota 10.",
-  "s": "El sistema rechaza hallazgos sin evidencia, pone el sem\u00e1foro seg\u00fan la severidad, impide que el documentador o la socia cierren o aprueben fuera de su rol, detecta m\u00e9todos distintos entre DI e informe, exige el paquete de la declaraci\u00f3n vigente y aprueba la emisi\u00f3n solo con todo limpio."
+  "s": "El sistema rechaza hallazgos sin evidencia, pone el sem\u00e1foro seg\u00fan la severidad, impide que el documentador o la socia cierren o aprueben fuera de su rol, detecta m\u00e9todos distintos entre DI e informe, exige el paquete de la declaraci\u00f3n vigente y la revisi\u00f3n de calidad emitida, y aprueba la emisi\u00f3n solo con todo limpio."
  },
  "h11": {
   "p": {
-   "10": "El encargo pasa a Presentado porque todas las obligaciones tienen acuse, y el pa\u00eds por pa\u00eds queda Notificado con el de la declaraci\u00f3n; ECOREX no presenta, registra la prueba de que el cliente present\u00f3.",
-   "12": "El worker dispara solo los flujos con fecha cumplida porque cada uno tiene d\u00edas de anticipaci\u00f3n frente al vencimiento (RN-PT-24); el correo va sin cifras (RN-PT-96).",
-   "13": "La calculadora muestra base, tarifa, tope y norma porque el art. 260-11 fija la extemporaneidad por mes con topes en UVT y la reducci\u00f3n no depende de subsanar: en la extemporaneidad solo cabe la del art. 640, seg\u00fan los antecedentes.",
-   "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina holgura, pendientes vencidos y hallazgos A (nota 13, secci\u00f3n 9).",
-   "15": "Tres encargos pasan a rojo porque la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa al avanzar 40 d\u00edas.",
-   "16": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas; hoy solo el hallazgo A de SERVICIOS PRUEBA lo activa.",
    "3": "La versi\u00f3n es inmutable y con huella porque RN-PT-89 lo exige: lo entregado al cliente debe poder probarse igual a\u00f1os despu\u00e9s; un cambio nace como versi\u00f3n nueva.",
    "5": "El enlace vence en 15 minutos y la descarga queda con usuario e IP porque RN-PT-97 audita toda descarga y limita la vida de los enlaces firmados.",
    "6": "El enlace vencido no sirve porque RN-PT-97 fija 15 minutos; generar uno nuevo deja otro registro en la bit\u00e1cora.",
    "7": "La firma ve cada descarga e intento porque la auditor\u00eda de RN-PT-97 es evidencia de qu\u00e9 recibi\u00f3 el cliente y cu\u00e1ndo.",
    "8": "Cada obligaci\u00f3n tiene su propio acuse porque se presentan por separado; el di\u00e1logo dice cu\u00e1l se espera (formulario, NIT, a\u00f1o y versi\u00f3n publicada).",
-   "9": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n: aceptar cualquier n\u00famero dejar\u00eda como Presentado un encargo sin prueba. El rechazo queda en la bit\u00e1cora."
+   "9": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n: aceptar cualquier n\u00famero dejar\u00eda como Presentada una obligaci\u00f3n sin prueba. El rechazo queda en la bit\u00e1cora.",
+   "10": "Cada obligaci\u00f3n queda Presentada porque tiene su acuse, y el pa\u00eds por pa\u00eds queda Notificado con el de la declaraci\u00f3n; ECOREX no presenta, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado: cerrarlo es una decisi\u00f3n de la socia.",
+   "12": "El worker dispara solo los flujos con fecha cumplida porque cada uno tiene d\u00edas de anticipaci\u00f3n frente al vencimiento (RN-PT-24); el correo va sin cifras (RN-PT-96).",
+   "13": "La calculadora muestra base, tarifa, tope y norma porque el art. 260-11 fija la extemporaneidad por mes con topes en UVT y la reducci\u00f3n no depende de subsanar: en la extemporaneidad solo cabe la del art. 640, seg\u00fan los antecedentes.",
+   "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina holgura, pendientes vencidos y hallazgos A (nota 13, secci\u00f3n 9).",
+   "15": "Tres encargos pasan a rojo porque la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa al avanzar 40 d\u00edas.",
+   "16": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas; hoy solo el hallazgo A de SERVICIOS PRUEBA lo activa.",
+   "18": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice adem\u00e1s cu\u00e1ndo se archiva y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, que son par\u00e1metros.",
+   "19": "Cerrado queda en solo consulta porque lo presentado ante la DIAN no se modifica: una correcci\u00f3n o un requerimiento se tramitan aparte, con su propio rastro."
   },
-  "q": "Publicar una versi\u00f3n inmutable, que la cliente descargue con enlaces cortos y cargue acuses, y vigilar la cartera y la exposici\u00f3n a sanciones.",
+  "q": "Publicar una versi\u00f3n inmutable, que la cliente descargue con enlaces cortos y cargue acuses, vigilar la cartera y la exposici\u00f3n a sanciones, y cerrar el encargo.",
   "r": "RN-PT-89 (publicado inmutable), RN-PT-97 (enlaces de 15 minutos y auditor\u00eda), programador de flujos de la nota 10, sem\u00e1foro del encargo (RN-PT-92 y holgura) y sanciones del art. 260-11.",
-  "s": "El sistema publica con huella y no sobrescribe, vence los enlaces a los 15 minutos, rechaza acuses que no corresponden a la obligaci\u00f3n, dispara flujos por fecha, calcula la sanci\u00f3n con su norma y recalcula el sem\u00e1foro de la cartera por holgura y hallazgos a medida que el reloj avanza; lo presentado sale de las listas de riesgo."
+  "s": "El sistema publica con huella y no sobrescribe, vence los enlaces a los 15 minutos, rechaza acuses que no corresponden a la obligaci\u00f3n, dispara flujos por fecha, calcula la sanci\u00f3n con su norma y recalcula el sem\u00e1foro de la cartera por holgura y hallazgos a medida que el reloj avanza; lo presentado sale de las listas de riesgo y el encargo solo se cierra cuando la socia lo decide, con todos los acuses."
  },
  "h12": {
   "p": {
@@ -3071,41 +3080,45 @@ window.PORQUE = {
    "120": "C-AM la decide la socia porque es un juicio: si los insumos del grupo alcanzan para sostener el informe maestro. El sistema muestra qu\u00e9 hay y qu\u00e9 falta, pero no decide.",
    "121": "La compuerta queda con nombre, fecha y motivo porque toda decisi\u00f3n de compuerta es auditable; sin C-AM aprobada la emisi\u00f3n no pasa.",
    "124": "El hallazgo no se guarda porque RN-PT-91 exige referencia de evidencia RI-nn: un hallazgo sin soporte no es verificable ni defendible ante una revisi\u00f3n posterior.",
-   "125": "El hallazgo lleva un soporte del expediente (su RI) para que la objeci\u00f3n se pueda comprobar: aqu\u00ed la consulta de la base de comparables, donde consta la actividad del comparable objetado. El sem\u00e1foro cambia porque RN-PT-92 lo pone en rojo con un hallazgo A abierto: calidad manda sobre la emisi\u00f3n mientras no se corrija.",
-   "126": "C-EMI no pasa porque la nota 10 y RN-PT-92 impiden emitir con un hallazgo A abierto: el flujo devuelve el encargo a elaboraci\u00f3n.",
-   "127": "El documentador no puede aprobar porque RN-PT-93 exige que C-EMI la apruebe un socio distinto de quien document\u00f3: segregaci\u00f3n de funciones.",
-   "128": "Solo calidad cierra porque el ciclo de hallazgos (PRO-RAL-01) pide control de cierre independiente con evidencia de la correcci\u00f3n; el autor no se revisa a s\u00ed mismo.",
-   "129": "El hallazgo A deja la emisi\u00f3n bloqueada (RN-PT-92) todo el tiempo que tarde la correcci\u00f3n: el reloj corre, el sem\u00e1foro sigue en rojo y nadie puede aprobar por encima de calidad.",
-   "131": "Las secciones y el paquete pasan a Desactualizado porque RN-PT-81 marca todo lo que usa un dato can\u00f3nico que cambi\u00f3; el documento sale de Candidato porque ya no est\u00e1 verificado.",
-   "132": "La confirmaci\u00f3n cae porque estaba atada a la mediana anterior: con otro rango la cifra confirmada ya no es la que resulta, y el sistema no la lleva a la declaraci\u00f3n sin que alguien la mire de nuevo.",
-   "134": "El ajuste confirmado con el rango vigente es el que leer\u00e1n el 3.10 y la casilla 86, para que informe y declaraci\u00f3n digan la misma cifra (R1125-15).",
-   "137": "La verificaci\u00f3n coteja el informe contra el paquete de la declaraci\u00f3n, campo por campo (RN-PT-87). Con el paquete Desactualizado (RN-PT-81) ese cotejo dir\u00eda que todo cuadra contra cifras viejas; por eso el sistema se detiene y pide generarlo de nuevo antes de verificar.",
-   "138": "El paquete se regenera porque el 1125 lleva el rango y el ajuste (casillas 78 a 86): con el rango vigente la declaraci\u00f3n y el informe dicen la misma cifra (R1125-15).",
-   "139": "Vuelve a Candidato porque la verificaci\u00f3n cruzada (RN-PT-86) se repite sobre la versi\u00f3n nueva y encuentra cero residuos y cero diferencias con la declaraci\u00f3n.",
-   "142": "El cierre queda con qui\u00e9n, cu\u00e1ndo y evidencia porque el hallazgo es parte de la bit\u00e1cora de calidad; el sem\u00e1foro se recalcula seg\u00fan RN-PT-92.",
-   "144": "La socia ve la cifra antes de aprobar porque el ajuste a la mediana cambia la renta del cliente: es una decisi\u00f3n de la firma, no un dato t\u00e9cnico escondido en un cap\u00edtulo. La pantalla dice qui\u00e9n lo confirm\u00f3, cu\u00e1ndo y con qu\u00e9 rango. Esta vista es una propuesta de la maqueta para validar con la firma.",
-   "145": "C-EMI pasa porque se cumplen todas sus condiciones: sin hallazgos A abiertos (RN-PT-92), sin residuos (RN-PT-88), documento en Candidato (RN-PT-86), paquete de la declaraci\u00f3n vigente (RN-PT-81), informe maestro cubierto, notificaci\u00f3n completa, C-AM y C-EXT decididas y un socio distinto del documentador (RN-PT-93). La bit\u00e1cora deja dicho que aprob\u00f3 con el ajuste a la vista.",
-   "146": "La calculadora muestra la sanci\u00f3n con su fuente porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o; la reducci\u00f3n es la del art. 640 del ET y el m\u00ednimo se respeta despu\u00e9s de reducir. Es una estimaci\u00f3n de exposici\u00f3n, no una liquidaci\u00f3n.",
-   "148": "La versi\u00f3n publicada lleva huella y es inmutable porque RN-PT-89 lo exige; el aviso sale sin adjuntos porque RN-PT-96 proh\u00edbe archivos y cifras en correos.",
-   "150": "El enlace vence a los 15 minutos porque RN-PT-97 exige enlaces firmados de corta vida y registro de cada descarga con usuario, fecha e IP.",
-   "151": "El enlace vencido se rechaza y queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga e intento: un enlace reenviado por correo no debe servir indefinidamente.",
-   "152": "El cliente ve el resultado en el portal porque la cifra afecta su declaraci\u00f3n de renta y no deber\u00eda enterarse busc\u00e1ndola en un cap\u00edtulo del informe. Se muestra solo dentro del portal: RN-PT-96 proh\u00edbe cifras en los correos. Esta vista es una propuesta de la maqueta para validar con la firma.",
-   "153": "\u00abEnterado\u00bb deja escrito qui\u00e9n lo vio y cu\u00e1ndo: si despu\u00e9s hay diferencias sobre el ajuste, la firma puede mostrar que el cliente lo conoci\u00f3 antes de presentar.",
-   "154": "Los recordatorios salen 7, 3 y 1 d\u00eda antes del vencimiento (RN-PT-24; los d\u00edas se configuran en los par\u00e1metros del a\u00f1o) y solo mientras el encargo no est\u00e9 presentado. Van al equipo y al cliente, sin cifras.",
-   "155": "RN-PT-23 pide verificar el RUT y la firma electr\u00f3nica a m\u00e1s tardar tres d\u00edas h\u00e1biles antes del vencimiento, porque son los dos motivos por los que un cliente no logra presentar el \u00faltimo d\u00eda. El sistema crea la tarea ese d\u00eda; si nadie la marca, al d\u00eda siguiente sube a la socia.",
-   "156": "La tarea es del cliente porque el RUT y la firma electr\u00f3nica son suyos: la firma no puede verificarlos por \u00e9l, solo ver si la marc\u00f3 y cu\u00e1ndo.",
-   "157": "El sistema no presenta ante la DIAN: el cliente lo hace con su firma electr\u00f3nica y despu\u00e9s carga el acuse. Presentar dos d\u00edas antes del vencimiento deja margen por si la DIAN rechaza el archivo.",
-   "158": "El di\u00e1logo dice qu\u00e9 acuse se espera porque el acuse es la prueba de que el cliente present\u00f3 esa obligaci\u00f3n y no otra: formulario, NIT, a\u00f1o y la versi\u00f3n publicada.",
-   "159": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n; aceptar cualquier n\u00famero dejar\u00eda como Presentado un encargo sin prueba. El rechazo queda en la bit\u00e1cora.",
-   "160": "La obligaci\u00f3n pasa a Presentada porque el acuse corresponde y queda ligado a la versi\u00f3n publicada. El pa\u00eds por pa\u00eds queda Notificado con ese acuse porque la notificaci\u00f3n va dentro de la declaraci\u00f3n.",
-   "161": "El encargo queda Presentado porque todas sus obligaciones tienen acuse; ECOREX no presenta ante la DIAN, registra la prueba de que el cliente present\u00f3.",
-   "163": "Las tarjetas terminan en Presentado porque el estado del flujo BPMN mueve la columna del tablero; nadie las arrastr\u00f3 a mano.",
-   "165": "La biblioteca cuenta hallazgos por tipo porque RN-PT-94 alerta un defecto del proceso cuando el mismo tipo aparece en tres encargos; con dos a\u00fan no se enciende.",
-   "166": "La cartera cuenta el encargo en Presentados porque ya tiene todos sus acuses y no le queda vencimiento pendiente. Los dem\u00e1s encargos no se movieron mientras el reloj avanz\u00f3 seis meses: el sem\u00e1foro se recalcula con la holgura y los hallazgos, y por eso pasan a amarillo o a rojo."
+   "125": "El hallazgo lleva un soporte del expediente (su RI) para que la objeci\u00f3n se pueda comprobar: aqu\u00ed la consulta de la base de comparables, donde consta la actividad del comparable objetado. La capa C6 (consultas externas) le da el c\u00f3digo C6-1 y solo cabe porque este encargo s\u00ed tuvo una consulta autorizada. El sem\u00e1foro cambia porque RN-PT-92 lo pone en rojo con un hallazgo A abierto: calidad manda sobre la emisi\u00f3n mientras no se corrija.",
+   "126": "La ronda de revisi\u00f3n se cierra aunque haya un hallazgo abierto porque el informe de revisi\u00f3n deja constancia de lo que Calidad encontr\u00f3 en esta versi\u00f3n: el informe y la matriz de hallazgos entran al expediente con el sem\u00e1foro en rojo. No habilita la emisi\u00f3n; la documenta.",
+   "127": "C-EMI no pasa porque la nota 10 y RN-PT-92 impiden emitir con un hallazgo A abierto: el flujo devuelve el encargo a elaboraci\u00f3n.",
+   "128": "El documentador no puede aprobar porque RN-PT-93 exige que C-EMI la apruebe un socio distinto de quien document\u00f3: segregaci\u00f3n de funciones.",
+   "129": "Solo calidad cierra porque el ciclo de hallazgos (PRO-RAL-01) pide control de cierre independiente con evidencia de la correcci\u00f3n; el autor no se revisa a s\u00ed mismo.",
+   "130": "El hallazgo A deja la emisi\u00f3n bloqueada (RN-PT-92) todo el tiempo que tarde la correcci\u00f3n: el reloj corre, el sem\u00e1foro sigue en rojo y nadie puede aprobar por encima de calidad.",
+   "132": "Las secciones y el paquete pasan a Desactualizado porque RN-PT-81 marca todo lo que usa un dato can\u00f3nico que cambi\u00f3; el documento sale de Candidato porque ya no est\u00e1 verificado.",
+   "133": "La confirmaci\u00f3n cae porque estaba atada a la mediana anterior: con otro rango la cifra confirmada ya no es la que resulta, y el sistema no la lleva a la declaraci\u00f3n sin que alguien la mire de nuevo.",
+   "135": "El ajuste confirmado con el rango vigente es el que leer\u00e1n el 3.10 y la casilla 86, para que informe y declaraci\u00f3n digan la misma cifra (R1125-15).",
+   "138": "La verificaci\u00f3n coteja el informe contra el paquete de la declaraci\u00f3n, campo por campo (RN-PT-87). Con el paquete Desactualizado (RN-PT-81) ese cotejo dir\u00eda que todo cuadra contra cifras viejas; por eso el sistema se detiene y pide generarlo de nuevo antes de verificar.",
+   "139": "El paquete se regenera porque el 1125 lleva el rango y el ajuste (casillas 78 a 86): con el rango vigente la declaraci\u00f3n y el informe dicen la misma cifra (R1125-15).",
+   "140": "Vuelve a Candidato porque la verificaci\u00f3n cruzada (RN-PT-86) se repite sobre la versi\u00f3n nueva y encuentra cero residuos y cero diferencias con la declaraci\u00f3n.",
+   "143": "El cierre queda con qui\u00e9n, cu\u00e1ndo y evidencia porque el hallazgo es parte de la bit\u00e1cora de calidad; el sem\u00e1foro se recalcula seg\u00fan RN-PT-92.",
+   "144": "Hace falta una segunda revisi\u00f3n porque la primera describ\u00eda un documento con un hallazgo A abierto, y desde entonces cambiaron el rango, el ajuste y tres secciones. La nueva trae el control de cierre: qu\u00e9 pas\u00f3 con cada hallazgo de la ronda anterior. Sin revisi\u00f3n vigente la socia no puede aprobar.",
+   "146": "La socia ve la cifra antes de aprobar porque el ajuste a la mediana cambia la renta del cliente: es una decisi\u00f3n de la firma, no un dato t\u00e9cnico escondido en un cap\u00edtulo. La pantalla dice qui\u00e9n lo confirm\u00f3, cu\u00e1ndo y con qu\u00e9 rango. Esta vista es una propuesta de la maqueta para validar con la firma.",
+   "147": "C-EMI pasa porque se cumplen todas sus condiciones: sin hallazgos A abiertos (RN-PT-92), sin residuos (RN-PT-88), documento en Candidato (RN-PT-86), paquete de la declaraci\u00f3n vigente (RN-PT-81), informe maestro cubierto, notificaci\u00f3n completa, C-AM y C-EXT decididas y un socio distinto del documentador (RN-PT-93). La bit\u00e1cora deja dicho que aprob\u00f3 con el ajuste a la vista.",
+   "148": "La calculadora muestra la sanci\u00f3n con su fuente porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o; la reducci\u00f3n es la del art. 640 del ET y el m\u00ednimo se respeta despu\u00e9s de reducir. Es una estimaci\u00f3n de exposici\u00f3n, no una liquidaci\u00f3n.",
+   "150": "La versi\u00f3n publicada lleva huella y es inmutable porque RN-PT-89 lo exige; el aviso sale sin adjuntos porque RN-PT-96 proh\u00edbe archivos y cifras en correos.",
+   "152": "El enlace vence a los 15 minutos porque RN-PT-97 exige enlaces firmados de corta vida y registro de cada descarga con usuario, fecha e IP.",
+   "153": "El enlace vencido se rechaza y queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga e intento: un enlace reenviado por correo no debe servir indefinidamente.",
+   "154": "El cliente ve el resultado en el portal porque la cifra afecta su declaraci\u00f3n de renta y no deber\u00eda enterarse busc\u00e1ndola en un cap\u00edtulo del informe. Se muestra solo dentro del portal: RN-PT-96 proh\u00edbe cifras en los correos. Esta vista es una propuesta de la maqueta para validar con la firma.",
+   "155": "\u00abEnterado\u00bb deja escrito qui\u00e9n lo vio y cu\u00e1ndo: si despu\u00e9s hay diferencias sobre el ajuste, la firma puede mostrar que el cliente lo conoci\u00f3 antes de presentar.",
+   "156": "Los recordatorios salen 7, 3 y 1 d\u00eda antes del vencimiento (RN-PT-24; los d\u00edas se configuran en los par\u00e1metros del a\u00f1o) y solo mientras el encargo no est\u00e9 presentado. Van al equipo y al cliente, sin cifras.",
+   "157": "RN-PT-23 pide verificar el RUT y la firma electr\u00f3nica a m\u00e1s tardar tres d\u00edas h\u00e1biles antes del vencimiento, porque son los dos motivos por los que un cliente no logra presentar el \u00faltimo d\u00eda. El sistema crea la tarea ese d\u00eda; si nadie la marca, al d\u00eda siguiente sube a la socia.",
+   "158": "La tarea es del cliente porque el RUT y la firma electr\u00f3nica son suyos: la firma no puede verificarlos por \u00e9l, solo ver si la marc\u00f3 y cu\u00e1ndo.",
+   "159": "El sistema no presenta ante la DIAN: el cliente lo hace con su firma electr\u00f3nica y despu\u00e9s carga el acuse. Presentar dos d\u00edas antes del vencimiento deja margen por si la DIAN rechaza el archivo.",
+   "160": "El di\u00e1logo dice qu\u00e9 acuse se espera porque el acuse es la prueba de que el cliente present\u00f3 esa obligaci\u00f3n y no otra: formulario, NIT, a\u00f1o y la versi\u00f3n publicada.",
+   "161": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n; aceptar cualquier n\u00famero dejar\u00eda como Presentada una obligaci\u00f3n sin prueba. El rechazo queda en la bit\u00e1cora.",
+   "162": "La obligaci\u00f3n pasa a Presentada porque el acuse corresponde y queda ligado a la versi\u00f3n publicada. El pa\u00eds por pa\u00eds queda Notificado con ese acuse porque la notificaci\u00f3n va dentro de la declaraci\u00f3n.",
+   "163": "Todas las obligaciones quedan Presentadas porque cada una tiene su acuse; ECOREX no presenta ante la DIAN, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado hasta que la socia lo cierre.",
+   "165": "Las tarjetas terminan en la columna Presentado porque el estado del flujo BPMN mueve la columna del tablero; nadie las arrastr\u00f3 a mano.",
+   "167": "La biblioteca cuenta hallazgos por tipo porque RN-PT-94 alerta un defecto del proceso cuando el mismo tipo aparece en tres encargos; con dos a\u00fan no se enciende.",
+   "168": "La cartera cuenta el encargo en Presentados porque ya tiene todos sus acuses y no le queda vencimiento pendiente; por estado figura en Entregado, a la espera del cierre. Los dem\u00e1s encargos no se movieron mientras el reloj avanz\u00f3 seis meses: el sem\u00e1foro se recalcula con la holgura y los hallazgos, y por eso pasan a amarillo o a rojo.",
+   "170": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice cu\u00e1ndo se archiva solo y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, los dos como par\u00e1metros.",
+   "171": "Cerrado queda en solo consulta porque lo presentado ante la DIAN no se modifica. A los 30 d\u00edas el sistema lo archiva sin que nadie lo pida; una correcci\u00f3n o un requerimiento de la DIAN se tramitan aparte."
   },
   "q": "Llevar un encargo nuevo de EXPORTADORA DEMO de punta a punta y con el calendario de un a\u00f1o normal: se crea en marzo, los flujos se disparan en sus fechas de junio y julio, el cliente entrega en junio, la firma elabora en julio y agosto y el cliente presenta en septiembre, viendo cada control que el sistema aplica.",
-  "r": "Proceso del encargo de la nota 10 (del alta a la presentaci\u00f3n, con las compuertas C-ARR, C-AM, C-EXT y C-EMI, cada una decidida por una persona; la maqueta termina en Presentado y no recorre la entrega final, el cierre ni el archivo) y reglas RN-PT de la nota 13, sobre los art\u00edculos 260-1 a 260-11 del ET.",
-  "s": "El sistema calcula la sujeci\u00f3n con la UVT del a\u00f1o (preliminar hasta que el cliente entrega sus cifras), ancla la biblioteca, dispara cada flujo en su fecha, exige insumos aceptados antes de analizar, deja cada compuerta en manos de quien debe decidirla, cruza matriz, rango, documento y paquete de la declaraci\u00f3n, le muestra el ajuste a la socia y al cliente, y solo deja emitir cuando no hay hallazgos A, residuos, compuertas pendientes ni diferencias con la declaraci\u00f3n."
+  "r": "Proceso del encargo de la nota 10 (del alta a la presentaci\u00f3n, con las compuertas C-ARR, C-AM, C-EXT y C-EMI, cada una decidida por una persona; la temporada termina con el cierre que firma la socia; el archivo llega solo 30 d\u00edas despu\u00e9s) y reglas RN-PT de la nota 13, sobre los art\u00edculos 260-1 a 260-11 del ET.",
+  "s": "El sistema calcula la sujeci\u00f3n con la UVT del a\u00f1o (preliminar hasta que el cliente entrega sus cifras), ancla la biblioteca, dispara cada flujo en su fecha, exige insumos aceptados antes de analizar, deja cada compuerta en manos de quien debe decidirla, cruza matriz, rango, documento y paquete de la declaraci\u00f3n, le muestra el ajuste a la socia y al cliente, solo deja emitir cuando no hay hallazgos A, residuos, compuertas pendientes ni diferencias con la declaraci\u00f3n y Calidad emiti\u00f3 su revisi\u00f3n, y solo deja cerrar con el acuse de todas las obligaciones."
  },
  "D05": {
   "q": "Declarar ante la DIAN a un vinculado del exterior que de verdad no tiene n\u00famero de identificaci\u00f3n fiscal, sin inventarle uno.",
@@ -3323,5 +3336,223 @@ window.PORQUE = {
   "q": "Que la notificaci\u00f3n no se llene con datos de un formulario que el cliente no ha entregado.",
   "r": "RN-PT-82 (nada sin fuente en el expediente) y RN-PT-85 (el formulario fuente debe estar aceptado).",
   "s": "El sistema solo trae la entidad que presenta desde un F6 aceptado; si est\u00e1 pendiente o devuelto lo dice y deja la notificaci\u00f3n como estaba."
+ },
+ "CA-01": {
+  "p": {
+   "3": "La severidad D es una observaci\u00f3n: queda escrita en la matriz de hallazgos pero no mueve el sem\u00e1foro ni bloquea la emisi\u00f3n.",
+   "7": "Sin capa no se guarda porque el c\u00f3digo del hallazgo se arma con ella (C{capa}-{n}): sin capa no tendr\u00eda c\u00f3mo citarse en el informe de revisi\u00f3n.",
+   "9": "C6 se rechaza porque es la capa de las consultas externas y este encargo no tiene ninguna consulta autorizada (C-EXT): un hallazgo no puede salir de una revisi\u00f3n que no existi\u00f3.",
+   "11": "Nace como C1-1 porque es el primer hallazgo de la capa C1 en este encargo. El sem\u00e1foro sigue en amarillo por el hallazgo B que ya hab\u00eda: RN-PT-92 no cuenta las severidades C ni D."
+  },
+  "q": "Registrar una observaci\u00f3n menor con todo lo que el requerimiento pide de un hallazgo: capa, severidad, tipo y evidencia.",
+  "r": "Ciclo de hallazgos del requerimiento de calidad: c\u00f3digo C{capa}-{n}, severidad de A a D, evidencia RI-nn (RN-PT-91) y sem\u00e1foro de calidad (RN-PT-92). Decisi\u00f3n del usuario: las capas se manejan por su c\u00f3digo (C1 a C6); el nombre de cada una se define con la firma.",
+  "s": "El sistema no guarda un hallazgo sin capa, rechaza la capa C6 (consultas externas) en un encargo que no tuvo consulta autorizada, arma el c\u00f3digo con la capa y un consecutivo, y recalcula el sem\u00e1foro de calidad sin contar las severidades C y D."
+ },
+ "CA-02": {
+  "p": {
+   "5": "Parcial sigue contando como sin resolver porque una correcci\u00f3n a medias no quita el riesgo: el estado sirve para dejar escrito qu\u00e9 se corrigi\u00f3 y qu\u00e9 falta.",
+   "6": "Calidad no puede aceptar porque aceptar es asumir el riesgo, y eso le corresponde a quien firma el informe. Quien encontr\u00f3 el error no decide que no importa.",
+   "9": "La emisi\u00f3n sigue bloqueada porque RN-PT-92 mira los hallazgos A sin resolver, y Parcial lo es.",
+   "12": "Dos letras no bastan porque la motivaci\u00f3n va al informe de revisi\u00f3n y debe entenderse sola, por alguien que lo lea a\u00f1os despu\u00e9s.",
+   "14": "El hallazgo deja de bloquear porque Aceptado con motivaci\u00f3n es un estado resuelto: la socia asumi\u00f3 el riesgo con su nombre y su fecha. El hallazgo no desaparece: queda en la matriz con el motivo."
+  },
+  "q": "Decidir qu\u00e9 pasa con un hallazgo A que no se pudo corregir del todo: dejarlo en Parcial o que la socia lo acepte con su motivaci\u00f3n.",
+  "r": "Estados del hallazgo del requerimiento: Abierto, Parcial, Cerrado y Aceptado con motivaci\u00f3n. RN-PT-92: un hallazgo A sin resolver bloquea la emisi\u00f3n. Criterio de la maqueta, por confirmar con la firma: acepta solo la socia del encargo, con una motivaci\u00f3n de al menos 20 caracteres.",
+  "s": "El sistema cuenta el hallazgo Parcial como sin resolver, no deja que Calidad lo acepte, exige a la socia una motivaci\u00f3n que explique la decisi\u00f3n y, aceptado, lo saca del bloqueo dejando su nombre, la fecha y el motivo en la bit\u00e1cora y en el informe de revisi\u00f3n."
+ },
+ "CA-03": {
+  "p": {
+   "2": "La revisi\u00f3n 1 sale en amarillo porque hay un hallazgo B abierto: el informe no espera a que todo est\u00e9 limpio, deja constancia de lo que Calidad encontr\u00f3 en esta versi\u00f3n.",
+   "3": "No se emite otra porque nada cambi\u00f3 desde la revisi\u00f3n 1: dos informes iguales no le dicen nada nuevo a la socia.",
+   "7": "La revisi\u00f3n 1 queda sin efecto porque describe un hallazgo abierto que ya no lo est\u00e1: lo que diga el informe tiene que coincidir con el estado real.",
+   "8": "La revisi\u00f3n 2 trae el control de cierre porque la socia necesita ver, hallazgo por hallazgo, qu\u00e9 pas\u00f3 con lo que estaba sin resolver en la ronda anterior."
+  },
+  "q": "Dejar cada ronda de revisi\u00f3n de calidad cerrada con sus dos entregables y saber qu\u00e9 pas\u00f3 con los hallazgos de la ronda anterior.",
+  "r": "Entregables de calidad del requerimiento: Informe_Revision_AL_{Cliente}_{AG}.docx y Matriz_Hallazgos_AL_{Cliente}_{AG}.xlsx, con control de cierre entre versiones. Criterio de la maqueta, por confirmar con la firma: una revisi\u00f3n vale mientras no cambien el documento ni el estado de un hallazgo.",
+  "s": "El sistema emite la revisi\u00f3n con el sem\u00e1foro del momento y guarda el informe y la matriz en el expediente con su RI; no emite otra si nada cambi\u00f3; deja sin efecto la revisi\u00f3n cuando se cierra un hallazgo y, en la siguiente, compara con la anterior y dice qu\u00e9 pas\u00f3 con cada hallazgo."
+ },
+ "CA-04": {
+  "p": {
+   "2": "La socia no puede aprobar porque no hay informe de revisi\u00f3n: que no haya hallazgos registrados no prueba que alguien revis\u00f3.",
+   "5": "Sale en verde porque no hay hallazgos sin resolver; el informe deja escrito que Calidad revis\u00f3 esta versi\u00f3n del documento, y qui\u00e9n lo hizo.",
+   "8": "Ahora la emisi\u00f3n pasa porque se cumple la condici\u00f3n que faltaba: una revisi\u00f3n de calidad vigente, hecha por alguien distinto de quien document\u00f3 y de quien aprueba."
+  },
+  "q": "Que la emisi\u00f3n no se apruebe sin que Calidad haya cerrado su revisi\u00f3n, aunque no haya hallazgos.",
+  "r": "Compuerta C-EMI de la nota 10 y RN-PT-93 (aprueba un socio distinto de quien document\u00f3). Criterio de la maqueta, por confirmar con la firma: C-EMI exige una revisi\u00f3n de calidad vigente.",
+  "s": "El sistema bloquea la aprobaci\u00f3n de la socia mientras no exista un informe de revisi\u00f3n vigente, deja que solo Calidad lo emita y, emitido, habilita la aprobaci\u00f3n."
+ },
+ "CA-05": {
+  "p": {
+   "2": "El hallazgo lo abre el sistema porque la diferencia entre la declaraci\u00f3n y el informe es un hecho que el cotejo comprueba (RN-PT-87). Nace sin capa porque el sistema no sabe en qu\u00e9 parte de la revisi\u00f3n se habr\u00eda encontrado.",
+   "5": "El informe no se emite porque la matriz de hallazgos lista cada uno por su c\u00f3digo, y este todav\u00eda no lo tiene.",
+   "6": "Al elegir la capa el hallazgo recibe el c\u00f3digo C2-1: desde aqu\u00ed se cita igual que uno registrado a mano.",
+   "7": "La revisi\u00f3n sale en rojo porque el hallazgo A sigue abierto: clasificarlo no lo corrige."
+  },
+  "q": "Que un hallazgo que abre el sistema quede clasificado por Calidad antes de entrar al informe de revisi\u00f3n.",
+  "r": "RN-PT-87 (cotejo entre el informe local y la declaraci\u00f3n), RN-PT-92 y el c\u00f3digo C{capa}-{n} del requerimiento. Criterio de la maqueta, por confirmar con la firma: el hallazgo autom\u00e1tico nace sin capa, porque la capa es un juicio de Calidad.",
+  "s": "El sistema abre solo el hallazgo A cuando el cotejo encuentra la diferencia, lo deja sin capa, impide emitir el informe de revisi\u00f3n mientras quede alguno sin clasificar y le da su c\u00f3digo cuando Calidad elige la capa."
+ },
+ "ES-01": {
+  "p": {
+   "1": "Est\u00e1 en Emisi\u00f3n aprobada porque la socia ya aprob\u00f3 y falta publicar: el estado se deduce de lo que pas\u00f3 en el encargo, nadie lo escoge de una lista.",
+   "3": "La versi\u00f3n 1 se publica con su huella y no se puede cambiar (RN-PT-89).",
+   "4": "El encargo pasa a Entregado porque el trabajo de la firma termin\u00f3. No dice Presentado: presentar es del cliente, y por eso cada obligaci\u00f3n queda Entregada al cliente.",
+   "6": "El cliente ve que falta presentarla porque la presentaci\u00f3n ante la DIAN la hace \u00e9l con su firma electr\u00f3nica; despu\u00e9s carga el acuse."
+  },
+  "q": "Saber en qu\u00e9 estado quedan el encargo y cada obligaci\u00f3n cuando la firma entrega.",
+  "r": "Estados del encargo del requerimiento (Borrador, Activo, En recolecci\u00f3n, En validaci\u00f3n, Arranque aprobado, En elaboraci\u00f3n, En revisi\u00f3n de calidad, Emisi\u00f3n aprobada, Entregado, Cerrado y Archivado) y estados de la obligaci\u00f3n (Pendiente, Documentada, Entregada al cliente, Presentada, Corregida). RN-PT-89: lo publicado es inmutable.",
+  "s": "Al publicar, el sistema pasa el encargo de Emisi\u00f3n aprobada a Entregado y cada obligaci\u00f3n a Entregada al cliente; en el portal le muestra al cliente que falta presentarla."
+ },
+ "ES-02": {
+  "p": {
+   "2": "La ventana resume obligaciones, calidad y retenci\u00f3n porque cerrar es una decisi\u00f3n con consecuencias: desde ah\u00ed el encargo no se modifica.",
+   "3": "Queda en solo consulta porque lo presentado ante la DIAN no se toca: un cambio posterior va por correcci\u00f3n o por requerimiento, con su propio rastro.",
+   "5": "Agregar una operaci\u00f3n se rechaza porque cambiar\u00eda la matriz de un encargo cuya declaraci\u00f3n ya se present\u00f3.",
+   "6": "El reloj salta 30 d\u00edas porque ese es el plazo de archivo que fija el par\u00e1metro.",
+   "7": "Lo archiv\u00f3 el proceso diario, no una persona. Se conserva 10 a\u00f1os contados desde el cierre; el plazo es un par\u00e1metro que fija la firma."
+  },
+  "q": "Cerrar formalmente un encargo terminado y dejarlo conservado sin que nadie tenga que acordarse.",
+  "r": "Decisi\u00f3n del usuario: el encargo lo cierra la socia del encargo cuando todas las obligaciones tienen su acuse; se archiva solo, y los plazos (30 d\u00edas para archivar, 10 a\u00f1os de conservaci\u00f3n) son par\u00e1metros. Estados Cerrado y Archivado del requerimiento.",
+  "s": "El sistema le muestra a la socia las obligaciones cumplidas, el resultado de calidad y las fechas de archivo y conservaci\u00f3n; al confirmar deja el encargo en solo consulta, rechaza cualquier cambio y, llegada la fecha, el proceso diario lo archiva."
+ },
+ "ES-03": {
+  "p": {
+   "2": "El gerente no cierra porque el cierre es de la socia del encargo: es quien responde por el informe que se entreg\u00f3.",
+   "5": "Sin los acuses no se cierra porque el acuse es la \u00fanica prueba de que el cliente present\u00f3: cerrar antes dejar\u00eda el encargo terminado con una obligaci\u00f3n en el aire.",
+   "7": "Un hallazgo C tampoco deja cerrar porque est\u00e1 sin resolver: Calidad lo cierra con evidencia o la socia lo acepta con su motivaci\u00f3n, pero alguien tiene que decidirlo antes de archivar."
+  },
+  "q": "Que un encargo no se cierre antes de tiempo ni por quien no debe.",
+  "r": "Decisi\u00f3n del usuario: cierra la socia del encargo y solo con el acuse de todas las obligaciones. Criterio de la maqueta, por confirmar con la firma: tampoco se cierra con un hallazgo sin resolver, sea cual sea su severidad.",
+  "s": "El sistema rechaza el cierre del gerente por rol, el de la socia cuando falta alg\u00fan acuse del cliente y el de un encargo con un hallazgo abierto o parcial, y en cada rechazo dice qu\u00e9 falta."
+ },
+ "ES-04": {
+  "p": {
+   "1": "La grilla muestra el estado y no la columna del tablero porque un encargo puede tener varias tarjetas en columnas distintas, y su estado es uno solo.",
+   "2": "La cadena va de Borrador a Archivado para que se vea qu\u00e9 falta. El estado no se edita: cambia cuando ocurre lo que lo define."
+  },
+  "q": "Ver en qu\u00e9 estado va cada encargo con las mismas palabras del requerimiento.",
+  "r": "Estados del encargo del requerimiento (Borrador, Activo, En recolecci\u00f3n, En validaci\u00f3n, Arranque aprobado, En elaboraci\u00f3n, En revisi\u00f3n de calidad, Emisi\u00f3n aprobada, Entregado, Cerrado y Archivado) y estados de la obligaci\u00f3n (Pendiente, Documentada, Entregada al cliente, Presentada, Corregida). El tablero de tareas conserva sus columnas, que son las etapas de cada flujo.",
+  "s": "El sistema deduce el estado de lo ocurrido en el encargo (activaci\u00f3n, formularios, compuertas, revisi\u00f3n, publicaci\u00f3n, acuses y cierre), lo muestra en la grilla y dibuja en la ficha la cadena completa con el estado actual."
+ },
+ "RL-01": {
+  "p": {
+   "1": "No tiene formularios pendientes porque a un lector no se le asignan secciones: los pendientes son de quienes diligencian.",
+   "2": "El formulario abre en solo consulta porque su rol le permite ver lo que la empresa declar\u00f3, no cambiarlo.",
+   "3": "La prueba fuerza el env\u00edo porque esconder el bot\u00f3n no protege: quien decide es el servidor, por el rol de quien pide."
+  },
+  "q": "Que Luis pueda consultar lo que su empresa entreg\u00f3 sin poder cambiarlo.",
+  "r": "Rol C-LEC del requerimiento: consulta lo que su empresa entreg\u00f3 y descarga lo publicado; no diligencia, no env\u00eda, no invita ni carga acuses. RN-PT-97: toda descarga o intento queda auditado.",
+  "s": "El portal le anuncia su acceso de solo lectura, abre los formularios sin campos editables ni bot\u00f3n de env\u00edo y rechaza el env\u00edo aunque la petici\u00f3n llegue directa, dej\u00e1ndolo en la bit\u00e1cora."
+ },
+ "RL-02": {
+  "p": {
+   "2": "Ve los entregables porque descargar lo publicado es justo para lo que existe su rol: un revisor fiscal o un auditor interno, por ejemplo.",
+   "3": "El enlace vence a los 15 minutos (RN-PT-97) para que no sirva si alguien lo reenv\u00eda.",
+   "4": "La descarga queda con su nombre porque la firma debe poder decir qui\u00e9n recibi\u00f3 el informe, tambi\u00e9n si fue un lector."
+  },
+  "q": "Que el lector descargue lo que la firma public\u00f3 y quede constancia.",
+  "r": "Rol C-LEC del requerimiento: consulta lo que su empresa entreg\u00f3 y descarga lo publicado; no diligencia, no env\u00eda, no invita ni carga acuses. RN-PT-97: toda descarga o intento queda auditado. RN-PT-89: lo publicado es inmutable.",
+  "s": "El sistema le genera un enlace de 15 minutos, entrega el archivo y escribe en la bit\u00e1cora qui\u00e9n descarg\u00f3, qu\u00e9 archivo y desde d\u00f3nde."
+ },
+ "RL-03": {
+  "p": {
+   "1": "No tiene Mi equipo porque dar acceso a otras personas es una decisi\u00f3n del administrador de la empresa.",
+   "2": "La invitaci\u00f3n forzada se rechaza por rol: el men\u00fa escondido es comodidad, el control est\u00e1 en el servidor.",
+   "4": "Ve los acuses porque son parte de lo que puede consultar; no los carga porque cargar un acuse es afirmar que la empresa present\u00f3.",
+   "5": "El mensaje le dice qui\u00e9n s\u00ed puede (el administrador o un colaborador de su empresa) para que sepa a qui\u00e9n acudir.",
+   "7": "Tampoco carga archivos para la firma porque cada archivo entra al expediente como entrega de la empresa, y un lector no entrega."
+  },
+  "q": "Comprobar que el lector no hace lo que es del administrador de su empresa.",
+  "r": "Rol C-LEC del requerimiento: consulta lo que su empresa entreg\u00f3 y descarga lo publicado; no diligencia, no env\u00eda, no invita ni carga acuses. RN-PT-97: toda descarga o intento queda auditado.",
+  "s": "El portal no le muestra Mi equipo, el bot\u00f3n de cargar acuses ni la secci\u00f3n de archivos para la firma, y el servidor rechaza las tres peticiones forzadas dici\u00e9ndole qui\u00e9n s\u00ed puede."
+ },
+ "RL-04": {
+  "p": {
+   "1": "Ve la fecha de vencimiento porque RN-PT-98 no admite un invitado externo sin ella.",
+   "2": "El F1 est\u00e1 con candado porque a ella solo le asignaron el F6: lo dem\u00e1s lo llena la empresa.",
+   "6": "Declara la veracidad porque lo que entrega va al informe igual que lo del cliente; queda con su nombre y su fecha."
+  },
+  "q": "Que alguien de fuera de la empresa (aqu\u00ed, de la casa matriz) entregue la parte que solo ella conoce.",
+  "r": "Rol C-INV del requerimiento: invitado externo, por encargo y por secci\u00f3n, con vencimiento obligatorio (RN-PT-98). RN-PT-97: todo acceso o intento queda auditado.",
+  "s": "El portal le muestra un solo encargo y la secci\u00f3n que le asignaron, deja con candado los dem\u00e1s formularios y le recibe el F6 con la misma declaraci\u00f3n de veracidad que a cualquier usuario del cliente."
+ },
+ "RL-05": {
+  "p": {
+   "1": "Ve uno de los cuatro encargos de la empresa porque su acceso es por encargo, no por empresa.",
+   "3": "Se prueba con una direcci\u00f3n pegada porque as\u00ed llegar\u00eda un enlace reenviado por alguien de la empresa.",
+   "4": "El 403 aparece aunque el archivo sea de la misma empresa: la invitada solo abre lo que ella misma carg\u00f3 en sus secciones."
+  },
+  "q": "Comprobar que la invitada no alcanza lo que no le asignaron, ni dentro de la misma empresa.",
+  "r": "Rol C-INV del requerimiento: invitado externo, por encargo y por secci\u00f3n, con vencimiento obligatorio (RN-PT-98). RN-PT-97: todo acceso o intento queda auditado. Aislamiento del requerimiento de seguridad: el servidor verifica cada archivo contra quien lo pide.",
+  "s": "El servidor compara el archivo pedido con el encargo y las secciones de la invitada, responde 403 y deja el intento en la bit\u00e1cora del encargo due\u00f1o del archivo."
+ },
+ "RL-06": {
+  "p": {
+   "3": "El portal deja de abrir sin que nadie lo bloquee porque el vencimiento se revisa en cada ingreso.",
+   "5": "Lo renueva el administrador de la empresa porque fue quien la invit\u00f3: la firma no decide qui\u00e9n de fuera ve los datos del cliente.",
+   "6": "Sin fecha no se renueva porque RN-PT-98 exige vencimiento en todo acceso de un externo.",
+   "9": "Vuelve a entrar con lo mismo que ten\u00eda: el encargo y la secci\u00f3n no cambian, solo la fecha."
+  },
+  "q": "Que el acceso de un externo se acabe solo y que renovarlo sea una decisi\u00f3n de la empresa.",
+  "r": "Rol C-INV del requerimiento: invitado externo, por encargo y por secci\u00f3n, con vencimiento obligatorio (RN-PT-98). RN-PT-97: todo acceso o intento queda auditado.",
+  "s": "El sistema compara la fecha del acceso con la del d\u00eda, cierra el portal de la invitada al pasarla, lo muestra vencido al administrador de la empresa y solo lo renueva con una fecha nueva."
+ },
+ "RL-07": {
+  "p": {
+   "2": "Ve rol, alcance y estado de cada acceso porque eso es lo que administra.",
+   "3": "De los encargos ve solo lo necesario para saber a qu\u00e9 se refiere un usuario cuando pide ayuda: ni cifras ni vinculados ni documentos.",
+   "6": "El 403 le aplica aunque sea administrador porque administrar accesos no da derecho a leer: son permisos distintos."
+  },
+  "q": "Que quien administra los accesos haga su trabajo sin ver los datos de ning\u00fan cliente.",
+  "r": "Rol T-ADM del requerimiento: administra usuarios, roles y accesos de la plataforma y no lee el contenido de los encargos. RN-PT-97: todo intento queda auditado.",
+  "s": "El sistema le da una sola pantalla con personas, rol, alcance y estado de cada acceso; de los encargos le muestra c\u00f3digo, cliente, estado y responsables, y le niega cualquier archivo con un 403 que queda en la bit\u00e1cora."
+ },
+ "RL-08": {
+  "p": {
+   "2": "Sin motivo no se bloquea porque dejar a alguien sin acceso en plena temporada tiene que poder explicarse despu\u00e9s.",
+   "5": "Paula no entra aunque su contrase\u00f1a sea v\u00e1lida: el bloqueo se revisa en cada ingreso.",
+   "7": "La reactivaci\u00f3n devuelve el acceso tal como estaba: mismo encargo y mismas secciones."
+  },
+  "q": "Cortar de inmediato un acceso comprometido y devolverlo cuando el problema se resuelve.",
+  "r": "Rol T-ADM del requerimiento: administra usuarios, roles y accesos de la plataforma y no lee el contenido de los encargos. RN-PT-97: todo intento queda auditado. Criterio de la maqueta, por confirmar con la firma: el bloqueo exige motivo y se anota en los encargos de la empresa.",
+  "s": "El sistema no bloquea sin motivo, cierra el portal del usuario bloqueado con un mensaje que le dice a qui\u00e9n acudir, y deja el bloqueo y la reactivaci\u00f3n en la bit\u00e1cora de cada encargo de la empresa."
+ },
+ "RL-09": {
+  "p": {
+   "2": "La apertura forzada se rechaza y queda en la bit\u00e1cora del encargo porque un intento de leer contenido por parte de quien administra accesos es justo lo que una auditor\u00eda quiere ver.",
+   "4": "La Cartera lo devuelve a su pantalla porque ninguna vista con datos de encargos est\u00e1 en su rol."
+  },
+  "q": "Comprobar que el l\u00edmite del administrador de plataforma no depende de que el men\u00fa esconda las opciones.",
+  "r": "Rol T-ADM del requerimiento: administra usuarios, roles y accesos de la plataforma y no lee el contenido de los encargos. RN-PT-97: todo intento queda auditado.",
+  "s": "El servidor rechaza por rol la apertura de un encargo y lo anota en la bit\u00e1cora de ese encargo; la petici\u00f3n de otra pantalla lo devuelve a Usuarios y accesos."
+ },
+ "RL-10": {
+  "p": {
+   "2": "Aparece como Invitado porque la invitaci\u00f3n sali\u00f3 y todav\u00eda no la usa.",
+   "4": "Vence sola a las 72 horas: una invitaci\u00f3n vieja en un correo es una puerta abierta.",
+   "5": "Soporte puede reenviarla porque no cambia a qui\u00e9n se le da acceso ni a qu\u00e9: solo renueva el plazo de una invitaci\u00f3n que la firma ya hab\u00eda decidido."
+  },
+  "q": "Destrabar a un usuario que dej\u00f3 vencer su invitaci\u00f3n, sin tocar nada m\u00e1s.",
+  "r": "Rol T-SOP del requerimiento: ayuda a los usuarios a entrar; no decide accesos ni lee contenido. Invitaci\u00f3n v\u00e1lida por 72 horas (requerimiento del portal).",
+  "s": "El sistema muestra a soporte el estado de cada acceso, marca la invitaci\u00f3n como vencida al pasar las 72 horas y, al reenviarla, la deja v\u00e1lida otras 72 horas con el nombre de quien la reenvi\u00f3 en la bit\u00e1cora."
+ },
+ "RL-11": {
+  "p": {
+   "1": "No hay botones de bloqueo porque bloquear es decidir sobre el acceso de un usuario, y soporte no decide accesos.",
+   "2": "La petici\u00f3n forzada se rechaza por rol y el acceso de Paula sigue activo."
+  },
+  "q": "Dejar claro hasta d\u00f3nde llega soporte.",
+  "r": "Rol T-SOP del requerimiento: ayuda a los usuarios a entrar; no decide accesos ni lee contenido. Invitaci\u00f3n v\u00e1lida por 72 horas (requerimiento del portal). Bloquear y reactivar es del administrador de plataforma (T-ADM).",
+  "s": "El sistema no le muestra a soporte los botones de bloqueo y rechaza por rol la petici\u00f3n directa; el acceso queda como estaba."
+ },
+ "RL-12": {
+  "p": {
+   "1": "Ve c\u00f3digo, cliente, estado y responsables porque con eso ubica el caso del usuario que llama.",
+   "4": "El 403 aplica igual que a un extra\u00f1o: ser de la firma no da acceso al expediente.",
+   "7": "El intento queda registrado en el encargo, que es donde lo buscar\u00eda quien revise qui\u00e9n quiso ver esos datos."
+  },
+  "q": "Comprobar que para ayudar a entrar no hace falta ver los datos.",
+  "r": "Rol T-SOP del requerimiento: ayuda a los usuarios a entrar; no decide accesos ni lee contenido. Invitaci\u00f3n v\u00e1lida por 72 horas (requerimiento del portal). RN-PT-97: todo intento queda auditado.",
+  "s": "El servidor le niega a soporte el archivo por enlace directo y la apertura del encargo, y deja los dos intentos en la bit\u00e1cora de ese encargo."
  }
 };

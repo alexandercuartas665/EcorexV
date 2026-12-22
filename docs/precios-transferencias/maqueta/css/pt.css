@@ -429,3 +429,15 @@
 /* Iconos en linea dentro de un texto: sin tamano propio ocupaban todo el ancho del renglon */
 .modal-head h3 > svg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 7px; }
 .obl-row > span > svg, .fld > div > svg { width: 14px; height: 14px; vertical-align: -2px; }
+
+/* Administrador de plataforma y soporte: solo ven "Usuarios y accesos" */
+.nav-link[data-t="admin"] { display: none; }
+.cara-plat .nav-sub .nav-link { display: none; }
+.cara-plat .nav-sub .nav-link[data-t="admin"] { display: flex; }
+#tab-admin .dt td { vertical-align: top; }
+.f-actions#f-cerrado { align-items: center; gap: 10px; }
+#f-cerrado .pill { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; }
+#f-cerrado .pill svg { width: 13px; height: 13px; flex: none; }
+#f-cerrado .muted { flex: 1; min-width: 260px; }
+#hz-sec .sec-h { flex-wrap: wrap; row-gap: 6px; }
+.vv-steps .vv-st span { line-height: 1.15; }

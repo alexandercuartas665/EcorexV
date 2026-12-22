@@ -102,33 +102,36 @@ window.PORQUE = {
  "A08": {
   "p": {
    "1": "La Biblioteca se abre desde metodologia porque alli se mantienen protocolos, plantillas y el arbol del informe que los encargos copian.",
-   "10": "Se bloquea porque el DV digitado no cumple el modulo 11 (RN-PT-30); un NIT mal identificado invalidaria la declaracion y el vencimiento.",
-   "11": "El asistente avanza porque el DV ya es correcto; RN-PT-30 bloquea y solo se levanta con el dato valido.",
-   "12": "Se agrega el vinculado porque la sujecion depende de operar con vinculados del exterior, zona franca o JNC (RN-PT-10).",
-   "13": "El nombre identifica al vinculado en la matriz y en las casillas 54 a 63 del formato 1125; sin el no hay registro.",
-   "14": "El Tax ID es obligatorio para vinculados del exterior (RN-PT-31); sin el la matriz no se podra enviar mas adelante.",
-   "15": "Se piden cifras porque la via por tama\u00f1o compara patrimonio e ingresos con los topes del art. 260-9 (RN-PT-10).",
-   "16": "Los 6.000 millones superan las 100.000 UVT de patrimonio, primer tope de la via por tama\u00f1o (RN-PT-10); la DI queda activada.",
-   "17": "Los ingresos se convierten con la UVT del a\u00f1o gravable declarado, no con la vigente hoy (RN-PT-03); el tope es 61.000 UVT.",
-   "18": "El informe local se decide por tipo de operacion y monto acumulado (RN-PT-11), por eso el asistente pide las operaciones.",
-   "19": "La fila nueva lleva tipo y vinculado porque el tope del informe local suma todos los vinculados por tipo (RN-PT-11).",
-   "2": "El subtitulo nuevo entra como cambio pendiente porque la biblioteca se publica por versiones; un cambio suelto no afecta a nadie hasta publicar.",
-   "20": "Los 2.500 millones superan 45.000 UVT: ese tipo de operacion queda marcado para el informe local (RN-PT-11).",
-   "21": "Cada obligacion muestra la regla y la cifra que la activo porque RN-PT-16 exige trazabilidad de la sujecion.",
-   "22": "La programacion propone dias antes y responsables por obligacion frente al vencimiento por ultimo digito del NIT (RN-PT-20, RN-PT-24).",
-   "23": "Nace en Borrador y pide la activacion del socio porque activar ancla la biblioteca y dispara los flujos (RN-PT-04).",
-   "24": "El encargo nuevo trae el 2.9 porque, aun en Borrador, su arbol provisional toma la version vigente, que ahora es la v4 (RN-PT-04).",
-   "3": "Publicar crea la v4 y avisa que los activos siguen anclados porque RN-PT-04 protege los informes en curso de cambios de estructura a mitad de camino.",
-   "4": "El relevo al gerente se registra porque el sistema aplica permisos y bitacora por usuario; crear encargos es tarea de T-GER.",
-   "5": "El documento de INDUSTRIAS MUESTRA no muestra el 2.9 porque esta anclado a la v3 desde su activacion (RN-PT-04); su cobertura legal ya fue verificada con esa version.",
-   "6": "Cerrar la ficha no cambia nada porque la version anclada es un dato del encargo, no de la sesion del usuario.",
-   "7": "El asistente parte de cero porque el nuevo encargo debe pasar por identificacion, vinculados, cifras y operaciones para calcular su propia sujecion.",
-   "8": "La razon social identifica a la entidad analizada, que debe coincidir con la obligada y la titular de los estados financieros (RN-PT-34).",
-   "9": "El DV se calcula solo porque el sistema aplica el modulo 11 de la DIAN al NIT escrito (RN-PT-30)."
+   "2": "El subt\u00edtulo nuevo se prepara con su insumo, su protocolo y su plantilla porque cada nodo del \u00e1rbol define de d\u00f3nde salen sus datos y c\u00f3mo se redacta.",
+   "7": "El relevo al gerente se registra porque el sistema aplica permisos y bitacora por usuario; crear encargos es tarea de T-GER.",
+   "8": "El documento de INDUSTRIAS MUESTRA no muestra el 2.9 porque esta anclado a la v3 desde su activacion (RN-PT-04); su cobertura legal ya fue verificada con esa version.",
+   "9": "Cerrar la ficha no cambia nada porque la version anclada es un dato del encargo, no de la sesion del usuario.",
+   "27": "El encargo nuevo trae el 2.9 porque, aun en Borrador, su arbol provisional toma la version vigente, que ahora es la v4 (RN-PT-04).",
+   "10": "El asistente parte de cero porque el nuevo encargo debe pasar por identificacion, vinculados, cifras y operaciones para calcular su propia sujecion.",
+   "11": "La razon social identifica a la entidad analizada, que debe coincidir con la obligada y la titular de los estados financieros (RN-PT-34).",
+   "12": "El DV se calcula solo porque el sistema aplica el modulo 11 de la DIAN al NIT escrito (RN-PT-30).",
+   "13": "Se bloquea porque el DV digitado no cumple el modulo 11 (RN-PT-30); un NIT mal identificado invalidaria la declaracion y el vencimiento.",
+   "14": "El asistente avanza porque el DV ya es correcto; RN-PT-30 bloquea y solo se levanta con el dato valido.",
+   "15": "Se agrega el vinculado porque la sujecion depende de operar con vinculados del exterior, zona franca o JNC (RN-PT-10).",
+   "16": "El nombre identifica al vinculado en la matriz y en las casillas 54 a 63 del formato 1125; sin el no hay registro.",
+   "17": "El Tax ID es obligatorio para vinculados del exterior (RN-PT-31); sin el la matriz no se podra enviar mas adelante.",
+   "18": "Se piden cifras porque la via por tama\u00f1o compara patrimonio e ingresos con los topes del art. 260-9 (RN-PT-10).",
+   "19": "Los 6.000 millones superan las 100.000 UVT de patrimonio, primer tope de la via por tama\u00f1o (RN-PT-10); la DI queda activada.",
+   "20": "Los ingresos se convierten con la UVT del a\u00f1o gravable declarado, no con la vigente hoy (RN-PT-03); el tope es 61.000 UVT.",
+   "21": "El informe local se decide por tipo de operacion y monto acumulado (RN-PT-11), por eso el asistente pide las operaciones.",
+   "22": "La fila nueva lleva tipo y vinculado porque el tope del informe local suma todos los vinculados por tipo (RN-PT-11).",
+   "23": "Los 2.500 millones superan 45.000 UVT: ese tipo de operacion queda marcado para el informe local (RN-PT-11).",
+   "24": "Cada obligacion muestra la regla y la cifra que la activo porque RN-PT-16 exige trazabilidad de la sujecion.",
+   "25": "La programacion propone dias antes y responsables por obligacion frente al vencimiento por ultimo digito del NIT (RN-PT-20, RN-PT-24).",
+   "26": "Nace en Borrador y pide la activacion del socio porque activar ancla la biblioteca y dispara los flujos (RN-PT-04).",
+   "3": "La v4 queda en aprobaci\u00f3n y no rige todav\u00eda porque el requerimiento separa las dos manos (RF-MET-08): metodolog\u00eda prepara la versi\u00f3n y el socio la aprueba. Mientras tanto sigue vigente la v3.",
+   "4": "Entra la socia porque aprobar una versi\u00f3n de la biblioteca es decisi\u00f3n suya: de ella sale la estructura de todos los informes nuevos de la firma.",
+   "5": "La versi\u00f3n pendiente aparece arriba, con lo que cambia y qui\u00e9n la prepar\u00f3, para que la socia apruebe con el cambio a la vista y no a ciegas.",
+   "6": "Al aprobar se publica la v4 y el historial guarda qui\u00e9n la prepar\u00f3 y qui\u00e9n la aprob\u00f3. Los encargos activos siguen anclados a la v3 porque RN-PT-04 protege los informes en curso de cambios de estructura a mitad de camino."
   },
-  "q": "Publicar una nueva version de la biblioteca y verificar que los encargos activos no cambian, mientras el encargo nuevo si recibe el subtitulo 2.9.",
-  "r": "RN-PT-04: el encargo queda anclado a la version de biblioteca vigente al activarse; las versiones nuevas solo aplican a los encargos posteriores.",
-  "s": "Metodologia agrega el subtitulo y publica la v4; el sistema conserva la v3 en los encargos anclados para no alterar documentos en curso, y entrega el arbol v4 al encargo que el gerente crea despues, con el 2.9 incluido."
+  "q": "Publicar una nueva versi\u00f3n de la biblioteca, preparada por metodolog\u00eda y aprobada por la socia, y verificar que los encargos activos no cambian mientras el encargo nuevo s\u00ed recibe el subt\u00edtulo 2.9.",
+  "r": "RF-MET-08 (nota 10, P-02): metodolog\u00eda prepara la versi\u00f3n de la biblioteca y el socio la aprueba. RN-PT-04: el encargo queda anclado a la versi\u00f3n vigente al activarse; las versiones nuevas solo aplican a los encargos posteriores.",
+  "s": "Metodolog\u00eda prepara el subt\u00edtulo y lo env\u00eda a aprobaci\u00f3n; el sistema no deja que rija hasta que la socia lo aprueba. Publicada la v4, conserva la v3 en los encargos anclados para no alterar documentos en curso y entrega el \u00e1rbol v4 al encargo que el gerente crea despu\u00e9s, con el 2.9 incluido."
  },
  "A09": {
   "p": {
@@ -359,15 +362,15 @@ window.PORQUE = {
   "p": {
    "1": "La tabla est\u00e1 vac\u00eda porque EMPRESA DEMO acaba de pasar a Presenta; el contenido del pa\u00eds por pa\u00eds se arma por jurisdicci\u00f3n desde cero.",
    "2": "Se bloquea el XML por tabla sin jurisdicciones porque un informe pa\u00eds por pa\u00eds sin datos no tiene sentido enviarlo; es error A, bloqueante.",
-   "3": "Pulsar Jurisdicci\u00f3n abre la fila con los campos de la OCDE: ingresos vinculados y no vinculados, utilidad, impuestos, capital, empleados y activos tangibles.",
-   "4": "Al guardar Colombia sigue faltando la lista de entidades porque cada jurisdicci\u00f3n debe listar sus entidades con su actividad principal; es otro error A.",
-   "5": "Registrar la entidad y su actividad completa la jurisdicci\u00f3n porque la DIAN y la OCDE exigen saber qu\u00e9 hace cada entidad en cada pa\u00eds.",
-   "6": "Los ingresos no vinculados cuadran con los consolidados del F6 porque el sistema compara la suma con tolerancia del 1 %; si no cuadraran saldr\u00eda la alerta B.",
-   "7": "El XML ilustrativo se genera porque ya no hay errores A; es ilustrativo porque la estructura oficial del XML queda por verificar contra la DIAN."
+   "4": "Con Colombia sola quedan tres errores A: falta su lista de entidades, un grupo multinacional no cabe en un solo pa\u00eds y falta la jurisdicci\u00f3n de la matriz \u00faltima (Panam\u00e1). Quien presenta como sustituta informa por todo el grupo, empezando por la matriz que la design\u00f3.",
+   "6": "Los ingresos de Colombia son solo una parte de los consolidados: por eso la tabla todav\u00eda no cuadra.",
+   "8": "Con Panam\u00e1 queda cubierto el pa\u00eds de la matriz; falta su lista de entidades, porque cada jurisdicci\u00f3n debe listar las suyas con su actividad principal.",
+   "10": "La suma de los dos pa\u00edses cuadra con los consolidados del grupo porque el sistema la compara con tolerancia del 1 %; si no cuadrara saldr\u00eda la alerta B.",
+   "11": "El XML ilustrativo se genera porque ya no hay errores A; es ilustrativo porque la estructura oficial del XML queda por verificar contra la DIAN."
   },
   "q": "Que el documentador arme la tabla del informe pa\u00eds por pa\u00eds con datos completos y coherentes antes de generar el archivo que se enviar\u00eda a la DIAN.",
-  "r": "Contenido del CbC seg\u00fan OCDE Acci\u00f3n 13 y DUR 1.2.2.2.3.x (nota 04); reglas de la maqueta: errores A (tabla vac\u00eda, falta Colombia, jurisdicci\u00f3n sin entidades) bloquean el XML; alerta B si no cuadran los ingresos.",
-  "s": "El sistema valida la tabla por jurisdicci\u00f3n: sin filas, sin Colombia o con una jurisdicci\u00f3n sin entidades marca error A y no genera el XML; compara la suma de ingresos con los consolidados del F6 y, sin errores A, produce el XML ilustrativo."
+  "r": "Contenido del CbC seg\u00fan OCDE Acci\u00f3n 13 y DUR 1.2.2.2.3.x (nota 04): tabla por jurisdicci\u00f3n y lista de entidades. Reglas de la maqueta, por confirmar con la firma: errores A (tabla vac\u00eda, falta Colombia, falta el pa\u00eds de la matriz, un solo pa\u00eds, jurisdicci\u00f3n sin entidades) bloquean el XML; alerta B si no cuadran los ingresos.",
+  "s": "El sistema valida la tabla por jurisdicci\u00f3n: sin filas, sin Colombia, sin el pa\u00eds de la matriz, con un solo pa\u00eds o con una jurisdicci\u00f3n sin entidades marca error A y no genera el XML; compara la suma de ingresos con los consolidados del grupo y, sin errores A, produce el XML ilustrativo."
  },
  "CB03": {
   "p": {
@@ -382,25 +385,25 @@ window.PORQUE = {
  },
  "CB04": {
   "p": {
-   "1": "La notificaci\u00f3n aparece incompleta porque EMPRESA DEMO no presenta el pa\u00eds por pa\u00eds pero s\u00ed declara DI: debe decir en el F120 qui\u00e9n lo presenta.",
-   "2": "Traer del F6 llena entidad y pa\u00eds porque el F6 (grupo / maestro) ya le pregunt\u00f3 al cliente qu\u00e9 entidad presenta el pa\u00eds por pa\u00eds; no se digita dos veces.",
+   "1": "La notificaci\u00f3n aparece incompleta porque INDUSTRIAS MUESTRA no presenta el pa\u00eds por pa\u00eds pero s\u00ed declara DI: debe decir en el F120 qui\u00e9n lo presenta.",
+   "2": "Traer del F6 llena entidad y pa\u00eds porque el F6 (grupo / maestro), que ya est\u00e1 aceptado, le pregunt\u00f3 al cliente qu\u00e9 entidad presenta el pa\u00eds por pa\u00eds; no se digita dos veces. Si el F6 no estuviera aceptado no habr\u00eda de d\u00f3nde traerlo.",
    "3": "Escribir el TIN completa la notificaci\u00f3n porque el identificador fiscal de la entidad extranjera es dato obligatorio de las casillas y el F6 no lo trae."
   },
   "q": "Que el documentador complete la notificaci\u00f3n de qui\u00e9n presenta el informe pa\u00eds por pa\u00eds reutilizando lo que el cliente ya declar\u00f3 en el F6.",
   "r": "RN-PT-15 y Res. 227 art. 1.6.4.5 y 1.6.4.6: la entidad obligada a la DI notifica en las casillas 37 a 44 del F120 qui\u00e9n presenta, su pa\u00eds, NIT o TIN y fecha; detalle por verificar.",
-  "s": "El sistema detecta que la notificaci\u00f3n est\u00e1 incompleta, ofrece traer del F6 la entidad que presenta y su pa\u00eds (datos del cliente ya aceptados) y pide el TIN que el F6 no recoge; con los cuatro datos marca la notificaci\u00f3n completa."
+  "s": "El sistema detecta que la notificaci\u00f3n est\u00e1 incompleta, ofrece traer del F6 aceptado la entidad que presenta y su pa\u00eds y pide el TIN que el F6 no recoge; con los cuatro datos marca la notificaci\u00f3n completa."
  },
  "CB05": {
   "p": {
    "1": "La pesta\u00f1a indica \"notifica por correo, no en el F120\" porque AGRO no presenta declaraci\u00f3n informativa y por eso no tiene casillas donde notificar.",
    "2": "El correo no se prepara sin los cuatro datos porque un aviso incompleto a la DIAN no cumple la obligaci\u00f3n; el sistema lista exactamente qu\u00e9 falta.",
-   "3": "Traer del F6 llena entidad y pa\u00eds porque el cliente ya los declar\u00f3 en el formulario de grupo; se reutiliza el dato aceptado.",
-   "4": "El TIN se digita aparte porque el F6 no lo recoge y es obligatorio para identificar a la entidad extranjera que presenta.",
-   "5": "El borrador queda listo pero no se env\u00eda porque la maqueta no manda correos; en el sistema real el env\u00edo quedar\u00eda en la bit\u00e1cora con fecha y destinatario."
+   "3": "Los datos se escriben a mano porque AGRO no figuraba como grupo y por eso no se le pidi\u00f3 el F6: no hay formulario aceptado de d\u00f3nde traerlos. El sistema no inventa la entidad.",
+   "6": "Con entidad, pa\u00eds, TIN y cierre la notificaci\u00f3n queda completa.",
+   "7": "El borrador queda listo pero no se env\u00eda porque la maqueta no manda correos; en el sistema real el env\u00edo quedar\u00eda en la bit\u00e1cora con fecha y destinatario."
   },
   "q": "Que una entidad de grupo que no declara DI cumpla igual con notificar qui\u00e9n presenta el pa\u00eds por pa\u00eds, por el canal que la DIAN fij\u00f3 para ese caso.",
   "r": "Res. 227 art. 1.6.4.5 par. 2, modificado por la Res. 5744 de 2024: sin declaraci\u00f3n informativa la notificaci\u00f3n va por correo a preciostransferencia@dian.gov.co; RN-PT-15.",
-  "s": "El sistema detecta que AGRO no est\u00e1 obligada a la DI y cambia el canal de la notificaci\u00f3n a correo; no prepara el borrador sin entidad, pa\u00eds, NIT o TIN y fecha de cierre; los trae del F6, recibe el TIN y arma el borrador."
+  "s": "El sistema detecta que AGRO no est\u00e1 obligada a la DI y cambia el canal de la notificaci\u00f3n a correo; no prepara el borrador sin entidad, pa\u00eds, NIT o TIN y fecha de cierre; con los cuatro datos arma el borrador."
  },
  "CE01": {
   "p": {
@@ -843,11 +846,13 @@ window.PORQUE = {
    "6": "La alerta aparece porque RN-PT-94 considera que tres encargos con el mismo tipo son un defecto del proceso, no un error individual.",
    "7": "La propuesta va al 3.2 porque ese nodo (metodo) es donde el protocolo puede exigir el cotejo con la DI antes de aprobar la seccion.",
    "8": "Entra Laura porque solo Metodologia modifica la biblioteca; Calidad propone y Metodologia decide (RF-MET-08).",
-   "9": "Sube a v4 porque todo cambio de biblioteca crea version nueva; los encargos activos siguen anclados a la suya (RN-PT-04) y los nuevos usan la v4."
+   "9": "Aceptada por metodolog\u00eda, la propuesta se convierte en la versi\u00f3n 4 en aprobaci\u00f3n: todo cambio de la biblioteca pasa por las dos manos (RF-MET-08), tambi\u00e9n el que nace de un hallazgo.",
+   "10": "Entra la socia porque la versi\u00f3n no rige hasta que ella la apruebe.",
+   "12": "Sube a v4 con el control nuevo en el protocolo del 3.2. Los encargos activos siguen anclados a su versi\u00f3n (RN-PT-04) y los nuevos usan la v4."
   },
   "q": "Convertir un error que se repite en varios encargos en una mejora del protocolo de la biblioteca, para que no vuelva a pasar.",
-  "r": "RN-PT-94: el mismo tipo de hallazgo en tres encargos genera una alerta de defecto del proceso. RN-PT-04 y RF-MET-08: solo Metodologia publica una version nueva de la biblioteca.",
-  "s": "Al registrar el tercer hallazgo AL-DI el sistema cuenta los encargos afectados, muestra la alerta en Biblioteca - Mejora continua, permite proponer el cambio del protocolo 3.2 y, aceptado por Metodologia, sube la version de la biblioteca."
+  "r": "RN-PT-94: el mismo tipo de hallazgo en tres encargos genera una alerta de defecto del proceso. RF-MET-08: metodolog\u00eda prepara el cambio de la biblioteca y el socio lo aprueba. RN-PT-04: los encargos activos no cambian.",
+  "s": "Al registrar el tercer hallazgo AL-DI el sistema cuenta los encargos afectados, muestra la alerta en Biblioteca - Mejora continua, permite proponer el cambio del protocolo 3.2 y, aceptado por metodolog\u00eda y aprobado por la socia, sube la versi\u00f3n de la biblioteca."
  },
  "G11": {
   "p": {
@@ -1053,7 +1058,7 @@ window.PORQUE = {
  "IM01": {
   "p": {
    "1": "Aparecen los cinco bloques porque el DUR 1.2.2.2.2 define el informe maestro en cinco partes; cada una muestra que insumo necesita y si ya esta.",
-   "2": "El IM-1 tiene insumo completo porque RN-PT-33 ya exigio la matriz ultima y el organigrama en Vinculados y la socia ya aprob\u00f3 la compuerta C-AM.",
+   "2": "El IM-1 tiene insumo completo porque el arranque del encargo est\u00e1 aprobado, el F6 del grupo est\u00e1 aceptado (de ah\u00ed sale el organigrama), RN-PT-33 ya exigi\u00f3 la matriz \u00faltima en Vinculados y la socia aprob\u00f3 la compuerta C-AM.",
    "3": "El borrador queda en Borrador IA porque RN-PT-84 exige que una persona de la firma lo revise y acepte antes de aprobarlo.",
    "4": "Al aprobar, el sistema cuenta 1 de 5 porque el informe maestro se completa por bloques; los demas siguen pendientes de su insumo."
   },
@@ -1074,14 +1079,13 @@ window.PORQUE = {
  },
  "IM03": {
   "p": {
-   "1": "La pestana permite elegir el idioma del informe maestro porque la norma admite espanol o ingles para ese documento del grupo.",
-   "2": "Aparece el aviso porque elegir ingles abre la posibilidad de que la DIAN exija traduccion oficial con un plazo corto.",
-   "3": "Registrar el requerimiento crea un hito porque el plazo de 20 dias habiles corre desde la fecha de la solicitud de la DIAN.",
-   "4": "El sistema calcula el 30/10/2026 porque cuenta 20 dias habiles desde el 1 de octubre, de lunes a viernes y sin el festivo del 12 de octubre (RN-PT-22)."
+   "1": "El informe maestro del a\u00f1o 2024 se present\u00f3 en ingl\u00e9s, como lo prepara el grupo. La pantalla lo dice y avisa que la DIAN puede pedir la traducci\u00f3n oficial.",
+   "2": "El requerimiento se registra en el encargo del a\u00f1o al que corresponde el informe, cuando la DIAN ya lo pidi\u00f3: es un hecho, no una previsi\u00f3n.",
+   "3": "El sistema cuenta 20 d\u00edas h\u00e1biles desde el 10 de julio, de lunes a viernes y sin los festivos del par\u00e1metro (RN-PT-22), y deja el vencimiento en la bit\u00e1cora."
   },
-  "q": "Presentar el informe maestro en ingles y controlar el plazo si la DIAN pide la traduccion oficial del documento.",
-  "r": "Reglas generales del DUR sobre documentacion comprobatoria (nota 04): el informe maestro puede ir en ingles, pero la DIAN puede pedir traduccion oficial, que se entrega en 20 dias habiles; RN-PT-22 define el dia habil.",
-  "s": "Al elegir ingles el sistema avisa del riesgo de traduccion; al registrar el requerimiento con su fecha calcula el vencimiento sumando 20 dias habiles con los festivos del parametro del ano y lo deja en el calendario del encargo."
+  "q": "Controlar el plazo cuando la DIAN pide la traducci\u00f3n oficial de un informe maestro que se present\u00f3 en ingl\u00e9s.",
+  "r": "Reglas generales del DUR sobre documentaci\u00f3n comprobatoria (nota 04): el informe maestro puede ir en ingl\u00e9s, pero la DIAN puede pedir traducci\u00f3n oficial, que se entrega en 20 d\u00edas h\u00e1biles; RN-PT-22 define el d\u00eda h\u00e1bil.",
+  "s": "El sistema muestra el idioma del informe y el aviso de la traducci\u00f3n; al registrar el requerimiento con la fecha en que la DIAN lo pidi\u00f3, calcula el vencimiento sumando 20 d\u00edas h\u00e1biles con los festivos del par\u00e1metro y lo deja en la bit\u00e1cora del encargo."
  },
  "IM04": {
   "p": {
@@ -1089,14 +1093,14 @@ window.PORQUE = {
    "2": "Marcar sin intangibles es valido porque la norma pide listar los intangibles importantes; si no hay, debe quedar dicho, no vacio.",
    "3": "El motivo es obligatorio porque RN-PT-90 exige que todo No aplica lleve su justificacion, para probar la cobertura legal del informe.",
    "4": "El IM-3 se redacta porque su insumo es la declaracion con motivo; queda en Borrador IA hasta aprobarse (RN-PT-84).",
-   "5": "Se bloquea porque el IM-4 lee del F4 (financiamiento) aceptado y de la entidad con funcion central de financiacion; RN-PT-85 no redacta sin insumo aceptado.",
+   "5": "Se bloquea porque el IM-4 necesita saber qu\u00e9 entidad cumple la funci\u00f3n central de financiaci\u00f3n del grupo; el F4 del cliente ya est\u00e1 aceptado, pero ese dato no viene ah\u00ed. RN-PT-85 no redacta sin insumo.",
    "6": "Adjuntar los EEFF consolidados cubre la primera parte del IM-5, que la norma exige como estados financieros anuales del grupo.",
    "7": "Anotar que no hay APA ni resoluciones completa el IM-5: la norma pide listarlos y, si no existen, dejarlo declarado expresamente.",
-   "8": "El IM-5 se redacta porque ya tiene sus dos insumos; el IM-4 sigue bloqueado hasta que el cliente envie y la firma acepte el F4."
+   "8": "El IM-5 se redacta porque ya tiene sus dos insumos; el IM-4 sigue bloqueado hasta que se registre la entidad que financia al grupo."
   },
   "q": "Completar los bloques IM-3, IM-4 e IM-5 del informe maestro, cada uno con el insumo que la norma pide, o con el motivo si no aplica.",
   "r": "DUR 1.2.2.2.2.4 (intangibles), 1.2.2.2.2.5 (actividades financieras: entidad con funcion central de financiacion) y 1.2.2.2.2.6 (EEFF consolidados y APA); RN-PT-85 y RN-PT-90 (No aplica con motivo).",
-  "s": "El sistema deja redactar cada bloque solo cuando su insumo esta: el IM-3 con la declaracion de sin intangibles y su motivo, el IM-5 con los EEFF consolidados y la nota de APA; bloquea el IM-4 porque el F4 del cliente no esta aceptado."
+  "s": "El sistema deja redactar cada bloque solo cuando su insumo est\u00e1: el IM-3 con la declaraci\u00f3n de sin intangibles y su motivo, el IM-5 con los EEFF consolidados y la nota de APA; bloquea el IM-4 porque falta la entidad con la funci\u00f3n central de financiaci\u00f3n."
  },
  "IM05": {
   "p": {
@@ -2723,11 +2727,12 @@ window.PORQUE = {
    "1": "El hallazgo exige la evidencia RI-07 porque RN-PT-91 no guarda hallazgos sin soporte del expediente.",
    "2": "La alerta se enciende al tercer encargo porque RN-PT-94 interpreta la repetici\u00f3n como defecto del proceso y no como error individual.",
    "3": "La propuesta queda pendiente de metodolog\u00eda porque solo ese rol cambia la biblioteca; calidad detecta, metodolog\u00eda decide.",
-   "5": "Sube la versi\u00f3n y solo los encargos nuevos la heredan porque RN-PT-04 ancla los activos a su versi\u00f3n; cambiarles el protocolo a mitad de camino los desordenar\u00eda."
+   "5": "El cambio queda como versi\u00f3n en aprobaci\u00f3n porque todo cambio de la biblioteca pasa por las dos manos (RF-MET-08): metodolog\u00eda lo prepara y el socio lo aprueba.",
+   "7": "Sube la versi\u00f3n y solo los encargos nuevos la heredan porque RN-PT-04 ancla los activos a su versi\u00f3n; cambiarles el protocolo a mitad de camino los desordenar\u00eda."
   },
   "q": "Convertir un hallazgo repetido en una mejora del protocolo de la biblioteca, para que los encargos nuevos no vuelvan a caer en lo mismo.",
-  "r": "RN-PT-94 (mismo tipo de hallazgo en tres encargos alerta defecto del proceso) y RN-PT-04 (los encargos nuevos heredan la versi\u00f3n nueva de la biblioteca).",
-  "s": "El sistema cuenta hallazgos por tipo entre encargos, alerta al llegar a tres, deja que calidad proponga un cambio en el nodo, lo manda a metodolog\u00eda y, aceptado, publica una versi\u00f3n nueva del protocolo."
+  "r": "RN-PT-94 (mismo tipo de hallazgo en tres encargos alerta defecto del proceso), RF-MET-08 (el socio aprueba los cambios de la biblioteca) y RN-PT-04 (los encargos nuevos heredan la versi\u00f3n nueva).",
+  "s": "El sistema cuenta hallazgos por tipo entre encargos, alerta al llegar a tres, deja que calidad proponga un cambio en el nodo, lo manda a metodolog\u00eda y, aceptado por metodolog\u00eda y aprobado por la socia, publica una versi\u00f3n nueva del protocolo."
  },
  "h13": {
   "p": {
@@ -2779,24 +2784,31 @@ window.PORQUE = {
  },
  "h15": {
   "p": {
-   "1": "Cada bloque muestra contenido m\u00ednimo, fuente e insumo porque el DUR fija qu\u00e9 debe traer el informe maestro; el IM-1 ya cuenta con el grupo documentado por RN-PT-33.",
-   "10": "Con el rol de sustituta y bajo el umbral solo notifica, porque la Res. 227 exige presentar \u00fanicamente si los ingresos consolidados llegan a 81.000.000 UVT.",
-   "11": "Sobre el umbral presenta: vence el d\u00e9cimo d\u00eda h\u00e1bil de diciembre por RN-PT-21 y la sanci\u00f3n es la del art. 651 ET, no la del 260-11, porque el CbC no es documentaci\u00f3n comprobatoria.",
-   "12": "El XML se detiene porque una tabla vac\u00eda, la falta de Colombia o una jurisdicci\u00f3n sin entidades son errores A de la maqueta; el archivo no se genera con errores A.",
-   "14": "El XML se genera porque ya no hay errores A y los ingresos cuadran con los consolidados (tolerancia 1 %); sigue ilustrativo hasta verificar la estructura con la DIAN.",
-   "15": "Se usan las casillas 37 a 44 porque la entidad declara DI (RN-PT-15); el F6 ya trae los datos del grupo, por eso se pueden traer sin reescribirlos.",
-   "16": "FARMA DEMOSTRATIVA sale completa porque la semilla trae un caso de matriz colombiana obligada a presentar: IM aprobado, jurisdicciones que cuadran, XML y notificaci\u00f3n.",
+   "1": "Cada bloque muestra contenido m\u00ednimo, fuente e insumo porque el DUR fija qu\u00e9 debe traer el informe maestro. El IM-1 ya cuenta con su insumo porque el arranque est\u00e1 aprobado y el F6 del grupo aceptado: de ah\u00ed sale el organigrama (RN-PT-85).",
    "2": "El bloque no se redacta porque C-AM es la decisi\u00f3n de la socia sobre si los insumos del grupo alcanzan para el informe maestro; redactar antes ser\u00eda trabajar sobre una base que nadie ha aceptado.",
-   "3": "C-AM la decide la socia con los insumos a la vista y por escrito: qu\u00e9 hay, qu\u00e9 falta y por qu\u00e9 alcanza. El sistema no la calcula.",
-   "5": "El estado cuenta bloques aprobados porque el informe maestro se arma por partes y cada una la aprueba el documentador o el gerente.",
-   "6": "El IM-2 no se redacta porque la norma exige los 5 principales productos y los que superen el 5 % de la facturaci\u00f3n; sin la lista no hay descripci\u00f3n del negocio.",
-   "7": "Traer de la MAT completa el insumo porque los productos y su participaci\u00f3n ya est\u00e1n en la matriz; con el 100 % cubierto la IA puede redactar.",
-   "8": "El aviso de traducci\u00f3n aparece porque la DIAN puede exigir traducci\u00f3n oficial de un informe en ingl\u00e9s; registrar el requerimiento dispara el plazo.",
-   "9": "El vencimiento se calcula a 20 d\u00edas h\u00e1biles con los festivos del par\u00e1metro porque ese es el plazo de respuesta y el d\u00eda h\u00e1bil se define por RN-PT-22."
+   "3": "C-AM la decide la socia con los insumos a la vista: qu\u00e9 hay y qu\u00e9 falta. El sistema no la calcula.",
+   "4": "Como faltan insumos, la raz\u00f3n queda por escrito: quien revise despu\u00e9s sabr\u00e1 por qu\u00e9 se empez\u00f3 as\u00ed.",
+   "8": "El estado cuenta bloques aprobados porque el informe maestro se arma por partes y cada una la aprueba el documentador o el gerente.",
+   "9": "El IM-2 no se redacta porque la norma exige los 5 principales productos y los que superen el 5 % de la facturaci\u00f3n; sin la lista no hay descripci\u00f3n del negocio.",
+   "10": "Traer de la MAT completa el insumo porque los productos y su participaci\u00f3n ya est\u00e1n en la matriz; con el 100 % cubierto la IA puede redactar.",
+   "12": "El aviso aparece porque la DIAN puede exigir traducci\u00f3n oficial de un informe en ingl\u00e9s. Aqu\u00ed solo se elige el idioma: el requerimiento se registra cuando la DIAN lo haga, no antes.",
+   "13": "Con el rol de sustituta todav\u00eda notifica, porque presentar depende adem\u00e1s de que los ingresos consolidados del grupo lleguen a 81.000.000 UVT y ese dato no est\u00e1.",
+   "14": "Sobre el umbral presenta: vence el d\u00e9cimo d\u00eda h\u00e1bil de diciembre por RN-PT-21 y la sanci\u00f3n es la del art. 651 ET, no la del 260-11, porque el pa\u00eds por pa\u00eds no es documentaci\u00f3n comprobatoria.",
+   "16": "El XML se detiene porque una tabla vac\u00eda es un error A; el archivo no se genera con errores A.",
+   "18": "Con Colombia sola no basta: quien presenta como sustituta informa por todo el grupo, as\u00ed que la tabla debe traer m\u00e1s de un pa\u00eds y, entre ellos, el de la matriz que la design\u00f3.",
+   "20": "Los ingresos de Colombia son una parte de los consolidados; mientras falte el resto del grupo la tabla no cuadra.",
+   "22": "Con Suiza queda el pa\u00eds de la matriz; cada jurisdicci\u00f3n debe listar sus entidades con su actividad principal.",
+   "24": "Los dos pa\u00edses suman los consolidados del grupo (tolerancia 1 %) y ya no hay errores A.",
+   "25": "El XML se genera porque la tabla est\u00e1 completa; sigue ilustrativo hasta verificar la estructura con la DIAN.",
+   "26": "La notificaci\u00f3n lleva a la propia entidad porque es ella la que presenta. Traer del F6 el nombre de la matriz dir\u00eda que el informe lo presenta otra, y contradir\u00eda lo que la entidad va a radicar.",
+   "27": "El requerimiento de traducci\u00f3n se registra en el encargo del a\u00f1o al que corresponde el informe, cuando la DIAN ya lo pidi\u00f3.",
+   "28": "No se admite una fecha futura porque el plazo corre desde un hecho: la solicitud de la DIAN.",
+   "29": "El vencimiento se calcula a 20 d\u00edas h\u00e1biles con los festivos del par\u00e1metro porque ese es el plazo de respuesta y el d\u00eda h\u00e1bil se define por RN-PT-22.",
+   "30": "FARMA DEMOSTRATIVA sale completa porque la semilla trae un caso de matriz colombiana obligada a presentar: IM aprobado, jurisdicciones que cuadran, XML y la notificaci\u00f3n con ella misma como la entidad que presenta."
   },
   "q": "Preparar el informe maestro por bloques y resolver el pa\u00eds por pa\u00eds seg\u00fan el rol de la entidad y el umbral, hasta el XML y la notificaci\u00f3n.",
-  "r": "Nota 04 del requerimiento (DUR 1.2.2.2.2.1 a 1.2.2.2.2.6 para el IM; Res. 227 art. 1.6.4.5 y Res. 5744/2024 para CbC), RN-PT-14, RN-PT-15 y RN-PT-21.",
-  "s": "El sistema espera la decisi\u00f3n de la socia en la compuerta C-AM, exige el insumo m\u00ednimo de cada bloque antes de redactar, calcula la traducci\u00f3n a 20 d\u00edas h\u00e1biles, decide presentar o notificar seg\u00fan rol y umbral, valida la tabla por jurisdicci\u00f3n antes del XML y trae la notificaci\u00f3n del F6."
+  "r": "Nota 04 del requerimiento (DUR 1.2.2.2.2.1 a 1.2.2.2.2.6 para el IM; Res. 227 art. 1.6.4.5 y Res. 5744/2024 para CbC), RN-PT-14, RN-PT-15, RN-PT-21 y RN-PT-85.",
+  "s": "El sistema no redacta el informe maestro sin el arranque aprobado ni sin la decisi\u00f3n de la socia en C-AM, exige el insumo m\u00ednimo de cada bloque, calcula la traducci\u00f3n a 20 d\u00edas h\u00e1biles desde la fecha real del requerimiento, decide presentar o notificar seg\u00fan rol y umbral, valida que la tabla traiga a Colombia y al pa\u00eds de la matriz antes del XML y llena la notificaci\u00f3n con la entidad que de verdad presenta."
  },
  "h16": {
   "p": {
@@ -2820,25 +2832,27 @@ window.PORQUE = {
  "h2": {
   "p": {
    "1": "La biblioteca muestra cu\u00e1ntos encargos hay por versi\u00f3n porque cada encargo queda anclado a una (RN-PT-04): metodolog\u00eda debe saber a qui\u00e9n afectar\u00eda un cambio.",
-   "10": "Cada tipo se mide contra el tope porque RN-PT-11 obliga a documentar en el informe local el tipo de operaci\u00f3n cuyo acumulado anual supere 45.000 UVT.",
-   "11": "Cada obligaci\u00f3n muestra regla y cifra porque RN-PT-16 exige trazabilidad. El aviso de sujeci\u00f3n preliminar aparece porque las cifras del alta las digita la firma: quedan en firme cuando el cliente entregue el F1 y la matriz.",
-   "12": "Los flujos se muestran antes de crear porque la firma trabaja hacia atr\u00e1s desde el vencimiento (RN-PT-20): el gerente debe saber qu\u00e9 se disparar\u00e1 y qui\u00e9n responde.",
-   "13": "Nace en Borrador sin flujos porque activar es decisi\u00f3n del socio (P-05): es la validaci\u00f3n de que el alcance y el cliente est\u00e1n bien antes de avisar.",
-   "14": "El \u00e1rbol es provisional y ya trae el 2.9 porque muestra la versi\u00f3n vigente hasta que la activaci\u00f3n lo ancle; la lista de insumos sale de los nodos del \u00e1rbol.",
-   "16": "La socia ve el aviso antes porque RN-PT-96 proh\u00edbe cifras, vinculados y adjuntos en correos: la confirmaci\u00f3n humana es el \u00faltimo control.",
-   "17": "La bit\u00e1cora registra qui\u00e9n activ\u00f3 y el aviso porque toda acci\u00f3n del socio es auditable; la biblioteca queda anclada (RN-PT-04) desde este momento.",
-   "18": "Las tarjetas se crean solo para los flujos con fecha cumplida porque cada flujo tiene d\u00edas de anticipaci\u00f3n; todo corre en el tablero del sistema, no en uno aparte.",
-   "19": "Las compuertas aparecen como rombos porque el flujo es BPMN: C-ARR, C-EXT y C-EMI son gateways que avanzan o devuelven la tarea seg\u00fan quien apruebe.",
+   "12": "Cada tipo se mide contra el tope porque RN-PT-11 obliga a documentar en el informe local el tipo de operaci\u00f3n cuyo acumulado anual supere 45.000 UVT.",
+   "13": "Cada obligaci\u00f3n muestra regla y cifra porque RN-PT-16 exige trazabilidad. El aviso de sujeci\u00f3n preliminar aparece porque las cifras del alta las digita la firma: quedan en firme cuando el cliente entregue el F1 y la matriz.",
+   "14": "Los flujos se muestran antes de crear porque la firma trabaja hacia atr\u00e1s desde el vencimiento (RN-PT-20): el gerente debe saber qu\u00e9 se disparar\u00e1 y qui\u00e9n responde.",
+   "15": "Nace en Borrador sin flujos porque activar es decisi\u00f3n del socio (P-05): es la validaci\u00f3n de que el alcance y el cliente est\u00e1n bien antes de avisar.",
+   "16": "El \u00e1rbol es provisional y ya trae el 2.9 porque muestra la versi\u00f3n vigente hasta que la activaci\u00f3n lo ancle; la lista de insumos sale de los nodos del \u00e1rbol.",
+   "18": "La socia ve el aviso antes porque RN-PT-96 proh\u00edbe cifras, vinculados y adjuntos en correos: la confirmaci\u00f3n humana es el \u00faltimo control.",
+   "19": "La bit\u00e1cora registra qui\u00e9n activ\u00f3 y el aviso porque toda acci\u00f3n del socio es auditable; la biblioteca queda anclada (RN-PT-04) desde este momento.",
+   "20": "Las tarjetas se crean solo para los flujos con fecha cumplida porque cada flujo tiene d\u00edas de anticipaci\u00f3n; todo corre en el tablero del sistema, no en uno aparte.",
+   "21": "Las compuertas aparecen como rombos porque el flujo es BPMN: C-ARR, C-EXT y C-EMI son gateways que avanzan o devuelven la tarea seg\u00fan quien apruebe.",
    "2": "El subt\u00edtulo nuevo trae insumo, protocolo y plantilla porque cada nodo del \u00e1rbol define de d\u00f3nde salen sus datos y c\u00f3mo se redacta; sin eso la IA no tendr\u00eda base.",
-   "20": "Los formularios del constructor se conectan al primer nodo porque son los insumos del cliente del cat\u00e1logo oficial; el portal los renderiza con el mismo motor.",
-   "3": "Los encargos activos siguen en la v3 porque RN-PT-04 fija la versi\u00f3n al activarse: cambiar el \u00e1rbol a mitad de un informe romper\u00eda su cobertura y su verificaci\u00f3n.",
-   "6": "El asistente bloquea el DV porque RN-PT-30 exige un d\u00edgito v\u00e1lido con el m\u00f3dulo 11 de la DIAN; un NIT errado ir\u00eda al 1125 y a los cruces con la DIAN.",
-   "8": "Bahamas se marca como JNC porque RN-PT-18 compara el pa\u00eds con la lista de jurisdicciones no cooperantes del a\u00f1o (D. 1496/2024): las operaciones con esa jurisdicci\u00f3n quedan sujetas al r\u00e9gimen sin mirar topes y la matriz las se\u00f1ala.",
-   "9": "Se convierten con la UVT aprobada del a\u00f1o porque RN-PT-03 manda usar la UVT del a\u00f1o gravable declarado; los topes de la sujeci\u00f3n est\u00e1n en UVT."
+   "22": "Los formularios del constructor se conectan al primer nodo porque son los insumos del cliente del cat\u00e1logo oficial; el portal los renderiza con el mismo motor.",
+   "5": "Los encargos activos siguen en la v3 porque RN-PT-04 fija la versi\u00f3n al activarse: cambiar el \u00e1rbol a mitad de un informe romper\u00eda su cobertura y su verificaci\u00f3n.",
+   "8": "El asistente bloquea el DV porque RN-PT-30 exige un d\u00edgito v\u00e1lido con el m\u00f3dulo 11 de la DIAN; un NIT errado ir\u00eda al 1125 y a los cruces con la DIAN.",
+   "10": "Bahamas se marca como JNC porque RN-PT-18 compara el pa\u00eds con la lista de jurisdicciones no cooperantes del a\u00f1o (D. 1496/2024): las operaciones con esa jurisdicci\u00f3n quedan sujetas al r\u00e9gimen sin mirar topes y la matriz las se\u00f1ala.",
+   "11": "Se convierten con la UVT aprobada del a\u00f1o porque RN-PT-03 manda usar la UVT del a\u00f1o gravable declarado; los topes de la sujeci\u00f3n est\u00e1n en UVT.",
+   "3": "La v4 queda en aprobaci\u00f3n porque el requerimiento separa las dos manos (RF-MET-08): metodolog\u00eda prepara y el socio aprueba. Mientras tanto sigue vigente la v3.",
+   "4": "La socia ve arriba la versi\u00f3n pendiente con lo que cambia y qui\u00e9n la prepar\u00f3: aprueba con el cambio a la vista. Si no estuviera de acuerdo la devolver\u00eda con su motivo."
   },
   "q": "Crear un encargo nuevo para un cliente nuevo, con la biblioteca reci\u00e9n publicada, y activarlo por la socia para que el cliente reciba su aviso.",
-  "r": "RN-PT-04 (anclaje a la versi\u00f3n vigente de la biblioteca), RN-PT-30 (DV), RN-PT-10 y 18 (sujeci\u00f3n y JNC), RN-PT-96 (aviso sin cifras) y proceso P-05 de la nota 10.",
-  "s": "El sistema publica la versi\u00f3n de biblioteca sin tocar encargos anclados, valida el NIT, calcula obligaciones con regla y cifra, crea el encargo en Borrador y, al activarlo la socia, ancla la versi\u00f3n, avisa al cliente y crea las tarjetas."
+  "r": "RF-MET-08 (metodolog\u00eda prepara la biblioteca y el socio aprueba), RN-PT-04 (anclaje a la versi\u00f3n vigente), RN-PT-30 (DV), RN-PT-10 y 18 (sujeci\u00f3n y JNC), RN-PT-96 (aviso sin cifras) y proceso P-05 de la nota 10.",
+  "s": "El sistema guarda la versi\u00f3n preparada por metodolog\u00eda hasta que la socia la aprueba, la publica sin tocar encargos anclados, valida el NIT, calcula obligaciones con regla y cifra, crea el encargo en Borrador y, al activarlo la socia, ancla la versi\u00f3n, avisa al cliente y crea las tarjetas."
  },
  "h3": {
   "p": {
@@ -3237,5 +3251,77 @@ window.PORQUE = {
   "q": "Que la firma pueda documentar la matriz \u00faltima y la directa cuando el organigrama no existe, sin inventar un documento ni recibirlo por fuera del portal.",
   "r": "RN-PT-33 (matriz \u00faltima y directa con soporte) y RN-PT-82 (nada sin fuente en el expediente); nota 10, P-08: la brecha declarada la decide la firma.",
   "s": "El sistema detecta la brecha admitida del organigrama, cambia el bot\u00f3n para usar un documento del expediente y deja el soporte con su RI y el motivo en la bit\u00e1cora. Si el expediente no tiene el certificado, dice que hay que pedirlo al cliente por el portal."
+ },
+ "BB01": {
+  "p": {
+   "3": "La versi\u00f3n queda en aprobaci\u00f3n porque metodolog\u00eda prepara y el socio aprueba (RF-MET-08). Mientras tanto la biblioteca vigente sigue siendo la v3 y los encargos que se activen hoy se anclan a ella.",
+   "4": "Laura no puede aprobar lo que ella misma prepar\u00f3: si la misma persona prepara y aprueba, la aprobaci\u00f3n no controla nada.",
+   "7": "Al aprobar la socia, la v4 se publica y el historial guarda las dos firmas: qui\u00e9n la prepar\u00f3 y qui\u00e9n la aprob\u00f3."
+  },
+  "q": "Que una versi\u00f3n nueva de la biblioteca no empiece a regir con la sola mano de metodolog\u00eda.",
+  "r": "Nota 10, P-02 y RF-MET-08: la biblioteca aprobada es de versi\u00f3n N; metodolog\u00eda prepara y publica, y el socio aprueba los cambios. RN-PT-04: los encargos se anclan a la versi\u00f3n vigente.",
+  "s": "El sistema guarda la versi\u00f3n preparada como pendiente, sigue aplicando la vigente, no deja que metodolog\u00eda la apruebe ni que prepare otra mientras tanto, y la publica solo cuando un socio la aprueba, dejando ambos nombres en el historial."
+ },
+ "BB02": {
+  "p": {
+   "6": "Sin motivo no se devuelve porque metodolog\u00eda necesita saber qu\u00e9 corregir; una devoluci\u00f3n muda obliga a adivinar.",
+   "8": "La v4 no se publica: el 2.9 sale del \u00e1rbol, sigue rigiendo la v3 y el historial guarda qui\u00e9n la devolvi\u00f3 y por qu\u00e9. Metodolog\u00eda puede preparar otra con la correcci\u00f3n."
+  },
+  "q": "Que la socia pueda decir que no a una versi\u00f3n de la biblioteca y que eso quede escrito.",
+  "r": "RF-MET-08 (nota 10, P-02): el socio aprueba los cambios de la biblioteca; aprobar supone poder devolver. RN-PT-04: lo que no se publica no llega a ning\u00fan encargo.",
+  "s": "El sistema exige el motivo de la devoluci\u00f3n, retira el cambio preparado, mantiene la versi\u00f3n vigente y deja la versi\u00f3n devuelta en el historial con el nombre de la socia y su nota."
+ },
+ "IM06": {
+  "p": {
+   "2": "El idioma lo decide el gerente porque es una definici\u00f3n del alcance del encargo. Al elegir ingl\u00e9s aparece el aviso: la DIAN puede pedir la traducci\u00f3n oficial y hay 20 d\u00edas h\u00e1biles para entregarla. El requerimiento no se registra ahora, sino cuando la DIAN lo pida."
+  },
+  "q": "Presentar el informe maestro en ingl\u00e9s, como lo prepara el grupo, sabiendo el riesgo que eso trae.",
+  "r": "Nota 04 (reglas generales del DUR sobre documentaci\u00f3n comprobatoria): el informe maestro puede presentarse en ingl\u00e9s; la DIAN puede pedir traducci\u00f3n oficial, con 20 d\u00edas h\u00e1biles para entregarla.",
+  "s": "El sistema guarda el idioma del informe maestro, lo deja en la bit\u00e1cora con qui\u00e9n lo decidi\u00f3 y muestra el aviso de la traducci\u00f3n oficial mientras el informe est\u00e9 en ingl\u00e9s."
+ },
+ "MC01": {
+  "p": {
+   "1": "El aviso aparece porque el arranque del encargo (C-ARR) no est\u00e1 aprobado: el cliente no ha enviado sus formularios y el informe maestro se arma con lo que ellos traen.",
+   "2": "El organigrama del IM-1 sale del F6 del grupo. Con el F6 pendiente no hay organigrama, aunque alguien haya escrito el nombre de la matriz en Vinculados.",
+   "3": "No se redacta porque RN-PT-85 lo impide: un bloque escrito sobre un formulario vac\u00edo o sin aceptar es un texto sin fuente. El intento queda en la bit\u00e1cora."
+  },
+  "q": "Que nadie adelante el informe maestro antes de que el cliente entregue y la firma acepte la informaci\u00f3n del grupo.",
+  "r": "RN-PT-85 (RF-MET-07, bloquea): un nodo no se redacta si su formulario fuente est\u00e1 vac\u00edo o sin C-ARR. RN-PT-82: nada sin fuente en el expediente.",
+  "s": "El sistema revisa primero la compuerta C-ARR y despu\u00e9s la C-AM; sin el arranque aprobado no redacta ning\u00fan bloque del informe maestro, dice por qu\u00e9 y lo deja en la bit\u00e1cora. El insumo del IM-1 solo cuenta con el F6 aceptado."
+ },
+ "MC02": {
+  "p": {
+   "1": "La entidad presenta el informe porque fue designada sustituta y el grupo supera el umbral. La notificaci\u00f3n est\u00e1 vac\u00eda.",
+   "2": "El bot\u00f3n no trae a la matriz del F6: quien presenta es esta entidad, as\u00ed que la notificaci\u00f3n lleva su raz\u00f3n social, Colombia y su NIT. Decir que presenta la matriz ser\u00eda contradecir el informe que la propia entidad va a radicar."
+  },
+  "q": "Que la notificaci\u00f3n del pa\u00eds por pa\u00eds diga la verdad cuando la que presenta el informe es la propia entidad.",
+  "r": "Nota 04 y Res. 227 art. 1.6.4.5: la notificaci\u00f3n dice si la entidad es matriz o sustituta y, si no, el nombre de la entidad que presenta, su pa\u00eds, su NIT o TIN y la fecha. DUR 1.2.2.2.3.3 num. 2: la sustituta designada presenta.",
+  "s": "El sistema mira si la entidad presenta o notifica. Si presenta, ofrece llenar la notificaci\u00f3n con los datos de la propia entidad y su rol; solo cuando presenta otra trae del F6 a esa otra entidad."
+ },
+ "MC03": {
+  "p": {
+   "1": "La notificaci\u00f3n estaba completa y era correcta: la entidad no presentaba y nombraba a su matriz suiza.",
+   "3": "Al superar el umbral como sustituta, la entidad pasa a presentar. La notificaci\u00f3n guardada sigue nombrando a la matriz: el sistema la marca \u00abNo coincide\u00bb y dice qu\u00e9 est\u00e1 mal. Un dato que era cierto dej\u00f3 de serlo y nadie lo toc\u00f3.",
+   "6": "Con los datos de la propia entidad la notificaci\u00f3n vuelve a coincidir con el rol."
+  },
+  "q": "Que un cambio de rol no deje viva una notificaci\u00f3n que ya no corresponde.",
+  "r": "Res. 227 art. 1.6.4.5 (nota 04): la notificaci\u00f3n identifica a la entidad que presenta el informe. Coherencia entre la notificaci\u00f3n y el rol: regla de la maqueta, por confirmar con la firma.",
+  "s": "El sistema compara la entidad de la notificaci\u00f3n con la que realmente presenta seg\u00fan el rol y el umbral; si no coinciden lo marca en la pesta\u00f1a, lo cuenta como pendiente del pa\u00eds por pa\u00eds y lo corrige con un clic del documentador."
+ },
+ "MC04": {
+  "p": {
+   "3": "No se registra porque el requerimiento es un hecho que ya ocurri\u00f3: la DIAN lo pidi\u00f3 en una fecha. Con una fecha futura el sistema calcular\u00eda un vencimiento que no existe y lo pondr\u00eda en el calendario."
+  },
+  "q": "Que el plazo de la traducci\u00f3n oficial se calcule desde una fecha real.",
+  "r": "Nota 04: la traducci\u00f3n oficial se entrega dentro de los 20 d\u00edas h\u00e1biles siguientes a la solicitud de la DIAN. Que no se admita una fecha futura es una regla de la maqueta, por confirmar con la firma.",
+  "s": "El sistema compara la fecha escrita con la de hoy; si es posterior no registra el requerimiento, lo explica y deja el intento en la bit\u00e1cora."
+ },
+ "MC05": {
+  "p": {
+   "2": "No trae nada porque el F6 no est\u00e1 aceptado: lo que el cliente no ha enviado, o la firma no ha revisado, no es todav\u00eda un dato del expediente."
+  },
+  "q": "Que la notificaci\u00f3n no se llene con datos de un formulario que el cliente no ha entregado.",
+  "r": "RN-PT-82 (nada sin fuente en el expediente) y RN-PT-85 (el formulario fuente debe estar aceptado).",
+  "s": "El sistema solo trae la entidad que presenta desde un F6 aceptado; si est\u00e1 pendiente o devuelto lo dice y deja la notificaci\u00f3n como estaba."
  }
 };

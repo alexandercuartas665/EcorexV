@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 22 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 210 de 210 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 218 de 218 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -40,7 +40,7 @@
 | CU-30 | Calcular el rango intercuartil paso a paso | MAQUETA | h8-02 | Si alguien escribe un indicador distinto del que resulta de las cifras, el sistema pide el origen de ese numero o deja usar el calculado (caso E09). |
 | CU-31 | Parte analizada fuera del rango: propuesta de ajuste a la mediana y confirmacion | MAQUETA | h8-04, h8-05, h8-06 | La formula depende del indicador: sobre ventas (MB, MO), sobre costos y gastos (MCG, MB2) o sobre activos (ROA). Es una propuesta del sistema que debe validar el asesor de la firma [Verificar con asesor]. Si el resultado queda por encima del rango no hay propuesta: se exige una decision escrita. Sin ajuste confirmado el paquete de la declaracion no se genera (R1125-10). |
 | CU-32 | Cambio en el rango: entregables desactualizados | AMPLIADA | h9-15, h9-16, h9-17 | Se agrego a la maqueta la desactualizacion en cascada (AMPLIADA). |
-| CU-33 | Crear un subtitulo nuevo en la biblioteca metodologica | AMPLIADA | h2-01, h2-02, h2-03 | Se agrego a la maqueta la pestana Biblioteca (AMPLIADA). Solo metodologia edita. |
+| CU-33 | Crear un subtitulo nuevo en la biblioteca metodologica | AMPLIADA | h2-01, h2-02, h2-03, h2-03b, h2-03c | Se agrego a la maqueta la pestana Biblioteca (AMPLIADA). Metodologia prepara la version y la socia la aprueba o la devuelve con su motivo (RF-MET-08); mientras una version esta en aprobacion no se puede preparar otra. |
 | CU-34 | Abrir una seccion del documento con su protocolo e insumos | AMPLIADA | h9-01, h9-02, h9-03 | Se agrego a la maqueta la pestana Documento (AMPLIADA). |
 | CU-35 | Generar un borrador de la seccion con IA (simulado) | AMPLIADA | h9-04, h9-06, h9-08 | La IA es simulada: el texto sale de la plantilla de la biblioteca con los datos del encargo (AMPLIADA). |
 | CU-36 | Aceptar el borrador y aprobar la seccion | AMPLIADA | h9-05, h9-07, h9-09 | En la historia H9 la revision de cada seccion del paso 9 no se muestra una a una. |
@@ -54,7 +54,7 @@
 | CU-44 | Estado por obligacion y acuses | MAQUETA | h11-08, h11-09, h11-10 | ECOREX no presenta ante la DIAN: registra lo que el cliente presento (simulado). |
 | CU-45 | Calcular la exposicion por presentar tarde | MAQUETA | h11-13 |  |
 | CU-46 | Cartera: semaforos y vencimientos | MAQUETA | h11-14, h11-15, h11-16 |  |
-| CU-47 | Bitacora de mejora continua | AMPLIADA | h12-01, h12-02, h12-03, h12-04, h12-05 | Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA). |
+| CU-47 | Bitacora de mejora continua | AMPLIADA | h12-01, h12-02, h12-03, h12-04, h12-05, h12-06, h12-07 | Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA). El cambio que nace de un hallazgo pasa por las mismas dos manos que cualquier otro (RF-MET-08). |
 | CU-48 | Programar los flujos y dejarlos correr | AMPLIADA | s05-programacion, h11-11, h11-12, s10-disenador, s11-constructor | Para este caso se agrego a la maqueta el boton Correr worker en Programar actividad (AMPLIADA). |
 | CU-49 | Calificar la matriz de riesgos del F2 (40 riesgos en 7 familias) | AMPLIADA | h13-01, h13-02 | Catalogo oficial (nota 09, 2.13). Las familias y los 40 riesgos son los del requerimiento; los factores de control (1 / 0,6 / 0,3) son una propuesta de la maqueta. |
 | CU-50 | F3: competencia, mercado y segmentos que suman 100 % (RN-PT-46) | AMPLIADA | h13-03 | Catalogo oficial (nota 09). El F3 alimenta el nodo 2.2 del informe local. |
@@ -72,10 +72,10 @@
 | CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | AMPLIADA | h14-16, h14-17, h14-18 | Nota 13: RN-PT-52 (conducta frente a contrato), RN-PT-60 (la IA sugiere, la persona decide), RN-PT-62 a 64, RN-PT-66 (plurianuales con justificacion), RN-PT-69 a 71 y RN-PT-74. |
 | CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | AMPLIADA | h14-19, h14-20 | Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua). |
 | CU-64 | Copiar la configuracion de un encargo a otro ano | AMPLIADA | h14-21, h14-22 | Nota 13: RN-PT-99. |
-| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | AMPLIADA | h15-01, h15-01b, h15-01c, h15-02, h15-03, h15-04, h15-05 | Nota 04, seccion 3. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA. |
-| CU-66 | Informe maestro en ingles o del grupo | AMPLIADA | h15-06, h15-07 | DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos. |
-| CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | AMPLIADA | h15-08, h15-09, h15-10, h15-11, h15-12 | 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados. |
-| CU-68 | Notificacion del pais por pais | AMPLIADA | h15-13, h15-14 | Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos. |
+| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | AMPLIADA | h15-01, h15-02, h15-03, h15-04, h15-05, h15-06, h15-07, h15-08, h15-09, h15-10 | Nota 04, seccion 3, y RN-PT-85: sin el arranque aprobado (C-ARR) el informe maestro no se redacta, porque sus datos salen de formularios que todavia no estan aceptados. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA. |
+| CU-66 | Informe maestro en ingles o del grupo | AMPLIADA | h15-11, h15-12, h15-27, h15-28, h15-29 | DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos. |
+| CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | AMPLIADA | h15-13, h15-14, h15-15, h15-16, h15-17, h15-18, h15-19, h15-20, h15-21, h15-22, h15-23, h15-24, h15-25 | 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados. Que la tabla exija el pais de la matriz y mas de un pais es una regla de la maqueta, por confirmar con la firma. |
+| CU-68 | Notificacion del pais por pais | AMPLIADA | h15-26, h15-30 | Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. Si el rol cambia y la notificacion nombra a una entidad que ya no es la que presenta, el sistema la marca "No coincide" hasta que se corrija. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos. |
 | CU-69 | Chequear el XML 1125 antes de presentarlo | AMPLIADA | h16-01, h16-02, h16-03, h16-04, h16-05, h16-06 | Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). Los chequeos cubren estructura, reglas del formato y cuadre con la matriz; no reemplazan al prevalidador de la DIAN. |
 | CU-70 | Hora Colombia y UTC en la bitacora y en la presentacion | AMPLIADA | h16-07, h16-08 | Presentar a las 23:40 del dia del vencimiento es en plazo aunque en UTC ya sea el dia siguiente (caso OP05). El reloj de la maqueta tiene tambien la hora del dia. |
 | CU-71 | Suplencia de la socia para aprobar la emision | AMPLIADA | h16-09, h16-10 | Solo un socio delega y solo en otro socio [PROPUESTA]; maximo 60 dias; quien delego la revoca. La aprobacion queda reservada al socio del encargo o a su suplente vigente, y nunca al documentador (RN-PT-93). Vencida la suplencia, el otro socio queda bloqueado (caso OP08). |
@@ -83,7 +83,7 @@
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 210 de 210 cumplen (3277 pasos con veredicto).
+Temporada completa: 166 pasos. Historias: 16 con 248 pasos. Casos automaticos: 218 de 218 cumplen (3380 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | CU-30 | 1 de 1 | 1 | H8 | E01 CUMPLE, E05 CUMPLE, E09 CUMPLE |
 | CU-31 | 3 de 3 | 6 | H7, H8 | E01 CUMPLE, E02 CUMPLE, E05 CUMPLE, E07 CUMPLE, E08 CUMPLE |
 | CU-32 | 3 de 3 | 1 | H9 | E06 CUMPLE |
-| CU-33 | 3 de 3 | 1 | H2 | A08 CUMPLE |
+| CU-33 | 5 de 5 | 1 | H2 | A08 CUMPLE, BB01 CUMPLE, BB02 CUMPLE |
 | CU-34 | 3 de 3 | 1 | H9 | G05 CUMPLE |
 | CU-35 | 3 de 3 | 3 | H9 | G05 CUMPLE |
 | CU-36 | 3 de 3 | 5 | H9 | G05 CUMPLE |
@@ -133,7 +133,7 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | CU-44 | 3 de 3 | 5 | H11 | H08 CUMPLE |
 | CU-45 | 1 de 1 | 1 | H11 | G04 CUMPLE, H10 CUMPLE |
 | CU-46 | 3 de 3 | 1 | H11 | H02 CUMPLE, H09 CUMPLE, B03 CUMPLE |
-| CU-47 | 5 de 5 | 1 | H12 | G10 CUMPLE |
+| CU-47 | 7 de 7 | 1 | H12 | G10 CUMPLE |
 | CU-48 | 5 de 5 | 20 | H2, H11 | F01 CUMPLE, F02 CUMPLE, F06 CUMPLE, F07 CUMPLE, TP01 CUMPLE |
 | CU-49 | 2 de 2 | 2 | H13 | R01 CUMPLE, R02 CUMPLE, R03 CUMPLE |
 | CU-50 | 1 de 1 | 2 | H13 | M01 CUMPLE, M02 CUMPLE |
@@ -151,10 +151,10 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | CU-62 | 3 de 3 | 2 | H14 | - |
 | CU-63 | 2 de 2 | - | H14 | S23 CUMPLE, S24 CUMPLE |
 | CU-64 | 2 de 2 | - | H14 | S25 CUMPLE |
-| CU-65 | 7 de 7 | 4 | H15 | IM01 CUMPLE, IM02 CUMPLE, IM04 CUMPLE |
-| CU-66 | 2 de 2 | - | H15 | IM03 CUMPLE, IM05 CUMPLE |
-| CU-67 | 5 de 5 | - | H15 | CB01 CUMPLE, CB02 CUMPLE, CB03 CUMPLE |
-| CU-68 | 2 de 2 | 1 | H15 | CB03 CUMPLE, CB04 CUMPLE, CB05 CUMPLE |
+| CU-65 | 10 de 10 | 4 | H15 | IM01 CUMPLE, IM02 CUMPLE, IM04 CUMPLE, MC01 CUMPLE |
+| CU-66 | 5 de 5 | - | H15 | IM03 CUMPLE, IM05 CUMPLE, IM06 CUMPLE, MC04 CUMPLE |
+| CU-67 | 13 de 13 | - | H15 | CB01 CUMPLE, CB02 CUMPLE, CB03 CUMPLE |
+| CU-68 | 2 de 2 | 1 | H15 | CB03 CUMPLE, CB04 CUMPLE, CB05 CUMPLE, MC02 CUMPLE, MC03 CUMPLE, MC05 CUMPLE |
 | CU-69 | 6 de 6 | - | H16 | OP01 CUMPLE, OP02 CUMPLE, OP03 CUMPLE |
 | CU-70 | 2 de 2 | - | H16 | OP04 CUMPLE, OP05 CUMPLE |
 | CU-71 | 2 de 2 | - | H16 | OP06 CUMPLE, OP07 CUMPLE, OP08 CUMPLE |
@@ -200,7 +200,9 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | H02 | Roles y portal | Solo queda SERVICIOS PRUEBA (hallazgo A abierto). | ENC-25-004 SERVICIOS PRUEBA LTDA | 3 | CUMPLE |
 | A06 | Alta y configuracion | Encargo en Borrador, sin flujos disparados, con el arbol de la biblioteca vigente (provisional) y la lista de insumos que pide. | ENC-25-014 en Borrador - 11 secciones Pendientes - 0 tareas | 3 | CUMPLE |
 | A07 | Alta y configuracion | Biblioteca anclada (RN-PT-04), aviso al cliente sin cifras ni vinculados (RN-PT-96) y los flujos vencidos en el tablero. | Biblioteca v3 - 3 tarjeta(s) - aviso sin cifras: true | 4 | CUMPLE |
-| A08 | Alta y configuracion | Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04). | Biblioteca v4 - activo con 2.9: false - nuevo con 2.9: true | 24 | CUMPLE |
+| A08 | Alta y configuracion | Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04). | Biblioteca v4 - activo con 2.9: false - nuevo con 2.9: true | 27 | CUMPLE |
+| BB01 | Alta y configuracion | La v4 queda en aprobacion y sigue rigiendo la v3; Laura no puede aprobarla; cuando Sofia la aprueba, el historial dice quien la preparo y quien la aprobo. | Biblioteca v4 - preparo Laura Metodologia - aprobo Sofia Socia | 7 | CUMPLE |
+| BB02 | Alta y configuracion | Para devolver hay que escribir el motivo. La v4 no se publica: sigue rigiendo la v3, el 2.9 sale del arbol y el historial guarda quien la devolvio y por que. | Biblioteca v3 - v4 devuelta por Sofia Socia - 2.9 en el arbol: false | 8 | CUMPLE |
 | A09 | Alta y configuracion | Festivo de otro ano, festivo en fin de semana y JNC repetida se rechazan; metodologia no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un dia habil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia. | AG 2026 Aprobado por Sofia Socia - 3 cambios - vencimiento digito 1: 09/09/2027 -> 10/09/2027 - JNC nueva solo en 2026: true - tarifa B1/mes 0,12 % | 10 | CUMPLE |
 | C06 | Formularios del cliente | El campo queda como brecha propuesta con su motivo y deja enviar; la firma decide despues si la admite. | MAT Enviado - brecha propuesta: La compania no tiene contratos escritos con este vinculado | 5 | CUMPLE |
 | C07 | Formularios del cliente | La observacion pasa Abierta, Respondida y Cerrada; la MAT queda Aceptada solo despues de cerrarla. | Antes de cerrar: Enviado - ahora Aceptado - observacion Cerrada | 17 | CUMPLE |
@@ -238,7 +240,7 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | G07 | Documento | Aprobar el 2.5 sube el avance a 100 %; la verificacion y C-EMI se bloquean por el residuo (RN-PT-88); quitado, el documento pasa a Candidato. | C-EMI decia: 1 residuo(s) en el documento (RN-PT-88) - ahora Candidato | 14 | CUMPLE |
 | G08 | Calidad y emision | Gerente rechazado; sin evidencia no cierra; con evidencia queda Cerrado y el semaforo pasa a verde; un hallazgo C no lo cambia. | Antes amarillo - cerrado por Carla Calidad - ahora verde | 13 | CUMPLE |
 | G09 | Calidad y emision | Version 1 publicada con SHA-256 por archivo; un segundo intento no la sobrescribe. | v1 - 6 archivos - SHA-256 735d5162b044 | 7 | CUMPLE |
-| G10 | Calidad y emision | La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta y sube la version. | Biblioteca v4 - 3 encargos | 9 | CUMPLE |
+| G10 | Calidad y emision | La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta, la socia lo aprueba y sube la version. | Biblioteca v4 - 3 encargos | 12 | CUMPLE |
 | G11 | Calidad y emision | Aprobar la emision es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia. | Emision: pendiente - publicado: no | 4 | CUMPLE |
 | G12 | Calidad y emision | Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emision. | Sin evidencia: Abierto - despues: Cerrado por Carla Calidad | 5 | CUMPLE |
 | G13 | Documento | RN-PT-87: el cotejo compara tambien el monto, la vinculacion, la deducibilidad y el rango; hallazgo A automatico y el documento no pasa a Candidato. | Cotejo AL-DI automatico: fila 2 monto del tipo analizado: la DI dice $ 5.900.000.000 y el informe $ 5.400.000.000 (RI-08) - Listo para verificar | 5 | CUMPLE |
@@ -328,14 +330,20 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 | S25 | Reglas de la nota 13 | Encargo nuevo del AG 2026 en Borrador con montos en cero, formularios pendientes y expediente vacio. | ENC-26-014: AG 2026 - 5 tipos sin montos - 4 vinculados - expediente vacio | 8 | CUMPLE |
 | IM01 | Informe maestro y pais por pais | IM-1 Aprobado; los demas bloques siguen pendientes. | IM-1 Aprobado - 1 de 5 aprobados | 4 | CUMPLE |
 | IM02 | Informe maestro y pais por pais | Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA. | IM-2 Borrador IA con 6 productos | 4 | CUMPLE |
-| IM03 | Informe maestro y pais por pais | Requerimiento registrado con vencimiento a 20 dias habiles de la fecha. | Traduccion pedida el 01/10/2026: vence el 30/10/2026 | 4 | CUMPLE |
-| IM04 | Informe maestro y pais por pais | IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4. | IM-3 Borrador IA - IM-4 Pendiente - IM-5 Borrador IA | 8 | CUMPLE |
+| IM03 | Informe maestro y pais por pais | Requerimiento registrado con vencimiento a 20 dias habiles de la fecha en que la DIAN lo pidio. | Traduccion pedida el 10/07/2026: vence el 11/08/2026 | 3 | CUMPLE |
+| IM04 | Informe maestro y pais por pais | IM-3 e IM-5 en Borrador IA; IM-4 bloqueado: falta la entidad que financia al grupo. | IM-3 Borrador IA - IM-4 Pendiente - IM-5 Borrador IA | 8 | CUMPLE |
 | IM05 | Informe maestro y pais por pais | IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente. | Cubierto por el informe del grupo | 5 | CUMPLE |
 | CB01 | Informe maestro y pais por pais | CbC Presenta por el num. 2, con vencimiento el 10.o dia habil de diciembre y la sancion del art. 651 ET. | CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados del ano anterior de 100.403.623 UVT (umbral 81.000.000): presenta el informe | 4 | CUMPLE |
-| CB02 | Informe maestro y pais por pais | XML bloqueado mientras haya errores A; generado al completar la jurisdiccion. | XML generado con 1 jurisdiccion, sin errores ni alertas | 7 | CUMPLE |
+| CB02 | Informe maestro y pais por pais | XML bloqueado mientras haya errores A (tabla vacia, un solo pais, falta el pais de la matriz); generado con Colombia y Panama y los ingresos cuadrados con los consolidados del grupo. | XML generado con 2 jurisdicciones, sin errores ni alertas | 11 | CUMPLE |
 | CB03 | Informe maestro y pais por pais | IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores. | IM Aprobado - CbC Presenta - 3 jurisdicciones | 4 | CUMPLE |
-| CB04 | Informe maestro y pais por pais | Notificacion completa: entidad, pais, TIN y cierre del periodo. | Presenta: Grupo Demo Holdings (Panama, PA-155-778-2019) | 3 | CUMPLE |
-| CB05 | Informe maestro y pais por pais | Borrador del correo listo con entidad, pais, TIN y cierre. | Borrador del correo listo; DI no obligada | 5 | CUMPLE |
+| CB04 | Informe maestro y pais por pais | Notificacion completa: la matriz suiza, su pais, su TIN y el cierre del periodo. | Presenta: Muestra Chemicals AG (Suiza, CHE-105.999.001) | 3 | CUMPLE |
+| CB05 | Informe maestro y pais por pais | Borrador del correo listo con entidad, pais, TIN y cierre. | Borrador del correo listo; DI no obligada | 7 | CUMPLE |
+| IM06 | Informe maestro y pais por pais | El idioma queda en ingles, con el aviso de que la DIAN puede pedir la traduccion oficial a 20 dias habiles, y queda en la bitacora. | Idioma: en - aviso de traduccion a la vista | 2 | CUMPLE |
+| MC01 | Informe maestro y pais por pais | El IM-1 no se redacta: la compuerta C-ARR esta pendiente. La pantalla dice que el organigrama sale del F6 y que el F6 no esta aceptado. | IM-1 Pendiente - C-ARR Pendiente | 3 | CUMPLE |
+| MC02 | Informe maestro y pais por pais | La notificacion queda con INDUSTRIAS MUESTRA, Colombia y su NIT, en el rol de sustituta. No se trae del F6 el nombre de la matriz. | Presenta: INDUSTRIAS MUESTRA S.A. (Colombia, NIT 999000003-7) como sustituta | 2 | CUMPLE |
+| MC03 | Informe maestro y pais por pais | El sistema marca que la notificacion no coincide con el rol y no deja emitir asi; Diego la corrige con los datos de la propia entidad. | Antes: No coincide - ahora presenta INDUSTRIAS MUESTRA S.A. | 6 | CUMPLE |
+| MC04 | Informe maestro y pais por pais | El sistema no lo registra: el requerimiento se anota cuando la DIAN ya lo pidio. El intento queda en la bitacora. | Requerimiento no registrado - hoy es 15/07/2026 | 3 | CUMPLE |
+| MC05 | Informe maestro y pais por pais | El sistema no trae nada: el F6 no esta aceptado. La notificacion sigue incompleta. | F6 Pendiente - notificacion sin llenar | 2 | CUMPLE |
 | OP01 | Entregables y operacion | Todos los chequeos sin errores (los que no aplican dicen por que). | 21 chequeos sin errores | 5 | CUMPLE |
 | OP02 | Entregables y operacion | Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: sin errores. | 21 chequeos sin errores - XML con 4 registros | 9 | CUMPLE |
 | OP03 | Entregables y operacion | 4 chequeos incumplen: codificacion UTF-8, un egreso con el monto en la casilla 66 en vez de SI o NO (R1125-03), un vinculado con identificacion fiscal puesto con documento 43 (R1125-11) y CantReg que no cuadra (R1125-14). | 4 de 21 chequeos incumplen | 7 | CUMPLE |
@@ -383,14 +391,14 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 - CU-18: Se agregaron a la maqueta la brecha, la decision de la firma sobre ella y su efecto en C-ARR (AMPLIADA).
 - CU-27: Decision del usuario (2026-12-22): el XML entra al sistema, armado con la estructura del Anexo T6.3. Para un archivo real faltan la tabla de paises de la DIAN y la validacion con el prevalidador [Verificar].
 - CU-32: Se agrego a la maqueta la desactualizacion en cascada (AMPLIADA).
-- CU-33: Se agrego a la maqueta la pestana Biblioteca (AMPLIADA). Solo metodologia edita.
+- CU-33: Se agrego a la maqueta la pestana Biblioteca (AMPLIADA). Metodologia prepara la version y la socia la aprueba o la devuelve con su motivo (RF-MET-08); mientras una version esta en aprobacion no se puede preparar otra.
 - CU-34: Se agrego a la maqueta la pestana Documento (AMPLIADA).
 - CU-35: La IA es simulada: el texto sale de la plantilla de la biblioteca con los datos del encargo (AMPLIADA).
 - CU-36: En la historia H9 la revision de cada seccion del paso 9 no se muestra una a una.
 - CU-37: Si el cotejo encuentra una diferencia y no hay un hallazgo AL-DI abierto, el sistema lo crea solo (caso automatico G06).
 - CU-38: Detector de residuos en el texto
 - CU-43: Se agregaron a la maqueta la publicacion inmutable y los enlaces de 15 minutos (AMPLIADA). Los archivos son simulados.
-- CU-47: Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA).
+- CU-47: Se agrego a la maqueta la seccion Mejora continua de la Biblioteca (AMPLIADA). El cambio que nace de un hallazgo pasa por las mismas dos manos que cualquier otro (RF-MET-08).
 - CU-48: Para este caso se agrego a la maqueta el boton Correr worker en Programar actividad (AMPLIADA).
 - CU-49: Catalogo oficial (nota 09, 2.13). Las familias y los 40 riesgos son los del requerimiento; los factores de control (1 / 0,6 / 0,3) son una propuesta de la maqueta.
 - CU-50: Catalogo oficial (nota 09). El F3 alimenta el nodo 2.2 del informe local.
@@ -408,10 +416,10 @@ Temporada completa: 166 pasos. Historias: 16 con 230 pasos. Casos automaticos: 2
 - CU-62: Nota 13: RN-PT-52 (conducta frente a contrato), RN-PT-60 (la IA sugiere, la persona decide), RN-PT-62 a 64, RN-PT-66 (plurianuales con justificacion), RN-PT-69 a 71 y RN-PT-74.
 - CU-63: Nota 13: RN-PT-89, RN-PT-90 y RN-PT-94 (mejora continua).
 - CU-64: Nota 13: RN-PT-99.
-- CU-65: Nota 04, seccion 3. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA.
+- CU-65: Nota 04, seccion 3, y RN-PT-85: sin el arranque aprobado (C-ARR) el informe maestro no se redacta, porque sus datos salen de formularios que todavia no estan aceptados. IM-3 pide los intangibles con su propietario (o que no hay, con motivo); IM-4, el F4 aceptado y la entidad que financia; IM-5, los EEFF consolidados y la lista de APA.
 - CU-66: DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos.
-- CU-67: 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados.
-- CU-68: Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos.
+- CU-67: 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados. Que la tabla exija el pais de la matriz y mas de un pais es una regla de la maqueta, por confirmar con la firma.
+- CU-68: Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. Si el rol cambia y la notificacion nombra a una entidad que ya no es la que presenta, el sistema la marca "No coincide" hasta que se corrija. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos.
 - CU-69: Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). Los chequeos cubren estructura, reglas del formato y cuadre con la matriz; no reemplazan al prevalidador de la DIAN.
 - CU-70: Presentar a las 23:40 del dia del vencimiento es en plazo aunque en UTC ya sea el dia siguiente (caso OP05). El reloj de la maqueta tiene tambien la hora del dia.
 - CU-71: Solo un socio delega y solo en otro socio [PROPUESTA]; maximo 60 dias; quien delego la revoca. La aprobacion queda reservada al socio del encargo o a su suplente vigente, y nunca al documentador (RN-PT-93). Vencida la suplencia, el otro socio queda bloqueado (caso OP08).

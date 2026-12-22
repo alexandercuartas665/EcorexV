@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 210 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 218 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -93,15 +93,15 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 
 | CU | Caso | Actor | Perfil | Resultado esperado | Ficha | Caso automatico |
 |---|---|---|---|---|---|---|
-| CU-33 | Crear un subtitulo nuevo en la biblioteca metodologica | Metodologia (T-MET) | Configuracion | version nueva de la biblioteca; el subtitulo aparece en los encargos nuevos, no en los activos (RN-PT-04). | F01 | A08 |
+| CU-33 | Crear un subtitulo nuevo en la biblioteca metodologica | Metodologia (T-MET) y Socio (T-SOC) | Configuracion | version nueva de la biblioteca, preparada por metodologia y aprobada por la socia; el subtitulo aparece en los encargos nuevos, no en los activos (RN-PT-04). | F01 | A08, BB01, BB02 |
 | CU-34 | Abrir una seccion del documento con su protocolo e insumos | Documentador (T-DOC) | Firma | panel con protocolo, normas, insumos con su estado y plantilla; sin insumo listo la seccion no se redacta (RN-PT-85). | F02 | G05 |
 | CU-35 | Generar un borrador de la seccion con IA (simulado) | Sistema | Firma | borrador con marca de validacion donde falta fuente; la marca se resuelve con la fuente del expediente. | F03 | G05 |
 | CU-36 | Aceptar el borrador y aprobar la seccion | Documentador (T-DOC) | Firma | nadie aprueba un borrador sin aceptarlo (RN-PT-84) ni con marcas (RN-PT-82); aprobada, el avance sube por peso. | F04 | G05 |
 | CU-37 | Verificacion cruzada y cotejo informe local contra declaracion | Sistema | Firma | si el metodo o el PLI difieren, reporte al expediente, hallazgo A y el documento no pasa a Candidato (RN-PT-87); sin diferencias, Candidato. | F05 | G06, G02, TP02 |
 | CU-38 | Detector de residuos en el texto | Sistema | Firma | un codigo interno olvidado impide Candidato y bloquea C-EMI (RN-PT-88). | F06 | G07 |
 | CU-63 | Documento: marca de agua y cobertura legal de los 30 numerales | Documentador (T-DOC) | Firma | lo no aprobado lleva marca de agua BORRADOR y lo publicado es inmutable; cada numeral del informe local tiene un nodo o un No aplica con motivo. | - | S23, S24 |
-| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | Socio (T-SOC) y Documentador (T-DOC) | Firma | la socia decide la compuerta C-AM con los insumos del grupo a la vista; despues el informe maestro se arma en la pestana Maestro y CbC con los bloques IM-1 a IM-5 del DUR 1.2.2.2.2; cada bloque se redacta solo con su insumo completo y se aprueba. | - | IM01, IM02, IM04 |
-| CU-66 | Informe maestro en ingles o del grupo | Gerente (T-GER) | Firma | el informe maestro puede ir en ingles: la DIAN puede pedir la traduccion oficial, que vence a 20 dias habiles. Si el grupo presenta un solo informe, se adjunta y cubre los cinco bloques. | - | IM03, IM05 |
+| CU-65 | Informe maestro: cinco bloques, cada uno con su insumo | Socio (T-SOC) y Documentador (T-DOC) | Firma | con el arranque del encargo aprobado, la socia decide la compuerta C-AM con los insumos del grupo a la vista; despues el informe maestro se arma en la pestana Maestro y CbC con los bloques IM-1 a IM-5 del DUR 1.2.2.2.2; cada bloque se redacta solo con su insumo completo y se aprueba. | - | IM01, IM02, IM04, MC01 |
+| CU-66 | Informe maestro en ingles o del grupo | Gerente (T-GER) | Firma | el informe maestro puede ir en ingles: la DIAN puede pedir la traduccion oficial, que vence a 20 dias habiles desde la fecha del requerimiento. Si el grupo presenta un solo informe, se adjunta y cubre los cinco bloques. | - | IM03, IM05, IM06, MC04 |
 
 ## G. Calidad y emision (Ola 6)
 
@@ -122,12 +122,12 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-44 | Estado por obligacion y acuses | Administrador del cliente (C-ADM) | Cliente | el cliente carga el archivo del acuse de cada obligacion, con su numero y su fecha; el sistema verifica que corresponda (formulario, NIT, ano y version publicada). Con todos, el encargo queda Presentado y el pais por pais Notificado con el acuse de la declaracion. | H01 | H08 |
 | CU-45 | Calcular la exposicion por presentar tarde | Socio (T-SOC) | Firma | sancion con fechas, base, tarifa, minimo, tope que limito, reduccion del art. 640 del ET y norma; los dias pueden contarse calendario o habiles. Es una estimacion de exposicion, no una liquidacion. | H02 | G04, H10 |
 | CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | cartera con encargos por color, barras por etapa, vencimientos de 6 semanas y rojos con su motivo; el encargo en riesgo se encuentra con un clic. | H03 | H02, H09, B03 |
-| CU-47 | Bitacora de mejora continua | Calidad (T-QA) y Metodologia (T-MET) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta y sube la version de la biblioteca. | H04 | G10 |
+| CU-47 | Bitacora de mejora continua | Calidad (T-QA), Metodologia (T-MET) y Socio (T-SOC) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta, la socia la aprueba y sube la version de la biblioteca. | H04 | G10 |
 | CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07, TP01 |
 | CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | Gerente (T-GER) | Firma | los ocho formularios (F1 a F6, MAT y F-C3) viven en el constructor con codigo FORX-201 a FORX-208; cada campo tiene clave estable formulario.seccion.campo y su destino en el documento. | - | U01, F07 |
 | CU-58 | Calendario: dia habil, hito RUT/IFE y avisos | Gerente (T-GER) | Firma | el calendario trabaja con el dia habil del parametro de festivos, muestra el hito RUT/IFE tres dias habiles antes de cada vencimiento y los avisos de 7, 3 y 1 dia. | - | S07 |
-| CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | Gerente (T-GER) y Documentador (T-DOC) | Firma | la entidad presenta el informe pais por pais si es matriz residente, sustituta designada o entidad por falla sistemica, y el grupo supera 81.000.000 UVT; la tabla por jurisdiccion se valida antes del XML. | - | CB01, CB02, CB03 |
-| CU-68 | Notificacion del pais por pais | Documentador (T-DOC) | Firma | toda entidad del grupo notifica quien presenta el pais por pais: en las casillas 37 a 44 del F120 si declara, o por correo a la DIAN si no. | - | CB03, CB04, CB05 |
+| CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | Gerente (T-GER) y Documentador (T-DOC) | Firma | la entidad presenta el informe pais por pais si es matriz residente, sustituta designada o entidad por falla sistemica, y el grupo supera 81.000.000 UVT; la tabla por jurisdiccion se valida antes del XML: debe traer a Colombia, al pais de la matriz y mas de un pais. | - | CB01, CB02, CB03 |
+| CU-68 | Notificacion del pais por pais | Documentador (T-DOC) | Firma | toda entidad del grupo notifica quien presenta el pais por pais: en las casillas 37 a 44 del F120 si declara, o por correo a la DIAN si no. Si la que presenta es la propia entidad, la notificacion lleva sus datos. | - | CB03, CB04, CB05, MC02, MC03, MC05 |
 | CU-70 | Hora Colombia y UTC en la bitacora y en la presentacion | Gerente (T-GER) | Firma | cada evento guarda la hora; se muestra en hora Colombia (UTC-5) o en UTC. El vencimiento legal es una fecha del calendario colombiano, sin hora. | - | OP04, OP05 |
 
 ## Simulaciones del manual (temporada completa e historias)
@@ -136,7 +136,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 |---|---|---|---|---|
 | T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 166 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
-| H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 20 |
+| H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 22 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
 | H4 | historia | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 15 |
 | H5 | historia | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 19 |
@@ -146,10 +146,10 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H9 | historia | Documento del informe local: de la plantilla a Candidato | Firma | 17 |
 | H10 | historia | De la revision de calidad a la emision | Firma | 16 |
 | H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
-| H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 5 |
+| H12 | historia | Mejora continua: el mismo hallazgo en tres encargos | Configuracion | 7 |
 | H13 | historia | El catalogo oficial de formularios: F2 riesgos, F3, F4, F5, F6 y la MAT | Firma, Cliente | 16 |
 | H14 | historia | Las reglas de la nota 13 en pantalla | Configuracion, Firma, Cliente | 22 |
-| H15 | historia | Informe maestro y pais por pais | Firma | 16 |
+| H15 | historia | Informe maestro y pais por pais | Firma | 30 |
 | H16 | historia | Entregables y operacion | Firma | 17 |
 
-Ademas, los 210 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 218 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

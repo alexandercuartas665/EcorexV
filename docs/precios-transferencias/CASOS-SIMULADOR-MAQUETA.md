@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **210 de 210 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **218 de 218 cumplen**.
 
 ## Indice
 
@@ -46,7 +46,9 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | H02 | Roles y portal | KPIs y semaforo de la cartera | T-SOC | - | CUMPLE |
 | A06 | Alta y configuracion | El encargo nuevo nace en Borrador con su arbol de secciones e insumos | T-GER | - | CUMPLE |
 | A07 | Alta y configuracion | La socia activa el encargo: aviso sin cifras y tarjetas en el tablero | T-SOC | - | CUMPLE |
-| A08 | Alta y configuracion | Biblioteca v4: el subtitulo nuevo solo llega a los encargos nuevos | T-MET | Andres (T-GER) | CUMPLE |
+| A08 | Alta y configuracion | Biblioteca v4: el subtitulo nuevo solo llega a los encargos nuevos | T-MET | Sofia (T-SOC), Andres (T-GER) | CUMPLE |
+| BB01 | Alta y configuracion | La version que prepara metodologia no rige hasta que la socia la aprueba | T-MET | Sofia (T-SOC) | CUMPLE |
+| BB02 | Alta y configuracion | La socia devuelve la version: no se publica y queda el motivo | T-MET | Sofia (T-SOC) | CUMPLE |
 | A09 | Alta y configuracion | Festivos, JNC y tarifas de sancion por ano (E1) | T-MET | Sofia (T-SOC) | CUMPLE |
 | C06 | Formularios del cliente | Brecha declarada: el documento no existe y se dice por que | C-ADM | - | CUMPLE |
 | C07 | Formularios del cliente | Observacion por campo: abierta, respondida y cerrada | T-GER | Mario (C-ADM) | CUMPLE |
@@ -84,7 +86,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | G07 | Documento | Un residuo "F3.1" bloquea C-EMI hasta quitarlo | T-DOC | Sofia (T-SOC) | CUMPLE |
 | G08 | Calidad y emision | Solo Calidad cierra un hallazgo y con evidencia; semaforo A rojo, B amarillo, C verde | T-GER | Carla (T-QA) | CUMPLE |
 | G09 | Calidad y emision | La socia aprueba C-EMI y el gerente publica una version inmutable | T-SOC | Andres (T-GER) | CUMPLE |
-| G10 | Calidad y emision | El mismo hallazgo en 3 encargos propone cambiar la plantilla | T-QA | Laura (T-MET) | CUMPLE |
+| G10 | Calidad y emision | El mismo hallazgo en 3 encargos propone cambiar la plantilla | T-QA | Laura (T-MET), Sofia (T-SOC) | CUMPLE |
 | G11 | Calidad y emision | Calidad revisa, pero no aprueba la emision ni publica | T-QA | - | CUMPLE |
 | G12 | Calidad y emision | Calidad cierra un hallazgo solo con evidencia de la correccion | T-QA | - | CUMPLE |
 | G13 | Documento | Verificacion cruzada: el cotejo AL-DI encuentra que cambio el monto declarado | T-DOC | - | CUMPLE |
@@ -178,10 +180,16 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | IM04 | Informe maestro y pais por pais | IM-3, IM-4 e IM-5: cada bloque pide su insumo | T-DOC | - | CUMPLE |
 | IM05 | Informe maestro y pais por pais | Un solo informe maestro del grupo: lo prepara la matriz y se adjunta | T-GER | Diego (T-DOC) | CUMPLE |
 | CB01 | Informe maestro y pais por pais | Sustituta designada: presenta el pais por pais solo si el grupo supera el umbral | T-GER | - | CUMPLE |
-| CB02 | Informe maestro y pais por pais | Tabla por jurisdiccion: sin entidades ni Colombia no hay XML | T-DOC | - | CUMPLE |
+| CB02 | Informe maestro y pais por pais | Tabla por jurisdiccion: sin Colombia, sin el pais de la matriz o con un solo pais no hay XML | T-DOC | - | CUMPLE |
 | CB03 | Informe maestro y pais por pais | Matriz colombiana: informe maestro aprobado y pais por pais presentado | T-SOC | - | CUMPLE |
 | CB04 | Informe maestro y pais por pais | Notificacion en las casillas 37 a 44 del F120 con los datos del F6 | T-DOC | - | CUMPLE |
 | CB05 | Informe maestro y pais por pais | Sin declaracion informativa: la notificacion va por correo a la DIAN | T-DOC | - | CUMPLE |
+| IM06 | Informe maestro y pais por pais | El idioma del informe maestro lo decide el gerente | T-GER | - | CUMPLE |
+| MC01 | Informe maestro y pais por pais | Sin el arranque aprobado no se redacta el informe maestro (RN-PT-85) | T-DOC | - | CUMPLE |
+| MC02 | Informe maestro y pais por pais | Quien presenta el informe se notifica a si misma | T-DOC | - | CUMPLE |
+| MC03 | Informe maestro y pais por pais | Si la entidad pasa a presentar, la notificacion que nombraba a la matriz deja de valer | T-GER | Diego (T-DOC) | CUMPLE |
+| MC04 | Informe maestro y pais por pais | Requerimiento de traduccion con fecha futura: no se registra | T-GER | - | CUMPLE |
+| MC05 | Informe maestro y pais por pais | Sin el F6 aceptado no hay de donde traer quien presenta | T-DOC | - | CUMPLE |
 | OP01 | Entregables y operacion | El XML descargado pasa la revision del archivo antes de presentarlo | T-DOC | - | CUMPLE |
 | OP02 | Entregables y operacion | XML desactualizado: la matriz cambio despues de descargarlo | T-DOC | - | CUMPLE |
 | OP03 | Entregables y operacion | Un XML armado en otro sistema no pasa la revision del archivo | T-GER | - | CUMPLE |
@@ -897,8 +905,8 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### A08 - Biblioteca v4: el subtitulo nuevo solo llega a los encargos nuevos
 
-- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Andres (T-GER)
-- **Contexto:** Laura (metodologia) agrega el subtitulo 2.9 Reestructuraciones. Despues el gerente crea un encargo.
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC), Andres (T-GER)
+- **Contexto:** Laura (metodologia) prepara el subtitulo 2.9 Reestructuraciones y la socia lo aprueba. Despues el gerente crea un encargo.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04).
 
@@ -906,30 +914,72 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 1. Ir a la Biblioteca
 2. Pulsar Nuevo subtitulo 2.9
-3. Publicar la v4
-4. Ahora entra Andres (gerente del encargo)
-5. Abrir el Documento de INDUSTRIAS MUESTRA (anclado a v3): no cambia
-6. Cerrar la ficha
-7. Abrir el asistente Nuevo encargo
-8. Escribir la razon social
-9. Escribir el NIT 999000011: el DV se calcula solo
-10. Digitar un DV equivocado (0) y pulsar Siguiente: se bloquea
-11. Corregir el DV con el valor del modulo 11 y pulsar Siguiente
-12. Pulsar Agregar vinculado
-13. Escribir el nombre del vinculado: Nueva Demo Inc.
-14. Escribir su Tax ID de Estados Unidos
-15. Siguiente: cifras del ano
-16. Escribir el patrimonio: $ 6.000 millones
-17. Escribir los ingresos: $ 4.000 millones (se convierten a UVT)
-18. Siguiente: operaciones con vinculados
-19. Pulsar Agregar operacion (compra de inventarios)
-20. Escribir el monto: $ 2.500 millones
-21. Siguiente: las obligaciones calculadas con su fuente
-22. Siguiente: la programacion de flujos (dias antes y responsables)
-23. Crear el encargo: aparece en la grilla en Borrador
-24. Abrir el Documento del encargo nuevo: trae el 2.9
+3. Enviar la v4 a aprobacion: mientras tanto rige la v3
+4. Ahora entra Sofia (socia)
+5. Ir a la Biblioteca: la v4 espera su decision
+6. Aprobar y publicar la v4
+7. Ahora entra Andres (gerente del encargo)
+8. Abrir el Documento de INDUSTRIAS MUESTRA (anclado a v3): no cambia
+9. Cerrar la ficha
+10. Abrir el asistente Nuevo encargo
+11. Escribir la razon social
+12. Escribir el NIT 999000011: el DV se calcula solo
+13. Digitar un DV equivocado (0) y pulsar Siguiente: se bloquea
+14. Corregir el DV con el valor del modulo 11 y pulsar Siguiente
+15. Pulsar Agregar vinculado
+16. Escribir el nombre del vinculado: Nueva Demo Inc.
+17. Escribir su Tax ID de Estados Unidos
+18. Siguiente: cifras del ano
+19. Escribir el patrimonio: $ 6.000 millones
+20. Escribir los ingresos: $ 4.000 millones (se convierten a UVT)
+21. Siguiente: operaciones con vinculados
+22. Pulsar Agregar operacion (compra de inventarios)
+23. Escribir el monto: $ 2.500 millones
+24. Siguiente: las obligaciones calculadas con su fuente
+25. Siguiente: la programacion de flujos (dias antes y responsables)
+26. Crear el encargo: aparece en la grilla en Borrador
+27. Abrir el Documento del encargo nuevo: trae el 2.9
 
 **Resultado obtenido:** CUMPLE - Biblioteca v4 - activo con 2.9: false - nuevo con 2.9: true
+
+### BB01 - La version que prepara metodologia no rige hasta que la socia la aprueba
+
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC)
+- **Contexto:** Laura prepara la version 4 de la biblioteca e intenta publicarla ella misma. El requerimiento dice que metodologia prepara y el socio aprueba.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** La v4 queda en aprobacion y sigue rigiendo la v3; Laura no puede aprobarla; cuando Sofia la aprueba, el historial dice quien la preparo y quien la aprobo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Ir a la Biblioteca
+2. Pulsar Nuevo subtitulo 2.9
+3. Enviar la v4 a aprobacion
+4. Intentar aprobarla ella misma: la aprueba el socio. Sigue rigiendo la v3
+5. Ahora entra Sofia (socia)
+6. Ir a la Biblioteca: la v4 espera su decision
+7. Aprobar y publicar la v4
+
+**Resultado obtenido:** CUMPLE - Biblioteca v4 - preparo Laura Metodologia - aprobo Sofia Socia
+
+### BB02 - La socia devuelve la version: no se publica y queda el motivo
+
+- **Lo hace:** Laura Metodologia (T-MET) - **Relevo:** Sofia (T-SOC)
+- **Contexto:** Laura prepara la version 4 con el subtitulo 2.9. Sofia no esta de acuerdo con el protocolo y la devuelve.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Para devolver hay que escribir el motivo. La v4 no se publica: sigue rigiendo la v3, el 2.9 sale del arbol y el historial guarda quien la devolvio y por que.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Ir a la Biblioteca
+2. Pulsar Nuevo subtitulo 2.9
+3. Enviar la v4 a aprobacion
+4. Ahora entra Sofia (socia)
+5. Ir a la Biblioteca: la v4 espera su decision
+6. Devolver sin decir por que: pide el motivo
+7. Escribir el motivo
+8. Devolver la version a metodologia
+
+**Resultado obtenido:** CUMPLE - Biblioteca v3 - v4 devuelta por Sofia Socia - 2.9 en el arbol: false
 
 ### A09 - Festivos, JNC y tarifas de sancion por ano (E1)
 
@@ -1634,10 +1684,10 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ### G10 - El mismo hallazgo en 3 encargos propone cambiar la plantilla
 
-- **Lo hace:** Carla Calidad (T-QA) - **Relevo:** Laura (T-MET)
+- **Lo hace:** Carla Calidad (T-QA) - **Relevo:** Laura (T-MET), Sofia (T-SOC)
 - **Contexto:** Ya hay hallazgos AL-DI en SERVICIOS PRUEBA y FARMA DEMOSTRATIVA. Carla registra uno en INDUSTRIAS MUESTRA.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta y sube la version.
+- **Esperado:** La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta, la socia lo aprueba y sube la version.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -1649,7 +1699,10 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 6. Ir a Biblioteca - Mejora continua: alerta en 3 encargos
 7. Proponer el cambio en el 3.2
 8. Ahora entra Laura (responsable de metodologia)
-9. Aceptar la propuesta: sube la version
+9. Aceptar la propuesta: queda como v4 en aprobacion
+10. Ahora entra Sofia (socia)
+11. Ir a la Biblioteca: la v4 espera su decision
+12. Aprobar y publicar la v4: sube la version
 
 **Resultado obtenido:** CUMPLE - Biblioteca v4 - 3 encargos
 
@@ -3390,13 +3443,13 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### IM01 - Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** EMPRESA DEMO hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pestana Maestro y CbC: el IM-1 tiene su insumo (matriz ultima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.
-- **Asi arranca:** La socia ya aprobo la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.
+- **Contexto:** INDUSTRIAS MUESTRA hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pestana Maestro y CbC: el IM-1 tiene su insumo (matriz ultima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.
+- **Asi arranca:** INDUSTRIAS MUESTRA ya tiene el arranque aprobado (C-ARR) y la socia aprobo la compuerta C-AM: los insumos del grupo alcanzan para el informe maestro. Entra Diego.
 - **Esperado:** IM-1 Aprobado; los demas bloques siguen pendientes.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo
 2. IM-1 tiene el insumo completo: matriz ultima y organigrama del grupo (mirar)
 3. Redactar el IM-1 con IA
 4. Aprobar el IM-1
@@ -3407,12 +3460,12 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 - **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego intenta redactar la descripcion del negocio sin la lista de productos: el sistema lo detiene. Trae los productos de la MAT (ventas por producto) y el IM-2 se redacta con la lista.
-- **Asi arranca:** La socia ya aprobo la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.
+- **Asi arranca:** INDUSTRIAS MUESTRA ya tiene el arranque aprobado (C-ARR) y la socia aprobo la compuerta C-AM: los insumos del grupo alcanzan para el informe maestro. Entra Diego.
 - **Esperado:** Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Maestro y CbC
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
 2. Intentar redactar el IM-2: falta la lista de productos
 3. Traer los productos de la MAT: 6 productos que suman 100 %
 4. Redactar el IM-2: ahora si
@@ -3422,33 +3475,32 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### IM03 - Informe maestro en ingles: la traduccion oficial vence en 20 dias habiles
 
 - **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** Andres decide presentar el informe maestro en ingles. Un tiempo despues la DIAN pide la traduccion oficial: el sistema calcula el vencimiento con los dias habiles del parametro.
+- **Contexto:** El informe maestro del ano 2024 de EMPRESA DEMO se presento en ingles. La DIAN pidio la traduccion oficial el 10 de julio de 2026: Andres registra el requerimiento y el sistema calcula el vencimiento con los dias habiles del parametro.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Requerimiento registrado con vencimiento a 20 dias habiles de la fecha.
+- **Esperado:** Requerimiento registrado con vencimiento a 20 dias habiles de la fecha en que la DIAN lo pidio.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Maestro y CbC
-2. Elegir ingles como idioma del informe maestro: aviso de traduccion oficial
-3. Pulsar Registrar requerimiento de traduccion
-4. Escribir la fecha del requerimiento (1 de octubre de 2026) y guardar
+1. Abrir EMPRESA DEMO, ano 2024 - Maestro y CbC: informe en ingles, con el aviso de la traduccion oficial
+2. Pulsar Registrar requerimiento de traduccion
+3. Escribir la fecha en que la DIAN lo pidio (10 de julio de 2026) y guardar
 
-**Resultado obtenido:** CUMPLE - Traduccion pedida el 01/10/2026: vence el 30/10/2026
+**Resultado obtenido:** CUMPLE - Traduccion pedida el 10/07/2026: vence el 11/08/2026
 
 ### IM04 - IM-3, IM-4 e IM-5: cada bloque pide su insumo
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta porque el F4 del cliente no esta aceptado.
-- **Asi arranca:** La socia ya aprobo la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.
-- **Esperado:** IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4.
+- **Contexto:** Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta mientras no se registre que entidad cumple la funcion central de financiacion del grupo.
+- **Asi arranca:** INDUSTRIAS MUESTRA ya tiene el arranque aprobado (C-ARR) y la socia aprobo la compuerta C-AM: los insumos del grupo alcanzan para el informe maestro. Entra Diego.
+- **Esperado:** IM-3 e IM-5 en Borrador IA; IM-4 bloqueado: falta la entidad que financia al grupo.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Maestro y CbC
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
 2. Marcar que el grupo no tiene intangibles importantes
 3. Escribir el motivo
 4. Redactar el IM-3
-5. Intentar redactar el IM-4: falta el F4 aceptado y la entidad que financia
+5. Intentar redactar el IM-4: falta la entidad que financia al grupo
 6. Adjuntar los EEFF consolidados del grupo
 7. Escribir que no hay APA ni resoluciones fiscales
 8. Redactar el IM-5
@@ -3488,24 +3540,28 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 **Resultado obtenido:** CUMPLE - CbC Presenta: Entidad designada como sustituta por la matriz extranjera (num. 2) con ingresos consolidados del ano anterior de 100.403.623 UVT (umbral 81.000.000): presenta el informe
 
-### CB02 - Tabla por jurisdiccion: sin entidades ni Colombia no hay XML
+### CB02 - Tabla por jurisdiccion: sin Colombia, sin el pais de la matriz o con un solo pais no hay XML
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** EMPRESA DEMO presenta el pais por pais. Diego intenta generar el XML con la tabla vacia; agrega Colombia, registra la entidad con su actividad y los ingresos, y el XML sale.
+- **Contexto:** EMPRESA DEMO presenta el pais por pais como sustituta de su matriz de Panama. Diego intenta generar el XML con la tabla vacia; agrega Colombia y el sistema le pide ademas el pais de la matriz; agrega Panama, reparte los ingresos entre los dos paises y el XML sale.
 - **Asi arranca:** EMPRESA DEMO fue designada sustituta y el grupo supera el umbral: presenta el pais por pais.
-- **Esperado:** XML bloqueado mientras haya errores A; generado al completar la jurisdiccion.
+- **Esperado:** XML bloqueado mientras haya errores A (tabla vacia, un solo pais, falta el pais de la matriz); generado con Colombia y Panama y los ingresos cuadrados con los consolidados del grupo.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir EMPRESA DEMO - Maestro y CbC: la tabla esta vacia
 2. Intentar generar el XML: bloqueado
 3. Pulsar Jurisdiccion
-4. Escribir Colombia y guardar: falta la lista de entidades
-5. Escribir la entidad y su actividad principal
-6. Escribir los ingresos no vinculados: cuadran con los consolidados
-7. Generar el XML (ilustrativo)
+4. Escribir Colombia y guardar: falta su lista de entidades y falta el pais de la matriz
+5. Escribir la entidad de Colombia y su actividad principal
+6. Escribir los ingresos no vinculados de Colombia
+7. Pulsar Jurisdiccion otra vez
+8. Escribir Panama, el pais de la matriz, y guardar
+9. Escribir la entidad de Panama y su actividad principal
+10. Escribir los ingresos no vinculados de Panama: la tabla cuadra con los consolidados
+11. Generar el XML (ilustrativo)
 
-**Resultado obtenido:** CUMPLE - XML generado con 1 jurisdiccion, sin errores ni alertas
+**Resultado obtenido:** CUMPLE - XML generado con 2 jurisdicciones, sin errores ni alertas
 
 ### CB03 - Matriz colombiana: informe maestro aprobado y pais por pais presentado
 
@@ -3526,22 +3582,22 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### CB04 - Notificacion en las casillas 37 a 44 del F120 con los datos del F6
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** EMPRESA DEMO no presenta el pais por pais pero debe notificar quien lo presenta. Diego trae los datos del F6 y completa el TIN de la entidad que presenta.
+- **Contexto:** INDUSTRIAS MUESTRA no presenta el pais por pais, pero debe notificar quien lo presenta. Con el F6 del grupo ya aceptado, Diego trae de ahi la entidad que presenta y completa su TIN.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Notificacion completa: entidad, pais, TIN y cierre del periodo.
+- **Esperado:** Notificacion completa: la matriz suiza, su pais, su TIN y el cierre del periodo.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Maestro y CbC: la notificacion esta incompleta
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC: la notificacion esta incompleta
 2. Traer del F6 la entidad que presenta y su pais
 3. Escribir el TIN de la entidad que presenta: notificacion completa
 
-**Resultado obtenido:** CUMPLE - Presenta: Grupo Demo Holdings (Panama, PA-155-778-2019)
+**Resultado obtenido:** CUMPLE - Presenta: Muestra Chemicals AG (Suiza, CHE-105.999.001)
 
 ### CB05 - Sin declaracion informativa: la notificacion va por correo a la DIAN
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** AGRO pertenece a un grupo pero no esta obligada a la declaracion informativa: notifica por correo a preciostransferencia@dian.gov.co. Diego no puede preparar el correo sin los datos; los trae del F6, completa el TIN y el borrador queda listo (simulado, no se envia).
+- **Contexto:** AGRO pertenece a un grupo pero no esta obligada a la declaracion informativa: notifica por correo a preciostransferencia@dian.gov.co. Diego no puede preparar el correo sin los datos. AGRO no figuraba como grupo y no tiene F6, asi que escribe a mano lo que informo el cliente, y el borrador queda listo (simulado, no se envia).
 - **Asi arranca:** AGRO informa que pertenece a un grupo con matriz en Brasil; no esta obligada a la declaracion informativa.
 - **Esperado:** Borrador del correo listo con entidad, pais, TIN y cierre.
 
@@ -3549,11 +3605,103 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 1. Abrir AGRO - Maestro y CbC: notifica por correo, no en el F120
 2. Intentar preparar el correo: faltan datos
-3. Traer del F6 la entidad que presenta y su pais
-4. Escribir el TIN de la entidad que presenta
-5. Preparar el correo a la DIAN: borrador listo (simulado)
+3. Escribir la entidad que presenta el informe
+4. Escribir su pais de residencia
+5. Escribir el TIN de la entidad que presenta
+6. Escribir el cierre del periodo: notificacion completa
+7. Preparar el correo a la DIAN: borrador listo (simulado)
 
 **Resultado obtenido:** CUMPLE - Borrador del correo listo; DI no obligada
+
+### IM06 - El idioma del informe maestro lo decide el gerente
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Andres decide que el informe maestro de INDUSTRIAS MUESTRA vaya en ingles, como lo prepara la matriz.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El idioma queda en ingles, con el aviso de que la DIAN puede pedir la traduccion oficial a 20 dias habiles, y queda en la bitacora.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
+2. Elegir ingles como idioma del informe maestro: aviso de la traduccion oficial
+
+**Resultado obtenido:** CUMPLE - Idioma: en - aviso de traduccion a la vista
+
+### MC01 - Sin el arranque aprobado no se redacta el informe maestro (RN-PT-85)
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** En EMPRESA DEMO el cliente todavia no ha enviado sus formularios, entre ellos el F6 del grupo. Diego intenta adelantar el informe maestro.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El IM-1 no se redacta: la compuerta C-ARR esta pendiente. La pantalla dice que el organigrama sale del F6 y que el F6 no esta aceptado.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC: aviso de que falta el arranque
+2. El insumo del IM-1 falta: el organigrama sale del F6, que esta pendiente (mirar)
+3. Intentar redactar el IM-1: no se redacta
+
+**Resultado obtenido:** CUMPLE - IM-1 Pendiente - C-ARR Pendiente
+
+### MC02 - Quien presenta el informe se notifica a si misma
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** INDUSTRIAS MUESTRA fue designada sustituta y el grupo supera el umbral: es ella la que presenta el pais por pais. Diego llena la notificacion.
+- **Asi arranca:** INDUSTRIAS MUESTRA fue designada sustituta y el grupo supera el umbral: presenta el pais por pais.
+- **Esperado:** La notificacion queda con INDUSTRIAS MUESTRA, Colombia y su NIT, en el rol de sustituta. No se trae del F6 el nombre de la matriz.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC: presenta, y la notificacion esta vacia
+2. Pulsar Usar los datos de esta entidad
+
+**Resultado obtenido:** CUMPLE - Presenta: INDUSTRIAS MUESTRA S.A. (Colombia, NIT 999000003-7) como sustituta
+
+### MC03 - Si la entidad pasa a presentar, la notificacion que nombraba a la matriz deja de valer
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Diego (T-DOC)
+- **Contexto:** INDUSTRIAS MUESTRA habia notificado que el informe lo presenta su matriz suiza. La matriz la designa sustituta: ahora presenta ella. Andres cambia el rol.
+- **Asi arranca:** La notificacion de INDUSTRIAS MUESTRA ya estaba completa: decia que el informe lo presenta Muestra Chemicals AG, de Suiza.
+- **Esperado:** El sistema marca que la notificacion no coincide con el rol y no deja emitir asi; Diego la corrige con los datos de la propia entidad.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC: notifica, y la notificacion nombra a la matriz
+2. Elegir el rol: designada como sustituta por la matriz extranjera
+3. Escribir los ingresos consolidados del grupo ($ 5 billones): ahora presenta, y la notificacion ya no coincide
+4. Ahora entra Diego (documentador / analista)
+5. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
+6. Pulsar Usar los datos de esta entidad: la notificacion vuelve a coincidir
+
+**Resultado obtenido:** CUMPLE - Antes: No coincide - ahora presenta INDUSTRIAS MUESTRA S.A.
+
+### MC04 - Requerimiento de traduccion con fecha futura: no se registra
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Andres va a registrar el requerimiento de traduccion del informe maestro del 2024 y escribe por error una fecha que todavia no ha llegado.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El sistema no lo registra: el requerimiento se anota cuando la DIAN ya lo pidio. El intento queda en la bitacora.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO, ano 2024 - Maestro y CbC
+2. Pulsar Registrar requerimiento de traduccion
+3. Escribir una fecha futura (1 de octubre de 2026) y guardar: no se registra
+
+**Resultado obtenido:** CUMPLE - Requerimiento no registrado - hoy es 15/07/2026
+
+### MC05 - Sin el F6 aceptado no hay de donde traer quien presenta
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** EMPRESA DEMO todavia no ha enviado el F6 del grupo. Diego quiere adelantar la notificacion del pais por pais trayendo los datos del formulario.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El sistema no trae nada: el F6 no esta aceptado. La notificacion sigue incompleta.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Maestro y CbC: la notificacion esta incompleta
+2. Pulsar Traer del F6: el formulario no esta aceptado
+
+**Resultado obtenido:** CUMPLE - F6 Pendiente - notificacion sin llenar
 
 ## Entregables y operacion
 
@@ -3756,22 +3904,22 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### CE01 - C-AM: sin la decision de la socia el informe maestro no se redacta
 
 - **Lo hace:** Diego Documentador (T-DOC) - **Relevo:** Sofia (T-SOC)
-- **Contexto:** EMPRESA DEMO debe informe maestro. Diego intenta redactarlo y luego aprobar el mismo la compuerta; Sofia revisa la lista de insumos del grupo y decide.
+- **Contexto:** INDUSTRIAS MUESTRA debe informe maestro. Diego intenta redactarlo y luego aprobar el mismo la compuerta; Sofia revisa la lista de insumos del grupo y decide.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El IM-1 no se redacta sin C-AM; el documentador no la aprueba; la socia la aprueba dejando por escrito por que alcanzan los insumos, y entonces si se redacta.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Maestro y CbC: la compuerta C-AM esta pendiente
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC: la compuerta C-AM esta pendiente
 2. Intentar redactar el IM-1: sin C-AM no se redacta
 3. Intentar aprobar C-AM como documentador: la decide la socia
 4. Ahora entra Sofia (socia)
-5. Abrir EMPRESA DEMO - Maestro y CbC: que insumos del grupo hay y cuales faltan
+5. Abrir INDUSTRIAS MUESTRA - Maestro y CbC: que insumos del grupo hay y cuales faltan
 6. Aprobar sin nota habiendo insumos pendientes: pide la razon
 7. Escribir por que alcanzan los insumos
 8. Aprobar C-AM
 9. Ahora entra Diego (documentador / analista)
-10. Abrir EMPRESA DEMO - Maestro y CbC
+10. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
 11. Redactar el IM-1: ahora si
 
 **Resultado obtenido:** CUMPLE - C-AM Aprobada por Sofia Socia - IM-1 Borrador IA
@@ -3779,18 +3927,18 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### CE02 - C-AM rechazada: faltan insumos del grupo y se le avisa al gerente
 
 - **Lo hace:** Sofia Socia (T-SOC) - **Relevo:** Diego (T-DOC)
-- **Contexto:** Sofia revisa los insumos del grupo de EMPRESA DEMO y no alcanzan: rechaza la compuerta diciendo que falta.
+- **Contexto:** Sofia revisa los insumos del grupo de INDUSTRIAS MUESTRA y no alcanzan: rechaza la compuerta diciendo que falta.
 - **Asi arranca:** estado base de la maqueta.
 - **Esperado:** El rechazo exige el motivo, queda en la bitacora con aviso al gerente y el informe maestro sigue sin poder redactarse.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir EMPRESA DEMO - Maestro y CbC
+1. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
 2. Rechazar sin decir que falta: pide el motivo
 3. Escribir que insumo del grupo falta
 4. Rechazar C-AM: el gerente pide mas insumos al cliente
 5. Ahora entra Diego (documentador / analista)
-6. Abrir EMPRESA DEMO - Maestro y CbC
+6. Abrir INDUSTRIAS MUESTRA - Maestro y CbC
 7. Intentar redactar el IM-1: C-AM rechazada
 
 **Resultado obtenido:** CUMPLE - C-AM Rechazada: Faltan los estados financieros consolidados y la lista de intangibles del grupo - IM-1 Pendiente

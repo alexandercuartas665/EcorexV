@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-21 - ECOREX.desarrollo: v0.16.516, planificacion de compras con credito y grafica de pagos (rama feat/comparador-graficas-arriba)
+
+- Integra 4ef78c5a, 9c37a187, 2829096f y d706fa1f sin cambios de codigo (detalle en la entrada de compras del
+  2026-12-18). Planificacion: sin botones de cotizar, columna Credito (dias) y grafica "Dinero a pagar a proveedores".
+- **Migracion dual**: RequerimientoHijoCreditoDias (solo agrega credito_dias, opcional, a requerimiento_compra_hijos).
+- **Siguiente**: desplegar con OK del usuario (copia de la base antes de la migracion). Los 3 ajustes de configuracion
+  de AGRO en prod van aparte y siguen sin OK: no aplicarlos con este despliegue.
 ## 2026-12-21 - ECOREX.desarrollo: v0.16.515, integra menu "Conectar red" y cifras de TikTok (rama feat/marketing-conexiones-menu)
 
 - Integra fd65f17e + 723827f4 sin cambios (detalle en la entrada de marketing de abajo). Sin migracion.
@@ -113,6 +120,15 @@
 - La casilla de dias acepta negativos (plazo ya pasado, como ya hacia la fecha). Verificado: -5 -> fecha 12/12 y semaforo recalculado.
 - BD LOCAL (no codigo): Inicio fallaba ('Cancelled' no existe en TaskItemStatus) por 2 OC de prueba archivadas de AGRO
   (T00145/T00146) puestas a mano en 'Cancelled'; pasadas a 'Closed'. Prod no tiene ese estado.
+- 2026-12-18 Planificacion (pedido del usuario): sin controles de cotizar (casilla 'Cotizar', 'Cotizar seleccionadas',
+  'Cotizar por proveedor (RFQ)': la cotizacion vive en su pestana; quedan las etiquetas Cotizada/Gestionada). Nueva
+  columna 'Credito' (dias) por linea: RequerimientoCompraHijo.CreditoDias (migracion dual RequerimientoHijoCreditoDias),
+  se llena al usar una oferta (ComprasPago.DiasCredito, fuente unica con el comparador). Grafica 'Dinero a pagar a
+  proveedores' (CompromisosPagoChart): por semana de pago = compra + credito, partida por proveedor, todas las compras
+  vivas (ListCompromisosPagoAsync) y el producto abierto rayado con lo que se edita en vivo; vista tabla y acumulado.
+- 2026-12-20 Grafica de pagos: selector Semanal|Mensual y Planificadas|En orden de compra|Ambas (EnOrdenCompra y
+  Ejecutado = en OC); la tabla separa planificado y en OC. En Planificacion va primero la tabla y debajo la grafica.
+  Solo UI (sin migracion nueva). Datos de prueba "PRUEBA CAJA" (16 compras) SOLO en la BD local.
 
 ## 2026-12-17 - ECOREX.desarrollo: v0.16.506, impresion de formularios (PR 14, desplegada 07:21)
 

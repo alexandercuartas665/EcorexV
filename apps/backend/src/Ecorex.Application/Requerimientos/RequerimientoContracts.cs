@@ -69,7 +69,8 @@ public sealed record RequerimientoHijoDto(
     // Ola A fiscal: IvaPct ya resuelto (nunca null). Descuento por % o valor (el valor gana).
     decimal IvaPct = ComprasFiscal.IvaDefault,
     decimal? DescuentoPct = null,
-    decimal? DescuentoValor = null)
+    decimal? DescuentoValor = null,
+    int? CreditoDias = null)
 {
     /// <summary>Subtotal del hijo = Cantidad * PrecioUnitario (antes de descuento e IVA).</summary>
     public decimal Subtotal => Cantidad * PrecioUnitario;
@@ -188,7 +189,8 @@ public sealed record HijoInput(
     // Ola A fiscal: IvaPct (null = heredar del item/default). Descuento por % o valor (el valor gana).
     decimal? IvaPct = null,
     decimal? DescuentoPct = null,
-    decimal? DescuentoValor = null);
+    decimal? DescuentoValor = null,
+    int? CreditoDias = null);
 
 /// <summary>Guarda TODA la planificacion (hijos) de una necesidad de una vez (reemplaza el conjunto).</summary>
 public sealed record GuardarHijosRequest(Guid RequerimientoId, IReadOnlyList<HijoInput> Hijos);
@@ -388,6 +390,20 @@ public sealed record BasketResumenProveedorDto(
     IReadOnlyList<BasketOrigenOpcionDto> Origenes);
 
 /// <summary>Estado de la planificacion de una necesidad: cantidades y sus hijos.</summary>
+/// <summary>Una compra planificada o en curso con su fecha de PAGO al proveedor (fecha de compra + dias de credito),
+/// para la grafica de dinero comprometido con proveedores. Total = con IVA y descuento.</summary>
+public sealed record CompromisoPagoDto(
+    Guid HijoId,
+    Guid RequerimientoId,
+    string Producto,
+    Guid ProveedorId,
+    string ProveedorNombre,
+    DateTimeOffset FechaCompra,
+    int? CreditoDias,
+    DateTimeOffset FechaPago,
+    decimal Total,
+    RequerimientoEstado Estado);
+
 public sealed record PlanificacionDto(
     Guid RequerimientoId,
     string Producto,
@@ -443,6 +459,9 @@ public interface IRequerimientoService
     /// <summary>Reemplaza el conjunto de hijos de una necesidad. Valida que la suma NO exceda al padre;
     /// pone el padre en Planificado si queda con hijos (o Recibido si queda sin ninguno). Devuelve el nuevo estado.</summary>
     Task<PlanificacionDto?> GuardarHijosAsync(GuardarHijosRequest req, CancellationToken ct = default);
+    /// <summary>Compras con proveedor, fecha y valor que siguen vivas (necesidad no cerrada; linea planificada, en
+    /// orden de compra o ya gestionada) con su fecha de pago, para proyectar el dinero que se va a necesitar.</summary>
+    Task<IReadOnlyList<CompromisoPagoDto>> ListCompromisosPagoAsync(CancellationToken ct = default);
 
     /// <summary>Planifica de una sola vez varias necesidades del mismo producto (vista consolidada): AGREGA
     /// una distribucion a cada una con proveedor/precio/fecha compartidos, sin tocar las existentes, validando

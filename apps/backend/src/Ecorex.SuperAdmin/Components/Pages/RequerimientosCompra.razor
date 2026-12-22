@@ -826,6 +826,7 @@ else
                                 <th style="padding:7px 10px;">Fecha de compra</th>
                                 <th style="padding:7px 10px;">Despacho</th>
                                 <th style="padding:7px 10px;">Tiempo de entrega</th>
+                                <th style="padding:7px 10px;" title="Dias de credito del proveedor. Fecha de pago = fecha de compra + credito. Se llena al usar una oferta.">Credito</th>
                                 <th style="padding:7px 10px;">Proveedor</th>
                                 <th style="padding:7px 10px;text-align:right;">Precio unit.</th>
                                 <th style="padding:7px 10px;text-align:right;">Total</th>
@@ -835,7 +836,7 @@ else
                         <tbody>
                             @if (_pHijos.Count == 0)
                             {
-                                <tr><td colspan="@(_planIsGroup ? 9 : 8)" style="padding:14px;text-align:center;color:var(--ink-3,#6b7280);">Sin divisiones. Agrega la primera compra programada.</td></tr>
+                                <tr><td colspan="@(_planIsGroup ? 10 : 9)" style="padding:14px;text-align:center;color:var(--ink-3,#6b7280);">Sin divisiones. Agrega la primera compra programada.</td></tr>
                             }
                             @foreach (var h in _pHijos)
                             {
@@ -864,6 +865,12 @@ else
                                         <div style="display:flex;align-items:center;gap:5px;">
                                             <input type="number" min="0" step="1" style="width:78px;height:30px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;" placeholder="dias" title="Dias de entrega. 0 = inmediato." @bind="hi.EntregaDias" disabled="@HiLocked(hi)" />
                                             <span style="font-size:11px;color:var(--ink-3,#6b7280);white-space:nowrap;">@(hi.EntregaDias is 0 ? "inmediato" : "dias")</span>
+                                        </div>
+                                    </td>
+                                    <td style="padding:5px 8px;">
+                                        <div style="display:flex;align-items:center;gap:5px;">
+                                            <input type="number" min="0" step="1" style="width:70px;height:30px;padding:0 8px;border:1px solid var(--line-2,#e5e7eb);border-radius:6px;" placeholder="dias" title="Dias de credito del proveedor. 0 = contado. Vacio = se asume contado." @bind="hi.CreditoDias" @bind:after="StateHasChanged" disabled="@HiLocked(hi)" />
+                                            <span style="font-size:11px;color:var(--ink-3,#6b7280);white-space:nowrap;">@(hi.CreditoDias is null or 0 ? "contado" : "dias")</span>
                                         </div>
                                     </td>
                                     <td style="padding:5px 8px;min-width:240px;">
@@ -939,13 +946,6 @@ else
                                             {
                                                 <span style="display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:#1d4ed8;background:rgba(29,78,216,.12);padding:3px 8px;border-radius:999px;">Cotizada</span>
                                             }
-                                            else if (hi.Id is not null && _canConfig)
-                                            {
-                                                <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--ink-2,#374151);cursor:pointer;" title="Marca esta linea para cotizarla en lote con 'Cotizar seleccionadas'">
-                                                    <input type="checkbox" @bind="hi.Sel" />
-                                                    Cotizar
-                                                </label>
-                                            }
                                             @if (hi.TaskItemId is not null)
                                             {
                                                 <span style="display:inline-flex;align-items:center;font-size:11.5px;font-weight:700;color:#0f7a58;background:rgba(15,122,88,.12);padding:3px 8px;border-radius:999px;" title="La compra ya tiene su tarea de gestion emitida">Gestionada</span>
@@ -972,7 +972,7 @@ else
                                 @if (_dynDefsHija.Count > 0)
                                 {
                                     <tr style="border-top:0;">
-                                        <td colspan="@(_planIsGroup ? 9 : 8)" style="padding:2px 10px 8px 10px;">
+                                        <td colspan="@(_planIsGroup ? 10 : 9)" style="padding:2px 10px 8px 10px;">
                                             @if (hi.Id is null)
                                             {
                                                 <span style="font-size:11px;color:var(--ink-3,#6b7280);">Guarda la planificacion para capturar los campos propios de esta linea.</span>
@@ -1015,6 +1015,9 @@ else
                     </table>
                 </div>
                 <button class="btn btn-outline-secondary btn-sm" style="margin-top:10px;" @onclick="AddHijoRow">+ Agregar compra programada</button>
+                <div style="margin-top:14px;">
+                    <CompromisosPagoChart ReqIdsActuales="@_planRegs.Select(r => r.Id).ToList()" Actuales="@CompromisosActuales()" />
+                </div>
                 }
 
                 @if (_planTab == "oc")
@@ -1344,12 +1347,7 @@ else
                 }
                 else
                 {
-                    @if (_canConfig)
-                    {
-                        <button class="btn btn-outline-primary btn-sm" style="margin-right:auto;" title="Crea la actividad de cotizacion de todas las lineas marcadas" @onclick="CotizarSeleccionadasAsync" disabled="@(_busy || SelCount == 0)">Cotizar seleccionadas@(SelCount > 0 ? $" ({SelCount})" : "")</button>
-                        <button class="btn btn-primary btn-sm" title="Agrupa las lineas marcadas POR PROVEEDOR y crea una Solicitud de Cotizacion (RFQ) por proveedor, con su tarea de flujo. Idempotente." @onclick="CotizarPorProveedorAsync" disabled="@(_busy || SelCount == 0)">Cotizar por proveedor (RFQ)@(SelCount > 0 ? $" ({SelCount})" : "")</button>
-                    }
-                    <button class="btn btn-outline-primary btn-sm" @onclick="GuardarPlanAsync" disabled="@_busy">Guardar planificacion</button>
+                    <button class="btn btn-outline-primary btn-sm" style="margin-right:auto;" @onclick="GuardarPlanAsync" disabled="@_busy">Guardar planificacion</button>
                     <button class="btn btn-primary btn-sm" @onclick='() => _planTab = "oc"' disabled="@_busy" title="Ver la orden de compra consolidada por proveedor (ahi se genera)">Ver orden de compra &rarr;</button>
                 }
                 <button class="btn btn-outline-secondary btn-sm" @onclick="() => _showPlan = false" disabled="@_busy">Cancelar</button>
@@ -2294,11 +2292,11 @@ else
         public Guid? TaskItemId;
         public Guid? CotizacionTaskItemId;
         public RequerimientoEstado Estado = RequerimientoEstado.Planificado;
-        public bool Sel;                       // marcada para "Cotizar seleccionadas" (Ola 10)
         public decimal? UltimoPrecio;          // ultimo precio del historico para este producto+proveedor
         public DateTimeOffset? UltimoPrecioFecha;
         public Guid? ContactoId;               // contacto especifico elegido (Ola 11); null = el primero
         public List<ProveedorContactoItemDto> ContactosDisponibles = new();
+        public int? CreditoDias;               // dias de credito del proveedor (fecha de pago = compra + credito)
     }
     private static HijoEdit MapHijo(RequerimientoHijoDto h, Guid reqId) => new()
     {
@@ -2318,6 +2316,7 @@ else
         CotizacionTaskItemId = h.CotizacionTaskItemId,
         Estado = h.Estado,
         ContactoId = h.ProveedorContactoId,
+        CreditoDias = h.CreditoDias,
     };
     private List<HijoEdit> _pHijos = new();
 
@@ -4199,6 +4198,7 @@ else
             row.Entrega = c.TiempoEntrega;
             row.Despacho = c.CaracteristicasDespacho;
             row.ContactoId = c.ProveedorContactoId;
+            row.CreditoDias = ComprasPago.DiasCredito(c.CondicionesPago);
         }
 
         // Resuelve contacto + ultimo precio una sola vez (mismo proveedor y producto) y lo copia al resto.
@@ -4233,7 +4233,26 @@ else
         h.ContactoId,
         h.Iva,
         h.DescTipo == "pct" ? h.DescNum : null,
-        h.DescTipo == "val" ? h.DescNum : null);
+        h.DescTipo == "val" ? h.DescNum : null,
+        h.CreditoDias);
+
+    // Lineas del producto abierto (con lo que se esta editando, aun sin guardar) para la grafica de pagos:
+    // reemplazan en la grafica a las guardadas de estas mismas necesidades.
+    private List<CompromisoPagoDto> CompromisosActuales()
+    {
+        var res = new List<CompromisoPagoDto>();
+        foreach (var h in _pHijos)
+        {
+            if (!Guid.TryParse(h.Prov, out var pv) || h.Fecha is not { } f) { continue; }
+            var total = FiscalHi(h).Total;
+            if (total <= 0) { continue; }
+            var compra = new DateTimeOffset(f.Date, TimeSpan.Zero);
+            res.Add(new CompromisoPagoDto(h.Id ?? Guid.Empty, h.ReqId, _planProducto,
+                pv, string.IsNullOrWhiteSpace(h.ProvNombre) ? "(proveedor)" : h.ProvNombre,
+                compra, h.CreditoDias, compra.AddDays(h.CreditoDias ?? 0), total, h.Estado));
+        }
+        return res;
+    }
 
     // Ola A: desglose fiscal de una linea en edicion (subtotal, descuento, base, IVA, total). Sin flete a nivel linea.
     private static LineaFiscal FiscalHi(HijoEdit h)
@@ -4442,104 +4461,9 @@ else
         finally { _busy = false; }
     }
 
-    // Cantidad de lineas marcadas que todavia se pueden cotizar.
-    private int SelCount => _pHijos.Count(h => h.Sel && h.Id is not null && h.CotizacionTaskItemId is null);
-
     private void UsarUltimoPrecio(HijoEdit h)
     {
         if (h.UltimoPrecio is { } up && up > 0) { h.Precio = up; StateHasChanged(); }
-    }
-
-    private async Task CotizarSeleccionadasAsync()
-    {
-        var ids = _pHijos.Where(h => h.Sel && h.Id is Guid && h.CotizacionTaskItemId is null).Select(h => h.Id!.Value).ToList();
-        if (ids.Count == 0) { _planError = "Marca al menos una linea para cotizar."; return; }
-        _planError = null; _busy = true;
-        var nums = new List<string>();
-        try
-        {
-            var actor = await ActorAsync();
-            var actorName = await ActorNameAsync();
-            foreach (var id in ids)
-            {
-                var res = await Svc.CotizarHijoAsync(id, actor, actorName);
-                if (!res.Ok) { _planError = res.Error ?? "No se pudo crear una cotizacion."; break; }
-                if (res.TaskNumber is { } n) { nums.Add(n); }
-            }
-            if (_planIsGroup)
-            {
-                await BuildGroupHijosAsync(_planRegs);
-                foreach (var hh in _pHijos) { await FillContactoAsync(hh); }
-                await LoadHijoDynValuesAsync();
-            }
-            else
-            {
-                var plan = await Svc.GetPlanificacionAsync(_planReqId);
-                if (plan is not null)
-                {
-                    _planProducto = plan.Producto;
-                    _planCantidadPadre = plan.CantidadPadre;
-                    _pHijos = plan.Hijos.Select(h => MapHijo(h, _planReqId)).ToList();
-                    foreach (var hh in _pHijos) { await FillContactoAsync(hh); }
-                    await LoadHijoDynValuesAsync();
-                }
-            }
-            if (_planError is null)
-            {
-                _msg = $"Cotizacion creada para {ids.Count} linea(s){(nums.Count > 0 ? ": " + string.Join(", ", nums) : "")}.";
-            }
-            await ReloadAsync();
-        }
-        catch (Exception ex) { _planError = ex.Message; }
-        finally { _busy = false; }
-    }
-
-    // Cotiza por PROVEEDOR (RFQ, Ola A): agrupa las lineas marcadas por proveedor y crea una Solicitud de
-    // Cotizacion por proveedor (con su tarea portadora/flujo). Reusa la misma seleccion que "Cotizar seleccionadas".
-    private async Task CotizarPorProveedorAsync()
-    {
-        var ids = _pHijos.Where(h => h.Sel && h.Id is Guid && h.CotizacionTaskItemId is null).Select(h => h.Id!.Value).ToList();
-        if (ids.Count == 0) { _planError = "Marca al menos una linea para cotizar."; return; }
-        _planError = null; _busy = true;
-        try
-        {
-            var actor = await ActorAsync();
-            var actorName = await ActorNameAsync();
-            var res = await Svc.CotizarPorProveedorAsync(new CotizarPorProveedorRequest(ids), actor, actorName);
-            if (!res.Ok) { _planError = res.Error ?? "No se pudo cotizar por proveedor."; return; }
-
-            // Refresca el estado de la planificacion (las lineas quedan enlazadas a su RFQ).
-            if (_planIsGroup)
-            {
-                await BuildGroupHijosAsync(_planRegs);
-                foreach (var hh in _pHijos) { await FillContactoAsync(hh); }
-                await LoadHijoDynValuesAsync();
-            }
-            else
-            {
-                var plan = await Svc.GetPlanificacionAsync(_planReqId);
-                if (plan is not null)
-                {
-                    _planProducto = plan.Producto;
-                    _planCantidadPadre = plan.CantidadPadre;
-                    _pHijos = plan.Hijos.Select(h => MapHijo(h, _planReqId)).ToList();
-                    foreach (var hh in _pHijos) { await FillContactoAsync(hh); }
-                    await LoadHijoDynValuesAsync();
-                }
-            }
-
-            var nums = string.Join(", ", res.Rfqs.Select(r => $"{r.Numero} ({r.ProveedorNombre}, {r.LineasCount})"));
-            var sb = new System.Text.StringBuilder();
-            sb.Append($"{res.RfqCreados} RFQ creada(s) con {res.LineasIncluidas} linea(s)");
-            if (!string.IsNullOrEmpty(nums)) { sb.Append(": " + nums); }
-            if (res.Omitidas > 0) { sb.Append($". {res.Omitidas} omitida(s)"); }
-            _msg = sb.ToString();
-            if (res.Avisos.Count > 0) { _planError = string.Join(" | ", res.Avisos); }
-            await LoadRfqsProductoAsync();
-            await ReloadAsync();
-        }
-        catch (Exception ex) { _planError = ex.Message; }
-        finally { _busy = false; }
     }
 
     // ---- Editor de contactos del proveedor (Ola 11) ----

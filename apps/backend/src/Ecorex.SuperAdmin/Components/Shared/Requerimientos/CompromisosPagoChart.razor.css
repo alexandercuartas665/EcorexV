@@ -1,0 +1,56 @@
+/* Dinero comprometido con proveedores (pestana Planificacion). Mismos tokens que el comparador. */
+.cpc {
+    border: 1px solid var(--line-2, #e5e7eb); border-radius: 10px; padding: 10px 12px; margin: 0 0 12px;
+    background: var(--surface, #fff);
+}
+.cpc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.cpc-head strong { font-size: 12.5px; }
+.cpc-sub { font-size: 11.5px; color: var(--ink-3, #6b7280); margin-left: 6px; }
+.cpc-ctrls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.cpc-seg { display: inline-flex; border: 1px solid var(--line-2, #e5e7eb); border-radius: 8px; overflow: hidden; background: var(--surface, #fff); }
+.cpc-segbtn {
+    appearance: none; border: 0; background: transparent; cursor: pointer;
+    font-size: 12px; font-weight: 600; color: var(--ink-2, #4b5563); padding: 5px 12px; line-height: 1.3;
+}
+.cpc-segbtn + .cpc-segbtn { border-left: 1px solid var(--line-2, #e5e7eb); }
+.cpc-segbtn:hover:not(.on) { background: var(--surface-2, #f1f5f9); }
+.cpc-segbtn.on { background: var(--brand, #4f46e5); color: #fff; }
+
+.cpc-empty { font-size: 12px; color: var(--ink-3, #6b7280); padding: 6px 2px; }
+
+.cpc-kpis { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 10px; }
+.cpc-kpis div { display: flex; flex-direction: column; }
+.cpc-kpis span { font-size: 11px; color: var(--ink-3, #6b7280); }
+.cpc-kpis strong { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--ink-1, #111827); }
+
+.cpc-rows { display: flex; flex-direction: column; gap: 5px; }
+.cpc-row { display: grid; grid-template-columns: 108px 1fr 96px 96px; align-items: center; gap: 8px; }
+.cpc-lbl { font-size: 11.5px; color: var(--ink-2, #4b5563); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cpc-row.late .cpc-lbl { color: #b91c1c; font-weight: 600; }
+/* Segmentos con 2px de separacion; extremo de dato redondeado (4px), anclado a la base. */
+.cpc-track { display: flex; gap: 2px; height: 14px; align-items: stretch; min-width: 0; }
+.cpc-bar { background: var(--c); min-width: 2px; cursor: default; }
+.cpc-bar:last-child { border-radius: 0 4px 4px 0; }
+.cpc-bar:hover { filter: brightness(.92); }
+/* Parte del producto abierto: textura a 45 grados (identidad no solo por color). */
+.cpc-bar.actual {
+    background: repeating-linear-gradient(45deg, var(--c) 0 4px, color-mix(in srgb, var(--c) 40%, #fff) 4px 7px);
+}
+.cpc-val, .cpc-acum { font-size: 11.5px; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cpc-val { color: var(--ink-1, #111827); font-weight: 600; }
+.cpc-acum { color: var(--ink-3, #6b7280); }
+
+.cpc-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 9px; }
+.cpc-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--ink-2, #4b5563); }
+.cpc-chip i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); display: inline-block; }
+.cpc-chip i.actual { background: repeating-linear-gradient(45deg, var(--c) 0 3px, color-mix(in srgb, var(--c) 40%, #fff) 3px 5px); }
+.cpc-chip-note { color: var(--ink-3, #6b7280); }
+
+.cpc-tbl-wrap { max-height: 260px; overflow: auto; border: 1px solid var(--line-2, #e5e7eb); border-radius: 8px; }
+.cpc-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.cpc-tbl th { position: sticky; top: 0; background: var(--surface-2, #f8fafc); text-align: left; padding: 6px 9px; font-weight: 600; }
+.cpc-tbl td { padding: 5px 9px; border-top: 1px solid var(--line, #f1f5f9); }
+.cpc-tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+.cpc-tbl tfoot td { font-weight: 700; background: var(--surface-2, #f8fafc); }
+
+.cpc-note { font-size: 11.5px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 5px 9px; margin-top: 9px; }

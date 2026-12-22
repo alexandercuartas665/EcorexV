@@ -76,7 +76,7 @@ public sealed class RequerimientoService : IRequerimientoService
                 h.ProveedorId,
                 h.ProveedorId is Guid p && provs.TryGetValue(p, out var pn) ? pn : null,
                 h.Estado, h.TaskItemId, h.PrecioUnitario, h.CotizacionTaskItemId, h.ProveedorContactoId,
-                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor)).ToList());
+                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor, h.CreditoDias)).ToList());
         var emptyHijos = (IReadOnlyList<RequerimientoHijoDto>)Array.Empty<RequerimientoHijoDto>();
 
         return rows.Select(r =>
@@ -278,6 +278,7 @@ public sealed class RequerimientoService : IRequerimientoService
             h.IvaPct = ComprasFiscal.ResolverIva(inp.IvaPct, itemIva);
             h.DescuentoPct = inp.DescuentoPct is > 0m ? Math.Min(inp.DescuentoPct.Value, 100m) : null;
             h.DescuentoValor = inp.DescuentoValor is > 0m ? inp.DescuentoValor.Value : null;
+            h.CreditoDias = inp.CreditoDias is int cd ? Math.Clamp(cd, 0, 3650) : null;
             // El hijo pasa a 'Con proveedor' si se le asigno uno (no se pisa si ya esta ejecutado).
             if (h.TaskItemId is null)
             {
@@ -379,7 +380,31 @@ public sealed class RequerimientoService : IRequerimientoService
                 h.ProveedorId,
                 h.ProveedorId is Guid p && proveedores.TryGetValue(p, out var pn) ? pn : null,
                 h.Estado, h.TaskItemId, h.PrecioUnitario, h.CotizacionTaskItemId, h.ProveedorContactoId,
-                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor)).ToList());
+                h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor, h.CreditoDias)).ToList());
+    }
+
+    public async Task<IReadOnlyList<CompromisoPagoDto>> ListCompromisosPagoAsync(CancellationToken ct = default)
+    {
+        // Lineas vivas con proveedor y fecha de compra; las necesidades cerradas ya no comprometen caja.
+        var rows = await (from h in _db.RequerimientoCompraHijos.AsNoTracking()
+                          join r in _db.RequerimientosCompra.AsNoTracking() on h.RequerimientoId equals r.Id
+                          where h.ProveedorId != null && h.FechaProgramadaCompra != null && h.PrecioUnitario > 0
+                                && r.Estado != RequerimientoEstado.Cerrado && h.Estado != RequerimientoEstado.Cerrado
+                          select new { h, r.Descripcion }).ToListAsync(ct);
+        if (rows.Count == 0) { return Array.Empty<CompromisoPagoDto>(); }
+        var provIds = rows.Select(x => x.h.ProveedorId!.Value).Distinct().ToList();
+        var provs = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id))
+            .ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
+        return rows.Select(x =>
+        {
+            var h = x.h;
+            var compra = h.FechaProgramadaCompra!.Value;
+            var total = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
+                h.DescuentoPct, h.DescuentoValor).Total;
+            return new CompromisoPagoDto(h.Id, h.RequerimientoId, x.Descripcion, h.ProveedorId!.Value,
+                provs.TryGetValue(h.ProveedorId!.Value, out var pn) ? pn : "(proveedor)",
+                compra, h.CreditoDias, compra.AddDays(h.CreditoDias ?? 0), total, h.Estado);
+        }).OrderBy(c => c.FechaPago).ToList();
     }
 
     public async Task<IReadOnlyList<RequerimientoOpcionDto>> ListProveedoresAsync(CancellationToken ct = default)

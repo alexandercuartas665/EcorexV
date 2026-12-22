@@ -55,6 +55,8 @@ Convencion: "S" es el grupo nuevo del simulador, **Reglas de la nota 13** (casos
 
 - **Ajuste del 2026-12-22 (RN-PT-91, 92, 93 y 98).** El hallazgo de calidad se recortaba frente al requerimiento: ahora lleva capa (C1 a C6), severidad de A a D y los estados Abierto, Parcial, Cerrado y Aceptado con motivacion. RN-PT-91 (sin evidencia no se guarda) y RN-PT-93 (quien documento no revisa) se aplican tambien al informe de revision y a la aceptacion motivada; el semaforo de RN-PT-92 cuenta el Parcial como sin resolver. RN-PT-98 (el invitado externo siempre entra con fecha de vencimiento) se cumple al invitar y al renovar el acceso. Casos CA-01 a CA-05 y RL-04 a RL-06.
 
+- **Ajuste del 2026-12-22 (RN-PT-12, 65 y 81, analisis del prestamo).** El prestamo que supera el tope de documentacion (RN-PT-12: se mide por el principal) lleva su propio analisis de tasa, aparte del F-C3. Las tasas comparables entran con fuente y fecha, por analogia con RN-PT-65, y solo con la autorizacion C-EXT del encargo. Si cambian la tasa, el principal o una tasa comparable, el analisis y los capitulos 3.2, 3.10 y 4 quedan Desactualizados (RN-PT-81). Con la tasa fuera del rango el sistema solo avisa y exige el sustento: no calcula ajuste (decision del usuario). No se creo ninguna regla RN-PT nueva; la base es el ET 260-4, num. 1, lit. a. Casos PR-01 a PR-06.
+
 ## 3. Resultado
 
 Ver `AUDITORIA-SIMULACIONES.md` (actualizacion 11) y `PROGRESO.md` (26): casos nuevos, auditor y manual.

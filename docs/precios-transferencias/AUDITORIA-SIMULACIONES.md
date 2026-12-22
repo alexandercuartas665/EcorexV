@@ -543,3 +543,22 @@ Cruce contra las notas de la Capa 12 del vault:
 - De paso: el simulador del manual no abria por enlace los casos con codigo de guion y
   numero (CA-01, ES-02, RL-10); corregido en `manual/js/simulador.js`.
 - Pendiente: recuadro "por que" de cuatro casos de uso.
+
+## (23) 2026-12-22 - Restos del manual: recuadros "por que" y analisis del prestamo
+
+- Motivo: el usuario eligio "Restos del manual" y decidio que, con la tasa del prestamo
+  fuera del rango, el sistema solo avise (sin ajuste calculado).
+- Temporada: de 171 a 175 pasos. Pasos nuevos, despues del F-C3: el bloque del prestamo y
+  sus factores, calificacion y solvencia del deudor, tasas comparables y rango, y analisis
+  confirmado. Lo que dejo de ser cierto y se quito: el paso del F-C3 decia que el analisis
+  propio del prestamo no estaba en la maqueta.
+- Historias: sin cambios (252 pasos en las 16).
+- Casos: 6 nuevos (PR-01 a PR-06). Total 245.
+- Resultado: 245 de 245 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900).
+- Recaptura completa: temporada 175, historias 252, casos 3.776 pasos; 2.625 capturas.
+- "Por que": 262 entradas; 6 nuevas y la temporada reubicada (4 pasos nuevos).
+- Recuadro "por que" del manual: CU-23 toma ahora el caso D03 y CU-62 tiene recuadro propio;
+  CU-10 y CU-11 ya estaban bien.
+- Cruce leyendas contra marcas: 0 desajustes en los 80 casos de uso.
+- Revision visual: las 2.625 capturas recorridas, 0 iconos fuera de tamano.
+- Pendiente: nada del manual; quedan menores y lo que hay que validar con la firma.

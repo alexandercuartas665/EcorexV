@@ -23,11 +23,11 @@ arregla. No se modifico la maqueta, el manual ni el vault.
 
 > Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 7 del orden
 > sugerido (temas 3.1 a 3.10 y 3.12 a 3.14), el informe maestro, el pais por pais y la
-> biblioteca (S6-18 y S6-19) y, en el ultimo bloque, el tema 3.11 (calidad, estados y
-> roles). El manual se regenero con todo eso (temporada, historias, casos, capturas y
-> "por que"). El detalle esta en la seccion 10. De los 14 temas de la seccion 3 no queda
-> ninguno abierto. Siguen pendientes el recuadro "por que" de cuatro casos de uso, varios
-> menores, lo que hay que validar con la firma y el vault.
+> biblioteca (S6-18 y S6-19), el tema 3.11 (calidad, estados y roles) y, en el ultimo
+> bloque, los restos del manual: el recuadro "por que" de los casos de uso y el analisis
+> propio del prestamo (S6-06). El manual se regenero con todo eso. El detalle esta en la
+> seccion 10. De los 14 temas de la seccion 3 no queda ninguno abierto. Siguen pendientes
+> varios menores, lo que hay que validar con la firma y el vault.
 
 ## 1. Veredicto
 
@@ -664,8 +664,9 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 ## 9. Orden sugerido de correccion
 
 Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7; de lo que el 7 dejo pendiente, el
-informe maestro, el pais por pais y la biblioteca; y el tema 3.11 (calidad, estados y
-roles), que no estaba en esta lista (ver seccion 10). Lo demas sigue siendo la propuesta.
+informe maestro, el pais por pais y la biblioteca; el tema 3.11 (calidad, estados y
+roles); y los restos del manual con el analisis propio del prestamo (ver seccion 10). Lo
+demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -1312,4 +1313,79 @@ Queda pendiente:
   cierre y del archivo, y lo que puede hacer cada rol nuevo.
 - **Manual (S6-21)**: el recuadro "por que" de CU-10, CU-11, CU-23 y CU-62.
 - El analisis propio del prestamo, los menores y el vault.
+- PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.
+
+### 2026-12-22 - Restos del manual: recuadros "por que" y analisis propio del prestamo (commit 16553034)
+
+A pedido del usuario ("Restos del manual") se cerraron los dos restos que quedaban.
+
+**1. Recuadro "por que" de los casos de uso (S6-21).** El generador tomaba el primer caso
+automatico ligado, no el que demuestra el caso de uso. Revisados los cuatro que marco la
+auditoria:
+
+- CU-10 y CU-11 ya mostraban su propio recuadro desde el bloque del portal del cliente.
+- CU-23 (matriz con validaciones) mostraba el del paquete 1125 bloqueado por un vinculado
+  sin identificacion. Ahora muestra el del caso D03: cada validacion con su regla y su celda.
+- CU-62 (commodities, pagos a JNC y EEFF segmentados) mostraba el de una historia general
+  ("ver las 31 reglas que faltaban"). Como cubre tres situaciones, ahora tiene un recuadro
+  propio, y sus siete casos (S15 a S21) quedan enlazados uno por uno.
+
+**2. Analisis propio del prestamo (S6-06).** La maqueta tenia un solo analisis por encargo
+(el F-C3, sobre el margen de la operacion principal). El prestamo salia en la matriz con el
+metodo PC, que ese mismo F-C3 declaraba descartado, y nadie contrastaba su tasa. El usuario
+decidio una cosa antes de empezar:
+
+- **Tasa fuera del rango: el sistema solo avisa.** Lo marca en rojo, exige que una persona
+  escriba el sustento, lo muestra a quien aprueba la emision y no calcula ningun ajuste.
+
+Cerrado en la maqueta (archivo nuevo `maqueta/js/prestamo.js`):
+
+- **Cuando aplica**: el prestamo (tipos 13 y 42) lleva analisis si su tipo supera el tope de
+  documentacion, que en los prestamos se mide por el principal (RN-PT-12). Bajo el tope, la
+  pestana Analisis lo dice con la cifra en UVT y no pide nada.
+- **Factores de comparabilidad** (ET 260-4, num. 1, lit. a): principal y tasa salen de la
+  matriz; plazo y garantia, del F4 del cliente; calificacion de riesgo y solvencia del deudor
+  las registra el documentador. Si la tasa de la matriz no coincide con la del F4, se marca.
+- **Tasas comparables**: se traen de una fuente externa simulada, solo con la autorizacion
+  C-EXT del encargo; cada una con fuente y fecha de consulta, y el resultado queda en el
+  expediente. Una tasa se rechaza o se restaura con motivo.
+- **Rango y veredicto**: el mismo calculo literal del rango intercuartil; el sistema dice si
+  la tasa pactada esta dentro o fuera.
+- **Confirmacion de una persona** (documentador o gerente). Fuera del rango no se confirma
+  sin sustento. Si despues cambian la tasa, el principal, un factor o una tasa comparable, el
+  analisis queda Desactualizado y hay que confirmarlo de nuevo.
+- **Emision**: chequeo automatico nuevo "Analisis del prestamo" (solo existe si hay un
+  prestamo que se documenta). Sin el analisis confirmado, la emision no se aprueba. Con la
+  tasa fuera del rango, el panel de la emision muestra el aviso y el sustento con el nombre
+  de quien lo escribio.
+- **Informe local**: el capitulo 3.2 dice que el metodo y el descarte del F-C3 corresponden
+  a la operacion principal y que el prestamo se analiza aparte con PC sobre la tasa; el 3.10
+  trae la tasa, el rango de tasas y, si aplica, el sustento; el 4 lo concluye. Los tres
+  quedan Desactualizados si cambia el analisis del prestamo (RN-PT-81).
+
+Simulaciones: 6 casos nuevos (PR-01 a PR-06); la temporada pasa de 171 a 175 pasos (el
+prestamo de $ 4.400 millones se analiza despues del F-C3 y queda dentro del rango); el paso
+que decia "su analisis propio no esta en la maqueta" se corrigio. Manual: caso de uso nuevo
+CU-80 y decision E22. Total: 245 casos, todos cumplen; 80 casos de uso; 2.625 capturas.
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- La fuente de las tasas comparables es una "base de tasas" simulada y usa la misma
+  autorizacion C-EXT que los comparables de margen.
+- La calificacion de riesgo es una lista corta (AAA a A, BBB, BB, B o inferior, sin
+  calificacion) y la solvencia es texto libre. Los dos son obligatorios para confirmar.
+- El plazo y la garantia que falten en el F4 se muestran en rojo pero no bloquean: se
+  corrigen en el F4.
+- Las tasas con fuente y fecha se piden por analogia con RN-PT-65. No se creo ninguna regla
+  RN-PT nueva: el analisis del prestamo no tiene regla propia en la nota 13.
+- El texto que el informe dice del prestamo es una propuesta de redaccion.
+
+Queda pendiente:
+
+- **Por validar con la firma**: la fuente de las tasas del prestamo, la forma del sustento y
+  si la tasa fuera del rango debe tener alguna consecuencia calculada; el nombre de las
+  capas C1, C2, C3 y C5; las reglas del cierre y del archivo; lo que puede cada rol nuevo.
+- La maqueta sigue analizando con el F-C3 un solo tipo de operacion (el de mayor monto):
+  los demas tipos que superen el tope no tienen analisis propio. Solo el prestamo lo tiene.
+- Menores y el vault.
 - PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.

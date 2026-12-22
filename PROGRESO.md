@@ -2,6 +2,35 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (41) - Precios de Transferencia: restos del manual y analisis propio del prestamo
+
+- **Pedido:** el usuario eligio "Restos del manual" (el recuadro "por que" de cuatro casos de uso y el
+  analisis propio del prestamo) y decidio que, con la tasa fuera del rango, el sistema solo avise.
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit 16553034 maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - Recuadro "por que": CU-23 muestra el del caso que lo demuestra (D03) y CU-62 tiene uno propio, con sus
+    siete casos enlazados. CU-10 y CU-11 ya estaban bien.
+  - Analisis del prestamo (`maqueta/js/prestamo.js`): el prestamo que supera el tope de documentacion tiene
+    su bloque en Analisis, con los seis factores de comparabilidad (ET 260-4), tasas comparables con fuente y
+    fecha bajo la autorizacion C-EXT, el rango y el veredicto. Lo confirma una persona.
+  - Tasa fuera del rango: aviso en rojo, sustento obligatorio, sin ajuste calculado, y el sustento a la vista
+    de quien aprueba la emision.
+  - Chequeo automatico nuevo "Analisis del prestamo": sin el analisis confirmado no se aprueba la emision. Si
+    cambian la tasa, el principal o una tasa comparable, el analisis y los capitulos 3.2, 3.10 y 4 quedan
+    Desactualizados.
+  - El informe local ya explica el prestamo: metodo PC sobre la tasa, aparte del F-C3.
+  - Temporada de 171 a 175 pasos; 6 casos nuevos (PR-01 a PR-06).
+  - Manual regenerado: recaptura completa, **245 de 245 casos cumplen**, 2.625 capturas, 262 simulaciones
+    y 80 casos de uso (CU-80 nuevo).
+- **Comprobado:** auditor de pasos y roles en 0; las 17 simulaciones largas corren completas; 0 desajustes
+  entre leyendas y marcas; 0 iconos fuera de tamano en las 2.625 capturas; archivos en ASCII y sin datos
+  sensibles.
+- **No hecho:** menores. PROYECTOS sigue en v5 (no se subio nada). El vault no se toco.
+- **Decisiones propias (revisables):** la fuente de las tasas (simulada, bajo C-EXT), la lista de
+  calificaciones de riesgo, que el plazo y la garantia faltantes no bloqueen, y la redaccion del prestamo en
+  el informe. No se creo ninguna regla RN-PT nueva. Por validar con la firma.
+- **Siguiente:** subir la v6 a PROYECTOS, solo con OK expreso.
+
 ## 2026-12-22 (40) - Precios de Transferencia: calidad, estados y roles; manual regenerado
 
 - **Pedido:** el usuario eligio "Calidad, estados y roles", el ultimo tema grande de la auditoria (3.11), y

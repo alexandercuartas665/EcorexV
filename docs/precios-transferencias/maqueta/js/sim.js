@@ -3292,6 +3292,102 @@
       var b1 = bitHas('enc-4', 'Acceso denegado (403) a RI-02 para Sara Soporte'), b2 = bitHas('enc-4', 'Acceso al contenido denegado a Sara Soporte');
       return [b1 && b2 && !M.F.e && M.curTab() === 'admin', 'Archivo por enlace: ' + (b1 ? '403 y registrado' : 'sin registro') + ' \u00b7 abrir el encargo: ' + (b2 ? 'rechazado y registrado' : 'sin registro') + ' \u00b7 pantalla: ' + M.curTab()];
     } });
+  /* ---------------- Analisis propio del prestamo (auditoria S6-06) ---------------- */
+  var GP = 'An\u00e1lisis del pr\u00e9stamo', MMP = 1000000;
+  /* Punto de partida: el encargo recibe un pr\u00e9stamo de su matriz que supera el tope de documentaci\u00f3n.
+     nivel 0 = solo el pr\u00e9stamo y su F4; 1 = adem\u00e1s la consulta externa autorizada; 2 = adem\u00e1s factores y tasas; 3 = adem\u00e1s confirmado */
+  function prPre(id, tasa, nivel) {
+    var e = M.enc(id), d = e.forms.F4.datos, o = { id: 'op-prest', tipo: '42', vinculadoId: e.vinculados[0].id, monto: 300 * MMP, principal: 4400 * MMP, saldo: 4400 * MMP, tasa: tasa, metodo: 'PC', ded: 'SI' };
+    e.operaciones.push(o);
+    d.prestamos = 'S\u00ed'; d.prestVinc = e.vinculados[0].nombre; d.principal = String(4400 * MMP); d.tasaRef = String(tasa).replace('.', ','); d.plazo = '36'; d.garantias = [{ tipo: 'Aval', otorgante: 'Matriz', monto: String(4400 * MMP) }];
+    if (nivel >= 1) { e.ext = { estado: 'Aprobada', pide: 'u-doc', por: 'u-ger', f: M.iso(M.TODAY), fDec: M.iso(M.TODAY), fuente: 'Base externa de comparables y de tasas', motivo: 'Armar los rangos del encargo' }; }
+    if (nivel >= 2) { M.setUser('u-doc'); M.prestCargar(e, o); e.prest[o.id].calif = 'BBB'; e.prest[o.id].solv = 'Patrimonio positivo; deuda sobre patrimonio de 1,2'; }
+    if (nivel >= 3) { M.prestConfirmar(e, o); }
+    M.persist();
+  }
+  function prEst(id) { var e = M.enc(id), o = e.operaciones.filter(function (x) { return M.L.esPrestamo(x.tipo); })[0]; return { e: e, o: o, p: (e.prest || {})[o.id] || { tasas: [] }, ch: M.chequeo(e, 'V-PRE') }; }
+
+  caso({ id: 'PR-01', g: GP, t: 'El pr\u00e9stamo que supera el tope lleva su propio an\u00e1lisis de tasa', actor: 'u-doc', d: 'Diego (documentador) analiza la tasa del pr\u00e9stamo de INDUSTRIAS MUESTRA con el m\u00e9todo de precio comparable.', esperado: 'El pr\u00e9stamo tiene su bloque con los seis factores de comparabilidad; sin tasas comparables no se confirma; con 8 tasas la tasa pactada (6,8 %) queda dentro del rango, Diego lo confirma y el chequeo del pr\u00e9stamo queda en verde.',
+    ini: 'INDUSTRIAS MUESTRA tiene adem\u00e1s un pr\u00e9stamo de su matriz, Muestra Chemicals AG, por $ 4.400 millones al 6,8 % E.A.: el principal supera el tope de documentaci\u00f3n. El cliente lo declar\u00f3 en el F4 (plazo y garant\u00eda) y el gerente ya autoriz\u00f3 la consulta a fuentes externas (C-EXT).',
+    pre: function () { prPre('enc-3', 6.8, 1); },
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis: el pr\u00e9stamo tiene su propio bloque, todav\u00eda sin tasas', '#pr-sec', function () { X.open('enc-3', 'analisis'); }],
+      ['Los factores de comparabilidad: principal y tasa salen de la matriz; plazo y garant\u00eda, del F4', '#pr-fact', null],
+      ['Elegir la calificaci\u00f3n de riesgo del deudor', '#pr-calif', function () { X.set('#pr-calif', 'BBB'); }],
+      ['Escribir la solvencia del deudor', '#pr-solv', function () { X.set('#pr-solv', 'Patrimonio positivo; deuda sobre patrimonio de 1,2'); }],
+      ['Confirmar sin tasas comparables: bloqueado', '#pr-ver', function () { X.click('#pr-conf'); M.F.simB = !M.enc('enc-3').prest['op-prest'].conf; }],
+      ['Consultar tasas de mercado (simulado): 8 tasas con su fuente y su fecha de consulta', '#pr-tasas', function () { X.click('#pr-imp'); }],
+      ['El rango de tasas: la tasa pactada (6,8 %) est\u00e1 dentro', '#pr-ver', null],
+      ['Confirmar el an\u00e1lisis del pr\u00e9stamo', '#pr-st', function () { X.click('#pr-conf'); }],
+      ['El chequeo autom\u00e1tico del pr\u00e9stamo queda en verde', '#f-side [data-chk="V-PRE"]', null]
+    ],
+    check: function () { var s = prEst('enc-3'), k = s.p.conf; return [M.F.simB === true && !!k && k.dentro === true && k.por === 'u-doc' && k.n === 8 && s.ch.ok && (s.e.expediente || []).some(function (x) { return /consulta-tasas-prestamo/.test(x.nombre || x.n || ''); }) && bitHas('enc-3', 'An\u00e1lisis del pr\u00e9stamo con Muestra Chemicals AG confirmado por Diego'), k ? 'Tasa ' + M.num(k.tasa, 2) + ' % dentro del rango [' + M.num(k.q1, 2) + ' ; ' + M.num(k.q3, 2) + '] de ' + k.n + ' tasas \u00b7 confirmado por ' + M.user(k.por).nombre : 'sin confirmar']; } });
+
+  caso({ id: 'PR-02', g: GP, t: 'Tasa fuera del rango: el sistema avisa, pide el sustento y no calcula ajuste', actor: 'u-doc', roles: ['u-doc', 'u-soc'], d: 'La tasa pactada del pr\u00e9stamo de INDUSTRIAS MUESTRA (9,5 %) queda por encima del rango de tasas comparables.', esperado: 'El sistema avisa en rojo y no deja confirmar sin sustento; con el sustento escrito queda confirmado sin ning\u00fan ajuste calculado, y la socia lo ve en el panel de la emisi\u00f3n antes de aprobar.',
+    ini: 'INDUSTRIAS MUESTRA tiene un pr\u00e9stamo de su matriz por $ 4.400 millones al 9,5 % E.A., que supera el tope de documentaci\u00f3n. Diego ya registr\u00f3 la calificaci\u00f3n de riesgo y la solvencia del deudor, y trajo las 8 tasas de mercado con la consulta externa autorizada.',
+    pre: function () { prPre('enc-3', 9.5, 2); },
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis: la tasa 9,5 % queda fuera del rango y el sistema avisa', '#pr-ver', function () { X.open('enc-3', 'analisis'); }],
+      ['Confirmar sin sustento: bloqueado', '#pr-sust', function () { X.click('#pr-conf'); M.F.simB = !M.enc('enc-3').prest['op-prest'].conf; }],
+      ['Escribir c\u00f3mo se sustenta la tasa', '#pr-sust', function () { X.set('#pr-sust', 'Pr\u00e9stamo subordinado y sin garant\u00eda real: la prima de riesgo explica la diferencia con las tasas comparables'); }],
+      ['Confirmar: queda confirmado con sustento y sin ajuste calculado', '#pr-st', function () { X.click('#pr-conf'); }],
+      ['Entrar como Sof\u00eda (socia)', '#top-user', function () { X.user('u-soc'); }],
+      ['Abrir INDUSTRIAS MUESTRA: el sustento est\u00e1 a la vista de quien aprueba la emisi\u00f3n', '#emi-pr', function () { X.open('enc-3', 'resumen'); }],
+      ['El chequeo del pr\u00e9stamo dice que la tasa est\u00e1 fuera del rango y qui\u00e9n la sustent\u00f3', '#f-side [data-chk="V-PRE"]', null]
+    ],
+    check: function () { var s = prEst('enc-3'), k = s.p.conf; return [M.F.simB === true && !!k && k.dentro === false && !!k.sust && s.ch.ok && /FUERA del rango/.test(s.ch.motivo) && /no calcula ajuste/.test(s.ch.motivo) && !s.e.ajusteConf && bitHas('enc-3', 'el sistema no calcula ajuste'), k ? 'Tasa ' + M.num(k.tasa, 2) + ' % fuera del rango [' + M.num(k.q1, 2) + ' ; ' + M.num(k.q3, 2) + '] \u00b7 sustento de ' + M.user(k.por).nombre + ' \u00b7 sin ajuste calculado' : 'sin confirmar']; } });
+
+  caso({ id: 'PR-03', g: GP, t: 'Cambiar la tasa despu\u00e9s de confirmar deja desactualizados el an\u00e1lisis y los cap\u00edtulos que lo citan', actor: 'u-doc', d: 'En TECNOLOG\u00cdA SIMULADA la tasa del pr\u00e9stamo estaba mal digitada en la matriz y Diego la corrige a 7,4 %.', esperado: 'El an\u00e1lisis del pr\u00e9stamo y los cap\u00edtulos 3.2, 3.10 y 4 quedan Desactualizados; con la tasa nueva fuera del rango hay que sustentarla y confirmar otra vez, y el 3.10 se redacta de nuevo con la tasa nueva y su sustento.',
+    ini: 'TECNOLOG\u00cdA SIMULADA tiene un pr\u00e9stamo de su matriz por $ 4.400 millones al 6,8 % E.A. Diego confirm\u00f3 su an\u00e1lisis (tasa dentro del rango) y volvi\u00f3 a redactar los cap\u00edtulos 3.2, 3.10 y 4 del informe, que lo citan.',
+    pre: function () { prPre('enc-6', 6.8, 3); M.openEnc('enc-6', 'documento'); M.$('#doc-genall').click(); M.$$('#toasts .toast').forEach(function (t) { t.remove(); }); M.setUser('u-doc'); },
+    pasos: [
+      ['Abrir TECNOLOG\u00cdA SIMULADA \u00b7 Matriz: el pr\u00e9stamo al 6,8 %', 'tr[data-oid="op-prest"]', function () { X.open('enc-6', 'matriz'); }],
+      ['Corregir la tasa del pr\u00e9stamo a 7,4 %', 'tr[data-oid="op-prest"] [data-f="tasa"]', function () { X.set('tr[data-oid="op-prest"] [data-f="tasa"]', '7,4'); }],
+      ['Ir a An\u00e1lisis: el an\u00e1lisis del pr\u00e9stamo qued\u00f3 Desactualizado y la tasa nueva est\u00e1 fuera del rango', '#pr-st', function () { X.tab('analisis'); M.F.simB = M.$('#pr-st').textContent; }],
+      ['Ir a Documento: los cap\u00edtulos que citan el pr\u00e9stamo quedaron Desactualizados', '#doc-tree [data-node="3.10"]', function () { X.tab('documento'); M.F.simC = ['3.2', '3.10', '4'].every(function (c) { return M.enc('enc-6').doc.nodos[c].estado === 'Desactualizado'; }); }],
+      ['Volver a An\u00e1lisis', '#pr-sust', function () { X.tab('analisis'); }],
+      ['Escribir el sustento de la tasa nueva', '#pr-sust', function () { X.set('#pr-sust', 'Tasa variable indexada: el margen sobre el \u00edndice subi\u00f3 en el segundo semestre del a\u00f1o'); }],
+      ['Confirmar de nuevo el an\u00e1lisis del pr\u00e9stamo', '#pr-st', function () { X.click('#pr-conf'); }],
+      ['Ir a Documento', '#doc-tree [data-node="3.10"]', function () { X.tab('documento'); }],
+      ['Abrir el cap\u00edtulo 3.10', '#nd-gen', function () { X.click('#doc-tree [data-node="3.10"]'); }],
+      ['Redactar de nuevo el 3.10: ya dice la tasa nueva y su sustento', '#nd-texto', function () { X.click('#nd-gen'); }]
+    ],
+    check: function () { var s = prEst('enc-6'), k = s.p.conf, tx = s.e.doc.nodos['3.10'].texto || ''; return [M.F.simB === 'Desactualizado' && M.F.simC === true && !!k && k.tasa === 7.4 && k.dentro === false && s.ch.ok && /7,40 % E\.A\.\) est\u00e1 fuera del rango/.test(tx) && /Sustento: Tasa variable indexada/.test(tx) && bitHas('enc-6', 'el an\u00e1lisis del pr\u00e9stamo con'), 'An\u00e1lisis: ' + M.F.simB + ' tras el cambio \u00b7 cap\u00edtulos 3.2, 3.10 y 4 ' + (M.F.simC ? 'Desactualizados' : 'sin marcar') + ' \u00b7 reconfirmado con la tasa ' + (k ? M.num(k.tasa, 2) : '-') + ' %']; } });
+
+  caso({ id: 'PR-04', g: GP, t: 'Rechazar una tasa comparable recalcula el rango y pide confirmar de nuevo', actor: 'u-doc', d: 'Diego descarta una de las tasas comparables del pr\u00e9stamo de INDUSTRIAS MUESTRA porque su plazo no es comparable.', esperado: 'La tasa queda Rechazada con su motivo, el rango se recalcula con 7 tasas, el an\u00e1lisis queda Desactualizado y Diego lo confirma de nuevo.',
+    ini: 'INDUSTRIAS MUESTRA tiene un pr\u00e9stamo de su matriz por $ 4.400 millones al 6,8 % E.A. Diego ya confirm\u00f3 su an\u00e1lisis: la tasa est\u00e1 dentro del rango [5,70 ; 7,00] de 8 tasas comparables.',
+    pre: function () { prPre('enc-3', 6.8, 3); },
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis: el pr\u00e9stamo est\u00e1 confirmado, dentro del rango', '#pr-st', function () { X.open('enc-3', 'analisis'); }],
+      ['Rechazar \u00abCr\u00e9dito comparable Uno\u00bb (4,9 %)', '#pm-in', function () { X.click('#pr-tasas [data-act="prTog"][data-n="0"]'); }],
+      ['Escribir el motivo y aceptar', '#pr-tasas', function () { X.prompt('Plazo de 6 meses: no es comparable con un pr\u00e9stamo a 36 meses'); M.F.simB = M.$('#pr-st').textContent; }],
+      ['El rango se recalcula con 7 tasas y el an\u00e1lisis queda Desactualizado', '#pr-rango', null],
+      ['Confirmar de nuevo: la tasa sigue dentro del rango nuevo', '#pr-st', function () { X.click('#pr-conf'); }]
+    ],
+    check: function () { var s = prEst('enc-3'), k = s.p.conf, t = s.p.tasas[0] || {}; return [M.F.simB === 'Desactualizado' && t.estado === 'Rechazado' && /Plazo de 6 meses/.test(t.motivo) && (t.hist || []).length === 1 && !!k && k.n === 7 && Math.abs(k.q1 - 5.95) < 0.001 && k.dentro === true && s.ch.ok, 'Tasa rechazada: ' + (t.motivo || '-') + ' \u00b7 rango nuevo [' + (k ? M.num(k.q1, 2) + ' ; ' + M.num(k.q3, 2) : '-') + '] con ' + (k ? k.n : 0) + ' tasas']; } });
+
+  caso({ id: 'PR-05', g: GP, t: 'Sin autorizaci\u00f3n externa no se traen tasas, y Calidad no puede analizar ni confirmar', actor: 'u-doc', roles: ['u-doc', 'u-qa'], d: 'Diego intenta traer las tasas de mercado sin la autorizaci\u00f3n C-EXT; despu\u00e9s Carla (calidad) intenta completar y confirmar el an\u00e1lisis.', esperado: 'Sin C-EXT la consulta de tasas no corre; la calificaci\u00f3n de riesgo y la confirmaci\u00f3n son del documentador o del gerente, y a Carla el sistema se las bloquea a la vista.',
+    ini: 'INDUSTRIAS MUESTRA tiene un pr\u00e9stamo de su matriz por $ 4.400 millones al 6,8 % E.A., que supera el tope de documentaci\u00f3n. Nadie ha pedido la consulta a fuentes externas (C-EXT).',
+    pre: function () { prPre('enc-3', 6.8, 0); },
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis: el bloque del pr\u00e9stamo, sin tasas', '#pr-sec', function () { X.open('enc-3', 'analisis'); }],
+      ['Consultar tasas de mercado sin la autorizaci\u00f3n C-EXT: bloqueado', '#pr-tasas', function () { X.click('#pr-imp'); M.F.simB = !M.$('#pr-tasas [data-act="prTog"]'); }],
+      ['Entrar como Carla (calidad)', '#top-user', function () { X.user('u-qa'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 An\u00e1lisis', '#pr-sec', function () { X.open('enc-3', 'analisis'); }],
+      ['Carla intenta elegir la calificaci\u00f3n de riesgo: no es su rol', '#pr-calif', function () { X.set('#pr-calif', 'BBB'); M.F.simC = M.$('#pr-calif').value; }],
+      ['Carla intenta confirmar el an\u00e1lisis: no es su rol', '#pr-st', function () { X.click('#pr-conf'); }]
+    ],
+    check: function () { var s = prEst('enc-3'); return [M.F.simB === true && M.F.simC === '' && !s.p.conf && !s.p.calif && !s.p.tasas.length && !s.ch.ok && bitHas('enc-3', 'Consulta externa sin autorizar') && bitHas('enc-3', 'Acci\u00f3n bloqueada por rol: Carla'), 'Sin C-EXT: ' + s.p.tasas.length + ' tasas \u00b7 calificaci\u00f3n: ' + (s.p.calif || 'sin registrar') + ' \u00b7 chequeo del pr\u00e9stamo: ' + (s.ch.ok ? 'verde' : 'rojo')]; } });
+
+  caso({ id: 'PR-06', g: GP, t: 'Un pr\u00e9stamo bajo el tope no lleva an\u00e1lisis de tasa; si el principal lo supera, aparece', actor: 'u-doc', d: 'El pr\u00e9stamo de EMPRESA DEMO (principal $ 1.800 millones) no supera el tope de documentaci\u00f3n. Diego corrige el principal en la matriz.', esperado: 'Bajo el tope el sistema dice que el pr\u00e9stamo se declara sin documentar; al subir el principal a $ 4.400 millones aparece el bloque de an\u00e1lisis y el chequeo del pr\u00e9stamo, en rojo hasta que se analice.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 An\u00e1lisis: el pr\u00e9stamo no supera el tope y no lleva an\u00e1lisis de tasa', '#pr-na', function () { X.open('enc-1', 'analisis'); M.F.simB = !!M.$('#pr-na') && !M.$('#pr-sec'); }],
+      ['Ir a la Matriz', '#f-body table.mtx tbody tr:nth-child(4)', function () { X.tab('matriz'); }],
+      ['Corregir el principal del pr\u00e9stamo a $ 4.400 millones', '#f-body table.mtx tbody tr:nth-child(4) [data-f="principal"]', function () { X.set('#f-body table.mtx tbody tr:nth-child(4) [data-f="principal"]', '4400000000'); }],
+      ['Volver a An\u00e1lisis: ahora el pr\u00e9stamo lleva su propio an\u00e1lisis', '#pr-sec', function () { X.tab('analisis'); }],
+      ['El chequeo del pr\u00e9stamo aparece en rojo: faltan las tasas comparables', '#f-side [data-chk="V-PRE"]', null]
+    ],
+    check: function () { var s = prEst('enc-1'); return [M.F.simB === true && M.prestDe(s.e).length === 1 && !!s.ch && !s.ch.ok && /sin tasas comparables/.test(s.ch.motivo), 'Bajo el tope: sin an\u00e1lisis \u00b7 con principal ' + M.money(s.o.principal) + ': ' + (s.ch ? 'chequeo del pr\u00e9stamo en ' + (s.ch.ok ? 'verde' : 'rojo') : 'sin chequeo')]; } });
 
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };

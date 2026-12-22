@@ -27,9 +27,9 @@
         N('2.5', 'Cap. 2.5 \u00b7 Funciones, activos y riesgos', 12, ['F1', 'F2'], [], 'Contenido del informe local: funciones, activos y riesgos (IL-1.5 a IL-1.7)', 'Redactar desde el F1 (funciones y activos) y la matriz de riesgos del F2. No copiar c\u00f3digos de pregunta ni respuestas literales.', 'La compa\u00f1\u00eda asume las funciones de compra, venta y log\u00edstica local {residuo}; los riesgos de mercado e inventario son limitados.'),
         N('2.8', 'Cap. 2.8 \u00b7 Coberturas', 4, ['F4'], [], 'Contenido del informe local: coberturas (IL-1.8)', 'Confirmar con el F4 si hay coberturas cambiarias con vinculados.', 'Sobre coberturas: {[[validacion: confirmar si hay coberturas cambiarias con vinculados]]}.', 3, { txt: 'confirmar si hay coberturas cambiarias con vinculados', sug: 'La compa\u00f1\u00eda no tiene coberturas cambiarias con vinculados, seg\u00fan el F4 aceptado' }),
         N('3.1', 'Cap. 3.1 \u00b7 Operaciones con vinculados', 12, ['MAT', 'MTX', 'F5'], [], 'Contenido del informe local: operaciones (IL-3.1)', 'Listar las operaciones de la matriz con su tipo y monto. La suma cuadra con la DI.', 'En {ag} la compa\u00f1\u00eda registr\u00f3 {nOps} operaci\u00f3n(es) con vinculados por {total}.'),
-        N('3.2', 'Cap. 3.2 \u00b7 M\u00e9todo m\u00e1s apropiado', 12, ['FC3'], ['fc3'], 'Estatuto Tributario, art. 260-3; contenido del informe local (IL-3.2)', 'Copiar el m\u00e9todo, el indicador y la justificaci\u00f3n del F-C3, con el descarte de los dem\u00e1s m\u00e9todos.', 'Se eligi\u00f3 el m\u00e9todo {metodo} con el indicador {pli}. Los dem\u00e1s m\u00e9todos se descartaron: {descarte}.'),
-        N('3.10', 'Cap. 3.10 \u00b7 Rango y resultado', 14, ['FC3', 'CMP'], ['rango'], 'Decreto 1625 de 2016, art. 1.2.2.2.4.5 (rango intercuartil)', 'Mostrar la tabla de rango con Q1, mediana y Q3 rotulados y la fuente de los comparables.', 'Con {nComp} comparables aceptados el rango intercuartil es [{q1} % ; {q3} %] con mediana {med} %. El resultado de la compa\u00f1\u00eda es {pliParte} %.'),
-        N('4', 'Cap. 4 \u00b7 Conclusiones', 10, ['FC3'], ['rango', 'fc3'], 'Estatuto Tributario, art. 260-2', 'Concluir solo con lo que dicen el 3.2 y el 3.10.', 'El resultado de {cliente} {concl} el rango; {ajusteTxt}'),
+        N('3.2', 'Cap. 3.2 \u00b7 M\u00e9todo m\u00e1s apropiado', 12, ['FC3'], ['fc3', 'prest'], 'Estatuto Tributario, art. 260-3; contenido del informe local (IL-3.2)', 'Copiar el m\u00e9todo, el indicador y la justificaci\u00f3n del F-C3, con el descarte de los dem\u00e1s m\u00e9todos.', 'Se eligi\u00f3 el m\u00e9todo {metodo} con el indicador {pli}. Los dem\u00e1s m\u00e9todos se descartaron: {descarte}.'),
+        N('3.10', 'Cap. 3.10 \u00b7 Rango y resultado', 14, ['FC3', 'CMP'], ['rango', 'prest'], 'Decreto 1625 de 2016, art. 1.2.2.2.4.5 (rango intercuartil)', 'Mostrar la tabla de rango con Q1, mediana y Q3 rotulados y la fuente de los comparables.', 'Con {nComp} comparables aceptados el rango intercuartil es [{q1} % ; {q3} %] con mediana {med} %. El resultado de la compa\u00f1\u00eda es {pliParte} %.'),
+        N('4', 'Cap. 4 \u00b7 Conclusiones', 10, ['FC3'], ['rango', 'fc3', 'prest'], 'Estatuto Tributario, art. 260-2', 'Concluir solo con lo que dicen el 3.2 y el 3.10.', 'El resultado de {cliente} {concl} el rango; {ajusteTxt}'),
         N('A', 'Anexos', 6, ['MAT', 'F4'], [], 'Contenido del informe local: anexos (IL-3.12)', 'Adjuntar la matriz, los estados financieros y los contratos con su RI-nn.', 'Anexos: matriz de operaciones, estados financieros y contratos con vinculados (ver expediente).')
       ],
       propuestas: []
@@ -66,6 +66,8 @@
     };
     var t = n.plant.replace(/\{\[\[validacion: ([^\]]+)\]\]\}/g, function (all, m) { return limpio ? sugFuente(e, n.marca || { sug: m }) : '[[validacion: ' + m + ']]'; });
     t = t.replace(/\{(\w+)\}/g, function (all, k) { return tok[k] == null ? all : String(tok[k]); });
+    /* El prestamo que se documenta lleva su propio parrafo (prestamo.js) */
+    if (M.prestDoc) { t += M.prestDoc(e, n.c); }
     return t.replace(/\s+;/g, ';').replace(/\s{2,}/g, ' ');
   }
 

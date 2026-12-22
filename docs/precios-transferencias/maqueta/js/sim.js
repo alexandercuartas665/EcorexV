@@ -507,18 +507,46 @@
     ],
     check: function () { var e = M.lastCreated, t = M.TAREAS.filter(function (x) { return x.encId === e.id; }).length, av = M.F.simB || ''; return [!e.borrador && e.bibVer === M.BIB.version && t > 0 && !/\$|\d{3}\.\d{3}/.test(av) && av.indexOf('Nueva Demo Inc.') < 0, 'Biblioteca v' + e.bibVer + ' \u00b7 ' + t + ' tarjeta(s) \u00b7 aviso sin cifras: ' + !/\$/.test(av)]; } });
 
-  caso({ id: 'A08', g: 'Alta y configuraci\u00f3n', t: 'Biblioteca v4: el subt\u00edtulo nuevo solo llega a los encargos nuevos', actor: 'u-met', d: 'Laura (metodolog\u00eda) agrega el subt\u00edtulo 2.9 Reestructuraciones. Despu\u00e9s el gerente crea un encargo.', esperado: 'Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04).',
+  caso({ id: 'A08', g: 'Alta y configuraci\u00f3n', t: 'Biblioteca v4: el subt\u00edtulo nuevo solo llega a los encargos nuevos', actor: 'u-met', roles: ['u-met', 'u-soc', 'u-ger'], d: 'Laura (metodolog\u00eda) prepara el subt\u00edtulo 2.9 Reestructuraciones y la socia lo aprueba. Despu\u00e9s el gerente crea un encargo.', esperado: 'Los encargos activos siguen con la v3 (sin 2.9); el encargo nuevo trae el 2.9 (RN-PT-04).',
     pasos: [
       ['Ir a la Biblioteca', '#bib-tree', function () { X.go('bib'); }],
       ['Pulsar Nuevo subt\u00edtulo 2.9', '#bib-save', function () { X.click('#bib-new'); }],
-      ['Publicar la v4', '#bib-tree', function () { X.click('#bib-save'); }],
+      ['Enviar la v4 a aprobaci\u00f3n: mientras tanto rige la v3', '#bib-pend', function () { X.click('#bib-save'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Ir a la Biblioteca: la v4 espera su decisi\u00f3n', '#bib-pend', function () { X.go('bib'); }],
+      ['Aprobar y publicar la v4', '#bib-hist', function () { X.click('#bib-apr'); }],
       ['Entrar como el gerente', '#top-user', function () { X.user('u-ger'); }],
       ['Abrir el Documento de INDUSTRIAS MUESTRA (anclado a v3): no cambia', '#doc-tree', function () { X.open('enc-3', 'documento'); }],
       ['Cerrar la ficha', '#e-gridbox', function () { X.cerrar(); }]
     ].concat(pasosDe('A01'), [
       ['Abrir el Documento del encargo nuevo: trae el 2.9', '#doc-tree', function () { X.open(M.lastCreated.id, 'documento'); }]
     ]),
-    check: function () { var a = M.docNodos(M.enc('enc-3')).some(function (n) { return n.c === '2.9'; }), b = M.docNodos(M.lastCreated).some(function (n) { return n.c === '2.9'; }); return [M.BIB.version === 4 && !a && b, 'Biblioteca v' + M.BIB.version + ' \u00b7 activo con 2.9: ' + a + ' \u00b7 nuevo con 2.9: ' + b]; } });
+    check: function () { var a = M.docNodos(M.enc('enc-3')).some(function (n) { return n.c === '2.9'; }), b = M.docNodos(M.lastCreated).some(function (n) { return n.c === '2.9'; }), v = M.BIB.versiones[M.BIB.versiones.length - 1]; return [M.BIB.version === 4 && !M.BIB.pend && v.por === 'u-met' && v.apr === 'u-soc' && !a && b, 'Biblioteca v' + M.BIB.version + ' \u00b7 activo con 2.9: ' + a + ' \u00b7 nuevo con 2.9: ' + b]; } });
+
+  caso({ id: 'BB01', g: 'Alta y configuraci\u00f3n', t: 'La versi\u00f3n que prepara metodolog\u00eda no rige hasta que la socia la aprueba', actor: 'u-met', roles: ['u-met', 'u-soc'], d: 'Laura prepara la versi\u00f3n 4 de la biblioteca e intenta publicarla ella misma. El requerimiento dice que metodolog\u00eda prepara y el socio aprueba.', esperado: 'La v4 queda en aprobaci\u00f3n y sigue rigiendo la v3; Laura no puede aprobarla; cuando Sof\u00eda la aprueba, el historial dice qui\u00e9n la prepar\u00f3 y qui\u00e9n la aprob\u00f3.',
+    pasos: [
+      ['Ir a la Biblioteca', '#bib-tree', function () { X.go('bib'); }],
+      ['Pulsar Nuevo subt\u00edtulo 2.9', '#bib-save', function () { X.click('#bib-new'); }],
+      ['Enviar la v4 a aprobaci\u00f3n', '#bib-pend', function () { X.click('#bib-save'); }],
+      ['Intentar aprobarla ella misma: la aprueba el socio. Sigue rigiendo la v3', '#bib-head', function () { X.click('#bib-apr'); M.F.simB = (M.$('#bib-head') || {}).textContent; }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Ir a la Biblioteca: la v4 espera su decisi\u00f3n', '#bib-pend', function () { X.go('bib'); }],
+      ['Aprobar y publicar la v4', '#bib-hist', function () { X.click('#bib-apr'); }]
+    ],
+    check: function () { var v = M.BIB.versiones[M.BIB.versiones.length - 1]; return [/v3/.test(M.F.simB) && M.BIB.version === 4 && !M.BIB.pend && v.por === 'u-met' && v.apr === 'u-soc' && /aprobada por/.test((M.$('#bib-hist') || {}).textContent || ''), 'Biblioteca v' + M.BIB.version + ' \u00b7 prepar\u00f3 ' + M.user(v.por).nombre + ' \u00b7 aprob\u00f3 ' + (v.apr ? M.user(v.apr).nombre : 'nadie')]; } });
+
+  caso({ id: 'BB02', g: 'Alta y configuraci\u00f3n', t: 'La socia devuelve la versi\u00f3n: no se publica y queda el motivo', actor: 'u-met', roles: ['u-met', 'u-soc'], d: 'Laura prepara la versi\u00f3n 4 con el subt\u00edtulo 2.9. Sof\u00eda no est\u00e1 de acuerdo con el protocolo y la devuelve.', esperado: 'Para devolver hay que escribir el motivo. La v4 no se publica: sigue rigiendo la v3, el 2.9 sale del \u00e1rbol y el historial guarda qui\u00e9n la devolvi\u00f3 y por qu\u00e9.',
+    pasos: [
+      ['Ir a la Biblioteca', '#bib-tree', function () { X.go('bib'); }],
+      ['Pulsar Nuevo subt\u00edtulo 2.9', '#bib-save', function () { X.click('#bib-new'); }],
+      ['Enviar la v4 a aprobaci\u00f3n', '#bib-pend', function () { X.click('#bib-save'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Ir a la Biblioteca: la v4 espera su decisi\u00f3n', '#bib-pend', function () { X.go('bib'); }],
+      ['Devolver sin decir por qu\u00e9: pide el motivo', '#bib-nota', function () { X.click('#bib-rech'); M.F.simB = (M.$('#bib-pend') || {}).textContent; }],
+      ['Escribir el motivo', '#bib-nota', function () { X.type('#bib-nota', 'El protocolo debe pedir tambi\u00e9n el acta que aprob\u00f3 la reestructuraci\u00f3n'); }],
+      ['Devolver la versi\u00f3n a metodolog\u00eda', '#bib-hist', function () { X.click('#bib-rech'); }]
+    ],
+    check: function () { var d = (M.BIB.devueltas || [])[0], hay = M.BIB.nodos.some(function (n) { return n.c === '2.9'; }); return [/en aprobaci/.test(M.F.simB) && M.BIB.version === 3 && !M.BIB.pend && !hay && !!d && d.dev === 'u-soc' && /acta/.test(d.nota), 'Biblioteca v' + M.BIB.version + ' \u00b7 v4 devuelta por ' + (d ? M.user(d.dev).nombre : 'nadie') + ' \u00b7 2.9 en el \u00e1rbol: ' + hay]; } });
 
   caso({ id: 'A09', g: 'Alta y configuraci\u00f3n', t: 'Festivos, JNC y tarifas de sanci\u00f3n por a\u00f1o (E1)', actor: 'u-met', d: 'Laura (metodolog\u00eda) prepara el AG 2026 en Borrador: agrega un festivo de septiembre de 2027 (simulado), una jurisdicci\u00f3n a la lista JNC y ajusta una tarifa de sanci\u00f3n. El sistema rechaza lo que no cuadra y solo la socia aprueba.', esperado: 'Festivo de otro a\u00f1o, festivo en fin de semana y JNC repetida se rechazan; metodolog\u00eda no aprueba; la socia aprueba y el AG 2026 usa el festivo (el vencimiento se corre un d\u00eda h\u00e1bil), la JNC nueva y la tarifa nueva; el AG 2025 aprobado no cambia.',
     ini: 'Par\u00e1metros del AG 2026 en Borrador (estado base). Se anota el vencimiento actual del d\u00edgito 1 para compararlo al final.',
@@ -999,7 +1027,7 @@
     ],
     check: function () { var e = M.enc('enc-6'), p = e.doc.pub; return [M.F.simB === true && !!p && p.sha === M.F.simC && p.archivos.length >= 3 && p.archivos.every(function (a) { return a.sha.length === 64; }) && M.docEstado(e) === 'Publicado', p ? 'v' + p.v + ' \u00b7 ' + p.archivos.length + ' archivos \u00b7 SHA-256 ' + p.sha.slice(0, 12) + '\u2026' : 'sin publicar']; } });
 
-  caso({ id: 'G10', g: 'Calidad y emisi\u00f3n', t: 'El mismo hallazgo en 3 encargos propone cambiar la plantilla', actor: 'u-qa', d: 'Ya hay hallazgos AL-DI en SERVICIOS PRUEBA y FARMA DEMOSTRATIVA. Carla registra uno en INDUSTRIAS MUESTRA.', esperado: 'La Biblioteca alerta 3 encargos y propone el cambio; metodolog\u00eda lo acepta y sube la versi\u00f3n.',
+  caso({ id: 'G10', g: 'Calidad y emisi\u00f3n', t: 'El mismo hallazgo en 3 encargos propone cambiar la plantilla', actor: 'u-qa', roles: ['u-qa', 'u-met', 'u-soc'], d: 'Ya hay hallazgos AL-DI en SERVICIOS PRUEBA y FARMA DEMOSTRATIVA. Carla registra uno en INDUSTRIAS MUESTRA.', esperado: 'La Biblioteca alerta 3 encargos y propone el cambio; metodolog\u00eda lo acepta, la socia lo aprueba y sube la versi\u00f3n.',
     pasos: [
       ['Abrir INDUSTRIAS MUESTRA', '[data-act="newHallazgo"]', function () { X.open('enc-3', 'resumen'); }],
       ['Pulsar Nuevo hallazgo', '#hz-tipo', function () { X.click('[data-act="newHallazgo"]'); }],
@@ -1009,9 +1037,12 @@
       ['Ir a Biblioteca \u00b7 Mejora continua: alerta en 3 encargos', '#mejora', function () { X.go('bib'); }],
       ['Proponer el cambio en el 3.2', '#prop-ok-AL-DI', function () { X.click('#prop-AL-DI'); }],
       ['Entrar como Laura (metodolog\u00eda)', '#prop-ok-AL-DI', function () { X.user('u-met'); }],
-      ['Aceptar la propuesta: sube la versi\u00f3n', '#mejora', function () { X.click('#prop-ok-AL-DI'); }]
+      ['Aceptar la propuesta: queda como v4 en aprobaci\u00f3n', '#bib-pend', function () { X.click('#prop-ok-AL-DI'); }],
+      ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
+      ['Ir a la Biblioteca: la v4 espera su decisi\u00f3n', '#bib-pend', function () { X.go('bib'); }],
+      ['Aprobar y publicar la v4: sube la versi\u00f3n', '#bib-hist', function () { X.click('#bib-apr'); }]
     ],
-    check: function () { var n = M.BIB.nodos.filter(function (x) { return x.c === '3.2'; })[0]; return [M.BIB.version === 4 && n.cambios.length === 1 && M.BIB.propuestas[0].estado === 'Aceptada' && M.BIB.propuestas[0].n === 3, 'Biblioteca v' + M.BIB.version + ' \u00b7 ' + (M.BIB.propuestas[0] ? M.BIB.propuestas[0].n + ' encargos' : '-')]; } });
+    check: function () { var n = M.BIB.nodos.filter(function (x) { return x.c === '3.2'; })[0]; return [M.BIB.version === 4 && !M.BIB.pend && n.cambios.length === 1 && M.BIB.propuestas[0].estado === 'Aceptada' && M.BIB.propuestas[0].n === 3, 'Biblioteca v' + M.BIB.version + ' \u00b7 ' + (M.BIB.propuestas[0] ? M.BIB.propuestas[0].n + ' encargos' : '-')]; } });
 
   caso({ id: 'G11', g: 'Calidad y emisi\u00f3n', t: 'Calidad revisa, pero no aprueba la emisi\u00f3n ni publica', actor: 'u-qa', d: 'Carla (Calidad) abre TECNOLOG\u00cdA SIMULADA, lista para la aprobaci\u00f3n de la socia.', esperado: 'Aprobar la emisi\u00f3n es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia.',
     pasos: [
@@ -2270,52 +2301,52 @@
   /* ---------------- Informe maestro y pais por pais (ola C): IM01 a IM05, CB01 a CB04 ---------------- */
   var GC = 'Informe maestro y pa\u00eds por pa\u00eds';
   function jurCol(f) { return '#cbc-tab tr[data-jur="Colombia"] [data-f="' + f + '"]'; }
+  function jurDe(p, f) { return '#cbc-tab tr[data-jur="' + p + '"] [data-f="' + f + '"]'; }
 
-  caso({ id: 'IM01', g: GC, t: 'Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba', actor: 'u-doc', d: 'EMPRESA DEMO hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pesta\u00f1a Maestro y CbC: el IM-1 tiene su insumo (matriz \u00faltima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.', esperado: 'IM-1 Aprobado; los dem\u00e1s bloques siguen pendientes.',
-    ini: 'La socia ya aprob\u00f3 la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
-    pre: function () { camOk('enc-1'); },
+  caso({ id: 'IM01', g: GC, t: 'Informe maestro: el IM-1 se redacta con el organigrama del grupo y se aprueba', actor: 'u-doc', d: 'INDUSTRIAS MUESTRA hace informe local y pertenece a un grupo: debe el informe maestro. Diego abre la pesta\u00f1a Maestro y CbC: el IM-1 tiene su insumo (matriz \u00faltima y organigrama, RN-PT-33), lo redacta con IA y lo aprueba.', esperado: 'IM-1 Aprobado; los dem\u00e1s bloques siguen pendientes.',
+    ini: 'INDUSTRIAS MUESTRA ya tiene el arranque aprobado (C-ARR) y la socia aprob\u00f3 la compuerta C-AM: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
+    pre: function () { camOk('enc-3'); },
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo', '#im-tbl', function () { X.open('enc-1', 'maestro'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC: cinco bloques IM-1 a IM-5 con su insumo', '#im-tbl', function () { X.open('enc-3', 'maestro'); }],
       ['IM-1 tiene el insumo completo: matriz \u00faltima y organigrama del grupo', '#im-ins-IM-1', null],
       ['Redactar el IM-1 con IA', '#im-est-IM-1', function () { X.click('#im-gen-IM-1'); }],
       ['Aprobar el IM-1', '#im-est', function () { X.click('#im-apr-IM-1'); }]
     ],
-    check: function () { var im = M.enc('enc-1').im; return [im.nodos['IM-1'].estado === 'Aprobado' && im.nodos['IM-2'].estado === 'Pendiente' && M.imEstado(M.enc('enc-1')) === '1 de 5 aprobados', 'IM-1 Aprobado \u00b7 ' + M.imEstado(M.enc('enc-1'))]; } });
+    check: function () { var im = M.enc('enc-3').im; return [im.nodos['IM-1'].estado === 'Aprobado' && im.nodos['IM-2'].estado === 'Pendiente' && M.imEstado(M.enc('enc-3')) === '1 de 5 aprobados', 'IM-1 Aprobado \u00b7 ' + M.imEstado(M.enc('enc-3'))]; } });
 
   caso({ id: 'IM02', g: GC, t: 'IM-2: sin los 5 principales productos y los que superan el 5 % no se redacta', actor: 'u-doc', d: 'Diego intenta redactar la descripci\u00f3n del negocio sin la lista de productos: el sistema lo detiene. Trae los productos de la MAT (ventas por producto) y el IM-2 se redacta con la lista.', esperado: 'Primer intento bloqueado; con 6 productos que suman 100 % el IM-2 queda en Borrador IA.',
-    ini: 'La socia ya aprob\u00f3 la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
-    pre: function () { camOk('enc-1'); },
+    ini: 'INDUSTRIAS MUESTRA ya tiene el arranque aprobado (C-ARR) y la socia aprob\u00f3 la compuerta C-AM: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
+    pre: function () { camOk('enc-3'); },
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-ins-IM-2', function () { X.open('enc-1', 'maestro'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#im-ins-IM-2', function () { X.open('enc-3', 'maestro'); }],
       ['Intentar redactar el IM-2: falta la lista de productos', '#im-est-IM-2', function () { X.click('#im-gen-IM-2'); }],
       ['Traer los productos de la MAT: 6 productos que suman 100 %', '#im-prod-sum', function () { X.click('#im-prod-mat'); }],
       ['Redactar el IM-2: ahora s\u00ed', '#im-est-IM-2', function () { X.click('#im-gen-IM-2'); }]
     ],
-    check: function () { var e = M.enc('enc-1'), n = e.im.nodos['IM-2']; return [n.estado === 'Borrador IA' && e.im.prod.length === 6 && n.texto.indexOf('Insumos industriales') >= 0 && e.bitacora.some(function (b) { return b.t.indexOf('no se redacta el IM-2') >= 0; }), 'IM-2 ' + n.estado + ' con ' + e.im.prod.length + ' productos']; } });
+    check: function () { var e = M.enc('enc-3'), n = e.im.nodos['IM-2']; return [n.estado === 'Borrador IA' && e.im.prod.length === 6 && n.texto.indexOf('Insumos industriales') >= 0 && e.bitacora.some(function (b) { return b.t.indexOf('no se redacta el IM-2') >= 0; }), 'IM-2 ' + n.estado + ' con ' + e.im.prod.length + ' productos']; } });
 
-  caso({ id: 'IM03', g: GC, t: 'Informe maestro en ingl\u00e9s: la traducci\u00f3n oficial vence en 20 d\u00edas h\u00e1biles', actor: 'u-ger', d: 'Andr\u00e9s decide presentar el informe maestro en ingl\u00e9s. Un tiempo despu\u00e9s la DIAN pide la traducci\u00f3n oficial: el sistema calcula el vencimiento con los d\u00edas h\u00e1biles del par\u00e1metro.', esperado: 'Requerimiento registrado con vencimiento a 20 d\u00edas h\u00e1biles de la fecha.',
+  caso({ id: 'IM03', g: GC, t: 'Informe maestro en ingl\u00e9s: la traducci\u00f3n oficial vence en 20 d\u00edas h\u00e1biles', actor: 'u-ger', d: 'El informe maestro del a\u00f1o 2024 de EMPRESA DEMO se present\u00f3 en ingl\u00e9s. La DIAN pidi\u00f3 la traducci\u00f3n oficial el 10 de julio de 2026: Andr\u00e9s registra el requerimiento y el sistema calcula el vencimiento con los d\u00edas h\u00e1biles del par\u00e1metro.', esperado: 'Requerimiento registrado con vencimiento a 20 d\u00edas h\u00e1biles de la fecha en que la DIAN lo pidi\u00f3.',
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-idioma', function () { X.open('enc-1', 'maestro'); }],
-      ['Elegir ingl\u00e9s como idioma del informe maestro: aviso de traducci\u00f3n oficial', '#im-trad-note', function () { X.set('#im-idioma', 'en'); }],
+      ['Abrir EMPRESA DEMO, a\u00f1o 2024 \u00b7 Maestro y CbC: informe en ingl\u00e9s, con el aviso de la traducci\u00f3n oficial', '#im-trad-note', function () { X.open('enc-11', 'maestro'); }],
       ['Pulsar Registrar requerimiento de traducci\u00f3n', '#pm-in', function () { X.click('#im-trad'); }],
-      ['Escribir la fecha del requerimiento (1 de octubre de 2026) y guardar', '#im-trad-vence', function () { X.prompt('2026-10-01'); }]
+      ['Escribir la fecha en que la DIAN lo pidi\u00f3 (10 de julio de 2026) y guardar', '#im-trad-vence', function () { X.prompt('2026-07-10'); }]
     ],
-    check: function () { var t = M.enc('enc-1').im.trad, esp = M.iso(L.sumarHabiles(new Date(2026, 9, 1), 20)); return [!!t && t.vence === esp && M.enc('enc-1').im.idioma === 'en', 'Traducci\u00f3n pedida el 01/10/2026: vence el ' + (t ? M.fd(M.parseIso(t.vence)) : '?')]; } });
+    check: function () { var t = M.enc('enc-11').im.trad, esp = M.iso(L.sumarHabiles(new Date(2026, 6, 10), 20)); return [!!t && t.vence === esp && M.enc('enc-11').im.idioma === 'en', 'Traducci\u00f3n pedida el 10/07/2026: vence el ' + (t ? M.fd(M.parseIso(t.vence)) : '?')]; } });
 
-  caso({ id: 'IM04', g: GC, t: 'IM-3, IM-4 e IM-5: cada bloque pide su insumo', actor: 'u-doc', d: 'Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta porque el F4 del cliente no est\u00e1 aceptado.', esperado: 'IM-3 e IM-5 en Borrador IA; IM-4 bloqueado por el F4.',
-    ini: 'La socia ya aprob\u00f3 la compuerta C-AM de EMPRESA DEMO: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
-    pre: function () { camOk('enc-1'); },
+  caso({ id: 'IM04', g: GC, t: 'IM-3, IM-4 e IM-5: cada bloque pide su insumo', actor: 'u-doc', d: 'Diego registra que el grupo no tiene intangibles importantes (con el motivo), adjunta los EEFF consolidados y anota que no hay APA. El IM-4 no se redacta mientras no se registre qu\u00e9 entidad cumple la funci\u00f3n central de financiaci\u00f3n del grupo.', esperado: 'IM-3 e IM-5 en Borrador IA; IM-4 bloqueado: falta la entidad que financia al grupo.',
+    ini: 'INDUSTRIAS MUESTRA ya tiene el arranque aprobado (C-ARR) y la socia aprob\u00f3 la compuerta C-AM: los insumos del grupo alcanzan para el informe maestro. Entra Diego.',
+    pre: function () { camOk('enc-3'); },
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-int-box', function () { X.open('enc-1', 'maestro'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#im-int-box', function () { X.open('enc-3', 'maestro'); }],
       ['Marcar que el grupo no tiene intangibles importantes', '#im-sinint-mot', function () { X.set('#im-sinint', true); }],
       ['Escribir el motivo', '#im-ins-IM-3', function () { X.set('#im-sinint-mot', 'Distribuidor de rutina: las marcas son de terceros no vinculados'); }],
       ['Redactar el IM-3', '#im-est-IM-3', function () { X.click('#im-gen-IM-3'); }],
-      ['Intentar redactar el IM-4: falta el F4 aceptado y la entidad que financia', '#im-est-IM-4', function () { X.click('#im-gen-IM-4'); }],
+      ['Intentar redactar el IM-4: falta la entidad que financia al grupo', '#im-est-IM-4', function () { X.click('#im-gen-IM-4'); }],
       ['Adjuntar los EEFF consolidados del grupo', '#im-eeff-est', function () { X.click('#im-eeff'); }],
       ['Escribir que no hay APA ni resoluciones fiscales', '#im-ins-IM-5', function () { X.set('#im-apa', 'No hay'); }],
       ['Redactar el IM-5', '#im-est-IM-5', function () { X.click('#im-gen-IM-5'); }]
     ],
-    check: function () { var n = M.enc('enc-1').im.nodos; return [n['IM-3'].estado === 'Borrador IA' && n['IM-5'].estado === 'Borrador IA' && n['IM-4'].estado === 'Pendiente', 'IM-3 ' + n['IM-3'].estado + ' \u00b7 IM-4 ' + n['IM-4'].estado + ' \u00b7 IM-5 ' + n['IM-5'].estado]; } });
+    check: function () { var n = M.enc('enc-3').im.nodos; return [n['IM-3'].estado === 'Borrador IA' && n['IM-5'].estado === 'Borrador IA' && n['IM-4'].estado === 'Pendiente', 'IM-3 ' + n['IM-3'].estado + ' \u00b7 IM-4 ' + n['IM-4'].estado + ' \u00b7 IM-5 ' + n['IM-5'].estado]; } });
 
   caso({ id: 'IM05', g: GC, t: 'Un solo informe maestro del grupo: lo prepara la matriz y se adjunta', actor: 'u-ger', roles: ['u-ger', 'u-doc'], d: 'En INDUSTRIAS MUESTRA el grupo presenta un solo informe maestro. Andr\u00e9s lo marca; Diego adjunta el informe del grupo y los cinco bloques quedan cubiertos.', esperado: 'IM-1 a IM-5 cubiertos por el informe del grupo, con su registro en el expediente.',
     pasos: [
@@ -2336,19 +2367,23 @@
     ],
     check: function () { var o = M.enc('enc-1').suj.obligaciones.CBC; return [o.modo === 'Presenta' && o.motivo.indexOf('num. 2') >= 0 && !!M.$('#cbc-651'), 'CbC ' + o.modo + ': ' + o.motivo]; } });
 
-  caso({ id: 'CB02', g: GC, t: 'Tabla por jurisdicci\u00f3n: sin entidades ni Colombia no hay XML', actor: 'u-doc', d: 'EMPRESA DEMO presenta el pa\u00eds por pa\u00eds. Diego intenta generar el XML con la tabla vac\u00eda; agrega Colombia, registra la entidad con su actividad y los ingresos, y el XML sale.', esperado: 'XML bloqueado mientras haya errores A; generado al completar la jurisdicci\u00f3n.',
+  caso({ id: 'CB02', g: GC, t: 'Tabla por jurisdicci\u00f3n: sin Colombia, sin el pa\u00eds de la matriz o con un solo pa\u00eds no hay XML', actor: 'u-doc', d: 'EMPRESA DEMO presenta el pa\u00eds por pa\u00eds como sustituta de su matriz de Panam\u00e1. Diego intenta generar el XML con la tabla vac\u00eda; agrega Colombia y el sistema le pide adem\u00e1s el pa\u00eds de la matriz; agrega Panam\u00e1, reparte los ingresos entre los dos pa\u00edses y el XML sale.', esperado: 'XML bloqueado mientras haya errores A (tabla vac\u00eda, un solo pa\u00eds, falta el pa\u00eds de la matriz); generado con Colombia y Panam\u00e1 y los ingresos cuadrados con los consolidados del grupo.',
     ini: 'EMPRESA DEMO fue designada sustituta y el grupo supera el umbral: presenta el pa\u00eds por pa\u00eds.',
     pre: function () { var e = M.enc('enc-1'); M.cbcDe(e).rol = 'sustituta'; e.ingresosConsolidados = 4400000 * MM; M.recalc(e); M.persist(); },
     pasos: [
       ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: la tabla est\u00e1 vac\u00eda', '#cbc-val', function () { X.open('enc-1', 'maestro'); }],
       ['Intentar generar el XML: bloqueado', '#cbc-val-est', function () { X.click('#cbc-xml'); }],
       ['Pulsar Jurisdicci\u00f3n', '#pm-in', function () { X.click('#cbc-add'); }],
-      ['Escribir Colombia y guardar: falta la lista de entidades', '#cbc-val', function () { X.prompt('Colombia'); }],
-      ['Escribir la entidad y su actividad principal', '#cbc-val-est', function () { X.set(jurCol('entidades'), 'Empresa Demo S.A.S.: comercializaci\u00f3n de insumos'); }, jurCol('entidades')],
-      ['Escribir los ingresos no vinculados: cuadran con los consolidados', '#cbc-val-est', function () { X.set(jurCol('ingNV'), '4.400.000'); }, jurCol('ingNV')],
+      ['Escribir Colombia y guardar: falta su lista de entidades y falta el pa\u00eds de la matriz', '#cbc-val', function () { X.prompt('Colombia'); }],
+      ['Escribir la entidad de Colombia y su actividad principal', '#cbc-val', function () { X.set(jurCol('entidades'), 'Empresa Demo S.A.S.: comercializaci\u00f3n de insumos'); }, jurCol('entidades')],
+      ['Escribir los ingresos no vinculados de Colombia', '#cbc-val', function () { X.set(jurCol('ingNV'), '900.000'); }, jurCol('ingNV')],
+      ['Pulsar Jurisdicci\u00f3n otra vez', '#pm-in', function () { X.click('#cbc-add'); }],
+      ['Escribir Panam\u00e1, el pa\u00eds de la matriz, y guardar', '#cbc-val', function () { X.prompt('Panam\u00e1'); }],
+      ['Escribir la entidad de Panam\u00e1 y su actividad principal', '#cbc-val', function () { X.set(jurDe('Panam\u00e1', 'entidades'), 'Grupo Demo Holdings: tenedora de acciones y financiaci\u00f3n del grupo'); }, jurDe('Panam\u00e1', 'entidades')],
+      ['Escribir los ingresos no vinculados de Panam\u00e1: la tabla cuadra con los consolidados', '#cbc-val-est', function () { X.set(jurDe('Panam\u00e1', 'ingNV'), '3.500.000'); }, jurDe('Panam\u00e1', 'ingNV')],
       ['Generar el XML (ilustrativo)', '#cbc-xml-est', function () { X.click('#cbc-xml'); }]
     ],
-    check: function () { var e = M.enc('enc-1'), c = e.cbc; return [!!c.xml && c.jur.length === 1 && !M.cbcVal(e).length, 'XML generado con ' + c.jur.length + ' jurisdicci\u00f3n, sin errores ni alertas']; } });
+    check: function () { var e = M.enc('enc-1'), c = e.cbc; return [!!c.xml && c.jur.length === 2 && !M.cbcVal(e).length && e.bitacora.some(function (b) { return /XML del pa.s por pa.s no generado/.test(b.t); }), 'XML generado con ' + c.jur.length + ' jurisdicciones, sin errores ni alertas']; } });
 
   caso({ id: 'CB03', g: GC, t: 'Matriz colombiana: informe maestro aprobado y pa\u00eds por pa\u00eds presentado', actor: 'u-soc', d: 'Sof\u00eda revisa FARMA DEMOSTRATIVA, matriz colombiana de un grupo grande: el informe maestro tiene los cinco bloques aprobados y el pa\u00eds por pa\u00eds tiene tres jurisdicciones que cuadran con los consolidados y su XML.', esperado: 'IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores.',
     pasos: [
@@ -2359,25 +2394,79 @@
     ],
     check: function () { var e = M.enc('enc-8'); return [M.imEstado(e) === 'Aprobado' && e.suj.obligaciones.CBC.modo === 'Presenta' && !M.cbcVal(e).length && !M.cbcNotifFalta(e).length, 'IM ' + M.imEstado(e) + ' \u00b7 CbC ' + e.suj.obligaciones.CBC.modo + ' \u00b7 ' + e.cbc.jur.length + ' jurisdicciones']; } });
 
-  caso({ id: 'CB04', g: GC, t: 'Notificaci\u00f3n en las casillas 37 a 44 del F120 con los datos del F6', actor: 'u-doc', d: 'EMPRESA DEMO no presenta el pa\u00eds por pa\u00eds pero debe notificar qui\u00e9n lo presenta. Diego trae los datos del F6 y completa el TIN de la entidad que presenta.', esperado: 'Notificaci\u00f3n completa: entidad, pa\u00eds, TIN y cierre del per\u00edodo.',
+  caso({ id: 'CB04', g: GC, t: 'Notificaci\u00f3n en las casillas 37 a 44 del F120 con los datos del F6', actor: 'u-doc', d: 'INDUSTRIAS MUESTRA no presenta el pa\u00eds por pa\u00eds, pero debe notificar qui\u00e9n lo presenta. Con el F6 del grupo ya aceptado, Diego trae de ah\u00ed la entidad que presenta y completa su TIN.', esperado: 'Notificaci\u00f3n completa: la matriz suiza, su pa\u00eds, su TIN y el cierre del per\u00edodo.',
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: la notificaci\u00f3n est\u00e1 incompleta', '#cbc-n-est', function () { X.open('enc-1', 'maestro'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC: la notificaci\u00f3n est\u00e1 incompleta', '#cbc-n-est', function () { X.open('enc-3', 'maestro'); }],
       ['Traer del F6 la entidad que presenta y su pa\u00eds', '#cbc-n-est', function () { X.click('#cbc-f6'); }],
-      ['Escribir el TIN de la entidad que presenta: notificaci\u00f3n completa', '#cbc-n-est', function () { X.set('#cbc-n-tin', 'PA-155-778-2019'); }]
+      ['Escribir el TIN de la entidad que presenta: notificaci\u00f3n completa', '#cbc-n-est', function () { X.set('#cbc-n-tin', 'CHE-105.999.001'); }]
     ],
-    check: function () { var e = M.enc('enc-1'), n = e.cbc.notif; return [!M.cbcNotifFalta(e).length && !!n.ent && n.tin === 'PA-155-778-2019', 'Presenta: ' + n.ent + ' (' + n.pais + ', ' + n.tin + ')']; } });
+    check: function () { var e = M.enc('enc-3'), n = e.cbc.notif; return [!M.cbcNotifFalta(e).length && !M.cbcNotifIncoh(e) && n.ent === 'Muestra Chemicals AG' && n.pais === 'Suiza' && n.tin === 'CHE-105.999.001', 'Presenta: ' + n.ent + ' (' + n.pais + ', ' + n.tin + ')']; } });
 
-  caso({ id: 'CB05', g: GC, t: 'Sin declaraci\u00f3n informativa: la notificaci\u00f3n va por correo a la DIAN', actor: 'u-doc', d: 'AGRO pertenece a un grupo pero no est\u00e1 obligada a la declaraci\u00f3n informativa: notifica por correo a preciostransferencia@dian.gov.co. Diego no puede preparar el correo sin los datos; los trae del F6, completa el TIN y el borrador queda listo (simulado, no se env\u00eda).', esperado: 'Borrador del correo listo con entidad, pa\u00eds, TIN y cierre.',
+  caso({ id: 'CB05', g: GC, t: 'Sin declaraci\u00f3n informativa: la notificaci\u00f3n va por correo a la DIAN', actor: 'u-doc', d: 'AGRO pertenece a un grupo pero no est\u00e1 obligada a la declaraci\u00f3n informativa: notifica por correo a preciostransferencia@dian.gov.co. Diego no puede preparar el correo sin los datos. AGRO no figuraba como grupo y no tiene F6, as\u00ed que escribe a mano lo que inform\u00f3 el cliente, y el borrador queda listo (simulado, no se env\u00eda).', esperado: 'Borrador del correo listo con entidad, pa\u00eds, TIN y cierre.',
     ini: 'AGRO informa que pertenece a un grupo con matriz en Brasil; no est\u00e1 obligada a la declaraci\u00f3n informativa.',
     pre: function () { var e = M.enc('enc-5'); e.grupoMultinacional = true; e.matriz = 'Agro Global Holdings (Brasil)'; M.recalc(e); M.persist(); },
     pasos: [
       ['Abrir AGRO \u00b7 Maestro y CbC: notifica por correo, no en el F120', '#cbc-notif', function () { X.open('enc-5', 'maestro'); }],
       ['Intentar preparar el correo: faltan datos', '#cbc-n-est', function () { X.click('#cbc-correo'); }],
-      ['Traer del F6 la entidad que presenta y su pa\u00eds', '#cbc-n-est', function () { X.click('#cbc-f6'); }],
+      ['Escribir la entidad que presenta el informe', '#cbc-n-est', function () { X.set('#cbc-n-ent', 'Agro Global Holdings'); }],
+      ['Escribir su pa\u00eds de residencia', '#cbc-n-est', function () { X.set('#cbc-n-pais', 'Brasil'); }],
       ['Escribir el TIN de la entidad que presenta', '#cbc-n-est', function () { X.set('#cbc-n-tin', 'BR-12.345.678/0001-90'); }],
+      ['Escribir el cierre del per\u00edodo: notificaci\u00f3n completa', '#cbc-n-est', function () { X.set('#cbc-n-fecha', '2025-12-31'); }],
       ['Preparar el correo a la DIAN: borrador listo (simulado)', '#cbc-correo-txt', function () { X.click('#cbc-correo'); }]
     ],
-    check: function () { var e = M.enc('enc-5'); return [!e.alcance.DI && !!e.cbc.correo && !M.cbcNotifFalta(e).length, 'Borrador del correo listo; DI ' + (e.alcance.DI ? 'obligada' : 'no obligada')]; } });
+    check: function () { var e = M.enc('enc-5'); return [!e.alcance.DI && !!e.cbc.correo && !M.cbcNotifFalta(e).length && e.cbc.notif.ent === 'Agro Global Holdings', 'Borrador del correo listo; DI ' + (e.alcance.DI ? 'obligada' : 'no obligada')]; } });
+
+  caso({ id: 'IM06', g: GC, t: 'El idioma del informe maestro lo decide el gerente', actor: 'u-ger', d: 'Andr\u00e9s decide que el informe maestro de INDUSTRIAS MUESTRA vaya en ingl\u00e9s, como lo prepara la matriz.', esperado: 'El idioma queda en ingl\u00e9s, con el aviso de que la DIAN puede pedir la traducci\u00f3n oficial a 20 d\u00edas h\u00e1biles, y queda en la bit\u00e1cora.',
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#im-idioma', function () { X.open('enc-3', 'maestro'); }],
+      ['Elegir ingl\u00e9s como idioma del informe maestro: aviso de la traducci\u00f3n oficial', '#im-trad-note', function () { X.set('#im-idioma', 'en'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'); return [e.im.idioma === 'en' && !!M.$('#im-trad-note') && e.bitacora.some(function (b) { return /Informe maestro en ingl/.test(b.t); }), 'Idioma: ' + e.im.idioma + ' \u00b7 aviso de traducci\u00f3n a la vista']; } });
+
+  caso({ id: 'MC01', g: GC, t: 'Sin el arranque aprobado no se redacta el informe maestro (RN-PT-85)', actor: 'u-doc', d: 'En EMPRESA DEMO el cliente todav\u00eda no ha enviado sus formularios, entre ellos el F6 del grupo. Diego intenta adelantar el informe maestro.', esperado: 'El IM-1 no se redacta: la compuerta C-ARR est\u00e1 pendiente. La pantalla dice que el organigrama sale del F6 y que el F6 no est\u00e1 aceptado.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: aviso de que falta el arranque', '#im-arr', function () { X.open('enc-1', 'maestro'); }],
+      ['El insumo del IM-1 falta: el organigrama sale del F6, que est\u00e1 pendiente', '#im-ins-IM-1', null],
+      ['Intentar redactar el IM-1: no se redacta', '#im-est-IM-1', function () { X.click('#im-gen-IM-1'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), t = (M.$('#im-ins-IM-1') || {}).textContent || ''; return [e.im.nodos['IM-1'].estado === 'Pendiente' && !!M.$('#im-arr') && /Falta/.test(t) && e.bitacora.some(function (b) { return /compuerta C-ARR pendiente/.test(b.t); }), 'IM-1 ' + e.im.nodos['IM-1'].estado + ' \u00b7 C-ARR ' + M.gate(e, 'C-ARR').estado]; } });
+
+  caso({ id: 'MC02', g: GC, t: 'Quien presenta el informe se notifica a s\u00ed misma', actor: 'u-doc', d: 'INDUSTRIAS MUESTRA fue designada sustituta y el grupo supera el umbral: es ella la que presenta el pa\u00eds por pa\u00eds. Diego llena la notificaci\u00f3n.', esperado: 'La notificaci\u00f3n queda con INDUSTRIAS MUESTRA, Colombia y su NIT, en el rol de sustituta. No se trae del F6 el nombre de la matriz.',
+    ini: 'INDUSTRIAS MUESTRA fue designada sustituta y el grupo supera el umbral: presenta el pa\u00eds por pa\u00eds.',
+    pre: function () { var e = M.enc('enc-3'); M.cbcDe(e).rol = 'sustituta'; e.ingresosConsolidados = 4400000 * MM; M.recalc(e); M.persist(); },
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC: presenta, y la notificaci\u00f3n est\u00e1 vac\u00eda', '#cbc-n-est', function () { X.open('enc-3', 'maestro'); }],
+      ['Pulsar Usar los datos de esta entidad', '#cbc-n-est', function () { X.click('#cbc-f6'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), n = e.cbc.notif; return [n.ent === M.cliente(e.clienteId).nombre && n.pais === 'Colombia' && n.rol === 'sustituta' && !M.cbcNotifFalta(e).length && !M.cbcNotifIncoh(e), 'Presenta: ' + n.ent + ' (' + n.pais + ', NIT ' + n.tin + ') como ' + n.rol]; } });
+
+  caso({ id: 'MC03', g: GC, t: 'Si la entidad pasa a presentar, la notificaci\u00f3n que nombraba a la matriz deja de valer', actor: 'u-ger', roles: ['u-ger', 'u-doc'], d: 'INDUSTRIAS MUESTRA hab\u00eda notificado que el informe lo presenta su matriz suiza. La matriz la designa sustituta: ahora presenta ella. Andr\u00e9s cambia el rol.', esperado: 'El sistema marca que la notificaci\u00f3n no coincide con el rol y no deja emitir as\u00ed; Diego la corrige con los datos de la propia entidad.',
+    ini: 'La notificaci\u00f3n de INDUSTRIAS MUESTRA ya estaba completa: dec\u00eda que el informe lo presenta Muestra Chemicals AG, de Suiza.',
+    pre: function () { var e = M.enc('enc-3'); M.cbcDe(e).notif = { rol: 'matriz', ent: 'Muestra Chemicals AG', pais: 'Suiza', tin: 'CHE-105.999.001', fecha: '2025-12-31' }; M.persist(); },
+    pasos: [
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC: notifica, y la notificaci\u00f3n nombra a la matriz', '#cbc-n-est', function () { X.open('enc-3', 'maestro'); }],
+      ['Elegir el rol: designada como sustituta por la matriz extranjera', '#cbc-motivo', function () { X.set('#cbc-rol', 'sustituta'); }],
+      ['Escribir los ingresos consolidados del grupo ($ 5 billones): ahora presenta, y la notificaci\u00f3n ya no coincide', '#cbc-n-inc', function () { X.set('#cbc-ing', '5.000.000'); M.F.simB = (M.$('#cbc-n-est') || {}).textContent; }],
+      ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#cbc-n-inc', function () { X.open('enc-3', 'maestro'); }],
+      ['Pulsar Usar los datos de esta entidad: la notificaci\u00f3n vuelve a coincidir', '#cbc-n-est', function () { X.click('#cbc-f6'); }]
+    ],
+    check: function () { var e = M.enc('enc-3'), n = e.cbc.notif; return [/No coincide/.test(M.F.simB) && !M.cbcNotifIncoh(e) && !M.$('#cbc-n-inc') && n.ent === M.cliente(e.clienteId).nombre && n.rol === 'sustituta', 'Antes: ' + M.F.simB + ' \u00b7 ahora presenta ' + n.ent]; } });
+
+  caso({ id: 'MC04', g: GC, t: 'Requerimiento de traducci\u00f3n con fecha futura: no se registra', actor: 'u-ger', d: 'Andr\u00e9s va a registrar el requerimiento de traducci\u00f3n del informe maestro del 2024 y escribe por error una fecha que todav\u00eda no ha llegado.', esperado: 'El sistema no lo registra: el requerimiento se anota cuando la DIAN ya lo pidi\u00f3. El intento queda en la bit\u00e1cora.',
+    pasos: [
+      ['Abrir EMPRESA DEMO, a\u00f1o 2024 \u00b7 Maestro y CbC', '#im-trad-note', function () { X.open('enc-11', 'maestro'); }],
+      ['Pulsar Registrar requerimiento de traducci\u00f3n', '#pm-in', function () { X.click('#im-trad'); }],
+      ['Escribir una fecha futura (1 de octubre de 2026) y guardar: no se registra', '#im-trad', function () { X.prompt('2026-10-01'); }]
+    ],
+    check: function () { var e = M.enc('enc-11'); return [!e.im.trad && !!M.$('#im-trad') && e.bitacora.some(function (b) { return /fecha futura/.test(b.t); }), 'Requerimiento ' + (e.im.trad ? 'registrado' : 'no registrado') + ' \u00b7 hoy es ' + M.fd(M.TODAY)]; } });
+
+  caso({ id: 'MC05', g: GC, t: 'Sin el F6 aceptado no hay de d\u00f3nde traer qui\u00e9n presenta', actor: 'u-doc', d: 'EMPRESA DEMO todav\u00eda no ha enviado el F6 del grupo. Diego quiere adelantar la notificaci\u00f3n del pa\u00eds por pa\u00eds trayendo los datos del formulario.', esperado: 'El sistema no trae nada: el F6 no est\u00e1 aceptado. La notificaci\u00f3n sigue incompleta.',
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: la notificaci\u00f3n est\u00e1 incompleta', '#cbc-n-est', function () { X.open('enc-1', 'maestro'); }],
+      ['Pulsar Traer del F6: el formulario no est\u00e1 aceptado', '#cbc-n-est', function () { X.click('#cbc-f6'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), n = (e.cbc && e.cbc.notif) || {}; return [!n.ent && M.cbcNotifFalta(e).length > 0 && e.forms.F6.estado !== 'Aceptado', 'F6 ' + e.forms.F6.estado + ' \u00b7 notificaci\u00f3n sin llenar']; } });
 
   /* ---------------- Entregables y operacion (ola D): OP01 a OP10 ---------------- */
   var GD = 'Entregables y operaci\u00f3n';
@@ -2509,33 +2598,33 @@
   /* ---------------- Controles de la emision: C-AM, C-EXT, vigencia de C-EMI, roles y enlace ---------------- */
   var GE = 'Controles de la emisi\u00f3n';
 
-  caso({ id: 'CE01', g: GE, t: 'C-AM: sin la decisi\u00f3n de la socia el informe maestro no se redacta', actor: 'u-doc', roles: ['u-doc', 'u-soc', 'u-doc'], d: 'EMPRESA DEMO debe informe maestro. Diego intenta redactarlo y luego aprobar \u00e9l mismo la compuerta; Sof\u00eda revisa la lista de insumos del grupo y decide.', esperado: 'El IM-1 no se redacta sin C-AM; el documentador no la aprueba; la socia la aprueba dejando por escrito por qu\u00e9 alcanzan los insumos, y entonces s\u00ed se redacta.',
+  caso({ id: 'CE01', g: GE, t: 'C-AM: sin la decisi\u00f3n de la socia el informe maestro no se redacta', actor: 'u-doc', roles: ['u-doc', 'u-soc', 'u-doc'], d: 'INDUSTRIAS MUESTRA debe informe maestro. Diego intenta redactarlo y luego aprobar \u00e9l mismo la compuerta; Sof\u00eda revisa la lista de insumos del grupo y decide.', esperado: 'El IM-1 no se redacta sin C-AM; el documentador no la aprueba; la socia la aprueba dejando por escrito por qu\u00e9 alcanzan los insumos, y entonces s\u00ed se redacta.',
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: la compuerta C-AM est\u00e1 pendiente', '#cam-est', function () { X.open('enc-1', 'maestro'); }],
-      ['Intentar redactar el IM-1: sin C-AM no se redacta', '#cam-est', function () { X.click('#im-gen-IM-1'); M.F.simB = M.enc('enc-1').im.nodos['IM-1'].estado; }],
-      ['Intentar aprobar C-AM como documentador: la decide la socia', '#cam-est', function () { X.click('#cam-apr'); M.F.simC = M.gate(M.enc('enc-1'), 'C-AM').estado; }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC: la compuerta C-AM est\u00e1 pendiente', '#cam-est', function () { X.open('enc-3', 'maestro'); }],
+      ['Intentar redactar el IM-1: sin C-AM no se redacta', '#cam-est', function () { X.click('#im-gen-IM-1'); M.F.simB = M.enc('enc-3').im.nodos['IM-1'].estado; }],
+      ['Intentar aprobar C-AM como documentador: la decide la socia', '#cam-est', function () { X.click('#cam-apr'); M.F.simC = M.gate(M.enc('enc-3'), 'C-AM').estado; }],
       ['Entrar como la socia', '#top-user', function () { X.user('u-soc'); }],
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC: qu\u00e9 insumos del grupo hay y cu\u00e1les faltan', '#cam-tbl', function () { X.open('enc-1', 'maestro'); }],
-      ['Aprobar sin nota habiendo insumos pendientes: pide la raz\u00f3n', '#cam-nota', function () { X.click('#cam-apr'); M.F.simD = M.gate(M.enc('enc-1'), 'C-AM').estado; }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC: qu\u00e9 insumos del grupo hay y cu\u00e1les faltan', '#cam-tbl', function () { X.open('enc-3', 'maestro'); }],
+      ['Aprobar sin nota habiendo insumos pendientes: pide la raz\u00f3n', '#cam-nota', function () { X.click('#cam-apr'); M.F.simD = M.gate(M.enc('enc-3'), 'C-AM').estado; }],
       ['Escribir por qu\u00e9 alcanzan los insumos', '#cam-nota', function () { X.type('#cam-nota', 'El F6 del grupo y el organigrama alcanzan; productos, intangibles y financiaci\u00f3n se completan al redactar'); }],
       ['Aprobar C-AM', '#cam-est', function () { X.click('#cam-apr'); }],
       ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#im-gen-IM-1', function () { X.open('enc-1', 'maestro'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#im-gen-IM-1', function () { X.open('enc-3', 'maestro'); }],
       ['Redactar el IM-1: ahora s\u00ed', '#im-est-IM-1', function () { X.click('#im-gen-IM-1'); }]
     ],
-    check: function () { var e = M.enc('enc-1'), g = M.gate(e, 'C-AM'); return [M.F.simB === 'Pendiente' && M.F.simC === 'Pendiente' && M.F.simD === 'Pendiente' && g.ok && e.amGate.por === 'u-soc' && !!e.amGate.nota && e.im.nodos['IM-1'].estado === 'Borrador IA' && e.bitacora.some(function (b) { return /Compuerta C-AM aprobada por/.test(b.t); }), 'C-AM ' + g.estado + ' por ' + M.user(e.amGate.por).nombre + ' \u00b7 IM-1 ' + e.im.nodos['IM-1'].estado]; } });
+    check: function () { var e = M.enc('enc-3'), g = M.gate(e, 'C-AM'); return [M.F.simB === 'Pendiente' && M.F.simC === 'Pendiente' && M.F.simD === 'Pendiente' && g.ok && e.amGate.por === 'u-soc' && !!e.amGate.nota && e.im.nodos['IM-1'].estado === 'Borrador IA' && e.bitacora.some(function (b) { return /Compuerta C-AM aprobada por/.test(b.t); }), 'C-AM ' + g.estado + ' por ' + M.user(e.amGate.por).nombre + ' \u00b7 IM-1 ' + e.im.nodos['IM-1'].estado]; } });
 
-  caso({ id: 'CE02', g: GE, t: 'C-AM rechazada: faltan insumos del grupo y se le avisa al gerente', actor: 'u-soc', roles: ['u-soc', 'u-doc'], d: 'Sof\u00eda revisa los insumos del grupo de EMPRESA DEMO y no alcanzan: rechaza la compuerta diciendo qu\u00e9 falta.', esperado: 'El rechazo exige el motivo, queda en la bit\u00e1cora con aviso al gerente y el informe maestro sigue sin poder redactarse.',
+  caso({ id: 'CE02', g: GE, t: 'C-AM rechazada: faltan insumos del grupo y se le avisa al gerente', actor: 'u-soc', roles: ['u-soc', 'u-doc'], d: 'Sof\u00eda revisa los insumos del grupo de INDUSTRIAS MUESTRA y no alcanzan: rechaza la compuerta diciendo qu\u00e9 falta.', esperado: 'El rechazo exige el motivo, queda en la bit\u00e1cora con aviso al gerente y el informe maestro sigue sin poder redactarse.',
     pasos: [
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#cam-tbl', function () { X.open('enc-1', 'maestro'); }],
-      ['Rechazar sin decir qu\u00e9 falta: pide el motivo', '#cam-nota', function () { X.click('#cam-rech'); M.F.simB = M.gate(M.enc('enc-1'), 'C-AM').estado; }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#cam-tbl', function () { X.open('enc-3', 'maestro'); }],
+      ['Rechazar sin decir qu\u00e9 falta: pide el motivo', '#cam-nota', function () { X.click('#cam-rech'); M.F.simB = M.gate(M.enc('enc-3'), 'C-AM').estado; }],
       ['Escribir qu\u00e9 insumo del grupo falta', '#cam-nota', function () { X.type('#cam-nota', 'Faltan los estados financieros consolidados y la lista de intangibles del grupo'); }],
       ['Rechazar C-AM: el gerente pide m\u00e1s insumos al cliente', '#cam-dec', function () { X.click('#cam-rech'); }],
       ['Entrar como Diego (documentador)', '#top-user', function () { X.user('u-doc'); }],
-      ['Abrir EMPRESA DEMO \u00b7 Maestro y CbC', '#cam-dec', function () { X.open('enc-1', 'maestro'); }],
+      ['Abrir INDUSTRIAS MUESTRA \u00b7 Maestro y CbC', '#cam-dec', function () { X.open('enc-3', 'maestro'); }],
       ['Intentar redactar el IM-1: C-AM rechazada', '#cam-est', function () { X.click('#im-gen-IM-1'); }]
     ],
-    check: function () { var e = M.enc('enc-1'), g = M.gate(e, 'C-AM'); return [M.F.simB === 'Pendiente' && g.estado === 'Rechazada' && !g.ok && e.im.nodos['IM-1'].estado === 'Pendiente' && e.bitacora.some(function (b) { return /C-AM rechazada por .*Aviso a/.test(b.t); }) && /C-AM/.test(M.emiFaltas(e).join(' ')), 'C-AM ' + g.estado + ': ' + e.amGate.nota + ' \u00b7 IM-1 ' + e.im.nodos['IM-1'].estado]; } });
+    check: function () { var e = M.enc('enc-3'), g = M.gate(e, 'C-AM'); return [M.F.simB === 'Pendiente' && g.estado === 'Rechazada' && !g.ok && e.im.nodos['IM-1'].estado === 'Pendiente' && e.bitacora.some(function (b) { return /C-AM rechazada por .*Aviso a/.test(b.t); }) && /C-AM/.test(M.emiFaltas(e).join(' ')), 'C-AM ' + g.estado + ': ' + e.amGate.nota + ' \u00b7 IM-1 ' + e.im.nodos['IM-1'].estado]; } });
 
   caso({ id: 'CE03', g: GE, t: 'C-EXT: la IA no consulta una fuente externa sin autorizaci\u00f3n del socio o del gerente', actor: 'u-doc', roles: ['u-doc', 'u-ger', 'u-doc'], d: 'Diego necesita ampliar la muestra de comparables de INDUSTRIAS MUESTRA con la base externa. La consulta est\u00e1 bloqueada hasta que la pida con su motivo y Andr\u00e9s la autorice.', esperado: 'Sin C-EXT la consulta no corre; quien la pide no se autoriza a s\u00ed mismo; con la autorizaci\u00f3n del gerente corre y queda registrado qui\u00e9n la autoriz\u00f3.',
     pasos: [

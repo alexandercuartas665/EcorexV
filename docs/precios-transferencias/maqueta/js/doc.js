@@ -576,35 +576,65 @@
     var c = {}; M.ENCARGOS.forEach(function (e) { (e.hallazgos || []).forEach(function (x) { if (x.tipo) { (c[x.tipo] = c[x.tipo] || {})[e.id] = 1; } }); });
     return Object.keys(c).map(function (t) { return { tipo: t, n: Object.keys(c[t]).length, encs: Object.keys(c[t]) }; }).sort(function (a, b) { return b.n - a.n; });
   }
+  /* Biblioteca en dos pasos (RF-MET-08): metodologia prepara la version y el socio la aprueba; hasta entonces rige la anterior */
+  function pendTxt() { var q = M.BIB.pend; return 'Hay una versi\u00f3n v' + q.v + ' esperando la aprobaci\u00f3n del socio: decida esa antes de preparar otra'; }
   M.renderBib = function () {
-    var B = M.BIB, ns = B.nodos.slice().sort(function (a, b) { return ord(a.c) - ord(b.c); }), sel = nodo(BSEL) || ns[0], anc = {};
+    var B = M.BIB, ns = B.nodos.slice().sort(function (a, b) { return ord(a.c) - ord(b.c); }), sel = nodo(BSEL) || ns[0], anc = {}, pq = B.pend;
     M.ENCARGOS.forEach(function (e) { var v = e.borrador ? 'borrador' : 'v' + (e.bibVer || B.version); anc[v] = (anc[v] || 0) + 1; });
     var html = '<div class="form-head" id="bib-head"><h5 style="margin:0;font-size:15px">Biblioteca metodol\u00f3gica \u00b7 versi\u00f3n vigente v' + B.version + '</h5><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="bibNew" id="bib-new">' + I('plus') + 'Nuevo subt\u00edtulo</button></div>';
-    html += '<div class="kpis"><div class="kpi"><span class="l">Secciones</span><span class="v">' + ns.length + '</span></div>' + Object.keys(anc).sort().map(function (v) { return '<div class="kpi" id="bib-anc-' + v + '"><span class="l">Encargos ' + (v === 'borrador' ? 'en borrador (usan la vigente)' : 'anclados a ' + v) + '</span><span class="v">' + anc[v] + '</span></div>'; }).join('') + '</div>';
-    html += '<div style="display:grid;grid-template-columns:280px 1fr;gap:12px"><div class="sec" id="bib-tree" style="padding:8px">' + ns.map(function (n) { return '<div class="fitem" data-act="bibSel" data-node="' + n.c + '" style="padding:6px 8px;' + (n === sel ? 'border-color:var(--ink);' : '') + '"><span style="font-size:12px;flex:1">' + h(n.t) + '</span><span class="pill t-slate" style="font-size:10.5px">v' + n.desde + (n.cambios.length ? '+' : '') + '</span></div>'; }).join('') + '</div>';
-    html += '<div class="sec" id="bib-det"><div class="sec-h">' + I('layers') + '<h5>' + h(sel.t) + '</h5><span class="sp"></span><span class="pill t-slate">Peso ' + sel.peso + '</span><span class="pill t-violet">Desde v' + sel.desde + '</span></div><div class="kv"><div><div class="k">Protocolo vigente</div><div class="v" style="font-weight:400;font-size:12.5px">' + h(protOf(sel, B.version)) + '</div></div><div><div class="k">Normas</div><div class="v" style="font-weight:400;font-size:12.5px">' + h(sel.norma) + '</div></div><div><div class="k">Insumos</div><div class="v" style="font-weight:400;font-size:12.5px">' + sel.ins.join(', ') + '</div></div><div><div class="k">Plantilla</div><div class="v" style="font-weight:400;font-size:12px"><code style="white-space:normal">' + h(sel.plant) + '</code></div></div></div>' + (sel.cambios.length ? '<div class="muted" style="font-size:11.5px;margin-top:8px">Cambios: ' + sel.cambios.map(function (x) { return 'v' + x.v + ': ' + h(x.prot); }).join(' \u00b7 ') + '</div>' : '') + '</div></div>';
-    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px"><div class="sec" id="bib-hist"><div class="sec-h">' + I('history') + '<h5>Historial de versiones</h5></div>' + B.versiones.slice().reverse().map(function (x) { return '<div class="obl-row"><span class="pill t-violet">v' + x.v + '</span><span>' + h(x.txt) + ' <span class="src">' + h(M.user(x.por).nombre) + ' \u00b7 ' + M.fd(M.parseIso(x.f)) + '</span></span></div>'; }).join('') + '</div>';
+    if (pq) {
+      html += '<div class="note amber" id="bib-pend" style="margin-bottom:10px">' + I('alert') + '<div style="flex:1"><b>Versi\u00f3n v' + pq.v + ' en aprobaci\u00f3n.</b> ' + h(pq.txt) + '. La prepar\u00f3 ' + h(M.user(pq.por).nombre) + ' el ' + M.fd(M.parseIso(pq.f)) + '. Hasta que el socio la apruebe sigue rigiendo la v' + B.version + '.' +
+        '<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><input class="in" id="bib-nota" placeholder="Motivo, si la devuelve" style="flex:1;max-width:420px"><button class="btn btn-sm btn-primary" data-act="bibApr" id="bib-apr">' + I('check') + 'Aprobar y publicar v' + pq.v + '</button><button class="btn btn-sm" data-act="bibRech" id="bib-rech">' + I('x') + 'Devolver</button></div></div></div>';
+    }
+    html += '<div class="kpis"><div class="kpi"><span class="l">Secciones</span><span class="v">' + ns.filter(function (n) { return n.desde <= B.version; }).length + '</span></div>' + Object.keys(anc).sort().map(function (v) { return '<div class="kpi" id="bib-anc-' + v + '"><span class="l">Encargos ' + (v === 'borrador' ? 'en borrador (usan la vigente)' : 'anclados a ' + v) + '</span><span class="v">' + anc[v] + '</span></div>'; }).join('') + '</div>';
+    html += '<div style="display:grid;grid-template-columns:280px 1fr;gap:12px"><div class="sec" id="bib-tree" style="padding:8px">' + ns.map(function (n) { return '<div class="fitem" data-act="bibSel" data-node="' + n.c + '" style="padding:6px 8px;' + (n === sel ? 'border-color:var(--ink);' : '') + '"><span style="font-size:12px;flex:1">' + h(n.t) + '</span><span class="pill ' + (n.desde > B.version ? 't-amber' : 't-slate') + '" style="font-size:10.5px">v' + n.desde + (n.desde > B.version ? ' en aprobaci\u00f3n' : n.cambios.length ? '+' : '') + '</span></div>'; }).join('') + '</div>';
+    html += '<div class="sec" id="bib-det"><div class="sec-h">' + I('layers') + '<h5>' + h(sel.t) + '</h5><span class="sp"></span><span class="pill t-slate">Peso ' + sel.peso + '</span><span class="pill ' + (sel.desde > B.version ? 't-amber' : 't-violet') + '">' + (sel.desde > B.version ? 'En aprobaci\u00f3n (v' + sel.desde + ')' : 'Desde v' + sel.desde) + '</span></div><div class="kv"><div><div class="k">Protocolo vigente</div><div class="v" style="font-weight:400;font-size:12.5px">' + h(protOf(sel, B.version)) + '</div></div><div><div class="k">Normas</div><div class="v" style="font-weight:400;font-size:12.5px">' + h(sel.norma) + '</div></div><div><div class="k">Insumos</div><div class="v" style="font-weight:400;font-size:12.5px">' + sel.ins.join(', ') + '</div></div><div><div class="k">Plantilla</div><div class="v" style="font-weight:400;font-size:12px"><code style="white-space:normal">' + h(sel.plant) + '</code></div></div></div>' + (sel.cambios.length ? '<div class="muted" style="font-size:11.5px;margin-top:8px">Cambios: ' + sel.cambios.map(function (x) { return 'v' + x.v + ': ' + h(x.prot); }).join(' \u00b7 ') + '</div>' : '') + '</div></div>';
+    html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px"><div class="sec" id="bib-hist"><div class="sec-h">' + I('history') + '<h5>Historial de versiones</h5></div>' + B.versiones.slice().reverse().map(function (x) { return '<div class="obl-row"><span class="pill t-violet">v' + x.v + '</span><span>' + h(x.txt) + ' <span class="src">' + h(M.user(x.por).nombre) + (x.apr ? ', aprobada por ' + h(M.user(x.apr).nombre) : '') + ' \u00b7 ' + M.fd(M.parseIso(x.f)) + '</span></span></div>'; }).join('') +
+      (B.devueltas || []).slice().reverse().map(function (x) { return '<div class="obl-row" data-dev="' + x.v + '"><span class="pill t-rose">v' + x.v + ' devuelta</span><span>' + h(x.txt) + ' <span class="src">' + h(M.user(x.dev).nombre) + ' \u00b7 ' + M.fd(M.parseIso(x.f)) + ' \u00b7 ' + h(x.nota) + '</span></span></div>'; }).join('') + '</div>';
     var mj = mejora();
-    html += '<div class="sec" id="mejora"><div class="sec-h">' + I('activity') + '<h5>Mejora continua: hallazgos que se repiten</h5></div>' + mj.map(function (x) { var p = B.propuestas.filter(function (q) { return q.tipo === x.tipo; })[0]; return '<div class="obl-row"><span class="pill ' + (x.n >= 3 ? 't-rose' : 't-slate') + '">' + x.n + ' encargo(s)</span><span>' + h(M.HZ_TIPOS[x.tipo] || x.tipo) + (x.n >= 3 ? '<br><span style="color:var(--t-rose);font-size:11.5px">Alerta: el mismo hallazgo en ' + x.n + ' encargos (' + x.encs.map(function (id) { return M.enc(id).codigo; }).join(', ') + ')</span>' : '') + '</span><span class="sp"></span>' + (p ? '<span class="pill ' + (p.estado === 'Aceptada' ? 't-green' : 't-amber') + '">Propuesta ' + p.estado.toLowerCase() + '</span>' + (p.estado === 'Propuesta' ? '<button class="btn btn-sm" data-act="aceptarProp" data-id="' + p.id + '" id="prop-ok-' + x.tipo + '">Aceptar</button>' : '') : x.n >= 3 ? '<button class="btn btn-sm" data-act="propCambio" data-t="' + x.tipo + '" id="prop-' + x.tipo + '">Proponer cambio en ' + NODO_TIPO[x.tipo] + '</button>' : '') + '</div>'; }).join('') + '</div></div>';
+    html += '<div class="sec" id="mejora"><div class="sec-h">' + I('activity') + '<h5>Mejora continua: hallazgos que se repiten</h5></div>' + mj.map(function (x) { var p = B.propuestas.filter(function (q) { return q.tipo === x.tipo; }).slice(-1)[0]; return '<div class="obl-row"><span class="pill ' + (x.n >= 3 ? 't-rose' : 't-slate') + '">' + x.n + ' encargo(s)</span><span>' + h(M.HZ_TIPOS[x.tipo] || x.tipo) + (x.n >= 3 ? '<br><span style="color:var(--t-rose);font-size:11.5px">Alerta: el mismo hallazgo en ' + x.n + ' encargos (' + x.encs.map(function (id) { return M.enc(id).codigo; }).join(', ') + ')</span>' : '') + '</span><span class="sp"></span>' + (p ? '<span class="pill ' + (p.estado === 'Aceptada' ? 't-green' : p.estado === 'Devuelta' ? 't-rose' : 't-amber') + '" id="prop-est-' + x.tipo + '">Propuesta ' + p.estado.toLowerCase() + '</span>' + (p.estado === 'Propuesta' ? '<button class="btn btn-sm" data-act="aceptarProp" data-id="' + p.id + '" id="prop-ok-' + x.tipo + '">Aceptar</button>' : '') : x.n >= 3 ? '<button class="btn btn-sm" data-act="propCambio" data-t="' + x.tipo + '" id="prop-' + x.tipo + '">Proponer cambio en ' + NODO_TIPO[x.tipo] + '</button>' : '') + '</div>'; }).join('') + '</div></div>';
     M.$('#tab-bib').innerHTML = html;
   };
   ACT.bibSel = function (el) { BSEL = el.getAttribute('data-node'); M.renderBib(); };
   ACT.bibNew = function () {
     if (M.ME.rol !== 'T-MET') { M.toast('Solo metodolog\u00eda (T-MET) cambia la biblioteca. Usuario actual: ' + M.ME.rolTxt); return false; }
+    if (M.BIB.pend) { M.toast(pendTxt()); return false; }
     var body = '<div class="fx"><div class="fld"><label>C\u00f3digo <span class="req">*</span></label><input class="in" id="bib-c" value="2.9"></div><div class="fld w3"><label>T\u00edtulo <span class="req">*</span></label><input class="in" id="bib-t" value="Cap. 2.9 \u00b7 Reestructuraciones empresariales del a\u00f1o"></div><div class="fld"><label>Peso</label><input class="in" id="bib-peso" type="number" value="4"></div>';
     body += '<div class="fld"><label>Insumo</label><select class="in" id="bib-ins"><option>F1</option><option>F2</option><option>F3</option><option>F4</option><option>F5</option><option>F6</option><option>MAT</option></select></div><div class="fld w3"><label>Normas</label><input class="in" id="bib-norma" value="Contenido del informe local: actividad (IL-1.2)"></div>';
     body += '<div class="fld w6"><label>Protocolo <span class="req">*</span></label><input class="in" id="bib-prot" value="Preguntar en el F1 (2.10) si hubo fusiones, escisiones o traslado de funciones con vinculados."></div><div class="fld w6"><label>Plantilla</label><input class="in" id="bib-plant" value="En {ag}, {cliente} {reestr}."></div></div>';
-    M.modal('<div class="modal-head"><h3>Nuevo subt\u00edtulo de la biblioteca</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '<div class="muted" style="font-size:11.5px;margin-top:8px">Se publica como v' + (M.BIB.version + 1) + '. Los encargos activos siguen con su versi\u00f3n anclada (RN-PT-04).</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="bibSave" id="bib-save">Publicar v' + (M.BIB.version + 1) + '</button></div>', 'md');
+    M.modal('<div class="modal-head"><h3>Nuevo subt\u00edtulo de la biblioteca</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '<div class="muted" style="font-size:11.5px;margin-top:8px">Queda como v' + (M.BIB.version + 1) + ' en aprobaci\u00f3n: rige cuando el socio la apruebe. Los encargos activos siguen con su versi\u00f3n anclada (RN-PT-04).</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="bibSave" id="bib-save">Enviar v' + (M.BIB.version + 1) + ' a aprobaci\u00f3n</button></div>', 'md');
     return true;
   };
   ACT.bibSave = function (el) {
     var B = M.BIB, c = M.$('#bib-c').value.trim(), t = M.$('#bib-t').value.trim(), prot = M.$('#bib-prot').value.trim();
     if (!c || !t || !prot) { M.toast('C\u00f3digo, t\u00edtulo y protocolo son obligatorios'); return false; }
     if (nodo(c)) { M.toast('Ya existe la secci\u00f3n ' + c); return false; }
-    B.version++; B.nodos.push(N(c, t, +M.$('#bib-peso').value || 4, [M.$('#bib-ins').value], [], M.$('#bib-norma').value.trim(), prot, M.$('#bib-plant').value.trim() || t, B.version));
-    B.versiones.push({ v: B.version, f: M.iso(M.TODAY), por: M.ME.id, txt: 'Nuevo subt\u00edtulo ' + c + ': ' + t });
+    if (B.pend) { M.toast(pendTxt()); return false; }
+    var nv = B.version + 1;
+    B.nodos.push(N(c, t, +M.$('#bib-peso').value || 4, [M.$('#bib-ins').value], [], M.$('#bib-norma').value.trim(), prot, M.$('#bib-plant').value.trim() || t, nv));
+    B.pend = { v: nv, tipo: 'nodo', c: c, txt: 'Nuevo subt\u00edtulo ' + c + ': ' + t, por: M.ME.id, f: M.iso(M.TODAY) };
     BSEL = c; M.closeModal(el.closest('.modal-bg')); M.persist(); M.renderBib();
-    M.toast('Biblioteca v' + B.version + ' publicada: el ' + c + ' aparece en los encargos nuevos; los activos siguen anclados (RN-PT-04)'); return true;
+    M.toast('Versi\u00f3n v' + nv + ' preparada: falta la aprobaci\u00f3n del socio. Mientras tanto rige la v' + B.version); return true;
+  };
+  ACT.bibApr = function () {
+    var B = M.BIB, q = B.pend;
+    if (!q) { return false; }
+    if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio (T-SOC) aprueba una versi\u00f3n de la biblioteca. Usuario actual: ' + M.ME.rolTxt); return false; }
+    B.version = q.v; B.versiones.push({ v: q.v, f: M.iso(M.TODAY), por: q.por, apr: M.ME.id, txt: q.txt });
+    if (q.tipo === 'prop') { B.propuestas.filter(function (x) { return x.id === q.id; }).forEach(function (x) { x.estado = 'Aceptada'; }); }
+    B.pend = null; M.persist(); M.renderBib();
+    M.toast('Biblioteca v' + B.version + ' publicada con la aprobaci\u00f3n de ' + M.ME.nombre + ': ' + (q.tipo === 'nodo' ? 'el ' + q.c + ' aparece en los encargos nuevos' : 'el ' + q.nodo + ' trae el control nuevo') + '; los activos siguen anclados (RN-PT-04)'); return true;
+  };
+  ACT.bibRech = function () {
+    var B = M.BIB, q = B.pend, nota = (M.$('#bib-nota') ? M.$('#bib-nota').value : '').trim();
+    if (!q) { return false; }
+    if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio (T-SOC) decide una versi\u00f3n de la biblioteca. Usuario actual: ' + M.ME.rolTxt); return false; }
+    if (!nota) { M.toast('Para devolver la versi\u00f3n escriba el motivo'); return false; }
+    if (q.tipo === 'nodo') { B.nodos = B.nodos.filter(function (n) { return n.c !== q.c; }); if (BSEL === q.c) { BSEL = null; } }
+    else { var n = nodo(q.nodo); n.cambios = n.cambios.filter(function (x) { return x.v !== q.v; }); B.propuestas.filter(function (x) { return x.id === q.id; }).forEach(function (x) { x.estado = 'Devuelta'; }); }
+    (B.devueltas = B.devueltas || []).push({ v: q.v, txt: q.txt, por: q.por, dev: M.ME.id, f: M.iso(M.TODAY), nota: nota });
+    B.pend = null; M.persist(); M.renderBib();
+    M.toast('Versi\u00f3n v' + q.v + ' devuelta a metodolog\u00eda: sigue rigiendo la v' + B.version); return true;
   };
   ACT.propCambio = function (el) {
     var t = el.getAttribute('data-t'), x = mejora().filter(function (y) { return y.tipo === t; })[0];
@@ -614,9 +644,11 @@
   ACT.aceptarProp = function (el) {
     if (M.ME.rol !== 'T-MET') { M.toast('Solo metodolog\u00eda (T-MET) acepta la propuesta. Usuario actual: ' + M.ME.rolTxt); return false; }
     var B = M.BIB, p = B.propuestas.filter(function (q) { return q.id === el.getAttribute('data-id'); })[0], n = nodo(p.nodo);
-    B.version++; n.cambios.push({ v: B.version, prot: p.txt }); p.estado = 'Aceptada';
-    B.versiones.push({ v: B.version, f: M.iso(M.TODAY), por: M.ME.id, txt: 'Protocolo del ' + p.nodo + ' ajustado por hallazgos ' + p.tipo + ' repetidos en ' + p.n + ' encargos' });
-    BSEL = p.nodo; M.persist(); M.renderBib(); M.toast('Biblioteca v' + B.version + ': el ' + p.nodo + ' trae el control nuevo'); return true;
+    if (B.pend) { M.toast(pendTxt()); return false; }
+    var nv = B.version + 1;
+    n.cambios.push({ v: nv, prot: p.txt }); p.estado = 'En aprobaci\u00f3n';
+    B.pend = { v: nv, tipo: 'prop', id: p.id, nodo: p.nodo, txt: 'Protocolo del ' + p.nodo + ' ajustado por hallazgos ' + p.tipo + ' repetidos en ' + p.n + ' encargos', por: M.ME.id, f: M.iso(M.TODAY) };
+    BSEL = p.nodo; M.persist(); M.renderBib(); M.toast('Versi\u00f3n v' + nv + ' preparada con el cambio del ' + p.nodo + ': falta la aprobaci\u00f3n del socio'); return true;
   };
 
   /* ---------------- Persistencia ---------------- */

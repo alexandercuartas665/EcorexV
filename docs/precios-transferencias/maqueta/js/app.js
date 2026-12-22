@@ -17,7 +17,7 @@
     plan: ['Calendario de vencimientos', 'Vencimientos por NIT, pa\u00eds por pa\u00eds y fechas de disparo de los flujos.'],
     params: ['Par\u00e1metros del a\u00f1o gravable', 'UVT, topes, plazos y versi\u00f3n del formato: todo con su fuente y aprobaci\u00f3n.'],
     sim: ['Simulador de casos de uso', 'Herramienta de la maqueta (no es parte del producto): casos paso a paso que mueven la interfaz real y verifican el resultado esperado.'],
-    bib: ['Biblioteca metodol\u00f3gica', 'Plantilla versionada del documento: cada nodo con protocolo, insumos, plantilla y normas. Solo Metodolog\u00eda la edita y el cliente nunca la ve.'],
+    bib: ['Biblioteca metodol\u00f3gica', 'Plantilla versionada del documento: cada nodo con protocolo, insumos, plantilla y normas. Metodolog\u00eda la prepara, un socio aprueba cada versi\u00f3n y el cliente nunca la ve.'],
     equipo: ['Equipo y suplencias', 'Qui\u00e9n es socio, gerente y documentador de cada encargo, y qui\u00e9n aprueba la emisi\u00f3n cuando el socio no est\u00e1.'],
     cartera: ['Cartera de encargos', 'Encargos por etapa, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
     portal: ['Mis encargos', 'Sus encargos de precios de transferencia: cada uno se cumple en 3 pasos.'],

@@ -192,7 +192,7 @@
   /* Deja un encargo con lo necesario para pedir la emision (lo usan la semilla y la preparacion de los casos) */
   M.emiListo = function (e) {
     if (e.alcance.IM) {
-      if (!e.amGate) { e.amGate = { estado: 'Aprobada', por: e.socioId, f: '2026-07-06', nota: '' }; }
+      if (!e.amGate) { e.amGate = { estado: 'Aprobada', por: e.socioId, f: (e.ag + 1) + '-07-06', nota: '' }; }
       var im = e.im = e.im || {}, cl = M.cliente(e.clienteId).nombre;
       im.idioma = im.idioma || 'es'; im.nodos = im.nodos || {};
       if (!im.delGrupo) {
@@ -200,7 +200,7 @@
         if (!(im.intang || []).length && !im.sinIntang) { im.intang = [{ nombre: 'Marca del grupo', prop: (e.matriz || 'Matriz').replace(/\s*\([^)]*\)$/, '') }]; }
         im.finEnt = im.finEnt || (e.matriz || '').replace(/\s*\([^)]*\)$/, ''); im.finPais = im.finPais || ((/\(([^)]+)\)/.exec(e.matriz || '') || [])[1] || '');
         im.eeff = im.eeff || 'RI-90'; im.apa = im.apa || 'No hay';
-        (M.IM_BLOQ || []).forEach(function (b) { var n = im.nodos[b[0]]; if (!n || n.estado !== 'Aprobado') { im.nodos[b[0]] = { estado: 'Aprobado', texto: 'Bloque ' + b[0] + ' del informe maestro de ' + cl + ', AG ' + e.ag + ', revisado y aprobado.', aprPor: e.docId, aprF: '2026-08-12' }; } });
+        (M.IM_BLOQ || []).forEach(function (b) { var n = im.nodos[b[0]]; if (!n || n.estado !== 'Aprobado') { im.nodos[b[0]] = { estado: 'Aprobado', texto: 'Bloque ' + b[0] + ' del informe maestro de ' + cl + ', AG ' + e.ag + ', revisado y aprobado.', aprPor: e.docId, aprF: (e.ag + 1) + '-07-08' }; } });
       }
     }
     if (e.alcance.CBC) {

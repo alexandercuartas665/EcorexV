@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **198 de 198 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **206 de 206 cumplen**.
 
 ## Indice
 
@@ -26,7 +26,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | C05 | Formularios del cliente | La firma no invita terceros a los datos del cliente; el acceso del externo vence solo (RN-PT-98) | T-GER | - | CUMPLE |
 | D01 | Matriz de operaciones | Importar Excel con tasa x1.000 y corregirla | T-DOC | - | CUMPLE |
 | D02 | Matriz de operaciones | Vinculado sin Tax ID bloquea el paquete 1125 | T-DOC | - | CUMPLE |
-| E01 | Analisis economico | Rango intercuartil literal y ajuste a la mediana | T-DOC | - | CUMPLE |
+| E01 | Analisis economico | Rango intercuartil literal y propuesta de ajuste a la mediana | T-DOC | - | CUMPLE |
 | E02 | Analisis economico | Rechazar un comparable con motivo recalcula el rango | T-DOC | - | CUMPLE |
 | E03 | Analisis economico | Analisis economico completo: justificacion del metodo y fuente de comparables | T-DOC | - | CUMPLE |
 | F01 | Programador y tablero | El worker dispara los flujos al llegar la fecha | T-GER | - | CUMPLE |
@@ -68,10 +68,17 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | T01 | Formularios del cliente | MAT hoja 10: el cuadre con los EEFF alimenta la validacion V2 de la matriz | C-ADM | Diego (T-DOC) | CUMPLE |
 | U01 | Programador y tablero | Constructor de formularios: codigo estable y mapa de destino de cada campo | T-GER | - | CUMPLE |
 | D03 | Matriz de operaciones | Validaciones V1 a V3 con la celda exacta | T-DOC | - | CUMPLE |
-| D04 | Matriz de operaciones | Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo | T-DOC | - | CUMPLE |
+| D04 | Matriz de operaciones | Paquete 1125: totales de las casillas 27 a 33, tabla del formato y XML segun el anexo | T-DOC | - | CUMPLE |
+| D05 | Matriz de operaciones | Vinculado que no tiene identificacion fiscal: documento 43 con la serie 444444001 | T-GER | - | CUMPLE |
+| D06 | Matriz de operaciones | Egreso sin decir si se solicito como deduccion: el paquete no se genera (R1125-03) | T-DOC | - | CUMPLE |
+| D07 | Matriz de operaciones | Prestamo sin el saldo a 31 de diciembre: error en la celda H (R1125-05) | T-DOC | - | CUMPLE |
+| D08 | Matriz de operaciones | Casillas 87 y 88: si falta responder una, el paquete no se genera | T-DOC | - | CUMPLE |
 | E04 | Analisis economico | F-C3 sin justificacion o sin descarte no se guarda | T-DOC | - | CUMPLE |
-| E05 | Analisis economico | El ajuste va a la casilla 86 del formato 1125 | T-DOC | - | CUMPLE |
+| E05 | Analisis economico | El documentador confirma el ajuste y va a la casilla 86 del formato 1125 | T-DOC | - | CUMPLE |
 | E06 | Analisis economico | Cambia el rango: el 3.10, el 4, el resumen y el paquete DI quedan Desactualizados | T-DOC | - | CUMPLE |
+| E07 | Analisis economico | Cambiar la cifra del ajuste exige dejar el soporte | T-DOC | - | CUMPLE |
+| E08 | Analisis economico | Si cambia el rango, el ajuste confirmado deja de valer | T-DOC | - | CUMPLE |
+| E09 | Analisis economico | El indicador escrito tiene que salir de las cifras de la parte analizada | T-DOC | - | CUMPLE |
 | G05 | Documento | Panel de la seccion y borrador IA con una cifra sin fuente marcada | T-DOC | - | CUMPLE |
 | G06 | Documento | Verificacion cruzada: el cotejo AL-DI encuentra otro metodo en la DI | T-DOC | - | CUMPLE |
 | G07 | Documento | Un residuo "F3.1" bloquea C-EMI hasta quitarlo | T-DOC | Sofia (T-SOC) | CUMPLE |
@@ -80,6 +87,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | G10 | Calidad y emision | El mismo hallazgo en 3 encargos propone cambiar la plantilla | T-QA | Laura (T-MET) | CUMPLE |
 | G11 | Calidad y emision | Calidad revisa, pero no aprueba la emision ni publica | T-QA | - | CUMPLE |
 | G12 | Calidad y emision | Calidad cierra un hallazgo solo con evidencia de la correccion | T-QA | - | CUMPLE |
+| G13 | Documento | Verificacion cruzada: el cotejo AL-DI encuentra que cambio el monto declarado | T-DOC | - | CUMPLE |
 | H03 | Roles y portal | Primer ingreso: invitacion de 72 h, contrasena, segundo factor y autorizacion de datos | C-ADM | - | CUMPLE |
 | H04 | Roles y portal | La invitacion vence a las 72 horas | C-ADM | Andres (T-GER) | CUMPLE |
 | H05 | Roles y portal | La administradora invita a su equipo por secciones; un externo sin fecha se rechaza | C-ADM | - | CUMPLE |
@@ -174,9 +182,9 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | CB03 | Informe maestro y pais por pais | Matriz colombiana: informe maestro aprobado y pais por pais presentado | T-SOC | - | CUMPLE |
 | CB04 | Informe maestro y pais por pais | Notificacion en las casillas 37 a 44 del F120 con los datos del F6 | T-DOC | - | CUMPLE |
 | CB05 | Informe maestro y pais por pais | Sin declaracion informativa: la notificacion va por correo a la DIAN | T-DOC | - | CUMPLE |
-| OP01 | Entregables y operacion | El XML descargado pasa los 15 chequeos antes de presentarlo | T-DOC | - | CUMPLE |
+| OP01 | Entregables y operacion | El XML descargado pasa la revision del archivo antes de presentarlo | T-DOC | - | CUMPLE |
 | OP02 | Entregables y operacion | XML desactualizado: la matriz cambio despues de descargarlo | T-DOC | - | CUMPLE |
-| OP03 | Entregables y operacion | Un XML armado en otro sistema no pasa el chequeo | T-GER | - | CUMPLE |
+| OP03 | Entregables y operacion | Un XML armado en otro sistema no pasa la revision del archivo | T-GER | - | CUMPLE |
 | OP04 | Entregables y operacion | La bitacora guarda la hora y la muestra en hora Colombia o en UTC | T-GER | - | CUMPLE |
 | OP05 | Entregables y operacion | Acuse cargado a las 23:40 del dia del vencimiento: en plazo, aunque en UTC ya es el dia siguiente | T-SOC | Andres (T-GER), Tatiana (C-ADM) | CUMPLE |
 | OP06 | Entregables y operacion | La socia registra su suplencia para las vacaciones | T-SOC | - | CUMPLE |
@@ -496,8 +504,8 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 ### D02 - Vinculado sin Tax ID bloquea el paquete 1125
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** Demo Envases Mexico no tiene Tax ID: es error A de la matriz.
-- **Asi arranca:** estado base de la maqueta.
+- **Contexto:** Demo Envases Mexico tiene identificacion fiscal, pero nadie la escribio: es error A de la matriz (RN-PT-31) y la regla R1125-11 incumple.
+- **Asi arranca:** El ajuste a la mediana de EMPRESA DEMO ya esta confirmado; entra Diego.
 - **Esperado:** El paquete 1125 no se genera; con el Tax ID se genera (simulado).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
@@ -512,20 +520,21 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 ## Analisis economico
 
-### E01 - Rango intercuartil literal y ajuste a la mediana
+### E01 - Rango intercuartil literal y propuesta de ajuste a la mediana
 
 - **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** 10 comparables aceptados (uno rechazado). La parte analizada obtuvo 3,00 %.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Q1 4,30 - mediana 7,15 - Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86).
+- **Esperado:** Q1 4,30 - mediana 7,15 - Q3 9,45; fuera del rango: el sistema propone el ajuste a la mediana con su formula y lo deja por confirmar (casilla 86).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir EMPRESA DEMO - Analisis economico
 2. Ver el rango con los pasos del DUR (mirar)
-3. Ver el ajuste calculado (mirar)
+3. El indicador de la parte analizada sale de sus cifras: 3,00 % (mirar)
+4. Ver la propuesta de ajuste con su formula (mirar)
 
-**Resultado obtenido:** CUMPLE - Q1 4,30 - Med 7,15 - Q3 9,45
+**Resultado obtenido:** CUMPLE - Q1 4,30 - Med 7,15 - Q3 9,45 - propuesta $ 176.625.758, por confirmar
 
 ### E02 - Rechazar un comparable con motivo recalcula el rango
 
@@ -1302,21 +1311,95 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 **Resultado obtenido:** CUMPLE - V1 D3 - RN-PT-31 C4 - V2 Total egresos - V3 F1 2.12 numero de vinculados
 
-### D04 - Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo
+### D04 - Paquete 1125: totales de las casillas 27 a 33, tabla del formato y XML segun el anexo
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** Se genera el paquete de INDUSTRIAS MUESTRA y se abre el XML ilustrativo.
+- **Contexto:** Se genera el paquete de INDUSTRIAS MUESTRA, se abre la tabla del formato 1125 y luego el XML que arma el sistema.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACION y "no se presenta".
+- **Esperado:** Totales 27 a 33 sumados de la matriz; tabla con un registro por operacion y sus casillas; XML con registros item, nombre Dmuisca y el aviso de lo que falta para un archivo real.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir INDUSTRIAS MUESTRA - Matriz
 2. Generar el paquete 1125 (simulado)
-3. Abrir el XML de ejemplo
-4. Descargar (simulado)
+3. Abrir la tabla 1125: un registro por operacion, con el numero de cada casilla
+4. Cerrar la tabla
+5. Abrir el XML del formato 1125
+6. Descargar (simulado)
 
-**Resultado obtenido:** CUMPLE - Dmuisca_010112513202600000001.xml - casilla 27 = 3 - casilla 29 = $ 6.300.000.000
+**Resultado obtenido:** CUMPLE - Dmuisca_010112513202600000001.xml - 3 registros item - casilla 27 = 3 - casilla 29 = $ 6.300.000.000
+
+### D05 - Vinculado que no tiene identificacion fiscal: documento 43 con la serie 444444001
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Demo Envases Mexico no tiene numero de identificacion fiscal. Andres lo declara con su motivo en lugar de inventar un Tax ID.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Sin motivo no deja; con motivo el vinculado sale en el 1125 con documento 43 y el numero 444444001, y el error de la matriz desaparece.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Matriz: error A por el vinculado sin Tax ID
+2. Ir a Vinculados
+3. Pulsar No tiene ID fiscal en Demo Envases Mexico
+4. Confirmar sin motivo: no deja
+5. Escribir por que no tiene identificacion
+6. Confirmar: queda con documento 43 y el numero 444444001
+7. Volver a la matriz: el error del vinculado ya no esta
+8. Abrir la tabla 1125: el registro sale con documento 43
+
+**Resultado obtenido:** CUMPLE - Demo Envases Mexico: documento 43 numero 444444001 - errores RN-PT-31: 0
+
+### D06 - Egreso sin decir si se solicito como deduccion: el paquete no se genera (R1125-03)
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego teclea en la matriz de INDUSTRIAS MUESTRA un egreso por otros servicios y no responde la casilla 66.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El sistema no asume SI: marca la celda I, bloquea el paquete y lo deja generar cuando Diego responde.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Matriz: sin errores
+2. Pulsar Operacion: fila nueva de egreso (36 Otros servicios)
+3. Escribir el monto: $ 300 millones
+4. La validacion marca la celda I5: falta la casilla 66 (mirar)
+5. Intentar generar el paquete 1125: bloqueado por R1125-03
+6. Responder en la columna I: Deducible SI
+7. Generar el paquete 1125
+
+**Resultado obtenido:** CUMPLE - Sin respuesta: bloqueado - con SI: R1125-03 Cumple (3 con SI y 0 con NO) - paquete Generado
+
+### D07 - Prestamo sin el saldo a 31 de diciembre: error en la celda H (R1125-05)
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** La matriz de EMPRESA DEMO trae el prestamo con el principal y la tasa, pero sin el saldo al cierre. Diego lo completa con el dato del cliente.
+- **Asi arranca:** En la matriz de EMPRESA DEMO el prestamo (fila 5) no trae el saldo del principal a 31 de diciembre; entra Diego.
+- **Esperado:** El sistema no repite el principal como saldo: pide el dato, lleva a la celda y lo declara en la casilla 68.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO - Matriz: error A en la celda H5
+2. Pulsar Ir: el sistema lleva a la celda del saldo
+3. Escribir el saldo a 31 de diciembre: $ 1.650 millones
+4. La validacion ya no marca el prestamo (mirar)
+
+**Resultado obtenido:** CUMPLE - Principal $ 1.800.000.000 - saldo $ 1.650.000.000 - errores R1125-05: 0
+
+### D08 - Casillas 87 y 88: si falta responder una, el paquete no se genera
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** En INDUSTRIAS MUESTRA nadie ha respondido si hay acuerdo de costos compartidos (casilla 88), que va en cada registro del 1125.
+- **Asi arranca:** INDUSTRIAS MUESTRA todavia no tiene respondida la casilla 88 (acuerdo de costos compartidos); entra Diego.
+- **Esperado:** El sistema no escribe NO por su cuenta: bloquea el paquete hasta que una persona responda.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir INDUSTRIAS MUESTRA - Matriz: datos del encargo para el 1125
+2. La casilla 88 esta sin responder (mirar)
+3. Intentar generar el paquete 1125: bloqueado
+4. Responder la casilla 88: NO hay acuerdo de costos compartidos
+5. Generar el paquete 1125
+
+**Resultado obtenido:** CUMPLE - Sin respuesta: bloqueado - casilla 88 = NO en los 3 registros - paquete Generado
 
 ## Analisis economico
 
@@ -1337,20 +1420,22 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 **Resultado obtenido:** CUMPLE - Bloqueos previos: true - descartes PC,PR,CA,PU - analisis completo
 
-### E05 - El ajuste va a la casilla 86 del formato 1125
+### E05 - El documentador confirma el ajuste y va a la casilla 86 del formato 1125
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** EMPRESA DEMO queda fuera del rango (3,00 %).
+- **Contexto:** EMPRESA DEMO queda fuera del rango (3,00 %). El sistema propone el ajuste; Diego lo revisa y lo confirma.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** El calculo del ajuste dice que el valor va a la casilla 86 (R1125-10).
+- **Esperado:** Mientras no se confirme, R1125-10 incumple; confirmado, el valor va a la casilla 86 del registro analizado.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir el analisis economico
-2. Ver la casilla 86 (mirar)
+1. Abrir el analisis economico de EMPRESA DEMO
+2. La casilla 86 esta sin confirmar: asi el paquete no se genera (mirar)
+3. Pulsar Confirmar el ajuste: la propuesta del sistema
+4. Confirmar la cifra propuesta
+5. Ir a la matriz: R1125-10 cumple
 
-**Resultado obtenido:** CUMPLE - Este ajuste va a la casilla 86 del formato 1125 (atributo ajuste; regla R1125-10)
-Casilla 86
+**Resultado obtenido:** CUMPLE - Antes: casilla 86 sin confirmar - despues: R1125-10 Cumple - casilla 86 = $ 176.625.758 en el registro del tipo 30
 
 ### E06 - Cambia el rango: el 3.10, el 4, el resumen y el paquete DI quedan Desactualizados
 
@@ -1369,6 +1454,59 @@ Casilla 86
 6. Ir a Documento: secciones Desactualizadas
 
 **Resultado obtenido:** CUMPLE - RE, 3.10, 4: Desactualizado, Desactualizado, Desactualizado - paquete Desactualizado
+
+### E07 - Cambiar la cifra del ajuste exige dejar el soporte
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** El asesor de la firma calculo el ajuste de EMPRESA DEMO sobre el segmento analizado y le da $ 150 millones, no los $ 176,6 millones que propone el sistema. Diego escribe esa cifra.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Sin soporte no se confirma; con la memoria de calculo queda confirmado y la bitacora guarda la cifra, la propuesta y el soporte.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el analisis economico de EMPRESA DEMO
+2. Pulsar Confirmar el ajuste
+3. Escribir la cifra del asesor: $ 150.000.000
+4. Confirmar sin soporte: no deja
+5. Escribir la memoria de calculo
+6. Confirmar: queda la cifra del asesor con su soporte
+
+**Resultado obtenido:** CUMPLE - Confirmado $ 150.000.000 (propuesta $ 176.625.758) con soporte - intentos sin soporte: 1
+
+### E08 - Si cambia el rango, el ajuste confirmado deja de valer
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego ya habia confirmado el ajuste de EMPRESA DEMO. Despues rechaza un comparable y la mediana cambia.
+- **Asi arranca:** El ajuste a la mediana de EMPRESA DEMO ya esta confirmado con la propuesta del sistema; entra Diego.
+- **Esperado:** La confirmacion era para la mediana anterior: el ajuste vuelve a quedar por confirmar, R1125-10 incumple y el paquete no se genera.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el analisis de EMPRESA DEMO: ajuste confirmado
+2. Rechazar Comparable Diez Inc.
+3. Escribir el motivo y confirmar: el rango cambia
+4. El ajuste queda otra vez por confirmar, con la nueva mediana (mirar)
+5. Ir a la matriz: R1125-10 incumple
+6. Intentar generar el paquete 1125: bloqueado
+
+**Resultado obtenido:** CUMPLE - Antes: $ 176.625.758 confirmado - ahora: propuesta $ 162.250.936 por confirmar - R1125-10 Incumple
+
+### E09 - El indicador escrito tiene que salir de las cifras de la parte analizada
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego escribe 5,00 % como indicador de EMPRESA DEMO; con ese valor quedaria dentro del rango y sin ajuste. Pero con sus ingresos y sus costos y gastos el indicador da 3,00 %.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El sistema muestra que no coincide, pide de donde sale el valor escrito y no da el analisis por completo; al usar el calculado vuelve a 3,00 % y a proponer el ajuste.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el analisis economico de EMPRESA DEMO
+2. Escribir 5,00 % como indicador de la parte analizada
+3. El sistema pide de donde sale: sin eso el analisis no queda completo (mirar)
+4. Pulsar Usar el calculado: vuelve a 3,00 %
+5. El ajuste a la mediana se vuelve a proponer (mirar)
+
+**Resultado obtenido:** CUMPLE - Con 5,00 % escrito: no coincide y el analisis queda incompleto - con el calculado: 3,00 % y propuesta $ 176.625.758
 
 ## Documento
 
@@ -1543,6 +1681,25 @@ Casilla 86
 5. Elegir la evidencia RI-02 y cerrar
 
 **Resultado obtenido:** CUMPLE - Sin evidencia: Abierto - despues: Cerrado por Carla Calidad
+
+## Documento
+
+### G13 - Verificacion cruzada: el cotejo AL-DI encuentra que cambio el monto declarado
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** INDUSTRIAS MUESTRA tiene el informe aprobado. Despues alguien cambia en la matriz el monto de la operacion analizada: el metodo y el indicador siguen iguales, pero la DI ya no dice lo mismo que el informe.
+- **Asi arranca:** INDUSTRIAS MUESTRA tiene el F-C3 guardado, C-ARR aprobada y el documento aprobado; entra Diego.
+- **Esperado:** RN-PT-87: el cotejo compara tambien el monto, la vinculacion, la deducibilidad y el rango; hallazgo A automatico y el documento no pasa a Candidato.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir la matriz de INDUSTRIAS MUESTRA
+2. Cambiar el monto de la fila 2 a $ 5.900 millones
+3. Ir a Documento
+4. Correr la verificacion cruzada: el monto de la DI no es el del informe
+5. Ir al resumen: hallazgo A automatico y semaforo rojo
+
+**Resultado obtenido:** CUMPLE - Cotejo AL-DI automatico: fila 2 monto del tipo analizado: la DI dice $ 5.900.000.000 y el informe $ 5.400.000.000 (RI-08) - Listo para verificar
 
 ## Roles y portal
 
@@ -2016,20 +2173,21 @@ Casilla 86
 5. Abrir la correccion ENC-25-008-C1 - Matriz
 6. Pulsar Operacion: fila nueva para la operacion omitida
 7. Escribir el monto omitido: $ 480 millones. El sistema calcula la sancion
-8. Generar el paquete: XML de reemplazo con concepto 2
-9. Ahora entra Sofia (socia)
-10. Abrir la correccion ENC-25-008-C1
-11. Aprobar la emision de la correccion
-12. Ahora entra Andres (gerente del encargo)
-13. Abrir la correccion ENC-25-008-C1
-14. Publicar la correccion: el cliente ya puede presentarla
-15. Ahora entra Rosa (administradora del cliente)
-16. En el portal, paso 3 de la correccion: Cargar acuses
-17. Pulsar Cargar acuse de la DI
-18. Elegir el archivo del acuse
-19. Escribir el numero del formulario
-20. Escribir la fecha de presentacion
-21. Cargar el acuse: la DI original queda Corregida
+8. Responder la casilla 66 de la fila nueva: Deducible SI
+9. Generar el paquete: XML de reemplazo con concepto 2
+10. Ahora entra Sofia (socia)
+11. Abrir la correccion ENC-25-008-C1
+12. Aprobar la emision de la correccion
+13. Ahora entra Andres (gerente del encargo)
+14. Abrir la correccion ENC-25-008-C1
+15. Publicar la correccion: el cliente ya puede presentarla
+16. Ahora entra Rosa (administradora del cliente)
+17. En el portal, paso 3 de la correccion: Cargar acuses
+18. Pulsar Cargar acuse de la DI
+19. Elegir el archivo del acuse
+20. Escribir el numero del formulario
+21. Escribir la fecha de presentacion
+22. Cargar el acuse: la DI original queda Corregida
 
 **Resultado obtenido:** CUMPLE - Correccion ENC-25-008-C1 enlazada - original al crear: Presentada - operaciones del original 2 de 2, de la correccion 3 - Sancion por lo omitido ($ 480.000.000): $ 3.120.000, ya con la reduccion del 50 % (260-11 B6) [Verificar con asesor] - XML concepto 2 - aprobo Sofia Socia - acuse cargado por Rosa Farma - DI original: Corregida
 
@@ -2993,13 +3151,13 @@ Casilla 86
 ### S14 - Lista de chequeo R1125: una regla que incumple bloquea el paquete DI (RN-PT-50)
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** Diego agrega a INDUSTRIAS MUESTRA un vinculado de zona franca con pais Estados Unidos: R1125-12 incumple y el paquete 1125 no se genera. Corrige el pais y el paquete sale.
+- **Contexto:** Diego agrega a INDUSTRIAS MUESTRA un vinculado de zona franca con pais Estados Unidos: R1125-12 incumple y el paquete 1125 no se genera. Corrige el pais, escribe el NIT y el paquete sale.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Paquete bloqueado con R1125-12; con pais Colombia (zona franca) queda Generado.
+- **Esperado:** Paquete bloqueado con R1125-12; con pais Colombia (zona franca) y NIT queda Generado.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
-1. Abrir la matriz de INDUSTRIAS MUESTRA: lista R1125-01 a 15 sin incumplimientos
+1. Abrir la matriz de INDUSTRIAS MUESTRA: lista de reglas R1125 sin incumplimientos
 2. R1125-12 no aplica: no hay vinculados de zona franca (mirar)
 3. Ir a Vinculados
 4. Agregar un vinculado
@@ -3008,8 +3166,9 @@ Casilla 86
 7. Intentar generar el paquete 1125: bloqueado
 8. Ir a Vinculados
 9. Corregir el pais a Colombia (zona franca)
-10. Volver a la matriz: R1125-12 cumple
-11. Generar el paquete 1125
+10. Escribir su NIT: con vinculacion 6 va documento 31
+11. Volver a la matriz: R1125-12 cumple
+12. Generar el paquete 1125
 
 **Resultado obtenido:** CUMPLE - Paquete Generado - R1125 sin incumplimientos
 
@@ -3097,7 +3256,7 @@ Casilla 86
 3. Fuera del rango: ajuste a la mediana (casilla 86) (mirar)
 4. El ajuste se compara con los egresos del tipo; con TU no hay ajustes proporcionales (mirar)
 
-**Resultado obtenido:** CUMPLE - 5 filas fijas - Egresos con vinculados del tipo 30 (30 Compra de inventarios para produccion): $ 2.600.000
+**Resultado obtenido:** CUMPLE - 5 filas fijas - Egresos con vinculados del tipo 30 (30 Compra neta de inventarios para produccion): $ 2.60
 
 ### S20 - EEFF segmentados: certificacion, firma del RL y hojas de trabajo o el analisis no queda completo (RN-PT-71)
 
@@ -3394,29 +3553,29 @@ Casilla 86
 
 ## Entregables y operacion
 
-### OP01 - El XML descargado pasa los 15 chequeos antes de presentarlo
+### OP01 - El XML descargado pasa la revision del archivo antes de presentarlo
 
 - **Lo hace:** Diego Documentador (T-DOC)
-- **Contexto:** Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.
+- **Contexto:** Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura del Anexo T6.3, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** 15 chequeos sin errores (los que no aplican dicen por que).
+- **Esperado:** Todos los chequeos sin errores (los que no aplican dicen por que).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
 1. Abrir INDUSTRIAS MUESTRA - Matriz de operaciones
-2. Ver el XML 1125 de ejemplo
+2. Ver el XML del formato 1125
 3. Descargarlo (simulado): aparece "Chequear este XML"
-4. Chequear este XML: 15 de 15 sin errores
+4. Chequear este XML: sin errores
 5. Cada chequeo con su detalle: estructura, R1125 y cuadre con la matriz (mirar)
 
-**Resultado obtenido:** CUMPLE - 15 de 15 sin errores
+**Resultado obtenido:** CUMPLE - 21 chequeos sin errores
 
 ### OP02 - XML desactualizado: la matriz cambio despues de descargarlo
 
 - **Lo hace:** Diego Documentador (T-DOC)
 - **Contexto:** Diego descarga el XML y luego agrega una operacion a la matriz. Al chequear el archivo descargado, el sistema avisa que ya no corresponde a la matriz vigente; lo regenera desde la matriz.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores.
+- **Esperado:** Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: sin errores.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -3426,17 +3585,18 @@ Casilla 86
 4. Cerrar el XML
 5. Pulsar Operacion: fila nueva en la matriz
 6. Escribir el monto: $ 500 millones
-7. Chequear el XML descargado: no coincide con la matriz vigente
-8. Regenerar y descargar desde la matriz: 15 de 15 sin errores
+7. Responder la casilla 66 de la fila nueva: Deducible SI
+8. Chequear el XML descargado: no coincide con la matriz vigente
+9. Regenerar y descargar desde la matriz: sin errores
 
-**Resultado obtenido:** CUMPLE - 15 de 15 sin errores - XML con 4 registros
+**Resultado obtenido:** CUMPLE - 21 chequeos sin errores - XML con 4 registros
 
-### OP03 - Un XML armado en otro sistema no pasa el chequeo
+### OP03 - Un XML armado en otro sistema no pasa la revision del archivo
 
 - **Lo hace:** Andres Gerente (T-GER)
-- **Contexto:** Andres trae el XML que armo el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo chequea antes de presentarlo.
+- **Contexto:** Andres trae el XML que armo el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo revisa antes de entregarlo al cliente.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** 3 de 15 incumplen: codificacion UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14).
+- **Esperado:** 4 chequeos incumplen: codificacion UTF-8, un egreso con el monto en la casilla 66 en vez de SI o NO (R1125-03), un vinculado con identificacion fiscal puesto con documento 43 (R1125-11) y CantReg que no cuadra (R1125-14).
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -3444,10 +3604,11 @@ Casilla 86
 2. Cargar un XML para chequear
 3. Elegir el archivo del sistema anterior
 4. X02: declara UTF-8 y debe ser ISO-8859-1 (mirar)
-5. R1125-11: un extranjero con su ID tributario, no con la serie 444444001 (mirar)
-6. R1125-14: CantReg dice 4 y hay 3 registros (mirar)
+5. R1125-03: la casilla 66 trae un monto y solo admite SI o NO (mirar)
+6. R1125-11: documento 43 con el numero fiscal del vinculado; con identificacion va 42 (mirar)
+7. R1125-14: CantReg dice 4 y hay 3 registros (mirar)
 
-**Resultado obtenido:** CUMPLE - 3 de 15 incumplen
+**Resultado obtenido:** CUMPLE - 4 de 21 chequeos incumplen
 
 ### OP04 - La bitacora guarda la hora y la muestra en hora Colombia o en UTC
 

@@ -1537,7 +1537,7 @@ window.HISTORIAS = [
     "cap": "t1-078",
     "actor": "Documentador",
     "titulo": "Paquete bloqueado",
-    "texto": "Pulsa \xabGenerar paquete\xbb. No se genera: con el m\xe9todo TU falta el indicador de rentabilidad (PLI) en dos operaciones (regla R1125-07, error A).",
+    "texto": "Pulsa \xabGenerar paquete\xbb. No se genera: con el m\xe9todo TU falta el indicador de rentabilidad (PLI) en dos operaciones (regla R1125-07, error A) y nadie ha respondido todav\xeda la casilla 88 del formato.",
     "a": [
      [
       "click",
@@ -1578,6 +1578,27 @@ window.HISTORIAS = [
    {
     "cap": "t1-080",
     "actor": "Documentador",
+    "titulo": "Casillas 87 y 88 del formato",
+    "texto": "Debajo de la matriz est\xe1n los datos del encargo que van en cada registro del 1125. La casilla 87 (reestructuraci\xf3n) ya la respondi\xf3 el cliente en su F1; la 88 (acuerdo de costos compartidos) la responde Diego con lo que confirm\xf3 el cliente: NO. El sistema no la llena por su cuenta.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "pick",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-26"
+   },
+   {
+    "cap": "t1-081",
+    "actor": "Documentador",
     "titulo": "Paquete del 1125",
     "texto": "Pulsa otra vez \xabGenerar paquete\xbb: el sistema arma el paquete del formato 1125 con el total del F120 y su estado.",
     "a": [
@@ -1597,10 +1618,27 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-081",
+    "cap": "t1-082",
     "actor": "Documentador",
-    "titulo": "XML ilustrativo",
-    "texto": "Abre el XML 1125: es ilustrativo, no se presenta, y su estructura est\xe1 por verificar contra el Anexo T6.3. Lo descarga para revisi\xf3n.",
+    "titulo": "Tabla del formato 1125",
+    "texto": "Abre \xabTabla 1125\xbb: un registro por operaci\xf3n, con el n\xfamero de cada casilla. Los egresos llevan la casilla 66 que trajo el archivo del cliente, el pr\xe9stamo su principal, su saldo y su tasa, y las casillas que no aplican a un registro quedan vac\xedas.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-26"
+   },
+   {
+    "cap": "t1-083",
+    "actor": "Documentador",
+    "titulo": "XML del formato 1125",
+    "texto": "Cierra la tabla y abre el XML 1125: sigue la estructura del anexo t\xe9cnico de la DIAN (un registro item por operaci\xf3n). El aviso dice lo que falta para un archivo real: la tabla de pa\xedses de la DIAN y pasarlo por el prevalidador. Lo descarga para revisi\xf3n; quien lo presenta es el cliente.",
     "a": [
      [
       "look",
@@ -1622,7 +1660,7 @@ window.HISTORIAS = [
     "cu": "cu-27"
    },
    {
-    "cap": "t1-082",
+    "cap": "t1-084",
     "actor": "Documentador",
     "titulo": "An\xe1lisis sin comparables",
     "texto": "En An\xe1lisis, el encargo nuevo no tiene comparables. Diego pulsa \xabImportar de la base (simulado)\xbb: la consulta a una fuente externa no corre sin autorizaci\xf3n (compuerta C-EXT).",
@@ -1639,7 +1677,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-083",
+    "cap": "t1-085",
     "actor": "Documentador",
     "titulo": "Pide la autorizaci\xf3n",
     "texto": "Escribe para qu\xe9 necesita la consulta y pulsa \xabPedir autorizaci\xf3n\xbb. Quien la pide no se la puede autorizar a s\xed mismo.",
@@ -1656,7 +1694,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-084",
+    "cap": "t1-086",
     "actor": "Gerente",
     "titulo": "El gerente autoriza la consulta",
     "texto": "Andr\xe9s abre el An\xe1lisis: ve la solicitud de Diego con su motivo y la autoriza. Queda escrito qui\xe9n la pidi\xf3 y qui\xe9n la autoriz\xf3.",
@@ -1673,7 +1711,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-085",
+    "cap": "t1-087",
     "actor": "Documentador",
     "titulo": "Comparables con fuente y fecha",
     "texto": "Con la autorizaci\xf3n, Diego importa: se cargan 10 comparables, cada uno con su fuente y la fecha de consulta (RN-PT-65), y aparece el rango intercuartil con el c\xe1lculo literal del DUR 1.2.2.2.4.5. Como el rango cambi\xf3, el paquete del 1125 generado antes queda Desactualizado (RN-PT-81).",
@@ -1694,7 +1732,7 @@ window.HISTORIAS = [
     "cu": "cu-30"
    },
    {
-    "cap": "t1-086",
+    "cap": "t1-088",
     "actor": "Documentador",
     "titulo": "Rechaza un comparable",
     "texto": "Rechaza \xabComparable Diez Inc.\xbb y escribe el motivo: funciones distintas (distribuidor sin planta). El rango se recalcula.",
@@ -1711,10 +1749,10 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-087",
+    "cap": "t1-089",
     "actor": "Sistema",
     "titulo": "Parte analizada fuera del rango",
-    "texto": "El indicador de la parte analizada sale de la hoja 10 de la MAT: MCG = (ingresos \u2212 costos) / costos. Queda por debajo del Q1, as\xed que se calcula el ajuste a la mediana y se indica que va a la casilla 86 del 1125.",
+    "texto": "El indicador de la parte analizada sale de las cifras de la hoja 10 de la MAT: MCG = (ingresos \u2212 costos y gastos) / costos y gastos. Queda por debajo del Q1: el sistema propone el ajuste a la mediana con su f\xf3rmula y lo deja por confirmar. Mientras nadie lo confirme no va a la casilla 86 del 1125.",
     "a": [
      [
       "look",
@@ -1736,7 +1774,49 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "t1-088",
+    "cap": "t1-090",
+    "actor": "Documentador",
+    "titulo": "Revisa la propuesta de ajuste",
+    "texto": "Diego pulsa \xabConfirmar el ajuste\xbb: la ventana repite la cifra propuesta y deja cambiarla, pero solo dejando el soporte.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "t1-091",
+    "actor": "Sistema",
+    "titulo": "Ajuste confirmado",
+    "texto": "Diego confirma la propuesta. Queda qui\xe9n la confirm\xf3 y cu\xe1ndo, y el valor va a la casilla 86 del registro analizado. Si el rango o las cifras cambian, habr\xe1 que confirmarlo de nuevo.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "t1-092",
     "actor": "Documentador",
     "titulo": "F-C3 sin justificar",
     "texto": "Intenta guardar el F-C3 sin justificaci\xf3n ni descarte de los dem\xe1s m\xe9todos: no se guarda (RN-PT-61).",
@@ -1753,7 +1833,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "t1-089",
+    "cap": "t1-093",
     "actor": "Documentador",
     "titulo": "Justifica y descarta",
     "texto": "Escribe la justificaci\xf3n con los cuatro criterios y carga los motivos tipo de la biblioteca para descartar los dem\xe1s m\xe9todos; los revisa.",
@@ -1778,7 +1858,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "t1-090",
+    "cap": "t1-094",
     "actor": "Sistema",
     "titulo": "F-C3 guardado",
     "texto": "El F-C3 queda Guardado: hay al menos 3 comparables aceptados con fuente y el m\xe9todo est\xe1 justificado. Ese chequeo lo calcula el sistema; la consulta externa, en cambio, qued\xf3 autorizada por una persona.",
@@ -1799,7 +1879,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "t1-091",
+    "cap": "t1-095",
     "actor": "Documentador",
     "titulo": "Pagos a una JNC: la contraparte",
     "texto": "Antes de redactar, Diego vuelve a Vinculados: Exportadora Demo Holdings (Bahamas, JNC) recibe pagos del encargo, as\xed que el 3.1 no se redacta hasta documentar sus funciones, activos, riesgos y todos sus costos con soporte (RN-PT-74).",
@@ -1816,7 +1896,7 @@ window.HISTORIAS = [
     "cu": "cu-62"
    },
    {
-    "cap": "t1-092",
+    "cap": "t1-096",
     "actor": "Documentador",
     "titulo": "Contraparte documentada",
     "texto": "Escribe funciones, activos, riesgos y la estructura de costos de la contraparte y adjunta el detalle de costos: el insumo del 3.1 queda completo.",
@@ -1837,7 +1917,7 @@ window.HISTORIAS = [
     "cu": "cu-62"
    },
    {
-    "cap": "t1-093",
+    "cap": "t1-097",
     "actor": "Documentador",
     "titulo": "El \xe1rbol del documento",
     "texto": "En Documento, Diego ve el \xe1rbol del informe local anclado a la versi\xf3n de la biblioteca, con el protocolo y los insumos de cada subt\xedtulo.",
@@ -1862,7 +1942,7 @@ window.HISTORIAS = [
     "cu": "cu-34"
    },
    {
-    "cap": "t1-094",
+    "cap": "t1-098",
     "actor": "Documentador",
     "titulo": "Redacci\xf3n asistida",
     "texto": "En el subt\xedtulo 2.2 pulsa \xabGenerar\xbb: el borrador marca en amarillo cada cifra que debe validarse contra su fuente (marcas de validaci\xf3n).",
@@ -1883,7 +1963,7 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-095",
+    "cap": "t1-099",
     "actor": "Documentador",
     "titulo": "No se aprueba con marcas",
     "texto": "Acepta el borrador e intenta aprobar el subt\xedtulo: no se puede con marcas pendientes (RN-PT-85).",
@@ -1900,7 +1980,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-096",
+    "cap": "t1-100",
     "actor": "Documentador",
     "titulo": "Valida la cifra con su fuente",
     "texto": "Pulsa \xabValidar la cifra\xbb: el sistema le pide, sin nada precargado, el dato que ley\xf3 y el soporte del expediente donde lo ley\xf3. Diego escribe la cifra y elige el soporte.",
@@ -1921,7 +2001,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-097",
+    "cap": "t1-101",
     "actor": "Documentador",
     "titulo": "Subt\xedtulo aprobado",
     "texto": "Sin marcas pendientes, aprueba el subt\xedtulo. El avance del documento sube.",
@@ -1938,7 +2018,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-098",
+    "cap": "t1-102",
     "actor": "Documentador",
     "titulo": "Genera el resto",
     "texto": "Pulsa \xabGenerar todo\xbb: el sistema redacta los dem\xe1s subt\xedtulos con los datos del encargo.",
@@ -1955,7 +2035,7 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-099",
+    "cap": "t1-103",
     "actor": "Documentador",
     "titulo": "Revisa y aprueba cada subt\xedtulo",
     "texto": "Diego valida cada cifra con su fuente del expediente y aprueba los subt\xedtulos uno por uno hasta el 100 %.",
@@ -1972,7 +2052,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-100",
+    "cap": "t1-104",
     "actor": "Documentador",
     "titulo": "Verificaci\xf3n cruzada: un residuo",
     "texto": "Pulsa \xabVerificar\xbb: el sistema cruza el documento con la matriz, el rango y la declaraci\xf3n (cotejo AL-DI) y busca residuos. Encuentra uno: el c\xf3digo de pregunta \xabF3.1\xbb qued\xf3 en el texto del 2.5 (RN-PT-88). El documento no pasa a Candidato.",
@@ -1997,7 +2077,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-101",
+    "cap": "t1-105",
     "actor": "Documentador",
     "titulo": "Quita el residuo",
     "texto": "Pulsa \xabQuitar residuos\xbb: se eliminan del texto los c\xf3digos de pregunta y cualquier nombre de otro cliente de la firma.",
@@ -2010,7 +2090,7 @@ window.HISTORIAS = [
     "cu": "cu-38"
    },
    {
-    "cap": "t1-102",
+    "cap": "t1-106",
     "actor": "Sistema",
     "titulo": "Documento Candidato",
     "texto": "Vuelve a verificar: sin residuos y con el cotejo AL-DI sin diferencias, el documento queda Candidato.",
@@ -2027,7 +2107,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-103",
+    "cap": "t1-107",
     "actor": "Gerente",
     "titulo": "El informe maestro lo prepara el grupo",
     "texto": "El encargo debe informe maestro. Andr\xe9s abre Maestro y CbC y marca que hay un solo informe maestro del grupo: lo prepara la casa matriz y la firma no lo redacta.",
@@ -2044,7 +2124,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-104",
+    "cap": "t1-108",
     "actor": "Documentador",
     "titulo": "Adjunta el informe del grupo",
     "texto": "Diego adjunta al expediente el informe maestro que entreg\xf3 el grupo: los cinco bloques quedan cubiertos por ese documento.",
@@ -2065,7 +2145,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-105",
+    "cap": "t1-109",
     "actor": "Documentador",
     "titulo": "Notificaci\xf3n del pa\xeds por pa\xeds",
     "texto": "El grupo no llega al umbral en Colombia y presenta en otro pa\xeds: la entidad solo notifica qui\xe9n presenta, dentro de la declaraci\xf3n informativa. Diego trae los datos del F6 y escribe el n\xfamero de identificaci\xf3n de la matriz.",
@@ -2086,7 +2166,7 @@ window.HISTORIAS = [
     "cu": "cu-68"
    },
    {
-    "cap": "t1-106",
+    "cap": "t1-110",
     "actor": "Socia",
     "titulo": "La socia decide la compuerta C-AM",
     "texto": "Sof\xeda abre Maestro y CbC: la compuerta C-AM le muestra qu\xe9 insumos del grupo hay. Es una decisi\xf3n suya, no un c\xe1lculo del sistema.",
@@ -2107,7 +2187,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-107",
+    "cap": "t1-111",
     "actor": "Sistema",
     "titulo": "C-AM aprobada",
     "texto": "La compuerta queda aprobada con el nombre de la socia y la fecha.",
@@ -2124,7 +2204,7 @@ window.HISTORIAS = [
     "cu": "cu-65"
    },
    {
-    "cap": "t1-108",
+    "cap": "t1-112",
     "actor": "Calidad",
     "titulo": "Calidad registra un hallazgo",
     "texto": "Carla (calidad) revisa el encargo y abre un hallazgo A de tipo rango: \xabComparable Nueve S.A.\xbb es un comercializador sin planta, no es comparable con un fabricante. Pulsa \xabGuardar\xbb sin elegir el soporte.",
@@ -2149,7 +2229,7 @@ window.HISTORIAS = [
     "cu": "cu-39"
    },
    {
-    "cap": "t1-109",
+    "cap": "t1-113",
     "actor": "Sistema",
     "titulo": "Sin soporte no se guarda",
     "texto": "El hallazgo no se guarda: debe citar el soporte del expediente (RI-nn) que lo evidencia (RN-PT-91).",
@@ -2166,7 +2246,7 @@ window.HISTORIAS = [
     "cu": "cu-39"
    },
    {
-    "cap": "t1-110",
+    "cap": "t1-114",
     "actor": "Calidad",
     "titulo": "Hallazgo abierto",
     "texto": "Elige el soporte del expediente y guarda. El hallazgo queda Abierto y el sem\xe1foro del encargo cambia.",
@@ -2187,7 +2267,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-111",
+    "cap": "t1-115",
     "actor": "Socia",
     "titulo": "Emisi\xf3n bloqueada",
     "texto": "Sof\xeda (socia) intenta aprobar la emisi\xf3n: C-EMI no pasa con un hallazgo A abierto (RN-PT-92).",
@@ -2208,7 +2288,7 @@ window.HISTORIAS = [
     "cu": "cu-42"
    },
    {
-    "cap": "t1-112",
+    "cap": "t1-116",
     "actor": "Documentador",
     "titulo": "El documentador no aprueba la emisi\xf3n",
     "texto": "Diego intenta aprobar la emisi\xf3n \xe9l mismo: no puede, la emisi\xf3n la aprueba el socio y nunca quien document\xf3 (RN-PT-93).",
@@ -2225,7 +2305,7 @@ window.HISTORIAS = [
     "cu": "cu-41"
    },
    {
-    "cap": "t1-113",
+    "cap": "t1-117",
     "actor": "Documentador",
     "titulo": "Tampoco cierra el hallazgo",
     "texto": "Intenta cerrar el hallazgo: tampoco puede. Solo Calidad lo cierra, con evidencia de la correcci\xf3n.",
@@ -2242,7 +2322,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-114",
+    "cap": "t1-118",
     "actor": "Documentador",
     "titulo": "Rechaza el comparable",
     "texto": "Diego corrige la causa: en An\xe1lisis rechaza \xabComparable Nueve S.A.\xbb con su motivo.",
@@ -2259,7 +2339,7 @@ window.HISTORIAS = [
     "cu": "cu-29"
    },
    {
-    "cap": "t1-115",
+    "cap": "t1-119",
     "actor": "Sistema",
     "titulo": "Secciones desactualizadas",
     "texto": "El rango cambi\xf3: las secciones que usan el rango (resumen ejecutivo, 3.10 y conclusi\xf3n) y el paquete de la declaraci\xf3n quedan Desactualizados, y el documento sale de Candidato (RN-PT-81).",
@@ -2288,10 +2368,69 @@ window.HISTORIAS = [
     "cu": "cu-32"
    },
    {
-    "cap": "t1-116",
+    "cap": "t1-120",
+    "actor": "Sistema",
+    "titulo": "El ajuste vuelve a quedar por confirmar",
+    "texto": "En An\xe1lisis, la mediana cambi\xf3 y la confirmaci\xf3n anterior ya no vale: el ajuste aparece otra vez por confirmar, con la propuesta recalculada. Diego pulsa \xabConfirmar el ajuste\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "look",
+      3
+     ],
+     [
+      "click",
+      4
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "t1-121",
+    "actor": "Documentador",
+    "titulo": "Confirma el ajuste nuevo",
+    "texto": "La ventana trae la propuesta calculada con el rango vigente. Diego la confirma.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "t1-122",
+    "actor": "Sistema",
+    "titulo": "Ajuste confirmado con el rango vigente",
+    "texto": "Confirmado: la casilla 86 queda con la cifra del rango nuevo y el informe la tomar\xe1 al regenerar las secciones.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "t1-123",
     "actor": "Documentador",
     "titulo": "Rehace el 3.10",
-    "texto": "Abre el 3.10 y pulsa \xabGenerar\xbb: el nuevo borrador trae el rango recalculado.",
+    "texto": "Vuelve al Documento, abre el 3.10 y pulsa \xabGenerar\xbb: el nuevo borrador trae el rango recalculado y el ajuste confirmado.",
     "a": [
      [
       "look",
@@ -2309,7 +2448,7 @@ window.HISTORIAS = [
     "cu": "cu-35"
    },
    {
-    "cap": "t1-117",
+    "cap": "t1-124",
     "actor": "Documentador",
     "titulo": "Aprueba las tres secciones",
     "texto": "Acepta y aprueba el 3.10, y hace lo mismo con el resumen ejecutivo y la conclusi\xf3n. El avance vuelve al 100 %.",
@@ -2330,7 +2469,7 @@ window.HISTORIAS = [
     "cu": "cu-36"
    },
    {
-    "cap": "t1-118",
+    "cap": "t1-125",
     "actor": "Documentador",
     "titulo": "Verifica de nuevo",
     "texto": "Vuelve a pulsar \xabVerificar\xbb: sin residuos y sin diferencias con la declaraci\xf3n, el documento queda otra vez Candidato.",
@@ -2351,7 +2490,7 @@ window.HISTORIAS = [
     "cu": "cu-37"
    },
    {
-    "cap": "t1-119",
+    "cap": "t1-126",
     "actor": "Documentador",
     "titulo": "Regenera el paquete",
     "texto": "En la Matriz, el paquete del 1125 sigue Desactualizado por los cambios del rango. Diego lo genera de nuevo con el rango vigente.",
@@ -2368,7 +2507,7 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "t1-120",
+    "cap": "t1-127",
     "actor": "Calidad",
     "titulo": "Cierre con evidencia",
     "texto": "Carla verifica la correcci\xf3n y cierra el hallazgo escribiendo la evidencia y el soporte del expediente.",
@@ -2389,7 +2528,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-121",
+    "cap": "t1-128",
     "actor": "Sistema",
     "titulo": "Hallazgo cerrado",
     "texto": "El hallazgo queda Cerrado, con qui\xe9n, cu\xe1ndo y la evidencia; el sem\xe1foro se recalcula.",
@@ -2406,7 +2545,7 @@ window.HISTORIAS = [
     "cu": "cu-40"
    },
    {
-    "cap": "t1-122",
+    "cap": "t1-129",
     "actor": "Socia",
     "titulo": "La socia aprueba la emisi\xf3n",
     "texto": "Sof\xeda aprueba la emisi\xf3n: sin hallazgos A abiertos, sin residuos, con el documento en Candidato, el informe maestro cubierto, la notificaci\xf3n completa y las compuertas C-AM y C-EXT decididas, la compuerta C-EMI pasa. Si algo de eso cambia despu\xe9s, la aprobaci\xf3n se cae.",
@@ -2423,7 +2562,7 @@ window.HISTORIAS = [
     "cu": "cu-42"
    },
    {
-    "cap": "t1-123",
+    "cap": "t1-130",
     "actor": "Socia",
     "titulo": "Exposici\xf3n si se presenta tarde",
     "texto": "Antes de publicar, Sof\xeda calcula la exposici\xf3n del cliente si presentara 12 d\xedas h\xe1biles tarde, con la reducci\xf3n del art\xedculo 640 del ET (se paga el 50 %): la sanci\xf3n sale con su base, su m\xednimo y su fuente legal. Es una estimaci\xf3n de exposici\xf3n, no una liquidaci\xf3n.",
@@ -2448,7 +2587,7 @@ window.HISTORIAS = [
     "cu": "cu-45"
    },
    {
-    "cap": "t1-124",
+    "cap": "t1-131",
     "actor": "Gerente",
     "titulo": "Publicar al cliente",
     "texto": "Andr\xe9s publica los entregables al portal del cliente desde la pesta\xf1a Documento.",
@@ -2461,7 +2600,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-125",
+    "cap": "t1-132",
     "actor": "Sistema",
     "titulo": "Entregables publicados",
     "texto": "Quedan publicados con su versi\xf3n y huella. Al cliente le llega un aviso sin adjuntos.",
@@ -2478,7 +2617,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-126",
+    "cap": "t1-133",
     "actor": "Cliente",
     "titulo": "El cliente descarga",
     "texto": "Nicol\xe1s abre el paso 2 de su encargo, \xabVer entregables\xbb, y genera el enlace de descarga: vence a los 15 minutos (RN-PT-97).",
@@ -2499,7 +2638,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-127",
+    "cap": "t1-134",
     "actor": "Cliente",
     "titulo": "Enlace vencido",
     "texto": "Descarga el archivo. Pasan 16 minutos (reloj simulado) e intenta descargar de nuevo con el mismo enlace: ya venci\xf3 y queda en la bit\xe1cora.",
@@ -2516,7 +2655,7 @@ window.HISTORIAS = [
     "cu": "cu-43"
    },
    {
-    "cap": "t1-128",
+    "cap": "t1-135",
     "actor": "Cliente",
     "titulo": "Acuse de la declaraci\xf3n",
     "texto": "Tras presentar en el portal de la DIAN, Nicol\xe1s pasa al paso 3 del encargo y pulsa \xabCargar acuse\xbb en la declaraci\xf3n informativa. El di\xe1logo le dice qu\xe9 se espera: el formulario, el NIT, el a\xf1o y la versi\xf3n publicada. Por error elige el acuse de otra declaraci\xf3n (un formulario 110 del a\xf1o anterior), y escribe el n\xfamero y la fecha de presentaci\xf3n.",
@@ -2545,7 +2684,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-129",
+    "cap": "t1-136",
     "actor": "Sistema",
     "titulo": "Acuse rechazado",
     "texto": "El sistema compara el archivo con la obligaci\xf3n: no es el formulario, ni el NIT, ni el a\xf1o. No lo acepta, la obligaci\xf3n sigue sin presentar y el rechazo queda en la bit\xe1cora.",
@@ -2562,7 +2701,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-130",
+    "cap": "t1-137",
     "actor": "Cliente",
     "titulo": "Acuse correcto",
     "texto": "Elige el archivo que s\xed corresponde y lo carga: la declaraci\xf3n informativa queda Presentada, con el acuse guardado en el expediente y ligado a la versi\xf3n publicada. El pa\xeds por pa\xeds queda notificado con ese mismo acuse, porque viaja dentro de la declaraci\xf3n.",
@@ -2579,7 +2718,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-131",
+    "cap": "t1-138",
     "actor": "Cliente",
     "titulo": "Todas las obligaciones presentadas",
     "texto": "Carga igual los acuses del informe local y del informe maestro. El pa\xeds por pa\xeds no tiene acuse propio: qued\xf3 notificado dentro de la declaraci\xf3n. Con todos los acuses, el encargo queda Presentado.",
@@ -2600,7 +2739,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-132",
+    "cap": "t1-139",
     "actor": "Gerente",
     "titulo": "Bit\xe1cora completa",
     "texto": "Andr\xe9s abre la bit\xe1cora: cada paso de la temporada qued\xf3 registrado con qui\xe9n y cu\xe1ndo, desde la creaci\xf3n hasta el \xfaltimo acuse.",
@@ -2617,7 +2756,7 @@ window.HISTORIAS = [
     "cu": "cu-44"
    },
    {
-    "cap": "t1-133",
+    "cap": "t1-140",
     "actor": "Gerente",
     "titulo": "Tablero al final",
     "texto": "En el tablero de tareas las tarjetas del encargo quedaron en la columna Presentado.",
@@ -2630,7 +2769,7 @@ window.HISTORIAS = [
     "cu": "cu-21"
    },
    {
-    "cap": "t1-134",
+    "cap": "t1-141",
     "actor": "Socia",
     "titulo": "La grilla de encargos",
     "texto": "Sof\xeda busca el encargo en la grilla de encargos: lo ve en etapa Presentado, con su avance, sem\xe1foro y operaciones con vinculados.",
@@ -2647,7 +2786,7 @@ window.HISTORIAS = [
     "cu": "cu-14"
    },
    {
-    "cap": "t1-135",
+    "cap": "t1-142",
     "actor": "Calidad",
     "titulo": "Mejora continua",
     "texto": "En la Biblioteca, Carla ve los hallazgos que se repiten entre encargos. El de rango del encargo nuevo ya suma 2 encargos; al llegar a 3 se enciende la alerta y se puede proponer la mejora a la biblioteca.",
@@ -2664,7 +2803,7 @@ window.HISTORIAS = [
     "cu": "cu-47"
    },
    {
-    "cap": "t1-136",
+    "cap": "t1-143",
     "actor": "Socia",
     "titulo": "Cartera de la firma",
     "texto": "Sof\xeda ve la cartera: el encargo nuevo suma en Presentados y sale de los vencimientos pendientes.",
@@ -4239,7 +4378,7 @@ window.HISTORIAS = [
   "tipo": "historia",
   "titulo": "Matriz de operaciones y paquete del formato 1125",
   "perfil": "firma",
-  "resumen": "El documentador revisa la matriz de EMPRESA DEMO con cada validaci\xf3n ubicada en su celda, importa un Excel con una tasa mal escalada, corrige el principal de un pr\xe9stamo y no puede generar el paquete 1125 hasta completar el Tax ID de un vinculado. Luego ve los totales de las casillas 27 a 33 y el XML de ejemplo.",
+  "resumen": "El documentador revisa la matriz de EMPRESA DEMO con cada validaci\xf3n ubicada en su celda, importa un Excel con una tasa mal escalada, corrige el principal de un pr\xe9stamo y no puede generar el paquete 1125 hasta completar el Tax ID de un vinculado. Tampoco se genera sin confirmar el ajuste a la mediana. Luego ve los totales de las casillas 27 a 33, la tabla del formato y el XML armado seg\xfan el anexo t\xe9cnico.",
   "ficha": "EMPRESA DEMO S.A.S. \xb7 matriz de operaciones \xb7 formato 1125 v13",
   "pasos": [
    {
@@ -4340,7 +4479,7 @@ window.HISTORIAS = [
     "cap": "h7-07",
     "actor": "Documentador",
     "titulo": "Paquete 1125 bloqueado",
-    "texto": "Pulsa \xabPaquete 1125\xbb: no se genera mientras un vinculado no tenga Tax ID.",
+    "texto": "Pulsa \xabPaquete 1125\xbb: no se genera. Dos reglas incumplen: un vinculado no tiene Tax ID (R1125-11) y el ajuste a la mediana est\xe1 sin confirmar (R1125-10).",
     "a": [
      [
       "click",
@@ -4357,7 +4496,7 @@ window.HISTORIAS = [
     "cap": "h7-08",
     "actor": "Documentador",
     "titulo": "Completa el Tax ID",
-    "texto": "En Vinculados escribe el Tax ID de Demo Envases M\xe9xico y vuelve a pulsar \xabPaquete 1125\xbb.",
+    "texto": "En Vinculados escribe el Tax ID de Demo Envases M\xe9xico: con identificaci\xf3n fiscal sale con documento 42. Si de verdad no la tuviera, el gerente lo declarar\xeda con su motivo y saldr\xeda con documento 43. Luego va a An\xe1lisis econ\xf3mico.",
     "a": [
      [
       "fill",
@@ -4372,9 +4511,68 @@ window.HISTORIAS = [
    },
    {
     "cap": "h7-09",
+    "actor": "Documentador",
+    "titulo": "Falta confirmar el ajuste",
+    "texto": "Queda la otra regla: en An\xe1lisis econ\xf3mico el sistema propone el ajuste a la mediana con su f\xf3rmula y lo deja por confirmar. Diego pulsa \xabConfirmar el ajuste\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "h7-10",
+    "actor": "Documentador",
+    "titulo": "Confirma la propuesta",
+    "texto": "La ventana repite la cifra propuesta. Diego la confirma tal cual; si la cambiara, tendr\xeda que dejar el soporte.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "click",
+      2
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "h7-11",
+    "actor": "Sistema",
+    "titulo": "Ajuste confirmado",
+    "texto": "El ajuste queda confirmado con el nombre de Diego y la fecha, y va a la casilla 86. Ya no hay reglas que incumplan: pulsa \xabPaquete 1125\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "h7-12",
     "actor": "Sistema",
     "titulo": "Paquete y totales 27 a 33",
-    "texto": "El paquete queda Generado (simulado). En la matriz aparecen los totales de las casillas 27 a 33, que cuadran con la hoja 2 (regla R1125-14). ECOREX no presenta nada ante la DIAN.",
+    "texto": "El paquete queda Generado (simulado). En la matriz aparecen los totales de las casillas 27 a 33, sumados de los mismos registros. ECOREX no presenta nada ante la DIAN.",
     "a": [
      [
       "look",
@@ -4388,10 +4586,27 @@ window.HISTORIAS = [
     "cu": "cu-26"
    },
    {
-    "cap": "h7-10",
-    "actor": "Gerente",
-    "titulo": "XML de ejemplo",
-    "texto": "Pulsa \xabXML 1125 de ejemplo\xbb: ve el nombre del archivo (Dmuisca_\u2026), la cabecera y una l\xednea por operaci\xf3n. Est\xe1 marcado SIMULACI\xd3N: no se presenta y su estructura est\xe1 por verificar contra el Anexo T6.3.",
+    "cap": "h7-13",
+    "actor": "Documentador",
+    "titulo": "Tabla del formato 1125",
+    "texto": "Pulsa \xabTabla 1125\xbb: un registro por operaci\xf3n con el n\xfamero de cada casilla. El rango, el indicador y el ajuste confirmado salen solo en el registro del tipo de operaci\xf3n analizado; el vinculado con Tax ID va con documento 42.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ],
+    "cu": "cu-26"
+   },
+   {
+    "cap": "h7-14",
+    "actor": "Documentador",
+    "titulo": "XML del formato 1125",
+    "texto": "Cierra la tabla y pulsa \xabXML 1125\xbb: ve el nombre del archivo (Dmuisca_\u2026), la cabecera y un registro item por operaci\xf3n, como pide el anexo t\xe9cnico. El aviso dice lo que falta para un archivo real: la tabla de pa\xedses de la DIAN y el prevalidador. Lo presenta el cliente, no la firma.",
     "a": [
      [
       "look",
@@ -4413,7 +4628,7 @@ window.HISTORIAS = [
     "cu": "cu-27"
    },
    {
-    "cap": "h7-11",
+    "cap": "h7-15",
     "actor": "Sistema",
     "titulo": "Descarga registrada",
     "texto": "La descarga (simulada) queda en la bit\xe1cora con el nombre del archivo.",
@@ -4432,7 +4647,7 @@ window.HISTORIAS = [
   "tipo": "historia",
   "titulo": "An\xe1lisis econ\xf3mico: rango, ajuste a la mediana y F-C3",
   "perfil": "firma",
-  "resumen": "El documentador revisa los comparables y el rango intercuartil calculado como dice el DUR, ve el ajuste a la mediana (casilla 86), rechaza un comparable con motivo y guarda el F-C3: sin descartar los dem\xe1s m\xe9todos no se guarda.",
+  "resumen": "El documentador revisa los comparables y el rango intercuartil calculado como dice el DUR, ve la propuesta de ajuste a la mediana, rechaza un comparable con motivo, confirma el ajuste (casilla 86) y guarda el F-C3: sin descartar los dem\xe1s m\xe9todos no se guarda.",
   "ficha": "EMPRESA DEMO S.A.S. e INDUSTRIAS MUESTRA S.A. \xb7 m\xe9todo TU / MCG",
   "pasos": [
    {
@@ -4455,8 +4670,8 @@ window.HISTORIAS = [
    {
     "cap": "h8-02",
     "actor": "Sistema",
-    "titulo": "Rango y ajuste",
-    "texto": "El rango se calcula paso a paso (Q1 4,30; mediana 7,15; Q3 9,45). La parte analizada (3,00 %) queda fuera y el sistema calcula el ajuste a la mediana, que va a la casilla 86 del formato 1125.",
+    "titulo": "Rango y propuesta de ajuste",
+    "texto": "El rango se calcula paso a paso (Q1 4,30; mediana 7,15; Q3 9,45). El indicador de la parte analizada sale de sus cifras (3,00 %) y queda fuera: el sistema propone el ajuste a la mediana con su f\xf3rmula. Mientras nadie lo confirme no va a la casilla 86 del formato 1125.",
     "a": [
      [
       "look",
@@ -4469,6 +4684,10 @@ window.HISTORIAS = [
      [
       "look",
       3
+     ],
+     [
+      "look",
+      4
      ]
     ],
     "cu": "cu-30"
@@ -4494,7 +4713,49 @@ window.HISTORIAS = [
     "cap": "h8-04",
     "actor": "Sistema",
     "titulo": "Rango recalculado",
-    "texto": "Con 9 comparables la mediana pasa a 6,80 y el ajuste se recalcula. El motivo queda en la bit\xe1cora.",
+    "texto": "Con 9 comparables la mediana pasa a 6,80 y la propuesta de ajuste se recalcula. El motivo queda en la bit\xe1cora. Diego pulsa \xabConfirmar el ajuste\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "h8-05",
+    "actor": "Documentador",
+    "titulo": "Confirma el ajuste",
+    "texto": "La ventana repite la propuesta del sistema para el indicador MCG y deja cambiar la cifra solo con soporte. Diego la confirma.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ],
+     [
+      "click",
+      3
+     ]
+    ],
+    "cu": "cu-31"
+   },
+   {
+    "cap": "h8-06",
+    "actor": "Sistema",
+    "titulo": "Casilla 86 confirmada",
+    "texto": "El ajuste queda confirmado con nombre y fecha y va a la casilla 86 del registro analizado. Si despu\xe9s cambia el rango o una cifra, la confirmaci\xf3n deja de valer y hay que darla de nuevo.",
     "a": [
      [
       "look",
@@ -4508,7 +4769,7 @@ window.HISTORIAS = [
     "cu": "cu-31"
    },
    {
-    "cap": "h8-05",
+    "cap": "h8-07",
     "actor": "Documentador",
     "titulo": "F-C3 sin descarte: no",
     "texto": "En INDUSTRIAS MUESTRA escribe la justificaci\xf3n del m\xe9todo con los cuatro criterios y pulsa \xabGuardar F-C3\xbb sin descartar los dem\xe1s m\xe9todos: no se guarda (RN-PT-61).",
@@ -4529,7 +4790,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "h8-06",
+    "cap": "h8-08",
     "actor": "Documentador",
     "titulo": "Motivos tipo y guarda",
     "texto": "Pulsa \xabMotivos tipo de la biblioteca\xbb: llena el porqu\xe9 de cada m\xe9todo descartado. Los revisa y pulsa \xabGuardar F-C3\xbb.",
@@ -4550,7 +4811,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "h8-07",
+    "cap": "h8-09",
     "actor": "Sistema",
     "titulo": "F-C3 guardado",
     "texto": "El F-C3 queda Guardado y el chequeo autom\xe1tico del an\xe1lisis pasa a verde: lo calcula el sistema, no es una compuerta que apruebe una persona.",
@@ -4567,7 +4828,7 @@ window.HISTORIAS = [
     "cu": "cu-28"
    },
    {
-    "cap": "h8-08",
+    "cap": "h8-10",
     "actor": "Sistema",
     "titulo": "Comparable sin fuente",
     "texto": "Si agrega un comparable sin fuente ni fecha, el chequeo del an\xe1lisis vuelve a quedar incompleto (RN-PT-65) y la emisi\xf3n no se puede aprobar.",
@@ -6664,7 +6925,7 @@ window.HISTORIAS = [
   "tipo": "historia",
   "titulo": "Entregables y operaci\xf3n",
   "perfil": "firma",
-  "resumen": "Antes de presentar, el XML 1125 se chequea como archivo: estructura, reglas R1125 que se ven en el XML y cuadre con la matriz vigente; tambi\xe9n uno armado en otro sistema. La bit\xe1cora guarda la hora y la muestra en hora Colombia o en UTC. Cuando la socia sale de vacaciones registra su suplencia, y la aprobaci\xf3n de la emisi\xf3n se puede dar desde el celular con un enlace personal.",
+  "resumen": "Antes de presentar, el XML 1125 se revisa como archivo: estructura del anexo t\xe9cnico, reglas R1125 que se ven en el XML y cuadre con la matriz vigente; tambi\xe9n uno armado en otro sistema. La bit\xe1cora guarda la hora y la muestra en hora Colombia o en UTC. Cuando la socia sale de vacaciones registra su suplencia, y la aprobaci\xf3n de la emisi\xf3n se puede dar desde el celular con un enlace personal.",
   "ficha": "INDUSTRIAS MUESTRA S.A. \xb7 ENC-25-003 \xb7 TECNOLOG\xcdA SIMULADA S.A.S. \xb7 ENC-25-006 \xb7 Equipo y suplencias",
   "pasos": [
    {
@@ -6691,8 +6952,8 @@ window.HISTORIAS = [
    {
     "cap": "h16-02",
     "actor": "Documentador",
-    "titulo": "El XML de ejemplo",
-    "texto": "El XML ilustrativo (no se presenta) trae el encabezado y un registro por operaci\xf3n. Pulsa \xabDescargar (simulado)\xbb.",
+    "titulo": "El XML del formato 1125",
+    "texto": "El XML trae la cabecera y un registro item por operaci\xf3n, como pide el anexo t\xe9cnico. Pulsa \xabDescargar (simulado)\xbb.",
     "a": [
      [
       "look",
@@ -6725,8 +6986,8 @@ window.HISTORIAS = [
    {
     "cap": "h16-04",
     "actor": "Documentador",
-    "titulo": "15 de 15 sin errores",
-    "texto": "El resultado: 15 chequeos, cada uno con su detalle. Los que no tienen registros a los que aplicar dicen \xabNo aplica\xbb.",
+    "titulo": "Sin errores",
+    "texto": "El resultado: cada chequeo con su detalle. Los que no tienen registros a los que aplicar dicen \xabNo aplica\xbb. La revisi\xf3n no reemplaza al prevalidador de la DIAN.",
     "a": [
      [
       "look",
@@ -6755,8 +7016,8 @@ window.HISTORIAS = [
    {
     "cap": "h16-06",
     "actor": "Gerente",
-    "titulo": "3 de 15 incumplen",
-    "texto": "El archivo no se presenta as\xed: declara UTF-8, un extranjero va con su ID tributario y no con la serie 444444001 (R1125-11) y CantReg no cuadra (R1125-14).",
+    "titulo": "4 chequeos incumplen",
+    "texto": "El archivo no se presenta as\xed: declara UTF-8, trae un monto en la casilla 66 donde solo va SI o NO (R1125-03), pone documento 43 a un vinculado que s\xed tiene identificaci\xf3n fiscal (R1125-11) y CantReg no cuadra (R1125-14).",
     "a": [
      [
       "look",
@@ -6773,6 +7034,10 @@ window.HISTORIAS = [
      [
       "look",
       4
+     ],
+     [
+      "look",
+      5
      ]
     ],
     "cu": "cu-69"
@@ -9794,7 +10059,7 @@ window.HISTORIAS = [
   ],
   "titulo": "D02 \xb7 Vinculado sin Tax ID bloquea el paquete 1125",
   "perfil": "firma",
-  "resumen": "Demo Envases M\xe9xico no tiene Tax ID: es error A de la matriz.",
+  "resumen": "Demo Envases M\xe9xico tiene identificaci\xf3n fiscal, pero nadie la escribi\xf3: es error A de la matriz (RN-PT-31) y la regla R1125-11 incumple.",
   "ficha": "Caso automatizado D02 \xb7 Matriz de operaciones \xb7 empieza Diego (T-DOC)",
   "esperado": "El paquete 1125 no se genera; con el Tax ID se genera (simulado).",
   "verif": {
@@ -9807,7 +10072,7 @@ window.HISTORIAS = [
     "cap": "cD02-00",
     "actor": "Diego (T-DOC)",
     "titulo": "As\xed arranca",
-    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "texto": "El ajuste a la mediana de EMPRESA DEMO ya est\xe1 confirmado; entra Diego. El caso no hace nada antes de este punto.",
     "a": []
    },
    {
@@ -9960,14 +10225,14 @@ window.HISTORIAS = [
   "roles": [
    "T-DOC"
   ],
-  "titulo": "E01 \xb7 Rango intercuartil literal y ajuste a la mediana",
+  "titulo": "E01 \xb7 Rango intercuartil literal y propuesta de ajuste a la mediana",
   "perfil": "firma",
   "resumen": "10 comparables aceptados (uno rechazado). La parte analizada obtuvo 3,00 %.",
   "ficha": "Caso automatizado E01 \xb7 An\xe1lisis econ\xf3mico \xb7 empieza Diego (T-DOC)",
-  "esperado": "Q1 4,30 \xb7 mediana 7,15 \xb7 Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86).",
+  "esperado": "Q1 4,30 \xb7 mediana 7,15 \xb7 Q3 9,45; fuera del rango: el sistema propone el ajuste a la mediana con su f\xf3rmula y lo deja por confirmar (casilla 86).",
   "verif": {
    "ok": true,
-   "txt": "Q1 4,30 \xb7 Med 7,15 \xb7 Q3 9,45",
+   "txt": "Q1 4,30 \xb7 Med 7,15 \xb7 Q3 9,45 \xb7 propuesta $ 176.625.758, por confirmar",
    "errs": []
   },
   "pasos": [
@@ -10017,8 +10282,8 @@ window.HISTORIAS = [
    {
     "cap": "cE01-03",
     "actor": "Diego (T-DOC)",
-    "titulo": "Ver el ajuste calculado",
-    "texto": "Se mira lo marcado: ver el ajuste calculado.",
+    "titulo": "El indicador de la parte analizada sale de sus cifras: 3,00 %",
+    "texto": "Se mira lo marcado: el indicador de la parte analizada sale de sus cifras: 3,00 %.",
     "a": [
      [
       "look",
@@ -10028,9 +10293,21 @@ window.HISTORIAS = [
    },
    {
     "cap": "cE01-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ver la propuesta de ajuste con su f\xf3rmula",
+    "texto": "Se mira lo marcado: ver la propuesta de ajuste con su f\xf3rmula.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE01-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Q1 4,30 \xb7 mediana 7,15 \xb7 Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86). Resultado obtenido: Q1 4,30 \xb7 Med 7,15 \xb7 Q3 9,45.",
+    "texto": "Resultado esperado: Q1 4,30 \xb7 mediana 7,15 \xb7 Q3 9,45; fuera del rango: el sistema propone el ajuste a la mediana con su f\xf3rmula y lo deja por confirmar (casilla 86). Resultado obtenido: Q1 4,30 \xb7 Med 7,15 \xb7 Q3 9,45 \xb7 propuesta $ 176.625.758, por confirmar.",
     "a": [
      [
       "look",
@@ -18415,14 +18692,14 @@ window.HISTORIAS = [
   "roles": [
    "T-DOC"
   ],
-  "titulo": "D04 \xb7 Paquete 1125: totales de las casillas 27 a 33 y XML de ejemplo",
+  "titulo": "D04 \xb7 Paquete 1125: totales de las casillas 27 a 33, tabla del formato y XML seg\xfan el anexo",
   "perfil": "firma",
-  "resumen": "Se genera el paquete de INDUSTRIAS MUESTRA y se abre el XML ilustrativo.",
+  "resumen": "Se genera el paquete de INDUSTRIAS MUESTRA, se abre la tabla del formato 1125 y luego el XML que arma el sistema.",
   "ficha": "Caso automatizado D04 \xb7 Matriz de operaciones \xb7 empieza Diego (T-DOC)",
-  "esperado": "Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACI\xd3N y \"no se presenta\".",
+  "esperado": "Totales 27 a 33 sumados de la matriz; tabla con un registro por operaci\xf3n y sus casillas; XML con registros item, nombre Dmuisca y el aviso de lo que falta para un archivo real.",
   "verif": {
    "ok": true,
-   "txt": "Dmuisca_010112513202600000001.xml \xb7 casilla 27 = 3 \xb7 casilla 29 = $ 6.300.000.000",
+   "txt": "Dmuisca_010112513202600000001.xml \xb7 3 registros item \xb7 casilla 27 = 3 \xb7 casilla 29 = $ 6.300.000.000",
    "errs": []
   },
   "pasos": [
@@ -18488,8 +18765,8 @@ window.HISTORIAS = [
    {
     "cap": "cD04-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir el XML de ejemplo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el XML de ejemplo.",
+    "titulo": "Abrir la tabla 1125: un registro por operaci\xf3n, con el n\xfamero de cada casilla",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la tabla 1125: un registro por operaci\xf3n, con el n\xfamero de cada casilla.",
     "a": [
      [
       "click",
@@ -18500,8 +18777,8 @@ window.HISTORIAS = [
    {
     "cap": "cD04-03",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: abrir el XML de ejemplo",
-    "texto": "Despu\xe9s de abrir el XML de ejemplo: la pantalla queda como se ve.",
+    "titulo": "Resultado: un registro por operaci\xf3n, con el n\xfamero de cada casilla",
+    "texto": "Despu\xe9s de abrir la tabla 1125: un registro por operaci\xf3n, con el n\xfamero de cada casilla.",
     "a": [
      [
       "look",
@@ -18511,6 +18788,54 @@ window.HISTORIAS = [
    },
    {
     "cap": "cD04-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cerrar la tabla",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar la tabla.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD04-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: cerrar la tabla",
+    "texto": "Despu\xe9s de cerrar la tabla: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD04-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el XML del formato 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el XML del formato 1125.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD04-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir el XML del formato 1125",
+    "texto": "Despu\xe9s de abrir el XML del formato 1125: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD04-05",
     "actor": "Diego (T-DOC)",
     "titulo": "Descargar (simulado)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Descargar (simulado).",
@@ -18522,7 +18847,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cD04-04",
+    "cap": "cD04-06",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado de: descargar (simulado)",
     "texto": "Despu\xe9s de descargar (simulado): la pantalla queda como se ve. El sistema responde: \xabDescargado (simulado): Dmuisca_010112513202600000001.xml\xbb.",
@@ -18538,10 +18863,734 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cD04-05",
+    "cap": "cD04-07",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACI\xd3N y \"no se presenta\". Resultado obtenido: Dmuisca_010112513202600000001.xml \xb7 casilla 27 = 3 \xb7 casilla 29 = $ 6.300.000.000.",
+    "texto": "Resultado esperado: Totales 27 a 33 sumados de la matriz; tabla con un registro por operaci\xf3n y sus casillas; XML con registros item, nombre Dmuisca y el aviso de lo que falta para un archivo real. Resultado obtenido: Dmuisca_010112513202600000001.xml \xb7 3 registros item \xb7 casilla 27 = 3 \xb7 casilla 29 = $ 6.300.000.000.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cD05",
+  "tipo": "caso",
+  "grupo": "Matriz de operaciones",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "D05 \xb7 Vinculado que no tiene identificaci\xf3n fiscal: documento 43 con la serie 444444001",
+  "perfil": "firma",
+  "resumen": "Demo Envases M\xe9xico no tiene n\xfamero de identificaci\xf3n fiscal. Andr\xe9s lo declara con su motivo en lugar de inventar un Tax ID.",
+  "ficha": "Caso automatizado D05 \xb7 Matriz de operaciones \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Sin motivo no deja; con motivo el vinculado sale en el 1125 con documento 43 y el n\xfamero 444444001, y el error de la matriz desaparece.",
+  "verif": {
+   "ok": true,
+   "txt": "Demo Envases M\xe9xico: documento 43 n\xfamero 444444001 \xb7 errores RN-PT-31: 0",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cD05-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Andr\xe9s Gerente. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cD05-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Matriz: error A por el vinculado sin Tax ID",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Matriz: error A por el vinculado sin Tax ID.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: error A por el vinculado sin Tax ID",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Matriz: error A por el vinculado sin Tax ID.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ir a Vinculados",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Vinculados.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: ir a Vinculados",
+    "texto": "Despu\xe9s de ir a Vinculados: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar No tiene ID fiscal en Demo Envases M\xe9xico",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar No tiene ID fiscal en Demo Envases M\xe9xico.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: pulsar No tiene ID fiscal en Demo Envases M\xe9xico",
+    "texto": "Despu\xe9s de pulsar No tiene ID fiscal en Demo Envases M\xe9xico: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Confirmar sin motivo: no deja",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar sin motivo: no deja.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: no deja",
+    "texto": "Despu\xe9s de confirmar sin motivo: no deja. El sistema responde: \xabEscriba por qu\xe9 el vinculado no tiene identificaci\xf3n fiscal\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir por qu\xe9 no tiene identificaci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir por qu\xe9 no tiene identificaci\xf3n.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: escribir por qu\xe9 no tiene identificaci\xf3n",
+    "texto": "Despu\xe9s de escribir por qu\xe9 no tiene identificaci\xf3n: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Confirmar: queda con documento 43 y el n\xfamero 444444001",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar: queda con documento 43 y el n\xfamero 444444001.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: queda con documento 43 y el n\xfamero 444444001",
+    "texto": "Despu\xe9s de confirmar: queda con documento 43 y el n\xfamero 444444001. El sistema responde: \xabDemo Envases M\xe9xico: documento 43 con el n\xfamero 444444001\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Volver a la matriz: el error del vinculado ya no est\xe1",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a la matriz: el error del vinculado ya no est\xe1.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-07",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el error del vinculado ya no est\xe1",
+    "texto": "Despu\xe9s de volver a la matriz: el error del vinculado ya no est\xe1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-07",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir la tabla 1125: el registro sale con documento 43",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la tabla 1125: el registro sale con documento 43.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-08",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el registro sale con documento 43",
+    "texto": "Despu\xe9s de abrir la tabla 1125: el registro sale con documento 43.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD05-09",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin motivo no deja; con motivo el vinculado sale en el 1125 con documento 43 y el n\xfamero 444444001, y el error de la matriz desaparece. Resultado obtenido: Demo Envases M\xe9xico: documento 43 n\xfamero 444444001 \xb7 errores RN-PT-31: 0.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cD06",
+  "tipo": "caso",
+  "grupo": "Matriz de operaciones",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "D06 \xb7 Egreso sin decir si se solicit\xf3 como deducci\xf3n: el paquete no se genera (R1125-03)",
+  "perfil": "firma",
+  "resumen": "Diego teclea en la matriz de INDUSTRIAS MUESTRA un egreso por otros servicios y no responde la casilla 66.",
+  "ficha": "Caso automatizado D06 \xb7 Matriz de operaciones \xb7 empieza Diego (T-DOC)",
+  "esperado": "El sistema no asume SI: marca la celda I, bloquea el paquete y lo deja generar cuando Diego responde.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin respuesta: bloqueado \xb7 con SI: R1125-03 Cumple (3 con SI y 0 con NO) \xb7 paquete Generado",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cD06-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cD06-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 Matriz: sin errores",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 Matriz: sin errores.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: sin errores",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 Matriz: sin errores.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Operaci\xf3n: fila nueva de egreso (36 Otros servicios)",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Operaci\xf3n: fila nueva de egreso (36 Otros servicios).",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: fila nueva de egreso (36 Otros servicios)",
+    "texto": "Despu\xe9s de pulsar Operaci\xf3n: fila nueva de egreso (36 Otros servicios).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el monto: $ 300 millones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el monto: $ 300 millones.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: $ 300 millones",
+    "texto": "Despu\xe9s de escribir el monto: $ 300 millones.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "La validaci\xf3n marca la celda I5: falta la casilla 66",
+    "texto": "Se mira lo marcado: la validaci\xf3n marca la celda I5: falta la casilla 66.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Intentar generar el paquete 1125: bloqueado por R1125-03",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar generar el paquete 1125: bloqueado por R1125-03.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado por R1125-03",
+    "texto": "Despu\xe9s de intentar generar el paquete 1125: bloqueado por R1125-03. El sistema responde: \xabEl paquete 1125 no se genera: R1125-03 incumple (RN-PT-50)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Responder en la columna I: Deducible SI",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Responder en la columna I: Deducible SI.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: Deducible SI",
+    "texto": "Despu\xe9s de responder en la columna I: Deducible SI.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Generar el paquete 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el paquete 1125.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: generar el paquete 1125",
+    "texto": "Despu\xe9s de generar el paquete 1125: la pantalla queda como se ve. El sistema responde: \xabPaquete 1125 generado (simulado): tabla 1125 con 4 registros y totales de las casillas 27 a 33\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD06-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema no asume SI: marca la celda I, bloquea el paquete y lo deja generar cuando Diego responde. Resultado obtenido: Sin respuesta: bloqueado \xb7 con SI: R1125-03 Cumple (3 con SI y 0 con NO) \xb7 paquete Generado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cD07",
+  "tipo": "caso",
+  "grupo": "Matriz de operaciones",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "D07 \xb7 Pr\xe9stamo sin el saldo a 31 de diciembre: error en la celda H (R1125-05)",
+  "perfil": "firma",
+  "resumen": "La matriz de EMPRESA DEMO trae el pr\xe9stamo con el principal y la tasa, pero sin el saldo al cierre. Diego lo completa con el dato del cliente.",
+  "ficha": "Caso automatizado D07 \xb7 Matriz de operaciones \xb7 empieza Diego (T-DOC)",
+  "esperado": "El sistema no repite el principal como saldo: pide el dato, lleva a la celda y lo declara en la casilla 68.",
+  "verif": {
+   "ok": true,
+   "txt": "Principal $ 1.800.000.000 \xb7 saldo $ 1.650.000.000 \xb7 errores R1125-05: 0",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cD07-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "En la matriz de EMPRESA DEMO el pr\xe9stamo (fila 5) no trae el saldo del principal a 31 de diciembre; entra Diego. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cD07-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO \xb7 Matriz: error A en la celda H5",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO \xb7 Matriz: error A en la celda H5.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: error A en la celda H5",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO \xb7 Matriz: error A en la celda H5.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Ir: el sistema lleva a la celda del saldo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Ir: el sistema lleva a la celda del saldo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD07-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el sistema lleva a la celda del saldo",
+    "texto": "Despu\xe9s de pulsar Ir: el sistema lleva a la celda del saldo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD07-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el saldo a 31 de diciembre: $ 1.650 millones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el saldo a 31 de diciembre: $ 1.650 millones.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD07-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: $ 1.650 millones",
+    "texto": "Despu\xe9s de escribir el saldo a 31 de diciembre: $ 1.650 millones.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD07-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "La validaci\xf3n ya no marca el pr\xe9stamo",
+    "texto": "Se mira lo marcado: la validaci\xf3n ya no marca el pr\xe9stamo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD07-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema no repite el principal como saldo: pide el dato, lleva a la celda y lo declara en la casilla 68. Resultado obtenido: Principal $ 1.800.000.000 \xb7 saldo $ 1.650.000.000 \xb7 errores R1125-05: 0.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cD08",
+  "tipo": "caso",
+  "grupo": "Matriz de operaciones",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "D08 \xb7 Casillas 87 y 88: si falta responder una, el paquete no se genera",
+  "perfil": "firma",
+  "resumen": "En INDUSTRIAS MUESTRA nadie ha respondido si hay acuerdo de costos compartidos (casilla 88), que va en cada registro del 1125.",
+  "ficha": "Caso automatizado D08 \xb7 Matriz de operaciones \xb7 empieza Diego (T-DOC)",
+  "esperado": "El sistema no escribe NO por su cuenta: bloquea el paquete hasta que una persona responda.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin respuesta: bloqueado \xb7 casilla 88 = NO en los 3 registros \xb7 paquete Generado",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cD08-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "INDUSTRIAS MUESTRA todav\xeda no tiene respondida la casilla 88 (acuerdo de costos compartidos); entra Diego. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cD08-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir INDUSTRIAS MUESTRA \xb7 Matriz: datos del encargo para el 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir INDUSTRIAS MUESTRA \xb7 Matriz: datos del encargo para el 1125.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: datos del encargo para el 1125",
+    "texto": "Despu\xe9s de abrir INDUSTRIAS MUESTRA \xb7 Matriz: datos del encargo para el 1125.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "La casilla 88 est\xe1 sin responder",
+    "texto": "Se mira lo marcado: la casilla 88 est\xe1 sin responder.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Intentar generar el paquete 1125: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar generar el paquete 1125: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de intentar generar el paquete 1125: bloqueado. El sistema responde: \xabEl paquete 1125 no se genera: R1125-87/88 incumple (RN-PT-50)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Responder la casilla 88: NO hay acuerdo de costos compartidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Responder la casilla 88: NO hay acuerdo de costos compartidos.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: NO hay acuerdo de costos compartidos",
+    "texto": "Despu\xe9s de responder la casilla 88: NO hay acuerdo de costos compartidos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Generar el paquete 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el paquete 1125.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: generar el paquete 1125",
+    "texto": "Despu\xe9s de generar el paquete 1125: la pantalla queda como se ve. El sistema responde: \xabPaquete 1125 generado (simulado): tabla 1125 con 3 registros y totales de las casillas 27 a 33\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cD08-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema no escribe NO por su cuenta: bloquea el paquete hasta que una persona responda. Resultado obtenido: Sin respuesta: bloqueado \xb7 casilla 88 = NO en los 3 registros \xb7 paquete Generado.",
     "a": [
      [
       "look",
@@ -18735,14 +19784,14 @@ window.HISTORIAS = [
   "roles": [
    "T-DOC"
   ],
-  "titulo": "E05 \xb7 El ajuste va a la casilla 86 del formato 1125",
+  "titulo": "E05 \xb7 El documentador confirma el ajuste y va a la casilla 86 del formato 1125",
   "perfil": "firma",
-  "resumen": "EMPRESA DEMO queda fuera del rango (3,00 %).",
+  "resumen": "EMPRESA DEMO queda fuera del rango (3,00 %). El sistema propone el ajuste; Diego lo revisa y lo confirma.",
   "ficha": "Caso automatizado E05 \xb7 An\xe1lisis econ\xf3mico \xb7 empieza Diego (T-DOC)",
-  "esperado": "El c\xe1lculo del ajuste dice que el valor va a la casilla 86 (R1125-10).",
+  "esperado": "Mientras no se confirme, R1125-10 incumple; confirmado, el valor va a la casilla 86 del registro analizado.",
   "verif": {
    "ok": true,
-   "txt": "Este ajuste va a la casilla 86 del formato 1125 (atributo ajuste; regla R1125-10)\nCasilla 86",
+   "txt": "Antes: casilla 86 sin confirmar \xb7 despu\xe9s: R1125-10 Cumple \xb7 casilla 86 = $ 176.625.758 en el registro del tipo 30",
    "errs": []
   },
   "pasos": [
@@ -18756,8 +19805,8 @@ window.HISTORIAS = [
    {
     "cap": "cE05-00",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir el an\xe1lisis econ\xf3mico",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el an\xe1lisis econ\xf3mico.",
+    "titulo": "Abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO.",
     "a": [
      [
       "click",
@@ -18768,8 +19817,8 @@ window.HISTORIAS = [
    {
     "cap": "cE05-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: abrir el an\xe1lisis econ\xf3mico",
-    "texto": "Despu\xe9s de abrir el an\xe1lisis econ\xf3mico: la pantalla queda como se ve.",
+    "titulo": "Resultado de: abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO",
+    "texto": "Despu\xe9s de abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -18780,8 +19829,32 @@ window.HISTORIAS = [
    {
     "cap": "cE05-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Ver la casilla 86",
-    "texto": "Se mira lo marcado: ver la casilla 86.",
+    "titulo": "La casilla 86 est\xe1 sin confirmar: as\xed el paquete no se genera",
+    "texto": "Se mira lo marcado: la casilla 86 est\xe1 sin confirmar: as\xed el paquete no se genera.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE05-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Confirmar el ajuste: la propuesta del sistema",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Confirmar el ajuste: la propuesta del sistema.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE05-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: la propuesta del sistema",
+    "texto": "Despu\xe9s de pulsar Confirmar el ajuste: la propuesta del sistema.",
     "a": [
      [
       "look",
@@ -18791,9 +19864,61 @@ window.HISTORIAS = [
    },
    {
     "cap": "cE05-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar la cifra propuesta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar la cifra propuesta.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE05-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: confirmar la cifra propuesta",
+    "texto": "Despu\xe9s de confirmar la cifra propuesta: la pantalla queda como se ve. El sistema responde: \xabAjuste confirmado: $ 176.625.758 a la casilla 86\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE05-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a la matriz: R1125-10 cumple",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la matriz: R1125-10 cumple.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cE05-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: R1125-10 cumple",
+    "texto": "Despu\xe9s de ir a la matriz: R1125-10 cumple.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE05-06",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: El c\xe1lculo del ajuste dice que el valor va a la casilla 86 (R1125-10). Resultado obtenido: Este ajuste va a la casilla 86 del formato 1125 (atributo ajuste; regla R1125-10)\nCasilla 86.",
+    "texto": "Resultado esperado: Mientras no se confirme, R1125-10 incumple; confirmado, el valor va a la casilla 86 del registro analizado. Resultado obtenido: Antes: casilla 86 sin confirmar \xb7 despu\xe9s: R1125-10 Cumple \xb7 casilla 86 = $ 176.625.758 en el registro del tipo 30.",
     "a": [
      [
       "look",
@@ -18986,6 +20111,514 @@ window.HISTORIAS = [
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: RN-PT-81: las secciones que usan el rango y el paquete DI pasan a Desactualizado. Resultado obtenido: RE, 3.10, 4: Desactualizado, Desactualizado, Desactualizado \xb7 paquete Desactualizado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cE07",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "E07 \xb7 Cambiar la cifra del ajuste exige dejar el soporte",
+  "perfil": "firma",
+  "resumen": "El asesor de la firma calcul\xf3 el ajuste de EMPRESA DEMO sobre el segmento analizado y le da $ 150 millones, no los $ 176,6 millones que propone el sistema. Diego escribe esa cifra.",
+  "ficha": "Caso automatizado E07 \xb7 An\xe1lisis econ\xf3mico \xb7 empieza Diego (T-DOC)",
+  "esperado": "Sin soporte no se confirma; con la memoria de c\xe1lculo queda confirmado y la bit\xe1cora guarda la cifra, la propuesta y el soporte.",
+  "verif": {
+   "ok": true,
+   "txt": "Confirmado $ 150.000.000 (propuesta $ 176.625.758) con soporte \xb7 intentos sin soporte: 1",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cE07-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cE07-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO",
+    "texto": "Despu\xe9s de abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Confirmar el ajuste",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Confirmar el ajuste.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: pulsar Confirmar el ajuste",
+    "texto": "Despu\xe9s de pulsar Confirmar el ajuste: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la cifra del asesor: $ 150.000.000",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la cifra del asesor: $ 150.000.000.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: $ 150.000.000",
+    "texto": "Despu\xe9s de escribir la cifra del asesor: $ 150.000.000.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar sin soporte: no deja",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar sin soporte: no deja.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: no deja",
+    "texto": "Despu\xe9s de confirmar sin soporte: no deja. El sistema responde: \xabLa cifra no es la propuesta del sistema: escriba el soporte o la memoria de c\xe1lculo\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir la memoria de c\xe1lculo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la memoria de c\xe1lculo.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir la memoria de c\xe1lculo",
+    "texto": "Despu\xe9s de escribir la memoria de c\xe1lculo: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Confirmar: queda la cifra del asesor con su soporte",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar: queda la cifra del asesor con su soporte.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: queda la cifra del asesor con su soporte",
+    "texto": "Despu\xe9s de confirmar: queda la cifra del asesor con su soporte. El sistema responde: \xabAjuste confirmado: $ 150.000.000 a la casilla 86\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE07-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin soporte no se confirma; con la memoria de c\xe1lculo queda confirmado y la bit\xe1cora guarda la cifra, la propuesta y el soporte. Resultado obtenido: Confirmado $ 150.000.000 (propuesta $ 176.625.758) con soporte \xb7 intentos sin soporte: 1.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cE08",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "E08 \xb7 Si cambia el rango, el ajuste confirmado deja de valer",
+  "perfil": "firma",
+  "resumen": "Diego ya hab\xeda confirmado el ajuste de EMPRESA DEMO. Despu\xe9s rechaza un comparable y la mediana cambia.",
+  "ficha": "Caso automatizado E08 \xb7 An\xe1lisis econ\xf3mico \xb7 empieza Diego (T-DOC)",
+  "esperado": "La confirmaci\xf3n era para la mediana anterior: el ajuste vuelve a quedar por confirmar, R1125-10 incumple y el paquete no se genera.",
+  "verif": {
+   "ok": true,
+   "txt": "Antes: $ 176.625.758 confirmado \xb7 ahora: propuesta $ 162.250.936 por confirmar \xb7 R1125-10 Incumple",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cE08-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "El ajuste a la mediana de EMPRESA DEMO ya est\xe1 confirmado con la propuesta del sistema; entra Diego. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cE08-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el an\xe1lisis de EMPRESA DEMO: ajuste confirmado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el an\xe1lisis de EMPRESA DEMO: ajuste confirmado.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: ajuste confirmado",
+    "texto": "Despu\xe9s de abrir el an\xe1lisis de EMPRESA DEMO: ajuste confirmado.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Rechazar Comparable Diez Inc.",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Rechazar Comparable Diez Inc..",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: rechazar Comparable Diez Inc.",
+    "texto": "Despu\xe9s de rechazar Comparable Diez Inc.: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir el motivo y confirmar: el rango cambia",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo y confirmar: el rango cambia.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el rango cambia",
+    "texto": "Despu\xe9s de escribir el motivo y confirmar: el rango cambia.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El ajuste queda otra vez por confirmar, con la nueva mediana",
+    "texto": "Se mira lo marcado: el ajuste queda otra vez por confirmar, con la nueva mediana.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a la matriz: R1125-10 incumple",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a la matriz: R1125-10 incumple.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: R1125-10 incumple",
+    "texto": "Despu\xe9s de ir a la matriz: R1125-10 incumple.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Intentar generar el paquete 1125: bloqueado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Intentar generar el paquete 1125: bloqueado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-06",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: bloqueado",
+    "texto": "Despu\xe9s de intentar generar el paquete 1125: bloqueado. El sistema responde: \xabEl paquete 1125 no se genera: R1125-10, R1125-11 incumple (RN-PT-50)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE08-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: La confirmaci\xf3n era para la mediana anterior: el ajuste vuelve a quedar por confirmar, R1125-10 incumple y el paquete no se genera. Resultado obtenido: Antes: $ 176.625.758 confirmado \xb7 ahora: propuesta $ 162.250.936 por confirmar \xb7 R1125-10 Incumple.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cE09",
+  "tipo": "caso",
+  "grupo": "An\xe1lisis econ\xf3mico",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "E09 \xb7 El indicador escrito tiene que salir de las cifras de la parte analizada",
+  "perfil": "firma",
+  "resumen": "Diego escribe 5,00 % como indicador de EMPRESA DEMO; con ese valor quedar\xeda dentro del rango y sin ajuste. Pero con sus ingresos y sus costos y gastos el indicador da 3,00 %.",
+  "ficha": "Caso automatizado E09 \xb7 An\xe1lisis econ\xf3mico \xb7 empieza Diego (T-DOC)",
+  "esperado": "El sistema muestra que no coincide, pide de d\xf3nde sale el valor escrito y no da el an\xe1lisis por completo; al usar el calculado vuelve a 3,00 % y a proponer el ajuste.",
+  "verif": {
+   "ok": true,
+   "txt": "Con 5,00 % escrito: no coincide y el an\xe1lisis queda incompleto \xb7 con el calculado: 3,00 % y propuesta $ 176.625.758",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cE09-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cE09-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO",
+    "texto": "Despu\xe9s de abrir el an\xe1lisis econ\xf3mico de EMPRESA DEMO: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Escribir 5,00 % como indicador de la parte analizada",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir 5,00 % como indicador de la parte analizada.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: escribir 5,00 % como indicador de la parte analizada",
+    "texto": "Despu\xe9s de escribir 5,00 % como indicador de la parte analizada: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El sistema pide de d\xf3nde sale: sin eso el an\xe1lisis no queda completo",
+    "texto": "Se mira lo marcado: el sistema pide de d\xf3nde sale: sin eso el an\xe1lisis no queda completo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Usar el calculado: vuelve a 3,00 %",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Usar el calculado: vuelve a 3,00 %.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: vuelve a 3,00 %",
+    "texto": "Despu\xe9s de pulsar Usar el calculado: vuelve a 3,00 %. El sistema responde: \xabIndicador tomado de las cifras: 3,00 %\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "El ajuste a la mediana se vuelve a proponer",
+    "texto": "Se mira lo marcado: el ajuste a la mediana se vuelve a proponer.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cE09-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema muestra que no coincide, pide de d\xf3nde sale el valor escrito y no da el an\xe1lisis por completo; al usar el calculado vuelve a 3,00 % y a proponer el ajuste. Resultado obtenido: Con 5,00 % escrito: no coincide y el an\xe1lisis queda incompleto \xb7 con el calculado: 3,00 % y propuesta $ 176.625.758.",
     "a": [
      [
       "look",
@@ -21234,6 +22867,170 @@ window.HISTORIAS = [
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emisi\xf3n. Resultado obtenido: Sin evidencia: Abierto \xb7 despu\xe9s: Cerrado por Carla Calidad.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cG13",
+  "tipo": "caso",
+  "grupo": "Documento",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "G13 \xb7 Verificaci\xf3n cruzada: el cotejo AL-DI encuentra que cambi\xf3 el monto declarado",
+  "perfil": "firma",
+  "resumen": "INDUSTRIAS MUESTRA tiene el informe aprobado. Despu\xe9s alguien cambia en la matriz el monto de la operaci\xf3n analizada: el m\xe9todo y el indicador siguen iguales, pero la DI ya no dice lo mismo que el informe.",
+  "ficha": "Caso automatizado G13 \xb7 Documento \xb7 empieza Diego (T-DOC)",
+  "esperado": "RN-PT-87: el cotejo compara tambi\xe9n el monto, la vinculaci\xf3n, la deducibilidad y el rango; hallazgo A autom\xe1tico y el documento no pasa a Candidato.",
+  "verif": {
+   "ok": true,
+   "txt": "Cotejo AL-DI autom\xe1tico: fila 2 monto del tipo analizado: la DI dice $ 5.900.000.000 y el informe $ 5.400.000.000 (RI-08) \xb7 Listo para verificar",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cG13-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "INDUSTRIAS MUESTRA tiene el F-C3 guardado, C-ARR aprobada y el documento aprobado; entra Diego. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cG13-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir la matriz de INDUSTRIAS MUESTRA",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la matriz de INDUSTRIAS MUESTRA.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: abrir la matriz de INDUSTRIAS MUESTRA",
+    "texto": "Despu\xe9s de abrir la matriz de INDUSTRIAS MUESTRA: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Cambiar el monto de la fila 2 a $ 5.900 millones",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cambiar el monto de la fila 2 a $ 5.900 millones.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: cambiar el monto de la fila 2 a $ 5.900 millones",
+    "texto": "Despu\xe9s de cambiar el monto de la fila 2 a $ 5.900 millones: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir a Documento",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Documento.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado de: ir a Documento",
+    "texto": "Despu\xe9s de ir a Documento: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-03",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Correr la verificaci\xf3n cruzada: el monto de la DI no es el del informe",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Correr la verificaci\xf3n cruzada: el monto de la DI no es el del informe.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el monto de la DI no es el del informe",
+    "texto": "Despu\xe9s de correr la verificaci\xf3n cruzada: el monto de la DI no es el del informe. El sistema responde: \xabCotejo AL-DI con diferencias: hallazgo A creado; el documento no pasa a Candidato (RN-PT-87)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-04",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Ir al resumen: hallazgo A autom\xe1tico y sem\xe1foro rojo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir al resumen: hallazgo A autom\xe1tico y sem\xe1foro rojo.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-05",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: hallazgo A autom\xe1tico y sem\xe1foro rojo",
+    "texto": "Despu\xe9s de ir al resumen: hallazgo A autom\xe1tico y sem\xe1foro rojo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cG13-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: RN-PT-87: el cotejo compara tambi\xe9n el monto, la vinculaci\xf3n, la deducibilidad y el rango; hallazgo A autom\xe1tico y el documento no pasa a Candidato. Resultado obtenido: Cotejo AL-DI autom\xe1tico: fila 2 monto del tipo analizado: la DI dice $ 5.900.000.000 y el informe $ 5.400.000.000 (RI-08) \xb7 Listo para verificar.",
     "a": [
      [
       "look",
@@ -26732,6 +28529,30 @@ window.HISTORIAS = [
    {
     "cap": "cNV-B05-07",
     "actor": "Diego (T-DOC)",
+    "titulo": "Responder la casilla 66 de la fila nueva: Deducible SI",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Responder la casilla 66 de la fila nueva: Deducible SI.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-08",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: Deducible SI",
+    "texto": "Despu\xe9s de responder la casilla 66 de la fila nueva: Deducible SI.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cNV-B05-08",
+    "actor": "Diego (T-DOC)",
     "titulo": "Generar el paquete: XML de reemplazo con concepto 2",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el paquete: XML de reemplazo con concepto 2.",
     "a": [
@@ -26742,7 +28563,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-08",
+    "cap": "cNV-B05-09",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado: XML de reemplazo con concepto 2",
     "texto": "Despu\xe9s de generar el paquete: XML de reemplazo con concepto 2. El sistema responde: \xabXML 1125 de reemplazo (concepto 2) generado\xbb.",
@@ -26758,7 +28579,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-08",
+    "cap": "cNV-B05-09",
     "actor": "Diego (T-DOC)",
     "titulo": "Ahora entra Sof\xeda (socia)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Sof\xeda (socia).",
@@ -26770,7 +28591,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-09",
+    "cap": "cNV-B05-10",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: ahora entra Sof\xeda (socia)",
     "texto": "Despu\xe9s de ahora entra Sof\xeda (socia): la pantalla queda como se ve. El sistema responde: \xabAhora es Sof\xeda Socia (Socia)\xbb.",
@@ -26786,7 +28607,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-09",
+    "cap": "cNV-B05-10",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Abrir la correcci\xf3n ENC-25-008-C1",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la correcci\xf3n ENC-25-008-C1.",
@@ -26798,7 +28619,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-10",
+    "cap": "cNV-B05-11",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: abrir la correcci\xf3n ENC-25-008-C1",
     "texto": "Despu\xe9s de abrir la correcci\xf3n ENC-25-008-C1: la pantalla queda como se ve.",
@@ -26810,7 +28631,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-10",
+    "cap": "cNV-B05-11",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Aprobar la emisi\xf3n de la correcci\xf3n",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Aprobar la emisi\xf3n de la correcci\xf3n.",
@@ -26822,7 +28643,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-11",
+    "cap": "cNV-B05-12",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Resultado de: aprobar la emisi\xf3n de la correcci\xf3n",
     "texto": "Despu\xe9s de aprobar la emisi\xf3n de la correcci\xf3n: la pantalla queda como se ve. El sistema responde: \xabCompuerta C-EMI aprobada\xbb.",
@@ -26838,7 +28659,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-11",
+    "cap": "cNV-B05-12",
     "actor": "Sof\xeda (T-SOC)",
     "titulo": "Ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Andr\xe9s (gerente del encargo).",
@@ -26850,7 +28671,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-12",
+    "cap": "cNV-B05-13",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: ahora entra Andr\xe9s (gerente del encargo)",
     "texto": "Despu\xe9s de ahora entra Andr\xe9s (gerente del encargo): la pantalla queda como se ve. El sistema responde: \xabAhora es Andr\xe9s Gerente (Gerente del encargo)\xbb.",
@@ -26866,7 +28687,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-12",
+    "cap": "cNV-B05-13",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Abrir la correcci\xf3n ENC-25-008-C1",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la correcci\xf3n ENC-25-008-C1.",
@@ -26878,7 +28699,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-13",
+    "cap": "cNV-B05-14",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: abrir la correcci\xf3n ENC-25-008-C1",
     "texto": "Despu\xe9s de abrir la correcci\xf3n ENC-25-008-C1: la pantalla queda como se ve.",
@@ -26890,7 +28711,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-13",
+    "cap": "cNV-B05-14",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Publicar la correcci\xf3n: el cliente ya puede presentarla",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Publicar la correcci\xf3n: el cliente ya puede presentarla.",
@@ -26902,7 +28723,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-14",
+    "cap": "cNV-B05-15",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado: el cliente ya puede presentarla",
     "texto": "Despu\xe9s de publicar la correcci\xf3n: el cliente ya puede presentarla. El sistema responde: \xabVersi\xf3n 1 publicada (inmutable): el cliente ya ve los entregables y puede presentar\xbb.",
@@ -26918,7 +28739,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-14",
+    "cap": "cNV-B05-15",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Ahora entra Rosa (administradora del cliente)",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Rosa (administradora del cliente).",
@@ -26930,7 +28751,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-15",
+    "cap": "cNV-B05-16",
     "actor": "Rosa (C-ADM)",
     "titulo": "Resultado de: ahora entra Rosa (administradora del cliente)",
     "texto": "Despu\xe9s de ahora entra Rosa (administradora del cliente): la pantalla queda como se ve. El sistema responde: \xabAhora es Rosa Farma (Administradora del cliente)\xbb.",
@@ -26946,7 +28767,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-15",
+    "cap": "cNV-B05-16",
     "actor": "Rosa (C-ADM)",
     "titulo": "En el portal, paso 3 de la correcci\xf3n: Cargar acuses",
     "texto": "D\xf3nde se act\xfaa: el control marcado. En el portal, paso 3 de la correcci\xf3n: Cargar acuses.",
@@ -26958,7 +28779,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-16",
+    "cap": "cNV-B05-17",
     "actor": "Rosa (C-ADM)",
     "titulo": "Resultado: Cargar acuses",
     "texto": "Despu\xe9s de en el portal, paso 3 de la correcci\xf3n: Cargar acuses.",
@@ -26970,7 +28791,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-16",
+    "cap": "cNV-B05-17",
     "actor": "Rosa (C-ADM)",
     "titulo": "Pulsar Cargar acuse de la DI",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cargar acuse de la DI.",
@@ -26982,7 +28803,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-17",
+    "cap": "cNV-B05-18",
     "actor": "Rosa (C-ADM)",
     "titulo": "Resultado de: pulsar Cargar acuse de la DI",
     "texto": "Despu\xe9s de pulsar Cargar acuse de la DI: la pantalla queda como se ve.",
@@ -26994,7 +28815,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-17",
+    "cap": "cNV-B05-18",
     "actor": "Rosa (C-ADM)",
     "titulo": "Elegir el archivo del acuse",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Elegir el archivo del acuse.",
@@ -27006,7 +28827,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-18",
+    "cap": "cNV-B05-19",
     "actor": "Rosa (C-ADM)",
     "titulo": "Resultado de: elegir el archivo del acuse",
     "texto": "Despu\xe9s de elegir el archivo del acuse: la pantalla queda como se ve.",
@@ -27018,7 +28839,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-18",
+    "cap": "cNV-B05-19",
     "actor": "Rosa (C-ADM)",
     "titulo": "Escribir el n\xfamero del formulario",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el n\xfamero del formulario.",
@@ -27030,7 +28851,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-19",
+    "cap": "cNV-B05-20",
     "actor": "Rosa (C-ADM)",
     "titulo": "Resultado de: escribir el n\xfamero del formulario",
     "texto": "Despu\xe9s de escribir el n\xfamero del formulario: la pantalla queda como se ve.",
@@ -27042,7 +28863,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-19",
+    "cap": "cNV-B05-20",
     "actor": "Rosa (C-ADM)",
     "titulo": "Escribir la fecha de presentaci\xf3n",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la fecha de presentaci\xf3n.",
@@ -27054,7 +28875,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-20",
+    "cap": "cNV-B05-21",
     "actor": "Rosa (C-ADM)",
     "titulo": "Resultado de: escribir la fecha de presentaci\xf3n",
     "texto": "Despu\xe9s de escribir la fecha de presentaci\xf3n: la pantalla queda como se ve.",
@@ -27066,7 +28887,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-20",
+    "cap": "cNV-B05-21",
     "actor": "Rosa (C-ADM)",
     "titulo": "Cargar el acuse: la DI original queda Corregida",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Cargar el acuse: la DI original queda Corregida.",
@@ -27078,7 +28899,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-21",
+    "cap": "cNV-B05-22",
     "actor": "Rosa (C-ADM)",
     "titulo": "Resultado: la DI original queda Corregida",
     "texto": "Despu\xe9s de cargar el acuse: la DI original queda Corregida. El sistema responde: \xabAcuse de DI cargado: encargo Presentado\xbb.",
@@ -27094,7 +28915,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cNV-B05-22",
+    "cap": "cNV-B05-23",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: Se crea un encargo de correcci\xf3n enlazado; lo presentado queda intacto; el documentador agrega la operaci\xf3n y el sistema calcula la sanci\xf3n sobre lo omitido, reducida al 50 %; el XML sale con concepto 2; la socia aprueba, el gerente publica y la DI original queda Corregida solo cuando el cliente carga el acuse. Resultado obtenido: Correcci\xf3n ENC-25-008-C1 enlazada \xb7 original al crear: Presentada \xb7 operaciones del original 2 de 2, de la correcci\xf3n 3 \xb7 Sanci\xf3n por lo omitido ($ 480.000.000): $ 3.120.000, ya con la reducci\xf3n del 50 % (260-11 B6) [Verificar con asesor] \xb7 XML concepto 2 \xb7 aprob\xf3 Sof\xeda Socia \xb7 acuse cargado por Rosa Farma \xb7 DI original: Corregida.",
@@ -38441,9 +40262,9 @@ window.HISTORIAS = [
   ],
   "titulo": "S14 \xb7 Lista de chequeo R1125: una regla que incumple bloquea el paquete DI (RN-PT-50)",
   "perfil": "firma",
-  "resumen": "Diego agrega a INDUSTRIAS MUESTRA un vinculado de zona franca con pa\xeds Estados Unidos: R1125-12 incumple y el paquete 1125 no se genera. Corrige el pa\xeds y el paquete sale.",
+  "resumen": "Diego agrega a INDUSTRIAS MUESTRA un vinculado de zona franca con pa\xeds Estados Unidos: R1125-12 incumple y el paquete 1125 no se genera. Corrige el pa\xeds, escribe el NIT y el paquete sale.",
   "ficha": "Caso automatizado S14 \xb7 Reglas de la nota 13 \xb7 empieza Diego (T-DOC)",
-  "esperado": "Paquete bloqueado con R1125-12; con pa\xeds Colombia (zona franca) queda Generado.",
+  "esperado": "Paquete bloqueado con R1125-12; con pa\xeds Colombia (zona franca) y NIT queda Generado.",
   "verif": {
    "ok": true,
    "txt": "Paquete Generado \xb7 R1125 sin incumplimientos",
@@ -38460,8 +40281,8 @@ window.HISTORIAS = [
    {
     "cap": "cS14-00",
     "actor": "Diego (T-DOC)",
-    "titulo": "Abrir la matriz de INDUSTRIAS MUESTRA: lista R1125-01 a 15 sin incumplimientos",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la matriz de INDUSTRIAS MUESTRA: lista R1125-01 a 15 sin incumplimientos.",
+    "titulo": "Abrir la matriz de INDUSTRIAS MUESTRA: lista de reglas R1125 sin incumplimientos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir la matriz de INDUSTRIAS MUESTRA: lista de reglas R1125 sin incumplimientos.",
     "a": [
      [
       "click",
@@ -38472,8 +40293,8 @@ window.HISTORIAS = [
    {
     "cap": "cS14-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: lista R1125-01 a 15 sin incumplimientos",
-    "texto": "Despu\xe9s de abrir la matriz de INDUSTRIAS MUESTRA: lista R1125-01 a 15 sin incumplimientos.",
+    "titulo": "Resultado: lista de reglas R1125 sin incumplimientos",
+    "texto": "Despu\xe9s de abrir la matriz de INDUSTRIAS MUESTRA: lista de reglas R1125 sin incumplimientos.",
     "a": [
      [
       "look",
@@ -38668,6 +40489,30 @@ window.HISTORIAS = [
    {
     "cap": "cS14-09",
     "actor": "Diego (T-DOC)",
+    "titulo": "Escribir su NIT: con vinculaci\xf3n 6 va documento 31",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir su NIT: con vinculaci\xf3n 6 va documento 31.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cS14-10",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: con vinculaci\xf3n 6 va documento 31",
+    "texto": "Despu\xe9s de escribir su NIT: con vinculaci\xf3n 6 va documento 31.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cS14-10",
+    "actor": "Diego (T-DOC)",
     "titulo": "Volver a la matriz: R1125-12 cumple",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a la matriz: R1125-12 cumple.",
     "a": [
@@ -38678,7 +40523,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cS14-10",
+    "cap": "cS14-11",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado: R1125-12 cumple",
     "texto": "Despu\xe9s de volver a la matriz: R1125-12 cumple.",
@@ -38690,7 +40535,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cS14-10",
+    "cap": "cS14-11",
     "actor": "Diego (T-DOC)",
     "titulo": "Generar el paquete 1125",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Generar el paquete 1125.",
@@ -38702,7 +40547,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cS14-11",
+    "cap": "cS14-12",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado de: generar el paquete 1125",
     "texto": "Despu\xe9s de generar el paquete 1125: la pantalla queda como se ve. El sistema responde: \xabPaquete 1125 generado (simulado): tabla 1125 con 3 registros y totales de las casillas 27 a 33\xbb.",
@@ -38718,10 +40563,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cS14-12",
+    "cap": "cS14-13",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Paquete bloqueado con R1125-12; con pa\xeds Colombia (zona franca) queda Generado. Resultado obtenido: Paquete Generado \xb7 R1125 sin incumplimientos.",
+    "texto": "Resultado esperado: Paquete bloqueado con R1125-12; con pa\xeds Colombia (zona franca) y NIT queda Generado. Resultado obtenido: Paquete Generado \xb7 R1125 sin incumplimientos.",
     "a": [
      [
       "look",
@@ -39430,7 +41275,7 @@ window.HISTORIAS = [
   "esperado": "Ajuste comparado con los egresos del tipo 30 y tabla de 5 filas rotuladas.",
   "verif": {
    "ok": true,
-   "txt": "5 filas fijas \xb7 Egresos con vinculados del tipo 30 (30 Compra de inventarios para producci\xf3n): $ 2.600.000",
+   "txt": "5 filas fijas \xb7 Egresos con vinculados del tipo 30 (30 Compra neta de inventarios para producci\xf3n): $ 2.60",
    "errs": []
   },
   "pasos": [
@@ -39505,7 +41350,7 @@ window.HISTORIAS = [
     "cap": "cS19-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Ajuste comparado con los egresos del tipo 30 y tabla de 5 filas rotuladas. Resultado obtenido: 5 filas fijas \xb7 Egresos con vinculados del tipo 30 (30 Compra de inventarios para producci\xf3n): $ 2.600.000.",
+    "texto": "Resultado esperado: Ajuste comparado con los egresos del tipo 30 y tabla de 5 filas rotuladas. Resultado obtenido: 5 filas fijas \xb7 Egresos con vinculados del tipo 30 (30 Compra neta de inventarios para producci\xf3n): $ 2.60.",
     "a": [
      [
       "look",
@@ -42626,14 +44471,14 @@ window.HISTORIAS = [
   "roles": [
    "T-DOC"
   ],
-  "titulo": "OP01 \xb7 El XML descargado pasa los 15 chequeos antes de presentarlo",
+  "titulo": "OP01 \xb7 El XML descargado pasa la revisi\xf3n del archivo antes de presentarlo",
   "perfil": "firma",
-  "resumen": "Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.",
+  "resumen": "Diego descarga el XML 1125 de INDUSTRIAS MUESTRA y lo chequea: estructura del Anexo T6.3, reglas R1125 que se ven en el archivo y cuadre con la matriz vigente.",
   "ficha": "Caso automatizado OP01 \xb7 Entregables y operaci\xf3n \xb7 empieza Diego (T-DOC)",
-  "esperado": "15 chequeos sin errores (los que no aplican dicen por qu\xe9).",
+  "esperado": "Todos los chequeos sin errores (los que no aplican dicen por qu\xe9).",
   "verif": {
    "ok": true,
-   "txt": "15 de 15 sin errores",
+   "txt": "21 chequeos sin errores",
    "errs": []
   },
   "pasos": [
@@ -42671,8 +44516,8 @@ window.HISTORIAS = [
    {
     "cap": "cOP01-01",
     "actor": "Diego (T-DOC)",
-    "titulo": "Ver el XML 1125 de ejemplo",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Ver el XML 1125 de ejemplo.",
+    "titulo": "Ver el XML del formato 1125",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ver el XML del formato 1125.",
     "a": [
      [
       "click",
@@ -42683,8 +44528,8 @@ window.HISTORIAS = [
    {
     "cap": "cOP01-02",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado de: ver el XML 1125 de ejemplo",
-    "texto": "Despu\xe9s de ver el XML 1125 de ejemplo: la pantalla queda como se ve.",
+    "titulo": "Resultado de: ver el XML del formato 1125",
+    "texto": "Despu\xe9s de ver el XML del formato 1125: la pantalla queda como se ve.",
     "a": [
      [
       "look",
@@ -42723,8 +44568,8 @@ window.HISTORIAS = [
    {
     "cap": "cOP01-03",
     "actor": "Diego (T-DOC)",
-    "titulo": "Chequear este XML: 15 de 15 sin errores",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Chequear este XML: 15 de 15 sin errores.",
+    "titulo": "Chequear este XML: sin errores",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Chequear este XML: sin errores.",
     "a": [
      [
       "click",
@@ -42735,8 +44580,8 @@ window.HISTORIAS = [
    {
     "cap": "cOP01-04",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: 15 de 15 sin errores",
-    "texto": "Despu\xe9s de chequear este XML: 15 de 15 sin errores. El sistema responde: \xabEl XML pasa los 15 chequeos\xbb.",
+    "titulo": "Resultado: sin errores",
+    "texto": "Despu\xe9s de chequear este XML: sin errores. El sistema responde: \xabEl XML pasa los chequeos\xbb.",
     "a": [
      [
       "look",
@@ -42764,7 +44609,7 @@ window.HISTORIAS = [
     "cap": "cOP01-06",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: 15 chequeos sin errores (los que no aplican dicen por qu\xe9). Resultado obtenido: 15 de 15 sin errores.",
+    "texto": "Resultado esperado: Todos los chequeos sin errores (los que no aplican dicen por qu\xe9). Resultado obtenido: 21 chequeos sin errores.",
     "a": [
      [
       "look",
@@ -42786,10 +44631,10 @@ window.HISTORIAS = [
   "perfil": "firma",
   "resumen": "Diego descarga el XML y luego agrega una operaci\xf3n a la matriz. Al chequear el archivo descargado, el sistema avisa que ya no corresponde a la matriz vigente; lo regenera desde la matriz.",
   "ficha": "Caso automatizado OP02 \xb7 Entregables y operaci\xf3n \xb7 empieza Diego (T-DOC)",
-  "esperado": "Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores.",
+  "esperado": "Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: sin errores.",
   "verif": {
    "ok": true,
-   "txt": "15 de 15 sin errores \xb7 XML con 4 registros",
+   "txt": "21 chequeos sin errores \xb7 XML con 4 registros",
    "errs": []
   },
   "pasos": [
@@ -42946,6 +44791,30 @@ window.HISTORIAS = [
    {
     "cap": "cOP02-06",
     "actor": "Diego (T-DOC)",
+    "titulo": "Responder la casilla 66 de la fila nueva: Deducible SI",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Responder la casilla 66 de la fila nueva: Deducible SI.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-07",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: Deducible SI",
+    "texto": "Despu\xe9s de responder la casilla 66 de la fila nueva: Deducible SI.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP02-07",
+    "actor": "Diego (T-DOC)",
     "titulo": "Chequear el XML descargado: no coincide con la matriz vigente",
     "texto": "D\xf3nde se act\xfaa: el control marcado. Chequear el XML descargado: no coincide con la matriz vigente.",
     "a": [
@@ -42956,7 +44825,7 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cOP02-07",
+    "cap": "cOP02-08",
     "actor": "Diego (T-DOC)",
     "titulo": "Resultado: no coincide con la matriz vigente",
     "texto": "Despu\xe9s de chequear el XML descargado: no coincide con la matriz vigente. El sistema responde: \xabEl XML descargado tiene 1 chequeo(s) que incumplen\xbb.",
@@ -42972,10 +44841,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cOP02-07",
+    "cap": "cOP02-08",
     "actor": "Diego (T-DOC)",
-    "titulo": "Regenerar y descargar desde la matriz: 15 de 15 sin errores",
-    "texto": "D\xf3nde se act\xfaa: el control marcado. Regenerar y descargar desde la matriz: 15 de 15 sin errores.",
+    "titulo": "Regenerar y descargar desde la matriz: sin errores",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Regenerar y descargar desde la matriz: sin errores.",
     "a": [
      [
       "click",
@@ -42984,10 +44853,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cOP02-08",
+    "cap": "cOP02-09",
     "actor": "Diego (T-DOC)",
-    "titulo": "Resultado: 15 de 15 sin errores",
-    "texto": "Despu\xe9s de regenerar y descargar desde la matriz: 15 de 15 sin errores. El sistema responde: \xabXML regenerado: pasa los 15 chequeos\xbb.",
+    "titulo": "Resultado: sin errores",
+    "texto": "Despu\xe9s de regenerar y descargar desde la matriz: sin errores. El sistema responde: \xabXML regenerado: pasa los chequeos\xbb.",
     "a": [
      [
       "look",
@@ -43000,10 +44869,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cOP02-09",
+    "cap": "cOP02-10",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores. Resultado obtenido: 15 de 15 sin errores \xb7 XML con 4 registros.",
+    "texto": "Resultado esperado: Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: sin errores. Resultado obtenido: 21 chequeos sin errores \xb7 XML con 4 registros.",
     "a": [
      [
       "look",
@@ -43021,14 +44890,14 @@ window.HISTORIAS = [
   "roles": [
    "T-GER"
   ],
-  "titulo": "OP03 \xb7 Un XML armado en otro sistema no pasa el chequeo",
+  "titulo": "OP03 \xb7 Un XML armado en otro sistema no pasa la revisi\xf3n del archivo",
   "perfil": "firma",
-  "resumen": "Andr\xe9s trae el XML que arm\xf3 el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo chequea antes de presentarlo.",
+  "resumen": "Andr\xe9s trae el XML que arm\xf3 el sistema anterior de la firma para INDUSTRIAS MUESTRA y lo revisa antes de entregarlo al cliente.",
   "ficha": "Caso automatizado OP03 \xb7 Entregables y operaci\xf3n \xb7 empieza Andr\xe9s (T-GER)",
-  "esperado": "3 de 15 incumplen: codificaci\xf3n UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14).",
+  "esperado": "4 chequeos incumplen: codificaci\xf3n UTF-8, un egreso con el monto en la casilla 66 en vez de SI o NO (R1125-03), un vinculado con identificaci\xf3n fiscal puesto con documento 43 (R1125-11) y CantReg que no cuadra (R1125-14).",
   "verif": {
    "ok": true,
-   "txt": "3 de 15 incumplen",
+   "txt": "4 de 21 chequeos incumplen",
    "errs": []
   },
   "pasos": [
@@ -43103,7 +44972,7 @@ window.HISTORIAS = [
     "cap": "cOP03-03",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "Resultado de: elegir el archivo del sistema anterior",
-    "texto": "Despu\xe9s de elegir el archivo del sistema anterior: la pantalla queda como se ve. El sistema responde: \xabEl XML cargado tiene 3 chequeo(s) que incumplen: no se presenta as\xed\xbb.",
+    "texto": "Despu\xe9s de elegir el archivo del sistema anterior: la pantalla queda como se ve. El sistema responde: \xabEl XML cargado tiene 4 chequeo(s) que incumplen: no se presenta as\xed\xbb.",
     "a": [
      [
       "look",
@@ -43130,8 +44999,8 @@ window.HISTORIAS = [
    {
     "cap": "cOP03-05",
     "actor": "Andr\xe9s (T-GER)",
-    "titulo": "R1125-11: un extranjero con su ID tributario, no con la serie 444444001",
-    "texto": "Se mira lo marcado: r1125-11: un extranjero con su ID tributario, no con la serie 444444001.",
+    "titulo": "R1125-03: la casilla 66 trae un monto y solo admite SI o NO",
+    "texto": "Se mira lo marcado: r1125-03: la casilla 66 trae un monto y solo admite SI o NO.",
     "a": [
      [
       "look",
@@ -43141,6 +45010,18 @@ window.HISTORIAS = [
    },
    {
     "cap": "cOP03-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "R1125-11: documento 43 con el n\xfamero fiscal del vinculado; con identificaci\xf3n va 42",
+    "texto": "Se mira lo marcado: r1125-11: documento 43 con el n\xfamero fiscal del vinculado; con identificaci\xf3n va 42.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cOP03-07",
     "actor": "Andr\xe9s (T-GER)",
     "titulo": "R1125-14: CantReg dice 4 y hay 3 registros",
     "texto": "Se mira lo marcado: r1125-14: CantReg dice 4 y hay 3 registros.",
@@ -43152,10 +45033,10 @@ window.HISTORIAS = [
     ]
    },
    {
-    "cap": "cOP03-07",
+    "cap": "cOP03-08",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: 3 de 15 incumplen: codificaci\xf3n UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14). Resultado obtenido: 3 de 15 incumplen.",
+    "texto": "Resultado esperado: 4 chequeos incumplen: codificaci\xf3n UTF-8, un egreso con el monto en la casilla 66 en vez de SI o NO (R1125-03), un vinculado con identificaci\xf3n fiscal puesto con documento 43 (R1125-11) y CantReg que no cuadra (R1125-14). Resultado obtenido: 4 de 21 chequeos incumplen.",
     "a": [
      [
       "look",

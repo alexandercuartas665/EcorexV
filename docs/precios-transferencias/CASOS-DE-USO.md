@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 198 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 206 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -73,9 +73,9 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-23 | Matriz de operaciones con validaciones | Documentador (T-DOC) | Firma | cada hallazgo con su regla y su celda (hoja, columna y fila): vinculado sin Tax ID, descuadre contra estados financieros. | D01 | D02, D03 |
 | CU-24 | Detectar una tasa con error de escala en la matriz | Sistema | Firma | alerta RN-PT-51 en la fila del prestamo; corregida, desaparece. | D02 | D01 |
 | CU-25 | Sujecion por tipo de operacion (prestamos por el principal) | Sistema | Firma | los tipos a documentar en el informe local quedan marcados. | D03 | B02 |
-| CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | Documentador (T-DOC) | Firma | con errores A en la matriz no se genera; sin errores queda Generado (simulado) con los totales de las casillas 27 a 33. | D04 | D02, D04 |
-| CU-27 | Generar el XML del formato 1125 (ejemplo) | Gerente (T-GER) | Firma | archivo XML de ejemplo con su nombre Dmuisca_..., marcado SIMULACION; nunca se presenta. | D05 | D04 |
-| CU-61 | Hoja de datos consolidada, OCR validado y lista de chequeo R1125 | Documentador (T-DOC) | Firma | la HDC es la unica fuente de cifras del encargo; una lectura OCR con confianza baja espera validacion humana; las 15 reglas del formato 1125 se chequean antes de generar el paquete. | - | S13, S14 |
+| CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | Documentador (T-DOC) | Firma | con una regla del formato incumplida no se genera; sin errores queda Generado (simulado) con los totales de las casillas 27 a 33 y la tabla del formato casilla por casilla. | D04 | D02, D04, D05, D06, D07, D08 |
+| CU-27 | Generar el XML del formato 1125 | Documentador (T-DOC) | Firma | archivo XML con la estructura del Anexo T6.3 y su nombre Dmuisca_...; la firma no lo presenta: lo presenta el cliente. | D05 | D04 |
+| CU-61 | Hoja de datos consolidada, OCR validado y lista de chequeo R1125 | Documentador (T-DOC) | Firma | la HDC es la unica fuente de cifras del encargo; una lectura OCR con confianza baja espera validacion humana; las reglas del formato 1125 se chequean antes de generar el paquete, cada una con un estado que dice si se pudo probar. | - | S13, S14 |
 | CU-69 | Chequear el XML 1125 antes de presentarlo | Documentador (T-DOC) | Firma | la lista R1125 revisa la matriz; este chequeo revisa el archivo que se presenta: que este bien formado, las reglas R1125 que se ven en el XML y que corresponda a la matriz vigente. Sirve tambien para un XML armado en otro sistema. | - | OP01, OP02, OP03 |
 
 ## E. Analisis economico (Ola 4)
@@ -84,8 +84,8 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 |---|---|---|---|---|---|---|
 | CU-28 | Justificar el metodo y descartar los demas (F-C3) | Documentador (T-DOC) | Firma | sin la justificacion con los cuatro criterios y el descarte de cada metodo no elegido, el F-C3 no se guarda y el chequeo del analisis queda incompleto (RN-PT-61). | E01 | E03, E04 |
 | CU-29 | Comparables con fuente y fecha; rechazar con motivo | Documentador (T-DOC) | Firma | lista de aceptados y rechazados; un comparable sin fuente deja incompleto el chequeo del analisis (RN-PT-65). | E02 | E02, E03 |
-| CU-30 | Calcular el rango intercuartil paso a paso | Sistema | Firma | Q1 4,30; mediana 7,15; Q3 9,45 (calculo literal del DUR, no el CUARTIL de Excel); el ajuste va a la casilla 86. | E03 | E01, E05 |
-| CU-31 | Parte analizada fuera del rango: ajuste a la mediana | Sistema | Firma | ajuste calculado hacia la mediana, para la casilla 86. | E04 | E01, E02 |
+| CU-30 | Calcular el rango intercuartil paso a paso | Sistema | Firma | Q1 4,30; mediana 7,15; Q3 9,45 (calculo literal del DUR; da lo mismo que CUARTIL.INC de Excel, no use CUARTIL.EXC). El indicador de la parte analizada se calcula con sus cifras. | E03 | E01, E05, E09 |
+| CU-31 | Parte analizada fuera del rango: propuesta de ajuste a la mediana y confirmacion | Documentador (T-DOC) | Firma | el sistema propone el ajuste segun el indicador, con la formula a la vista; va a la casilla 86 solo cuando una persona lo confirma. Si cambia el rango o una cifra, hay que confirmarlo de nuevo. | E04 | E01, E02, E05, E07, E08 |
 | CU-32 | Cambio en el rango: entregables desactualizados | Documentador (T-DOC) | Firma | las secciones que usan el rango (resumen, 3.10 y 4) y el paquete DI quedan Desactualizados; el documento sale de Candidato (RN-PT-81). | E05 | E06 |
 | CU-62 | Analisis: commodities, pagos a JNC y EEFF segmentados | Documentador (T-DOC) | Firma | una operacion de commodity exige PC con politica, formula, fecha y fuente; los pagos a una JNC exigen documentar la contraparte antes del 3.1; los EEFF segmentados exigen tres soportes para que el analisis quede completo. | - | S15 a S21 |
 
@@ -134,15 +134,15 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 
 | Id | Tipo | Titulo | Perfil | Pasos |
 |---|---|---|---|---|
-| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 136 |
+| T1 | temporada | Temporada completa: un encargo nuevo de punta a punta | Configuracion, Firma, Cliente | 143 |
 | H1 | historia | Nueva temporada: parametros del ano gravable | Configuracion | 9 |
 | H2 | historia | Encargo nuevo: de la biblioteca a la activacion por la socia | Firma | 20 |
 | H3 | historia | Primer dia del cliente en el portal | Cliente | 6 |
 | H4 | historia | Primer ingreso seguro, equipo del cliente y permisos | Cliente | 15 |
 | H5 | historia | Insumos con problemas hasta pasar la compuerta C-ARR | Firma, Cliente | 19 |
 | H6 | historia | Insumos dificiles: plantilla de la MAT, archivos grandes y brecha | Firma, Cliente | 11 |
-| H7 | historia | Matriz de operaciones y paquete del formato 1125 | Firma | 11 |
-| H8 | historia | Analisis economico: rango, ajuste a la mediana y F-C3 | Firma | 8 |
+| H7 | historia | Matriz de operaciones y paquete del formato 1125 | Firma | 15 |
+| H8 | historia | Analisis economico: rango, ajuste a la mediana y F-C3 | Firma | 10 |
 | H9 | historia | Documento del informe local: de la plantilla a Candidato | Firma | 17 |
 | H10 | historia | De la revision de calidad a la emision | Firma | 16 |
 | H11 | historia | Publicar, descargar, cargar acuses y vigilar la cartera | Firma, Cliente | 16 |
@@ -152,4 +152,4 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H15 | historia | Informe maestro y pais por pais | Firma | 16 |
 | H16 | historia | Entregables y operacion | Firma | 17 |
 
-Ademas, los 198 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 206 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

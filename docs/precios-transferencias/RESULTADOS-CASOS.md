@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 22 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 198 de 198 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 39 AMPLIADA / 0 SOLO TEXTO** (de 72 casos). Simulador automatico de la maqueta: 206 de 206 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -33,12 +33,12 @@
 | CU-23 | Matriz de operaciones con validaciones | MAQUETA | h7-01, h7-02 |  |
 | CU-24 | Detectar una tasa con error de escala en la matriz | MAQUETA | h7-03, h7-04 |  |
 | CU-25 | Sujecion por tipo de operacion (prestamos por el principal) | MAQUETA | h7-05, h7-06 |  |
-| CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | MAQUETA | h7-07, h7-08, h7-09 |  |
-| CU-27 | Generar el XML del formato 1125 (ejemplo) | AMPLIADA | h7-10, h7-11 | Decision del usuario: XML ilustrativo, marcado &laquo;no se presenta&raquo; y con la estructura por verificar contra el Anexo T6.3 (AMPLIADA). |
-| CU-28 | Justificar el metodo y descartar los demas (F-C3) | MAQUETA | h8-05, h8-06, h8-07 |  |
-| CU-29 | Comparables con fuente y fecha; rechazar con motivo | MAQUETA | h8-01, h8-03, h8-08 |  |
-| CU-30 | Calcular el rango intercuartil paso a paso | MAQUETA | h8-02 |  |
-| CU-31 | Parte analizada fuera del rango: ajuste a la mediana | MAQUETA | h8-04 |  |
+| CU-26 | Generar el paquete de soporte de la declaracion (formato 1125) | MAQUETA | h7-07, h7-08, h7-11, h7-12, h7-13 | Antes de generar, el sistema exige ademas la deducibilidad de cada egreso (casilla 66), el saldo de cada prestamo (casilla 68) y las casillas 87 y 88 respondidas: la 87 la trae el F1 del cliente y la 88 la responde la firma. Casos D06, D07 y D08; el vinculado sin identificacion fiscal, caso D05. |
+| CU-27 | Generar el XML del formato 1125 | AMPLIADA | h7-14, h7-15 | Decision del usuario (2026-12-22): el XML entra al sistema, armado con la estructura del Anexo T6.3. Para un archivo real faltan la tabla de paises de la DIAN y la validacion con el prevalidador [Verificar]. |
+| CU-28 | Justificar el metodo y descartar los demas (F-C3) | MAQUETA | h8-07, h8-08, h8-09 |  |
+| CU-29 | Comparables con fuente y fecha; rechazar con motivo | MAQUETA | h8-01, h8-03, h8-10 |  |
+| CU-30 | Calcular el rango intercuartil paso a paso | MAQUETA | h8-02 | Si alguien escribe un indicador distinto del que resulta de las cifras, el sistema pide el origen de ese numero o deja usar el calculado (caso E09). |
+| CU-31 | Parte analizada fuera del rango: propuesta de ajuste a la mediana y confirmacion | MAQUETA | h8-04, h8-05, h8-06 | La formula depende del indicador: sobre ventas (MB, MO), sobre costos y gastos (MCG, MB2) o sobre activos (ROA). Es una propuesta del sistema que debe validar el asesor de la firma [Verificar con asesor]. Si el resultado queda por encima del rango no hay propuesta: se exige una decision escrita. Sin ajuste confirmado el paquete de la declaracion no se genera (R1125-10). |
 | CU-32 | Cambio en el rango: entregables desactualizados | AMPLIADA | h9-15, h9-16, h9-17 | Se agrego a la maqueta la desactualizacion en cascada (AMPLIADA). |
 | CU-33 | Crear un subtitulo nuevo en la biblioteca metodologica | AMPLIADA | h2-01, h2-02, h2-03 | Se agrego a la maqueta la pestana Biblioteca (AMPLIADA). Solo metodologia edita. |
 | CU-34 | Abrir una seccion del documento con su protocolo e insumos | AMPLIADA | h9-01, h9-02, h9-03 | Se agrego a la maqueta la pestana Documento (AMPLIADA). |
@@ -76,14 +76,14 @@
 | CU-66 | Informe maestro en ingles o del grupo | AMPLIADA | h15-06, h15-07 | DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos. |
 | CU-67 | Pais por pais: rol de la entidad, umbral y tabla por jurisdiccion | AMPLIADA | h15-08, h15-09, h15-10, h15-11, h15-12 | 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados. |
 | CU-68 | Notificacion del pais por pais | AMPLIADA | h15-13, h15-14 | Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos. |
-| CU-69 | Chequear el XML 1125 antes de presentarlo | AMPLIADA | h16-01, h16-02, h16-03, h16-04, h16-05, h16-06 | Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). La estructura exacta del XML queda por verificar contra el Anexo T6.3. |
+| CU-69 | Chequear el XML 1125 antes de presentarlo | AMPLIADA | h16-01, h16-02, h16-03, h16-04, h16-05, h16-06 | Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). Los chequeos cubren estructura, reglas del formato y cuadre con la matriz; no reemplazan al prevalidador de la DIAN. |
 | CU-70 | Hora Colombia y UTC en la bitacora y en la presentacion | AMPLIADA | h16-07, h16-08 | Presentar a las 23:40 del dia del vencimiento es en plazo aunque en UTC ya sea el dia siguiente (caso OP05). El reloj de la maqueta tiene tambien la hora del dia. |
 | CU-71 | Suplencia de la socia para aprobar la emision | AMPLIADA | h16-09, h16-10 | Solo un socio delega y solo en otro socio [PROPUESTA]; maximo 60 dias; quien delego la revoca. La aprobacion queda reservada al socio del encargo o a su suplente vigente, y nunca al documentador (RN-PT-93). Vencida la suplencia, el otro socio queda bloqueado (caso OP08). |
 | CU-72 | Aprobar la emision desde el celular | AMPLIADA | h16-11, h16-12, h16-13, h16-14, h16-15, h16-16, h16-17 | El enlace es personal: otro usuario recibe acceso denegado y el intento queda en la bitacora (caso OP10). "Devolver con comentario" anula el enlace. |
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 136 pasos. Historias: 16 con 224 pasos. Casos automaticos: 198 de 198 cumplen (3106 pasos con veredicto).
+Temporada completa: 143 pasos. Historias: 16 con 230 pasos. Casos automaticos: 206 de 206 cumplen (3226 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -112,12 +112,12 @@ Temporada completa: 136 pasos. Historias: 16 con 224 pasos. Casos automaticos: 1
 | CU-23 | 2 de 2 | 4 | H7 | D02 CUMPLE, D03 CUMPLE |
 | CU-24 | 2 de 2 | 1 | H7 | D01 CUMPLE |
 | CU-25 | 2 de 2 | 1 | H7 | B02 CUMPLE |
-| CU-26 | 3 de 3 | 3 | H7, H9, H10 | D02 CUMPLE, D04 CUMPLE |
+| CU-26 | 5 de 5 | 5 | H7, H9, H10 | D02 CUMPLE, D04 CUMPLE, D05 CUMPLE, D06 CUMPLE, D07 CUMPLE, D08 CUMPLE |
 | CU-27 | 2 de 2 | 1 | H7 | D04 CUMPLE |
 | CU-28 | 3 de 3 | 3 | H8, H9, H10 | E03 CUMPLE, E04 CUMPLE |
 | CU-29 | 3 de 3 | 5 | H8 | E02 CUMPLE, E03 CUMPLE |
-| CU-30 | 1 de 1 | 1 | H8 | E01 CUMPLE, E05 CUMPLE |
-| CU-31 | 1 de 1 | 1 | H8 | E01 CUMPLE, E02 CUMPLE |
+| CU-30 | 1 de 1 | 1 | H8 | E01 CUMPLE, E05 CUMPLE, E09 CUMPLE |
+| CU-31 | 3 de 3 | 6 | H7, H8 | E01 CUMPLE, E02 CUMPLE, E05 CUMPLE, E07 CUMPLE, E08 CUMPLE |
 | CU-32 | 3 de 3 | 1 | H9 | E06 CUMPLE |
 | CU-33 | 3 de 3 | 1 | H2 | A08 CUMPLE |
 | CU-34 | 3 de 3 | 1 | H9 | G05 CUMPLE |
@@ -180,7 +180,7 @@ Temporada completa: 136 pasos. Historias: 16 con 224 pasos. Casos automaticos: 1
 | C05 | Formularios del cliente | La firma ve la invitacion con su vencimiento y no tiene boton para invitar; pasada la fecha el acceso figura vencido. | Boton de invitar en la firma: no - acceso del externo: vencido el 2026-07-31 | 5 | CUMPLE |
 | D01 | Matriz de operaciones | Aparece la alerta RN-PT-51 en la celda de tasa; corregida a 7,2 desaparece. | Sin alertas de escala | 4 | CUMPLE |
 | D02 | Matriz de operaciones | El paquete 1125 no se genera; con el Tax ID se genera (simulado). | Paquete 1125 generado (simulado): 5 registros y totales 27-33 | 5 | CUMPLE |
-| E01 | Analisis economico | Q1 4,30 - mediana 7,15 - Q3 9,45; fuera del rango: ajuste a la mediana (casilla 86). | Q1 4,30 - Med 7,15 - Q3 9,45 | 3 | CUMPLE |
+| E01 | Analisis economico | Q1 4,30 - mediana 7,15 - Q3 9,45; fuera del rango: el sistema propone el ajuste a la mediana con su formula y lo deja por confirmar (casilla 86). | Q1 4,30 - Med 7,15 - Q3 9,45 - propuesta $ 176.625.758, por confirmar | 4 | CUMPLE |
 | E02 | Analisis economico | Con 9 valores la mediana pasa a 6,80 y el motivo queda en la bitacora. | 9 comparables - mediana 6,80 | 3 | CUMPLE |
 | E03 | Analisis economico | Con la justificacion el chequeo automatico del analisis pasa; un comparable sin fuente lo vuelve a dejar incompleto (RN-PT-65). | Analisis economico: Comparables sin fuente o fecha (RN-PT-65) | 5 | CUMPLE |
 | F01 | Programador y tablero | Se crean tareas nuevas en el tablero y las programaciones pasan a Disparada. | 5 flujo(s) disparado(s): FLW-PT-DI ENC-25-004, FLW-PT-DI ENC-25-006, FLW-PT-DI ENC-25-007, FLW-PT-DI ENC-25-009, FLW-PT-DI ENC-25-010 | 5 | CUMPLE |
@@ -222,11 +222,17 @@ Temporada completa: 136 pasos. Historias: 16 con 224 pasos. Casos automaticos: 1
 | T01 | Formularios del cliente | Al enviar, el dato de la hoja 10 pasa al encargo y V2 senala la diferencia con la celda. | EEFF egresos $ 2.000.000.000 - Egresos con vinculados de la matriz ($ 3.195.000.000) difieren de los EEFF ($ 2.000.000.000). | 5 | CUMPLE |
 | U01 | Programador y tablero | El catalogo trae F1 a F6, MAT y F-C3; el campo muestra la clave F1.2.4.funciones y el destino nodo 2.5 del informe local. | 8 formularios en el catalogo - destino nodo 2.5 | 5 | CUMPLE |
 | D03 | Matriz de operaciones | V1 senala la Hoja Operaciones, celda D3, con boton Ir; V3 compara el F1 con la matriz (RN-PT-49). | V1 D3 - RN-PT-31 C4 - V2 Total egresos - V3 F1 2.12 numero de vinculados | 2 | CUMPLE |
-| D04 | Matriz de operaciones | Totales 27 a 33 cuadrados (R1125-14); XML con el nombre Dmuisca, marcado SIMULACION y "no se presenta". | Dmuisca_010112513202600000001.xml - casilla 27 = 3 - casilla 29 = $ 6.300.000.000 | 4 | CUMPLE |
+| D04 | Matriz de operaciones | Totales 27 a 33 sumados de la matriz; tabla con un registro por operacion y sus casillas; XML con registros item, nombre Dmuisca y el aviso de lo que falta para un archivo real. | Dmuisca_010112513202600000001.xml - 3 registros item - casilla 27 = 3 - casilla 29 = $ 6.300.000.000 | 6 | CUMPLE |
+| D05 | Matriz de operaciones | Sin motivo no deja; con motivo el vinculado sale en el 1125 con documento 43 y el numero 444444001, y el error de la matriz desaparece. | Demo Envases Mexico: documento 43 numero 444444001 - errores RN-PT-31: 0 | 8 | CUMPLE |
+| D06 | Matriz de operaciones | El sistema no asume SI: marca la celda I, bloquea el paquete y lo deja generar cuando Diego responde. | Sin respuesta: bloqueado - con SI: R1125-03 Cumple (3 con SI y 0 con NO) - paquete Generado | 7 | CUMPLE |
+| D07 | Matriz de operaciones | El sistema no repite el principal como saldo: pide el dato, lleva a la celda y lo declara en la casilla 68. | Principal $ 1.800.000.000 - saldo $ 1.650.000.000 - errores R1125-05: 0 | 4 | CUMPLE |
+| D08 | Matriz de operaciones | El sistema no escribe NO por su cuenta: bloquea el paquete hasta que una persona responda. | Sin respuesta: bloqueado - casilla 88 = NO en los 3 registros - paquete Generado | 5 | CUMPLE |
 | E04 | Analisis economico | Dos bloqueos (RN-PT-61); con los motivos tipo revisados se guarda y el analisis economico queda completo. | Bloqueos previos: true - descartes PC,PR,CA,PU - analisis completo | 5 | CUMPLE |
-| E05 | Analisis economico | El calculo del ajuste dice que el valor va a la casilla 86 (R1125-10). | Este ajuste va a la casilla 86 del formato 1125 (atributo ajuste; regla R1125-10)
-Casilla 86 | 2 | CUMPLE |
+| E05 | Analisis economico | Mientras no se confirme, R1125-10 incumple; confirmado, el valor va a la casilla 86 del registro analizado. | Antes: casilla 86 sin confirmar - despues: R1125-10 Cumple - casilla 86 = $ 176.625.758 en el registro del tipo 30 | 5 | CUMPLE |
 | E06 | Analisis economico | RN-PT-81: las secciones que usan el rango y el paquete DI pasan a Desactualizado. | RE, 3.10, 4: Desactualizado, Desactualizado, Desactualizado - paquete Desactualizado | 6 | CUMPLE |
+| E07 | Analisis economico | Sin soporte no se confirma; con la memoria de calculo queda confirmado y la bitacora guarda la cifra, la propuesta y el soporte. | Confirmado $ 150.000.000 (propuesta $ 176.625.758) con soporte - intentos sin soporte: 1 | 6 | CUMPLE |
+| E08 | Analisis economico | La confirmacion era para la mediana anterior: el ajuste vuelve a quedar por confirmar, R1125-10 incumple y el paquete no se genera. | Antes: $ 176.625.758 confirmado - ahora: propuesta $ 162.250.936 por confirmar - R1125-10 Incumple | 6 | CUMPLE |
+| E09 | Analisis economico | El sistema muestra que no coincide, pide de donde sale el valor escrito y no da el analisis por completo; al usar el calculado vuelve a 3,00 % y a proponer el ajuste. | Con 5,00 % escrito: no coincide y el analisis queda incompleto - con el calculado: 3,00 % y propuesta $ 176.625.758 | 5 | CUMPLE |
 | G05 | Documento | RN-PT-85 bloquea sin insumo; RN-PT-82 bloquea aprobar con marca; con la fuente se aprueba y el avance sube por peso. | RE sin F-C3: Pendiente - 2.2 Aprobado - avance 8 % | 17 | CUMPLE |
 | G06 | Documento | RN-PT-87: reporte de cotejo en el expediente, hallazgo A automatico, semaforo rojo y el documento no pasa a Candidato. | Cotejo AL-DI automatico: fila 2 metodo: la DI dice CA y el informe TU (RI-08) - Listo para verificar | 5 | CUMPLE |
 | G07 | Documento | Aprobar el 2.5 sube el avance a 100 %; la verificacion y C-EMI se bloquean por el residuo (RN-PT-88); quitado, el documento pasa a Candidato. | C-EMI decia: 1 residuo(s) en el documento (RN-PT-88) - ahora Candidato | 14 | CUMPLE |
@@ -235,6 +241,7 @@ Casilla 86 | 2 | CUMPLE |
 | G10 | Calidad y emision | La Biblioteca alerta 3 encargos y propone el cambio; metodologia lo acepta y sube la version. | Biblioteca v4 - 3 encargos | 9 | CUMPLE |
 | G11 | Calidad y emision | Aprobar la emision es de la socia y publicar es del gerente: los dos intentos de Carla se bloquean y el encargo no cambia. | Emision: pendiente - publicado: no | 4 | CUMPLE |
 | G12 | Calidad y emision | Sin evidencia no se cierra; con la evidencia y su RI-nn queda Cerrado a nombre de Carla y deja de bloquear la emision. | Sin evidencia: Abierto - despues: Cerrado por Carla Calidad | 5 | CUMPLE |
+| G13 | Documento | RN-PT-87: el cotejo compara tambien el monto, la vinculacion, la deducibilidad y el rango; hallazgo A automatico y el documento no pasa a Candidato. | Cotejo AL-DI automatico: fila 2 monto del tipo analizado: la DI dice $ 5.900.000.000 y el informe $ 5.400.000.000 (RI-08) - Listo para verificar | 5 | CUMPLE |
 | H03 | Roles y portal | Crea su contrasena (minimo 12 caracteres), registra su aplicacion de autenticacion con el codigo que ella genera y autoriza el tratamiento de datos (Ley 1581 de 2012); entonces ve "Que me falta". | Antes: Invitado - ahora Activo - segundo factor: aplicacion de autenticacion | 9 | CUMPLE |
 | H04 | Roles y portal | El portal muestra Invitacion vencida; la firma ve el estado y puede reenviarla. | Invitacion del 2026-07-20 | 4 | CUMPLE |
 | H05 | Roles y portal | Sin fecha de vencimiento se rechaza (RN-PT-98); con fecha queda invitado a ese encargo, con la seccion F2. | Tomas Tesoreria - Invitado externo - F2 - encargo enc-1 - hasta 2026-09-30 | 5 | CUMPLE |
@@ -258,7 +265,7 @@ Casilla 86 | 2 | CUMPLE |
 | NV-B04 | Novedades | La version 1 no se edita ni se sobrescribe; se abre la 2 con motivo; no se puede aprobar igual a la 1: el documentador corrige, calidad revisa la correccion y la socia aprueba de nuevo; el cliente ve la 2 vigente y la 1 Reemplazada y descargable. | Vigente: v2 - v1 Reemplazada con su huella intacta: si - aprobar la v2 sin cambios bloqueado: true - sin motivo bloqueado: 1 - calidad reviso la correccion: Carla Calidad - entregables muestran la v1 Reemplazada: si | 26 | CUMPLE |
 | NV-B01 | Novedades | Sin motivo no se reabre; con motivo el F2 vuelve a Devuelto, la version aceptada queda en el historial, lo que depende de el queda Desactualizado y C-ARR requiere re-aprobacion. | Sin motivo bloqueado: 1 - F2: Devuelto - versiones guardadas: 1 - C-ARR: requiere re-aprobacion | 4 | CUMPLE |
 | NV-B03 | Novedades | Al registrar el hallazgo A, C-EMI vuelve sola a Pendiente con su motivo y queda en el historial; publicar queda bloqueado. | Antes: C-EMI aprobada - despues del hallazgo: pendiente - historial: 1 - publicado: no | 9 | CUMPLE |
-| NV-B05 | Novedades | Se crea un encargo de correccion enlazado; lo presentado queda intacto; el documentador agrega la operacion y el sistema calcula la sancion sobre lo omitido, reducida al 50 %; el XML sale con concepto 2; la socia aprueba, el gerente publica y la DI original queda Corregida solo cuando el cliente carga el acuse. | Correccion ENC-25-008-C1 enlazada - original al crear: Presentada - operaciones del original 2 de 2, de la correccion 3 - Sancion por lo omitido ($ 480.000.000): $ 3.120.000, ya con la reduccion del 50 % (260-11 B6) [Verificar con asesor] - XML concepto 2 - aprobo Sofia Socia - acuse cargado por Rosa Farma - DI original: Corregida | 21 | CUMPLE |
+| NV-B05 | Novedades | Se crea un encargo de correccion enlazado; lo presentado queda intacto; el documentador agrega la operacion y el sistema calcula la sancion sobre lo omitido, reducida al 50 %; el XML sale con concepto 2; la socia aprueba, el gerente publica y la DI original queda Corregida solo cuando el cliente carga el acuse. | Correccion ENC-25-008-C1 enlazada - original al crear: Presentada - operaciones del original 2 de 2, de la correccion 3 - Sancion por lo omitido ($ 480.000.000): $ 3.120.000, ya con la reduccion del 50 % (260-11 B6) [Verificar con asesor] - XML concepto 2 - aprobo Sofia Socia - acuse cargado por Rosa Farma - DI original: Corregida | 22 | CUMPLE |
 | NV-B06 | Novedades | Voluntaria: 1 % con tope 5.000 UVT; tras requerimiento: 4 % con tope 20.000 UVT; tras liquidacion oficial: bloqueado. | Voluntaria: - - tras requerimiento: - - tras liquidacion oficial: bloqueado (1) - correcciones creadas: 0 | 4 | CUMPLE |
 | NV-C01 | Novedades | Se propone el mapeo por encabezado; por faltar una columna obligatoria se rechaza el archivo completo; ninguna fila queda a medio cargar. | Mapeo propuesto y falta Tax ID: si - filas 5 de 5 - resultado: Rechazado completo | 3 | CUMPLE |
 | NV-C02 | Novedades | Se muestra como se leyo cada valor y nada se carga hasta confirmar; al confirmar, 1,234,567.89 entra como 1.234.567,89. | Vista previa correcta: si - sin confirmar: 0 filas - 1,234,567.89 entro como 1.234.567,89 | 7 | CUMPLE |
@@ -307,12 +314,12 @@ Casilla 86 | 2 | CUMPLE |
 | S11 | Reglas de la nota 13 | Envio bloqueado con el campo marcado; luego F1 Enviado. | F1: Enviado - un envio bloqueado por marca de borrador | 9 | CUMPLE |
 | S12 | Reglas de la nota 13 | Expediente con un registro en CUARENTENA; el F1 no tiene certificado cargado. | certificado-existencia.zip en cuarentena (RI-01); certificado del F1 vacio | 5 | CUMPLE |
 | S13 | Reglas de la nota 13 | Patrimonio validado por persona entra a la HDC y la sujecion lo usa; antes no. | Patrimonio en la HDC: $ 9.270.000.000 (OCR validado por Diego Documentador el 15/07/2026) | 5 | CUMPLE |
-| S14 | Reglas de la nota 13 | Paquete bloqueado con R1125-12; con pais Colombia (zona franca) queda Generado. | Paquete Generado - R1125 sin incumplimientos | 11 | CUMPLE |
+| S14 | Reglas de la nota 13 | Paquete bloqueado con R1125-12; con pais Colombia (zona franca) y NIT queda Generado. | Paquete Generado - R1125 sin incumplimientos | 12 | CUMPLE |
 | S15 | Reglas de la nota 13 | Borrador IA del 3.1 con [[validacion ... RN-PT-52]]. | 3.1 Borrador IA con marca de conducta frente a contrato | 5 | CUMPLE |
 | S16 | Reglas de la nota 13 | Sugerencia registrada como consulta; F-C3 guardado por Diego con la nota RN-PT-60. | F-C3 TU decidido por Diego; sugerencia IA registrada como consulta | 6 | CUMPLE |
 | S17 | Reglas de la nota 13 | Operacion en PC sin PLI, sin errores A; alerta B mientras la fuente sea un avaluo, ninguna con cotizacion publica. | Fila 2: PC sin PLI - 0 observaciones de commodity | 8 | CUMPLE |
 | S18 | Reglas de la nota 13 | Alerta visible hasta escribir la justificacion; luego Justificado. | Justificado: Los margenes del sector quimico son ciclicos: tres anos suav | 3 | CUMPLE |
-| S19 | Reglas de la nota 13 | Ajuste comparado con los egresos del tipo 30 y tabla de 5 filas rotuladas. | 5 filas fijas - Egresos con vinculados del tipo 30 (30 Compra de inventarios para produccion): $ 2.600.000 | 4 | CUMPLE |
+| S19 | Reglas de la nota 13 | Ajuste comparado con los egresos del tipo 30 y tabla de 5 filas rotuladas. | 5 filas fijas - Egresos con vinculados del tipo 30 (30 Compra neta de inventarios para produccion): $ 2.60 | 4 | CUMPLE |
 | S20 | Reglas de la nota 13 | Analisis incompleto con RN-PT-71 y luego completo con certificacion, firma del RL y hojas de trabajo. | Analisis completo con segmentacion soportada | 8 | CUMPLE |
 | S21 | Reglas de la nota 13 | Redaccion bloqueada con RN-PT-74; con los cuatro puntos y el adjunto, el 3.1 queda en Borrador IA. | 3.1 Borrador IA - Muestra Chemicals AG (JNC) documentada | 14 | CUMPLE |
 | S22 | Reglas de la nota 13 | F1 aceptado con la marca RN-PT-83 en el campo y la anotacion en la bitacora. | F1 Aceptado - campo funciones tratado como dato | 11 | CUMPLE |
@@ -329,9 +336,9 @@ Casilla 86 | 2 | CUMPLE |
 | CB03 | Informe maestro y pais por pais | IM Aprobado; CbC Presenta por el num. 1 con tabla sin errores. | IM Aprobado - CbC Presenta - 3 jurisdicciones | 4 | CUMPLE |
 | CB04 | Informe maestro y pais por pais | Notificacion completa: entidad, pais, TIN y cierre del periodo. | Presenta: Grupo Demo Holdings (Panama, PA-155-778-2019) | 3 | CUMPLE |
 | CB05 | Informe maestro y pais por pais | Borrador del correo listo con entidad, pais, TIN y cierre. | Borrador del correo listo; DI no obligada | 5 | CUMPLE |
-| OP01 | Entregables y operacion | 15 chequeos sin errores (los que no aplican dicen por que). | 15 de 15 sin errores | 5 | CUMPLE |
-| OP02 | Entregables y operacion | Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: 15 de 15 sin errores. | 15 de 15 sin errores - XML con 4 registros | 8 | CUMPLE |
-| OP03 | Entregables y operacion | 3 de 15 incumplen: codificacion UTF-8, un extranjero con su ID tributario en vez de la serie 444444001 (R1125-11) y CantReg que no cuadra (R1125-14). | 3 de 15 incumplen | 6 | CUMPLE |
+| OP01 | Entregables y operacion | Todos los chequeos sin errores (los que no aplican dicen por que). | 21 chequeos sin errores | 5 | CUMPLE |
+| OP02 | Entregables y operacion | Primer chequeo: X15 incumple (4 operaciones en la matriz y 3 en el XML). Tras regenerar: sin errores. | 21 chequeos sin errores - XML con 4 registros | 9 | CUMPLE |
+| OP03 | Entregables y operacion | 4 chequeos incumplen: codificacion UTF-8, un egreso con el monto en la casilla 66 en vez de SI o NO (R1125-03), un vinculado con identificacion fiscal puesto con documento 43 (R1125-11) y CantReg que no cuadra (R1125-14). | 4 de 21 chequeos incumplen | 7 | CUMPLE |
 | OP04 | Entregables y operacion | 08:00 hora Colombia = 13:00 UTC del mismo dia. | 08:00 hora Colombia - en pantalla: 15/07/2026 - 13:00 UTCAndres Gerente - T-GER | 4 | CUMPLE |
 | OP05 | Entregables y operacion | DI presentada en plazo el 16/09/2026; el registro queda a las 23:40 hora Colombia y la bitacora en UTC dice 17/09/2026 04:40. | 2026-09-16 23:40 hora Colombia = 2026-09-17 04:40 UTC - en plazo | 20 | CUMPLE |
 | OP06 | Entregables y operacion | Suplencia Vigente de Sofia a Ricardo del 15/07/2026 al 31/07/2026; la tabla del equipo muestra a Ricardo como suplente. | Suplencia de Sofia Socia a Ricardo Socio hasta 2026-07-31 | 5 | CUMPLE |
@@ -370,7 +377,7 @@ Casilla 86 | 2 | CUMPLE |
 - CU-16: Se agregaron a la maqueta la plantilla de la MAT (10 hojas) y el resumen previo a confirmar (AMPLIADA). El Excel es simulado.
 - CU-17: Se agrego a la maqueta el expediente con huella y version, y el detector de residuos en Excel (AMPLIADA). La carga, el antimalware y la huella son simulados.
 - CU-18: Se agregaron a la maqueta la brecha, la decision de la firma sobre ella y su efecto en C-ARR (AMPLIADA).
-- CU-27: Decision del usuario: XML ilustrativo, marcado &laquo;no se presenta&raquo; y con la estructura por verificar contra el Anexo T6.3 (AMPLIADA).
+- CU-27: Decision del usuario (2026-12-22): el XML entra al sistema, armado con la estructura del Anexo T6.3. Para un archivo real faltan la tabla de paises de la DIAN y la validacion con el prevalidador [Verificar].
 - CU-32: Se agrego a la maqueta la desactualizacion en cascada (AMPLIADA).
 - CU-33: Se agrego a la maqueta la pestana Biblioteca (AMPLIADA). Solo metodologia edita.
 - CU-34: Se agrego a la maqueta la pestana Documento (AMPLIADA).
@@ -401,7 +408,7 @@ Casilla 86 | 2 | CUMPLE |
 - CU-66: DUR 1.2.2.2.1.1. Con Un solo informe maestro del grupo marcado, el documentador adjunta el informe de la matriz y los cinco bloques quedan cubiertos.
 - CU-67: 260-5 num. 2 y DUR 1.2.2.2.3.x; contenido de OCDE Accion 13. La alerta B avisa si los ingresos de la tabla no cuadran con los consolidados.
 - CU-68: Res. 227 art. 1.6.4.5 y 1.6.4.6; sin DI, Res. 5744/2024. El contenido exacto de cada casilla esta por verificar contra el F120 vigente. El correo es simulado: la maqueta no envia correos.
-- CU-69: Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). La estructura exacta del XML queda por verificar contra el Anexo T6.3.
+- CU-69: Si la matriz cambia despues de descargar el XML, el chequeo X15 lo detecta y aparece "Regenerar y descargar desde la matriz" (caso OP02). Los chequeos cubren estructura, reglas del formato y cuadre con la matriz; no reemplazan al prevalidador de la DIAN.
 - CU-70: Presentar a las 23:40 del dia del vencimiento es en plazo aunque en UTC ya sea el dia siguiente (caso OP05). El reloj de la maqueta tiene tambien la hora del dia.
 - CU-71: Solo un socio delega y solo en otro socio [PROPUESTA]; maximo 60 dias; quien delego la revoca. La aprobacion queda reservada al socio del encargo o a su suplente vigente, y nunca al documentador (RN-PT-93). Vencida la suplencia, el otro socio queda bloqueado (caso OP08).
 - CU-72: El enlace es personal: otro usuario recibe acceso denegado y el intento queda en la bitacora (caso OP10). "Devolver con comentario" anula el enlace.
@@ -423,7 +430,7 @@ Casilla 86 | 2 | CUMPLE |
 | E11 | CU-43 | Resuelto en la maqueta (ficha G05) | Version publicada inmutable con SHA-256 y descarga con enlace de 15 minutos. |
 | E12 | CU-44 | Resuelto en la maqueta (ficha H01) | Los acuses los carga el cliente. |
 | E13 | CU-08, CU-33 a CU-38 | Resuelto en la maqueta (ficha F01 a F06) | Biblioteca metodologica, arbol de secciones, borradores con IA (simulada), cotejo y detector de residuos. |
-| E14 | CU-27 | Decidido por el usuario | XML del formato 1125 ilustrativo, marcado &laquo;no se presenta&raquo; y con la estructura por verificar contra el Anexo T6.3. |
+| E14 | CU-27 | Decidido por el usuario | XML del formato 1125 armado con la estructura del Anexo T6.3; lo presenta el cliente. Para un archivo real faltan la tabla de pa&iacute;ses de la DIAN y el prevalidador. |
 | E15 | CU-32 | Resuelto en la maqueta (ficha E05) | Desactualizacion en cascada de secciones y paquete al cambiar el rango. |
 | E16 | CU-47 | Resuelto en la maqueta (ficha H04) | Mejora continua: alerta por el mismo tipo de hallazgo en tres encargos y propuesta a metodologia. |
 | E17 | CU-17 | Resuelto en la maqueta (ficha C03) | Carga de archivos grandes con antimalware, huella SHA-256 y detector de residuos en Excel (simulados). |

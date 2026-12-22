@@ -241,6 +241,13 @@ public static class FormGridActivities
     /// <summary>field_code opcional del formulario hijo que recibe el nombre de la actividad (ADR-0258).</summary>
     public const string ActividadFieldId = "actividad";
 
+    /// <summary>Ancho de un campo del formulario hijo en la ventana compacta de la actividad: dos por fila, como el mini
+    /// formulario, y a lo ancho los que no caben. Un ancho parcial puesto en el disenador se respeta.</summary>
+    public static string RecordColumn(FormControlType type, string? gridCol)
+        => !string.IsNullOrWhiteSpace(gridCol) && gridCol.Trim() != "col-12" ? gridCol
+            : type is FormControlType.Text or FormControlType.Number or FormControlType.Date or FormControlType.Time or FormControlType.DateTime or FormControlType.Select
+                or FormControlType.Toggle ? "col-12 col-sm-6" : "col-12";
+
     /// <summary>
     /// Valores con que nace el registro hijo de una actividad (ADR-0258), convertidos a lo que guarda cada campo del
     /// formulario: id en listas y usuarios, texto legible en los demas. Lo que no encaja se omite, nunca se fuerza.

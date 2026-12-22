@@ -279,4 +279,12 @@ public class FormGridActivitiesTests
         Assert.Equal(AnaId, retirado.AsignacionId);
         Assert.Null(retirado.Objetivo);
     }
+
+    [Theory]
+    [InlineData(FormControlType.TextArea, null, "col-12")]
+    [InlineData(FormControlType.Date, "col-12", "col-12 col-sm-6")]
+    [InlineData(FormControlType.Select, "", "col-12 col-sm-6")]
+    [InlineData(FormControlType.Text, "col-md-4", "col-md-4")]
+    public void RecordColumn_pone_dos_por_fila_y_respeta_el_ancho_del_disenador(FormControlType type, string? gridCol, string expected)
+        => Assert.Equal(expected, FormGridActivities.RecordColumn(type, gridCol));
 }

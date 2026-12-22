@@ -204,8 +204,10 @@ public sealed record FormResponseDto(
     string? RecordNumber = null, FormRecordStatus RecordStatus = FormRecordStatus.Draft,
     DateTimeOffset? TransactionDate = null);
 
-/// <summary>Registro hijo de una actividad de linea (ADR-0258) y los campos que tiene su formulario.</summary>
-public sealed record RowRecordDto(Guid ResponseId, Guid DefinitionId, IReadOnlyList<string> FieldCodes);
+/// <summary>Registro hijo de una actividad de linea (ADR-0258) y los campos que tiene su formulario.
+/// <paramref name="Draft"/> con valor = todavia NO existe en la base: solo trae los datos con que se va a crear.</summary>
+public sealed record RowRecordDto(
+    Guid ResponseId, Guid DefinitionId, IReadOnlyList<string> FieldCodes, FormResponseDto? Draft = null);
 
 /// <summary>Opciones de emision de un token de publicacion por URL.</summary>
 public sealed record EmitFormTokenRequest(

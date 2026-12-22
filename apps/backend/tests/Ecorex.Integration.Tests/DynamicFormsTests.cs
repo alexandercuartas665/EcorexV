@@ -992,8 +992,8 @@ public abstract class DynamicFormsTestsBase
 
     /// <summary>
     /// ADR-0258: varias ACTIVIDADES de la misma definicion por fila. Cada una abre SU registro (el id de otra fila no
-    /// sirve), guardar exige los obligatorios y sigue editable, las reglas al enviar corren solo la primera vez, y
-    /// retirar es soft-delete (cancelar una nueva no toca una ya guardada).
+    /// sirve), abrir no escribe nada, crear exige los obligatorios, el registro sigue editable, las reglas al enviar
+    /// corren solo al crear, y retirar es soft-delete.
     /// </summary>
     [Fact]
     public async Task ActivityRowRecord_ValidatesStaysEditable_AndRunsSubmitRulesOnce()
@@ -1024,41 +1024,57 @@ public abstract class DynamicFormsTestsBase
 
         Assert.Equal(FormServiceStatus.NotFound,
             (await responses.OpenRowRecordAsync(parent, "detalle", rowA, null, childDef, prefill: null)).Status);
-        var first = (await responses.OpenRowRecordAsync(parent, "detalle", rowA, null, childDef, prefill, seed.TenantUserId)).Value!;
-        var second = (await responses.OpenRowRecordAsync(parent, "detalle", rowA, null, childDef, prefill, seed.TenantUserId)).Value!;
-        Assert.NotEqual(first.ResponseId, second.ResponseId);
-        Assert.Equal("Cerrar", (await responses.GetAsync(first.ResponseId))!.Data["objetivo"].Value);
-        Assert.Equal(first.ResponseId,
-            (await responses.OpenRowRecordAsync(parent, "detalle", rowA, first.ResponseId, null, null)).Value!.ResponseId);
+        // Abrir no escribe nada, ni siquiera con la linea aun sin identidad.
+        var first = (await responses.OpenRowRecordAsync(parent, "detalle", null, null, childDef, prefill)).Value!;
+        Assert.Equal("Cerrar", first.Draft!.Data["objetivo"].Value);
+        async Task<int> CountAsync() => await ctx.FormResponses.IgnoreQueryFilters().CountAsync(r => r.DefinitionId == childDef)
+            + await ctx.FormRecordLinks.IgnoreQueryFilters().CountAsync(l => l.ParentResponseId == parent);
+        Assert.Equal(0, await CountAsync());
+
+        // Falta un obligatorio: ni registro ni vinculo ni reglas, y un guardado posterior tampoco los arrastra.
+        Dictionary<string, FormFieldValue> data = new() { ["objetivo"] = new("Cerrar", "Text") };
+        Task<FormResult<FormResponseDto>> CreateAsync(Guid id) => responses.CreateRowRecordAsync(
+            parent, "detalle", rowA, id, childDef, data, seed.TenantUserId);
+        var invalid = await CreateAsync(first.ResponseId);
+        Assert.Equal(FormServiceStatus.ValidationFailed, invalid.Status);
+        Assert.True(invalid.FieldErrors!.ContainsKey("resultado"));
+        await ctx.SaveChangesAsync();
+        Assert.Equal(0, await CountAsync());
+        Assert.Equal(0, rules.Submits);
+
+        data["resultado"] = new("uno", "Text");
+        var created = await CreateAsync(first.ResponseId);
+        Assert.True(created.IsOk, created.Error);
+        Assert.Equal((first.ResponseId, FormResponseStatus.Draft), (created.Value!.Id, created.Value.Status));
+        Assert.Equal(2, await CountAsync());
+        Assert.Equal(1, rules.Submits);
+
+        // Se reabre desde su fila; desde otra (duplicada) no se encuentra.
+        var reopened = (await responses.OpenRowRecordAsync(parent, "detalle", rowA, first.ResponseId, null, null)).Value!;
+        Assert.Equal(first.ResponseId, reopened.ResponseId);
+        Assert.Null(reopened.Draft);
         Assert.Equal(FormServiceStatus.NotFound,
             (await responses.OpenRowRecordAsync(parent, "detalle", rowB, first.ResponseId, null, null)).Status);
 
-        // Falta un obligatorio: no guarda ni dispara reglas.
-        Dictionary<string, FormFieldValue> data = new() { ["objetivo"] = new("Cerrar", "Text") };
-        var invalid = await responses.SaveRowRecordAsync(first.ResponseId, data, seed.TenantUserId);
-        Assert.Equal(FormServiceStatus.ValidationFailed, invalid.Status);
-        Assert.True(invalid.FieldErrors!.ContainsKey("resultado"));
-        Assert.Equal(0, rules.Submits);
-
-        foreach (var resultado in new[] { "uno", "dos" })
-        {
-            data["resultado"] = new(resultado, "Text");
-            var saved = await responses.SaveRowRecordAsync(first.ResponseId, data, seed.TenantUserId);
-            Assert.True(saved.IsOk, saved.Error);
-            Assert.Equal(FormResponseStatus.Draft, saved.Value!.Status);
-            Assert.Equal(1, rules.Submits);
-        }
+        // Editar guarda y no repite las reglas; tambien exige los obligatorios.
+        data["resultado"] = new("dos", "Text");
+        Assert.True((await responses.SaveRowRecordAsync(first.ResponseId, data, seed.TenantUserId)).IsOk);
         Assert.Equal("dos", (await responses.GetAsync(first.ResponseId))!.Data["resultado"].Value);
+        data["resultado"] = new(null, "Text");
+        Assert.Equal(FormServiceStatus.ValidationFailed, (await responses.SaveRowRecordAsync(first.ResponseId, data)).Status);
+        Assert.Equal(1, rules.Submits);
+
+        // Una fila admite varias actividades del mismo formulario.
+        data["resultado"] = new("tres", "Text");
+        Assert.True((await CreateAsync(Guid.CreateVersion7())).IsOk);
 
         // Una respuesta que no cuelga de una linea no entra por esta ruta.
         Assert.False((await responses.SaveRowRecordAsync(parent, data)).IsOk);
 
-        Assert.False((await responses.RetireRowRecordAsync(parent, "detalle", rowA, first.ResponseId, onlyIfNeverSaved: true)).Value);
-        Assert.True((await responses.RetireRowRecordAsync(parent, "detalle", rowA, second.ResponseId, onlyIfNeverSaved: true)).Value);
         // Fila duplicada: su celda trae el id del registro de la original, pero no lo puede retirar.
-        Assert.False((await responses.RetireRowRecordAsync(parent, "detalle", rowB, first.ResponseId, onlyIfNeverSaved: false)).Value);
+        Assert.False((await responses.RetireRowRecordAsync(parent, "detalle", rowB, first.ResponseId)).Value);
         Assert.NotNull(await responses.GetAsync(first.ResponseId));
-        Assert.True((await responses.RetireRowRecordAsync(parent, "detalle", rowA, first.ResponseId, onlyIfNeverSaved: false)).Value);
+        Assert.True((await responses.RetireRowRecordAsync(parent, "detalle", rowA, first.ResponseId)).Value);
         Assert.Null(await responses.GetAsync(first.ResponseId));
         Assert.True((await ctx.FormResponses.IgnoreQueryFilters().AsNoTracking().FirstAsync(r => r.Id == first.ResponseId)).IsDeleted);
     }

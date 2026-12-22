@@ -764,7 +764,6 @@
     box-shadow: 0 45px 90px -25px rgba(15, 23, 42, .55); margin: 1.5rem 0 3rem;
     animation: dfrActIn .28s cubic-bezier(.4, 0, .2, 1) both;
 }
-.dfr-act-panel.wide { max-width: 56rem; }
 @keyframes dfrActIn { from { opacity: 0; transform: translateY(16px) scale(.985); } to { opacity: 1; transform: none; } }
 .dfr-act-head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
@@ -804,6 +803,13 @@
 .dfr-act-grid2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
 @media (min-width: 640px) { .dfr-act-grid2 { grid-template-columns: 1fr 1fr; } }
 .dfr-act-full { grid-column: 1 / -1; }
+/* Formulario hijo dentro de la ventana (ADR-0258): mismo aspecto que el mini formulario, sin tarjetas ni marcos. */
+.dfr-rowrec, .dfr-rowrec .dfr-toplevel { gap: 1.25rem; }
+.dfr-rowrec .dfr-segment, .dfr-rowrec .dfr-segment .dfr-segment { border: 0; box-shadow: none; background: none; padding: 0; margin: 0; }
+.dfr-rowrec.solo .dfr-top-cell > .dfr-segment > .dfr-segment-head { display: none; }
+.dfr-rowrec .row { --bs-gutter-x: 1.25rem; --bs-gutter-y: 1.25rem; }
+.dfr-rowrec .dfr-label { display: block; font-size: .8125rem; font-weight: 600; color: #334155; margin-bottom: .4rem; letter-spacing: -.01em; }
+.dfr-rowrec .dfr-label .dfr-req { color: #f43f5e; font-weight: 700; }
 .dfr-act-foot {
     display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem 1.35rem;
     border-top: 1px solid #f1f5f9; background: #f8fafc; border-radius: 0 0 1.5rem 1.5rem;
@@ -818,6 +824,7 @@
 .dfr-act-btn.ghost { border: 1px solid #e2e8f0; background: #fff; color: #475569; }
 .dfr-act-btn.ghost:hover { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
 .dfr-act-btn.dark { padding: .55rem 1.35rem; border: 1px solid #0f172a; background: #0f172a; color: #fff; }
+.dfr-act-btn:disabled { opacity: .6; pointer-events: none; }
 .dfr-act-btn.dark:hover { background: #1e293b; transform: translateY(-1px); box-shadow: 0 10px 20px -12px rgba(15, 23, 42, .8); }
 
 /* Badge del PUNTAJE junto al titulo del Heading (BANT: "x / 4" + Lead Caliente/Tibio/Frio). */

@@ -148,13 +148,45 @@ public sealed class FormResponseService : IFormResponseService
         Guid? executedByAiAgentId = null,
         CancellationToken cancellationToken = default)
         => SaveCoreAsync(responseId, data, submit, submittedByTenantUserId, approvalResult, hiddenFieldCodes,
-            executedByAiAgentId, mobileSectionsEdit: false, rowRecord: false, cancellationToken);
+            executedByAiAgentId, mobileSectionsEdit: false, rowRecord: false, newRow: null, cancellationToken);
 
     public Task<FormResult<FormResponseDto>> SaveRowRecordAsync(
         Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, Guid? actorTenantUserId = null,
         IReadOnlyCollection<string>? hiddenFieldCodes = null, CancellationToken cancellationToken = default)
         => SaveCoreAsync(responseId, data, submit: false, actorTenantUserId, approvalResult: null, hiddenFieldCodes,
-            executedByAiAgentId: null, mobileSectionsEdit: false, rowRecord: true, cancellationToken);
+            executedByAiAgentId: null, mobileSectionsEdit: false, rowRecord: true, newRow: null, cancellationToken);
+
+    public async Task<FormResult<FormResponseDto>> CreateRowRecordAsync(
+        Guid parentResponseId, string parentFieldCode, string parentRowId, Guid recordId, Guid childDefinitionId,
+        IReadOnlyDictionary<string, FormFieldValue> data, Guid? actorTenantUserId = null,
+        IReadOnlyCollection<string>? hiddenFieldCodes = null, CancellationToken cancellationToken = default)
+    {
+        if (_tenant.TenantId is not Guid tenantId) { return FormResult<FormResponseDto>.Invalid("No hay tenant activo."); }
+        if (string.IsNullOrWhiteSpace(parentRowId)) { return FormResult<FormResponseDto>.Invalid("Falta el identificador de fila."); }
+        if (!await _db.FormResponses.AsNoTracking().AnyAsync(r => r.Id == parentResponseId, cancellationToken))
+        {
+            return FormResult<FormResponseDto>.NotFound("Registro padre no encontrado.");
+        }
+        if (!await _db.FormDefinitions.AsNoTracking().AnyAsync(d => d.Id == childDefinitionId, cancellationToken))
+        {
+            return FormResult<FormResponseDto>.NotFound("Definicion hija no encontrada.");
+        }
+        var order = await _db.FormRecordLinks
+            .CountAsync(l => l.ParentResponseId == parentResponseId && l.ParentFieldCode == parentFieldCode
+                && l.ParentRowId == parentRowId, cancellationToken);
+        var link = new FormRecordLink
+        {
+            TenantId = tenantId,
+            ParentResponseId = parentResponseId,
+            ParentFieldCode = parentFieldCode,
+            ParentRowId = parentRowId,
+            ChildResponseId = recordId,
+            SortOrder = order,
+        };
+        var record = new FormResponse { Id = recordId, TenantId = tenantId, DefinitionId = childDefinitionId };
+        return await SaveCoreAsync(recordId, data, submit: false, actorTenantUserId, approvalResult: null,
+            hiddenFieldCodes, executedByAiAgentId: null, mobileSectionsEdit: false, rowRecord: true, newRow: (record, link), cancellationToken);
+    }
 
     public async Task<FormResult<FormResponseDto>> SaveMobileSectionsAsync(
         Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, Guid? actorTenantUserId,
@@ -190,12 +222,14 @@ public sealed class FormResponseService : IFormResponseService
             if (data.TryGetValue(code, out var value)) { merged[code] = value; }
         }
         return await SaveCoreAsync(responseId, merged, submit: false, actorTenantUserId, approvalResult: null,
-            hiddenFieldCodes: null, executedByAiAgentId: null, mobileSectionsEdit: true, rowRecord: false, cancellationToken);
+            hiddenFieldCodes: null, executedByAiAgentId: null, mobileSectionsEdit: true, rowRecord: false, newRow: null, cancellationToken);
     }
 
     // mobileSectionsEdit: guardado del tablero movil sobre las secciones editables (SaveMobileSectionsAsync). No
     // reabre ni envia: una respuesta Enviada SIGUE Enviada, no corre la regla de cierre y queda en la auditoria.
     // rowRecord: guardado de una actividad de linea (SaveRowRecordAsync): valida como un envio pero sigue en borrador.
+    // newRow: la actividad NO existe todavia (CreateRowRecordAsync). Entra al contexto, con su vinculo, solo despues de
+    // validar: un rechazo no deja nada pendiente que otro guardado pueda arrastrar.
     private async Task<FormResult<FormResponseDto>> SaveCoreAsync(
         Guid responseId, IReadOnlyDictionary<string, FormFieldValue> data, bool submit,
         Guid? submittedByTenantUserId, string? approvalResult,
@@ -203,22 +237,22 @@ public sealed class FormResponseService : IFormResponseService
         Guid? executedByAiAgentId,
         bool mobileSectionsEdit,
         bool rowRecord,
+        (FormResponse Record, FormRecordLink Link)? newRow,
         CancellationToken cancellationToken)
     {
-        var response = await _db.FormResponses.FirstOrDefaultAsync(r => r.Id == responseId, cancellationToken);
+        var response = newRow?.Record
+            ?? await _db.FormResponses.FirstOrDefaultAsync(r => r.Id == responseId, cancellationToken);
         if (response is null)
         {
             return FormResult<FormResponseDto>.NotFound("Respuesta no encontrada.");
         }
 
-        var isRowChild = await _db.FormRecordLinks.AsNoTracking()
+        var isRowChild = newRow is not null || await _db.FormRecordLinks.AsNoTracking()
             .AnyAsync(l => l.ChildResponseId == response.Id && l.ParentRowId != null, cancellationToken);
         if (rowRecord && !isRowChild)
         {
             return FormResult<FormResponseDto>.Invalid("El registro no pertenece a una linea.");
         }
-        // SubmittedAt sobrevive a la reapertura: si ya esta, las reglas al enviar ya corrieron para este registro.
-        var firstRowSave = rowRecord && response.SubmittedAt is null;
 
         // Config de la definicion para este guardado. "Registro editable" (theme_json.keepEditable) hace que el
         // formulario NUNCA se cierre: se guarda siempre como borrador y una respuesta ya enviada se REABRE a
@@ -519,13 +553,15 @@ public sealed class FormResponseService : IFormResponseService
         }
         if (rowRecord)
         {
-            if (firstRowSave)
+            if (newRow is { } created)
             {
+                _db.FormResponses.Add(response);
+                _db.FormRecordLinks.Add(created.Link);
                 response.SubmittedAt = DateTimeOffset.UtcNow;
                 response.SubmittedByTenantUserId = submittedByTenantUserId;
             }
-            AddAudit(response, FormResponseAuditAction.Update, submittedByTenantUserId, response.Data,
-                note: firstRowSave ? "actividad de linea: primer guardado" : "actividad de linea: edicion");
+            AddAudit(response, newRow is not null ? FormResponseAuditAction.Create : FormResponseAuditAction.Update,
+                submittedByTenantUserId, response.Data, note: "actividad de linea");
         }
         if (submit)
         {
@@ -613,8 +649,8 @@ public sealed class FormResponseService : IFormResponseService
         // Reglas ON-SUBMIT (FormSubmitRule): corren DESPUES de que el envio quedo confirmado y commiteado,
         // asi un fallo al crear (p.ej.) la actividad NO revierte el envio; el motor lo registra en su
         // historial. Cubre tambien el envio publico anonimo (esta ruta la usan renderer y /f/{token}).
-        // Una actividad de linea las corre solo en su primer guardado (ADR-0258): editarla no repite efectos.
-        if (submit || firstRowSave)
+        // Una actividad de linea las corre solo al crearse (ADR-0258): editarla no repite efectos.
+        if (submit || newRow is not null)
         {
             try
             {
@@ -973,16 +1009,12 @@ public sealed class FormResponseService : IFormResponseService
     }
 
     public async Task<FormResult<RowRecordDto>> OpenRowRecordAsync(
-        Guid parentResponseId, string parentFieldCode, string parentRowId, Guid? recordId, Guid? childDefinitionId,
-        IReadOnlyDictionary<string, FormGridActivityValue>? prefill, Guid? actorTenantUserId = null,
-        CancellationToken cancellationToken = default)
+        Guid parentResponseId, string parentFieldCode, string? parentRowId, Guid? recordId, Guid? childDefinitionId,
+        IReadOnlyDictionary<string, FormGridActivityValue>? prefill, CancellationToken cancellationToken = default)
     {
-        if (_tenant.TenantId is not Guid tenantId) { return FormResult<RowRecordDto>.Invalid("No hay tenant activo."); }
-        if (string.IsNullOrWhiteSpace(parentRowId)) { return FormResult<RowRecordDto>.Invalid("Falta el identificador de fila."); }
-
         // El id viene de la celda (jsonb): solo vale si el registro cuelga de ESTA fila. Una copia del formulario
         // trae el id del original y aqui no lo encuentra, asi que recibe su propio registro.
-        if (recordId is Guid wanted)
+        if (recordId is Guid wanted && !string.IsNullOrWhiteSpace(parentRowId))
         {
             var found = await _db.FormRecordLinks.AsNoTracking()
                 .Where(l => l.ParentResponseId == parentResponseId && l.ParentFieldCode == parentFieldCode
@@ -1001,51 +1033,26 @@ public sealed class FormResponseService : IFormResponseService
             return FormResult<RowRecordDto>.NotFound("La actividad no tiene registro.");
         }
 
-        var parentExists = await _db.FormResponses.AsNoTracking().AnyAsync(r => r.Id == parentResponseId, cancellationToken);
-        if (!parentExists) { return FormResult<RowRecordDto>.NotFound("Registro padre no encontrado."); }
-        var childDefExists = await _db.FormDefinitions.AsNoTracking().AnyAsync(d => d.Id == defId, cancellationToken);
-        if (!childDefExists) { return FormResult<RowRecordDto>.NotFound("Definicion hija no encontrada."); }
-
         var questions = await _db.FormQuestions.AsNoTracking().Where(q => q.DefinitionId == defId)
             .Select(q => new { q.FieldCode, q.ControlType, q.SourceKind, q.OptionsJson })
             .ToListAsync(cancellationToken);
         var document = FormGridActivities.RecordPrefill(
             questions.Select(q => (q.FieldCode, q.ControlType, q.SourceKind, q.OptionsJson)), prefill);
-        var child = new FormResponse
-        {
-            TenantId = tenantId,
-            DefinitionId = defId,
-            Data = JsonSerializer.Serialize(document, JsonOptions)
-        };
-        _db.FormResponses.Add(child);
-        AddAudit(child, FormResponseAuditAction.Create, actorTenantUserId, snapshot: null, note: "actividad de linea");
-        var order = await _db.FormRecordLinks
-            .CountAsync(l => l.ParentResponseId == parentResponseId && l.ParentFieldCode == parentFieldCode
-                && l.ParentRowId == parentRowId, cancellationToken);
-        _db.FormRecordLinks.Add(new FormRecordLink
-        {
-            TenantId = tenantId,
-            ParentResponseId = parentResponseId,
-            ParentFieldCode = parentFieldCode,
-            ParentRowId = parentRowId,
-            ChildResponseId = child.Id,
-            SortOrder = order,
-        });
-        await _db.SaveChangesAsync(cancellationToken);
-        return FormResult<RowRecordDto>.Ok(new RowRecordDto(child.Id, defId, questions.Select(q => q.FieldCode).ToList()));
+        // Solo en memoria: el registro nace en CreateRowRecordAsync, cuando la persona pulsa el boton.
+        var draft = new FormResponse { DefinitionId = defId, Data = JsonSerializer.Serialize(document, JsonOptions) };
+        return FormResult<RowRecordDto>.Ok(
+            new RowRecordDto(draft.Id, defId, questions.Select(q => q.FieldCode).ToList(), ToDto(draft)));
     }
 
     public async Task<FormResult<bool>> RetireRowRecordAsync(
-        Guid parentResponseId, string parentFieldCode, string? parentRowId, Guid recordId, bool onlyIfNeverSaved,
+        Guid parentResponseId, string parentFieldCode, string? parentRowId, Guid recordId,
         Guid? actorTenantUserId = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(parentRowId)) { return FormResult<bool>.Ok(false); }
-        var record = await _db.FormRecordLinks.AsNoTracking()
-            .Where(l => l.ParentResponseId == parentResponseId && l.ParentFieldCode == parentFieldCode
-                && l.ParentRowId == parentRowId && l.ChildResponseId == recordId)
-            .Join(_db.FormResponses.AsNoTracking(), l => l.ChildResponseId, r => r.Id, (l, r) => new { r.SubmittedAt })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (record is null || (onlyIfNeverSaved && record.SubmittedAt is not null)) { return FormResult<bool>.Ok(false); }
+        var linked = await _db.FormRecordLinks.AsNoTracking()
+            .AnyAsync(l => l.ParentResponseId == parentResponseId && l.ParentFieldCode == parentFieldCode
+                && l.ParentRowId == parentRowId && l.ChildResponseId == recordId, cancellationToken);
+        if (!linked) { return FormResult<bool>.Ok(false); }
         return await DeleteRecordAsync(recordId, actorTenantUserId, cancellationToken);
     }
 

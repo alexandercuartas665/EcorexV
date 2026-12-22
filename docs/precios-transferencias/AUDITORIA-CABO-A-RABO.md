@@ -1,0 +1,672 @@
+# Auditoria de cabo a rabo: manual, simulacion y requerimiento (Precios de Transferencia)
+
+Fecha: 2026-12-21. Version auditada: maqueta v5 (commit 9327e037), la misma que esta
+publicada en la empresa de pruebas.
+
+Alcance: la maqueta (`maqueta/`), el manual y su simulador de pasos (`manual/`), los 174
+casos automaticos, la temporada t1 (124 pasos) y las 16 historias (220 pasos), contra el
+requerimiento del vault (Capa 12, notas 02 a 22 y Marco Legal) y contra fuentes publicas
+de la norma.
+
+Tres preguntas:
+
+- **H1**: donde el manual no es la simulacion (el texto afirma algo que la pantalla no hace).
+- **H2**: donde la simulacion inventa una solucion que no corresponde al proposito o a la
+  realidad del sistema (o a la norma).
+- **H3**: donde el conjunto se contradice a si mismo.
+
+Severidad: **A** engana a quien decide o contradice el requerimiento o la norma; **B**
+incoherencia que confunde; **C** menor.
+
+**Esta auditoria no corrige nada.** Es el inventario de huecos para decidir que se
+arregla. No se modifico la maqueta, el manual ni el vault.
+
+## 1. Veredicto
+
+1. **Lo aritmetico y lo normativo de base esta bien.** Vencimientos por digito del NIT,
+   UVT 2024 a 2026, topes, tarifas del art. 260-11, rango intercuartil, digito de
+   verificacion, lista de jurisdicciones 2025, aislamiento entre clientes y las compuertas
+   C-ARR y C-EMI en el acto de aprobar coinciden con la norma y con el requerimiento.
+2. **Fallan los controles.** Muchos parecen existir y se saltan: publicar despues de
+   aprobado sin revalidar, quedar "Presentado" arrastrando una tarjeta, brecha libre sobre
+   cualquier adjunto, formulario con solo encabezado aceptado, roles que no se validan.
+3. **La simulacion inventa.** Dos compuertas cambiaron de significado; la firma "presenta
+   ante la DIAN"; varias novedades se resuelven con un boton sin que nadie corrija nada;
+   la sujecion se decide con datos que la firma teclea; la notificacion del pais por pais
+   aparece tres meses tarde; la calculadora de sanciones da cifras que la norma no da.
+4. **El manual afirma mas de lo que la pantalla hace.** "Las 15 reglas se chequean", "campo
+   por campo", "exige cifra y RI", "solo lo observado", "vence en 24 horas", "72 casos
+   cubiertos". Y la temporada completa transcurre en una manana de sabado.
+5. **La auditoria del 2026-12-14 midio la forma** (un paso = una accion visible, cursor,
+   actor) **y no el fondo**. Seis cosas que dio por buenas no lo estan (seccion 5).
+
+**Conclusion**: la maqueta v5 sirve para mostrar el recorrido, pero no debe usarse como
+especificacion para construir sin corregir antes, como minimo, los temas 3.1 a 3.9.
+
+Volumen: 135 anotaciones de siete auditores (44 de severidad A); cruzando las que se
+repiten entre dominios quedan mas de 100 huecos distintos, agrupados aqui en 14 temas.
+
+## 2. Como se hizo
+
+- Siete auditores en paralelo, solo lectura, cada uno con su dominio:
+  1. Parametros, sujecion, vencimientos y sanciones.
+  2. Formularios y portal del cliente.
+  3. Matriz, declaracion (F120 / formato 1125) y analisis economico.
+  4. Documento, calidad, compuertas, emision, presentacion, maestro y pais por pais.
+  5. Operacion diaria, roles, novedades y atajos de la maqueta.
+  6. Temporada, historias, "por que" y secciones generales del manual.
+  7. Contraste de 59 afirmaciones legales contra fuentes publicas (normograma de la
+     DIAN, Funcion Publica y prensa especializada).
+- Los auditores 1 y 2 ejecutaron la logica de la maqueta sin navegador (los mismos .js,
+  en el mismo orden) para confirmar comportamientos y recalcular cifras.
+- Cada hallazgo trae evidencia de los dos lados: archivo y linea de la maqueta o del
+  manual, y nota y linea del requerimiento o articulo de la norma.
+- Quien firma este informe verifico en el codigo, uno por uno, los hallazgos A de los
+  temas 3.1 a 3.14 antes de incluirlos.
+
+Limites:
+
+- No se uso navegador. Las rutas de 3.3 (publicar desactualizado) y de 3.13 (arrastrar a
+  Presentado) estan trazadas en el codigo, no reproducidas en pantalla.
+- Diez de las 48 novedades no se cruzaron paso a paso.
+- Algunas cifras legales se contrastaron con fuente secundaria; las que no se pudieron
+  confirmar estan en la seccion 7 y no cuentan como hueco.
+- El festivo nuevo (Ley 2578 de 2026) es posterior a la lista de la maqueta y solo se
+  confirmo en prensa.
+
+## 3. Los huecos que cambian decisiones
+
+Agrupados por tema. Entre parentesis van los ID del detalle (anexos de la carpeta
+`auditoria-cabo-a-rabo/`). Todos fueron comprobados en el codigo por quien firma este
+informe, ademas del auditor que los encontro.
+
+### 3.1 Dos de las cuatro compuertas significan otra cosa (H2, A)
+
+- **Requerimiento** (notas 09 y 10): C-AM = el socio decide si los insumos del grupo
+  alcanzan para el informe maestro. C-EXT = socio o gerente autoriza que la IA consulte
+  fuentes externas.
+- **Maqueta** (`maqueta/js/ficha.js:22-23`): C-AM es "Matriz y sujecion" (matriz sin
+  errores A) y C-EXT es "Analisis economico" (3 comparables con fuente y metodo
+  justificado). Se calculan solas: nadie las aprueba. El minimo de 3 comparables no tiene
+  fuente en el requerimiento ni en la norma.
+- **Efecto**: se conservan los codigos y se cambia el contenido. Desaparecen los dos
+  controles reales: el del informe maestro y el que pone limite a la IA. El manual repite
+  la version de la maqueta en mas de 50 lugares.
+- **Correccion**: devolver a C-AM y C-EXT su significado, con aprobador y registro, y dar
+  otro nombre (sin codigo de compuerta) a los chequeos automaticos de matriz y analisis.
+- ID: M-1, S3-03, S4-01, S4-20.
+
+### 3.2 La firma "presenta ante la DIAN" y el acuse no prueba nada (H2 + H3, A)
+
+- **Requerimiento**: presentar esta fuera de alcance; lo hace el cliente con su firma
+  electronica y el carga el acuse (notas 09, 10, 14).
+- **Maqueta**: boton "Presentar (simulado)" del lado de la firma, sin control de rol, que
+  fabrica de un clic el acuse de las cuatro obligaciones (`maqueta/js/ficha.js:195-204`).
+  Hay tres actores para el mismo acto: la socia (casos G03, G04, OP05), el gerente (paso
+  final de los flujos, `maqueta/js/data.js:240`) y el cliente (CU-44 y la temporada).
+- El acuse que fabrica ese boton tiene 8 digitos; la regla que se le aplica al cliente
+  exige de 9 a 14 (`maqueta/js/doc.js:420`) y el manual la presenta como "longitud propia
+  de los acuses de la DIAN", sin fuente.
+- El camino del cliente acepta cualquier numero de 9 a 14 digitos: sin archivo, sin NIT,
+  sin ano, sin formulario y sin fecha de presentacion. El caso NV-F03 afirma que "el
+  sistema lee del acuse el NIT, el ano y el numero de formulario"; el codigo compara contra
+  un acuse fijo y siempre rechaza.
+- El encargo puede quedar "Presentado" sin que se haya publicado nada al cliente: los
+  acuses solo piden que C-EMI este aprobada (`maqueta/js/forms.js:415`,
+  `maqueta/js/prog.js:87`).
+- **Correccion**: un solo camino (el cliente presenta y carga el soporte con fecha; la
+  firma, si acaso, lo registra en su nombre con el soporte), exigir version publicada
+  antes del acuse y ligar cada acuse a esa version. Quitar el boton y rehacer G03, G04 y
+  OP05.
+- ID: M-3, S1-08, S1-17, S3-16, S4-03, S4-04, S4-05.
+
+### 3.3 Despues de aprobada la emision se puede publicar cualquier cosa (H2, A)
+
+- `fPublicar` (`maqueta/js/doc.js:252-261`) solo revisa tres cosas: que sea el gerente,
+  que C-EMI se haya aprobado alguna vez y que no haya version publicada.
+- Ruta trazada: la socia aprueba; el documentador rechaza un comparable o cambia el
+  metodo en la matriz; las secciones y el paquete quedan "Desactualizado"; el gerente
+  publica la version 1 "inmutable". La compuerta se ve en rojo y aun asi deja publicar.
+- "El paquete 1125" es una bandera de estado: no hay tabla de campos, editar una fila de
+  la matriz no lo desactualiza y nada lo exige para emitir ni para presentar
+  (`maqueta/js/ficha.js:207-214`).
+- **Correccion**: publicar debe exigir la compuerta vigente y el paquete vigente; todo
+  cambio de dato o hallazgo A posterior a la aprobacion devuelve C-EMI a Pendiente.
+- ID: S4-02, S3-10.
+
+### 3.4 El informe maestro y el pais por pais pasan sin control (H2, A)
+
+- Ninguna compuerta mira el informe maestro ni el pais por pais
+  (`maqueta/js/ficha.js:12-26`). Un encargo con el maestro en el alcance y los cinco
+  bloques pendientes se aprueba, se publica y llega a "IM Presentada". El maestro no esta
+  entre los archivos publicados.
+- Aprobar un bloque del maestro convierte la marca `[[validacion: ...]]` en "(validado con
+  su fuente)" sin que nadie valide (`maqueta/js/maestro.js:85`). En el informe local la
+  misma maqueta lo impide.
+- En el informe local, "Validar con fuente" acepta cualquier texto y llega precargado con
+  "8 % segun los estados financieros" (`maqueta/js/doc.js:50-54`, `:205-207`). El manual
+  dice que exige cifra y RI.
+- **Correccion**: llevar el maestro (y el pais por pais cuando se presenta) a calidad, a
+  C-EMI y a la publicacion; bloquear con marcas abiertas; pedir cifra y RI por separado y
+  sin valor precargado.
+- ID: S4-07, S4-08, S4-09.
+
+### 3.5 La notificacion del pais por pais vence tres meses antes de lo que se muestra (H2, A)
+
+- **Norma** (Res. 227 art. 1.6.4.5; Res. 5744 de 2024; nota 06): quien solo notifica lo
+  hace en las casillas 37 a 44 del Formulario 120, es decir con la declaracion, en
+  septiembre. Quien no declara, por correo en las mismas fechas de septiembre. El decimo
+  dia habil de diciembre es solo para quien presenta el informe.
+- **Maqueta**: muestra "vence 15/12/2026" y dispara el flujo el 15/11/2026 tambien en modo
+  "Notifica" (`maqueta/js/wizard.js:99`, `maqueta/js/data.js:263-271`,
+  `maqueta/js/ficha.js:69`). En la temporada el flujo nace 66 dias despues del F120 donde
+  debia ir, y se pide un acuse propio que en el F120 no existe.
+- Ademas: la regla de quien presenta, en el caso de matriz extranjera, omite la
+  participacion conjunta del 20 % y las excepciones: la maqueta puede decir "Presenta" sin
+  que haya obligacion (el hueco nace en la nota 04).
+- Tension de alcance: la nota 14 deja el "informe pais por pais completo" fuera de alcance
+  (solo notificacion y seguimiento) y la maqueta simula tabla por jurisdiccion,
+  validaciones y XML (ola C). Hay que decidir cual de los dos manda.
+- ID: S1-01, S4-06, S7-16, S7-10, S4-17, M-2.
+
+### 3.6 La calculadora de sanciones da cifras que la norma no da (H2, A)
+
+- **Base**: suma los intereses del prestamo y no el principal, contra el ET 260-11 par. 2
+  (`maqueta/js/grids.js:21`, `maqueta/js/ficha.js:361`). En la temporada la pantalla
+  muestra $ 2.900.000; con el principal serian $ 4.950.000.
+- **Minimo**: aplica las 10 UVT y despues reduce al 50 %, y queda en 5 UVT
+  (`maqueta/js/legal.js:197-198`). El art. 639 fija el minimo tambien para las reducidas.
+- **Reduccion**: un interruptor unico del 50 % para cualquier conducta. Los literales A6 y
+  B6 del 260-11 no cubren la extemporaneidad; el art. 640 depende de antecedentes y tiene
+  tambien un 75 %. El manual dice "si se subsana antes" y "por aceptacion".
+- **Otras bases**: A1 sobre todas las operaciones y no sobre las que documentan; B3 con
+  un 20 % fijo "de ejemplo"; la tarifa de jurisdiccion no cooperante aplicada a toda la
+  base si cualquier vinculado lo es.
+- **Cobertura**: 4 conductas de las 13 de la nota 07, sin el +30 % ni el calculo separado
+  de informe local y maestro; el manual no lo dice.
+- ID: S1-02, S1-03, S1-05, S1-06, S7-29, S7-30.
+
+### 3.7 La sujecion se decide con datos que nadie ha entregado (H2, A)
+
+- Para crear el encargo el gerente teclea vinculados, operaciones, patrimonio e ingresos
+  de cierre (`maqueta/js/wizard.js:144-147`). En el requerimiento el encargo se crea con
+  entidad, ano y alcance, y la sujecion corre sobre la matriz validada del cliente.
+- La "lectura" de la plantilla del cliente es un eco: el resumen se arma con lo que tecleo
+  el gerente y confirmar no guarda ninguna operacion (`maqueta/js/forms.js:338-347`). El
+  manual lo presenta como lectura del Excel (CU-16) y el cruce V3 compara el dato de la
+  firma consigo mismo.
+- Un prestamo sin principal cuenta 0 UVT y el asistente concluye "Solo declara" para un
+  prestamo con Bahamas; 60 pasos despues, al escribir el principal (88.355 UVT), el tipo
+  pasa a documentarse con el encargo ya activado y sin que la historia lo diga.
+- El ano gravable 2024 usa la lista de 25 jurisdicciones del Decreto 1496 de 2024, que
+  rige desde 2025; en 2024 habia 12 mas (Hong Kong y Mauricio entre ellas).
+- Al enviar la matriz el sistema calcula solo el indicador de la parte analizada (MCG),
+  antes de que alguien elija metodo o indicador (RN-PT-60 dice que lo decide una persona).
+- ID: S2-03, S1-04, S1-10, S7-33, S2-14, S3-14.
+
+### 3.8 Los controles del portal del cliente se saltan con un clic (H2, A)
+
+- RN-PT-40 ("formulario vacio no se acepta") solo atrapa F2 y F3: "vacio" es avance 0 % y
+  los campos prellenados cuentan como llenos (`maqueta/js/forms.js:186`, `:389`). Un F4
+  con solo el encabezado se acepta y pasa C-ARR: es justo el criterio de aceptacion 3 del
+  requerimiento, y el caso C10 lo "demuestra" con el F2.
+- El cliente puede declarar "brecha" sobre cualquier adjunto, incluida la propia matriz,
+  los estados financieros y la certificacion del 118-1; la brecha apaga la obligatoriedad
+  y la firma no puede admitirla ni rechazarla (`maqueta/js/forms.js:165`, `:257`).
+- La alerta de residuos le muestra al cliente el nombre de otro cliente de la firma
+  (`maqueta/js/doc.js:293-296`), contra la reserva profesional que la regla protege.
+- La firma invita a un "colaborador externo" a los 7 formularios del cliente; la
+  invitacion es solo una linea de bitacora (`maqueta/js/forms.js:400-408`). En el
+  requerimiento invita el administrador del cliente.
+- El "doble factor" es un codigo al mismo correo de la invitacion, una sola vez y sin
+  contrasena; el requerimiento pide TOTP o passkey.
+- La semilla trae F2 y F3 "Aceptados" vacios con C-ARR aprobada en 5 encargos, y dos
+  documentos dicen que eso se corrigio.
+- ID: S2-01, S2-02, S2-04, S2-05, S2-06, S2-07.
+
+### 3.9 El XML 1125 y sus "15 reglas" certifican contra si mismos (H2 + H1, A)
+
+- **Tipo de documento invertido**: todo vinculado del exterior sale con documento 43 y la
+  serie 444444001 aunque tenga ID tributario (`maqueta/js/doc.js:449`). El Instructivo y la
+  nota 05 dicen 42 con ID y 43 solo sin identificacion. El caso OP03 ensena el ID real
+  como error. El manual trae las dos versiones (CU-26 la correcta, CU-69 la invertida). La
+  auditoria anterior lo "corrigio" al reves.
+- **Estructura**: `<opvin>` en vez de `<item>`, `cosdedren` con el monto en vez de SI/NO,
+  `globseg`, `tiprang` y `paranlz` con valores propios; el mismo rango y ajuste en todos
+  los registros. El Anexo T6.3 ya esta en el vault y lo contradice. Sobre esa estructura
+  el chequeo da "15 de 15 sin errores" y se ofrece para "un XML de otro sistema".
+- **15 reglas R1125**: solo 7 pueden incumplir; 03, 13 y 14 dicen "Cumple" sin dato y 04,
+  08 y 09 son "No aplica" fijo (`maqueta/js/reglas.js:395-416`). La 01 cita una "casilla
+  89" que no existe (es la 64).
+- **Cotejo informe local - declaracion**: compara metodo e indicador de una sola operacion
+  (`maqueta/js/doc.js:109-116`); el manual dice "metodo, PLI, rango y montos" y "campo por
+  campo".
+- **Ajuste a la mediana**: siempre la formula de MCG sobre ventas y costos totales; el
+  monto ($ 176.625.758) no cambia con el indicador digitado; el caso E05 describe otra
+  formula; el tope de RN-PT-69 es solo texto.
+- ID: S3-01, S3-02, S3-04, S3-05, S3-06, S3-09, S4-10.
+
+### 3.10 Afirmaciones tecnicas falsas que el manual ensena como regla (H2, B)
+
+- "No es el CUARTIL de Excel": el algoritmo del DUR da exactamente lo mismo que
+  CUARTIL.INC (posiciones (n+3)/4 y (3n+1)/4, misma interpolacion); la que difiere es
+  CUARTIL.EXC. El error nace en la nota 03 y en RN-PT-67.
+- "Aporte de capital (tipo 61)": el 61 es un prestamo no reflejado en resultados; los
+  aportes son 59 y 60 y si estan sujetos.
+- "Certificacion del revisor fiscal (art. 118-1)": la norma pide certificacion de la
+  entidad acreedora y no depende de pasar de 2 a 1.
+- "DUR 1.2.2.5.3 (contenido del informe local)": ese articulo trata la remocion de la
+  lista de jurisdicciones; el contenido esta en 1.2.2.2.1.1 a 1.2.2.2.1.5.
+- "La IA solo sugiere el metodo (RN-PT-60)": la regla dice que la IA no decide y no habla
+  de sugerencias; la "sugerencia" es un eco de lo que ya escribio el documentador.
+- "Importar de la base" de comparables: la conexion a bases comerciales esta fuera de
+  alcance; cada comparable es un porcentaje suelto, sin estados financieros por ano.
+- Zona franca: el unico ejemplo del criterio 6 esta armado al reves.
+- Formato 1125 del ano 2024 rotulado "v12": es version 13 desde la Res. 1210 de 2022.
+- ID: S3-11, S1-12, S7-51, S4-12, S7-46, S3-13, S3-08, S1-11, S7-35.
+
+### 3.11 Calidad, estados y roles recortados frente al requerimiento (H2 + H3, B)
+
+- Hallazgos: severidad A a C (falta D), sin capas C1 a C6, solo Abierto y Cerrado (faltan
+  Parcial y Aceptado con motivacion); cualquier usuario de la firma registra hallazgos.
+- Aceptar y devolver formularios no revisa el rol: calidad y metodologia tambien aceptan.
+- La biblioteca se publica sin la aprobacion del socio que pide RF-MET-08.
+- El encargo tiene 7 columnas frente a los 11 estados del requerimiento: no existe
+  "Entregado", que es el tramo donde corre el plazo legal del cliente.
+- No existen los roles C-LEC, C-INV, T-ADM ni T-SOP.
+- Las secciones del colaborador del cliente son por usuario y no por encargo: valen en los
+  4 encargos del grupo.
+- ID: M-4, M-5, S4-13, S4-14, S4-19, S2-10, S2-11.
+
+### 3.12 Varias novedades "resuelven" el problema sin que nadie lo resuelva (H2, A)
+
+- **NV-F01** (la DIAN rechaza el XML): el boton "Regenerar y reintentar" devuelve EXITOSO
+  sin mirar la matriz; el paso "Ir a la celda" solo navega. Y es la firma la que
+  "reenvia" el XML (`maqueta/js/novedades.js:769-791`).
+- **NV-B05** (error en una declaracion ya presentada): queda "Corregida" con un boton de
+  la firma, sin XML de reemplazo, sin C-EMI y sin sancion calculada
+  (`maqueta/js/novedades.js:318-321`). El "por que" dice que si se calcula y se genera.
+- **NV-B04 y NV-E05** (error en lo publicado): la version 2 se publica sin corregir nada
+  y sin pasar por calidad; es la version 1 con otro numero.
+- **NV-E03** (el cliente deja de estar obligado): los "EEFF corregidos" son dos cifras que
+  teclea el gerente, sin archivo ni RI. Es la decision mas delicada del modulo.
+- **NV-C03, C04, C10, G05** (archivos malos del cliente): los sube el gerente en un panel
+  "Archivos recibidos del cliente". Es el canal de correo que el portal venia a eliminar,
+  y el cliente nunca ve por que su archivo no entro.
+- **NV-A02** (el cliente paga y se reanuda): se reanuda 5 meses despues, con declaracion
+  e informes ya vencidos, y la historia termina en "vuelve a su etapa".
+- **NV-C06** (matriz en dolares): convierte con una TRM fija de prueba que el "por que"
+  llama "tasa aprobada con fuente y fecha"; la matriz no tiene moneda por operacion.
+- **NV-A05 frente a IM05**: el mismo hecho (el maestro lo prepara la casa matriz) tiene
+  dos tratamientos opuestos: en uno se cumple adjuntandolo y en el otro pasa a "No aplica".
+- ID: S5-02, S5-03, S5-07, S5-13, S5-17, S5-16, S5-14, S3-15, S5-12, S4-18.
+
+### 3.13 La segregacion de funciones vive en el guion, no en la pantalla (H1, A)
+
+- Una docena de acciones sensibles no validan el rol: editar parametros, crear encargo,
+  programaciones, registrar hallazgo, devolver tarjeta, "No aplica", aceptar o devolver
+  formularios, cargar acuse. El "Auditor de pasos y roles: 0 fallas" usa una tabla aparte
+  (`maqueta/js/sim.js:2364-2389`) que solo comprueba los casos, no la aplicacion.
+- Arrastrando las tarjetas a "Presentado" el encargo queda Presentado y en verde sin
+  publicacion ni acuses: la unica condicion es que C-EMI este aprobada
+  (`maqueta/js/prog.js:87`, `:99-102`; `maqueta/js/legal.js:239`).
+- "Solo la socia del encargo": el codigo acepta a cualquier socio para suspender,
+  cancelar, revertir y aprobar el arranque; la suplencia solo cubre C-EMI.
+- El enlace de aprobacion por celular "vence en 24 horas", pero el vencimiento nunca se
+  comprueba; "Devolver con comentario" no avisa a nadie.
+- Activar el encargo: el requerimiento dice socio o gerente; la maqueta solo socio y lo
+  llama "practica de la firma".
+- Al reasignar la documentacion se puede elegir al revisor de calidad o a la socia del
+  mismo encargo (contra RN-PT-93).
+- ID: S5-05, S5-04, S5-09, S5-10, S5-08, S5-19, S2-10.
+
+### 3.14 La temporada "de punta a punta" no es el ano de un encargo (H2 + H1, A)
+
+- Todo lo que ocurre despues del paso 23 pasa el sabado 25/07/2026, entre las 08:00 y
+  las 12:52: seis formularios, revision, analisis, documento, hallazgo, emision,
+  publicacion, presentacion ante la DIAN y cuatro acuses. El propio manual, en "El ano de
+  un encargo", lo reparte de marzo a septiembre. Los recordatorios 7/3/1 y el hito de RUT
+  e IFE nunca llegan a ocurrir.
+- El encargo nace despues de las fechas de disparo de sus propios flujos, y el worker de
+  "10 dias" no dispara nada suyo.
+- El informe maestro queda "Presentado" sin haberse elaborado ni publicado: ningun paso
+  abre la pestana y el cliente carga su acuse.
+- El organigrama que el cliente declaro inexistente (brecha) aparece nueve minutos despues
+  de aprobado el arranque, "por correo", y lo sube la firma.
+- El prestamo tiene dos prestamistas: uno en el F4 y otro (Bahamas) en la matriz. El
+  gerente acepta los dos formularios y acepta la matriz con un error A (prestamo sin
+  principal). La operacion de mayor riesgo sale en el informe con un metodo (PC) que el
+  F-C3 del encargo declara descartado.
+- El resultado queda fuera del rango con un ajuste de $ 126 millones y nadie lo decide ni
+  se lo dice al cliente; la cifra baja $ 40 millones por dos rechazos de comparables
+  hechos por quien redacta.
+- Historia h10: la socia llena el F-C3 y enseguida aprueba la emision (la auditoria
+  anterior declaro corregido ese defecto en el caso G02).
+- Historia h11: el reloj va y vuelve (15/07, 25/07, 15/07, 24/08, 15/07), el encargo
+  recien presentado reaparece sin presentar y tres conteos del texto no son los de la
+  pantalla.
+- Reglas citadas con el numero equivocado (RN-PT-85 por 82; RN-PT-40, 15, 73, 31 y 97); la
+  tabla de reglas del manual trae 21 de las 71 y el glosario dice "estan todas".
+- El manual marca los 72 casos de uso como "Cubierto"; 14 etapas o entregables de la nota
+  10 no los recorre de verdad ninguna simulacion (anexo 6, seccion 5).
+- El recuadro "Por que el sistema hace esto" de CU-10, CU-11, CU-23 y CU-62 es de otro
+  caso: el generador toma el primer caso automatico ligado, no el que lo demuestra.
+- ID: S6-01 a S6-22, S2-13, S3-17.
+
+## 4. Tabla completa de hallazgos
+
+Una linea por hallazgo. La evidencia (archivo y linea de los dos lados), el porque y la
+correccion sugerida de cada uno estan en el anexo de su dominio, carpeta
+`auditoria-cabo-a-rabo/`. Los que se repiten entre dominios se dejaron: cada auditor los
+vio desde su lado.
+
+### Verificacion propia (transversal) (5: 2 A, 2 B, 1 C)
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| M-1 | H2 | A | C-AM y C-EXT redefinidas y sin aprobador (verificacion propia) |
+| M-2 | H2 | B | Pais por pais completo simulado aunque la nota 14 lo deja fuera de alcance |
+| M-3 | H2+H3 | A | Presentacion por la firma con acuse fabricado de 8 digitos |
+| M-4 | H2 | B | Modelo de calidad recortado frente al requerimiento |
+| M-5 | H3 | C | HDC "consolidada" (es Canonica), estados sobrantes de otra maqueta, roles ausentes |
+
+### Parametros, sujecion, vencimientos y sanciones (18: 4 A, 8 B, 6 C)
+
+Detalle: `auditoria-cabo-a-rabo/detalle-1-sujecion-plazos-sanciones.md`
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| S1-01 | H2+H3 | A | La notificacion del pais por pais se fecha y se programa contra diciembre; la norma la pone en septiembre |
+| S1-02 | H2 | A | La base de la sancion suma los intereses del prestamo, no el principal |
+| S1-03 | H2+H1 | A | La reduccion del 50 % se aplica despues del minimo (queda bajo 10 UVT) y el manual le inventa la causa |
+| S1-04 | H2 | A | Un prestamo sin principal cuenta 0 UVT sin aviso: el asistente concluye "Solo declara" para un prestamo con JNC que si se documenta |
+| S1-05 | H2 | B | Bases de A1, B3 y correccion del IL no son las de la norma |
+| S1-06 | H1+H2 | B | La calculadora cubre 4 de las conductas y omite el +30 % y el calculo por obligacion que la nota 07 pide |
+| S1-07 | H2+H3 | B | Umbral del pais por pais: se compara el ingreso del ano del encargo y con su UVT; la norma dice ano inmediatamente anterior |
+| S1-08 | H3+H2 | B | Quien presenta ante la DIAN: cuatro versiones, y un boton de la firma que fabrica el acuse |
+| S1-09 | H1+H3 | B | "Toda cifra legal es parametro con fuente": seis constantes no se ven ni se editan, y una tarifa cambia sin fuente nueva |
+| S1-10 | H2 | B | El alta exige patrimonio e ingresos de cierre tecleados por el gerente, sin origen ni marca de preliminar (y para un ano que no ha cerrado) |
+| S1-11 | H2+H3 | B | Caso de zona franca armado al reves |
+| S1-12 | H1+H3 | B | El manual llama "aporte de capital" al tipo 61; en la maqueta y en la norma el 61 es un prestamo no reflejado en resultados |
+| S1-13 | H3 | C | IL cuando la DI nace solo por JNC: la maqueta no exige tamano; el arbol de la nota 02 si |
+| S1-14 | H3 | C | Tres articulos distintos para los mismos topes (260-2, 260-5, 260-9) |
+| S1-15 | H1 | C | El manual dice que el semaforo usa "pendientes vencidos"; el codigo no |
+| S1-16 | H1 | C | Grilla: "null.o habil" en la correccion y "vencido 309 d" en un encargo Presentado |
+| S1-17 | H2 | C | "Un acuse de la DIAN tiene de 9 a 14 digitos" se presenta como hecho; no tiene fuente |
+| S1-18 | H3 | C | Menores: "F1-F4", tabla del calendario fija en AG 2025, segregacion que solo mira al ultimo editor |
+
+### Formularios y portal del cliente (15: 5 A, 9 B, 1 C)
+
+Detalle: `auditoria-cabo-a-rabo/detalle-2-formularios-portal.md`
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| S2-01 | H2 | A | RN-PT-40 ("formulario vacio no se acepta") solo funciona con F2 y F3: un F4 con solo el encabezado se acepta y pasa C-ARR |
+| S2-02 | H2 | A | El cliente puede declarar "brecha" sobre cualquier adjunto, incluida la propia matriz, los EEFF firmados y las pruebas que la maqueta dice exigir |
+| S2-03 | H2 | A | Origen del dato invertido: la firma teclea vinculados y operaciones al crear el encargo; la "lectura" de la plantilla del cliente repite esos datos y no guarda nada |
+| S2-04 | H2 | A | La alerta RN-PT-44 le muestra al cliente el nombre de otro cliente de la firma |
+| S2-05 | H2 | A | La firma invita a un "colaborador externo" a ver los 7 formularios del cliente; la invitacion no queda en ninguna parte ni se hace cumplir |
+| S2-06 | H3 | B | La semilla trae F2 y F3 "Aceptados" vacios (0 %) con C-ARR aprobada en 6 encargos; la documentacion afirma lo contrario |
+| S2-07 | H2 | B | El "doble factor" es un codigo que llega al mismo correo de la invitacion, una sola vez y sin contrasena |
+| S2-08 | H1 | B | "La socia ve la brecha al aprobar C-ARR": la aprobacion no muestra nada antes; la brecha tampoco tiene efecto aguas abajo |
+| S2-09 | H1 | B | "La devolucion abre solo el campo observado": al devolver queda editable todo el formulario |
+| S2-10 | H2 | B | Aceptar y devolver formularios no tiene control de rol: calidad y metodologia tambien aceptan |
+| S2-11 | H2 | B | Las secciones del colaborador son por usuario y no por encargo: valen en los 4 encargos, incluido el de otra sociedad del grupo |
+| S2-12 | H1 | B | CU-12 dice "un encargo visible"; la colaboradora ve 4 |
+| S2-13 | H1 | B | Bloques "Por que el sistema hace esto" de CU-10 y CU-11 pegados de otro caso |
+| S2-14 | H2 | B | Al enviar la MAT el sistema calcula solo el indicador de la parte analizada (MCG), sin que nadie haya elegido metodo ni indicador |
+| S2-15 | H3 | C | Residuos: "los cuatro formularios", "F1-F4", quien registra la presentacion, externo con correo de la empresa, organigrama "por correo" |
+
+### Matriz, declaracion (F120 / 1125) y analisis economico (17: 5 A, 11 B, 1 C)
+
+Detalle: `auditoria-cabo-a-rabo/detalle-3-matriz-1125-analisis.md`
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| S3-01 | H2+H3 | A | El tipo de documento del vinculado del exterior esta invertido: el XML nunca usa el 42 y el chequeo castiga el ID tributario real |
+| S3-02 | H2 | A | El XML 1125 contradice el Anexo T6.3 que ya esta en el vault, y el chequeo "15 de 15 sin errores" valida contra la estructura inventada |
+| S3-03 | H2 | A | Las compuertas C-AM y C-EXT significan otra cosa que en el requerimiento; desaparece la autorizacion de consultas externas |
+| S3-04 | H1 | A | "Las 15 reglas R1125 se chequean": solo 7 pueden incumplir; 8 son constantes y 3 dicen "Cumple" sin dato |
+| S3-05 | H2 | B | R1125-01 cita una casilla que no existe ("89") y exige un dato que la maqueta no permite capturar; R1125-09 rotula mal `vaco` |
+| S3-06 | H2+H1 | A | El ajuste a la mediana usa siempre la formula de MCG sobre los totales de la compania, no depende del indicador digitado y el caso E05 describe otra formula |
+| S3-07 | H2 | B | Un solo analisis por encargo: parte analizada fija "Compania colombiana", columna fija "MCG %" y los mismos 10 comparables para cualquier metodo |
+| S3-08 | H2 | B | "Importar de la base": la maqueta aparenta una conexion a bases de comparables que el requerimiento deja fuera de alcance; cada comparable es un numero sin estados financieros |
+| S3-09 | H1+H2 | B | El cotejo informe local-declaracion solo compara metodo y PLI de una operacion; el manual dice "metodo, PLI, rango y montos" y "campo por campo" |
+| S3-10 | H1+H2 | B | "El paquete" es una bandera de estado: no hay tabla de campos del 1125, editar la matriz no lo desactualiza y nadie lo exige para emitir o presentar |
+| S3-11 | H2 | B | "No es el CUARTIL de Excel" es falso: el algoritmo del DUR da exactamente lo mismo que CUARTIL / CUARTIL.INC |
+| S3-12 | H2 | B | Catalogos recortados: faltan MB2 y Otros en indicadores, 44 de 63 tipos de operacion dan "invalido", y CA se siembra con MCG |
+| S3-13 | H2 | B | "La IA solo sugiere el metodo" se atribuye a RN-PT-60, que dice lo contrario; la sugerencia es un eco de la matriz |
+| S3-14 | H2 | B | El indicador de la parte analizada es un campo libre que se desacopla de las cifras de la hoja 10 |
+| S3-15 | H2 | B | Moneda: la matriz no tiene moneda por operacion; la unica conversion es una TRM anual fija de prueba y una heuristica "x1.000 = USD" |
+| S3-16 | H2+H3 | B | "Presentar (simulado)": la socia genera acuses de las cuatro obligaciones con un clic, sin paquete; en el requerimiento presenta y carga el acuse el cliente |
+| S3-17 | H1 | C | Textos del manual que no corresponden a lo que hace el codigo (pais y ciudad validados, documento 31 chequeado, bloques "por que" de otro caso) |
+
+### Documento, calidad, compuertas, emision, maestro y pais por pais (23: 10 A, 10 B, 3 C)
+
+Detalle: `auditoria-cabo-a-rabo/detalle-4-documento-calidad-emision.md`
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| S4-01 | H2 | A | C-AM y C-EXT cambiaron de significado y nadie las aprueba |
+| S4-02 | H2 | A | Publicar no revalida nada: se publica con el documento desactualizado o con un hallazgo A abierto |
+| S4-03 | H2+H3 | A | La firma "presenta ante la DIAN" con un boton y el sistema fabrica los acuses; tres actores distintos para el mismo acto |
+| S4-04 | H2 | A | El encargo llega a "Presentado" sin que se haya publicado nada al cliente |
+| S4-05 | H2+H3 | A | Acuse: regla de 9 a 14 digitos sin fuente, la propia maqueta genera acuses de 8, y el "acuse valido" no se valida |
+| S4-06 | H2 | A | La notificacion del pais por pais se programa con el plazo del informe (diciembre), no con el suyo (septiembre) |
+| S4-07 | H2 | A | El informe maestro y el pais por pais quedan fuera de la calidad, de C-EMI y de la publicacion |
+| S4-08 | H2 | A | Aprobar un bloque del informe maestro "valida" sola la cifra marcada |
+| S4-09 | H1+H2 | A | "Validar con fuente" no exige cifra ni RI y trae precargado un "8 %" fijo |
+| S4-10 | H1 | A | El cotejo AL-DI solo compara metodo e indicador de una operacion; el manual dice metodo, PLI, rango y montos |
+| S4-11 | H2+H3 | B | Cobertura legal nominal: 30 numerales "cubiertos" por un mapa fijo a 11 nodos de una o dos frases |
+| S4-12 | H3 | B | Articulo citado que no existe en el marco legal: "DUR 1.2.2.5.3" |
+| S4-13 | H2 | B | La biblioteca se publica sin la aprobacion del socio que pide el requerimiento |
+| S4-14 | H2+H1 | B | Modelo de calidad recortado: sin severidad D, sin capas, sin "aceptacion motivada"; cualquiera registra hallazgos |
+| S4-15 | H1 | B | El detector de residuos busca menos de lo que el manual dice |
+| S4-16 | H2 | B | IM-2: los productos del grupo "se traen de la MAT", que no tiene ventas por producto |
+| S4-17 | H2+H3 | B | Pais por pais: la regla del num. 3 omite la participacion del 20 % y un "por que" atribuye el umbral a otra norma |
+| S4-18 | H2 | B | "Un solo informe maestro del grupo: lo presenta el grupo" sugiere que la entidad colombiana no presenta |
+| S4-19 | H3 | B | Estados del encargo y de la obligacion distintos de la nota 10; la auditoria previa dice que se usan |
+| S4-20 | H3 | B | La auditoria previa lista "5 compuertas" y dos de ellas son roles del cliente |
+| S4-21 | H3 | C | Semilla de FARMA DEMOSTRATIVA: fechas futuras, estado y jurisdicciones que no casan |
+| S4-22 | H3+H1 | C | Traduccion oficial: articulo citado y "queda en el calendario" |
+| S4-23 | H3 | C | La historia de temporada cita RN-PT-85 donde la regla es RN-PT-82 |
+
+### Operacion, roles, novedades y atajos (21: 6 A, 13 B, 2 C)
+
+Detalle: `auditoria-cabo-a-rabo/detalle-5-operacion-roles-novedades.md`
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| S5-01 | H2+H3 | A | La firma "presenta ante la DIAN" con un boton y la maqueta fabrica los acuses; la via real (el cliente carga el acuse) no mide si fue en plazo |
+| S5-02 | H2+H3 | A | NV-F01: "Regenerar y reintentar" devuelve EXITOSO sin que nadie corrija nada, y es la firma la que "reenvia" el XML |
+| S5-03 | H2+H1 | A | NV-B05: una DI ya presentada queda "Corregida" con un boton de la firma, sin XML de reemplazo, sin C-EMI y sin sancion calculada |
+| S5-04 | H1+H3 | A | Arrastrando las tarjetas a la columna "Presentado" el encargo queda Presentado y en verde sin publicacion ni acuses |
+| S5-05 | H1 | A | La segregacion se cumple en el guion, no en la pantalla: una docena de acciones sensibles no validan rol |
+| S5-06 | H2 | A | Las compuertas C-AM y C-EXT significan otra cosa que en el requerimiento y nadie las aprueba |
+| S5-07 | H1 | B | NV-B04 (y NV-E05): la version 2 se publica sin corregir nada y sin pasar por calidad |
+| S5-08 | H3+H2 | B | Activar el encargo: el requerimiento dice socio o gerente; la maqueta solo socio y lo presenta como practica de la firma |
+| S5-09 | H1 | B | "Solo la socia del encargo": el codigo acepta a cualquier socio, y la suplencia solo cubre C-EMI |
+| S5-10 | H1 | B | El enlace de aprobacion por celular "vence en 24 horas" pero nunca se comprueba; "Devolver con comentario" no avisa a nadie |
+| S5-11 | H1+H2 | B | Los "dias de anticipacion" de los flujos se apoyan en RN-PT-24, que habla de otra cosa; los valores por defecto no salen del requerimiento |
+| S5-12 | H3+H2 | B | El mismo hecho (el informe maestro lo prepara la casa matriz) tiene dos tratamientos opuestos |
+| S5-13 | H2 | B | NV-E03: los "EEFF corregidos" son dos cifras que teclea el gerente |
+| S5-14 | H1 | B | NV-C06: la TRM "aprobada con fuente y fecha" no existe en Parametros del ano |
+| S5-15 | H1+H3 | B | NV-D07: el manual dice que el sistema cierra la sesion a los 40 minutos; el requerimiento dice 15 |
+| S5-16 | H2+H3 | B | NV-A02: el encargo se reanuda cinco meses despues, con DI, IL e IM ya vencidos, y la historia no lo muestra |
+| S5-17 | H2 | B | Las cargas del cliente las hace el gerente ("Archivos recibidos del cliente") |
+| S5-18 | H2 | B | El informe pais por pais completo se muestra como parte de la ola 7; la nota 14 lo deja fuera de alcance |
+| S5-19 | H2 | B | NV-D03 permite reasignar la documentacion al revisor de calidad o al socio del mismo encargo; NV-D06 depende de un usuario con un solo rol |
+| S5-20 | H2 | C | Mecanismos de simulacion dentro de la ficha, fuera de "Herramientas de la maqueta" |
+| S5-21 | H1+H3 | C | Textos que no coinciden con la pantalla o con la regla citada |
+
+### Temporada, historias y manual general (22: 8 A, 13 B, 1 C)
+
+Detalle: `auditoria-cabo-a-rabo/detalle-6-temporada-historias-manual.md`
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| S6-01 | H2 | A | Toda la temporada despues del paso 23 ocurre un sabado, en menos de cinco horas |
+| S6-02 | H2 | A | El informe maestro queda "Presentado" sin haberse elaborado ni publicado |
+| S6-03 | H2/H3 | A | Pais por pais: una entidad que solo notifica tiene vencimiento, flujo y acuse propios, cargado cinco meses antes |
+| S6-04 | H1/H2 | A | Las compuertas C-AM y C-EXT no son las de la nota 10 y nadie las aprueba; los "por que" afirman lo contrario |
+| S6-05 | H2 | A | El organigrama que el cliente declaro inexistente aparece "por correo" y lo sube la firma |
+| S6-06 | H2/H3 | A | El prestamo: prestamista distinto en el F4 y en la matriz, sujecion que cambia sin decirlo y operacion que nadie analiza |
+| S6-07 | H2 | A | h10: la socia llena el F-C3 del encargo y enseguida aprueba la emision; el documento ya era Candidato sin F-C3 |
+| S6-08 | H2/H3 | A | h11: el reloj retrocede, la cartera pierde el encargo recien presentado y el texto no coincide con la pantalla |
+| S6-09 | H2 | B | El encargo nace despues de las fechas de disparo de la propia firma y el worker de "10 dias" no dispara nada suyo |
+| S6-10 | H2 | B | El hallazgo A de calidad se evidencia con un soporte que no tiene que ver |
+| S6-11 | H2 | B | El documento llega a Candidato dos veces con el paquete de la declaracion Desactualizado |
+| S6-12 | H1 | B | Diez secciones "aprobadas una por una" que la bitacora no registra |
+| S6-13 | H3 | B | "Cuatro formularios" en el texto, seis en la pantalla, "6 de 4" en el pulso |
+| S6-14 | H1 | B | Reglas citadas con el numero equivocado, en pasos y en la tabla de reglas del manual |
+| S6-15 | H1/H3 | B | h2: codigo de encargo, conteos, codigos de formulario, motivo de la sujecion y actor no coinciden con la pantalla |
+| S6-16 | H2 | B | h5: el gerente cierra la observacion y acepta la MAT aunque el dato no cambio |
+| S6-17 | H2 | B | h6: el estado inicial (MAT "Enviado" con un obligatorio vacio) no se puede alcanzar |
+| S6-18 | H2 | B | Metodologia publica sola una version de la biblioteca; la nota 10 exige aprobacion del socio |
+| S6-19 | H2/H3 | B | h15: informe maestro redactado y aprobado sin arranque, y una notificacion que contradice quien presenta |
+| S6-20 | H2 | B | El resultado queda fuera del rango con un ajuste de $ 126 millones y nadie lo decide ni se lo dice al cliente |
+| S6-21 | H1/H3 | B | Manual general: calendario, actores, severidades y lista por rol que no cuadran con el vault ni con la simulacion |
+| S6-22 | H3 | C | Menores: "null.o habil", orden de la bitacora, F5 "enviado", narraciones duplicadas, README desfasado |
+
+### Contraste legal con fuentes publicas (solo los errores) (14: 4 A, 5 B, 5 C)
+
+Detalle: `auditoria-cabo-a-rabo/detalle-7-contraste-legal.md`
+
+| ID | Clase | Sev. | Hallazgo |
+|---|---|---|---|
+| S7-16 | H2 | A | La notificacion del pais por pais vence en septiembre, no en diciembre |
+| S7-10 | H2 | A | Pais por pais, matriz extranjera: falta el 20 %, cual entidad presenta y las excepciones |
+| S7-33 | H2 | A | El ano 2024 usa la lista de jurisdicciones que rige desde 2025 (faltan 12) |
+| S7-29 | H2 | A | La reduccion al 50 % se aplica despues del minimo y deja 5 UVT (ET 639) |
+| S7-21 | H3 | B | Falta el festivo nuevo de julio (Ley 2578 de 2026): 13-jul-2026 y 12-jul-2027 |
+| S7-35 | H2 | B | Formato 1125 del ano 2024 rotulado "v12"; es version 13 |
+| S7-51 | H2 | B | Certificacion del 118-1: es de la entidad acreedora, no del revisor fiscal |
+| S7-30 | H2 | B | Reduccion unica del 50 %: falta el 75 % del art. 640 y el limite de A6/B6 |
+| S7-04 | H3 | B | UVT de sancion del ano 2026 repite la de 2026; debe ser la de 2027 |
+| S7-17 | H3 | C | Traduccion del maestro: el plazo esta en el paragrafo del DUR 1.2.2.2.2.1 |
+| S7-46 | H3 | C | DUR 1.2.2.5.3 no es el contenido del informe local |
+| S7-40 | H3 | C | Naturaleza de la operacion: casilla 64, no 89 |
+| S7-52 | H2 | C | Paises con convenio: sobra Emiratos y falta Republica Checa (probable) |
+| S7-37 | H2 | C | Indicadores: faltan MB2 y Otros |
+
+## 5. Lo que la auditoria anterior dio por bueno y no lo estaba
+
+`AUDITORIA-SIMULACIONES.md` (2026-12-14 y actualizaciones) midio la forma de cada paso.
+Estas afirmaciones suyas no se sostienen:
+
+| Lo que dice | Lo que hay |
+|---|---|
+| "las 5 compuertas de la nota 10 (C-ADM, C-ARR, C-COL, C-EMI, C-EXT)" | Las compuertas son cuatro: C-ARR, C-AM, C-EXT y C-EMI. C-ADM y C-COL son roles del cliente. Por eso no se detecto el tema 3.1 |
+| El tipo de documento del XML "se corrigio" | Quedo invertido: 43 con serie para todo extranjero, nunca 42 (tema 3.9) |
+| "lo que la maqueta trae Enviado o Aceptado viene diligenciado (M.seedForms)" | F1, F2 y F3 siguen aceptados y vacios en 5 encargos, con C-ARR aprobada (S2-06) |
+| "la socia llenaba el F-C3: ahora lo guarda el documentador" (caso G02) | Sigue igual en la historia h10 (S6-07) |
+| "Auditor de pasos y roles: 0 fallas" | Usa una tabla aparte del simulador; la aplicacion no valida el rol en una docena de acciones (tema 3.13) |
+| "los estados del Anexo B se usan en entregables, hallazgos y compuertas" | Hallazgos sin Parcial ni Aceptado con motivacion; obligacion sin Documentada ni Entregada; encargo sin Entregado (tema 3.11) |
+| La temporada y las historias "no pasan por este auditor" (pendiente menor) | Alli estan 22 hallazgos, 8 de severidad A (tema 3.14) |
+
+## 6. Huecos que nacen en el requerimiento (vault)
+
+El vault es la fuente de verdad y no se toco. Estos puntos hay que resolverlos alli, porque
+la maqueta solo los copio:
+
+| Nota | Punto | Por que |
+|---|---|---|
+| 03 y 13 (RN-PT-67) | "No es el CUARTIL de Excel" | El algoritmo del DUR equivale a CUARTIL.INC; la que difiere es CUARTIL.EXC |
+| 04 | Pais por pais, caso de matriz extranjera (num. 3) | Falta la participacion conjunta del 20 %, cual entidad presenta y las dos excepciones del DUR 1.2.2.2.3.3 |
+| 04 | "Un solo informe maestro del grupo" | La frase no esta en el texto del DUR copiado en el Marco Legal; la obligacion de presentar sigue siendo de la entidad colombiana |
+| 04 | Traduccion oficial en 20 dias habiles | El encabezado cita DUR 1.2.2.2.1.1; el plazo esta en el paragrafo del 1.2.2.2.2.1 |
+| 02 frente a 13 | Tope por tipo de operacion | La nota 02 usa ">=" y exige tamano; la nota 13 y el DUR usan ">" ("no supere"); falta decidir si hay informe local cuando la declaracion nace solo por jurisdiccion no cooperante |
+| 05 y 13 (RN-PT-31) | Vinculado sin identificacion fiscal | El Instructivo lo resuelve con documento 43 y la serie 444444001; RN-PT-31 lo bloquea. Una de las dos debe ceder |
+| 06 | Conservacion de la documentacion | Cita el "par. 1" del 260-5; es el par. 2 |
+| 10 | Quien acepta formularios y quien aprueba una seccion | Dice "Analista valida" y "En revision -> Aprobado" sin nombrar el rol |
+| 11 | "formularios F1-F4" | Resto del catalogo anterior; hoy son F1 a F6 y MAT |
+| 14 frente a la ola C | Informe pais por pais completo | La nota 14 lo deja fuera de alcance; la maqueta lo simula entero |
+| 13 (RN-PT-24) | Recordatorios 7, 3 y 1 | No dice respecto de que fecha (vencimiento legal o plazo interno) |
+| Parametros | Festivos 2026 y 2027 | Segun prensa, la Ley 2578 de 2026 creo un festivo en julio (13-jul-2026); no mueve septiembre ni diciembre. Verificar |
+| Parametros | Jurisdicciones no cooperantes del ano 2024 | La lista de 25 rige desde 2025; para 2024 aplicaba la anterior, con 12 mas |
+
+## 7. Decisiones que le tocan al dueno o a la firma
+
+Sin estas respuestas no se puede corregir bien; ninguna es tecnica.
+
+1. **Pais por pais completo**: dentro o fuera del alcance (nota 14 frente a la ola C).
+2. **XML 1125**: si sigue fuera de alcance (decision D3), se retira el chequeo "15 de 15"
+   y el uso "para un XML de otro sistema"; si entra, se alinea con el Anexo T6.3.
+3. **Sujecion inicial**: de donde sale el dato al crear el encargo. Propuesta: el alta
+   pide solo entidad, ano y alcance contratado; la sujecion es "preliminar" hasta que
+   llegan la matriz y los estados financieros del cliente.
+4. **Brecha**: quien la declara y quien la admite; que anexos nunca la admiten.
+5. **Roles**: quien acepta formularios, quien aprueba una seccion del informe, quien activa
+   el encargo (socio o gerente), si la biblioteca necesita al socio.
+6. **Vinculado sin identificacion fiscal**: se bloquea o se admite con la serie.
+7. **Acuse**: que soporte se pide (PDF, numero, fecha) y que se valida. El "9 a 14
+   digitos" no tiene fuente.
+8. **Ajuste a la mediana**: que un experto de la firma valide la formula por indicador y
+   el tratamiento del resultado por encima del rango, antes de mostrar una cifra como "la
+   casilla 86".
+9. **Moneda**: tasa de conversion para el 1125 (fecha de la operacion, promedio o cierre).
+10. **UVT**: con cual se convierte el umbral del pais por pais y con cual se liquida la
+    sancion (el requerimiento ya lo tenia abierto como V-06).
+11. **Modo "Mi empresa"**: quien hace de socio, de calidad y de cliente cuando la empresa
+    se gestiona sola.
+12. **Requerimiento de la DIAN (NV-F04)**: plazo y tarifa segun el tipo de acto; el caso
+    mezcla requerimiento ordinario y especial. Confirmar con el asesor.
+
+## 8. Revisado y sin hueco
+
+Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada anexo):
+
+- **Fechas**: vencimientos del 9 al 22 de septiembre de 2026 por digito del NIT; informe
+  local y maestro el mismo dia que la declaracion; pais por pais (quien presenta) el
+  15/12/2026; traduccion del maestro a 20 dias habiles bien contada; festivos 2025 a 2027
+  correctos salvo el nuevo de julio.
+- **Cifras**: UVT 47.065, 49.799 y 52.374; topes de 100.000, 61.000, 45.000 y 10.000 UVT;
+  umbral de 81.000.000 UVT; tarifas y topes del art. 260-11 que usa la calculadora; digito
+  de verificacion.
+- **Rango**: 4,30 / 7,15 / 9,45 con 10 comparables y mediana 6,80 con 9; el algoritmo es
+  el literal del DUR 1.2.2.2.4.5.
+- **Totales del F120** (casillas 27 a 33) de los encargos de ejemplo.
+- **C-ARR**: solo el socio y con todos los formularios que aplican aceptados.
+- **C-EMI en el acto de aprobar**: solo el socio del encargo o su suplente vigente, nunca
+  el documentador; bloquea con hallazgo A abierto, residuos o documento fuera de
+  Candidato. Un hallazgo A registrado a mano despues la revoca.
+- **Hallazgos**: evidencia RI obligatoria; solo calidad cierra, y no sobre su propio
+  trabajo.
+- **Documento local**: no se redacta sin insumo, no se aprueba con marcas, la version
+  publicada no se sobrescribe y solo el gerente publica.
+- **Portal del cliente**: aislamiento (403 con registro), invitacion de 72 horas,
+  autorizacion de datos, declaracion de veracidad, enlaces de 15 minutos, ciclo de la
+  observacion.
+- **Parametros**: quien edito no aprueba; la reapertura exige fuente, impacto y socia.
+- **Suspender, cancelar, reanudar, worker caido e idempotencia**: coherentes.
+- **Herramientas de la maqueta** (reloj, cambio de usuario, simulador): rotuladas como
+  "no son producto", como pide la nota 11.
+- **Rotulos de simulacion**: IA, XML "ilustrativo", correos y huella estan dichos en
+  pantalla y en el manual.
+- **Coherencia de la temporada**: identidad del encargo y cifras cuadran entre pasos; el
+  actor declarado coincide con la captura en todos los pasos salvo tres.
+
+## 9. Orden sugerido de correccion
+
+Nada de esto se ha hecho; es la propuesta.
+
+1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
+2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
+   significado, publicar revalida, un solo camino para los acuses, maestro dentro de
+   calidad y C-EMI, validacion de rol en la aplicacion.
+3. **Norma** (temas 3.5 a 3.7 y 3.10): notificacion del pais por pais, sanciones, sujecion
+   y origen del dato, lista de jurisdicciones 2024, textos tecnicos falsos.
+4. **Portal del cliente** (tema 3.8): formulario vacio, brecha, reserva, invitaciones,
+   doble factor, semilla.
+5. **Declaracion y analisis** (tema 3.9): tipo de documento, reglas R1125, cotejo, ajuste;
+   el XML segun la decision 2.
+6. **Novedades** (tema 3.12): que cada una muestre a alguien corrigiendo, con el actor
+   que corresponde.
+7. **Temporada y manual** (tema 3.14): reloj entre etapas, maestro dentro del recorrido,
+   historias h2, h5, h6, h10, h11 y h15, numeros de regla, recuadros "por que", cobertura
+   honesta, README.
+8. **Vault** (seccion 6), con autorizacion expresa: notas 03, 04, 02/13, 05/13, 06, 10,
+   11 y 14.
+
+Despues de corregir: volver a correr esta misma auditoria y recien entonces subir una
+version nueva de la maqueta.

@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-21 (31) - Precios de Transferencia: auditoria de cabo a rabo (manual, simulacion y requerimiento)
+
+**Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs) + 7 subagentes auditores en paralelo, solo lectura. Solo docs/precios-transferencias.
+
+**Hecho**
+- Pedido del usuario: validar de punta a punta donde el manual no es la simulacion (H1), donde la simulacion inventa soluciones que no corresponden al proposito o a la realidad del sistema (H2) y donde se contradice (H3). Entregable: inventario de huecos; NO se corrigio nada (maqueta, manual y vault intactos).
+- `docs/precios-transferencias/AUDITORIA-CABO-A-RABO.md`: veredicto, 14 temas con evidencia, tabla de 135 anotaciones (44 A, 71 B, 20 C), lo que la auditoria del 2026-12-14 dio por bueno y no lo estaba, huecos que nacen en el vault, 12 decisiones para el dueno, lo revisado sin hueco y orden de correccion. Anexos por dominio en `auditoria-cabo-a-rabo/` (7 informes con archivo y linea).
+- Lo mas grave: C-AM y C-EXT redefinidas y sin aprobador; la firma "presenta ante la DIAN" con acuse fabricado; publicar no revalida tras C-EMI; maestro y pais por pais fuera de calidad; notificacion del pais por pais en diciembre (es septiembre); sanciones con base, minimo y reduccion distintos de la norma; sujecion con datos tecleados por la firma; RN-PT-40 solo atrapa F2/F3 y brecha libre; XML 1125 con tipo de documento invertido y chequeo contra si mismo; novedades resueltas con un boton; roles sin validar en la aplicacion; temporada entera en una manana de sabado.
+- Contraste legal con fuentes publicas (59 afirmaciones): UVT, topes, tarifas, vencimientos y rango correctos; 4 errores A, 5 B y 5 C.
+- Verificado por el agente principal en el codigo: todos los hallazgos A de los 14 temas. Limite: sin navegador; dos rutas trazadas en codigo, no reproducidas en pantalla.
+
+**Decisiones:** ninguna. Quedan 12 decisiones abiertas para el dueno o la firma (seccion 7 del informe).
+
+**Siguiente:** que el usuario diga que huecos se corrigen y en que orden. La maqueta v5 en PROYECTOS no cambia. Vault solo con OK.
+
 ## 2026-12-20 (30) - Precios de Transferencia: el "por que" de cada simulacion y maqueta v4 en PROYECTOS
 
 **Agentes:** Claude Fable 5.1 (sesion precios-transferencias-docs) + 6 subagentes redactores en paralelo. Solo docs/precios-transferencias.

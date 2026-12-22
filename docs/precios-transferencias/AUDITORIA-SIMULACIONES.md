@@ -1,5 +1,11 @@
 # Auditoria de las simulaciones (maqueta Precios de Transferencia)
 
+> **Aviso (2026-12-21).** Esta auditoria midio la forma de cada paso (una accion visible,
+> cursor, actor). La auditoria de fondo, que contrasta manual, simulacion y requerimiento,
+> esta en `AUDITORIA-CABO-A-RABO.md` y corrige varias afirmaciones de este documento (ver su
+> seccion 5): las compuertas, el tipo de documento del XML, la semilla de formularios, el
+> F-C3 de la historia h10 y el auditor de roles.
+
 Fecha: 2026-12-14. Alcance: los 108 casos del "Simulador de casos" (`maqueta/js/sim.js`,
 60 casos + 48 novedades, 426 pasos). Los mismos pasos alimentan las capturas del manual,
 asi que cada falla tambien esta en `manual/simulador.html`.

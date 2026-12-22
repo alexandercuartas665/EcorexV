@@ -55,14 +55,22 @@
         @foreach (var e in Enum.GetValues<RequerimientoEstado>())
         {
             var n = _rows.Count(r => r.Estado == e);
-            <div style="display:flex;flex-direction:column;min-width:96px;padding:8px 12px;border:1px solid var(--line-2,#e5e7eb);border-radius:10px;background:var(--surface,#fff);@(n == 0 ? "opacity:.5;" : "")">
+            // Una necesidad no pasa por estos dos estados (el proveedor vive en sus distribuciones): en 0 solo confunden.
+            if (n == 0 && e is (RequerimientoEstado.Agrupado or RequerimientoEstado.ConProveedor)) { continue; }
+            <div title="@EstadoAyuda(e)" style="display:flex;flex-direction:column;min-width:96px;padding:8px 12px;border:1px solid var(--line-2,#e5e7eb);border-radius:10px;background:var(--surface,#fff);@(n == 0 ? "opacity:.5;" : "")">
                 <span style="font-size:11px;color:var(--ink-3,#6b7280);">@RequerimientoFilter.EstadoLabel(e)</span>
                 <span style="font-size:18px;font-weight:800;color:var(--ink,#1f2937);">@n</span>
+                @if (e == RequerimientoEstado.Planificado && n > 0)
+                {
+                    var conProv = _rows.Count(r => r.Estado == e && r.Hijos.Count > 0 && r.Hijos.All(h => h.ProveedorId is not null));
+                    <span style="font-size:11px;color:var(--ink-3,#6b7280);">@conProv con proveedor, @(n - conProv) sin proveedor</span>
+                }
             </div>
         }
         <div style="display:flex;flex-direction:column;min-width:120px;padding:8px 12px;border:1px solid var(--brand,#4f46e5);border-radius:10px;background:var(--brand-soft,#eef2ff);">
-            <span style="font-size:11px;color:var(--brand,#4f46e5);">Monto total</span>
+            <span style="font-size:11px;color:var(--brand,#4f46e5);">Monto total sin IVA</span>
             <span style="font-size:18px;font-weight:800;color:var(--brand,#4f46e5);">@Fmt(_rows.Sum(r => r.MontoTotal))</span>
+            <span style="font-size:11px;color:var(--brand,#4f46e5);" title="Con descuentos e IVA, sin fletes">Con IVA: @Fmt(_rows.Sum(r => r.Hijos.Sum(h => h.TotalConIva)))</span>
         </div>
     </div>
 }
@@ -128,7 +136,7 @@
             <div class="cd-dd-overlay" @onclick="CloseMenu"></div>
             <div class="cd-dd-panel">
                 <div class="cd-dd-title">Ordenar por</div>
-                @if (_sorts.Count == 0) { <div class="cd-dd-empty">Sin orden aplicado.</div> }
+                @if (_sorts.Count == 0) { <div class="cd-dd-empty">Por urgencia: primero lo que se necesita antes, sin fecha despues y lo ya comprado al final.</div> }
                 @foreach (var s in _sorts.ToList())
                 {
                     var sc = s;
@@ -282,6 +290,10 @@
     }
     else
     {
+        @if (_sorts.Count == 0)
+        {
+            <span class="cd-toolbar-hint">Primero lo mas urgente</span>
+        }
         @if (_consolidate)
         {
             <span class="cd-toolbar-hint">Consolidado por producto (una linea por producto)</span>
@@ -349,6 +361,10 @@ else
                                                 <strong>@(grp[0].ItemNombre ?? grp[0].Descripcion)@(string.IsNullOrWhiteSpace(grp[0].ItemSku) ? "" : $" ({grp[0].ItemSku})")</strong>
                                             </span>
                                             <span class="req-consol-n" title="@it.Count necesidades consolidadas en esta linea">×@it.Count</span>
+                                            @if (grp.Count(x => FaltaDe(x) is not null) is > 0 and var nInc)
+                                            {
+                                                <span class="req-incompleta" title="@($"A {nInc} de {grp.Count} necesidades les falta un dato (fecha, unidad o area)")">incompleta</span>
+                                            }
                                             break;
                                         case "cantidad": <strong>@Fmt(it.Sums!["cantidad"])</strong> break;
                                         case "monto": <text>@(it.Sums!["monto"] > 0 ? Fmt(it.Sums!["monto"]) : "-")</text> break;
@@ -366,6 +382,14 @@ else
                                             break;
                                         case "proveedor": <span class="cd-muted">-</span> break;
                                         case "precio": <span class="cd-muted">-</span> break;
+                                        case "fecha":
+                                            {
+                                                var fg = RequerimientoLista.FechaMasUrgente(grp);
+                                                var nf = grp.Select(x => x.FechaNecesidad?.Date).Distinct().Count();
+                                                @FechaNecesidadCelda(fg, grp.Any(x => x.FechaNecesidad == fg && RequerimientoLista.Vencida(x.Estado, x.FechaNecesidad, _hoyEmpresa)))
+                                                if (nf > 1) { <span class="req-fecha-nota" title="@ConsolCell("fecha", grp).Tip">la mas cercana de @nf</span> }
+                                            }
+                                            break;
                                         case "acciones":
                                             <button class="btn btn-outline-primary btn-sm" @onclick="() => OpenPlanificarGrupoAsync(grp)" disabled="@_busy" title="Planificar/comprar las necesidades de este producto: una fila por origen, cada una con su proveedor y precio">Planificar grupo</button>
                                             break;
@@ -502,6 +526,10 @@ else
                                             {
                                                 <span class="req-dividido" title="Este registro no se consolida con los del mismo producto (se planifica aparte)">dividido</span>
                                             }
+                                            @if (FaltaDe(r) is { } falta)
+                                            {
+                                                <span class="req-incompleta" title="Falta: @falta">incompleta</span>
+                                            }
                                             break;
                                         case "area": <text>@(string.IsNullOrWhiteSpace(r.Area) ? "-" : r.Area)</text> break;
                                         case "origen": <text>@(r.OrigenNombre ?? "-")</text> break;
@@ -518,7 +546,7 @@ else
                                         case "cantidad": <text>@Fmt(r.Cantidad)</text> break;
                                         case "precio": <span class="cd-muted">-</span> break;
                                         case "monto": <text>@(r.MontoTotal > 0 ? Fmt(r.MontoTotal) : "-")</text> break;
-                                        case "fecha": <text>@(r.FechaNecesidad?.ToString("dd/MM/yyyy") ?? "-")</text> break;
+                                        case "fecha": @FechaNecesidadCelda(r.FechaNecesidad, RequerimientoLista.Vencida(r.Estado, r.FechaNecesidad, _hoyEmpresa)) break;
                                         case "estado": <text>@RequerimientoFilter.EstadoLabel(r.Estado)</text> break;
                                         case "hijos":
                                             @if (r.CantidadHijos > 0)
@@ -548,7 +576,10 @@ else
                                                     @(r.ForzarDividir ? "Consolidar" : "Dividir")
                                                 </button>
                                             }
-                                            <button class="btn btn-link btn-sm" style="color:#b91c1c;" @onclick="() => DeleteAsync(r.Id)" disabled="@_busy">Eliminar</button>
+                                            @if (r.CantidadHijos == 0)
+                                            {
+                                                <button class="btn btn-link btn-sm" style="color:#b91c1c;" @onclick="() => DeleteAsync(r)" disabled="@_busy">Eliminar</button>
+                                            }
                                             break;
                                         default:
                                             @if (DynDefByKey(c.Key) is { } ddef)
@@ -668,14 +699,14 @@ else
                     <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);flex:1;">Cantidad
                         <input type="number" step="any" min="0" class="cd-in" style="height:34px;padding:0 10px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" @bind="_aCantidad" />
                     </label>
-                    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);flex:1;">Unidad
+                    <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);flex:1;">Unidad *
                         <input list="req-unidad-list" class="cd-in" style="height:34px;padding:0 10px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" placeholder="Elige o escribe (unid, caja, kg...)" @bind="_aUnidad" />
                     </label>
                 </div>
-                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Area solicitante
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Area solicitante * (vacia: usa la del origen)
                     <input class="cd-in" style="height:34px;padding:0 10px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" placeholder="Proyectos / Oficina / Inventario" @bind="_aArea" />
                 </label>
-                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Fecha de necesidad
+                <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Fecha de necesidad *
                     <input type="date" class="cd-in" style="height:34px;padding:0 10px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" @bind="_aFecha" />
                 </label>
                 @foreach (var d in _dynDefsPadre)
@@ -796,7 +827,7 @@ else
                         <span style="color:#b45309;" title="Cantidad ya enviada a orden de compra o gestionada: queda reservada y no se puede re-pedir (liberala para volver a editarla).">Comprometido (OC): <strong>@Fmt(ComprometidoActual)</strong>@_uSuf</span>
                     }
                     <span style="color:@(RestanteActual < 0 ? "#b91c1c" : "#b45309")">Sin planificar: <strong>@Fmt(RestanteActual)</strong>@_uSuf</span>
-                    <span style="color:var(--brand,#4f46e5);" title="Total con descuento e IVA incluidos">Monto planificado: <strong>@Fmt(_pHijos.Sum(h => FiscalHi(h).Total))</strong></span>
+                    <span style="color:var(--brand,#4f46e5);" title="Total con descuento e IVA incluidos">Monto planificado (con IVA): <strong>@Fmt(_pHijos.Sum(h => FiscalHi(h).Total))</strong></span>
                 </div>
 
                 @if (_planTab == "cotizacion" && _canConfig)
@@ -833,7 +864,7 @@ else
                                 <th style="padding:7px 10px;" title="Dias de credito del proveedor. Fecha de pago = fecha de compra + credito. Se llena al usar una oferta.">Credito</th>
                                 <th style="padding:7px 10px;">Proveedor</th>
                                 <th style="padding:7px 10px;text-align:right;">Precio unit.</th>
-                                <th style="padding:7px 10px;text-align:right;">Total</th>
+                                <th style="padding:7px 10px;text-align:right;">Total con IVA</th>
                                 <th style="padding:7px 10px;"></th>
                             </tr>
                         </thead>
@@ -1156,7 +1187,7 @@ else
                                             <th style="padding:6px 10px;font-weight:600;text-align:right;">Precio unit.</th>
                                             <th style="padding:6px 10px;font-weight:600;text-align:right;">IVA / desc.</th>
                                             <th style="padding:6px 10px;font-weight:600;text-align:right;" title="Flete que indico el proveedor en su cotizacion (por unidad o global repartido entre las lineas)">Flete</th>
-                                            <th style="padding:6px 10px;font-weight:600;text-align:right;">Total</th>
+                                            <th style="padding:6px 10px;font-weight:600;text-align:right;">Total con IVA</th>
                                             <th style="padding:6px 10px;font-weight:600;">Estado</th>
                                         </tr>
                                     </thead>
@@ -1228,7 +1259,7 @@ else
 
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--brand,#4f46e5);border-radius:10px;background:var(--brand-soft,#eef2ff);">
                             <div style="font-size:12.5px;color:var(--brand,#4f46e5);font-weight:700;">
-                                @(string.IsNullOrWhiteSpace(_ocProvFilter) ? $"Total general ({_ocGrupos.Count} proveedor{(_ocGrupos.Count == 1 ? "" : "es")})" : $"Total {_ocProvFilter}")
+                                @(string.IsNullOrWhiteSpace(_ocProvFilter) ? $"Total general ({_ocGrupos.Count} proveedor{(_ocGrupos.Count == 1 ? "" : "es")})" : $"Total {_ocProvFilter}") (con IVA)
                             </div>
                             @{ var _ocFleteTot = _ocVisibles.Sum(x => x.Fiscal.Flete); }
                             <div style="text-align:right;">
@@ -2413,6 +2444,7 @@ else
     private static readonly GridCol[] _allCols =
     {
         new("producto", "Producto", false, true),
+        new("fecha", "Fecha necesidad", false, true),
         new("area", "Area", false, true),
         new("origen", "Origen", false, true),
         new("solicitante", "Solicitante", false, true),
@@ -2422,8 +2454,7 @@ else
         new("cantidad", "Cantidad", true, false),
         new("unidad", "Unidad", false, true),
         new("precio", "Precio unit.", true, false),
-        new("monto", "Monto", true, false),
-        new("fecha", "Fecha necesidad", false, true),
+        new("monto", "Monto sin IVA", true, false),
         new("hijos", "Distrib.", false, false),
         new("acciones", "Acciones", false, false),
     };
@@ -2598,23 +2629,40 @@ else
         "monto" => r.MontoTotal,
         "precio" => 0m,
         "hijos" => (decimal)r.CantidadHijos,
-        "fecha" => r.FechaNecesidad ?? DateTimeOffset.MinValue,
         _ => GroupText(key, r),
+    };
+
+    // Sin fecha va al final en los dos sentidos: nunca es lo mas urgente.
+    private object SortKey(SortSpec s, RequerimientoDto r) => s.K == "fecha"
+        ? r.FechaNecesidad ?? (s.Dir >= 0 ? DateTimeOffset.MaxValue : DateTimeOffset.MinValue)
+        : SortKey(s.K, r);
+
+    // Una linea consolidada se ordena por lo que muestra: la suma, la fecha mas urgente o el primer texto.
+    private object SortKey(SortSpec s, IReadOnlyList<RequerimientoDto> grupo) => s.K switch
+    {
+        "cantidad" or "monto" or "hijos" => grupo.Sum(r => (decimal)SortKey(s.K, r)),
+        "fecha" => RequerimientoLista.FechaMasUrgente(grupo) ?? (s.Dir >= 0 ? DateTimeOffset.MaxValue : DateTimeOffset.MinValue),
+        _ => grupo.Select(r => SortKey(s.K, r)).Min(ObjCmp.I)!,
     };
 
     private IEnumerable<RequerimientoDto> Sorted(IEnumerable<RequerimientoDto> src)
     {
-        if (_sorts.Count == 0) { return src; }
-        IOrderedEnumerable<RequerimientoDto>? o = null;
+        // Sin un orden elegido por el usuario, lo mas urgente primero.
+        return _sorts.Count == 0 ? RequerimientoLista.PorUrgencia(src) : OrdenarPor(src, SortKey);
+    }
+
+    private IEnumerable<T> OrdenarPor<T>(IEnumerable<T> src, Func<SortSpec, T, object> clave)
+    {
+        IOrderedEnumerable<T>? o = null;
         foreach (var s in _sorts)
         {
             var sc = s;
-            Func<RequerimientoDto, object> ks = r => SortKey(sc.K, r);
+            Func<T, object> ks = r => clave(sc, r);
             o = o is null
                 ? (sc.Dir >= 0 ? src.OrderBy(ks, ObjCmp.I) : src.OrderByDescending(ks, ObjCmp.I))
                 : (sc.Dir >= 0 ? o.ThenBy(ks, ObjCmp.I) : o.ThenByDescending(ks, ObjCmp.I));
         }
-        return o!;
+        return o ?? src;
     }
 
     private static Dictionary<string, decimal> SumsOf(IEnumerable<RequerimientoDto> rows)
@@ -2657,10 +2705,11 @@ else
                 // Un registro marcado "Dividir" (ForzarDividir) recibe una clave unica: nunca se junta con
                 // los del mismo producto, asi cae en el camino de 1 elemento -> fila normal (EmitData).
                 var prodGroups = rows.GroupBy(r => r.ForzarDividir ? "f:" + r.Id.ToString("N") : ConsolKey(r))
-                    .OrderBy(g => g.First().ItemNombre ?? g.First().Descripcion, StringComparer.OrdinalIgnoreCase);
-                foreach (var pg in prodGroups)
+                    .Select(g => Sorted(g).ToList())
+                    .OrderBy(g => g[0].ItemNombre ?? g[0].Descripcion, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                foreach (var glist in _sorts.Count == 0 ? RequerimientoLista.GruposPorUrgencia(prodGroups) : OrdenarPor(prodGroups, SortKey))
                 {
-                    var glist = Sorted(pg).ToList();
                     if (glist.Count == 1)
                     {
                         // Un solo pedido del producto: no tiene sentido una linea resumen, va como fila normal.
@@ -2668,7 +2717,7 @@ else
                     }
                     else
                     {
-                        outl.Add(new GridItem { Kind = GKind.Consol, Key = pg.Key, Group = glist, Count = glist.Count, Sums = SumsOf(glist) });
+                        outl.Add(new GridItem { Kind = GKind.Consol, Key = ConsolKey(glist[0]), Group = glist, Count = glist.Count, Sums = SumsOf(glist) });
                         // En la vista NO se pintan los miembros del grupo (van en el modal "Planificar grupo",
                         // pestana Detalle). Solo el export (expandChildren=true) los incluye para no perder datos.
                         if (expandChildren)
@@ -2770,6 +2819,30 @@ else
             Sums = new Dictionary<string, decimal> { ["cantidad"] = gc, ["monto"] = gm }, Grand = true,
         });
     }
+
+    // Lo que le falta a una necesidad que aun hay que comprar (null = completa).
+    private static string? FaltaDe(RequerimientoDto r)
+        => RequerimientoLista.Pendiente(r.Estado) && RequerimientoLista.Faltantes(r.Area, r.UnidadMedida, r.FechaNecesidad) is { Count: > 0 } f
+            ? string.Join(", ", f) : null;
+
+    private RenderFragment FechaNecesidadCelda(DateTimeOffset? fecha, bool vencida) => __builder =>
+    {
+        if (fecha is not { } f) { <text>-</text> return; }
+        if (!vencida) { <text>@f.ToString("dd/MM/yyyy")</text> return; }
+        var dias = (_hoyEmpresa.Date - f.Date).Days;
+        <span class="req-vencida" title="Se necesitaba antes de hoy y sigue sin comprarse">@f.ToString("dd/MM/yyyy")</span>
+        <span class="req-fecha-nota req-vencida">vencida hace @dias @(dias == 1 ? "dia" : "dias")</span>
+    };
+
+    private static string EstadoAyuda(RequerimientoEstado e) => e switch
+    {
+        RequerimientoEstado.Recibido => "Llegaron y aun no se planifican",
+        RequerimientoEstado.Planificado => "Ya tienen cantidad y fecha de compra; falta enviarlas a la orden de compra",
+        RequerimientoEstado.EnOrdenCompra => "Enviadas a la orden de compra, sin emitir",
+        RequerimientoEstado.Ejecutado => "Con la orden emitida, falta recibir o cerrar",
+        RequerimientoEstado.Cerrado => "Terminadas",
+        _ => "",
+    };
 
     // ---- Consolidacion (vista) ----
     private void ToggleConsolidate()
@@ -3802,6 +3875,7 @@ else
         public List<string>? groups { get; set; }
         public int frozen { get; set; }
         public bool? consolidate { get; set; }
+        public int v { get; set; }   // 2 = la fecha ya se puso junto al producto
     }
 
     private async Task LoadPrefsAsync()
@@ -3815,6 +3889,8 @@ else
             var known = AllCols.Select(c => c.Key).ToHashSet();
             var ord = (p.order ?? new()).Where(known.Contains).Distinct().ToList();
             foreach (var k in AllCols.Select(c => c.Key)) { if (!ord.Contains(k)) { ord.Add(k); } }
+            // Vistas guardadas antes de que la fecha fuera junto al producto: se acerca una vez; despues manda el usuario.
+            if (p.v < 2) { ord.Remove("fecha"); ord.Insert(ord.IndexOf("producto") + 1, "fecha"); }
             _order = ord;
             _hidden = (p.hidden ?? new()).Where(known.Contains).ToHashSet();
             _widths = (p.widths ?? new()).Where(kv => known.Contains(kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value);
@@ -3839,6 +3915,7 @@ else
                 groups = _groups,
                 frozen = _frozen,
                 consolidate = _consolidate,
+                v = 2,
             });
             await Prefs.SaveAsync(TableKey, json);
         }
@@ -3999,7 +4076,8 @@ else
                 _aCantidad,
                 _aUnidad,
                 _aFecha is { } d ? new DateTimeOffset(d, TimeSpan.Zero) : null,
-                SolicitanteNombre: string.IsNullOrWhiteSpace(_userName) ? null : _userName);
+                SolicitanteNombre: string.IsNullOrWhiteSpace(_userName) ? null : _userName,
+                AltaManual: true);
             var saved = await Svc.CrearAsync(req);
             if (saved is null) { _altaError = "No se pudo crear."; return; }
             // Persiste los campos dinamicos (Padre) capturados, ligados a la nueva necesidad.
@@ -4015,10 +4093,15 @@ else
         finally { _busy = false; }
     }
 
-    private async Task DeleteAsync(Guid id)
+    private async Task DeleteAsync(RequerimientoDto r)
     {
         _busy = true;
-        try { await Svc.DeleteAsync(id); await ReloadAsync(); }
+        try
+        {
+            await Svc.DeleteAsync(r.Id);
+            _msg = $"Necesidad '{r.ItemNombre ?? r.Descripcion}' eliminada.";
+            await ReloadAsync();
+        }
         catch (Exception ex) { _msg = ex.Message; }
         finally { _busy = false; }
     }

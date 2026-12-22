@@ -384,6 +384,10 @@ tr.req-consol:hover > td { background: var(--brand-soft, #eef2ff); }
 .cd-fb-add:hover { border-color: var(--brand, #4f46e5); background: var(--brand-soft, #eef2ff); }
 
 /* Distintivo de un registro sacado de la consolidacion (ForzarDividir) */
+/* Fecha de necesidad pasada sin comprar, y necesidad a la que le falta un dato. */
+.req-vencida { color: #b91c1c; font-weight: 600; }
+.req-fecha-nota { display: block; font-size: 11px; font-weight: 500; }
+.req-incompleta { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: #92400e; background: #fef3c7; }
 .req-dividido {
     display: inline-block;
     margin-left: 6px;

@@ -59,7 +59,7 @@
                         <th style="padding:7px 10px;font-weight:600;">Generada</th>
                         <th style="padding:7px 10px;font-weight:600;">Etapa</th>
                         <th style="padding:7px 10px;font-weight:600;">Recepci&oacute;n</th>
-                        <th style="padding:7px 10px;font-weight:600;text-align:right;">Total</th>
+                        <th style="padding:7px 10px;font-weight:600;text-align:right;">Total con IVA</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -115,7 +115,7 @@
                                             <tr style="text-align:left;color:var(--ink-3,#6b7280);">
                                                 <th style="padding:5px 10px;font-weight:600;">Producto</th>
                                                 <th style="padding:5px 10px;font-weight:600;">Cantidad</th>
-                                                <th style="padding:5px 10px;font-weight:600;text-align:right;">Total</th>
+                                                <th style="padding:5px 10px;font-weight:600;text-align:right;">Total con IVA</th>
                                                 <th style="padding:5px 10px;font-weight:600;">Estado</th>
                                             </tr>
                                         </thead>
@@ -148,7 +148,7 @@
                 </tbody>
                 <tfoot>
                     <tr style="border-top:2px solid var(--line-2,#e5e7eb);background:var(--surface-2,#f8fafc);">
-                        <td colspan="7" style="padding:7px 10px;text-align:right;font-weight:700;">Total (@Visibles.Count orden@(Visibles.Count == 1 ? "" : "es"))</td>
+                        <td colspan="7" style="padding:7px 10px;text-align:right;font-weight:700;">Total con IVA (@Visibles.Count orden@(Visibles.Count == 1 ? "" : "es"))</td>
                         <td style="padding:7px 10px;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;">@Fmt(Visibles.Sum(o => o.Total))</td>
                     </tr>
                 </tfoot>

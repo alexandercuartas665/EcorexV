@@ -47,7 +47,9 @@ public sealed record CrearRequerimientoRequest(
     Guid? SourceTaskItemId = null,
     // Observaciones opcionales (las puede alimentar el mapeo de una regla de formulario).
     string? Observaciones = null,
-    string? ObservacionesDespacho = null);
+    string? ObservacionesDespacho = null,
+    // Alta hecha a mano en la pantalla: exige fecha de necesidad, unidad y area (las de requisicion no se rechazan).
+    bool AltaManual = false);
 
 /// <summary>Opcion de item para el selector (del modulo de Inventarios).</summary>
 public sealed record ItemOpcionDto(Guid Id, string Nombre, string? Sku);
@@ -368,8 +370,8 @@ public sealed record BasketOrigenOpcionDto(Guid OrigenId, string Nombre, int Art
 
 /// <summary>Una fila del total por proveedor sobre una canasta: cuantos articulos de la canasta cotiza el
 /// proveedor (cobertura), en cuantos tiene el precio mas bajo, la suma (precio*cantidad) de lo que SI cubre y
-/// el sobreprecio promedio (% por encima del mas barato, sobre los articulos que cubre; 0 = siempre el mas
-/// barato). El sobreprecio normaliza el precio por cobertura para comparar proveedores con alcances distintos.</summary>
+/// el sobreprecio promedio (% por encima del mas barato; 0 = siempre el mas barato). "Gana" y sobreprecio miran solo
+/// los articulos que cotizaron dos o mas proveedores (ComparadosCount): sin competencia no se gana. El sobreprecio normaliza el precio por cobertura para comparar proveedores con alcances distintos.</summary>
 public sealed record BasketProveedorFilaDto(
     Guid ProveedorId,
     string ProveedorNombre,
@@ -377,7 +379,8 @@ public sealed record BasketProveedorFilaDto(
     int GanaCount,
     decimal Total,
     bool CubreTodo,
-    decimal SobreprecioPct);
+    decimal SobreprecioPct,
+    int ComparadosCount = 0);
 
 /// <summary>Total por proveedor sobre una canasta (uno o varios proyectos/origenes): numero de articulos en la
 /// canasta, el total de la "mejor canasta" (sumando el mas barato de cada articulo, mezclando proveedores) como

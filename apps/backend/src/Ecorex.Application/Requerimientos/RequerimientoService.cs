@@ -111,6 +111,16 @@ public sealed class RequerimientoService : IRequerimientoService
         if (string.IsNullOrWhiteSpace(desc)) { throw new InvalidOperationException("Indica un item o una descripcion del producto."); }
         if (req.Cantidad <= 0) { throw new InvalidOperationException("La cantidad debe ser mayor que cero."); }
 
+        var area = (req.Area ?? "").Trim();
+        if (area.Length == 0 && req.OrigenId is Guid origenArea)
+        {
+            area = (await _db.RequerimientoOrigenes.AsNoTracking().Where(o => o.Id == origenArea).Select(o => o.Area).FirstOrDefaultAsync(ct) ?? "").Trim();
+        }
+        if (req.AltaManual && RequerimientoLista.Faltantes(area, req.UnidadMedida, req.FechaNecesidad) is { Count: > 0 } faltan)
+        {
+            throw new InvalidOperationException($"Para crear la necesidad falta: {string.Join(", ", faltan)}.");
+        }
+
         // La clave de agrupacion une pedidos del MISMO producto: el item si existe, si no el texto normalizado.
         var clave = req.ItemId is Guid ci ? ci.ToString() : desc.ToUpperInvariant();
 
@@ -131,7 +141,7 @@ public sealed class RequerimientoService : IRequerimientoService
         {
             TenantId = tenantId,
             OrigenId = req.OrigenId,
-            Area = (req.Area ?? "").Trim(),
+            Area = area,
             ItemId = req.ItemId,
             Descripcion = desc,
             Cantidad = req.Cantidad,
@@ -157,7 +167,12 @@ public sealed class RequerimientoService : IRequerimientoService
         var r = await _db.RequerimientosCompra.Include(x => x.Hijos).FirstOrDefaultAsync(x => x.Id == id, ct);
         if (r is null) { return false; }
         if (r.Hijos.Count > 0) { throw new InvalidOperationException("No se puede eliminar: ya tiene compras planificadas o en orden."); }
-        _db.RequerimientosCompra.Remove(r);
+        // Borrado logico: deja de verse en todo el modulo, pero la fila sigue en la base y se puede recuperar.
+        r.IsDeleted = true;
+        r.DeletedAt = DateTimeOffset.UtcNow;
+        r.DeletedByTenantUserId = _tenant.UserId is Guid platformUserId
+            ? await _db.TenantUsers.AsNoTracking().Where(u => u.PlatformUserId == platformUserId).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct)
+            : null;
         await _db.SaveChangesAsync(ct);
         return true;
     }
@@ -2410,14 +2425,17 @@ public sealed class RequerimientoService : IRequerimientoService
             if (!minPorClave.TryGetValue(kv.Key.Clave, out var m) || kv.Value < m) { minPorClave[kv.Key.Clave] = kv.Value; }
         }
 
+        // Articulos que cotizaron dos o mas proveedores: solo en esos tiene sentido "ganar" o ser "mas barato".
+        var conCompetencia = precio.Keys.GroupBy(k => k.Clave).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+
         // 4) Agregado por proveedor: cobertura, en cuantos gana, total de lo que cubre y suma del sobreprecio
-        //    (cuanto por encima del mas barato esta en cada articulo que cubre) para el % promedio.
-        var acc = new Dictionary<Guid, (int Cubre, int Gana, decimal Total, decimal SumPrem)>();
+        //    (cuanto por encima del mas barato esta en cada articulo comparado) para el % promedio.
+        var acc = new Dictionary<Guid, (int Cubre, int Gana, decimal Total, decimal SumPrem, int Comparados)>();
         foreach (var kv in precio)
         {
             var (clave, prov) = kv.Key;
             var qty = qtyPorClave.TryGetValue(clave, out var q) ? q : 0m;
-            var cur = acc.TryGetValue(prov, out var a) ? a : (Cubre: 0, Gana: 0, Total: 0m, SumPrem: 0m);
+            var cur = acc.TryGetValue(prov, out var a) ? a : (Cubre: 0, Gana: 0, Total: 0m, SumPrem: 0m, Comparados: 0);
             cur.Cubre += 1;
             // Ola A fiscal: total de la linea con descuento + IVA + flete (misma formula que el comparador).
             var ch = chosen[kv.Key];
@@ -2425,8 +2443,9 @@ public sealed class RequerimientoService : IRequerimientoService
             if (ofertaMin.TryGetValue(kv.Key, out var oid) && fletes.TryGetValue(oid, out var fs)) { fMonto = fs.Monto; fUnit = fs.PorUnidad; }
             cur.Total += ComprasFiscal.Calcular(ch.Precio, qty, ComprasFiscal.ResolverIva(ch.IvaPct, null),
                 ch.DescPct, ch.DescVal, fMonto, fUnit).Total;
-            if (minPorClave.TryGetValue(clave, out var mn))
+            if (conCompetencia.Contains(clave) && minPorClave.TryGetValue(clave, out var mn))
             {
+                cur.Comparados += 1;
                 if (kv.Value == mn) { cur.Gana += 1; }
                 if (mn > 0m) { cur.SumPrem += (kv.Value - mn) / mn; }
             }
@@ -2442,7 +2461,8 @@ public sealed class RequerimientoService : IRequerimientoService
             .Select(kv => new BasketProveedorFilaDto(
                 kv.Key, provNom.TryGetValue(kv.Key, out var nm) ? nm : "(proveedor)",
                 kv.Value.Cubre, kv.Value.Gana, kv.Value.Total, kv.Value.Cubre >= n,
-                kv.Value.Cubre > 0 ? Math.Round(kv.Value.SumPrem / kv.Value.Cubre * 100m, 1) : 0m)));
+                kv.Value.Comparados > 0 ? Math.Round(kv.Value.SumPrem / kv.Value.Comparados * 100m, 1) : 0m,
+                kv.Value.Comparados)));
 
         // "Mejor canasta posible": por cada articulo, la oferta mas barata (por unidad) totalizada con su fiscal.
         decimal mejorCanasta = 0m;

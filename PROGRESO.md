@@ -2,6 +2,24 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - Compras, ola 4 (Dia a dia): lista por urgencia y borrado recuperable (rama feat/compras-ola4-dia-a-dia, sale de la ola 3)
+
+- **Hecho**: 1) La lista abre por urgencia (`RequerimientoLista`): pendientes por fecha de necesidad, pendientes sin
+  fecha y, al final, lo ya comprado. Lo vencido sin comprar va en rojo con los dias. Manda el orden guardado de cada
+  usuario, que ahora tambien mueve las lineas consolidadas (antes siempre iban por nombre). La fecha queda junto al
+  producto; en vistas ya guardadas se acerca una sola vez. 2) Al crear a mano son obligatorios fecha, unidad y area
+  (vacia usa la del origen). Las de requisicion no se rechazan: se marcan "incompleta" con lo que falta. 3) Los
+  totales dicen si llevan IVA; la lista muestra ambos. 4) "Planificado" dice cuantas tienen proveedor; los contadores
+  "Agrupado" y "Con proveedor" se ocultan en 0 (una necesidad no pasa por esos estados). 5) "Eliminar" solo sale si se
+  puede, y el borrado es logico. 6) Canasta: "Gana en" y sobreprecio miran solo articulos con dos o mas proveedores.
+- **Migracion dual** `RequerimientoSoftDelete`: agrega is_deleted, deleted_at y deleted_by_tenant_user_id a
+  requerimientos_compra. Solo agrega columnas.
+- **Pruebas**: unitarias (RequerimientoListaTests) e integracion PostgreSQL (RequerimientoDiaADiaTests, canasta,
+  aislamiento); SQL Server queda para el CI. Recorrido en localhost.
+- **Limitacion**: una necesidad incompleta aun no se puede completar desde la pantalla. Se propone para la ola 5, que
+  ya pide un acceso para corregir unidades.
+- **Siguiente**: revision del usuario en localhost y ola 5 (productos). Sin desplegar.
+
 ## 2026-12-22 - Compras, ola 3 (Comparador): canasta por cobertura y "Unica oferta" (rama feat/compras-ola3-comparador, sale de la ola 2)
 
 - **Hecho**: 1) La canasta ordena por cobertura; en empate, por menor sobreprecio frente al mejor precio de cada

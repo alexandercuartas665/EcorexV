@@ -48,7 +48,7 @@
                 </div>
                 <div class="rqc-reco-price">
                     <span class="rqc-reco-total">@Money(TotalLanded(reco.Oferta))</span>
-                    <small>@(reco.Oferta.FleteMonto > 0m ? "total con flete" : "total")</small>
+                    <small>@(reco.Oferta.FleteMonto > 0m ? "total con IVA y flete" : "total con IVA")</small>
                 </div>
             </div>
             <ul class="rqc-reco-reasons">
@@ -109,7 +109,7 @@
                 <strong title="Suma, por proveedor, el precio x cantidad de los articulos de la canasta. Un proveedor puede ganar por articulo y perder en el total.">@(_ofertas.Count > 0 ? "Canasta: comparacion total por proveedor" : "Canasta de otros productos (este no tiene ofertas)")</strong>
                 @if (_basket is { ArticulosEnCanasta: > 0 } && !_basketBusy)
                 {
-                    <span class="rqc-basket-top-meta">@_basket.ArticulosEnCanasta articulo(s) &middot; <span title="Sumando el articulo mas barato de cada producto, mezclando proveedores (piso teorico)">mejor canasta posible <strong>@Money(_basket.MejorCanastaTotal)</strong></span></span>
+                    <span class="rqc-basket-top-meta">@_basket.ArticulosEnCanasta articulo(s) &middot; <span title="Sumando el articulo mas barato de cada producto, mezclando proveedores (piso teorico)">mejor canasta posible (con IVA) <strong>@Money(_basket.MejorCanastaTotal)</strong></span></span>
                 }
                 <div class="rqc-basket-tools">
                 <div class="rqc-basket-seg" role="group" aria-label="Vista de la canasta">
@@ -180,8 +180,8 @@
                             <tr>
                                 <th>Proveedor</th>
                                 <th class="num" title="En cuantos articulos de la canasta tiene oferta">Cobertura</th>
-                                <th class="num" title="En cuantos articulos tiene el precio mas bajo">Gana en</th>
-                                <th class="num">Total canasta</th>
+                                <th class="num" title="En cuantos articulos tiene el precio mas bajo, de los que cotizaron dos o mas proveedores">Gana en</th>
+                                <th class="num" title="Con descuento, IVA y flete">Total canasta (con IVA)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -194,7 +194,7 @@
                                         @if (esMejor) { <span class="rqc-badge rqc-badge-low">Mejor total</span> }
                                     </td>
                                     <td class="num @(p.CubreTodo ? "" : "rqc-basket-partial")">@p.CubreCount/@_basket.ArticulosEnCanasta</td>
-                                    <td class="num">@p.GanaCount</td>
+                                    <td class="num">@GanaTexto(p)</td>
                                     <td class="num"><strong>@Money(p.Total)</strong>@if (!p.CubreTodo) { <small class="rqc-basket-partialnote"> parcial</small> }</td>
                                 </tr>
                             }
@@ -208,7 +208,7 @@
                     <div class="rqc-chart-head">
                         <div class="rqc-chart-title">@ChartTitle() <span class="rqc-chart-hint">@ChartHint()</span></div>
                         <select class="form-select form-select-sm rqc-chart-pick" value="@_chartKind" @onchange="e => SetChartAsync(e.Value?.ToString())">
-                            <option value="total">Total por proveedor</option>
+                            <option value="total">Total por proveedor (con IVA)</option>
                             <option value="cobertura">Cobertura</option>
                             <option value="precio">Competitividad de precio</option>
                             <option value="gana">Gana en</option>
@@ -259,7 +259,7 @@
                         </div>
                     }
                 </div>
-                <div class="rqc-basket-note">Para hallar el proveedor ideal combina las vistas: <strong>Cobertura</strong> (cuanto puede surtir), <strong>Competitividad</strong> (que tan cerca del mejor precio, menor es mejor) y el <strong>Mapa</strong> (arriba-derecha). El total de cada proveedor suma solo lo que cotiza; "Gana en" es en cuantos articulos tiene el precio mas bajo.</div>
+                <div class="rqc-basket-note">Para hallar el proveedor ideal combina las vistas: <strong>Cobertura</strong> (cuanto puede surtir), <strong>Competitividad</strong> (que tan cerca del mejor precio, menor es mejor) y el <strong>Mapa</strong> (arriba-derecha). El total de cada proveedor suma solo lo que cotiza; "Gana en" y el sobreprecio miran solo los articulos que cotizaron dos o mas proveedores.</div>
                 }
             }
         </div>
@@ -705,7 +705,7 @@
     {
         var rs = new List<RecoRazon>();
         if (EsMejorLanded(o) || (!_anyFlete && o.PrecioUnitario > 0m && o.PrecioUnitario == _minPrecio))
-        { rs.Add(new("ok", $"Mejor precio total ({Money(TotalLanded(o))}{(o.FleteMonto > 0m ? " con flete" : "")}).")); }
+        { rs.Add(new("ok", $"Mejor precio total ({Money(TotalLanded(o))}{(o.FleteMonto > 0m ? " con IVA y flete" : " con IVA")}).")); }
         else
         { rs.Add(new("ok", $"Precio total competitivo ({Money(TotalLanded(o))}).")); }
 
@@ -777,9 +777,9 @@
                 {
                     var prem = (double)p.SobreprecioPct;
                     rows.Add(new(p.ProveedorNombre, $"{p.CubreCount}/{n}", !p.CubreTodo,
-                        maxPrem > 0 ? prem / maxPrem * 100 : (prem <= 0 ? 4 : 0),
+                        p.ComparadosCount == 0 ? 0 : maxPrem > 0 ? prem / maxPrem * 100 : (prem <= 0 ? 4 : 0),
                         prem <= 0 ? "win" : "premium",
-                        prem <= 0 ? "0% (mas barato)" : "+" + p.SobreprecioPct.ToString("0.#", Inv) + "%"));
+                        p.ComparadosCount == 0 ? SinComparar : prem <= 0 ? "0% (mas barato)" : "+" + p.SobreprecioPct.ToString("0.#", Inv) + "%"));
                 }
                 break;
             case "gana":
@@ -787,7 +787,7 @@
                 foreach (var p in _basket.Proveedores)
                 {
                     rows.Add(new(p.ProveedorNombre, $"{p.CubreCount}/{n}", !p.CubreTodo,
-                        maxGana > 0 ? (double)p.GanaCount / maxGana * 100 : 0, "gana", p.GanaCount.ToString(Inv)));
+                        maxGana > 0 ? (double)p.GanaCount / maxGana * 100 : 0, "gana", GanaTexto(p)));
                 }
                 break;
             default: // total
@@ -803,6 +803,12 @@
         }
         return rows;
     }
+
+    private const string SinComparar = "sin comparar";
+
+    // Sobre cuantos articulos compitio: "1 de 2". Donde solo cotizo un proveedor no hay a quien ganarle.
+    private static string GanaTexto(BasketProveedorFilaDto p)
+        => p.ComparadosCount == 0 ? SinComparar : $"{p.GanaCount} de {p.ComparadosCount}";
 
     // Mapa de dispersion: X = cobertura %, Y = sobreprecio % (0 arriba = mas barato). Ideal = arriba-derecha.
     private sealed record ScatterPt(string Name, double XPct, double YPct, bool Partial, bool Ideal);
@@ -833,7 +839,7 @@
         "precio" => "Competitividad de precio",
         "gana" => "Gana en",
         "mapa" => "Mapa cobertura vs. precio",
-        _ => "Total por proveedor",
+        _ => "Total por proveedor (con IVA)",
     };
     private string ChartHint() => _chartKind switch
     {

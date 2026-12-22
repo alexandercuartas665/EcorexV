@@ -48,7 +48,7 @@ public static class RequerimientoFilter
         new("proveedor", "Proveedor (en distribuciones)", FilterFieldType.Text),
         new("estado", "Estado", FilterFieldType.Estado),
         new("cantidad", "Cantidad", FilterFieldType.Number),
-        new("monto", "Monto total", FilterFieldType.Number),
+        new("monto", "Monto total sin IVA", FilterFieldType.Number),
         new("hijos", "N.o de distribuciones", FilterFieldType.Number),
         new("fecha", "Fecha de necesidad", FilterFieldType.Date),
     };

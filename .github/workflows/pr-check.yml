@@ -95,8 +95,20 @@ jobs:
           fi
           echo "Revisando $(echo "$files" | wc -l) archivo(s) cambiado(s) desde ${base:0:8}:"
           echo "$files"
-          # shellcheck disable=SC2086
-          dotnet format Ecorex.sln --verify-no-changes --no-restore --include $files
+          # Migraciones de EF (codigo que genera la herramienta): solo espacios y sangrias. Estilo y analizadores
+          # obligan a analizar los cientos de *.Designer.cs de su proyecto y pasaban de 45 min (ADR-0250, adenda).
+          migraciones=$(grep -E '^src/[^/]+/(Persistence/)?Migrations/[^/]+\.cs$' <<< "$files" || true)
+          resto=$(grep -vE '^src/[^/]+/(Persistence/)?Migrations/[^/]+\.cs$' <<< "$files" || true)
+          if [ -n "$migraciones" ]; then
+            echo "Migraciones (solo espacios): $(echo "$migraciones" | wc -l)"
+            # shellcheck disable=SC2086
+            dotnet format whitespace Ecorex.sln --verify-no-changes --no-restore --include $migraciones
+          fi
+          if [ -n "$resto" ]; then
+            echo "Resto (revision completa): $(echo "$resto" | wc -l)"
+            # shellcheck disable=SC2086
+            dotnet format Ecorex.sln --verify-no-changes --no-restore --include $resto
+          fi
 
   build-test:
     runs-on: ubuntu-latest

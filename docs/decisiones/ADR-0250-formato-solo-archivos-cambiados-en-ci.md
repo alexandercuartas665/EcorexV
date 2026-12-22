@@ -39,3 +39,16 @@ cambian con los archivos que disparan la revision completa).
 Script probado en local con un `dotnet` simulado (push normal, push sin base, PR, base inexistente, sin
 cambios de codigo) y con `dotnet format` real: pasa en limpio y falla (exit 2) con un error WHITESPACE
 introducido a proposito.
+
+## Adenda 2026-12-22: las migraciones se revisan solo en espacios
+
+- **Problema:** en la v0.16.516 el job `formato` se corto a los 45 min en las dos corridas y solo paso en `main` al
+  repetirlo (15 min). La v0.16.514, que tambien traia migracion, habia tardado 11 min; las que no traen, 2-3 min.
+- **Causa:** incluir una migracion (28 lineas) hace que las reglas de estilo y los analizadores carguen todo su
+  proyecto, con 683 `*.Designer.cs` (unos 470 MB) entre PostgreSQL y SQL Server. Medido en local con las 2
+  migraciones: espacios 30 s; estilo y analizadores no terminaron en 4 min. Los otros 10 archivos: 183 s.
+- **Decision (usuario):** los `.cs` de `Migrations/` pasan solo por `dotnet format whitespace`; el resto sigue con
+  la revision completa. Los dos pasos bloquean.
+- **Que se pierde:** estilo y analizadores en las migraciones, que genera la herramienta de EF.
+- **Limite conocido:** cambiar otro archivo de esos dos proyectos (por ejemplo `EcorexDbContext.cs`) sigue
+  cargando el proyecto entero y puede tardar.

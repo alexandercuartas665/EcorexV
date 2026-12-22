@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: el chequeo de formato del CI ya no se corta con las migraciones (ADR-0250, adenda)
+
+- El job `formato` de la v0.16.516 se corto a los 45 min y solo paso al repetirlo. Causa: incluir una migracion hace
+  que estilo y analizadores carguen los 683 *.Designer.cs de los proyectos de base de datos.
+- Las migraciones pasan solo por `dotnet format whitespace`; el resto sigue con la revision completa. Ambos bloquean.
+- Solo CI y documentacion: no cambia la version. v0.16.516 en main, SIN desplegar (el usuario dijo "todavia no").
 ## 2026-12-21 - ECOREX.desarrollo: v0.16.516, planificacion de compras con credito y grafica de pagos (rama feat/comparador-graficas-arriba)
 
 - Integra 4ef78c5a, 9c37a187, 2829096f y d706fa1f sin cambios de codigo (detalle en la entrada de compras del

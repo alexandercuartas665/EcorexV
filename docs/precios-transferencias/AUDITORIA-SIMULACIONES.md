@@ -417,3 +417,25 @@ Cruce contra las notas de la Capa 12 del vault:
   capturas.
 - "Por que": 215 entradas; se renumeraron y reescribieron las de t1 y 10 historias.
 - Cruce leyendas contra marcas: 0 desajustes de cantidad en los 72 casos de uso.
+
+## (18) 2026-12-22 - Bloque de novedades
+
+- Motivo: el usuario eligio "Novedades" (paso 6 de `AUDITORIA-CABO-A-RABO.md`, tema 3.12):
+  que cada novedad muestre a la persona correcta resolviendo el problema.
+- Casos reescritos: NV-A05, NV-B04, NV-B05, NV-C03, NV-C04, NV-C05, NV-C06, NV-C10,
+  NV-E03, NV-F01 y NV-G05. Ajustados: NV-A02, NV-A03, NV-C11, NV-D07, NV-E05 y los que
+  importan la matriz (NV-C01, C02, C07, C08, C09).
+- Cambio de actor: las cargas las hace el cliente desde su portal; la firma importa y
+  decide. La respuesta de la DIAN y el acuse de la correccion los carga el cliente.
+- Pasos nuevos que antes no existian: corregir de verdad antes de volver a emitir (celda,
+  seccion u operacion), revision de calidad de la version nueva, C-EMI y publicacion de la
+  correccion de la DI, decision escrita de la socia al reanudar.
+- Un error propio durante el bloque: un parche borro un tramo de `novedades.js`. Se
+  reconstruyo rehaciendo todos los parches desde git en memoria y comparando archivo por
+  archivo; despues se corrieron los 198 casos.
+- Resultado: 198 de 198 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900; a 1024
+  el menu lateral se oculta y varios casos fallan por eso, no por la maqueta).
+- Recaptura completa: temporada 136, historias 224, casos 3.106 pasos; 2.160 capturas. Un
+  caso (S17) se repitio por un corte del servidor local.
+- "Por que": 215 entradas; 14 reescritas paso a paso y 10 ajustadas.
+- Cruce leyendas contra marcas: 0 desajustes en los 72 casos de uso.

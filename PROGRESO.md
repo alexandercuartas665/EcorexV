@@ -2,6 +2,36 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (36) - Precios de Transferencia: novedades corregidas en la maqueta y manual regenerado
+
+- **Pedido:** tras regenerar el manual, el usuario eligio "Novedades" (paso 6 de la auditoria, tema 3.12): que
+  cada novedad muestre a la persona correcta resolviendo el problema.
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit c4ee0f98 maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - El cliente carga desde su portal sus archivos, sus EEFF corregidos, sus soportes, la respuesta de la DIAN
+    y el acuse de una correccion. La firma ya no sube nada en su nombre: importa la matriz y decide.
+  - Rechazo del XML 1125: celdas marcadas, paquete bloqueado hasta corregir el dato y XML nuevo en una
+    version revisada por calidad y aprobada por la socia.
+  - Version nueva: no se aprueba igual a la anterior; exige correccion, revision de calidad y C-EMI.
+  - Correccion de una DI presentada: matriz, sancion sobre lo omitido, XML concepto 2, C-EMI, publicacion y
+    acuse del cliente.
+  - Reanudar muestra lo ya vencido con su exposicion y pide la decision de la socia; la tasa de cambio la
+    escribe quien importa con fuente y fecha; el No aplica usa un soporte del expediente y revertir pide motivo.
+  - Menores: sesion de 15 minutos, invitaciones al cancelar, motivo al omitir, textos.
+  - Manual regenerado: recaptura completa, **198 de 198 casos cumplen**, 2.160 capturas (antes 2.075);
+    "por que" de 24 casos; `HISTORIAS-NOVEDADES.md` y los listados de casos al dia.
+- **Comprobado:** auditor de pasos y roles en 0; 0 desajustes entre leyendas y marcas; archivos en ASCII y sin
+  datos sensibles.
+- **Incidente:** un parche borro un tramo de `novedades.js`; se reconstruyo desde git rehaciendo los parches y
+  se verifico con los 198 casos. No llego a ningun commit.
+- **No hecho:** siguen abiertos la declaracion y el analisis (3.9), calidad, estados y roles recortados (3.11),
+  los atajos de la temporada (3.14) y varios menores del bloque (ver seccion 10 de la auditoria). PROYECTOS
+  sigue en v5 (no se subio nada). El vault no se toco.
+- **Decisiones propias (revisables):** la revision de calidad de una version nueva es un paso con boton y
+  conclusion escrita; la correccion de la DI responde solo por la DI; su acuse no se marca extemporaneo.
+- **Siguiente:** declaracion y analisis (pide 2 decisiones de la firma), o subir la v6 a PROYECTOS solo con OK
+  expreso.
+
 ## 2026-12-22 (35) - Precios de Transferencia: manual regenerado con lo corregido
 
 - **Pedido:** tras el bloque del portal, el usuario eligio "Regenerar el manual ya" (parar las correcciones y

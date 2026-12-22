@@ -653,7 +653,7 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 ## 9. Orden sugerido de correccion
 
-Hecho hasta ahora: los pasos 2, 3 y 4 (ver seccion 10). Lo demas sigue siendo la propuesta.
+Hecho hasta ahora: los pasos 2, 3, 4 y 6 (ver seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -838,4 +838,83 @@ Lo que el manual regenerado NO arregla (sigue abierto):
   despues de admitir la brecha de que no existe; el invitado externo de h4 usa un correo
   del dominio del cliente. Son del guion y de la pantalla, no solo del texto.
 - El recuadro "por que" de CU-23 sigue tomando el caso D02 (paquete 1125); va con 3.9.
+- La maqueta publicada en la empresa de pruebas sigue en la v5: no tiene nada de esto.
+
+### 2026-12-22 - Paso 6: novedades (commit c4ee0f98) y manual regenerado
+
+A pedido del usuario ("Novedades") se corrigio el tema 3.12 en la maqueta y se regenero el
+manual. Criterio: cada novedad muestra a la persona que de verdad resuelve el problema, y
+el sistema no da por resuelto lo que nadie resolvio. No hubo decisiones de la firma.
+
+Cerrado en la maqueta:
+
+- **Cargas del cliente (S5-17; NV-C03, C04, C05, C10, G05)**: el cliente carga desde su
+  portal ("Archivos para la firma"). Ve por que un archivo no entro y a la firma le llega
+  el mismo aviso con el nombre de quien cargo. La firma ya no sube archivos del cliente:
+  solo importa a la matriz el Excel que el cliente adjunto y decide sobre los que quedan
+  con alerta. La tabla de roles lo impide en la aplicacion.
+- **NV-E03 (S5-13)**: los EEFF corregidos llegan como archivo del cliente, con cifras y
+  motivo, y entran al expediente con su RI. El gerente revisa y acepta; la socia reduce el
+  alcance. La firma ya no teclea las cifras.
+- **NV-F01 (S5-02)**: la respuesta de la DIAN la carga el cliente, que es quien envia el
+  XML. El rechazo marca las celdas, bloquea el paquete mientras el dato no cambie y exige
+  una version nueva. El EXITOSO llega solo despues de corregir, y sobre la version 2. Se
+  retiraron los botones "Respuesta RECHAZADO / EXITOSO" y "Regenerar y reintentar".
+- **NV-B04 y NV-E05 (S5-07)**: una version nueva no se aprueba si es igual a la anterior.
+  Exige un cambio, la revision de calidad de ese cambio (no la hace quien corrigio) y otra
+  vez C-EMI. Editar una seccion la devuelve a revision y quita la verificacion del
+  documento.
+- **NV-B05 (S5-03)**: la correccion de una DI presentada recorre matriz, sancion calculada
+  sobre la operacion omitida (con la reduccion del 50 %), XML con concepto 2, C-EMI,
+  publicacion y acuse cargado por el cliente. La DI original pasa a Corregida solo con ese
+  acuse. Se retiro el boton con el que la firma la marcaba.
+- **NV-A02 (S5-16)**: antes de reanudar se muestran las obligaciones que vencieron con el
+  encargo suspendido, con dias de retraso y exposicion, y la socia deja su decision
+  escrita. Queda el aviso en la cabecera.
+- **NV-C06 (S5-14)**: se quito la tasa fija. Quien importa escribe tasa, fuente y fecha;
+  sin eso no convierte. La pantalla dice que el criterio de conversion esta por definir.
+- **NV-A05 frente a IM05 (S5-12)**: el ejemplo paso a ser un cliente que deja de
+  pertenecer a un grupo multinacional. El soporte es un archivo del expediente que carga
+  el cliente; revertir pide motivo. La ventana advierte que, si el maestro lo prepara la
+  casa matriz, la obligacion sigue y se cumple adjuntando el del grupo.
+- **Menores**: la sesion vence a los 15 minutos (el usuario vuelve a los 40) y el
+  autoguardado se cita como requisito (S5-15); cancelar revoca solo las invitaciones de
+  ese encargo (S5-21.6); omitir una programacion vencida pide motivo (S5-21.7); columna
+  "Presentado" (S5-21.1); la cita de regla de NV-A06 (S5-21.2) y la UVT de NV-B06
+  (S5-21.3) en el "por que".
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- La revision de calidad de una version nueva es un paso nuevo, con su boton y su
+  conclusion escrita. El requerimiento dice "pasa otra vez por calidad" sin decir como.
+- La correccion de la DI responde solo por la DI: tocar su matriz no le devuelve el
+  informe local. Si la operacion omitida tambien falta en el informe, se abre su propia
+  correccion.
+- El acuse de una correccion no se marca extemporaneo: la correccion no tiene vencimiento
+  propio.
+- El ejemplo de NV-A05 (salir del grupo multinacional) lleva [Verificar con asesor].
+
+Casos: 198 (los mismos; 17 reescritos o ajustados). 198 de 198 cumplen y el auditor de
+pasos y roles da 0 fallas. Un usuario nuevo en la semilla: la administradora del cliente
+FARMA DEMOSTRATIVA.
+
+Manual regenerado: recaptura completa (temporada 136 de 136, historias 224 de 224, 198 de
+198 casos; 2.160 pantallas, antes 2.075). "Por que" reescrito en 14 casos y ajustado en
+otros 10. `HISTORIAS-NOVEDADES.md`, `CASOS-SIMULADOR-MAQUETA.md`, `CASOS-DE-USO.md` y
+`RESULTADOS-CASOS.md` al dia. 0 desajustes entre leyendas y marcas.
+
+Lo que NO cubre este bloque (sigue abierto):
+
+- **S3-15**: la matriz sigue sin moneda por operacion y la alerta de dolares sigue siendo
+  una heuristica de orden de magnitud. Va con la decision 9 (tasa de conversion).
+- **S5-20**: el boton "La IA no responde" sigue en la ficha (ahora rotulado como
+  herramienta de la maqueta); el archivo de acuse de NV-F03 sigue sin camino valido; la
+  tarea de RUT e IFE escala a un usuario fijo.
+- **S5-09 y S5-10**: que cubre la suplencia fuera de C-EMI; el enlace del celular no
+  comprueba sus 24 horas y la devolucion no crea tarea.
+- **S5-19**: el relevo del documentador no excluye al revisor ni al socio del encargo.
+- **S5-21**: quedan el 4 ("cuatro formularios"), el 5 (nombre del tablero), el 8 (NV-B01
+  simula media historia), el 9 (devolver una tarjeta no revierte compuertas) y el 10 (UTC).
+- **Tema 3.11** (calidad, estados y roles recortados), **3.9** (declaracion y analisis) y
+  **3.14** (temporada): sin tocar.
 - La maqueta publicada en la empresa de pruebas sigue en la v5: no tiene nada de esto.

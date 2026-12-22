@@ -91,11 +91,121 @@ public class FormGridActivitiesTests
         Assert.Equal("Llamar el lunes", FormGridActivities.Summary("Llamar el lunes"));
     }
 
+    private static Dictionary<string, FormGridActivityValue> Vals(params (string Id, string? V, string? T)[] v)
+        => v.ToDictionary(x => x.Id, x => new FormGridActivityValue(x.V, x.T));
+
+    private static readonly FormOption Reunion = new("reunion", "Reunion presencial");
+    private const string AnaId = "0199a000-0000-7000-8000-000000000001";
+
     [Fact]
     public void Validate_exige_objetivo_y_fecha()
     {
-        Assert.NotNull(FormGridActivities.Validate(" ", "2026-12-05"));
-        Assert.NotNull(FormGridActivities.Validate("Cerrar", null));
-        Assert.Null(FormGridActivities.Validate("Cerrar", "2026-12-05"));
+        var f = FormGridActivities.DefaultFields;
+        Assert.NotNull(FormGridActivities.Validate(f, Vals(("objetivo", " ", null), ("fecha", "2026-12-05", null))));
+        Assert.NotNull(FormGridActivities.Validate(f, Vals(("objetivo", "Cerrar", null))));
+        Assert.Null(FormGridActivities.Validate(f, Vals(("objetivo", "Cerrar", null), ("fecha", "2026-12-05", null))));
+    }
+
+    // ---- ADR-0257: campos configurables y asignacion enlazada a un usuario ----
+
+    [Fact]
+    public void Sin_fields_usa_los_de_fabrica_con_asignacion_de_usuario()
+    {
+        var fields = FormGridActivities.FieldsOf(ActCol());
+        Assert.Equal(["objetivo", "fecha", "asignacion"], fields.Select(f => f.Id));
+        Assert.True(fields[2].IsUser);
+        // Un arreglo vacio o invalido no deja el mini formulario sin campos.
+        Assert.Equal(3, FormGridActivities.FieldsOf(ActCol(",\"fields\":[]")).Count);
+        Assert.Equal(3, FormGridActivities.FieldsOf(ActCol(",\"fields\":\"x\"")).Count);
+    }
+
+    [Fact]
+    public void Fields_propios_ida_y_vuelta_y_los_base_no_cambian_de_naturaleza()
+    {
+        var col = ActCol(",\"fields\":[{\"id\":\"fecha\",\"label\":\"Cuando\",\"type\":\"number\"},"
+            + "{\"id\":\"prioridad\",\"label\":\"Prioridad\",\"type\":\"select\",\"required\":true,\"options\":[{\"id\":\"a\",\"label\":\"Alta\"}]},"
+            + "{\"id\":\"prioridad\",\"label\":\"Repetido\"},{\"label\":\"sin id\"}]");
+        var fields = FormGridActivities.FieldsOf(col);
+        Assert.Equal(2, fields.Count);
+        Assert.Equal(FormGridActivityField.Date, fields[0].Kind);
+        Assert.True(fields[1].Required);
+        Assert.Equal("Alta", fields[1].Options![0].Label);
+
+        var again = FormGridActivities.FieldsOf(ActCol(",\"fields\":" + FormGridActivities.FieldsToJson(fields).ToJsonString()));
+        Assert.Equal(fields.Select(f => (f.Id, f.Label, f.Kind, f.Required)), again.Select(f => (f.Id, f.Label, f.Kind, f.Required)));
+        Assert.Equal("a", again[1].Options![0].Id);
+    }
+
+    [Fact]
+    public void Build_guarda_el_usuario_enlazado_y_la_foto_del_nombre()
+    {
+        var act = FormGridActivities.Build(Reunion, 9, "ts", FormGridActivities.DefaultFields,
+            Vals(("objetivo", " Cerrar ", null), ("fecha", "2026-12-05", null), ("asignacion", AnaId, "Ana Perez")), null);
+        var read = Assert.Single(FormGridActivities.Parse(FormGridActivities.Upsert(null, act)));
+        Assert.Equal("Cerrar", read.Objetivo);
+        Assert.Equal("Ana Perez", read.Asignacion);
+        Assert.Equal(AnaId, read.AsignacionId);
+        Assert.Equal("9. Reunion presencial (2026-12-05, Ana Perez)", FormGridActivities.Summary(FormGridActivities.Upsert(null, act)));
+    }
+
+    [Fact]
+    public void Build_conserva_nombre_viejo_sin_enlazar_y_campos_retirados_de_la_config()
+    {
+        var old = Act("reunion", 9, "Reunion presencial") with
+        {
+            Campos = new() { ["zona"] = new FormGridActivityValue("n", "Norte", "Zona") }
+        };
+        var fields = FormGridActivities.DefaultFields;
+        var values = fields.ToDictionary(f => f.Id, f => FormGridActivities.CaptureOf(old, f));
+        Assert.Null(values["asignacion"].V);
+        var act = FormGridActivities.Build(Reunion, 9, old.Ts!, fields, values, old);
+        Assert.Equal("Ana", act.Asignacion);
+        Assert.Null(act.AsignacionId);
+        Assert.Equal("Norte", act.Campos!["zona"].Display);
+        Assert.Equal("9. Reunion presencial (2026-12-05, Ana, Zona: Norte)", FormGridActivities.Summary(FormGridActivities.Upsert(null, act)));
+    }
+
+    [Fact]
+    public void Sin_lista_de_usuarios_no_se_pierde_el_enlace_si_no_se_toca()
+    {
+        var old = Act("reunion", 9, "Reunion presencial") with { Asignacion = "Ana Perez", AsignacionId = AnaId };
+        var text = new FormGridActivityField("asignacion", "Asignacion", FormGridActivityField.Text);
+        var same = FormGridActivities.Build(Reunion, 9, "ts", [text],
+            new Dictionary<string, FormGridActivityValue> { ["asignacion"] = FormGridActivities.CaptureOf(old, text) }, old);
+        Assert.Equal((AnaId, "Ana Perez"), (same.AsignacionId, same.Asignacion));
+        var changed = FormGridActivities.Build(Reunion, 9, "ts", [text], Vals(("asignacion", "Luis", null)), old);
+        Assert.Null(changed.AsignacionId);
+        Assert.Equal("Luis", changed.Asignacion);
+    }
+
+    [Fact]
+    public void Campos_propios_se_guardan_con_su_etiqueta_y_se_vacian()
+    {
+        FormGridActivityField[] fields = [new("horas", "Horas", FormGridActivityField.Number), new("apoyo", "Apoyo", FormGridActivityField.User, true)];
+        Assert.NotNull(FormGridActivities.Validate(fields, Vals(("horas", "dos", null), ("apoyo", AnaId, "Ana"))));
+        // Usuario obligatorio: un nombre sin enlazar no alcanza.
+        Assert.NotNull(FormGridActivities.Validate(fields, Vals(("apoyo", null, "Ana"))));
+        Assert.Null(FormGridActivities.Validate(fields, Vals(("horas", "2.5", null), ("apoyo", AnaId, "Ana"))));
+
+        var act = FormGridActivities.Build(Reunion, 9, "ts", fields, Vals(("horas", "2.5", null), ("apoyo", AnaId, "Ana")), null);
+        var read = Assert.Single(FormGridActivities.Parse(FormGridActivities.Upsert(null, act)));
+        Assert.Equal(AnaId, read.Campos!["apoyo"].V);
+        Assert.Equal("Horas", read.Campos["horas"].L);
+        Assert.Null(FormGridActivities.Build(Reunion, 9, "ts", fields, Vals(), read).Campos);
+    }
+
+    [Fact]
+    public void MatchUser_enlaza_por_id_correo_o_nombre_unico()
+    {
+        FormGridActivityUser[] users =
+        [
+            new(AnaId, "Ana P\u00e9rez", "ana@x.test"), new("2", "Luis Gil", "luis@x.test"), new("3", "Luis Gil", "lgil@x.test")
+        ];
+        Assert.Equal(AnaId, FormGridActivities.MatchUser(AnaId.ToUpperInvariant(), users)?.Id);
+        Assert.Equal(AnaId, FormGridActivities.MatchUser("ana  perez", users)?.Id);
+        Assert.Equal("3", FormGridActivities.MatchUser("LGIL@x.test", users)?.Id);
+        Assert.Null(FormGridActivities.MatchUser("Luis Gil", users));   // repetido: no se adivina
+        Assert.Null(FormGridActivities.MatchUser("Otra persona", users));
+        Assert.Null(FormGridActivities.MatchUser(" ", users));
     }
 }

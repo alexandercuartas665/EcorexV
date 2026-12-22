@@ -59,7 +59,10 @@ public sealed record FormGridColumn(
     string? AssigneeFrom = null,
     // Columna que NO se imprime (DATO en options_json: "printHidden": true): al llenar se ve y se usa normalmente;
     // solo desaparece del documento impreso. Es lo contrario de Hidden. Ej.: la clave tecnica de un buscador.
-    bool PrintHidden = false)
+    bool PrintHidden = false,
+    // Columna de ACTIVIDADES (ADR-0257): campos del mini formulario ("fields" en options_json). Null = los de fabrica
+    // (objetivo, fecha de realizacion y asignacion a un usuario). Ver FormGridActivities.FieldsOf.
+    IReadOnlyList<FormGridActivityField>? ActivityFields = null)
 {
     /// <summary>La columna captura de una lista fija (Select).</summary>
     public bool IsSelect => string.Equals(Kind, "select", StringComparison.OrdinalIgnoreCase);
@@ -231,7 +234,8 @@ public static class FormGridCalculator
                     string.IsNullOrWhiteSpace(seq) ? null : seq.Trim().ToLowerInvariant(),
                     hidden,
                     string.IsNullOrWhiteSpace(assigneeFrom) ? null : assigneeFrom.Trim(),
-                    printHidden));
+                    printHidden,
+                    FormGridActivities.ParseFields(el)));
             }
         }
         catch (JsonException) { /* columnas invalidas: tabla vacia */ }

@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: actividades por linea configurables y responsable enlazado (ADR-0257, rama feat/actividades-campos-config)
+
+- Encargo de ECOREX.formularios_sol (SOLDARCO). La Asignacion de cada actividad es una lista de usuarios de la
+  empresa y guarda el id (asignacionId) ademas del nombre. Los campos del mini formulario (clave fields) y la lista
+  de actividades se configuran en el disenador. Sin fields aplican los de fabrica, ya con la lista de usuarios.
+- El responsable por defecto acepta id, correo o nombre y se enlaza solo si es un unico usuario; si no, se muestra
+  sin enlazar. Lo guardado antes se lee igual. En un enlace publico no se expone la lista de usuarios. Sin migracion.
+- v0.16.517 desplegada en prod el 2026-12-22 a las 09:11.
+- **Siguiente**: integrar y desplegar con OK del usuario; luego formularios_sol ajusta la configuracion en prod.
+
 ## 2026-12-22 - ECOREX.desarrollo: v0.16.517, ritmo de las acciones por filtro (ADR-0256, rama feat/acciones-tope-diario-goteo)
 
 - Integra 853353a0 sin cambios de codigo (detalle en la entrada de abajo): tope por dia por accion y repeticion al

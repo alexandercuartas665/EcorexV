@@ -901,7 +901,7 @@ public abstract class DynamicFormsTestsBase
         Assert.True(!read!.Data.TryGetValue("estado_lead", out var el0) || string.IsNullOrEmpty(el0.Value));
 
         // Completo (25 + 15 = 40 -> Caliente) y ENVIO: gana el puntaje sobre el escalon.
-        const string rows = """[{"descripcion":"Electrodos","actividad":"[{\"id\":\"reunion\",\"n\":9,\"label\":\"Reunion presencial\",\"objetivo\":\"Cerrar\",\"fecha\":\"2026-12-05\",\"asignacion\":\"Ana\"}]"}]""";
+        const string rows = """[{"descripcion":"Electrodos","actividad":"[{\"id\":\"reunion\",\"n\":9,\"label\":\"Reunion presencial\",\"objetivo\":\"Cerrar\",\"fecha\":\"2026-12-05\",\"asignacion\":\"Ana\",\"asignacionId\":\"u-1\",\"campos\":{\"prioridad\":{\"v\":\"a\",\"t\":\"Alta\"}}}]"}]""";
         var full = await responses.SaveAsync(draftId, new Dictionary<string, FormFieldValue>
         {
             ["bant_budget"] = new("Alto", "Radio"),
@@ -917,6 +917,9 @@ public abstract class DynamicFormsTestsBase
         var acts = FormGridActivities.Parse(parsed.Single()["actividad"]);
         Assert.Equal("reunion", acts.Single().Id);
         Assert.Equal("Ana", acts.Single().Asignacion);
+        // ADR-0257: el usuario enlazado y los campos propios tambien viajan tal cual.
+        Assert.Equal("u-1", acts.Single().AsignacionId);
+        Assert.Equal("Alta", acts.Single().Campos!["prioridad"].Display);
     }
 
     /// <summary>

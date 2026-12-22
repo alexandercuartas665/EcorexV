@@ -423,22 +423,20 @@ else
                         <p class="dfr-act-info-d">@(string.IsNullOrWhiteSpace(actOpt.Desc) ? "Actividad comercial del plan de seguimiento." : actOpt.Desc)</p>
                     </div>
                 </div>
-                <div>
-                    <label class="dfr-act-label">Objetivo de la actividad <span class="dfr-act-req">*</span></label>
-                    <textarea rows="4" class="form-control" placeholder="Que se busca lograr con esta actividad..."
-                              disabled="@_actReadOnly" @bind="_actObjetivo" @bind:event="oninput"></textarea>
-                </div>
                 <div class="dfr-act-grid2">
-                    <div>
-                        <label class="dfr-act-label">Fecha de realizacion <span class="dfr-act-req">*</span></label>
-                        <input type="date" class="form-control form-control-sm" disabled="@_actReadOnly" value="@_actFecha"
-                               @onchange="@(e => _actFecha = e.Value?.ToString())" />
-                    </div>
-                    <div>
-                        <label class="dfr-act-label">Asignacion</label>
-                        <input type="text" class="form-control form-control-sm" placeholder="Responsable de ejecutarla"
-                               disabled="@_actReadOnly" @bind="_actAsignacion" @bind:event="oninput" />
-                    </div>
+                    @foreach (var actField in _actFields)
+                    {
+                        <div @key="actField.Id" class="@(actField.Kind == FormGridActivityField.TextArea ? "dfr-act-full" : null)">
+                            <label class="dfr-act-label" for="@($"dfr-act-{actField.Id}")">
+                                @actField.Label
+                                @if (actField.Required)
+                                {
+                                    <span class="dfr-act-req">*</span>
+                                }
+                            </label>
+                            @RenderActivityField(actField)
+                        </div>
+                    }
                 </div>
             </div>
             <div class="dfr-act-foot">
@@ -4217,8 +4215,9 @@ else
     // ---- ACTIVIDADES por linea (ADR-0216) ----
     // La celda de la columna "activities" guarda un arreglo JSON de FormGridActivity (ver FormGridActivities).
     // El desplegable ofrece solo las actividades AUN no asignadas a la linea; elegir una abre el mini formulario
-    // (objetivo + fecha obligatorios, asignacion precargada) y al guardar queda listada debajo, con ojo (ver o
-    // editar) y equis (retirar: vuelve al desplegable). Todo pasa por SetGridCell -> mismo guardado de la grilla.
+    // con los campos que configure la columna (ADR-0257; de fabrica objetivo, fecha y asignacion a un usuario) y al
+    // guardar queda listada debajo, con ojo (ver o editar) y equis (retirar: vuelve al desplegable). Todo pasa por
+    // SetGridCell -> mismo guardado de la grilla.
     private bool _actOpen;
     private bool _actReadOnly;
     private bool _actExisting;
@@ -4227,10 +4226,11 @@ else
     private string? _actColId;
     private FormOption? _actOption;
     private int _actN;
-    private string? _actObjetivo;
-    private string? _actFecha;
-    private string? _actAsignacion;
-    private string? _actTs;
+    // Campos efectivos del mini formulario abierto y lo capturado en cada uno, por id de campo.
+    private IReadOnlyList<FormGridActivityField> _actFields = [];
+    private Dictionary<string, FormGridActivityValue> _actValues = new(StringComparer.Ordinal);
+    // Usuarios de la empresa para los campos de tipo usuario. Null = aun no cargados o no disponibles.
+    private List<FormGridActivityUser>? _actUsers;
     private string? _actError;
     private string? _actLineLabel;
     // Se incrementa al elegir: re-crea el <select> (via @key) para que vuelva a "Agregar actividad...".
@@ -4272,7 +4272,7 @@ else
                             <span class="dfr-act-item-n">@act.N</span>
                             <span class="dfr-act-item-txt">@act.Label</span>
                             <button type="button" class="dfr-act-mini" title="Ver o editar"
-                                    @onclick="@(() => OpenActivity(q, rowIndex, col, act.Id))">
+                                    @onclick="@(() => OpenActivityAsync(q, rowIndex, col, act.Id))">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                             </button>
                             @if (!IsDisabled)
@@ -4289,14 +4289,106 @@ else
         </div>
     };
 
-    private void OnPickActivity(FormQuestionDto q, int rowIndex, FormGridColumn col, string? optionId)
+    /// <summary>Control de captura de un campo del mini formulario de actividad, segun su clase (ADR-0257).</summary>
+    private RenderFragment RenderActivityField(FormGridActivityField f) => __builder =>
     {
-        _actPickNonce++;   // si se cancela el mini formulario, la opcion sigue disponible en el desplegable
-        if (!string.IsNullOrWhiteSpace(optionId)) { OpenActivity(q, rowIndex, col, optionId!); }
+        var inputId = $"dfr-act-{f.Id}";
+        var val = _actValues.GetValueOrDefault(f.Id);
+        switch (f.Kind)
+        {
+            case FormGridActivityField.TextArea:
+                <textarea id="@inputId" rows="4" class="form-control" disabled="@_actReadOnly" value="@val?.Display"
+                          placeholder="@(f.Id == FormGridActivities.ObjetivoId ? "Que se busca lograr con esta actividad..." : null)"
+                          @oninput="@(e => SetActivityValue(f.Id, e.Value?.ToString()))"></textarea>
+                break;
+            case FormGridActivityField.Date:
+                <input id="@inputId" type="date" class="form-control form-control-sm" disabled="@_actReadOnly" value="@val?.V"
+                       @onchange="@(e => SetActivityValue(f.Id, e.Value?.ToString()))" />
+                break;
+            case FormGridActivityField.Number:
+                <input id="@inputId" type="number" step="any" class="form-control form-control-sm" disabled="@_actReadOnly" value="@val?.V"
+                       @oninput="@(e => SetActivityValue(f.Id, e.Value?.ToString()))" />
+                break;
+            case FormGridActivityField.Select:
+                @RenderActivitySelect(f, inputId, val, (f.Options ?? []).Select(o => (o.Id, o.Label)).ToList())
+                break;
+            case FormGridActivityField.User:
+                @RenderActivitySelect(f, inputId, val, (_actUsers ?? []).Select(u => (u.Id, u.Name)).ToList())
+                break;
+            default:
+                <input id="@inputId" type="text" class="form-control form-control-sm" disabled="@_actReadOnly" value="@val?.Display"
+                       placeholder="@(f.Id == FormGridActivities.AsignacionFieldId ? "Responsable de ejecutarla" : null)"
+                       @oninput="@(e => SetActivityValue(f.Id, e.Value?.ToString()))" />
+                break;
+        }
+    };
+
+    /// <summary>Lista desplegable de un campo de actividad. Lo guardado que ya no esta en la lista (opcion retirada,
+    /// usuario dado de baja o nombre viejo sin enlazar) se sigue mostrando y no se pierde si no se cambia.</summary>
+    private RenderFragment RenderActivitySelect(FormGridActivityField f, string inputId, FormGridActivityValue? val,
+        List<(string Id, string Label)> items) => __builder =>
+    {
+        var v = val?.V ?? "";
+        var known = v.Length == 0 || items.Any(i => string.Equals(i.Id, v, StringComparison.OrdinalIgnoreCase));
+        var empty = v.Length == 0 && !string.IsNullOrWhiteSpace(val?.T) ? $"{val!.T} (sin enlazar)" : "Selecciona...";
+        <select id="@inputId" class="form-control form-control-sm" disabled="@_actReadOnly"
+                @onchange="@(e => PickActivityValue(f.Id, e.Value?.ToString(), items))">
+            <option value="" selected="@(v.Length == 0)">@empty</option>
+            @if (!known)
+            {
+                <option value="@v" selected>@(val!.Display)</option>
+            }
+            @foreach (var i in items)
+            {
+                <option value="@i.Id" selected="@(string.Equals(i.Id, v, StringComparison.OrdinalIgnoreCase))">@i.Label</option>
+            }
+        </select>
+    };
+
+    private void SetActivityValue(string fieldId, string? value) => _actValues[fieldId] = new FormGridActivityValue(value);
+
+    private void PickActivityValue(string fieldId, string? id, List<(string Id, string Label)> items)
+    {
+        if (string.IsNullOrEmpty(id)) { _actValues[fieldId] = new FormGridActivityValue(null); return; }
+        var hit = items.FirstOrDefault(i => string.Equals(i.Id, id, StringComparison.OrdinalIgnoreCase));
+        // Sin coincidencia = la opcion guardada que ya no esta en la lista: se deja como estaba.
+        if (hit.Id is not null) { _actValues[fieldId] = new FormGridActivityValue(hit.Id, hit.Label); }
     }
 
-    private void OpenActivity(FormQuestionDto q, int rowIndex, FormGridColumn col, string optionId)
+    /// <summary>Carga (una vez por formulario) los usuarios de la empresa para los campos de tipo usuario. Solo con un
+    /// usuario de la empresa en sesion: en un enlace publico la lista de nombres no se expone.</summary>
+    private async Task EnsureActivityUsersAsync()
     {
+        if (_actUsers is not null || _currentTenantUserId is null) { return; }
+        await _dbGate.WaitAsync();
+        try
+        {
+            using var ambient = BeginAmbient();
+            var list = new List<FormGridActivityUser>();
+            FormLookupPage page;
+            do
+            {
+                page = await LookupSvc.SearchAsync(new FormLookupRequest(
+                    FormSourceKind.SystemUser, "", null, null, null, new[] { "email" }, Skip: list.Count, Take: 100));
+                list.AddRange(page.Items.Select(i => new FormGridActivityUser(i.Value, i.Display, i.Fields.GetValueOrDefault("email"))));
+            }
+            while (page.HasMore && page.Items.Count > 0);
+            _actUsers = list;
+        }
+        catch (Exception) { /* sin lista, la asignacion se captura como texto; se reintenta al abrir otra actividad */ }
+        finally { _dbGate.Release(); }
+    }
+
+    private async Task OnPickActivity(FormQuestionDto q, int rowIndex, FormGridColumn col, string? optionId)
+    {
+        _actPickNonce++;   // si se cancela el mini formulario, la opcion sigue disponible en el desplegable
+        if (!string.IsNullOrWhiteSpace(optionId)) { await OpenActivityAsync(q, rowIndex, col, optionId!); }
+    }
+
+    private async Task OpenActivityAsync(FormQuestionDto q, int rowIndex, FormGridColumn col, string optionId)
+    {
+        var fields = FormGridActivities.FieldsOf(col);
+        if (fields.Any(f => f.IsUser)) { await EnsureActivityUsersAsync(); }
         var rows = GridRowsOf(q);
         if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
         var catalog = FormGridActivities.CatalogOf(col);
@@ -4317,10 +4409,27 @@ else
         _actN = idx >= 0 ? idx + 1 : existing!.N;
         _actExisting = existing is not null;
         _actReadOnly = IsDisabled;
-        _actObjetivo = existing?.Objetivo;
-        _actFecha = existing?.Fecha;
-        _actAsignacion = existing is not null ? existing.Asignacion : DefaultActivityAssignee(col);
-        _actTs = existing?.Ts;
+        // Sin lista de usuarios (enlace publico o fallo al cargarla) los campos de usuario se capturan como texto.
+        _actFields = _actUsers is null
+            ? fields.Select(f => f.IsUser ? f with { Kind = FormGridActivityField.Text } : f).ToList()
+            : fields;
+        _actValues = _actFields.ToDictionary(f => f.Id, f => FormGridActivities.CaptureOf(existing, f), StringComparer.Ordinal);
+        foreach (var f in _actFields.Where(f => f.IsUser))
+        {
+            // Nombre viejo sin id: se enlaza solo si corresponde a un unico usuario. Queda guardado al actualizar.
+            var cur = _actValues[f.Id];
+            if (string.IsNullOrWhiteSpace(cur.V) && FormGridActivities.MatchUser(cur.T, _actUsers!) is { } u)
+            {
+                _actValues[f.Id] = new FormGridActivityValue(u.Id, u.Name);
+            }
+        }
+        // El responsable por defecto entra en la asignacion o, si la columna no la usa, en su primer campo de usuario.
+        var assigneeField = fields.FirstOrDefault(f => f.Id == FormGridActivities.AsignacionFieldId) ?? fields.FirstOrDefault(f => f.IsUser);
+        if (existing is null && assigneeField is not null)
+        {
+            _actValues[assigneeField.Id] = DefaultActivityAssignee(col,
+                _actFields.First(f => f.Id == assigneeField.Id).IsUser);
+        }
         _actError = null;
         // Subtitulo: el texto de la primera columna capturable de la linea (en el detalle, la descripcion).
         var firstCol = GridColumnsOf(q).FirstOrDefault(c => !c.Hidden && !c.IsActivities && !c.IsGestion && c.Calc is null && !c.IsSeq);
@@ -4330,14 +4439,26 @@ else
 
     /// <summary>Asignacion por defecto: el campo "assigneeFrom" de este formulario o, si es el hijo de una
     /// gestion, del formulario PADRE (ej. el asesor comercial); si no hay, el usuario en sesion.</summary>
-    private string? DefaultActivityAssignee(FormGridColumn col)
+    private FormGridActivityValue DefaultActivityAssignee(FormGridColumn col, bool asUser)
+    {
+        var raw = AssigneeSourceValue(col);
+        if (_actUsers is null) { return new FormGridActivityValue(raw ?? _currentUserName); }
+        // El campo de origen puede traer el id del usuario (lista "Usuarios del sistema") o su nombre escrito.
+        var user = FormGridActivities.MatchUser(raw ?? _currentTenantUserId?.ToString(), _actUsers);
+        if (!asUser) { return new FormGridActivityValue(user?.Name ?? raw ?? _currentUserName); }
+        if (user is not null) { return new FormGridActivityValue(user.Id, user.Name); }
+        // Nombre que no es un usuario (o esta repetido): se muestra "sin enlazar" para que la persona elija.
+        return new FormGridActivityValue(null, Guid.TryParse(raw, out _) ? null : raw);
+    }
+
+    private string? AssigneeSourceValue(FormGridColumn col)
     {
         if (col.AssigneeFrom is { Length: > 0 } field)
         {
             if (_values.TryGetValue(field, out var own) && !string.IsNullOrWhiteSpace(own)) { return own; }
             if (ParentValues is not null && ParentValues.TryGetValue(field, out var pv) && !string.IsNullOrWhiteSpace(pv)) { return pv; }
         }
-        return _currentUserName;
+        return null;
     }
 
     private void CloseActivity()
@@ -4352,14 +4473,15 @@ else
     private async Task SaveActivityAsync()
     {
         if (_actQ is not { } q || _actColId is not { } colId || _actOption is not { } opt || _actReadOnly) { return; }
-        var err = FormGridActivities.Validate(_actObjetivo, _actFecha);
+        var err = FormGridActivities.Validate(_actFields, _actValues);
         if (err is not null) { _actError = err; return; }
         var rows = GridRowsOf(q);
         if (_actRow < 0 || _actRow >= rows.Count) { CloseActivity(); return; }
-        var activity = new FormGridActivity(
-            opt.Id, _actN, opt.Label, _actObjetivo!.Trim(), _actFecha,
-            string.IsNullOrWhiteSpace(_actAsignacion) ? null : _actAsignacion.Trim(),
-            _actTs ?? DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
+        var existing = FormGridActivities.Parse(rows[_actRow].GetValueOrDefault(colId))
+            .FirstOrDefault(a => string.Equals(a.Id, opt.Id, StringComparison.Ordinal));
+        var activity = FormGridActivities.Build(opt, _actN,
+            existing?.Ts ?? DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
+            _actFields, _actValues, existing);
         var newCell = FormGridActivities.Upsert(rows[_actRow].GetValueOrDefault(colId), activity);
         var row = _actRow;
         CloseActivity();

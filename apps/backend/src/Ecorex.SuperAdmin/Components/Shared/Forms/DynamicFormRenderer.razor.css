@@ -802,6 +802,7 @@
 .dfr-act-req { color: #f43f5e; font-weight: 700; }
 .dfr-act-grid2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
 @media (min-width: 640px) { .dfr-act-grid2 { grid-template-columns: 1fr 1fr; } }
+.dfr-act-full { grid-column: 1 / -1; }
 .dfr-act-foot {
     display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: 1rem 1.35rem;
     border-top: 1px solid #f1f5f9; background: #f8fafc; border-radius: 0 0 1.5rem 1.5rem;

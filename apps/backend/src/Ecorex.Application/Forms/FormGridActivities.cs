@@ -1,4 +1,7 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Ecorex.Application.Forms.Calc;
 
@@ -9,6 +12,9 @@ namespace Ecorex.Application.Forms;
 /// <see cref="Id"/> es el id de la opcion del catalogo (estable); <see cref="N"/> es su numero en el
 /// catalogo (1..n, solo presentacion); <see cref="Label"/> es una foto del nombre al asignarla, para que
 /// la impresion y los reportes sigan legibles aunque el catalogo cambie.
+/// ADR-0257: <see cref="Asignacion"/> es la foto del NOMBRE del responsable y <see cref="AsignacionId"/> el usuario
+/// enlazado (TenantUser.Id; null en celdas viejas de texto libre). <see cref="Campos"/> guarda los campos propios
+/// que la columna agregue al mini formulario, por id de campo.
 /// </summary>
 public sealed record FormGridActivity(
     [property: JsonPropertyName("id")] string Id,
@@ -17,7 +23,39 @@ public sealed record FormGridActivity(
     [property: JsonPropertyName("objetivo")] string? Objetivo,
     [property: JsonPropertyName("fecha")] string? Fecha,
     [property: JsonPropertyName("asignacion")] string? Asignacion,
-    [property: JsonPropertyName("ts")] string? Ts);
+    [property: JsonPropertyName("ts")] string? Ts,
+    [property: JsonPropertyName("asignacionId")] string? AsignacionId = null,
+    [property: JsonPropertyName("campos")] Dictionary<string, FormGridActivityValue>? Campos = null);
+
+/// <summary>Valor de un campo del mini formulario de actividad: <see cref="V"/> es lo que se guarda (texto, fecha ISO,
+/// id de opcion o id de usuario), <see cref="T"/> su texto legible cuando difiere (nombre de la opcion o del usuario)
+/// y <see cref="L"/> la foto de la etiqueta del campo, para imprimir aunque la config cambie.</summary>
+public sealed record FormGridActivityValue(
+    [property: JsonPropertyName("v")] string? V,
+    [property: JsonPropertyName("t")] string? T = null,
+    [property: JsonPropertyName("l")] string? L = null)
+{
+    /// <summary>Lo que ve una persona: el texto legible o, si no hay, el valor.</summary>
+    [JsonIgnore]
+    public string? Display => string.IsNullOrWhiteSpace(T) ? V : T;
+}
+
+/// <summary>Un campo configurable del mini formulario de actividad (ADR-0257, clave "fields" de la columna).</summary>
+public sealed record FormGridActivityField(
+    string Id, string Label, string Kind, bool Required = false, IReadOnlyList<FormOption>? Options = null)
+{
+    public const string Text = "text";
+    public const string TextArea = "textarea";
+    public const string Date = "date";
+    public const string Number = "number";
+    public const string Select = "select";
+    /// <summary>Lista de usuarios de la empresa: guarda el id del usuario y la foto de su nombre.</summary>
+    public const string User = "user";
+
+    public static readonly IReadOnlyList<string> Kinds = [Text, TextArea, Date, Number, Select, User];
+
+    public bool IsUser => Kind == User;
+}
 
 /// <summary>
 /// Subsistema de ACTIVIDADES por linea de un GridDetail (ADR-0216, maqueta CONTACTO CLIENTE de SOLDARCO).
@@ -53,6 +91,174 @@ public static class FormGridActivities
     /// <summary>Catalogo efectivo de la columna: sus opciones propias o el catalogo por defecto.</summary>
     public static IReadOnlyList<FormOption> CatalogOf(FormGridColumn col)
         => col.Options is { Count: > 0 } opts ? opts : DefaultCatalog;
+
+    public const string ObjetivoId = "objetivo";
+    public const string FechaId = "fecha";
+    public const string AsignacionFieldId = "asignacion";
+
+    /// <summary>Campos de fabrica del mini formulario: los de ADR-0216, con la asignacion como lista de usuarios.</summary>
+    public static IReadOnlyList<FormGridActivityField> DefaultFields { get; } =
+    [
+        new(ObjetivoId, "Objetivo de la actividad", FormGridActivityField.TextArea, Required: true),
+        new(FechaId, "Fecha de realizacion", FormGridActivityField.Date, Required: true),
+        new(AsignacionFieldId, "Asignacion", FormGridActivityField.User),
+    ];
+
+    /// <summary>Campos efectivos de la columna: los suyos o los de fabrica.</summary>
+    public static IReadOnlyList<FormGridActivityField> FieldsOf(FormGridColumn col)
+        => col.ActivityFields is { Count: > 0 } own ? own : DefaultFields;
+
+    /// <summary>Los tres campos base conservan su clave y su clase en la celda: de ellos leen impresion y reportes.</summary>
+    public static bool IsBaseField(string id) => id is ObjetivoId or FechaId or AsignacionFieldId;
+
+    /// <summary>Lee "fields" de la columna. Null si no viene (o no trae ninguno valido): aplican los de fabrica.</summary>
+    public static IReadOnlyList<FormGridActivityField>? ParseFields(JsonElement column)
+    {
+        if (!column.TryGetProperty("fields", out var arr) || arr.ValueKind != JsonValueKind.Array) { return null; }
+        var list = new List<FormGridActivityField>();
+        foreach (var el in arr.EnumerateArray())
+        {
+            if (el.ValueKind != JsonValueKind.Object) { continue; }
+            var id = StringOf(el, "id")?.Trim();
+            if (string.IsNullOrEmpty(id) || list.Any(f => string.Equals(f.Id, id, StringComparison.Ordinal))) { continue; }
+            var label = StringOf(el, "label");
+            List<FormOption>? options = null;
+            if (el.TryGetProperty("options", out var po) && po.ValueKind == JsonValueKind.Array)
+            {
+                options = [];
+                foreach (var o in po.EnumerateArray())
+                {
+                    if (o.ValueKind != JsonValueKind.Object || StringOf(o, "id") is not { Length: > 0 } oid) { continue; }
+                    options.Add(new FormOption(oid, StringOf(o, "label") ?? oid));
+                }
+            }
+            list.Add(new FormGridActivityField(id, string.IsNullOrWhiteSpace(label) ? id : label.Trim(),
+                KindFor(id, StringOf(el, "type")),
+                el.TryGetProperty("required", out var pr) && pr.ValueKind == JsonValueKind.True,
+                options));
+        }
+        return list.Count == 0 ? null : list;
+    }
+
+    /// <summary>Escribe los campos en el formato que lee <see cref="ParseFields"/> (lo usa el disenador).</summary>
+    public static JsonArray FieldsToJson(IEnumerable<FormGridActivityField> fields)
+    {
+        var arr = new JsonArray();
+        foreach (var f in fields)
+        {
+            var o = new JsonObject { ["id"] = f.Id, ["label"] = f.Label, ["type"] = f.Kind };
+            if (f.Required) { o["required"] = true; }
+            if (f.Kind == FormGridActivityField.Select)
+            {
+                var opts = new JsonArray();
+                foreach (var x in f.Options ?? []) { opts.Add(new JsonObject { ["id"] = x.Id, ["label"] = x.Label }); }
+                o["options"] = opts;
+            }
+            arr.Add(o);
+        }
+        return arr;
+    }
+
+    /// <summary>Clase valida para el campo. Los base no pueden cambiar de naturaleza (la fecha es fecha, etc.).</summary>
+    public static string KindFor(string id, string? kind)
+    {
+        var k = kind?.Trim().ToLowerInvariant() ?? string.Empty;
+        return id switch
+        {
+            ObjetivoId => k == FormGridActivityField.Text ? k : FormGridActivityField.TextArea,
+            FechaId => FormGridActivityField.Date,
+            AsignacionFieldId => k == FormGridActivityField.Text ? k : FormGridActivityField.User,
+            _ => FormGridActivityField.Kinds.Contains(k) ? k : FormGridActivityField.Text,
+        };
+    }
+
+    private static string? StringOf(JsonElement el, string name)
+        => el.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String ? p.GetString() : null;
+
+    /// <summary>Valor guardado de un campo. En la asignacion, V es el id del usuario (null si es texto viejo) y T el nombre.</summary>
+    public static FormGridActivityValue ValueOf(FormGridActivity? activity, string fieldId)
+        => activity is null
+            ? new FormGridActivityValue(null)
+            : fieldId switch
+            {
+                ObjetivoId => new FormGridActivityValue(activity.Objetivo),
+                FechaId => new FormGridActivityValue(activity.Fecha),
+                AsignacionFieldId => new FormGridActivityValue(activity.AsignacionId, activity.Asignacion),
+                _ => activity.Campos?.GetValueOrDefault(fieldId) ?? new FormGridActivityValue(null),
+            };
+
+    /// <summary>Valor con que abre el campo al editar. En un campo que no es lista de usuarios, un texto viejo sin id
+    /// (V vacio, T con el nombre) se edita como texto.</summary>
+    public static FormGridActivityValue CaptureOf(FormGridActivity? activity, FormGridActivityField field)
+    {
+        var x = ValueOf(activity, field.Id);
+        return !field.IsUser && string.IsNullOrWhiteSpace(x.V) && !string.IsNullOrWhiteSpace(x.T)
+            ? new FormGridActivityValue(x.T)
+            : x;
+    }
+
+    /// <summary>
+    /// Arma la actividad con lo capturado. Lo que tenia <paramref name="existing"/> en campos que la columna ya no
+    /// configura se CONSERVA (quitar un campo en el disenador no borra lo registrado).
+    /// </summary>
+    public static FormGridActivity Build(
+        FormOption option, int n, string ts, IReadOnlyList<FormGridActivityField> fields,
+        IReadOnlyDictionary<string, FormGridActivityValue> values, FormGridActivity? existing)
+    {
+        var result = new FormGridActivity(option.Id, n, option.Label, existing?.Objetivo, existing?.Fecha,
+            existing?.Asignacion, ts, existing?.AsignacionId);
+        var campos = existing?.Campos is { } old
+            ? new Dictionary<string, FormGridActivityValue>(old, StringComparer.Ordinal)
+            : new Dictionary<string, FormGridActivityValue>(StringComparer.Ordinal);
+        foreach (var f in fields)
+        {
+            var raw = values.GetValueOrDefault(f.Id);
+            var v = Clean(raw?.V);
+            var t = Clean(raw?.T);
+            switch (f.Id)
+            {
+                case ObjetivoId: result = result with { Objetivo = v }; break;
+                case FechaId: result = result with { Fecha = v }; break;
+                case AsignacionFieldId:
+                    result = f.IsUser
+                        ? result with { AsignacionId = v, Asignacion = t }
+                        // Sin lista de usuarios: si no se toco, conserva el enlace (V = id, T = nombre).
+                        : result with { AsignacionId = t is null ? null : v, Asignacion = t ?? v };
+                    break;
+                default:
+                    if (v is null && t is null) { campos.Remove(f.Id); }
+                    else { campos[f.Id] = new FormGridActivityValue(v, t == v ? null : t, f.Label); }
+                    break;
+            }
+        }
+        return result with { Campos = campos.Count == 0 ? null : campos };
+    }
+
+    private static string? Clean(string? s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+
+    /// <summary>
+    /// Usuario al que se refiere un texto: por id, por correo o por nombre (sin tildes ni mayusculas), solo si es
+    /// UNICO. Null = no se puede enlazar con seguridad (dos usuarios con el mismo nombre no se adivinan).
+    /// </summary>
+    public static FormGridActivityUser? MatchUser(string? raw, IReadOnlyList<FormGridActivityUser> users)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) { return null; }
+        var text = raw.Trim();
+        if (users.FirstOrDefault(u => string.Equals(u.Id, text, StringComparison.OrdinalIgnoreCase)) is { } byId) { return byId; }
+        var norm = Fold(text);
+        var hits = users.Where(u => (u.Email is not null && Fold(u.Email) == norm) || Fold(u.Name) == norm).Take(2).ToList();
+        return hits.Count == 1 ? hits[0] : null;
+    }
+
+    private static string Fold(string s)
+    {
+        var sb = new StringBuilder(s.Length);
+        foreach (var c in s.Trim().Normalize(NormalizationForm.FormD))
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark) { sb.Append(char.ToLowerInvariant(c)); }
+        }
+        return string.Join(' ', sb.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+    }
 
     /// <summary>Lee la celda. Vacio, JSON invalido o elementos sin id -> se ignoran (nunca lanza).
     /// Deduplica por id (gana la ultima) y ordena por numero de catalogo.</summary>
@@ -122,16 +328,35 @@ public static class FormGridActivities
         if (list.Count == 0) { return cell.TrimStart().StartsWith('[') ? string.Empty : cell; }
         return string.Join("; ", list.Select(a =>
         {
-            var extra = string.Join(", ", new[] { a.Fecha, a.Asignacion }.Where(s => !string.IsNullOrWhiteSpace(s)));
+            var propios = (a.Campos ?? []).Where(c => !string.IsNullOrWhiteSpace(c.Value?.Display))
+                .Select(c => $"{c.Value.L ?? c.Key}: {c.Value.Display}");
+            var extra = string.Join(", ", new[] { a.Fecha, a.Asignacion }.Concat(propios).Where(s => !string.IsNullOrWhiteSpace(s)));
             return extra.Length == 0 ? $"{a.N}. {a.Label}" : $"{a.N}. {a.Label} ({extra})";
         }));
     }
 
-    /// <summary>Valida los datos del mini formulario: objetivo y fecha obligatorios. Null = valido.</summary>
-    public static string? Validate(string? objetivo, string? fecha)
+    /// <summary>Valida lo capturado contra los campos de la columna. Null = valido. Un campo de usuario obligatorio
+    /// exige el usuario ENLAZADO: un nombre viejo sin id no alcanza.</summary>
+    public static string? Validate(
+        IReadOnlyList<FormGridActivityField> fields, IReadOnlyDictionary<string, FormGridActivityValue> values)
     {
-        if (string.IsNullOrWhiteSpace(objetivo)) { return "Escribe el objetivo de la actividad."; }
-        if (string.IsNullOrWhiteSpace(fecha)) { return "Indica la fecha de realizacion."; }
+        foreach (var f in fields)
+        {
+            var v = values.GetValueOrDefault(f.Id)?.V;
+            if (string.IsNullOrWhiteSpace(v))
+            {
+                if (f.Required) { return $"Completa el campo \"{f.Label}\"."; }
+                continue;
+            }
+            if (f.Kind == FormGridActivityField.Number
+                && !decimal.TryParse(v, NumberStyles.Number, CultureInfo.InvariantCulture, out _))
+            {
+                return $"El campo \"{f.Label}\" debe ser un numero.";
+            }
+        }
         return null;
     }
 }
+
+/// <summary>Usuario de la empresa que se puede asignar a una actividad (id de TenantUser, nombre visible y correo).</summary>
+public sealed record FormGridActivityUser(string Id, string Name, string? Email);

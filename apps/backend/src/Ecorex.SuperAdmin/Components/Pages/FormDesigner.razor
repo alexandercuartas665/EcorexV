@@ -3946,12 +3946,14 @@ else
                                     }
                                     @if (col.IsActivities)
                                     {
-                                        @* ADR-0216: plan de actividades por linea (desplegable + mini formulario objetivo/fecha/asignacion). *@
+                                        @* ADR-0216 y ADR-0257: plan de actividades por linea (desplegable + mini formulario configurable). *@
+                                        @RenderActivityCatalogEditor(node.Q!, idx, col)
+                                        @RenderActivityFieldsEditor(node.Q!, idx, col)
                                         <div class="fb-gcp-field">
                                             <label>Precargar la asignacion desde el campo</label>
                                             <input class="fb-input" placeholder="ej. asesor (vacio = usuario en sesion)" value="@col.AssigneeFrom"
                                                    @onchange="@(e => PatchGridColumnJsonAsync(node.Q!, idx, obj => { var v = e.Value?.ToString()?.Trim(); if (string.IsNullOrEmpty(v)) { obj.Remove("assigneeFrom"); } else { obj["assigneeFrom"] = v; } }))" />
-                                            <div class="fb-hint">Cada linea elige actividades de una lista (por defecto las 11 del plan comercial; se pueden reemplazar con "options" [{id,label,desc}] en el JSON). Cada actividad se asigna una sola vez por linea. El campo se busca en este formulario y, si es el hijo de una gestion, en el formulario padre.</div>
+                                            <div class="fb-hint">Puede ser una lista de "Usuarios del sistema" o un texto con el nombre del usuario. Se busca en este formulario y, si es el hijo de una gestion, en el formulario padre.</div>
                                         </div>
                                     }
                                     @if (col.IsSeq)
@@ -5445,6 +5447,126 @@ else
         return map;
     }
 
+    // ---- Actividades por linea (ADR-0257): catalogo y campos del mini formulario, sin JSON ----
+
+    private RenderFragment RenderActivityCatalogEditor(FormQuestionDto q, int idx, FormGridColumn col) => __builder =>
+    {
+        var own = col.Options is { Count: > 0 };
+        <div class="fb-gcp-field">
+            <label>Actividades de la lista</label>
+            @if (!own)
+            {
+                <div class="fb-hint">Usa las @FormGridActivities.DefaultCatalog.Count actividades del plan comercial. Cada actividad se asigna una sola vez por linea.</div>
+                <button type="button" class="fb-chip-add" @onclick="@(() => PatchGridColumnAsync(q, idx, c => c with { Options = FormGridActivities.DefaultCatalog.ToList() }))">Personalizar la lista</button>
+            }
+            else
+            {
+                <div class="fb-chips">
+                    @for (var i = 0; i < col.Options!.Count; i++)
+                    {
+                        var oi = i;
+                        var opt = col.Options[oi];
+                        <div class="fb-chip">
+                            <span class="fb-chip-dot" style="background:var(--t-blue)"></span>
+                            <input value="@opt.Label" title="Nombre de la actividad"
+                                   @onchange="@(e => PatchActivityOptionAsync(q, idx, oi, o => o with { Label = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? o.Label : e.Value!.ToString()!.Trim() }))" />
+                            <input value="@opt.Desc" placeholder="Ayuda (opcional)" title="Ayuda que se muestra al asignarla"
+                                   @onchange="@(e => PatchActivityOptionAsync(q, idx, oi, o => o with { Desc = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? null : e.Value!.ToString()!.Trim() }))" />
+                            <span class="fb-chip-x" title="Quitar de la lista" @onclick="@(() => PatchGridColumnOptionAsync(q, idx, oi, null))">&times;</span>
+                        </div>
+                    }
+                    <button type="button" class="fb-chip-add" @onclick="@(() => PatchGridColumnOptionAsync(q, idx, -1, null))">+ Agregar actividad</button>
+                    <button type="button" class="fb-chip-add" @onclick="@(() => PatchGridColumnAsync(q, idx, c => c with { Options = null }))">Volver a la lista de fabrica</button>
+                </div>
+                <div class="fb-hint">Lo ya asignado en registros anteriores conserva su nombre aunque cambies esta lista.</div>
+            }
+        </div>
+    };
+
+    private Task PatchActivityOptionAsync(FormQuestionDto q, int idx, int optIndex, Func<FormOption, FormOption> change)
+        => PatchGridColumnAsync(q, idx, c =>
+        {
+            var opts = (c.Options ?? new List<FormOption>()).ToList();
+            if (optIndex < opts.Count) { opts[optIndex] = change(opts[optIndex]); }
+            return c with { Options = opts };
+        });
+
+    private static string ActivityKindLabel(string kind) => kind switch
+    {
+        FormGridActivityField.TextArea => "Texto largo",
+        FormGridActivityField.Date => "Fecha",
+        FormGridActivityField.Number => "Numero",
+        FormGridActivityField.Select => "Lista de opciones",
+        FormGridActivityField.User => "Lista de usuarios",
+        _ => "Texto",
+    };
+
+    private RenderFragment RenderActivityFieldsEditor(FormQuestionDto q, int idx, FormGridColumn col) => __builder =>
+    {
+        var fields = FormGridActivities.FieldsOf(col);
+        <div class="fb-gcp-field">
+            <label>Campos de cada actividad</label>
+            @for (var i = 0; i < fields.Count; i++)
+            {
+                var fi = i;
+                var f = fields[fi];
+                <div class="fb-actf" @key="f.Id">
+                    <div class="fb-actf-row">
+                        <input class="fb-input" value="@f.Label" title="Nombre del campo"
+                               @onchange="@(e => PatchActivityFieldAsync(q, idx, col, fi, x => x with { Label = string.IsNullOrWhiteSpace(e.Value?.ToString()) ? x.Label : e.Value!.ToString()!.Trim() }))" />
+                        <button type="button" class="fb-chip-add" title="Subir" disabled="@(fi == 0)" @onclick="@(() => MoveActivityFieldUpAsync(q, idx, col, fi))">&uarr;</button>
+                        <button type="button" class="fb-chip-add" title="Quitar el campo" disabled="@(fields.Count == 1)" @onclick="@(() => SaveActivityFieldsAsync(q, idx, fields.Where((_, n) => n != fi)))">&times;</button>
+                    </div>
+                    <div class="fb-actf-row">
+                        <select class="fb-select" title="Tipo de campo"
+                                @onchange="@(e => PatchActivityFieldAsync(q, idx, col, fi, x => x with { Kind = e.Value?.ToString() ?? x.Kind }))">
+                            @foreach (var k in FormGridActivityField.Kinds.Where(k => FormGridActivities.KindFor(f.Id, k) == k))
+                            {
+                                <option value="@k" selected="@(k == f.Kind)">@ActivityKindLabel(k)</option>
+                            }
+                        </select>
+                        <label class="fb-gridcol-req">
+                            <input type="checkbox" checked="@f.Required"
+                                   @onchange="@(e => PatchActivityFieldAsync(q, idx, col, fi, x => x with { Required = (bool)e.Value! }))" /> Obligatorio
+                        </label>
+                    </div>
+                    @if (f.Kind == FormGridActivityField.Select)
+                    {
+                        @RenderChipList((f.Options ?? new List<FormOption>()).Select(o => o.Label).ToList(), "var(--t-blue)",
+                            (oi, v) => PatchActivityFieldAsync(q, idx, col, fi, x => x with { Options = (x.Options ?? []).Select((o, n) => n == oi && !string.IsNullOrWhiteSpace(v) ? o with { Label = v!.Trim() } : o).ToList() }),
+                            oi => PatchActivityFieldAsync(q, idx, col, fi, x => x with { Options = (x.Options ?? []).Where((_, n) => n != oi).ToList() }),
+                            () => PatchActivityFieldAsync(q, idx, col, fi, x => x with { Options = (x.Options ?? []).Append(new FormOption($"op_{Guid.NewGuid().ToString("N")[..6]}", $"Opcion {(x.Options?.Count ?? 0) + 1}")).ToList() }))
+                    }
+                </div>
+            }
+            <button type="button" class="fb-chip-add"
+                    @onclick="@(() => SaveActivityFieldsAsync(q, idx, fields.Append(new FormGridActivityField($"campo_{Guid.NewGuid().ToString("N")[..6]}", "Campo nuevo", FormGridActivityField.Text))))">+ Agregar campo</button>
+            @if (col.ActivityFields is not null)
+            {
+                <button type="button" class="fb-chip-add" @onclick="@(() => PatchGridColumnJsonAsync(q, idx, obj => obj.Remove("fields")))">Volver a los campos de fabrica</button>
+            }
+            <div class="fb-hint">La lista de usuarios guarda el usuario enlazado, no solo el nombre. Quitar un campo no borra lo ya registrado.</div>
+        </div>
+    };
+
+    private Task PatchActivityFieldAsync(FormQuestionDto q, int idx, FormGridColumn col, int fieldIndex,
+        Func<FormGridActivityField, FormGridActivityField> change)
+        => SaveActivityFieldsAsync(q, idx, FormGridActivities.FieldsOf(col).Select((f, n) => n == fieldIndex ? change(f) : f));
+
+    private Task MoveActivityFieldUpAsync(FormQuestionDto q, int idx, FormGridColumn col, int fieldIndex)
+    {
+        var list = FormGridActivities.FieldsOf(col).ToList();
+        if (fieldIndex <= 0 || fieldIndex >= list.Count) { return Task.CompletedTask; }
+        (list[fieldIndex - 1], list[fieldIndex]) = (list[fieldIndex], list[fieldIndex - 1]);
+        return SaveActivityFieldsAsync(q, idx, list);
+    }
+
+    private Task SaveActivityFieldsAsync(FormQuestionDto q, int idx, IEnumerable<FormGridActivityField> fields)
+    {
+        var json = FormGridActivities.FieldsToJson(fields.ToList());
+        return PatchGridColumnJsonAsync(q, idx, obj => obj["fields"] = json);
+    }
+
     // ---- Edicion directa del JSON de una columna (para lookup/default/autofill, que no viven en FormGridColumn) ----
 
     private async Task PatchGridColumnJsonAsync(FormQuestionDto q, int index, Action<JsonObject> mutate)
@@ -5467,6 +5589,7 @@ else
             obj.Remove("lookup");
             obj.Remove("seq");   // al cambiar de tipo se limpia el formato del consecutivo (lo re-pone case "seq")
             obj.Remove("optionsFromGrid");   // FEATURE A: se limpia al cambiar de tipo (lo re-pone case "optionsFromGrid")
+            obj.Remove("fields");            // ADR-0257: campos de la actividad, solo del tipo "activities"
             obj.Remove("signature");         // FEATURE E: se limpia al cambiar de tipo (lo re-pone case "signature")
             switch (type)
             {

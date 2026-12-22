@@ -65,6 +65,7 @@ public static class DependencyInjection
         services.AddScoped<Automatizaciones.ConciliacionDian.IConciliacionRuleService, Automatizaciones.ConciliacionDian.ConciliacionRuleService>();
         services.AddScoped<Automatizaciones.ConciliacionDian.IConciliacionFieldService, Automatizaciones.ConciliacionDian.ConciliacionFieldService>();
         services.AddScoped<Automatizaciones.ConciliacionDian.IAutorizacionComprasConfigService, Automatizaciones.ConciliacionDian.AutorizacionComprasConfigService>();
+        services.AddScoped<Automatizaciones.ConciliacionDian.IAutorizacionAprobadasService, Automatizaciones.ConciliacionDian.AutorizacionAprobadasService>();
         services.AddScoped<Automatizaciones.ConciliacionDian.IConciliacionTareaService, Automatizaciones.ConciliacionDian.ConciliacionTareaService>();
         services.AddScoped<Automatizaciones.ConciliacionDian.IConciliacionIntegracionService, Automatizaciones.ConciliacionDian.ConciliacionIntegracionService>();
         services.AddScoped<Automatizaciones.ConciliacionDian.IConciliacionAsignacionHistorialService, Automatizaciones.ConciliacionDian.ConciliacionAsignacionHistorialService>();

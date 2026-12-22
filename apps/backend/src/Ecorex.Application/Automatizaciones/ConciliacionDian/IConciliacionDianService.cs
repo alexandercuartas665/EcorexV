@@ -30,6 +30,10 @@ public interface IConciliacionDianService
     /// </summary>
     Task<IReadOnlyList<ConciliacionDianRenglonDto>> ListPorAutorizarAsync(ConciliacionDianFiltro filtro, CancellationToken ct = default);
 
+    /// <summary>Renglones por Id (sin importar su estado), respetando el filtro de proveedor y fechas. Lo usa la
+    /// pestana "Aprobados" del modulo de autorizacion: la factura ya autorizada pudo cambiar de estado u OC.</summary>
+    Task<IReadOnlyList<ConciliacionDianRenglonDto>> ListRenglonesPorIdsAsync(IReadOnlyCollection<Guid> ids, ConciliacionDianFiltro filtro, CancellationToken ct = default);
+
     // ---- Acciones ----
     /// <summary>Importa del bot DIAN (dummy en Fase 1) las facturas del periodo que falten (idempotente por CUFE).
     /// Devuelve cuantas se insertaron.</summary>

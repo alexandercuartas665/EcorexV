@@ -135,6 +135,24 @@ public sealed class ConciliacionDianService : IConciliacionDianService
             .ToList();
     }
 
+    public async Task<IReadOnlyList<ConciliacionDianRenglonDto>> ListRenglonesPorIdsAsync(IReadOnlyCollection<Guid> ids, ConciliacionDianFiltro filtro, CancellationToken ct = default)
+    {
+        if (ids is null || ids.Count == 0) { return Array.Empty<ConciliacionDianRenglonDto>(); }
+        await using var db = _dbFactory.Create();
+        var lista = ids.Distinct().ToList();
+        var rows = await db.ConciliacionDianRenglones.AsNoTracking()
+            .Where(r => lista.Contains(r.Id))
+            .ToListAsync(ct);
+        var cufes = rows.Select(r => r.Cufe).Where(c => !string.IsNullOrEmpty(c)).Distinct().ToList();
+        var newton = (await db.ConciliacionDianNewtonDummies.AsNoTracking()
+                .Where(n => cufes.Contains(n.Cufe)).Select(n => n.Cufe).ToListAsync(ct))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return rows
+            .Where(r => PasaFiltro(r, filtro))
+            .Select(r => MapRenglon(r, Presencia(r, newton)))
+            .ToList();
+    }
+
     // "A autorizar" = la factura NO trae una orden de compra valida: vacia, o que no empieza por OC ni por OMP
     // (p. ej. 'PV-002650' o un consecutivo suelto). Las que ya traen OC.../OMP... no entran. (Molde legacy.)
     private static bool SinOrdenCompraValida(ConciliacionDianRenglon r)

@@ -12,6 +12,7 @@
 @inject Ecorex.Application.Common.IApplicationDbContext CircuitDb
 @inject IFileStorageService Files
 @inject IAutorizacionComprasConfigService Cfg
+@inject IAutorizacionAprobadasService Aprobadas
 @inject IConciliacionTareaService TareaSvc
 @inject Ecorex.SuperAdmin.Services.CircuitFormGate FormGate
 @inject ITenantUserService Users
@@ -33,7 +34,7 @@
                 <h1 class="ac-title">@_titulo</h1>
             </div>
         </div>
-        <p class="ac-sub">Facturas de compra reportadas a la DIAN que aun no tienen una orden de compra y estan pendientes de autorizar. Selecciona una para ver su documento.</p>
+        <p class="ac-sub">Facturas de compra reportadas a la DIAN que aun no tienen una orden de compra. En proceso: las pendientes de autorizar (selecciona una para ver su documento). Aprobados: las ya autorizadas y quienes intervinieron.</p>
     </div>
 
     @* ---- Filtros ---- *@
@@ -59,8 +60,24 @@
         </div>
     </div>
 
-    @* ---- Galeria: lista | visor | (formulario, si el usuario eligio la vista "columna") ---- *@
-    <div class="ac-gallery @(ColumnaActiva ? "con-panel" : "")" id="acGallery" style="@(ColumnaActiva ? $"--ac-panel-w:{_panelW}px" : null)">
+    @* ---- Pestanas: En proceso (galeria) | Aprobados (tabla con los usuarios del proceso) ---- *@
+    <div class="ac-tabs" role="tablist">
+        <button type="button" role="tab" class="ac-tab @(_tab == TabProceso ? "on" : "")" aria-selected="@(_tab == TabProceso)" @onclick="() => CambiarTabAsync(TabProceso)">
+            En proceso <span class="ac-badge">@ItemsMostrados.Count</span>
+        </button>
+        <button type="button" role="tab" class="ac-tab @(_tab == TabAprobados ? "on" : "")" aria-selected="@(_tab == TabAprobados)" @onclick="() => CambiarTabAsync(TabAprobados)">
+            Aprobados @if (_aprobadas is not null) { <span class="ac-badge ac-badge-ok">@_aprobadas.Count</span> }
+        </button>
+    </div>
+
+    @if (_tab == TabAprobados)
+    {
+        @TablaAprobados
+    }
+
+    @* ---- Galeria: lista | visor | (formulario, si el usuario eligio la vista "columna") ----
+       En la pestana Aprobados se OCULTA (no se desmonta): asi el visor y el formulario no pierden su estado. *@
+    <div class="ac-gallery @(ColumnaActiva ? "con-panel" : "") @(_tab == TabProceso ? "" : "ac-oculta")" id="acGallery" style="@(ColumnaActiva ? $"--ac-panel-w:{_panelW}px" : null)">
         @* Lista de facturas por autorizar *@
         <div class="ac-col-list">
             <div class="ac-list-head">
@@ -234,7 +251,7 @@
 
     @* Vista "modal": formulario del concepto en ventana (se abre con el boton de cada tarjeta). El detalle de la
        factura ya se ve en la tarjeta y en el visor, asi que el modal va directo al formulario. *@
-    @if (!ColumnaActiva && _panelOpen && _sel is not null)
+    @if (_tab == TabProceso && !ColumnaActiva && _panelOpen && _sel is not null)
     {
         <div class="ac-modal-backdrop" @onclick="CerrarPanel"></div>
         <div class="ac-modal ac-detail-modal" @onclick:stopPropagation="true">
@@ -356,6 +373,143 @@
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
                 Columna
             </button>
+        </div>;
+
+    // Pestana "Aprobados": facturas cuya actividad ya termino, en tabla. Clic en una fila: pasos del flujo con sus
+    // usuarios, historial de la actividad y los PDF de la factura.
+    private RenderFragment TablaAprobados => @<div class="ac-apr">
+            @if (_aprBusy || _aprobadas is null)
+            {
+                <div class="ac-muted" style="padding:16px 4px;">Cargando...</div>
+            }
+            else if (_aprErr is { Length: > 0 })
+            {
+                <div class="ac-err">@_aprErr</div>
+            }
+            else if (_aprobadas.Count == 0)
+            {
+                <div class="ac-muted" style="padding:16px 4px;">No hay facturas aprobadas con el filtro actual.</div>
+            }
+            else
+            {
+                <div class="ac-apr-scroll">
+                    <table class="ac-tbl">
+                        <thead>
+                            <tr>
+                                <th class="ac-th-x"></th>
+                                @foreach (var c in ColsAprobados)
+                                {
+                                    <th class="@(c.Num ? "num" : "")" @onclick="() => OrdenarAprobados(c.Key)" title="Ordenar por @c.Label">
+                                        <span>@c.Label</span>
+                                        @if (_aprSort == c.Key)
+                                        {
+                                            <span class="ac-th-dir">@(_aprDesc ? "\u25BC" : "\u25B2")</span>
+                                        }
+                                    </th>
+                                }
+                                <th>Usuarios del proceso</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in AprobadasOrdenadas)
+                            {
+                                var abierta = _aprAbierta == a.TaskId;
+                                <tr class="ac-tr @(abierta ? "abierta" : "")" @key="a.TaskId" @onclick="() => ToggleAprobadaAsync(a)">
+                                    <td class="ac-th-x">@(abierta ? "\u25BE" : "\u25B8")</td>
+                                    <td class="ac-td-prov" title="@a.Factura.NombreProveedor">@Txt(a.Factura.NombreProveedor)</td>
+                                    <td>@Txt(a.Factura.NitProveedor)</td>
+                                    <td>@Txt(a.Factura.NumFacturaProveedor)</td>
+                                    <td>@Fecha(a.Factura.FechaEmision)</td>
+                                    <td class="num">@Moneda(a.Factura.TotalFactura)</td>
+                                    <td><span class="ac-act">@a.Actividad</span></td>
+                                    <td>@Txt(a.SolicitadoPor)</td>
+                                    <td>@Txt(a.CerradoPor)</td>
+                                    <td>@FechaHora(a.FechaCierre)</td>
+                                    <td>@ResultadoTxt(a)</td>
+                                    <td class="ac-td-users">
+                                        <div class="ac-chips">
+                                            @foreach (var p in a.Participantes)
+                                            {
+                                                <span class="ac-chip" title="@string.Join(" | ", p.Roles)">@p.Nombre</span>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                                @if (abierta)
+                                {
+                                    <tr class="ac-tr-det" @key="(a.TaskId, 1)">
+                                        <td colspan="@(ColsAprobados.Length + 2)">
+                                            <div class="ac-det">
+                                                <div class="ac-det-col">
+                                                    <h6>Usuarios del proceso</h6>
+                                                    <table class="ac-tbl ac-tbl-in">
+                                                        <thead><tr><th>Usuario</th><th>Que hizo</th></tr></thead>
+                                                        <tbody>
+                                                            @foreach (var p in a.Participantes)
+                                                            {
+                                                                <tr><td><b>@p.Nombre</b></td><td>@string.Join(" \u00B7 ", p.Roles)</td></tr>
+                                                            }
+                                                        </tbody>
+                                                    </table>
+                                                    @if (a.Pasos.Count > 0)
+                                                    {
+                                                        <h6>Pasos del flujo</h6>
+                                                        <table class="ac-tbl ac-tbl-in">
+                                                            <thead><tr><th>Paso</th><th>Responsable</th><th>Ejecuto</th><th>Resultado</th><th>Fecha</th></tr></thead>
+                                                            <tbody>
+                                                                @foreach (var s in a.Pasos)
+                                                                {
+                                                                    <tr>
+                                                                        <td>@s.Paso</td>
+                                                                        <td>@Txt(s.AsignadoA)</td>
+                                                                        <td>@Txt(s.EjecutadoPor)</td>
+                                                                        <td title="@s.Comentario">@PasoTxt(s)</td>
+                                                                        <td>@FechaHora(s.Fin ?? s.Inicio)</td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    }
+                                                    <h6>Documentos</h6>
+                                                    @if (_aprFilesLoading)
+                                                    {
+                                                        <div class="ac-muted">Buscando documentos...</div>
+                                                    }
+                                                    else if (_aprFiles.Count == 0)
+                                                    {
+                                                        <div class="ac-muted">La factura no tiene PDF descargado.</div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="ac-chips">
+                                                            @foreach (var f in _aprFiles)
+                                                            {
+                                                                <a class="ac-doc-open" href="@f.Url" target="_blank" rel="noopener" @onclick:stopPropagation="true">PDF @Tag(f) &#8599;</a>
+                                                            }
+                                                        </div>
+                                                    }
+                                                </div>
+                                                <div class="ac-det-col">
+                                                    <h6>Historial de la actividad @a.Actividad</h6>
+                                                    <ul class="ac-hist">
+                                                        @foreach (var e in a.Historial)
+                                                        {
+                                                            <li class="@(e.EsComentario ? "com" : "")">
+                                                                <span class="ac-hist-f">@FechaHora(e.Fecha)</span>
+                                                                <b>@Txt(e.Actor)</b> @e.Texto
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </div>;
 }
 
@@ -615,6 +769,126 @@
         finally { _solicitando = false; }
     }
 
+    // ---- Pestanas: "En proceso" (galeria) | "Aprobados" (tabla). ----
+    private const string TabProceso = "proceso";
+    private const string TabAprobados = "aprobados";
+    private string _tab = TabProceso;
+
+    // Aprobados: lectura con contexto EFIMERO (IAutorizacionAprobadasService), no toca el DbContext del circuito.
+    private List<AutorizacionAprobadaDto>? _aprobadas;
+    private bool _aprBusy;
+    private string? _aprErr;
+    private Guid? _aprAbierta;                       // fila expandida (TaskId)
+    private List<StoredFileDto> _aprFiles = new();   // PDFs de la fila expandida
+    private bool _aprFilesLoading;
+    private string _aprSort = "cierre";
+    private bool _aprDesc = true;
+
+    internal static readonly (string Key, string Label, bool Num)[] ColsAprobados =
+    {
+        ("proveedor", "Proveedor", false),
+        ("nit", "NIT", false),
+        ("factura", "Factura", false),
+        ("emision", "Emision", false),
+        ("total", "Total", true),
+        ("actividad", "Actividad", false),
+        ("solicito", "Solicito", false),
+        ("aprobo", "Aprobo / cerro", false),
+        ("cierre", "Fecha aprobacion", false),
+        ("resultado", "Resultado", false),
+    };
+
+    private IEnumerable<AutorizacionAprobadaDto> AprobadasOrdenadas
+    {
+        get
+        {
+            var src = _aprobadas ?? new List<AutorizacionAprobadaDto>();
+            IOrderedEnumerable<AutorizacionAprobadaDto> q = _aprSort switch
+            {
+                "proveedor" => Ord(src, a => (a.Factura.NombreProveedor ?? "").Trim(), TextoCmp),
+                "nit" => Ord(src, a => (a.Factura.NitProveedor ?? "").Trim().PadLeft(20, '0'), StringComparer.Ordinal),
+                "factura" => Ord(src, a => (a.Factura.NumFacturaProveedor ?? "").Trim(), TextoCmp),
+                "emision" => Ord(src, a => a.Factura.FechaEmision, null),
+                "total" => Ord(src, a => a.Factura.TotalFactura, null),
+                "actividad" => Ord(src, a => a.Actividad, StringComparer.Ordinal),
+                "solicito" => Ord(src, a => a.SolicitadoPor ?? "", TextoCmp),
+                "aprobo" => Ord(src, a => a.CerradoPor ?? "", TextoCmp),
+                "resultado" => Ord(src, a => ResultadoTxt(a), TextoCmp),
+                _ => Ord(src, a => a.FechaCierre ?? DateTimeOffset.MinValue, null),
+            };
+            return q.ThenByDescending(a => a.FechaCierre);
+        }
+    }
+
+    private IOrderedEnumerable<AutorizacionAprobadaDto> Ord<TK>(IEnumerable<AutorizacionAprobadaDto> src, Func<AutorizacionAprobadaDto, TK> key, IComparer<TK>? cmp)
+        => _aprDesc ? src.OrderByDescending(key, cmp) : src.OrderBy(key, cmp);
+
+    private void OrdenarAprobados(string key)
+    {
+        if (_aprSort == key) { _aprDesc = !_aprDesc; }
+        else { _aprSort = key; _aprDesc = key is "cierre" or "emision" or "total"; }
+    }
+
+    private async Task CambiarTabAsync(string tab)
+    {
+        if (tab == _tab) { return; }
+        if (tab == TabAprobados)
+        {
+            // El formulario del modal se desmonta al salir: guardar antes lo escrito.
+            await FlushFormAsync();
+            _panelOpen = false;
+            _tab = tab;
+            if (_aprobadas is null) { await CargarAprobadasAsync(); }
+        }
+        else
+        {
+            _tab = tab;
+            _refitPdf = true;   // la galeria vuelve a verse: re-ajustar el PDF al ancho
+        }
+    }
+
+    private async Task CargarAprobadasAsync()
+    {
+        _aprBusy = true; _aprErr = null;
+        try
+        {
+            _aprobadas = (await Aprobadas.ListAsync(Filtro())).ToList();
+            if (_aprAbierta is Guid ab && _aprobadas.All(a => a.TaskId != ab)) { _aprAbierta = null; _aprFiles = new(); }
+        }
+        catch (Exception ex) { _aprobadas = new(); _aprErr = "No se pudieron cargar los aprobados: " + ex.Message; }
+        finally { _aprBusy = false; }
+    }
+
+    private async Task ToggleAprobadaAsync(AutorizacionAprobadaDto a)
+    {
+        if (_aprAbierta == a.TaskId) { _aprAbierta = null; _aprFiles = new(); return; }
+        _aprAbierta = a.TaskId;
+        _aprFiles = new();
+        if (string.IsNullOrWhiteSpace(a.Factura.Cufe)) { return; }
+        _aprFilesLoading = true;
+        try
+        {
+            var files = await EnTurnoAsync(async () => (await Files.ListAsync("ConciliacionDian", a.Factura.Cufe)).ToList());
+            if (_aprAbierta == a.TaskId) { _aprFiles = files.Where(EsPdf).OrderByDescending(EsNewton).ToList(); }
+        }
+        catch { _aprFiles = new(); }
+        finally { _aprFilesLoading = false; }
+    }
+
+    private static string ResultadoTxt(AutorizacionAprobadaDto a)
+        => !string.IsNullOrWhiteSpace(a.Resultado) ? a.Resultado!
+        : a.EstadoTarea == Ecorex.Domain.Enums.TaskItemStatus.Closed ? "Cerrada" : "Terminada";
+
+    private static string PasoTxt(AprobadaPasoDto s)
+        => !string.IsNullOrWhiteSpace(s.Resultado) ? s.Resultado!
+        : s.Estado switch
+        {
+            Ecorex.Domain.Enums.WorkflowStepStatus.Completed => "Completado",
+            Ecorex.Domain.Enums.WorkflowStepStatus.Rejected => "Rechazado",
+            Ecorex.Domain.Enums.WorkflowStepStatus.Skipped => "Omitido",
+            _ => "Pendiente",
+        };
+
     // Aviso sobre la lista (p. ej. "la tarea termino y la factura salio del modulo").
     private string? _aviso;
 
@@ -629,7 +903,8 @@
         catch { return; }
         if (!terminada) { return; }
         var id = _sel.Id;
-        _aviso = $"Tarea {num} terminada: la factura sale del modulo.";
+        _aviso = $"Tarea {num} terminada: la factura pasa a Aprobados.";
+        _aprobadas = null;   // la pestana Aprobados se recarga al abrirla
         _ = InvokeAsync(async () =>
         {
             try
@@ -702,6 +977,7 @@
         _miTenantUserId = _usuarios.FirstOrDefault(u => u.PlatformUserId == actor)?.Id;
         await CargarVistaAsync();                 // antes de montar el formulario (mismo DbContext, en serie)
         await CargarAsync();
+        await CargarAprobadasAsync();             // contexto efimero: solo para el contador de la pestana
     }
 
     private async Task CargarVistaAsync()
@@ -815,7 +1091,10 @@
         finally { _busy = false; }
     }
 
-    private async Task AplicarAsync() { _sel = null; await CargarAsync(); }
+    private async Task AplicarAsync() { _sel = null; await CargarAsync(); await RecargarAprobadasAsync(); }
+
+    // Los aprobados se recargan con el filtro solo si ya se cargaron o se estan viendo; si no, al abrir la pestana.
+    private async Task RecargarAprobadasAsync() { if (_aprobadas is not null || _tab == TabAprobados) { await CargarAprobadasAsync(); } }
 
     private async Task OnSoloMiosChanged(ChangeEventArgs e)
     {
@@ -826,7 +1105,7 @@
         if (_sel is not null && vis.All(x => x.Id != _sel.Id)) { _sel = null; _viewUrl = null; _viewFiles = new(); _viewFile = null; }
         if (_sel is null && vis.Count > 0) { await SelectAsync(vis[0]); }
     }
-    private async Task LimpiarAsync() { _texto = _desde = _hasta = string.Empty; _sel = null; await CargarAsync(); }
+    private async Task LimpiarAsync() { _texto = _desde = _hasta = string.Empty; _sel = null; await CargarAsync(); await RecargarAprobadasAsync(); }
     private async Task OnFilterKey(KeyboardEventArgs e) { if (e.Key == "Enter") { await AplicarAsync(); } }
 
     private async Task SelectAsync(ConciliacionDianRenglonDto r)
@@ -931,5 +1210,7 @@
 
     private static string Txt(string? v) => string.IsNullOrWhiteSpace(v) ? "—" : v;
     private static string Fecha(DateTimeOffset v) => v.ToString("dd/MM/yyyy");
+    // Hora local del servidor (zona del tenant, Bogota): los cierres se guardan en UTC.
+    private static string FechaHora(DateTimeOffset? v) => v is { } f ? f.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "\u2014";
     private static string Moneda(decimal v) => "$" + v.ToString("N2", Co);
 }

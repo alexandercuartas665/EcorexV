@@ -131,3 +131,41 @@
 .ac-detail-modal .ac-modal-head h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ac-f-lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--ink-3, #9ca3af); margin-top: 4px; }
 .ac-cfg-preview { margin-top: 8px; background: var(--surface-2, #f8fafc); border: 1px solid var(--line, #eef2f7); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: var(--ink-2, #4b5563); display: flex; flex-direction: column; gap: 3px; }
+
+/* ---- Pestanas En proceso | Aprobados ---- */
+.ac-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line-2, #e5e7eb); margin: 0 0 12px; }
+.ac-tab { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-2, #6b7280); font-size: 13px; font-weight: 700; cursor: pointer; margin-bottom: -1px; }
+.ac-tab:hover { color: var(--ink, #111827); }
+.ac-tab.on { color: var(--brand, #4f46e5); border-bottom-color: var(--brand, #4f46e5); }
+.ac-badge-ok { background: #dcfce7; color: #15803d; }
+.ac-oculta { display: none !important; }
+
+/* ---- Tabla de aprobados ---- */
+.ac-apr { background: var(--surface, #fff); border: 1px solid var(--line, #eef2f7); border-radius: 12px; padding: 4px; }
+.ac-apr-scroll { overflow: auto; max-height: calc(100vh - 290px); container-type: inline-size; }
+.ac-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; color: var(--ink, #111827); }
+.ac-tbl th { position: sticky; top: 0; z-index: 1; background: var(--surface-2, #f8fafc); color: var(--ink-2, #4b5563); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line-2, #e5e7eb); white-space: nowrap; cursor: pointer; user-select: none; }
+.ac-tbl td { padding: 7px 10px; border-bottom: 1px solid var(--line, #eef2f7); vertical-align: top; white-space: nowrap; }
+.ac-tbl td.ac-td-users { white-space: normal; min-width: 260px; }
+.ac-det td, .ac-tbl-in td { white-space: normal; }
+.ac-tbl .num { text-align: right; white-space: nowrap; }
+.ac-th-x { width: 22px; color: var(--ink-3, #9ca3af); cursor: default; }
+.ac-th-dir { color: var(--brand, #4f46e5); font-size: 9px; margin-left: 3px; }
+.ac-td-prov { max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.ac-tr { cursor: pointer; }
+.ac-tr:hover td { background: var(--surface-2, #f8fafc); }
+.ac-tr.abierta td { background: var(--brand-soft, #eef2ff); }
+.ac-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.ac-chip { background: var(--surface-2, #f1f5f9); border: 1px solid var(--line-2, #e5e7eb); border-radius: 999px; padding: 1px 8px; font-size: 11.5px; white-space: nowrap; cursor: help; }
+.ac-tr-det > td { background: #fbfcfe; padding: 0; white-space: normal; }
+/* El detalle se queda pegado a la izquierda y del ancho visible aunque la tabla se desplace en horizontal. */
+.ac-det { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px; padding: 12px 16px 14px 34px; position: sticky; left: 0; width: 100cqw; box-sizing: border-box; }
+.ac-det h6 { margin: 10px 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-3, #6b7280); }
+.ac-det h6:first-child { margin-top: 0; }
+.ac-tbl-in { background: var(--surface, #fff); border: 1px solid var(--line, #eef2f7); border-radius: 8px; }
+.ac-tbl-in th { position: static; cursor: default; font-size: 10.5px; }
+.ac-hist { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; font-size: 12px; }
+.ac-hist li { padding: 5px 0; border-bottom: 1px dashed var(--line, #eef2f7); }
+.ac-hist li.com { background: #fffbeb; }
+.ac-hist-f { display: inline-block; min-width: 108px; color: var(--ink-3, #9ca3af); font-variant-numeric: tabular-nums; }
+@container (max-width: 900px) { .ac-det { grid-template-columns: 1fr; padding-left: 16px; } }

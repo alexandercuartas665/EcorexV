@@ -365,7 +365,7 @@ public sealed class AutorizacionComprasConfigService : IAutorizacionComprasConfi
     }
 
     // ---- Facturas ya solicitadas (mapa renglon->numero de actividad) ----
-    private const string SolicKey = "autorizacion-compras-dian.solicitadas";
+    internal const string SolicKey = "autorizacion-compras-dian.solicitadas";
 
     public async Task<string?> GetSolicitadaAsync(Guid renglonId, CancellationToken ct = default)
     {
@@ -481,7 +481,7 @@ public sealed class AutorizacionComprasConfigService : IAutorizacionComprasConfi
         _db.TenantConfigurations.Update(row);
     }
 
-    private static Dictionary<string, string> ParseMap(string? raw)
+    internal static Dictionary<string, string> ParseMap(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) { return new(); }
         try { return JsonSerializer.Deserialize<Dictionary<string, string>>(raw) ?? new(); }

@@ -323,15 +323,19 @@ window.HISTORIAS = [
     "cap": "t1-016",
     "actor": "Socia",
     "titulo": "Aviso al cliente sin cifras",
-    "texto": "Antes de activar ve el aviso que saldr\xe1 al cliente: sin cifras, sin nombres de vinculados ni adjuntos (RN-PT-96). Hoy no se dispara ning\xfan flujo: cada uno saldr\xe1 en su fecha.",
+    "texto": "Antes de activar ve el aviso que saldr\xe1 al cliente: sin cifras, sin nombres de vinculados ni adjuntos (RN-PT-96). El sistema propone la fecha l\xedmite para que el cliente entregue su informaci\xf3n, el 29 de julio: 30 d\xedas h\xe1biles desde el 12 de junio, el d\xeda en que el primer flujo le pedir\xe1 los formularios. Sof\xeda la deja as\xed. Hoy no se dispara ning\xfan flujo: cada uno saldr\xe1 en su fecha.",
     "a": [
      [
       "look",
       1
      ],
      [
-      "click",
+      "look",
       2
+     ],
+     [
+      "click",
+      3
      ]
     ],
     "cu": "cu-09"
@@ -340,7 +344,7 @@ window.HISTORIAS = [
     "cap": "t1-017",
     "actor": "Sistema",
     "titulo": "Activo e invitaci\xf3n enviada",
-    "texto": "El encargo queda activo con la biblioteca anclada (RN-PT-04) y en \xabPor iniciar\xbb: ning\xfan flujo ha llegado a su fecha. Como el cliente es nuevo, sale la invitaci\xf3n al portal para su administrador: v\xe1lida 72 horas. Con ella crear\xe1 su propia contrase\xf1a y registrar\xe1 un segundo factor.",
+    "texto": "El encargo queda activo con la biblioteca anclada (RN-PT-04) y en \xabPor iniciar\xbb: ning\xfan flujo ha llegado a su fecha. La fecha l\xedmite de insumos del cliente queda en el panel del encargo. Como el cliente es nuevo, sale la invitaci\xf3n al portal para su administrador: v\xe1lida 72 horas. Con ella crear\xe1 su propia contrase\xf1a y registrar\xe1 un segundo factor.",
     "a": [
      [
       "look",
@@ -2100,7 +2104,7 @@ window.HISTORIAS = [
     "cap": "t1-109",
     "actor": "Sistema",
     "titulo": "Pasan 13 d\xedas: 3 de agosto",
-    "texto": "El 27 de julio el proceso diario dispar\xf3 el flujo de la notificaci\xf3n del pa\xeds por pa\xeds, 45 d\xedas antes del vencimiento. El lunes 3 de agosto, con el an\xe1lisis cerrado, Diego empieza a redactar el informe local.",
+    "texto": "El 27 de julio el proceso diario dispar\xf3 el flujo de la notificaci\xf3n del pa\xeds por pa\xeds, 45 d\xedas antes del vencimiento. El lunes 3 de agosto, con el an\xe1lisis cerrado, Diego empieza a redactar el informe local. El resultado del reloj avisa adem\xe1s que venci\xf3 la fecha l\xedmite de insumos de seis encargos de ejemplo: nadie los trabaja en esta simulaci\xf3n y sus clientes no entregaron.",
     "a": [
      [
       "look",
@@ -2303,7 +2307,7 @@ window.HISTORIAS = [
     "cap": "t1-120",
     "actor": "Sistema",
     "titulo": "Pasan 7 d\xedas: 10 de agosto",
-    "texto": "El informe local qued\xf3 Candidato el 3 de agosto. El lunes 10 la firma se ocupa del informe maestro y del pa\xeds por pa\xeds.",
+    "texto": "El informe local qued\xf3 Candidato el 3 de agosto. El lunes 10 la firma se ocupa del informe maestro y del pa\xeds por pa\xeds. El reloj avisa que venci\xf3 la fecha l\xedmite de insumos de otros dos encargos de ejemplo.",
     "a": [
      [
       "look",
@@ -3247,7 +3251,7 @@ window.HISTORIAS = [
     "cap": "t1-172",
     "actor": "Socia",
     "titulo": "Cartera de la firma",
-    "texto": "Sof\xeda ve la cartera al 8 de septiembre: el encargo nuevo suma en Presentados. Los dem\xe1s encargos de ejemplo de la maqueta no se trabajaron en esta simulaci\xf3n; por eso aparecen con el vencimiento a pocos d\xedas, en amarillo o en rojo: as\xed se ve en la cartera un encargo que se queda quieto.",
+    "texto": "Sof\xeda ve la cartera al 8 de septiembre: el encargo nuevo suma en Presentados. Los dem\xe1s encargos de ejemplo de la maqueta no se trabajaron en esta simulaci\xf3n; por eso casi todos aparecen en rojo: sus clientes no entregaron los formularios y llevan m\xe1s de cinco d\xedas de atraso frente a su fecha l\xedmite de insumos. As\xed se ve en la cartera un encargo que se queda quieto.",
     "a": [
      [
       "look",
@@ -3878,15 +3882,19 @@ window.HISTORIAS = [
     "cap": "h2-16",
     "actor": "Socia",
     "titulo": "El aviso al cliente",
-    "texto": "Antes de confirmar ve la versi\xf3n de la biblioteca que se anclar\xe1, los flujos que se disparan y el aviso que recibe el cliente: sin cifras, sin vinculados y sin adjuntos (RN-PT-96). Pulsa \xabActivar y enviar aviso\xbb.",
+    "texto": "Antes de confirmar ve la versi\xf3n de la biblioteca que se anclar\xe1, los flujos que se disparan, la fecha l\xedmite que el sistema propone para que el cliente entregue su informaci\xf3n y el aviso que recibe el cliente: sin cifras, sin vinculados y sin adjuntos (RN-PT-96). Deja la fecha propuesta y pulsa \xabActivar y enviar aviso\xbb.",
     "a": [
      [
       "look",
       1
      ],
      [
-      "click",
+      "look",
       2
+     ],
+     [
+      "click",
+      3
      ]
     ],
     "cu": "cu-09"
@@ -3895,7 +3903,7 @@ window.HISTORIAS = [
     "cap": "h2-17",
     "actor": "Sistema",
     "titulo": "Encargo activo",
-    "texto": "El encargo queda activo con la biblioteca v4 anclada; la bit\xe1cora registra qui\xe9n lo activ\xf3 y el aviso enviado (correo simulado).",
+    "texto": "El encargo queda activo con la biblioteca v4 anclada; la bit\xe1cora registra qui\xe9n lo activ\xf3, la fecha l\xedmite de insumos del cliente y el aviso enviado (correo simulado).",
     "a": [
      [
       "look",
@@ -3977,15 +3985,19 @@ window.HISTORIAS = [
     "cap": "h3-01",
     "actor": "Cliente",
     "titulo": "Qu\xe9 me falta",
-    "texto": "Al entrar, Mario ve cu\xe1ntos formularios le faltan, el vencimiento y el avance de cada uno. Abre el F1.",
+    "texto": "Al entrar, Mario ve cu\xe1ntos formularios le faltan, el vencimiento, la fecha l\xedmite para entregar su informaci\xf3n (28 de julio) y el avance de cada uno. Abre el F1.",
     "a": [
      [
       "look",
       1
      ],
      [
-      "click",
+      "look",
       2
+     ],
+     [
+      "click",
+      3
      ]
     ],
     "cu": "cu-10"
@@ -6316,7 +6328,7 @@ window.HISTORIAS = [
     "cap": "h11-14",
     "actor": "Socia",
     "titulo": "Cartera",
-    "texto": "En Cartera, Sof\xeda ve los 8 encargos activos, uno en rojo y uno en amarillo, las barras por etapa y los 3 presentados: TECNOLOG\xcdA SIMULADA ya cuenta entre ellos. En las pr\xf3ximas 6 semanas solo vence el encargo 2024 de EMPRESA DEMO (14 de agosto), y el \xfanico en rojo es SERVICIOS PRUEBA, por su hallazgo A.",
+    "texto": "En Cartera, Sof\xeda ve los 8 encargos activos, uno en rojo y dos en amarillo, las barras por etapa y los 3 presentados: TECNOLOG\xcdA SIMULADA ya cuenta entre ellos. En las pr\xf3ximas 6 semanas solo vence el encargo 2024 de EMPRESA DEMO (14 de agosto). El \xfanico en rojo es SERVICIOS PRUEBA, por su hallazgo A. Uno de los amarillos, AGRO FICTICIO, lo est\xe1 por su cliente: la fecha l\xedmite de insumos pas\xf3 el 21 de julio y cinco formularios siguen sin entregar. La lista \xabPendientes vencidos del cliente\xbb lo muestra.",
     "a": [
      [
       "look",
@@ -6333,6 +6345,10 @@ window.HISTORIAS = [
      [
       "look",
       4
+     ],
+     [
+      "look",
+      5
      ]
     ],
     "cu": "cu-46"
@@ -6341,7 +6357,7 @@ window.HISTORIAS = [
     "cap": "h11-15",
     "actor": "Sistema",
     "titulo": "Cuarenta d\xedas despu\xe9s",
-    "texto": "El reloj simulado avanza 40 d\xedas, hasta el 3 de septiembre (como correr el worker cuatro veces), sin que nadie trabaje los encargos. Siete de los ocho activos vencen ahora en las pr\xf3ximas 6 semanas y siete est\xe1n en rojo, casi todos por holgura negativa: el trabajo que falta ya no cabe antes del vencimiento. TECNOLOG\xcdA SIMULADA, que ya present\xf3, no aparece en ninguna de las dos listas.",
+    "texto": "El reloj simulado avanza 40 d\xedas, hasta el 3 de septiembre (como correr el worker cuatro veces), sin que nadie trabaje los encargos. Siete de los ocho activos vencen ahora en las pr\xf3ximas 6 semanas y los ocho est\xe1n en rojo. En seis, el trabajo que falta ya no cabe antes del vencimiento (holgura negativa); en seis, el cliente lleva m\xe1s de cinco d\xedas de atraso con sus formularios; cinco tienen los dos motivos. AGRO FICTICIO est\xe1 en rojo solo por el atraso de su cliente. TECNOLOG\xcdA SIMULADA, que ya present\xf3, no aparece en ninguna de las listas.",
     "a": [
      [
       "look",
@@ -6350,6 +6366,10 @@ window.HISTORIAS = [
      [
       "look",
       2
+     ],
+     [
+      "look",
+      3
      ]
     ],
     "cu": "cu-46"
@@ -6358,7 +6378,7 @@ window.HISTORIAS = [
     "cap": "h11-16",
     "actor": "Socia",
     "titulo": "Sem\xe1foro rojo en la grilla",
-    "texto": "En la grilla de encargos, el indicador \xabSem\xe1foro rojo\xbb deja solo los siete encargos en riesgo: SERVICIOS PRUEBA sigue ah\xed por su hallazgo A abierto y los dem\xe1s por el plazo.",
+    "texto": "En la grilla de encargos, el indicador \xabSem\xe1foro rojo\xbb deja solo los ocho encargos en riesgo: SERVICIOS PRUEBA sigue ah\xed por su hallazgo A abierto y los dem\xe1s por el plazo, por los pendientes vencidos de su cliente o por las dos cosas.",
     "a": [
      [
       "click",
@@ -26531,11 +26551,11 @@ window.HISTORIAS = [
   "roles": [
    "T-SOC"
   ],
-  "titulo": "H09 \xb7 Cartera de la socia: etapas, vencimientos y rojo por holgura negativa",
+  "titulo": "H09 \xb7 Cartera de la socia: etapas, vencimientos y rojos con su motivo",
   "perfil": "firma",
   "resumen": "La socia mira la cartera y adelanta el reloj 40 d\xedas.",
   "ficha": "Caso automatizado H09 \xb7 Roles y portal \xb7 empieza Sof\xeda (T-SOC)",
-  "esperado": "Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.",
+  "esperado": "Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo con su motivo: holgura negativa o pendientes vencidos del cliente.",
   "verif": {
    "ok": true,
    "txt": "Rojos antes: 1 \xb7 con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013",
@@ -26641,7 +26661,7 @@ window.HISTORIAS = [
     "cap": "cH09-05",
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
-    "texto": "Resultado esperado: Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. Resultado obtenido: Rojos antes: 1 \xb7 con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013.",
+    "texto": "Resultado esperado: Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo con su motivo: holgura negativa o pendientes vencidos del cliente. Resultado obtenido: Rojos antes: 1 \xb7 con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013.",
     "a": [
      [
       "look",
@@ -59675,6 +59695,1391 @@ window.HISTORIAS = [
     "actor": "Verificaci\xf3n",
     "titulo": "Veredicto: CUMPLE",
     "texto": "Resultado esperado: Bajo el tope el sistema dice que el pr\xe9stamo se declara sin documentar; al subir el principal a $ 4.400 millones aparece el bloque de an\xe1lisis y el chequeo del pr\xe9stamo, en rojo hasta que se analice. Resultado obtenido: Bajo el tope: sin an\xe1lisis \xb7 con principal $ 4.400.000.000: chequeo del pr\xe9stamo en rojo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-01",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "IN-01 \xb7 Al activar, el sistema propone la fecha l\xedmite de insumos y el cliente la recibe en el aviso",
+  "perfil": "firma",
+  "resumen": "Andr\xe9s activa el encargo que cre\xf3 en Borrador. La ventana de activar trae la fecha l\xedmite para que el cliente entregue su informaci\xf3n.",
+  "ficha": "Caso automatizado IN-01 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "El encargo queda activo con su fecha l\xedmite de insumos; el aviso al cliente la lleva, sin cifras, y la bit\xe1cora la registra.",
+  "verif": {
+   "ok": true,
+   "txt": "Fecha l\xedmite 31/07/2026 \xb7 vencimiento legal 09/09/2026 \xb7 aviso con la fecha y sin cifras",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-01-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Andr\xe9s ya cre\xf3 en Borrador el encargo de NUEVA DEMO EXPORT S.A.S. (caso A01 completo). El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-01-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el encargo en Borrador",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo en Borrador.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir el encargo en Borrador",
+    "texto": "Despu\xe9s de abrir el encargo en Borrador: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-01-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Activar: el sistema propone la fecha l\xedmite de insumos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Activar: el sistema propone la fecha l\xedmite de insumos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-01-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el sistema propone la fecha l\xedmite de insumos",
+    "texto": "Despu\xe9s de pulsar Activar: el sistema propone la fecha l\xedmite de insumos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-01-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Leer el aviso al cliente: lleva la fecha l\xedmite, sin cifras",
+    "texto": "Se mira lo marcado: leer el aviso al cliente: lleva la fecha l\xedmite, sin cifras.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-01-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Confirmar la activaci\xf3n: la ficha muestra la fecha l\xedmite",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar la activaci\xf3n: la ficha muestra la fecha l\xedmite.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-01-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: la ficha muestra la fecha l\xedmite",
+    "texto": "Despu\xe9s de confirmar la activaci\xf3n: la ficha muestra la fecha l\xedmite. El sistema responde: \xabEncargo activo: biblioteca v3 anclada \xb7 3 tarjeta(s) en el tablero \xb7 invitaci\xf3n enviada a Administrador NUEVA DEMO EXPORT S.A.S.\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-01-05",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El encargo queda activo con su fecha l\xedmite de insumos; el aviso al cliente la lleva, sin cifras, y la bit\xe1cora la registra. Resultado obtenido: Fecha l\xedmite 31/07/2026 \xb7 vencimiento legal 09/09/2026 \xb7 aviso con la fecha y sin cifras.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-02",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "IN-02 \xb7 La fecha l\xedmite de insumos no puede pasar del vencimiento legal",
+  "perfil": "firma",
+  "resumen": "Andr\xe9s quiere darle m\xe1s tiempo al cliente y escribe una fecha posterior al vencimiento de la declaraci\xf3n.",
+  "ficha": "Caso automatizado IN-02 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "El sistema no activa con esa fecha. Con una anterior al vencimiento legal s\xed, y esa es la que le llega al cliente.",
+  "verif": {
+   "ok": true,
+   "txt": "Intento con fecha posterior al vencimiento: no activ\xf3 \xb7 fecha l\xedmite 10/08/2026 \xb7 vence 09/09/2026",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-02-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "Andr\xe9s ya cre\xf3 en Borrador el encargo de NUEVA DEMO EXPORT S.A.S. (caso A01 completo). El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-02-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el encargo en Borrador",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el encargo en Borrador.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir el encargo en Borrador",
+    "texto": "Despu\xe9s de abrir el encargo en Borrador: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Activar: la ventana trae la fecha propuesta",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Activar: la ventana trae la fecha propuesta.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: la ventana trae la fecha propuesta",
+    "texto": "Despu\xe9s de pulsar Activar: la ventana trae la fecha propuesta.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir una fecha posterior al vencimiento legal",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir una fecha posterior al vencimiento legal.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: escribir una fecha posterior al vencimiento legal",
+    "texto": "Despu\xe9s de escribir una fecha posterior al vencimiento legal: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Confirmar: el sistema no activa el encargo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar: el sistema no activa el encargo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el sistema no activa el encargo",
+    "texto": "Despu\xe9s de confirmar: el sistema no activa el encargo. El sistema responde: \xabLa fecha l\xedmite de insumos debe ser anterior al vencimiento legal (09/09/2026)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir una fecha anterior al vencimiento: el aviso al cliente la toma",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir una fecha anterior al vencimiento: el aviso al cliente la toma.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el aviso al cliente la toma",
+    "texto": "Despu\xe9s de escribir una fecha anterior al vencimiento: el aviso al cliente la toma.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Confirmar la activaci\xf3n",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Confirmar la activaci\xf3n.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: confirmar la activaci\xf3n",
+    "texto": "Despu\xe9s de confirmar la activaci\xf3n: la pantalla queda como se ve. El sistema responde: \xabEncargo activo: biblioteca v3 anclada \xb7 3 tarjeta(s) en el tablero \xb7 invitaci\xf3n enviada a Administrador NUEVA DEMO EXPORT S.A.S.\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-02-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema no activa con esa fecha. Con una anterior al vencimiento legal s\xed, y esa es la que le llega al cliente. Resultado obtenido: Intento con fecha posterior al vencimiento: no activ\xf3 \xb7 fecha l\xedmite 10/08/2026 \xb7 vence 09/09/2026.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-03",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-SOC"
+  ],
+  "titulo": "IN-03 \xb7 Pasa la fecha l\xedmite y el cliente no ha entregado: el encargo queda en amarillo",
+  "perfil": "firma",
+  "resumen": "La fecha l\xedmite de insumos de EMPRESA DEMO es el 28 de julio. Sof\xeda adelanta el reloj dos semanas y mira qu\xe9 clientes siguen sin entregar.",
+  "ficha": "Caso automatizado IN-03 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "El worker avisa el d\xeda siguiente a la fecha; la cartera lista los formularios vencidos por cliente y EMPRESA DEMO queda en amarillo con su motivo.",
+  "verif": {
+   "ok": true,
+   "txt": "Sem\xe1foro amarillo: 6 pendientes del cliente vencidos (1 d de atraso) \xb7 6 formulario(s) vencido(s)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-03-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Sof\xeda Socia. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-03-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ir a Cartera: ning\xfan cliente tiene formularios vencidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Cartera: ning\xfan cliente tiene formularios vencidos.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: ning\xfan cliente tiene formularios vencidos",
+    "texto": "Despu\xe9s de ir a Cartera: ning\xfan cliente tiene formularios vencidos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Adelantar el reloj 14 d\xedas: pasa la fecha l\xedmite del 28 de julio",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adelantar el reloj 14 d\xedas: pasa la fecha l\xedmite del 28 de julio.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: pasa la fecha l\xedmite del 28 de julio",
+    "texto": "Despu\xe9s de adelantar el reloj 14 d\xedas: pasa la fecha l\xedmite del 28 de julio. El sistema responde: \xabWorker: 29/07/2026 \xb7 9 flujo(s) disparado(s)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Cerrar el reloj",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el reloj.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: cerrar el reloj",
+    "texto": "Despu\xe9s de cerrar el reloj: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ver los pendientes vencidos del cliente",
+    "texto": "Se mira lo marcado: ver los pendientes vencidos del cliente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir EMPRESA DEMO: amarillo por pendientes vencidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO: amarillo por pendientes vencidos.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: amarillo por pendientes vencidos",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO: amarillo por pendientes vencidos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-03-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El worker avisa el d\xeda siguiente a la fecha; la cartera lista los formularios vencidos por cliente y EMPRESA DEMO queda en amarillo con su motivo. Resultado obtenido: Sem\xe1foro amarillo: 6 pendientes del cliente vencidos (1 d de atraso) \xb7 6 formulario(s) vencido(s).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-04",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-SOC"
+  ],
+  "titulo": "IN-04 \xb7 M\xe1s de cinco d\xedas de atraso del cliente: el encargo pasa a rojo",
+  "perfil": "firma",
+  "resumen": "EMPRESA DEMO no entrega despu\xe9s de su fecha l\xedmite del 28 de julio. Sof\xeda adelanta el reloj hasta el 4 de agosto.",
+  "ficha": "Caso automatizado IN-04 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Sof\xeda (T-SOC)",
+  "esperado": "Con m\xe1s de 5 d\xedas de atraso el sem\xe1foro pasa de amarillo a rojo y dice que es por el cliente; el encargo aparece entre los rojos de la cartera.",
+  "verif": {
+   "ok": true,
+   "txt": "Rojos antes: 1 \xb7 ENC-25-001 rojo: 6 pendientes del cliente con m\xe1s de 5 d\xedas de atraso (7 d) \xb7 en rojo por el cliente: 6",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-04-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Sof\xeda Socia. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-04-00",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ir a Cartera: un solo encargo en rojo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Cartera: un solo encargo en rojo.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: un solo encargo en rojo",
+    "texto": "Despu\xe9s de ir a Cartera: un solo encargo en rojo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-01",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Adelantar el reloj 20 d\xedas: los pendientes llevan 7 d\xedas de atraso",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Adelantar el reloj 20 d\xedas: los pendientes llevan 7 d\xedas de atraso.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: los pendientes llevan 7 d\xedas de atraso",
+    "texto": "Despu\xe9s de adelantar el reloj 20 d\xedas: los pendientes llevan 7 d\xedas de atraso. El sistema responde: \xabWorker: 04/08/2026 \xb7 11 flujo(s) disparado(s)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-02",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Cerrar el reloj",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cerrar el reloj.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-03",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado de: cerrar el reloj",
+    "texto": "Despu\xe9s de cerrar el reloj: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Ver los encargos en rojo",
+    "texto": "Se mira lo marcado: ver los encargos en rojo.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-04",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Abrir EMPRESA DEMO: rojo por el atraso del cliente",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO: rojo por el atraso del cliente.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-05",
+    "actor": "Sof\xeda (T-SOC)",
+    "titulo": "Resultado: rojo por el atraso del cliente",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO: rojo por el atraso del cliente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-04-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Con m\xe1s de 5 d\xedas de atraso el sem\xe1foro pasa de amarillo a rojo y dice que es por el cliente; el encargo aparece entre los rojos de la cartera. Resultado obtenido: Rojos antes: 1 \xb7 ENC-25-001 rojo: 6 pendientes del cliente con m\xe1s de 5 d\xedas de atraso (7 d) \xb7 en rojo por el cliente: 6.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-05",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "C-ADM"
+  ],
+  "titulo": "IN-05 \xb7 El cliente ve su fecha l\xedmite y qu\xe9 tiene vencido; lo que env\xeda deja de contarle",
+  "perfil": "cliente",
+  "resumen": "Mario entra a su portal al d\xeda siguiente de la fecha l\xedmite: ve la fecha, los formularios vencidos y entrega el F2.",
+  "ficha": "Caso automatizado IN-05 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Mario (C-ADM)",
+  "esperado": "El portal muestra la fecha l\xedmite y marca cada formulario vencido. El F2 enviado pasa a manos de la firma y deja de contar como pendiente del cliente.",
+  "verif": {
+   "ok": true,
+   "txt": "F2 Enviado \xb7 vencidos: de 6 a 5",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-05-00",
+    "actor": "Mario (C-ADM)",
+    "titulo": "As\xed arranca",
+    "texto": "La fecha l\xedmite de insumos de EMPRESA DEMO (28 de julio) pas\xf3 ayer y Mario no ha terminado de entregar. Entra Mario (cliente). El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-05-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Mirar el portal: la fecha l\xedmite pas\xf3 y hay formularios vencidos",
+    "texto": "Se mira lo marcado: mirar el portal: la fecha l\xedmite pas\xf3 y hay formularios vencidos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-01",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Abrir el F2, vencido hace 1 d\xeda",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el F2, vencido hace 1 d\xeda.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: abrir el F2, vencido hace 1 d\xeda",
+    "texto": "Despu\xe9s de abrir el F2, vencido hace 1 d\xeda: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-02",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Completar el formulario con el relleno de ejemplo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Completar el formulario con el relleno de ejemplo.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: completar el formulario con el relleno de ejemplo",
+    "texto": "Despu\xe9s de completar el formulario con el relleno de ejemplo: la pantalla queda como se ve. El sistema responde: \xabFormulario llenado con datos de ejemplo\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-03",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Pulsar Enviar a la firma",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Enviar a la firma.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado de: pulsar Enviar a la firma",
+    "texto": "Despu\xe9s de pulsar Enviar a la firma: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-04",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Marcar la declaraci\xf3n de veracidad y confirmar: el F2 ya no est\xe1 vencido",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Marcar la declaraci\xf3n de veracidad y confirmar: el F2 ya no est\xe1 vencido.",
+    "a": [
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-05",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: el F2 ya no est\xe1 vencido",
+    "texto": "Despu\xe9s de marcar la declaraci\xf3n de veracidad y confirmar: el F2 ya no est\xe1 vencido. El sistema responde: \xabF2 enviado. La firma fue notificada (simulado)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-05",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Volver a Mis encargos: queda un formulario vencido menos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Volver a Mis encargos: queda un formulario vencido menos.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-06",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: queda un formulario vencido menos",
+    "texto": "Despu\xe9s de volver a Mis encargos: queda un formulario vencido menos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-05-07",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El portal muestra la fecha l\xedmite y marca cada formulario vencido. El F2 enviado pasa a manos de la firma y deja de contar como pendiente del cliente. Resultado obtenido: F2 Enviado \xb7 vencidos: de 6 a 5.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-06",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-GER",
+   "C-ADM"
+  ],
+  "titulo": "IN-06 \xb7 Mover la fecha l\xedmite exige motivo y el cliente ve la fecha nueva",
+  "perfil": "firma",
+  "resumen": "El cliente cierra sus estados financieros el 31 de julio y pidi\xf3 plazo. Andr\xe9s mueve la fecha l\xedmite de insumos del 28 de julio al 6 de agosto.",
+  "ficha": "Caso automatizado IN-06 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "Sin motivo el sistema no cambia la fecha. Con motivo queda la fecha nueva, su historial y el registro en la bit\xe1cora; el cliente la ve en su portal con el porqu\xe9.",
+  "verif": {
+   "ok": true,
+   "txt": "Sin motivo: sigue el 28/07/2026 \xb7 con motivo: 06/08/2026 \xb7 el cliente la ve: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-06-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "EMPRESA DEMO tiene fecha l\xedmite de insumos el 28 de julio y seis formularios por entregar. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-06-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir EMPRESA DEMO: la fecha l\xedmite est\xe1 en el panel",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO: la fecha l\xedmite est\xe1 en el panel.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: la fecha l\xedmite est\xe1 en el panel",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO: la fecha l\xedmite est\xe1 en el panel.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Cambiar la fecha l\xedmite",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cambiar la fecha l\xedmite.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: pulsar Cambiar la fecha l\xedmite",
+    "texto": "Despu\xe9s de pulsar Cambiar la fecha l\xedmite: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir la fecha nueva: 6 de agosto",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la fecha nueva: 6 de agosto.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: 6 de agosto",
+    "texto": "Despu\xe9s de escribir la fecha nueva: 6 de agosto.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Guardar sin motivo: el sistema no cambia la fecha",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Guardar sin motivo: el sistema no cambia la fecha.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el sistema no cambia la fecha",
+    "texto": "Despu\xe9s de guardar sin motivo: el sistema no cambia la fecha. El sistema responde: \xabEscriba el motivo del cambio: queda en la bit\xe1cora y lo ve el cliente\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir el motivo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir el motivo.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: escribir el motivo",
+    "texto": "Despu\xe9s de escribir el motivo: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Guardar: fecha nueva con su historial",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Guardar: fecha nueva con su historial.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: fecha nueva con su historial",
+    "texto": "Despu\xe9s de guardar: fecha nueva con su historial. El sistema responde: \xabFecha l\xedmite de insumos: 06/08/2026. El cliente recibe el aviso\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-06",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Ahora entra Mario (administrador del cliente): ve la fecha nueva y el motivo",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ahora entra Mario (administrador del cliente): ve la fecha nueva y el motivo.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-07",
+    "actor": "Mario (C-ADM)",
+    "titulo": "Resultado: ve la fecha nueva y el motivo",
+    "texto": "Despu\xe9s de ahora entra Mario (administrador del cliente): ve la fecha nueva y el motivo. El sistema responde: \xabAhora es Mario Cliente (Administrador del cliente)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-06-08",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Sin motivo el sistema no cambia la fecha. Con motivo queda la fecha nueva, su historial y el registro en la bit\xe1cora; el cliente la ve en su portal con el porqu\xe9. Resultado obtenido: Sin motivo: sigue el 28/07/2026 \xb7 con motivo: 06/08/2026 \xb7 el cliente la ve: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-07",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-DOC"
+  ],
+  "titulo": "IN-07 \xb7 Solo el gerente o la socia mueven la fecha l\xedmite",
+  "perfil": "firma",
+  "resumen": "Diego (documentador) intenta mover la fecha l\xedmite de insumos de un encargo.",
+  "ficha": "Caso automatizado IN-07 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Diego (T-DOC)",
+  "esperado": "El sistema no abre la ventana: la acci\xf3n es del gerente o de la socia. El intento queda en la bit\xe1cora y la fecha no cambia.",
+  "verif": {
+   "ok": true,
+   "txt": "Ventana abierta: no \xb7 fecha: 28/07/2026 \xb7 intento en bit\xe1cora: s\xed",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-07-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Diego Documentador. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-07-00",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Abrir EMPRESA DEMO: la fecha l\xedmite est\xe1 a la vista",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir EMPRESA DEMO: la fecha l\xedmite est\xe1 a la vista.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: la fecha l\xedmite est\xe1 a la vista",
+    "texto": "Despu\xe9s de abrir EMPRESA DEMO: la fecha l\xedmite est\xe1 a la vista.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-07-01",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Pulsar Cambiar la fecha l\xedmite: el sistema no lo deja",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Cambiar la fecha l\xedmite: el sistema no lo deja.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-07-02",
+    "actor": "Diego (T-DOC)",
+    "titulo": "Resultado: el sistema no lo deja",
+    "texto": "Despu\xe9s de pulsar Cambiar la fecha l\xedmite: el sistema no lo deja. El sistema responde: \xabEsta acci\xf3n es de gerente o socia. Usted entr\xf3 como Documentador / analista.\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-07-03",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El sistema no abre la ventana: la acci\xf3n es del gerente o de la socia. El intento queda en la bit\xe1cora y la fecha no cambia. Resultado obtenido: Ventana abierta: no \xb7 fecha: 28/07/2026 \xb7 intento en bit\xe1cora: s\xed.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-08",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-GER"
+  ],
+  "titulo": "IN-08 \xb7 Un formulario devuelto despu\xe9s de la fecha no nace vencido",
+  "perfil": "firma",
+  "resumen": "DEMO ENSAMBLES envi\xf3 el F1 a tiempo. Andr\xe9s lo revisa despu\xe9s de la fecha l\xedmite y lo devuelve con una observaci\xf3n.",
+  "ficha": "Caso automatizado IN-08 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Andr\xe9s (T-GER)",
+  "esperado": "El F1 devuelto recibe 5 d\xedas h\xe1biles para corregirse y no cuenta entre los vencidos; los formularios que el cliente nunca entreg\xf3 s\xed.",
+  "verif": {
+   "ok": true,
+   "txt": "F1 Devuelto con plazo hasta el 18/08/2026 \xb7 vencidos: 5 (igual que antes de devolver)",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-08-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "As\xed arranca",
+    "texto": "La fecha l\xedmite de insumos de DEMO ENSAMBLES (6 de agosto) pas\xf3 hace cuatro d\xedas. El cliente hab\xeda enviado el F1 a tiempo; los dem\xe1s formularios siguen sin entregar. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-08-00",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir DEMO ENSAMBLES \xb7 Formularios: el F1 lleg\xf3 a tiempo, los dem\xe1s est\xe1n vencidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir DEMO ENSAMBLES \xb7 Formularios: el F1 lleg\xf3 a tiempo, los dem\xe1s est\xe1n vencidos.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el F1 lleg\xf3 a tiempo, los dem\xe1s est\xe1n vencidos",
+    "texto": "Despu\xe9s de abrir DEMO ENSAMBLES \xb7 Formularios: el F1 lleg\xf3 a tiempo, los dem\xe1s est\xe1n vencidos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-01",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el F1 enviado",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el F1 enviado.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: abrir el F1 enviado",
+    "texto": "Despu\xe9s de abrir el F1 enviado: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-02",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Pulsar Devolver",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Pulsar Devolver.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado de: pulsar Devolver",
+    "texto": "Despu\xe9s de pulsar Devolver: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-03",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Escribir la observaci\xf3n y confirmar: el F1 vuelve al cliente con plazo propio",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Escribir la observaci\xf3n y confirmar: el F1 vuelve al cliente con plazo propio.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el F1 vuelve al cliente con plazo propio",
+    "texto": "Despu\xe9s de escribir la observaci\xf3n y confirmar: el F1 vuelve al cliente con plazo propio. El sistema responde: \xabF1 devuelto al cliente con observaci\xf3n (correo simulado)\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-04",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Abrir el Resumen: el F1 no cuenta entre los vencidos",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Abrir el Resumen: el F1 no cuenta entre los vencidos.",
+    "a": [
+     [
+      "click",
+      3
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-05",
+    "actor": "Andr\xe9s (T-GER)",
+    "titulo": "Resultado: el F1 no cuenta entre los vencidos",
+    "texto": "Despu\xe9s de abrir el Resumen: el F1 no cuenta entre los vencidos.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-08-06",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: El F1 devuelto recibe 5 d\xedas h\xe1biles para corregirse y no cuenta entre los vencidos; los formularios que el cliente nunca entreg\xf3 s\xed. Resultado obtenido: F1 Devuelto con plazo hasta el 18/08/2026 \xb7 vencidos: 5 (igual que antes de devolver).",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ],
+    "veredicto": "CUMPLE"
+   }
+  ]
+ },
+ {
+  "id": "cIN-09",
+  "tipo": "caso",
+  "grupo": "Insumos del cliente y sem\xe1foro",
+  "roles": [
+   "T-MET"
+  ],
+  "titulo": "IN-09 \xb7 Los umbrales del sem\xe1foro son par\xe1metros del a\xf1o",
+  "perfil": "firma",
+  "resumen": "Laura revisa los plazos y umbrales de los insumos del cliente y ajusta el plazo del a\xf1o que est\xe1 en borrador.",
+  "ficha": "Caso automatizado IN-09 \xb7 Insumos del cliente y sem\xe1foro \xb7 empieza Laura (T-MET)",
+  "esperado": "Los cuatro valores se ven con su fuente. El cambio queda en el borrador del AG 2026, a la espera de la socia; el AG 2025, ya aprobado, no cambia.",
+  "verif": {
+   "ok": true,
+   "txt": "AG 2026: 20 d\xedas h\xe1biles (Borrador, editado por Laura Metodolog\xeda) \xb7 AG 2025: 30",
+   "errs": []
+  },
+  "pasos": [
+   {
+    "cap": "cIN-09-00",
+    "actor": "Laura (T-MET)",
+    "titulo": "As\xed arranca",
+    "texto": "Estado base de la maqueta, como Laura Metodolog\xeda. El caso no hace nada antes de este punto.",
+    "a": []
+   },
+   {
+    "cap": "cIN-09-00",
+    "actor": "Laura (T-MET)",
+    "titulo": "Ir a Par\xe1metros del a\xf1o",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Ir a Par\xe1metros del a\xf1o.",
+    "a": [
+     [
+      "click",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-09-01",
+    "actor": "Laura (T-MET)",
+    "titulo": "Resultado de: ir a Par\xe1metros del a\xf1o",
+    "texto": "Despu\xe9s de ir a Par\xe1metros del a\xf1o: la pantalla queda como se ve.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-09-02",
+    "actor": "Laura (T-MET)",
+    "titulo": "Ver los plazos y umbrales de los insumos del cliente, con su fuente",
+    "texto": "Se mira lo marcado: ver los plazos y umbrales de los insumos del cliente, con su fuente.",
+    "a": [
+     [
+      "look",
+      1
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-09-02",
+    "actor": "Laura (T-MET)",
+    "titulo": "Cambiar el plazo de insumos del AG 2026 a 20 d\xedas h\xe1biles",
+    "texto": "D\xf3nde se act\xfaa: el control marcado. Cambiar el plazo de insumos del AG 2026 a 20 d\xedas h\xe1biles.",
+    "a": [
+     [
+      "click",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-09-03",
+    "actor": "Laura (T-MET)",
+    "titulo": "Resultado de: cambiar el plazo de insumos del AG 2026 a 20 d\xedas h\xe1biles",
+    "texto": "Despu\xe9s de cambiar el plazo de insumos del AG 2026 a 20 d\xedas h\xe1biles: la pantalla queda como se ve. El sistema responde: \xabPar\xe1metro plazoInsumos actualizado\xbb.",
+    "a": [
+     [
+      "look",
+      1
+     ],
+     [
+      "look",
+      2
+     ]
+    ]
+   },
+   {
+    "cap": "cIN-09-04",
+    "actor": "Verificaci\xf3n",
+    "titulo": "Veredicto: CUMPLE",
+    "texto": "Resultado esperado: Los cuatro valores se ven con su fuente. El cambio queda en el borrador del AG 2026, a la espera de la socia; el AG 2025, ya aprobado, no cambia. Resultado obtenido: AG 2026: 20 d\xedas h\xe1biles (Borrador, editado por Laura Metodolog\xeda) \xb7 AG 2025: 30.",
     "a": [
      [
       "look",

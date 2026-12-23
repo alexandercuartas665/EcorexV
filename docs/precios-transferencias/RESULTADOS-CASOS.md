@@ -4,7 +4,7 @@
 > completo en la maqueta; **AMPLIADA** = se agrego un control a la maqueta para cubrirlo; **SOLO TEXTO** = se describe
 > pero no se simula. Corrida del 22 dic 2026 sobre `maqueta/` (datos ficticios).
 
-**Totales: 33 MAQUETA / 47 AMPLIADA / 0 SOLO TEXTO** (de 80 casos). Simulador automatico de la maqueta: 245 de 245 cumplen. Ningun caso queda SOLO TEXTO.
+**Totales: 33 MAQUETA / 48 AMPLIADA / 0 SOLO TEXTO** (de 81 casos). Simulador automatico de la maqueta: 254 de 254 cumplen. Ningun caso queda SOLO TEXTO.
 
 | CU | Caso | Estado | Capturas | Nota |
 |---|---|---|---|---|
@@ -88,10 +88,11 @@
 | CU-78 | Invitado externo: una seccion, un encargo y fecha de vencimiento | AMPLIADA | cRL-04-01, cRL-05-04, cRL-06-03, cRL-06-08 | Rol C-INV del requerimiento y RN-PT-98 (vencimiento obligatorio). El invitado no descarga entregables, no carga acuses ni archivos sueltos y solo abre lo que el mismo adjunto en su seccion. |
 | CU-79 | Usuarios y accesos: administrador de plataforma y soporte | AMPLIADA | cRL-07-01, cRL-07-03, cRL-08-04, cRL-10-05, cRL-07-06 | Roles T-ADM y T-SOP del requerimiento. Criterio de la maqueta, por confirmar con la firma: el bloqueo exige motivo y solo lo hace el administrador de plataforma; a quien se invita lo sigue decidiendo el administrador de cada empresa. |
 | CU-80 | Analisis del prestamo: la tasa pactada frente a tasas comparables | AMPLIADA | cPR-01-02, cPR-01-06, cPR-01-07, cPR-02-02, cPR-02-06, cPR-03-04, cPR-06-01 | Base: Estatuto Tributario, art. 260-4, num. 1, lit. a (principal, plazo, calificacion de riesgo, garantia, solvencia del deudor y tasa); el rango se calcula como el de los margenes (DUR 1.2.2.2.4.5). Decision del usuario: con la tasa fuera del rango el sistema solo avisa y no calcula ajuste. Propuesta de la maqueta, por validar con la firma: la fuente de las tasas comparables y la forma del sustento. |
+| CU-81 | Fecha limite de insumos y pendientes vencidos del cliente | AMPLIADA | cIN-01-02, cIN-01-04, cIN-03-02, cIN-03-04, cIN-03-05, cIN-04-05, cIN-05-01, cIN-05-05, cIN-06-04, cIN-06-06, cIN-06-07, cIN-07-02, cIN-08-04, cIN-09-02 | Base: nota 13, seccion 9 (semaforo del encargo: pendientes vencidos del cliente) y RF-RPT-05 (umbrales configurables). El requerimiento no dice de donde sale la fecha de cada pendiente. Decision del usuario: una fecha limite de insumos por encargo, que el sistema propone al activar y el gerente o la socia pueden cambiar con motivo. Propuesta de la maqueta, por validar con la firma: los 30 dias habiles del plazo, los 5 dias habiles para corregir un formulario devuelto, el atraso contado en dias calendario y los umbrales de 5 dias. |
 
 ## Cobertura del simulador por caso de uso
 
-Temporada completa: 175 pasos. Historias: 16 con 253 pasos. Casos automaticos: 245 de 245 cumplen (3778 pasos con veredicto).
+Temporada completa: 175 pasos. Historias: 16 con 253 pasos. Casos automaticos: 254 de 254 cumplen (3877 pasos con veredicto).
 
 | CU | Pasos del manual en el simulador | Temporada (pasos) | Historias | Casos automaticos |
 |---|---|---|---|---|
@@ -175,6 +176,7 @@ Temporada completa: 175 pasos. Historias: 16 con 253 pasos. Casos automaticos: 2
 | CU-78 | 4 de 4 | - | - | RL-04 CUMPLE, RL-05 CUMPLE, RL-06 CUMPLE |
 | CU-79 | 5 de 5 | - | - | RL-07 CUMPLE, RL-08 CUMPLE, RL-09 CUMPLE, RL-10 CUMPLE, RL-11 CUMPLE, RL-12 CUMPLE |
 | CU-80 | 7 de 7 | 4 | - | PR-01 CUMPLE, PR-02 CUMPLE, PR-03 CUMPLE, PR-04 CUMPLE, PR-05 CUMPLE, PR-06 CUMPLE |
+| CU-81 | 14 de 14 | - | - | IN-01 CUMPLE, IN-02 CUMPLE, IN-03 CUMPLE, IN-04 CUMPLE, IN-05 CUMPLE, IN-06 CUMPLE, IN-07 CUMPLE, IN-08 CUMPLE, IN-09 CUMPLE |
 
 ## Casos automaticos: esperado contra obtenido
 
@@ -269,7 +271,7 @@ Temporada completa: 175 pasos. Historias: 16 con 253 pasos. Casos automaticos: 2
 | H15 | Roles y portal | La peticion se rechaza y queda en la bitacora; el F1 no cambia; Paula no ve Mi equipo (solo el administrador invita). | F1: En diligenciamiento - Intento bloqueado: Paula Colaboradora quiso enviar el F1, asignado a otro usuario de su empresa | 3 | CUMPLE |
 | H07 | Roles y portal | Cada descarga queda en la bitacora; a los 16 minutos el enlace vencio y hay que generar otro (RN-PT-97). | 2 descargas y 1 intento con enlace vencido en la bitacora | 7 | CUMPLE |
 | H08 | Roles y portal | Sin el archivo el acuse no se registra; el pais por pais queda notificado con el acuse de la DI; con los acuses de DI, IL e IM el encargo pasa a Presentado. | Primer intento: Pendiente - etapa Presentado - DI Formulario 120 n.o 1200000012345 - CbC Notificada con el acuse de la DI | 18 | CUMPLE |
-| H09 | Roles y portal | Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa. | Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013 | 4 | CUMPLE |
+| H09 | Roles y portal | Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo con su motivo: holgura negativa o pendientes vencidos del cliente. | Rojos antes: 1 - con holgura negativa: ENC-25-001, ENC-25-007, ENC-25-010, ENC-24-012, ENC-25-013 | 4 | CUMPLE |
 | H10 | Roles y portal | La fecha de presentacion se cuenta en dias habiles y la exposicion sale con su fuente. | Se presenta el 28/09/2026 - $ 3.010.000 | 3 | CUMPLE |
 | NV-A01 | Novedades | Sin motivo no se suspende; con motivo el encargo queda Suspendido, las programaciones pausadas, el worker no dispara nada, el tablero no deja avanzar y el cliente ve "Encargo suspendido". Nada se borra. | Estado: Suspendido - sin motivo bloqueado: 1 - mover tarea: false - disparos del worker: 0 - programaciones activas: 0 - tareas 3 de 3 - cliente ve: "Encargo suspendido: comuniquese con la firma" | 11 | CUMPLE |
 | NV-A02 | Novedades | Antes de reanudar, la socia ve las obligaciones que vencieron con el encargo suspendido, con los dias de retraso y la exposicion, y deja su decision escrita; vuelve a la misma etapa; lo vencido durante la suspension no se dispara solo: se decide una por una y no se duplican tareas. | Etapa: Insumos del cliente - tareas: 4 (antes de decidir 3, duplicadas 0) - omitidas: 0 - vencidas en la suspension: 1 - pendientes por decidir: 0 - ya vencidas al reanudar: DI (94 dias, $ 29.400.000), IL (94 dias, $ 40.400.000), IM (94 dias, $ 40.400.000), CbC (94 dias) - sin decision bloqueado: 1 | 6 | CUMPLE |
@@ -425,6 +427,15 @@ Temporada completa: 175 pasos. Historias: 16 con 253 pasos. Casos automaticos: 2
 | PR-04 | Analisis del prestamo | La tasa queda Rechazada con su motivo, el rango se recalcula con 7 tasas, el analisis queda Desactualizado y Diego lo confirma de nuevo. | Tasa rechazada: Plazo de 6 meses: no es comparable con un prestamo a 36 meses - rango nuevo [5,95 ; 7,10] con 7 tasas | 5 | CUMPLE |
 | PR-05 | Analisis del prestamo | Sin C-EXT la consulta de tasas no corre; la calificacion de riesgo y la confirmacion son del documentador o del gerente, y a Carla el sistema se las bloquea a la vista. | Sin C-EXT: 0 tasas - calificacion: sin registrar - chequeo del prestamo: rojo | 6 | CUMPLE |
 | PR-06 | Analisis del prestamo | Bajo el tope el sistema dice que el prestamo se declara sin documentar; al subir el principal a $ 4.400 millones aparece el bloque de analisis y el chequeo del prestamo, en rojo hasta que se analice. | Bajo el tope: sin analisis - con principal $ 4.400.000.000: chequeo del prestamo en rojo | 5 | CUMPLE |
+| IN-01 | Insumos del cliente y semaforo | El encargo queda activo con su fecha limite de insumos; el aviso al cliente la lleva, sin cifras, y la bitacora la registra. | Fecha limite 31/07/2026 - vencimiento legal 09/09/2026 - aviso con la fecha y sin cifras | 4 | CUMPLE |
+| IN-02 | Insumos del cliente y semaforo | El sistema no activa con esa fecha. Con una anterior al vencimiento legal si, y esa es la que le llega al cliente. | Intento con fecha posterior al vencimiento: no activo - fecha limite 10/08/2026 - vence 09/09/2026 | 6 | CUMPLE |
+| IN-03 | Insumos del cliente y semaforo | El worker avisa el dia siguiente a la fecha; la cartera lista los formularios vencidos por cliente y EMPRESA DEMO queda en amarillo con su motivo. | Semaforo amarillo: 6 pendientes del cliente vencidos (1 d de atraso) - 6 formulario(s) vencido(s) | 5 | CUMPLE |
+| IN-04 | Insumos del cliente y semaforo | Con mas de 5 dias de atraso el semaforo pasa de amarillo a rojo y dice que es por el cliente; el encargo aparece entre los rojos de la cartera. | Rojos antes: 1 - ENC-25-001 rojo: 6 pendientes del cliente con mas de 5 dias de atraso (7 d) - en rojo por el cliente: 6 | 5 | CUMPLE |
+| IN-05 | Insumos del cliente y semaforo | El portal muestra la fecha limite y marca cada formulario vencido. El F2 enviado pasa a manos de la firma y deja de contar como pendiente del cliente. | F2 Enviado - vencidos: de 6 a 5 | 6 | CUMPLE |
+| IN-06 | Insumos del cliente y semaforo | Sin motivo el sistema no cambia la fecha. Con motivo queda la fecha nueva, su historial y el registro en la bitacora; el cliente la ve en su portal con el porque. | Sin motivo: sigue el 28/07/2026 - con motivo: 06/08/2026 - el cliente la ve: si | 7 | CUMPLE |
+| IN-07 | Insumos del cliente y semaforo | El sistema no abre la ventana: la accion es del gerente o de la socia. El intento queda en la bitacora y la fecha no cambia. | Ventana abierta: no - fecha: 28/07/2026 - intento en bitacora: si | 2 | CUMPLE |
+| IN-08 | Insumos del cliente y semaforo | El F1 devuelto recibe 5 dias habiles para corregirse y no cuenta entre los vencidos; los formularios que el cliente nunca entrego si. | F1 Devuelto con plazo hasta el 18/08/2026 - vencidos: 5 (igual que antes de devolver) | 5 | CUMPLE |
+| IN-09 | Insumos del cliente y semaforo | Los cuatro valores se ven con su fuente. El cambio queda en el borrador del AG 2026, a la espera de la socia; el AG 2025, ya aprobado, no cambia. | AG 2026: 20 dias habiles (Borrador, editado por Laura Metodologia) - AG 2025: 30 | 3 | CUMPLE |
 
 ## Ampliaciones hechas a la maqueta
 
@@ -475,6 +486,7 @@ Temporada completa: 175 pasos. Historias: 16 con 253 pasos. Casos automaticos: 2
 - CU-78: Rol C-INV del requerimiento y RN-PT-98 (vencimiento obligatorio). El invitado no descarga entregables, no carga acuses ni archivos sueltos y solo abre lo que el mismo adjunto en su seccion.
 - CU-79: Roles T-ADM y T-SOP del requerimiento. Criterio de la maqueta, por confirmar con la firma: el bloqueo exige motivo y solo lo hace el administrador de plataforma; a quien se invita lo sigue decidiendo el administrador de cada empresa.
 - CU-80: Base: Estatuto Tributario, art. 260-4, num. 1, lit. a (principal, plazo, calificacion de riesgo, garantia, solvencia del deudor y tasa); el rango se calcula como el de los margenes (DUR 1.2.2.2.4.5). Decision del usuario: con la tasa fuera del rango el sistema solo avisa y no calcula ajuste. Propuesta de la maqueta, por validar con la firma: la fuente de las tasas comparables y la forma del sustento.
+- CU-81: Base: nota 13, seccion 9 (semaforo del encargo: pendientes vencidos del cliente) y RF-RPT-05 (umbrales configurables). El requerimiento no dice de donde sale la fecha de cada pendiente. Decision del usuario: una fecha limite de insumos por encargo, que el sistema propone al activar y el gerente o la socia pueden cambiar con motivo. Propuesta de la maqueta, por validar con la firma: los 30 dias habiles del plazo, los 5 dias habiles para corregir un formulario devuelto, el atraso contado en dias calendario y los umbrales de 5 dias.
 
 ## Decisiones y pendientes (E#)
 

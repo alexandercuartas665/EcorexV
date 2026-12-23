@@ -4,7 +4,7 @@
 
 Maqueta: `maqueta/index.html` (abrir en el navegador; pestana **Simulador de casos**). Cada caso restaura el estado base, mueve la interfaz real con un cursor simulado y verifica el resultado esperado. Enlace directo a un caso: `index.html#caso=A01`.
 
-Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **245 de 245 cumplen**.
+Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ultima corrida automatica: **254 de 254 cumplen**.
 
 ## Indice
 
@@ -99,7 +99,7 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | H15 | Roles y portal | La colaboradora no envia lo que no le toca ni administra el equipo | C-COL | - | CUMPLE |
 | H07 | Roles y portal | Entregables: enlace de 15 minutos y descarga en la bitacora | C-ADM | - | CUMPLE |
 | H08 | Roles y portal | El cliente ve el estado por obligacion y carga los acuses | C-ADM | - | CUMPLE |
-| H09 | Roles y portal | Cartera de la socia: etapas, vencimientos y rojo por holgura negativa | T-SOC | - | CUMPLE |
+| H09 | Roles y portal | Cartera de la socia: etapas, vencimientos y rojos con su motivo | T-SOC | - | CUMPLE |
 | H10 | Roles y portal | Exposicion por presentar la DI 12 dias habiles tarde | T-GER | - | CUMPLE |
 | NV-A01 | Novedades | El cliente no paga: la socia suspende el encargo | T-SOC | Mario (C-ADM) | CUMPLE |
 | NV-A02 | Novedades | El cliente paga y el encargo se reanuda sin rafaga | T-SOC | - | CUMPLE |
@@ -255,6 +255,15 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 | PR-04 | Analisis del prestamo | Rechazar una tasa comparable recalcula el rango y pide confirmar de nuevo | T-DOC | - | CUMPLE |
 | PR-05 | Analisis del prestamo | Sin autorizacion externa no se traen tasas, y Calidad no puede analizar ni confirmar | T-DOC | Carla (T-QA) | CUMPLE |
 | PR-06 | Analisis del prestamo | Un prestamo bajo el tope no lleva analisis de tasa; si el principal lo supera, aparece | T-DOC | - | CUMPLE |
+| IN-01 | Insumos del cliente y semaforo | Al activar, el sistema propone la fecha limite de insumos y el cliente la recibe en el aviso | T-GER | - | CUMPLE |
+| IN-02 | Insumos del cliente y semaforo | La fecha limite de insumos no puede pasar del vencimiento legal | T-GER | - | CUMPLE |
+| IN-03 | Insumos del cliente y semaforo | Pasa la fecha limite y el cliente no ha entregado: el encargo queda en amarillo | T-SOC | - | CUMPLE |
+| IN-04 | Insumos del cliente y semaforo | Mas de cinco dias de atraso del cliente: el encargo pasa a rojo | T-SOC | - | CUMPLE |
+| IN-05 | Insumos del cliente y semaforo | El cliente ve su fecha limite y que tiene vencido; lo que envia deja de contarle | C-ADM | - | CUMPLE |
+| IN-06 | Insumos del cliente y semaforo | Mover la fecha limite exige motivo y el cliente ve la fecha nueva | T-GER | Mario (C-ADM) | CUMPLE |
+| IN-07 | Insumos del cliente y semaforo | Solo el gerente o la socia mueven la fecha limite | T-DOC | - | CUMPLE |
+| IN-08 | Insumos del cliente y semaforo | Un formulario devuelto despues de la fecha no nace vencido | T-GER | - | CUMPLE |
+| IN-09 | Insumos del cliente y semaforo | Los umbrales del semaforo son parametros del ano | T-MET | - | CUMPLE |
 
 ## Alta y configuracion
 
@@ -1961,12 +1970,12 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 
 **Resultado obtenido:** CUMPLE - Primer intento: Pendiente - etapa Presentado - DI Formulario 120 n. 1200000012345 - CbC Notificada con el acuse de la DI
 
-### H09 - Cartera de la socia: etapas, vencimientos y rojo por holgura negativa
+### H09 - Cartera de la socia: etapas, vencimientos y rojos con su motivo
 
 - **Lo hace:** Sofia Socia (T-SOC)
 - **Contexto:** La socia mira la cartera y adelanta el reloj 40 dias.
 - **Asi arranca:** estado base de la maqueta.
-- **Esperado:** Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.
+- **Esperado:** Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo con su motivo: holgura negativa o pendientes vencidos del cliente.
 
 **Pasos** (una accion visible por paso; "mirar" = solo se observa):
 
@@ -4949,6 +4958,159 @@ Fecha simulada base: 15/07/2026 (AG 2025, UVT 2025 = 49.799). Resultado de la ul
 5. El chequeo del prestamo aparece en rojo: faltan las tasas comparables (mirar)
 
 **Resultado obtenido:** CUMPLE - Bajo el tope: sin analisis - con principal $ 4.400.000.000: chequeo del prestamo en rojo
+
+## Insumos del cliente y semaforo
+
+### IN-01 - Al activar, el sistema propone la fecha limite de insumos y el cliente la recibe en el aviso
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Andres activa el encargo que creo en Borrador. La ventana de activar trae la fecha limite para que el cliente entregue su informacion.
+- **Asi arranca:** Andres ya creo en Borrador el encargo de NUEVA DEMO EXPORT S.A.S. (caso A01 completo).
+- **Esperado:** El encargo queda activo con su fecha limite de insumos; el aviso al cliente la lleva, sin cifras, y la bitacora la registra.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el encargo en Borrador
+2. Pulsar Activar: el sistema propone la fecha limite de insumos
+3. Leer el aviso al cliente: lleva la fecha limite, sin cifras (mirar)
+4. Confirmar la activacion: la ficha muestra la fecha limite
+
+**Resultado obtenido:** CUMPLE - Fecha limite 31/07/2026 - vencimiento legal 09/09/2026 - aviso con la fecha y sin cifras
+
+### IN-02 - La fecha limite de insumos no puede pasar del vencimiento legal
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** Andres quiere darle mas tiempo al cliente y escribe una fecha posterior al vencimiento de la declaracion.
+- **Asi arranca:** Andres ya creo en Borrador el encargo de NUEVA DEMO EXPORT S.A.S. (caso A01 completo).
+- **Esperado:** El sistema no activa con esa fecha. Con una anterior al vencimiento legal si, y esa es la que le llega al cliente.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir el encargo en Borrador
+2. Pulsar Activar: la ventana trae la fecha propuesta
+3. Escribir una fecha posterior al vencimiento legal
+4. Confirmar: el sistema no activa el encargo
+5. Escribir una fecha anterior al vencimiento: el aviso al cliente la toma
+6. Confirmar la activacion
+
+**Resultado obtenido:** CUMPLE - Intento con fecha posterior al vencimiento: no activo - fecha limite 10/08/2026 - vence 09/09/2026
+
+### IN-03 - Pasa la fecha limite y el cliente no ha entregado: el encargo queda en amarillo
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** La fecha limite de insumos de EMPRESA DEMO es el 28 de julio. Sofia adelanta el reloj dos semanas y mira que clientes siguen sin entregar.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El worker avisa el dia siguiente a la fecha; la cartera lista los formularios vencidos por cliente y EMPRESA DEMO queda en amarillo con su motivo.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Ir a Cartera: ningun cliente tiene formularios vencidos
+2. Adelantar el reloj 14 dias: pasa la fecha limite del 28 de julio
+3. Cerrar el reloj
+4. Ver los pendientes vencidos del cliente (mirar)
+5. Abrir EMPRESA DEMO: amarillo por pendientes vencidos
+
+**Resultado obtenido:** CUMPLE - Semaforo amarillo: 6 pendientes del cliente vencidos (1 d de atraso) - 6 formulario(s) vencido(s)
+
+### IN-04 - Mas de cinco dias de atraso del cliente: el encargo pasa a rojo
+
+- **Lo hace:** Sofia Socia (T-SOC)
+- **Contexto:** EMPRESA DEMO no entrega despues de su fecha limite del 28 de julio. Sofia adelanta el reloj hasta el 4 de agosto.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Con mas de 5 dias de atraso el semaforo pasa de amarillo a rojo y dice que es por el cliente; el encargo aparece entre los rojos de la cartera.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Ir a Cartera: un solo encargo en rojo
+2. Adelantar el reloj 20 dias: los pendientes llevan 7 dias de atraso
+3. Cerrar el reloj
+4. Ver los encargos en rojo (mirar)
+5. Abrir EMPRESA DEMO: rojo por el atraso del cliente
+
+**Resultado obtenido:** CUMPLE - Rojos antes: 1 - ENC-25-001 rojo: 6 pendientes del cliente con mas de 5 dias de atraso (7 d) - en rojo por el cliente: 6
+
+### IN-05 - El cliente ve su fecha limite y que tiene vencido; lo que envia deja de contarle
+
+- **Lo hace:** Mario Cliente (C-ADM)
+- **Contexto:** Mario entra a su portal al dia siguiente de la fecha limite: ve la fecha, los formularios vencidos y entrega el F2.
+- **Asi arranca:** La fecha limite de insumos de EMPRESA DEMO (28 de julio) paso ayer y Mario no ha terminado de entregar. Entra Mario (cliente).
+- **Esperado:** El portal muestra la fecha limite y marca cada formulario vencido. El F2 enviado pasa a manos de la firma y deja de contar como pendiente del cliente.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Mirar el portal: la fecha limite paso y hay formularios vencidos (mirar)
+2. Abrir el F2, vencido hace 1 dia
+3. Completar el formulario con el relleno de ejemplo
+4. Pulsar Enviar a la firma
+5. Marcar la declaracion de veracidad y confirmar: el F2 ya no esta vencido
+6. Volver a Mis encargos: queda un formulario vencido menos
+
+**Resultado obtenido:** CUMPLE - F2 Enviado - vencidos: de 6 a 5
+
+### IN-06 - Mover la fecha limite exige motivo y el cliente ve la fecha nueva
+
+- **Lo hace:** Andres Gerente (T-GER) - **Relevo:** Mario (C-ADM)
+- **Contexto:** El cliente cierra sus estados financieros el 31 de julio y pidio plazo. Andres mueve la fecha limite de insumos del 28 de julio al 6 de agosto.
+- **Asi arranca:** EMPRESA DEMO tiene fecha limite de insumos el 28 de julio y seis formularios por entregar.
+- **Esperado:** Sin motivo el sistema no cambia la fecha. Con motivo queda la fecha nueva, su historial y el registro en la bitacora; el cliente la ve en su portal con el porque.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO: la fecha limite esta en el panel
+2. Pulsar Cambiar la fecha limite
+3. Escribir la fecha nueva: 6 de agosto
+4. Guardar sin motivo: el sistema no cambia la fecha
+5. Escribir el motivo
+6. Guardar: fecha nueva con su historial
+7. Ahora entra Mario (administrador del cliente): ve la fecha nueva y el motivo
+
+**Resultado obtenido:** CUMPLE - Sin motivo: sigue el 28/07/2026 - con motivo: 06/08/2026 - el cliente la ve: si
+
+### IN-07 - Solo el gerente o la socia mueven la fecha limite
+
+- **Lo hace:** Diego Documentador (T-DOC)
+- **Contexto:** Diego (documentador) intenta mover la fecha limite de insumos de un encargo.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** El sistema no abre la ventana: la accion es del gerente o de la socia. El intento queda en la bitacora y la fecha no cambia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir EMPRESA DEMO: la fecha limite esta a la vista
+2. Pulsar Cambiar la fecha limite: el sistema no lo deja
+
+**Resultado obtenido:** CUMPLE - Ventana abierta: no - fecha: 28/07/2026 - intento en bitacora: si
+
+### IN-08 - Un formulario devuelto despues de la fecha no nace vencido
+
+- **Lo hace:** Andres Gerente (T-GER)
+- **Contexto:** DEMO ENSAMBLES envio el F1 a tiempo. Andres lo revisa despues de la fecha limite y lo devuelve con una observacion.
+- **Asi arranca:** La fecha limite de insumos de DEMO ENSAMBLES (6 de agosto) paso hace cuatro dias. El cliente habia enviado el F1 a tiempo; los demas formularios siguen sin entregar.
+- **Esperado:** El F1 devuelto recibe 5 dias habiles para corregirse y no cuenta entre los vencidos; los formularios que el cliente nunca entrego si.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Abrir DEMO ENSAMBLES - Formularios: el F1 llego a tiempo, los demas estan vencidos
+2. Abrir el F1 enviado
+3. Pulsar Devolver
+4. Escribir la observacion y confirmar: el F1 vuelve al cliente con plazo propio
+5. Abrir el Resumen: el F1 no cuenta entre los vencidos
+
+**Resultado obtenido:** CUMPLE - F1 Devuelto con plazo hasta el 18/08/2026 - vencidos: 5 (igual que antes de devolver)
+
+### IN-09 - Los umbrales del semaforo son parametros del ano
+
+- **Lo hace:** Laura Metodologia (T-MET)
+- **Contexto:** Laura revisa los plazos y umbrales de los insumos del cliente y ajusta el plazo del ano que esta en borrador.
+- **Asi arranca:** estado base de la maqueta.
+- **Esperado:** Los cuatro valores se ven con su fuente. El cambio queda en el borrador del AG 2026, a la espera de la socia; el AG 2025, ya aprobado, no cambia.
+
+**Pasos** (una accion visible por paso; "mirar" = solo se observa):
+
+1. Ir a Parametros del ano
+2. Ver los plazos y umbrales de los insumos del cliente, con su fuente (mirar)
+3. Cambiar el plazo de insumos del AG 2026 a 20 dias habiles
+
+**Resultado obtenido:** CUMPLE - AG 2026: 20 dias habiles (Borrador, editado por Laura Metodologia) - AG 2025: 30
 
 ## Actores
 

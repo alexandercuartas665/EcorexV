@@ -2,7 +2,7 @@
 
 > SIMULACION: modulo en diseno, no construido. Banco de casos del manual simulado (`manual/index.html`), tomado de la
 > ficha `17 - Hand-off manual simulado Precios de Transferencia` del vault (olas 0 a 7) mas los casos propios de la maqueta.
-> Datos ficticios. Los 245 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
+> Datos ficticios. Los 254 casos automaticos del simulador de la maqueta estan en `CASOS-SIMULADOR-MAQUETA.md`.
 
 ## Actores
 
@@ -37,7 +37,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-06 | Registrar el cliente con NIT y DV validado | Gerente (T-GER) | Firma | cliente creado; un DV que no cumple el modulo 11 de la DIAN no deja seguir. | B01 | A01 |
 | CU-07 | Registrar vinculados del exterior, uno en jurisdiccion no cooperante | Gerente (T-GER) | Firma | el vinculado en JNC queda marcado y cambia los topes que aplican. | B02 | A01, B01 |
 | CU-08 | Crear el encargo | Gerente (T-GER) | Firma | encargo ENC-AA-NNN en Borrador, con obligaciones, vencimiento, semaforo, flujos programados, el arbol provisional del documento y la lista de insumos. | B03 | A01, A06 |
-| CU-09 | Activar el encargo y avisar al cliente | Socio (T-SOC) | Firma | biblioteca anclada (RN-PT-04), aviso al contacto del cliente sin cifras ni vinculados (RN-PT-96) y tarjetas en el tablero. | B04 | A07, F04 |
+| CU-09 | Activar el encargo y avisar al cliente | Socio (T-SOC) | Firma | biblioteca anclada (RN-PT-04), fecha limite de insumos del cliente, aviso al contacto del cliente sin cifras ni vinculados (RN-PT-96) y tarjetas en el tablero. | B04 | A07, F04 |
 | CU-10 | Primer ingreso del cliente: invitacion, contrasena, segundo factor y que le falta | Administrador del cliente (C-ADM) | Cliente | con la invitacion vigente (72 h), su contrasena, un segundo factor registrado en su telefono y la autorizacion de datos entra al portal y ve cuantos formularios le faltan. | B05 | H03, H04, C01, H01 |
 | CU-11 | Invitar a colaboradores y externos con vencimiento | Administrador del cliente (C-ADM) | Firma, Cliente | el administrador del cliente invita por encargo y por secciones; sin fecha de vencimiento un externo no se invita (RN-PT-98); la firma no invita, pero ve los accesos. | B06 | H05, C05 |
 | CU-12 | El cliente solo ve lo suyo | Colaborador del cliente (C-COL) | Cliente | solo los encargos que le asignaron, tres pestanas, solo sus secciones; una URL de otro cliente devuelve 403 y queda registrada. | B07 | H01, H06, PC06 |
@@ -128,7 +128,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 |---|---|---|---|---|---|---|
 | CU-44 | Estado por obligacion y acuses | Administrador del cliente (C-ADM) | Cliente | el cliente carga el archivo del acuse de cada obligacion, con su numero y su fecha; el sistema verifica que corresponda (formulario, NIT, ano y version publicada). Con todos, cada obligacion queda Presentada y el pais por pais Notificado con el acuse de la declaracion; el encargo sigue Entregado hasta que la socia lo cierre (CU-75). | H01 | H08 |
 | CU-45 | Calcular la exposicion por presentar tarde | Socio (T-SOC) | Firma | sancion con fechas, base, tarifa, minimo, tope que limito, reduccion del art. 640 del ET y norma; los dias pueden contarse calendario o habiles. Es una estimacion de exposicion, no una liquidacion. | H02 | G04, H10 |
-| CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | cartera con encargos por color, barras por etapa, vencimientos de 6 semanas y rojos con su motivo; el encargo en riesgo se encuentra con un clic. | H03 | H02, H09, B03 |
+| CU-46 | Cartera: semaforos y vencimientos | Socio (T-SOC) | Firma | cartera con encargos por color, barras por etapa, vencimientos de 6 semanas, rojos con su motivo y pendientes vencidos del cliente; el encargo en riesgo se encuentra con un clic. | H03 | H02, H09, B03 |
 | CU-47 | Bitacora de mejora continua | Calidad (T-QA), Metodologia (T-MET) y Socio (T-SOC) | Configuracion | el mismo tipo de hallazgo en tres encargos genera una alerta y una propuesta de cambio; metodologia la acepta, la socia la aprueba y sube la version de la biblioteca. | H04 | G10 |
 | CU-48 | Programar los flujos y dejarlos correr | Gerente (T-GER) | Firma | cada obligacion dispara su flujo N dias antes del vencimiento y crea la tarjeta en el tablero. | - | F01, F02, F06, F07, TP01 |
 | CU-55 | Constructor: codigo estable y destino de cada campo del catalogo | Gerente (T-GER) | Firma | los ocho formularios (F1 a F6, MAT y F-C3) viven en el constructor con codigo FORX-201 a FORX-208; cada campo tiene clave estable formulario.seccion.campo y su destino en el documento. | - | U01, F07 |
@@ -137,6 +137,7 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | CU-68 | Notificacion del pais por pais | Documentador (T-DOC) | Firma | toda entidad del grupo notifica quien presenta el pais por pais: en las casillas 37 a 44 del F120 si declara, o por correo a la DIAN si no. Si la que presenta es la propia entidad, la notificacion lleva sus datos. | - | CB03, CB04, CB05, MC02, MC03, MC05 |
 | CU-70 | Hora Colombia y UTC en la bitacora y en la presentacion | Gerente (T-GER) | Firma | cada evento guarda la hora; se muestra en hora Colombia (UTC-5) o en UTC. El vencimiento legal es una fecha del calendario colombiano, sin hora. | - | OP04, OP05 |
 | CU-75 | Cerrar el encargo; el archivo llega solo | Socia (T-SOC) | Firma | con el acuse de todas las obligaciones y sin hallazgos por resolver, la socia del encargo lo cierra: queda en solo consulta, el sistema lo archiva a los 30 dias y lo conserva 10 anos desde el cierre. Los dos plazos son parametros. | - | ES-02, ES-03 |
+| CU-81 | Fecha limite de insumos y pendientes vencidos del cliente | Gerente (T-GER) | Firma, Cliente | cada encargo tiene una fecha limite para que el cliente entregue su informacion. Pasada esa fecha, lo que siga en manos del cliente cuenta como pendiente vencido y cambia el semaforo: amarillo con alguno vencido, rojo con mas de cinco dias de atraso. | - | IN-01, IN-02, IN-03, IN-04, IN-05, IN-06, IN-07, IN-08, IN-09 |
 
 ## Simulaciones del manual (temporada completa e historias)
 
@@ -160,4 +161,4 @@ Perfiles: **Configuracion**, **Firma**, **Cliente**.
 | H15 | historia | Informe maestro y pais por pais | Firma | 30 |
 | H16 | historia | Entregables y operacion | Firma | 17 |
 
-Ademas, los 245 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).
+Ademas, los 254 casos automaticos de la maqueta tienen su simulacion paso a paso con veredicto (ver `RESULTADOS-CASOS.md`).

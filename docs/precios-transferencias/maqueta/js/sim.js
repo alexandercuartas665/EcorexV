@@ -1699,7 +1699,7 @@
     pasos: [['Abrir el encargo con el hallazgo', '[data-act="closeHallazgo"]', function () { X.open('enc-4', 'resumen'); }], ['Intentar cerrarlo', '[data-act="closeHallazgo"]', function () { X.click('[data-act="closeHallazgo"]'); }]],
     check: function () { var e = M.enc('enc-4'), x = e.hallazgos[0]; return [M.F.nvBloq >= 1 && x.estado === 'Abierto' && nvBitE(e, 'segregaci'), 'Hallazgo: ' + x.estado + ' \u00b7 intento registrado: ' + (nvBitE(e, 'segregaci') ? 's\u00ed' : 'no')]; } });
 
-  function campoF3() { return M.$$('input.in[data-on]').filter(function (i) { return i.type === 'text' && !i.readOnly && !i.disabled; })[0]; }
+  function campoF3() { return M.$$('input.in[data-on]').filter(function (i) { return i.type === 'text' && !i.readOnly && !i.disabled && i.getClientRects().length > 0; })[0]; }
   caso({ id: 'NV-D07', g: 'Novedades', t: 'La sesi\u00f3n vence mientras se diligencia', actor: 'c-adm', d: 'Mario escribe parte del F3 y se va. La sesi\u00f3n vence a los 15 minutos de inactividad y \u00e9l vuelve a los 40.', esperado: 'El autoguardado conserva lo escrito y se recupera al volver; el formulario no se env\u00eda incompleto.',
     pasos: [
       ['Abrir el F3', '#tab-portal [data-penc="enc-1"] [data-form="F3"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F3"]'); }],

@@ -22,10 +22,11 @@ public interface IMarketingStatusViewRecorder
 {
     /// <summary>
     /// Cuenta la vista de <paramref name="viewerJid"/> sobre el estado <paramref name="messageId"/> de la linea.
-    /// Requiere la empresa activa (el webhook la fija con el nombre de la instancia).
+    /// Requiere la empresa activa (el webhook la fija con el nombre de la instancia). <paramref name="viewerPn"/> es el
+    /// jid telefonico del lector cuando WhatsApp lo mando con id privado (@lid) y Evolution conoce la pareja.
     /// </summary>
     Task<StatusViewOutcome> RegistrarAsync(Guid lineId, string messageId, string viewerJid, DateTimeOffset? vistoAtUtc,
-        CancellationToken ct = default);
+        string? viewerPn = null, CancellationToken ct = default);
 }
 
 public sealed class MarketingStatusViewRecorder : IMarketingStatusViewRecorder
@@ -45,7 +46,7 @@ public sealed class MarketingStatusViewRecorder : IMarketingStatusViewRecorder
     }
 
     public async Task<StatusViewOutcome> RegistrarAsync(Guid lineId, string messageId, string viewerJid, DateTimeOffset? vistoAtUtc,
-        CancellationToken ct = default)
+        string? viewerPn = null, CancellationToken ct = default)
     {
         if (_tenant.TenantId is not Guid tenantId) { return StatusViewOutcome.SinTenant; }
         messageId = (messageId ?? string.Empty).Trim();
@@ -70,9 +71,19 @@ public sealed class MarketingStatusViewRecorder : IMarketingStatusViewRecorder
             .Contains(messageId, StringComparer.Ordinal));
         if (pub is null) { return StatusViewOutcome.SinPublicacion; }
 
-        var ya = await _db.MarketingPublicationViews.AsNoTracking()
-            .AnyAsync(v => v.PublicationId == pub.Id && v.ViewerJid == viewerJid, ct);
-        if (ya) { return StatusViewOutcome.Duplicada; }
+        var telefono = TelefonoDe(NormalizarJid(viewerPn)) ?? TelefonoDe(viewerJid);
+        var ya = await _db.MarketingPublicationViews
+            .FirstOrDefaultAsync(v => v.PublicationId == pub.Id && v.ViewerJid == viewerJid, ct);
+        if (ya is not null)
+        {
+            // Vista contada antes sin telefono (id privado) y ahora Evolution ya conoce el numero: se completa.
+            if (ya.ViewerPhone is null && telefono is not null)
+            {
+                ya.ViewerPhone = telefono;
+                await _db.SaveChangesAsync(ct);
+            }
+            return StatusViewOutcome.Duplicada;
+        }
 
         var vista = new MarketingPublicationView
         {
@@ -80,7 +91,7 @@ public sealed class MarketingStatusViewRecorder : IMarketingStatusViewRecorder
             PublicationId = pub.Id,
             ExternalMessageId = messageId,
             ViewerJid = viewerJid,
-            ViewerPhone = TelefonoDe(viewerJid),
+            ViewerPhone = telefono,
             VistoAtUtc = vistoAtUtc is DateTimeOffset at && at <= now.AddMinutes(5) ? at : now
         };
         _db.MarketingPublicationViews.Add(vista);

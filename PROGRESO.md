@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-23 - ECOREX.desarrollo: quien vio los estados de WhatsApp, v0.16.525 (ADR-0219, rama feat/estados-quien-ve)
+
+- Union al tronco (v0.16.524). Conflicto solo en esta bitacora. Sin migracion.
+- **Al integrar**: el nombre del Directorio ya no se toma de telefonos de 7 digitos. Un fijo "4445566" coincidia con el
+  final del celular 310 444 5566 y mostraba el nombre de otra persona. Minimo 8 digitos cuando falta el indicativo.
+- Limite conocido: un telefono escrito con espacio entre los 4 ultimos digitos ("300 111 22 33") no se encuentra.
+- **Siguiente**: CI y despliegue solo con el OK del usuario. Los telefonos de los lectores con id privado llegan cuando
+  evo2 use la imagen `evolution-api:2.3.8-ecorex-pn`, que tambien espera su OK.
+
 ## 2026-12-23 - ECOREX.desarrollo: PDF de la factura en la pestana Aprobados, v0.16.524 (rama feat/buzon-aprobados-pdf)
 
 - Union al tronco (v0.16.523) de la rama de ECOREX.soldarco: la primera columna de "Aprobados" trae un boton que abre los
@@ -39,6 +48,19 @@
 - Una factura devuelta con "Rechazar" pierde el vinculo con su tarea y no aparece. Una tarea cerrada a mano por otro
   motivo SI aparece, con ese motivo en la columna Resultado.
 - **Siguiente**: desplegar con el OK del usuario.
+
+## 2026-12-22 - Vistas de estados de WhatsApp en prod + quien las ve (ADR-0219, rama feat/estados-quien-ve)
+
+- Prod corria Evolution 2.3.8 oficial, sin parche: 0 vistas. Se puso la imagen parcheada `evolution-api:2.3.8-ecorex`
+  (16:21 UTC) y se encendio `readStatus=true` en la instancia de la linea 321 (16:42 UTC). Con `readStatus=false`
+  Baileys descarta todo `status@broadcast`, vistos incluidos. Desde entonces llegaron 33 vistas en 9 publicaciones.
+- El parche 2.3.8 (el que corre en prod) queda versionado en `deploy/evolution-patch`.
+- Quien ve: WhatsApp manda casi todos los lectores con id privado (@lid). De 13 lectores solo 2 tenian nombre (por
+  conversacion). El parche ahora agrega `participantPn` (Baileys `lidMapping.getPNForLID`, pareja aprendida al
+  enviar el estado). ECOREX guarda ese telefono (y lo completa en vistas ya contadas) y busca el nombre tambien en
+  el Directorio (contacto de empresa o empresa). Sin migracion.
+- Imagen nueva construida en local: `evolution-api:2.3.8-ecorex-pn` (no desplegada).
+- **Siguiente**: integrar la rama (sin migracion) y, con OK del usuario, cambiar la imagen de evo2 a la `-pn`.
 
 ## 2026-12-22 - ECOREX.desarrollo: la actividad se crea solo al pulsar el boton, v0.16.521 (ADR-0258, rama feat/actividades-crear-al-pulsar)
 

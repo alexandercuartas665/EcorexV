@@ -1,18 +1,18 @@
 #!/usr/bin/env sh
 # Construye Evolution API con el parche ECOREX de vistas de estados de WhatsApp (ADR-0219).
 # Uso (en el host de evo2, con git y docker):
-#   sh build.sh                      -> imagen evolution-api:2.3.7-ecorex
+#   sh build.sh                      -> imagen evolution-api:2.3.8-ecorex
 #   EVO_TAG=2.3.7 EVO_IMAGE=mi/imagen:tag sh build.sh
 set -eu
 
-TAG="${EVO_TAG:-2.3.7}"
+TAG="${EVO_TAG:-2.3.8}"
 IMAGE="${EVO_IMAGE:-evolution-api:${TAG}-ecorex}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
 echo "== Clonando Evolution API $TAG"
-git clone --quiet --depth 1 --branch "$TAG" https://github.com/EvolutionAPI/evolution-api.git "$WORK/evo"
+git -c core.autocrlf=false clone --quiet --depth 1 --branch "$TAG" https://github.com/EvolutionAPI/evolution-api.git "$WORK/evo"
 cd "$WORK/evo"
 
 echo "== Aplicando parche ECOREX (vistas de estados)"

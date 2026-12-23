@@ -395,6 +395,24 @@ public abstract class MarketingModuleTestsBase
                 RemoteJid = "573001112233@s.whatsapp.net",
                 WhatsAppLineId = evoA
             });
+            // Lector con id privado que no ha conversado con la linea pero esta en el Directorio (texto libre).
+            var empresa = new Tercero { TenantId = a, Nombre = "Ferreteria Andina", Tipo = TerceroTipo.Empresa };
+            ctx.Terceros.Add(empresa);
+            ctx.TerceroContactos.Add(new TerceroContacto
+            {
+                TenantId = a,
+                TerceroId = empresa.Id,
+                Nombre = "Mario Pena",
+                Telefono = "+57 310 444 5566"
+            });
+            // Fijo de 7 digitos igual al final del celular de un lector: NO es la misma persona.
+            ctx.TerceroContactos.Add(new TerceroContacto
+            {
+                TenantId = a,
+                TerceroId = empresa.Id,
+                Nombre = "Recepcion",
+                Telefono = "7778899"
+            });
             await ctx.SaveChangesAsync();
             pubId = pub.Id;
         }
@@ -407,6 +425,11 @@ public abstract class MarketingModuleTestsBase
             // La misma persona viendo la segunda parte cuenta una sola vez.
             Assert.Equal(StatusViewOutcome.Duplicada, await rec.RegistrarAsync(evoA, "3EB0BBB222", "573001112233@s.whatsapp.net", null));
             Assert.Equal(StatusViewOutcome.Registrada, await rec.RegistrarAsync(evoA, "3EB0BBB222", "98765432101234@lid", null));
+            // Id privado: primero llega sin telefono; luego Evolution ya conoce la pareja y la vista se completa.
+            Assert.Equal(StatusViewOutcome.Registrada, await rec.RegistrarAsync(evoA, "3EB0AAA111", "11122233344455@lid", null));
+            Assert.Equal(StatusViewOutcome.Duplicada,
+                await rec.RegistrarAsync(evoA, "3EB0BBB222", "11122233344455@lid", null, "573104445566:0@s.whatsapp.net"));
+            Assert.Equal(StatusViewOutcome.Registrada, await rec.RegistrarAsync(evoA, "3EB0AAA111", "573207778899@s.whatsapp.net", null));
             // Id ajeno, parcial, de otra linea o de una publicacion vieja: no cuenta.
             Assert.Equal(StatusViewOutcome.SinPublicacion, await rec.RegistrarAsync(evoA, "NOEXISTE", "573009999999@s.whatsapp.net", null));
             Assert.Equal(StatusViewOutcome.SinPublicacion, await rec.RegistrarAsync(evoA, "3EB0AAA", "573009999999@s.whatsapp.net", null));
@@ -415,9 +438,13 @@ public abstract class MarketingModuleTestsBase
 
             var svc = Svc(ctx, a, ua, new MemFiles(), Ahora);
             var lista = await svc.ListarPublicacionesAsync();
-            Assert.Equal(2, lista.Single(p => p.Id == pubId).Vistas);
+            Assert.Equal(4, lista.Single(p => p.Id == pubId).Vistas);
             var vistas = await svc.ListarVistasAsync(pubId);
-            Assert.Equal(2, vistas.Count);
+            Assert.Equal(4, vistas.Count);
+            Assert.Null(vistas.Single(v => v.Telefono == "573207778899").Nombre);
+            var mario = vistas.Single(v => v.ViewerJid == "11122233344455@lid");
+            Assert.Equal("573104445566", mario.Telefono);
+            Assert.Equal("Mario Pena (Ferreteria Andina)", mario.Nombre);
             var lucia = vistas.Single(v => v.Telefono == "573001112233");
             Assert.Equal("Lucia Rios", lucia.Nombre);
             Assert.Equal("573001112233@s.whatsapp.net", lucia.ViewerJid);
@@ -438,7 +465,7 @@ public abstract class MarketingModuleTestsBase
         }
         await using (var ctx = _fixture.CreateContext(a))
         {
-            Assert.Equal(2, await ctx.MarketingPublicationViews.CountAsync(v => v.PublicationId == pubId));
+            Assert.Equal(4, await ctx.MarketingPublicationViews.CountAsync(v => v.PublicationId == pubId));
         }
     }
 

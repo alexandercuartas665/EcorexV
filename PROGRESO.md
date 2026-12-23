@@ -2,6 +2,35 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-23 (44) - Precios de Transferencia: presentaciones y marcas del manual en su sitio
+
+- **Pedido:** dos presentaciones en HTML (una para la firma y otra para el cliente) con capturas como las del
+  manual, pequenas simulaciones y un vinculo al manual, en un solo archivo cada una, en la carpeta de descargas.
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (presentaciones, fuera del repo: carpeta de descargas del usuario):**
+  - "La firma": 18 laminas, 13 simulaciones, 65 pasos. "El cliente": 16 laminas, 13 simulaciones, 48 pasos.
+  - Cada una es un solo HTML con las capturas dentro; se reproducen solas, con pausa, paso a paso, indice,
+    teclado y vista de una columna en celular. El vinculo al manual abre el publicado en PROYECTOS (pide sesion).
+- **Hallazgo al probarlas:** las marcas rojas del manual estaban corridas respecto al control que senalan
+  (14 a 21 px, y anchos distintos). Tres causas en el capturador: se media con las ventanas a medio abrir (con
+  el panel del navegador oculto las animaciones no avanzan), se media con barra de desplazamiento y se mostraba
+  sin ella, y los elementos pegajosos (barra de simulacion, menu lateral, encabezados fijos de las grillas) se
+  perdian al congelar una pagina desplazada.
+- **Corregido (solo `docs/precios-transferencias/`):**
+  - Capturador (herramienta local, fuera del repo): termina las animaciones antes de medir, captura y muestra
+    sin barras de desplazamiento y deja cada elemento pegajoso donde se veia.
+  - Recaptura completa: **254 de 254 casos cumplen**, 2.688 capturas. Cambian `manual/capturas.js` y los HTML
+    de `manual/capturas/`; `historias.js` y el indice del manual quedan iguales.
+  - Caso NV-D07 (`maqueta/js/sim.js`): tomaba el primer campo de texto de toda la pagina (uno oculto de
+    Parametros) en vez del campo visible del formulario abierto; ahora solo mira campos visibles.
+- **Comprobado:** 5.290 de 5.290 marcas coinciden con su control (a 1,5 px) en las 2.688 capturas; en las
+  presentaciones, 292 de 292; leyendas cruzadas contra el control marcado; archivos en ASCII y sin datos sensibles.
+- **Subido a PROYECTOS (con OK expreso del usuario):** maqueta `precios-transferencia` v7, 2.732 archivos, por la
+  API de plataforma (respuesta 201). Paquete revisado antes de subir (sin nombre de la firma, tokens ni rutas
+  privadas). No se pudo abrir la version publicada para comprobarla: pide sesion iniciada. El cerebro no se toco.
+- **No hecho:** el vault no se toco.
+- **Siguiente:** que el usuario abra la v7 en PROYECTOS y validar las presentaciones con la firma.
+
 ## 2026-12-22 (43) - Precios de Transferencia: semaforo completo (pendientes vencidos del cliente)
 
 - **Pedido:** el usuario eligio "Hacer el semaforo completo" antes de subir la maqueta, y "Una fecha por encargo"

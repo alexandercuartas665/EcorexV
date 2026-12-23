@@ -3,6 +3,8 @@
 Fecha: 2026-12-21. Version auditada: maqueta v5 (commit 9327e037), la misma que esta
 publicada en la empresa de pruebas.
 
+Nota del 2026-12-22: la publicada ya es la v6, con las correcciones de la seccion 10.
+
 Alcance: la maqueta (`maqueta/`), el manual y su simulador de pasos (`manual/`), los 174
 casos automaticos, la temporada t1 (124 pasos) y las 16 historias (220 pasos), contra el
 requerimiento del vault (Capa 12, notas 02 a 22 y Marco Legal) y contra fuentes publicas
@@ -1551,4 +1553,5 @@ Queda pendiente:
 - **Diferencias declaradas que siguen**: RN-PT-31 (solo bloquea por el Tax ID), el informe
   local cuando la DI nace solo por JNC (S1-13) y el caso NV-B01.
 - El vault no se toco.
-- PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.
+- PROYECTOS quedo en la v6 el 2026-12-22 (subida con OK del usuario, 2.732 archivos): trae todas las
+  correcciones de esta seccion y el semaforo completo. Falta que el usuario la abra y la revise.

@@ -18,11 +18,14 @@
   - Manual regenerado: recaptura completa, **254 de 254 casos cumplen**, 2.688 capturas, 81 casos de uso.
 - **Comprobado:** auditor de pasos y roles en 0; 0 desajustes entre leyendas y marcas; 0 iconos fuera de
   tamano; archivos en ASCII y sin datos sensibles.
-- **No hecho:** PROYECTOS sigue en v5 (no se subio nada). El vault no se toco.
+- **Subido a PROYECTOS (con OK expreso del usuario):** maqueta `precios-transferencia` v6, 2.732 archivos, por la
+  API de plataforma. Paquete revisado antes de subir (sin nombre de la firma, tokens ni rutas privadas). No se
+  pudo abrir la version publicada para comprobarla: pide sesion iniciada. El cerebro no se toco.
+- **No hecho:** el vault no se toco.
 - **Decisiones propias (revisables):** 30 dias habiles desde que se piden los formularios, con tope en el ultimo
   dia que deja los dias de elaboracion antes del vencimiento; 5 dias habiles para corregir; atraso en dias
   calendario; el hallazgo B sigue en amarillo; los recordatorios de RN-PT-24 siguen sobre el vencimiento legal.
-- **Siguiente:** subir la v6 a PROYECTOS, solo con OK expreso.
+- **Siguiente:** que el usuario abra la v6 en PROYECTOS y validar con la firma las decisiones propias.
 
 ## 2026-12-22 (42) - Precios de Transferencia: menores de la auditoria
 

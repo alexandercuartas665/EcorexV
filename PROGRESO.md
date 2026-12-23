@@ -2,6 +2,28 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 (43) - Precios de Transferencia: semaforo completo (pendientes vencidos del cliente)
+
+- **Pedido:** el usuario eligio "Hacer el semaforo completo" antes de subir la maqueta, y "Una fecha por encargo"
+  para saber cuando vence un pendiente del cliente.
+- **Agentes:** Claude Fable 5.2 (sesion precios-transferencias-docs), sin subagentes.
+- **Hecho (commit 348cfd66 maqueta + el de manual y docs, solo `docs/precios-transferencias/`):**
+  - Fecha limite de insumos por encargo: el sistema la propone al activar, va en el aviso al cliente, en el
+    panel, en la bitacora y en el portal. El gerente o la socia la cambian con motivo.
+  - Semaforo: amarillo con algun formulario vencido en manos del cliente y rojo con mas de 5 dias de atraso,
+    ademas de la holgura y los hallazgos. Cartera con la lista de pendientes vencidos por cliente.
+  - El proceso diario avisa el dia siguiente a la fecha. Un formulario devuelto por la firma tiene plazo propio.
+  - Plazos y umbrales como parametros del ano (RF-RPT-05), con su fuente.
+  - Casos IN-01 a IN-09 y caso de uso CU-81; temporada, historias h2, h3 y h11 y caso H09 ajustados.
+  - Manual regenerado: recaptura completa, **254 de 254 casos cumplen**, 2.688 capturas, 81 casos de uso.
+- **Comprobado:** auditor de pasos y roles en 0; 0 desajustes entre leyendas y marcas; 0 iconos fuera de
+  tamano; archivos en ASCII y sin datos sensibles.
+- **No hecho:** PROYECTOS sigue en v5 (no se subio nada). El vault no se toco.
+- **Decisiones propias (revisables):** 30 dias habiles desde que se piden los formularios, con tope en el ultimo
+  dia que deja los dias de elaboracion antes del vencimiento; 5 dias habiles para corregir; atraso en dias
+  calendario; el hallazgo B sigue en amarillo; los recordatorios de RN-PT-24 siguen sobre el vencimiento legal.
+- **Siguiente:** subir la v6 a PROYECTOS, solo con OK expreso.
+
 ## 2026-12-22 (42) - Precios de Transferencia: menores de la auditoria
 
 - **Pedido:** el usuario eligio "Seguir con los menores" (los detalles pequenos que quedaban de la auditoria).

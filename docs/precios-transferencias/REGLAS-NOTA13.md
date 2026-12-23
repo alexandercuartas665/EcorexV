@@ -59,6 +59,8 @@ Convencion: "S" es el grupo nuevo del simulador, **Reglas de la nota 13** (casos
 
 - **Ajuste del 2026-12-22 (RN-PT-01, 02 y 31; semaforo).** Parametros muestra tambien el dia habil y el umbral del pais por pais, la UVT de sanciones y la sancion minima, cada uno con su fuente (RN-PT-01). Una tarifa de sancion cambiada exige la norma que la respalda antes de aprobar (RN-PT-02), y la segregacion mira a todos los que editaron el borrador. Diferencias declaradas: RN-PT-31 pide Tax ID, pais y ciudad y la maqueta solo bloquea por el Tax ID; el semaforo de la nota 13 (seccion 9) cuenta los pendientes vencidos y el de la maqueta no. Caso A09 ajustado.
 
+- **Ajuste del 2026-12-22 (semaforo, seccion 9; RF-RPT-05).** El semaforo ya cuenta los pendientes vencidos del cliente: amarillo con alguno vencido y rojo con alguno de mas de 5 dias de atraso, ademas de la holgura y los hallazgos. La fecha contra la que se mide es una fecha limite de insumos por encargo, que el sistema propone al activar y el gerente o la socia pueden cambiar con motivo (decision del usuario). Los plazos y umbrales son parametros del ano, con valores de ejemplo por validar con la firma. Queda sin efecto la diferencia declarada en el ajuste anterior sobre el semaforo. Casos IN-01 a IN-09.
+
 ## 3. Resultado
 
 Ver `AUDITORIA-SIMULACIONES.md` (actualizacion 11) y `PROGRESO.md` (26): casos nuevos, auditor y manual.

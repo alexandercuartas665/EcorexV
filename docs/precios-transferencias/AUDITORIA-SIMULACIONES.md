@@ -580,3 +580,25 @@ Cruce contra las notas de la Capa 12 del vault:
 - Revision visual: las 2.627 capturas recorridas, 0 iconos fuera de tamano.
 - Pendiente: nada de las simulaciones; quedan las diferencias declaradas frente al
   requerimiento (semaforo, RN-PT-31, informe local por JNC).
+
+## (25) 2026-12-22 - Semaforo completo: pendientes vencidos del cliente
+
+- Motivo: el usuario eligio "Hacer el semaforo completo" y "Una fecha por encargo".
+- Temporada: mismos 175 pasos. La activacion muestra la fecha limite propuesta (29 de
+  julio); los saltos al 3 y al 10 de agosto dicen que el reloj aviso el vencimiento de la
+  fecha de otros encargos de ejemplo; la cartera final dice por que casi todos estan en
+  rojo.
+- Historias: h2 (la activacion trae la fecha), h3 (el cliente la ve en su portal) y h11
+  (cartera: un rojo y dos amarillos al 25 de julio; los ocho en rojo al 3 de septiembre,
+  cada uno con su motivo). 253 pasos en las 16.
+- Casos nuevos: IN-01 a IN-09 (43 pasos): propuesta al activar, tope del vencimiento legal,
+  amarillo, rojo, portal del cliente, cambio con motivo, bloqueo por rol, formulario
+  devuelto y parametros. H09 con titulo y esperado ajustados. Total 254.
+- Resultado: 254 de 254 cumplen; auditor de pasos y roles, 0 fallas (a 1440x900).
+- Recaptura completa: temporada 175, historias 253, casos 3.877 pasos; 2.688 capturas.
+- "Por que": 271 entradas (9 nuevas); corregidos los textos del semaforo en h2, h3, h11,
+  t1, H02 y H09.
+- Cruce leyendas contra marcas: 0 desajustes en los 81 casos de uso.
+- Revision visual: las 2.688 capturas recorridas, 0 iconos fuera de tamano.
+- Pendiente: nada de las simulaciones; los plazos y umbrales quedan por validar con la
+  firma.

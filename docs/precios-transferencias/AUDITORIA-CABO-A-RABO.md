@@ -24,8 +24,9 @@ arregla. No se modifico la maqueta, el manual ni el vault.
 > Actualizacion 2026-12-22: ya se corrigieron en la maqueta los pasos 2 a 7 del orden
 > sugerido (temas 3.1 a 3.10 y 3.12 a 3.14), el informe maestro, el pais por pais y la
 > biblioteca (S6-18 y S6-19), el tema 3.11 (calidad, estados y roles), los restos del
-> manual con el analisis propio del prestamo (S6-06) y, en el ultimo bloque, los menores
-> (severidad C y los B sueltos). El manual se regenero con todo eso. El detalle esta en la
+> manual con el analisis propio del prestamo (S6-06), los menores (severidad C y los B
+> sueltos) y, en el ultimo bloque, el semaforo completo (S1-15: cuenta los pendientes
+> vencidos del cliente). El manual se regenero con todo eso. El detalle esta en la
 > seccion 10. De los 14 temas de la seccion 3 no queda ninguno abierto. Quedan las
 > diferencias declaradas frente al requerimiento, lo que hay que validar con la firma y
 > el vault.
@@ -666,8 +667,8 @@ Lo que se comprobo y esta bien (el detalle, con cifras recalculadas, va en cada 
 
 Hecho hasta ahora: los pasos 2, 3, 4, 5, 6 y 7; de lo que el 7 dejo pendiente, el
 informe maestro, el pais por pais y la biblioteca; el tema 3.11 (calidad, estados y
-roles); los restos del manual con el analisis propio del prestamo; y los menores (ver
-seccion 10). Lo demas sigue siendo la propuesta.
+roles); los restos del manual con el analisis propio del prestamo; los menores; y el
+semaforo completo (ver seccion 10). Lo demas sigue siendo la propuesta.
 
 1. **Decidir** los 12 puntos de la seccion 7 (una conversacion con la firma).
 2. **Controles que protegen la emision** (temas 3.1 a 3.4 y 3.13): compuertas con su
@@ -1484,5 +1485,70 @@ Queda pendiente:
   tasas del prestamo y forma del sustento, capas C1, C2, C3 y C5, reglas del cierre y del
   archivo, alcance de los roles nuevos) y la regla del informe local por JNC (S1-13).
 - La maqueta sigue analizando con el F-C3 un solo tipo de operacion por encargo.
+- El vault no se toco.
+- PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.
+
+### 2026-12-22 - Semaforo completo: pendientes vencidos del cliente (commit 348cfd66) y manual regenerado
+
+A pedido del usuario ("Hacer el semaforo completo") se cerro la diferencia declarada
+S1-15: el semaforo del encargo cuenta ahora los pendientes vencidos del cliente, como pide
+la nota 13 (seccion 9). El requerimiento no dice de donde sale la fecha de cada pendiente;
+el usuario decidio: "Una fecha por encargo".
+
+Como quedo:
+
+- **Fecha limite de insumos**: al activar el encargo el sistema propone una sola fecha
+  para que el cliente entregue su informacion, dice como la calculo y la escribe en el
+  aviso al cliente (sin cifras). Queda en el panel del encargo, en la bitacora y en el
+  portal del cliente.
+- **Pendiente vencido**: un formulario que aplica y sigue en manos del cliente (Pendiente,
+  En diligenciamiento o Devuelto) despues de esa fecha. Lo enviado deja de contar: desde
+  ahi el tiempo es de la firma.
+- **Semaforo**: amarillo si hay algun pendiente vencido; rojo si alguno lleva mas de 5
+  dias de atraso. Se suman a la holgura y a los hallazgos A o B. El color siempre dice su
+  motivo.
+- **Cartera**: lista nueva "Pendientes vencidos del cliente", por cliente, con cuantos
+  formularios y cuantos dias.
+- **Proceso diario**: el dia siguiente a la fecha registra en la bitacora que el cliente no
+  entrego y avisa al cliente y al gerente (correo simulado, sin cifras). Una sola vez.
+- **Cambiar la fecha**: el gerente o la socia, con motivo obligatorio. Queda el historial y
+  el cliente ve la fecha nueva con el porque. Otro rol queda bloqueado y el intento va a la
+  bitacora.
+- **Formulario devuelto**: si la firma devuelve o reactiva un formulario, ese formulario
+  tiene su propio plazo para corregirse y no nace vencido.
+- **Parametros**: los cuatro valores (plazo de insumos, plazo de correccion, dias de atraso
+  para rojo y holgura para amarillo) son parametros del ano, con su fuente (RF-RPT-05).
+- **Encargos de ejemplo**: cada uno tiene su fecha limite (entre el 21 de julio y el 6 de
+  agosto de 2026). En reposo los colores no cambian; al adelantar el reloj, los encargos
+  cuyo cliente no entrega pasan a amarillo y luego a rojo.
+- **Casos nuevos**: IN-01 a IN-09 (43 pasos) y el caso de uso CU-81. Se ajustaron la
+  temporada (la activacion, dos saltos de reloj y la cartera final), las historias h2, h3
+  y h11 y el caso H09.
+
+Decisiones propias de este bloque (interpretacion mia, no de la firma; revisables):
+
+- **Plazo propuesto**: 30 dias habiles contados desde el dia en que se le piden los
+  formularios al cliente (hoy, si algun flujo ya llego a su fecha; si no, el dia en que
+  sale el primero). Si esos 30 dias se pasan, la propuesta es el ultimo dia habil que deja
+  los dias estimados de elaboracion antes del vencimiento legal. Si el encargo ya va
+  tarde, 5 dias habiles.
+- **Tope**: la fecha no puede ser anterior a hoy ni llegar al vencimiento legal.
+- **Plazo de correccion**: 5 dias habiles para un formulario que la firma devuelve o
+  reactiva.
+- **Unidades**: el atraso se cuenta en dias calendario; los plazos, en dias habiles.
+- **Encargos sin fecha limite** (los ya presentados y las correcciones): no tienen
+  pendientes vencidos.
+- **Hallazgo B en amarillo**: se conserva. Es un agregado de la maqueta: la nota 13 solo
+  nombra el hallazgo A.
+- **Recordatorios de RN-PT-24**: siguen mirando solo el vencimiento legal. El aviso de la
+  fecha limite de insumos es aparte.
+- Los cuatro valores (30, 5, 5 y 5) son de ejemplo.
+
+Queda pendiente:
+
+- **Por validar con la firma**: los cuatro plazos y umbrales del semaforo y la regla de la
+  propuesta, ademas de lo listado en los bloques anteriores.
+- **Diferencias declaradas que siguen**: RN-PT-31 (solo bloquea por el Tax ID), el informe
+  local cuando la DI nace solo por JNC (S1-13) y el caso NV-B01.
 - El vault no se toco.
 - PROYECTOS sigue en la v5: no tiene ninguna de las correcciones de la auditoria.

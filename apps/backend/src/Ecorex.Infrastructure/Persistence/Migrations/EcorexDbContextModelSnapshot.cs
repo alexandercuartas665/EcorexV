@@ -18246,6 +18246,14 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
                     b.Property<string>("Descripcion")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -18263,6 +18271,12 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<bool>("ForzarDividir")
                         .HasColumnType("boolean")
                         .HasColumnName("forzar_dividir");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
 
                     b.Property<Guid?>("ItemId")
                         .HasColumnType("uuid")

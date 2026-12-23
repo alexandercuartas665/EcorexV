@@ -47,7 +47,9 @@ public sealed record CrearRequerimientoRequest(
     Guid? SourceTaskItemId = null,
     // Observaciones opcionales (las puede alimentar el mapeo de una regla de formulario).
     string? Observaciones = null,
-    string? ObservacionesDespacho = null);
+    string? ObservacionesDespacho = null,
+    // Alta hecha a mano en la pantalla: exige fecha de necesidad, unidad y area (las de requisicion no se rechazan).
+    bool AltaManual = false);
 
 /// <summary>Opcion de item para el selector (del modulo de Inventarios).</summary>
 public sealed record ItemOpcionDto(Guid Id, string Nombre, string? Sku);
@@ -368,8 +370,8 @@ public sealed record BasketOrigenOpcionDto(Guid OrigenId, string Nombre, int Art
 
 /// <summary>Una fila del total por proveedor sobre una canasta: cuantos articulos de la canasta cotiza el
 /// proveedor (cobertura), en cuantos tiene el precio mas bajo, la suma (precio*cantidad) de lo que SI cubre y
-/// el sobreprecio promedio (% por encima del mas barato, sobre los articulos que cubre; 0 = siempre el mas
-/// barato). El sobreprecio normaliza el precio por cobertura para comparar proveedores con alcances distintos.</summary>
+/// el sobreprecio promedio (% por encima del mas barato; 0 = siempre el mas barato). "Gana" y sobreprecio miran solo
+/// los articulos que cotizaron dos o mas proveedores (ComparadosCount): sin competencia no se gana. El sobreprecio normaliza el precio por cobertura para comparar proveedores con alcances distintos.</summary>
 public sealed record BasketProveedorFilaDto(
     Guid ProveedorId,
     string ProveedorNombre,
@@ -377,7 +379,8 @@ public sealed record BasketProveedorFilaDto(
     int GanaCount,
     decimal Total,
     bool CubreTodo,
-    decimal SobreprecioPct);
+    decimal SobreprecioPct,
+    int ComparadosCount = 0);
 
 /// <summary>Total por proveedor sobre una canasta (uno o varios proyectos/origenes): numero de articulos en la
 /// canasta, el total de la "mejor canasta" (sumando el mas barato de cada articulo, mezclando proveedores) como
@@ -391,7 +394,7 @@ public sealed record BasketResumenProveedorDto(
 
 /// <summary>Estado de la planificacion de una necesidad: cantidades y sus hijos.</summary>
 /// <summary>Una compra planificada o en curso con su fecha de PAGO al proveedor (fecha de compra + dias de credito),
-/// para la grafica de dinero comprometido con proveedores. Total = con IVA y descuento.</summary>
+/// para la grafica de dinero comprometido con proveedores. Total = con IVA, descuento y flete.</summary>
 public sealed record CompromisoPagoDto(
     Guid HijoId,
     Guid RequerimientoId,
@@ -403,6 +406,13 @@ public sealed record CompromisoPagoDto(
     DateTimeOffset FechaPago,
     decimal Total,
     RequerimientoEstado Estado);
+
+/// <summary>Compras para la grafica de pagos: las que suman (por pagar) y las planificadas con fecha vencida sin
+/// orden (por reprogramar). <see cref="Hoy"/> es la fecha local de la empresa, no la del servidor.</summary>
+public sealed record CompromisosPagoDto(DateTime Hoy, IReadOnlyList<CompromisoPagoDto> Lineas);
+
+/// <summary>Resultado de reprogramar compras vencidas: cuantas se movieron de fecha.</summary>
+public sealed record ReprogramarComprasResult(bool Ok, string? Error, int Movidas);
 
 public sealed record PlanificacionDto(
     Guid RequerimientoId,
@@ -444,6 +454,10 @@ public interface IRequerimientoService
     /// <summary>Reabre una necesidad Cerrada: Cerrado -> Ejecutado.</summary>
     Task<RequerimientoDto?> ReabrirAsync(Guid id, CancellationToken ct = default);
 
+    /// <summary>Completa o corrige area, unidad y fecha de una necesidad que aun no se compra. No borra datos que ya
+    /// tenia, no convierte cantidades ni precios, y no cambia la unidad si ya va en una orden de compra.</summary>
+    Task<RequerimientoDto?> ActualizarDatosAsync(Guid id, string? area, string? unidad, DateTimeOffset? fechaNecesidad, CancellationToken ct = default);
+
     /// <summary>Marca/desmarca una necesidad como "dividir" (override por registro): si es true, no se
     /// consolida con las del mismo producto aunque el modulo este en modo Consolidado.</summary>
     Task<RequerimientoDto?> SetForzarDividirAsync(Guid id, bool dividir, CancellationToken ct = default);
@@ -459,9 +473,15 @@ public interface IRequerimientoService
     /// <summary>Reemplaza el conjunto de hijos de una necesidad. Valida que la suma NO exceda al padre;
     /// pone el padre en Planificado si queda con hijos (o Recibido si queda sin ninguno). Devuelve el nuevo estado.</summary>
     Task<PlanificacionDto?> GuardarHijosAsync(GuardarHijosRequest req, CancellationToken ct = default);
-    /// <summary>Compras con proveedor, fecha y valor que siguen vivas (necesidad no cerrada; linea planificada, en
-    /// orden de compra o ya gestionada) con su fecha de pago, para proyectar el dinero que se va a necesitar.</summary>
-    Task<IReadOnlyList<CompromisoPagoDto>> ListCompromisosPagoAsync(CancellationToken ct = default);
+    /// <summary>Compras con proveedor, fecha y valor para proyectar el dinero que se va a necesitar: planificadas, en
+    /// orden de compra, emitidas y tambien las recibidas mientras no llegue su fecha de pago. Lo que ya se da por
+    /// pagado no viene (ver <see cref="ComprasPago.Situacion"/>).</summary>
+    Task<CompromisosPagoDto> ListCompromisosPagoAsync(CancellationToken ct = default);
+    /// <summary>Fecha de hoy en la zona horaria de la empresa.</summary>
+    Task<DateTime> GetHoyAsync(CancellationToken ct = default);
+    /// <summary>Cambia la fecha de compra de varias lineas planificadas (todo o nada). Rechaza fechas pasadas y lineas
+    /// ya comprometidas (en orden de compra o gestionadas).</summary>
+    Task<ReprogramarComprasResult> ReprogramarComprasAsync(IReadOnlyList<Guid> hijoIds, DateTime nuevaFecha, CancellationToken ct = default);
 
     /// <summary>Planifica de una sola vez varias necesidades del mismo producto (vista consolidada): AGREGA
     /// una distribucion a cada una con proveedor/precio/fecha compartidos, sin tocar las existentes, validando
@@ -489,6 +509,7 @@ public interface IRequerimientoService
     // ---- Orden de compra: enviar (bloquear) / liberar antes de gestionar (emitir la tarea) ----
     /// <summary>Envia una division (hijo) a la Orden de compra: la pasa a EnOrdenCompra y la BLOQUEA (no editable)
     /// hasta que se gestione (emita) la compra. Exige proveedor asignado y que no tenga ya actividad. Idempotente.</summary>
+    /// <remarks>Rechaza la linea sin precio o con un proveedor sin telefono ni correo (ver <see cref="OcFrenos"/>).</remarks>
     Task<RequerimientoOpResult> EnviarAOrdenCompraAsync(Guid hijoId, CancellationToken ct = default);
     /// <summary>Libera una division que estaba EnOrdenCompra y la vuelve editable (ConProveedor/Planificado). Solo
     /// se permite si NO se ha emitido la tarea de gestion (TaskItemId null); una vez gestionada, no se libera.</summary>

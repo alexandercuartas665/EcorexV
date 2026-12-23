@@ -39,4 +39,50 @@ public static class RequerimientoUnidades
         "Servicio",
         "Global",
     };
+
+    private static readonly Dictionary<string, string> Equivalentes = new()
+    {
+        ["un"] = "unidad",
+        ["und"] = "unidad",
+        ["uni"] = "unidad",
+        ["unid"] = "unidad",
+        ["unidade"] = "unidad",
+        ["kg"] = "kilogramo",
+        ["kgs"] = "kilogramo",
+        ["kilo"] = "kilogramo",
+        ["m"] = "metro",
+        ["mt"] = "metro",
+        ["mts"] = "metro",
+        ["lb"] = "libra",
+        ["lbs"] = "libra",
+        ["l"] = "litro",
+        ["lt"] = "litro",
+        ["lts"] = "litro",
+        ["gl"] = "galon",
+        ["gal"] = "galon",
+        ["galone"] = "galon",
+        ["ton"] = "tonelada",
+        ["tn"] = "tonelada",
+        ["paq"] = "paquete",
+        ["pqt"] = "paquete",
+        ["cm"] = "centimetro",
+        ["pulg"] = "pulgada",
+        ["pare"] = "par",
+    };
+
+    /// <summary>Clave para comparar unidades: "Und", "unid." y "Unidades" son la misma; "Und" y "Paquete" no.</summary>
+    public static string Clave(string? unidad)
+    {
+        var t = string.Join(' ', ProductoParecidos.SinTildes(unidad).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).Trim('.');
+        if (t.Length > 3 && t[^1] == 's') { t = t[..^1]; }
+        return Equivalentes.GetValueOrDefault(t, t);
+    }
+
+    /// <summary>Cantidad por cada unidad distinta (las vacias no cuentan como otra unidad). Con mas de una, sumarlas no
+    /// dice nada: se muestran por separado.</summary>
+    public static IReadOnlyList<(string Unidad, decimal Cantidad)> PorUnidad(IEnumerable<RequerimientoDto> filas)
+        => filas.Where(r => !string.IsNullOrWhiteSpace(r.UnidadMedida))
+            .GroupBy(r => Clave(r.UnidadMedida))
+            .Select(g => (g.First().UnidadMedida.Trim(), g.Sum(r => r.Cantidad)))
+            .ToList();
 }

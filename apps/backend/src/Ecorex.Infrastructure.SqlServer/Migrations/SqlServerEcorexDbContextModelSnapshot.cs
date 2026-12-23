@@ -18249,6 +18249,14 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("created_by");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
                     b.Property<string>("Descripcion")
                         .IsRequired()
                         .HasMaxLength(400)
@@ -18266,6 +18274,12 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<bool>("ForzarDividir")
                         .HasColumnType("bit")
                         .HasColumnName("forzar_dividir");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_deleted");
 
                     b.Property<Guid?>("ItemId")
                         .HasColumnType("uniqueidentifier")

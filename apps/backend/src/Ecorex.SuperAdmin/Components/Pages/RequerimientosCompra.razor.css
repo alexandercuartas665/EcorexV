@@ -384,6 +384,21 @@ tr.req-consol:hover > td { background: var(--brand-soft, #eef2ff); }
 .cd-fb-add:hover { border-color: var(--brand, #4f46e5); background: var(--brand-soft, #eef2ff); }
 
 /* Distintivo de un registro sacado de la consolidacion (ForzarDividir) */
+/* Fecha de necesidad pasada sin comprar, y necesidad a la que le falta un dato. */
+.req-vencida { color: #b91c1c; font-weight: 600; }
+.req-fecha-nota { display: block; font-size: 11px; font-weight: 500; }
+.req-incompleta { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: #92400e; background: #fef3c7; }
+.req-aviso { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 12px; border: 1px solid #fde68a; border-radius: 8px; background: #fffbeb; color: #92400e; font-size: 12.5px; }
+/* Editar/Guardar siempre a la vista aunque la tabla se corra a los lados. */
+.cd-grid th.req-fija, .cd-grid td.req-fija { position: sticky; left: 0; background: var(--surface, #fff); white-space: nowrap; }
+.cd-grid td.req-fija { z-index: 1; }
+.cd-grid th.req-fija { z-index: 3; }
+/* Productos parecidos al escribir uno nuevo. */
+.req-sug { border: 1px solid var(--line-2, #e5e7eb); border-radius: 8px; overflow: hidden; }
+.req-sug-tit { padding: 8px 12px; font-size: 12px; color: var(--ink-2, #4b5563); background: var(--surface-2, #f8fafc); }
+.req-sug-it { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%; padding: 9px 12px; border: 0; border-top: 1px solid var(--line-2, #e5e7eb); background: var(--surface, #fff); color: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.req-sug-it:hover, .req-sug-it:focus-visible { background: var(--brand-soft, #eef2ff); }
+.req-sug-it small { font-size: 11.5px; color: var(--ink-3, #6b7280); white-space: nowrap; }
 .req-dividido {
     display: inline-block;
     margin-left: 6px;

@@ -111,6 +111,16 @@ public sealed class RequerimientoService : IRequerimientoService
         if (string.IsNullOrWhiteSpace(desc)) { throw new InvalidOperationException("Indica un item o una descripcion del producto."); }
         if (req.Cantidad <= 0) { throw new InvalidOperationException("La cantidad debe ser mayor que cero."); }
 
+        var area = (req.Area ?? "").Trim();
+        if (area.Length == 0 && req.OrigenId is Guid origenArea)
+        {
+            area = (await _db.RequerimientoOrigenes.AsNoTracking().Where(o => o.Id == origenArea).Select(o => o.Area).FirstOrDefaultAsync(ct) ?? "").Trim();
+        }
+        if (req.AltaManual && RequerimientoLista.Faltantes(area, req.UnidadMedida, req.FechaNecesidad) is { Count: > 0 } faltan)
+        {
+            throw new InvalidOperationException($"Para crear la necesidad falta: {string.Join(", ", faltan)}.");
+        }
+
         // La clave de agrupacion une pedidos del MISMO producto: el item si existe, si no el texto normalizado.
         var clave = req.ItemId is Guid ci ? ci.ToString() : desc.ToUpperInvariant();
 
@@ -131,7 +141,7 @@ public sealed class RequerimientoService : IRequerimientoService
         {
             TenantId = tenantId,
             OrigenId = req.OrigenId,
-            Area = (req.Area ?? "").Trim(),
+            Area = area,
             ItemId = req.ItemId,
             Descripcion = desc,
             Cantidad = req.Cantidad,
@@ -156,10 +166,38 @@ public sealed class RequerimientoService : IRequerimientoService
     {
         var r = await _db.RequerimientosCompra.Include(x => x.Hijos).FirstOrDefaultAsync(x => x.Id == id, ct);
         if (r is null) { return false; }
-        if (r.Hijos.Count > 0) { throw new InvalidOperationException("No se puede eliminar: tiene registros hijos (divisiones)."); }
-        _db.RequerimientosCompra.Remove(r);
+        if (r.Hijos.Count > 0) { throw new InvalidOperationException("No se puede eliminar: ya tiene compras planificadas o en orden."); }
+        // Borrado logico: deja de verse en todo el modulo, pero la fila sigue en la base y se puede recuperar.
+        r.IsDeleted = true;
+        r.DeletedAt = DateTimeOffset.UtcNow;
+        r.DeletedByTenantUserId = _tenant.UserId is Guid platformUserId
+            ? await _db.TenantUsers.AsNoTracking().Where(u => u.PlatformUserId == platformUserId).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct)
+            : null;
         await _db.SaveChangesAsync(ct);
         return true;
+    }
+
+    public async Task<RequerimientoDto?> ActualizarDatosAsync(Guid id, string? area, string? unidad, DateTimeOffset? fechaNecesidad, CancellationToken ct = default)
+    {
+        var r = await _db.RequerimientosCompra.FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (r is null) { return null; }
+        if (!RequerimientoLista.Pendiente(r.Estado)) { throw new InvalidOperationException("Esta necesidad ya se compro: sus datos no se cambian."); }
+        area = (area ?? "").Trim();
+        unidad = (unidad ?? "").Trim();
+        var seBorra = RequerimientoLista.Faltantes(area, unidad, fechaNecesidad)
+            .Except(RequerimientoLista.Faltantes(r.Area, r.UnidadMedida, r.FechaNecesidad)).ToList();
+        if (seBorra.Count > 0) { throw new InvalidOperationException($"No puede quedar sin: {string.Join(", ", seBorra)}."); }
+        if (RequerimientoUnidades.Clave(unidad) != RequerimientoUnidades.Clave(r.UnidadMedida)
+            && await _db.RequerimientoCompraHijos.AnyAsync(h => h.RequerimientoId == id
+                && (h.TaskItemId != null || h.Estado == RequerimientoEstado.EnOrdenCompra), ct))
+        {
+            throw new InvalidOperationException("Ya va en una orden de compra: la unidad no se puede cambiar.");
+        }
+        r.Area = area;
+        r.UnidadMedida = unidad;
+        r.FechaNecesidad = fechaNecesidad;
+        await _db.SaveChangesAsync(ct);
+        return (await ListAsync(new RequerimientoFiltro(), ct)).FirstOrDefault(x => x.Id == id);
     }
 
     public async Task<RequerimientoDto?> CerrarAsync(Guid id, CancellationToken ct = default)
@@ -225,7 +263,7 @@ public sealed class RequerimientoService : IRequerimientoService
             : null;
 
         var inputs = req.Hijos ?? Array.Empty<HijoInput>();
-        if (inputs.Any(h => h.Cantidad <= 0)) { throw new InvalidOperationException("Cada registro hijo debe tener cantidad mayor que cero."); }
+        if (inputs.Any(h => h.Cantidad <= 0)) { throw new InvalidOperationException("Cada compra programada debe tener una cantidad mayor que cero."); }
 
         var existentes = await _db.RequerimientoCompraHijos
             .Where(h => h.RequerimientoId == req.RequerimientoId).ToListAsync(ct);
@@ -242,7 +280,7 @@ public sealed class RequerimientoService : IRequerimientoService
         // Decision: la suma de los hijos NO puede exceder al padre (se permite dejar restante).
         if (suma > padre.Cantidad)
         {
-            throw new InvalidOperationException($"La suma de los hijos ({suma:#,##0.##}) excede la cantidad del padre ({padre.Cantidad:#,##0.##}).");
+            throw new InvalidOperationException($"Planificaste {suma:#,##0.##} y solo se pidieron {padre.Cantidad:#,##0.##}. Baja la cantidad para poder guardar.");
         }
 
         var mantenidos = inputs.Where(i => i.Id is not null).Select(i => i.Id!.Value).ToHashSet();
@@ -252,8 +290,8 @@ public sealed class RequerimientoService : IRequerimientoService
         {
             if (!mantenidos.Contains(ex.Id))
             {
-                if (ex.TaskItemId is not null) { throw new InvalidOperationException("No se puede quitar un hijo ya ejecutado (tiene actividad)."); }
-                if (ex.Estado == RequerimientoEstado.EnOrdenCompra) { throw new InvalidOperationException("No se puede quitar un hijo en orden de compra; liberalo primero."); }
+                if (ex.TaskItemId is not null) { throw new InvalidOperationException("No se puede quitar una compra que ya tiene orden emitida."); }
+                if (ex.Estado == RequerimientoEstado.EnOrdenCompra) { throw new InvalidOperationException("No se puede quitar una compra que esta en orden de compra; liberala primero."); }
                 _db.RequerimientoCompraHijos.Remove(ex);
             }
         }
@@ -383,28 +421,65 @@ public sealed class RequerimientoService : IRequerimientoService
                 h.IvaPct ?? ComprasFiscal.IvaDefault, h.DescuentoPct, h.DescuentoValor, h.CreditoDias)).ToList());
     }
 
-    public async Task<IReadOnlyList<CompromisoPagoDto>> ListCompromisosPagoAsync(CancellationToken ct = default)
+    public async Task<CompromisosPagoDto> ListCompromisosPagoAsync(CancellationToken ct = default)
     {
-        // Lineas vivas con proveedor y fecha de compra; las necesidades cerradas ya no comprometen caja.
+        var hoy = await GetHoyAsync(ct);
+        // Con orden emitida cuenta aunque la necesidad ya este cerrada (recibida a credito = se debe). Sin orden
+        // emitida, una necesidad cerrada ya no se va a comprar.
         var rows = await (from h in _db.RequerimientoCompraHijos.AsNoTracking()
                           join r in _db.RequerimientosCompra.AsNoTracking() on h.RequerimientoId equals r.Id
                           where h.ProveedorId != null && h.FechaProgramadaCompra != null && h.PrecioUnitario > 0
-                                && r.Estado != RequerimientoEstado.Cerrado && h.Estado != RequerimientoEstado.Cerrado
-                          select new { h, r.Descripcion }).ToListAsync(ct);
-        if (rows.Count == 0) { return Array.Empty<CompromisoPagoDto>(); }
+                                && (h.Estado == RequerimientoEstado.Ejecutado || h.Estado == RequerimientoEstado.Cerrado
+                                    || r.Estado != RequerimientoEstado.Cerrado)
+                          select new { h, r.Descripcion, r.ItemId }).ToListAsync(ct);
+        if (rows.Count == 0) { return new CompromisosPagoDto(hoy, Array.Empty<CompromisoPagoDto>()); }
+
+        // Flete como en la orden: cada orden emitida reparte el suyo entre sus lineas; lo que aun no tiene orden va junto.
+        var flete = new Dictionary<Guid, decimal>();
+        var grupos = rows.GroupBy(x => x.h.TaskItemId).Select(g => g.ToList()).ToList();
+        var fletes = await FletesPorGrupoAsync(grupos.Select(g => (IReadOnlyList<OcFleteLinea>)g.Select(x => new OcFleteLinea(
+            ClaveProducto(x.ItemId, x.Descripcion), x.h.ProveedorId!.Value, x.h.PrecioUnitario, x.h.Cantidad)).ToList()).ToList(), ct);
+        for (var g = 0; g < grupos.Count; g++)
+        {
+            for (var k = 0; k < grupos[g].Count; k++) { flete[grupos[g][k].h.Id] = fletes[g][k]; }
+        }
+
         var provIds = rows.Select(x => x.h.ProveedorId!.Value).Distinct().ToList();
         var provs = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id))
             .ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
-        return rows.Select(x =>
+        var lineas = rows.Select(x =>
         {
             var h = x.h;
             var compra = h.FechaProgramadaCompra!.Value;
             var total = ComprasFiscal.Calcular(h.PrecioUnitario, h.Cantidad, h.IvaPct ?? ComprasFiscal.IvaDefault,
-                h.DescuentoPct, h.DescuentoValor).Total;
+                h.DescuentoPct, h.DescuentoValor, flete[h.Id]).Total;
             return new CompromisoPagoDto(h.Id, h.RequerimientoId, x.Descripcion, h.ProveedorId!.Value,
                 provs.TryGetValue(h.ProveedorId!.Value, out var pn) ? pn : "(proveedor)",
                 compra, h.CreditoDias, compra.AddDays(h.CreditoDias ?? 0), total, h.Estado);
-        }).OrderBy(c => c.FechaPago).ToList();
+        }).Where(c => ComprasPago.Situacion(c.Estado, c.FechaCompra.Date, c.FechaPago.Date, hoy) != CompromisoSituacion.Pagada)
+          .OrderBy(c => c.FechaPago).ToList();
+        return new CompromisosPagoDto(hoy, lineas);
+    }
+
+    public async Task<ReprogramarComprasResult> ReprogramarComprasAsync(IReadOnlyList<Guid> hijoIds, DateTime nuevaFecha, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid) { return new ReprogramarComprasResult(false, "Sin tenant en contexto.", 0); }
+        var ids = (hijoIds ?? Array.Empty<Guid>()).Distinct().ToList();
+        if (ids.Count == 0) { return new ReprogramarComprasResult(false, "No hay compras para reprogramar.", 0); }
+        var hoy = await GetHoyAsync(ct);
+        if (nuevaFecha.Date < hoy) { return new ReprogramarComprasResult(false, "La nueva fecha de compra no puede ser anterior a hoy.", 0); }
+
+        var hijos = await _db.RequerimientoCompraHijos.Where(h => ids.Contains(h.Id)).ToListAsync(ct);
+        if (hijos.Count != ids.Count) { return new ReprogramarComprasResult(false, "Alguna de las compras ya no existe. Actualiza e intenta de nuevo.", 0); }
+        if (hijos.Any(h => h.TaskItemId is not null || h.Estado is RequerimientoEstado.EnOrdenCompra
+                or RequerimientoEstado.Ejecutado or RequerimientoEstado.Cerrado))
+        {
+            return new ReprogramarComprasResult(false, "Alguna de las compras ya esta en orden de compra: no se puede cambiar su fecha desde aqui.", 0);
+        }
+        var fecha = new DateTimeOffset(DateTime.SpecifyKind(nuevaFecha.Date, DateTimeKind.Unspecified), TimeSpan.Zero);
+        foreach (var h in hijos) { h.FechaProgramadaCompra = fecha; }
+        await _db.SaveChangesAsync(ct);
+        return new ReprogramarComprasResult(true, null, hijos.Count);
     }
 
     public async Task<IReadOnlyList<RequerimientoOpcionDto>> ListProveedoresAsync(CancellationToken ct = default)
@@ -545,7 +620,8 @@ public sealed class RequerimientoService : IRequerimientoService
         }
 
         var padre = await _db.RequerimientosCompra.FirstOrDefaultAsync(r => r.Id == hijo.RequerimientoId, ct);
-        if (padre is null) { return new EjecutarCompraResultado(false, "No se encontro la necesidad padre.", null, null, null); }
+        if (padre is null) { return new EjecutarCompraResultado(false, "No se encontro la necesidad de esta compra.", null, null, null); }
+        if (await FrenosOcAsync([hijo], ct) is { } freno) { return new EjecutarCompraResultado(false, freno, null, null, await GetPlanificacionAsync(padre.Id, ct)); }
 
         // Proceso de COMPRA (subcategoria/flujo que corre al Ejecutar). Cadena de precedencia:
         // 1. MATRIZ del proveedor (regla que aplica al producto, por el proveedor elegido en el hijo).
@@ -644,6 +720,33 @@ public sealed class RequerimientoService : IRequerimientoService
         return new EjecutarCompraResultado(true, null, taskId, taskNumber, await GetPlanificacionAsync(padre.Id, ct));
     }
 
+    /// <summary>Contacto con el que sale la orden de un proveedor: el primero elegido en sus lineas (null = el del proveedor).</summary>
+    private static Guid? ContactoDeOrden(IEnumerable<RequerimientoCompraHijo> lineas)
+        => lineas.Select(h => h.ProveedorContactoId).FirstOrDefault(c => c is not null);
+
+    /// <summary>Que le falta a estas compras para ordenarse (ver <see cref="OcFrenos"/>); null si estan completas.</summary>
+    private async Task<string?> FrenosOcAsync(IReadOnlyList<RequerimientoCompraHijo> hijos, CancellationToken ct)
+    {
+        var faltas = new List<string>();
+        foreach (var g in hijos.GroupBy(h => h.ProveedorId))
+        {
+            var contacto = g.Key is Guid pid ? await GetProveedorContactoAsync(pid, ContactoDeOrden(g), ct) : null;
+            var sinContacto = false;
+            foreach (var h in g)
+            {
+                var faltan = OcFrenos.Faltantes(g.Key is not null, h.PrecioUnitario, contacto?.Email, contacto?.Telefono);
+                sinContacto |= faltan.Contains(OcFreno.SinContacto);
+                if (!faltan.Contains(OcFreno.SinPrecio) && !faltan.Contains(OcFreno.SinProveedor)) { continue; }
+                var producto = await _db.RequerimientosCompra.AsNoTracking().Where(r => r.Id == h.RequerimientoId)
+                    .Select(r => r.Descripcion).FirstOrDefaultAsync(ct);
+                faltas.Add($"{(string.IsNullOrWhiteSpace(producto) ? "Una compra" : producto)}: falta el "
+                    + (faltan.Contains(OcFreno.SinProveedor) ? (faltan.Contains(OcFreno.SinPrecio) ? "proveedor y el precio" : "proveedor") : "precio") + ".");
+            }
+            if (sinContacto) { faltas.Add($"{contacto?.Nombre ?? "El proveedor"}: carga un telefono o un correo."); }
+        }
+        return faltas.Count == 0 ? null : "No se puede generar la orden. " + string.Join(" ", faltas);
+    }
+
     public async Task<RequerimientoOpResult> EnviarAOrdenCompraAsync(Guid hijoId, CancellationToken ct = default)
     {
         if (_tenant.TenantId is not Guid) { return new RequerimientoOpResult(false, "Sin tenant en contexto."); }
@@ -652,6 +755,7 @@ public sealed class RequerimientoService : IRequerimientoService
         if (hijo.TaskItemId is not null) { return new RequerimientoOpResult(false, "Esta compra ya fue gestionada (tiene actividad)."); }
         if (hijo.ProveedorId is null) { return new RequerimientoOpResult(false, "Asigna un proveedor antes de enviar a orden de compra."); }
         if (hijo.Estado == RequerimientoEstado.EnOrdenCompra) { return new RequerimientoOpResult(true, null); }  // idempotente
+        if (await FrenosOcAsync([hijo], ct) is { } freno) { return new RequerimientoOpResult(false, freno); }
 
         hijo.Estado = RequerimientoEstado.EnOrdenCompra;
 
@@ -702,6 +806,8 @@ public sealed class RequerimientoService : IRequerimientoService
         // Solo las que esten enviadas a orden de compra y sin actividad (idempotente).
         hijos = hijos.Where(h => h.ProveedorId is not null && h.TaskItemId is null && h.Estado == RequerimientoEstado.EnOrdenCompra).ToList();
         if (hijos.Count == 0) { return new OrdenCompraResultado(false, "Las lineas ya fueron gestionadas o no estan en orden de compra.", 0, Array.Empty<string>()); }
+        // Antes de tomar consecutivos o crear nada: puede haber lineas enviadas antes de que existieran los frenos.
+        if (await FrenosOcAsync(hijos, ct) is { } freno) { return new OrdenCompraResultado(false, freno, 0, Array.Empty<string>()); }
 
         var reqIds = hijos.Select(h => h.RequerimientoId).Distinct().ToList();
         var padres = await _db.RequerimientosCompra.Where(r => reqIds.Contains(r.Id)).ToListAsync(ct);
@@ -755,8 +861,7 @@ public sealed class RequerimientoService : IRequerimientoService
                     numeros.Count, numeros);
             }
 
-            var contactoId = lineas.Select(h => h.ProveedorContactoId).FirstOrDefault(c => c is not null);
-            var contacto = await GetProveedorContactoAsync(provId, contactoId, ct);
+            var contacto = await GetProveedorContactoAsync(provId, ContactoDeOrden(lineas), ct);
 
             var desc = new System.Text.StringBuilder();
             desc.Append($"Orden de compra {ocNumero} generada desde Requerimientos de Compra.\n");
@@ -880,7 +985,7 @@ public sealed class RequerimientoService : IRequerimientoService
         }
 
         var padre = await _db.RequerimientosCompra.FirstOrDefaultAsync(r => r.Id == hijo.RequerimientoId, ct);
-        if (padre is null) { return new EjecutarCompraResultado(false, "No se encontro la necesidad padre.", null, null, null); }
+        if (padre is null) { return new EjecutarCompraResultado(false, "No se encontro la necesidad de esta compra.", null, null, null); }
 
         // El proceso de COTIZACION (subcategoria) lo define el ORIGEN de la necesidad.
         Guid? subcategoriaId = null;
@@ -1696,6 +1801,9 @@ public sealed class RequerimientoService : IRequerimientoService
         string? Contacto, decimal Subtotal, decimal Descuento, decimal Iva, decimal Fletes, decimal Total);
 
     // Fecha "hoy" en la zona del tenant (regla 9: nada de fechas implicitas del servidor). Bogota por defecto.
+    public async Task<DateTime> GetHoyAsync(CancellationToken ct = default)
+        => (await HoyTenantAsync(ct)).ToDateTime(TimeOnly.MinValue);
+
     private async Task<DateOnly> HoyTenantAsync(CancellationToken ct)
         => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, await TzTenantAsync(ct)).DateTime);
 
@@ -1915,6 +2023,14 @@ public sealed class RequerimientoService : IRequerimientoService
         var contactoNombre = t.Contacto?.Nombre;
         var email = !string.IsNullOrWhiteSpace(t.Contacto?.Email) ? t.Contacto!.Email : t.Email;
         var tel = !string.IsNullOrWhiteSpace(t.Contacto?.Telefono) ? t.Contacto!.Telefono : t.Telefono;
+        // Sin contacto elegido y sin ningun dato: usa el primero que SI tenga correo o telefono.
+        if (contactoId is null && string.IsNullOrWhiteSpace(email) && string.IsNullOrWhiteSpace(tel))
+        {
+            var otro = await _db.TerceroContactos.AsNoTracking()
+                .Where(c => c.TerceroId == proveedorId && ((c.Email != null && c.Email != "") || (c.Telefono != null && c.Telefono != "")))
+                .OrderBy(c => c.Nombre).Select(c => new { c.Nombre, c.Email, c.Telefono }).FirstOrDefaultAsync(ct);
+            if (otro is not null) { return new ProveedorContactoDto(proveedorId, t.Nombre, otro.Nombre, otro.Email, otro.Telefono); }
+        }
         return new ProveedorContactoDto(proveedorId, t.Nombre, contactoNombre, email, tel);
     }
 
@@ -1952,9 +2068,12 @@ public sealed class RequerimientoService : IRequerimientoService
         var provNames = await _db.Terceros.AsNoTracking().Where(t => provIds.Contains(t.Id))
             .ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
 
-        // Contacto por proveedor: una resolucion por proveedor distinto (no por linea).
-        var contactos = new Dictionary<Guid, ProveedorContactoDto?>();
-        foreach (var pid in provIds) { contactos[pid] = await GetProveedorContactoAsync(pid, ct); }
+        // Contacto por proveedor y contacto elegido en la linea: una resolucion por par distinto (no por linea).
+        var contactos = new Dictionary<(Guid Prov, Guid? Contacto), ProveedorContactoDto?>();
+        foreach (var par in hijos.Select(h => (h.ProveedorId!.Value, h.ProveedorContactoId)).Distinct())
+        {
+            contactos[par] = await GetProveedorContactoAsync(par.Value, par.ProveedorContactoId, ct);
+        }
 
         // Punto #4: flete de cada linea desde la oferta del proveedor (reparto entre divisiones de la misma oferta).
         var fletesLinea = await FletesDeLineasAsync(hijos.Select(h =>
@@ -1973,7 +2092,7 @@ public sealed class RequerimientoService : IRequerimientoService
                 ? ""
                 : (!string.IsNullOrWhiteSpace(rq.Descripcion) ? rq.Descripcion
                     : (rq.ItemId is Guid iid && itemNames.TryGetValue(iid, out var inm) ? inm : ""));
-            contactos.TryGetValue(pid, out var c);
+            contactos.TryGetValue((pid, h.ProveedorContactoId), out var c);
             return new OcProveedorLineaDto(
                 pid,
                 provNames.TryGetValue(pid, out var pn) ? pn : "(proveedor)",
@@ -2090,10 +2209,14 @@ public sealed class RequerimientoService : IRequerimientoService
 
     // Punto #4: flete por linea de la Orden de compra, resuelto desde las ofertas del proveedor (ver OcFletes).
     private async Task<IReadOnlyList<decimal>> FletesDeLineasAsync(IReadOnlyList<OcFleteLinea> lineas, CancellationToken ct)
+        => lineas.Count == 0 ? Array.Empty<decimal>() : (await FletesPorGrupoAsync([lineas], ct))[0];
+
+    // Igual, para varias ordenes a la vez (una sola lectura de ofertas): el flete global se reparte DENTRO de cada grupo.
+    private async Task<IReadOnlyList<IReadOnlyList<decimal>>> FletesPorGrupoAsync(IReadOnlyList<IReadOnlyList<OcFleteLinea>> grupos, CancellationToken ct)
     {
-        if (lineas.Count == 0) { return Array.Empty<decimal>(); }
         var fletes = await _config.GetCotizacionFletesAsync(ct);
-        if (fletes.Count == 0) { return new decimal[lineas.Count]; }
+        if (fletes.Count == 0) { return grupos.Select(g => (IReadOnlyList<decimal>)new decimal[g.Count]).ToList(); }
+        var lineas = grupos.SelectMany(g => g).ToList();
         var claves = lineas.Select(l => l.Clave).Distinct().ToList();
         var provs = lineas.Select(l => l.ProveedorId).Distinct().ToList();
         var ofertas = (await _db.RequerimientoCotizaciones.AsNoTracking()
@@ -2102,7 +2225,7 @@ public sealed class RequerimientoService : IRequerimientoService
                 .ToListAsync(ct))
             .Select(c => new OcFleteOferta(c.Id, c.ClaveProducto, c.ProveedorId, c.PrecioUnitario, c.FechaCotizacion ?? c.CreatedAt))
             .ToList();
-        return OcFletes.Asignar(lineas, ofertas, fletes);
+        return grupos.Select(g => OcFletes.Asignar(g, ofertas, fletes)).ToList();
     }
 
     public async Task<IReadOnlyList<ProveedorContactoItemDto>> ListContactosAsync(Guid proveedorId, CancellationToken ct = default)
@@ -2325,14 +2448,17 @@ public sealed class RequerimientoService : IRequerimientoService
             if (!minPorClave.TryGetValue(kv.Key.Clave, out var m) || kv.Value < m) { minPorClave[kv.Key.Clave] = kv.Value; }
         }
 
+        // Articulos que cotizaron dos o mas proveedores: solo en esos tiene sentido "ganar" o ser "mas barato".
+        var conCompetencia = precio.Keys.GroupBy(k => k.Clave).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+
         // 4) Agregado por proveedor: cobertura, en cuantos gana, total de lo que cubre y suma del sobreprecio
-        //    (cuanto por encima del mas barato esta en cada articulo que cubre) para el % promedio.
-        var acc = new Dictionary<Guid, (int Cubre, int Gana, decimal Total, decimal SumPrem)>();
+        //    (cuanto por encima del mas barato esta en cada articulo comparado) para el % promedio.
+        var acc = new Dictionary<Guid, (int Cubre, int Gana, decimal Total, decimal SumPrem, int Comparados)>();
         foreach (var kv in precio)
         {
             var (clave, prov) = kv.Key;
             var qty = qtyPorClave.TryGetValue(clave, out var q) ? q : 0m;
-            var cur = acc.TryGetValue(prov, out var a) ? a : (Cubre: 0, Gana: 0, Total: 0m, SumPrem: 0m);
+            var cur = acc.TryGetValue(prov, out var a) ? a : (Cubre: 0, Gana: 0, Total: 0m, SumPrem: 0m, Comparados: 0);
             cur.Cubre += 1;
             // Ola A fiscal: total de la linea con descuento + IVA + flete (misma formula que el comparador).
             var ch = chosen[kv.Key];
@@ -2340,8 +2466,9 @@ public sealed class RequerimientoService : IRequerimientoService
             if (ofertaMin.TryGetValue(kv.Key, out var oid) && fletes.TryGetValue(oid, out var fs)) { fMonto = fs.Monto; fUnit = fs.PorUnidad; }
             cur.Total += ComprasFiscal.Calcular(ch.Precio, qty, ComprasFiscal.ResolverIva(ch.IvaPct, null),
                 ch.DescPct, ch.DescVal, fMonto, fUnit).Total;
-            if (minPorClave.TryGetValue(clave, out var mn))
+            if (conCompetencia.Contains(clave) && minPorClave.TryGetValue(clave, out var mn))
             {
+                cur.Comparados += 1;
                 if (kv.Value == mn) { cur.Gana += 1; }
                 if (mn > 0m) { cur.SumPrem += (kv.Value - mn) / mn; }
             }
@@ -2353,14 +2480,12 @@ public sealed class RequerimientoService : IRequerimientoService
             .ToDictionaryAsync(t => t.Id, t => t.Nombre, ct);
 
         var n = claves.Count;
-        var filas = acc
+        var filas = ComparadorReglas.OrdenarCanasta(acc
             .Select(kv => new BasketProveedorFilaDto(
                 kv.Key, provNom.TryGetValue(kv.Key, out var nm) ? nm : "(proveedor)",
                 kv.Value.Cubre, kv.Value.Gana, kv.Value.Total, kv.Value.Cubre >= n,
-                kv.Value.Cubre > 0 ? Math.Round(kv.Value.SumPrem / kv.Value.Cubre * 100m, 1) : 0m))
-            // Cobertura total primero; dentro de cada grupo el total mas bajo arriba.
-            .OrderByDescending(f => f.CubreTodo).ThenBy(f => f.Total)
-            .ToList();
+                kv.Value.Comparados > 0 ? Math.Round(kv.Value.SumPrem / kv.Value.Comparados * 100m, 1) : 0m,
+                kv.Value.Comparados)));
 
         // "Mejor canasta posible": por cada articulo, la oferta mas barata (por unidad) totalizada con su fiscal.
         decimal mejorCanasta = 0m;

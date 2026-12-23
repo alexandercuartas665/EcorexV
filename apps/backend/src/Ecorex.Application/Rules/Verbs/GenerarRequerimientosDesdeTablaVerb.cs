@@ -148,16 +148,16 @@ public sealed class GenerarRequerimientosDesdeTablaVerb : IRuleVerb
         // Idempotencia (evita duplicar al re-ejecutar la regla / doble clic del boton): se omite una fila si
         // ya existe una necesidad de la MISMA actividad origen con el mismo producto+unidad. Tambien se
         // deduplican filas identicas dentro de la misma corrida. La clave es insensible a mayusculas/espacios.
-        var existingKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var existentes = new List<(string Descripcion, string Unidad)>();
         if (sourceTaskId is Guid stk)
         {
             var prev = await _db.RequerimientosCompra.AsNoTracking()
                 .Where(x => x.SourceTaskItemId == stk)
                 .Select(x => new { x.Descripcion, x.UnidadMedida })
                 .ToListAsync(cancellationToken);
-            foreach (var p in prev) { existingKeys.Add(DedupKey(p.Descripcion, p.UnidadMedida)); }
+            existentes.AddRange(prev.Select(p => (p.Descripcion, p.UnidadMedida)));
         }
-        var seenKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var nuevas = new List<(CrearRequerimientoRequest Request, Dictionary<Guid, string?> Campos)>();
 
         var created = 0;
         var skipped = 0;
@@ -224,18 +224,21 @@ public sealed class GenerarRequerimientosDesdeTablaVerb : IRuleVerb
             var descripcion = string.IsNullOrWhiteSpace(obs) ? baseDesc!.Trim() : $"{baseDesc!.Trim()} ({obs!.Trim()})";
             if (cantidad <= 0) { skipped++; continue; }
 
-            // Omite si ya existe (ejecucion previa) o si se repite dentro de esta misma corrida.
-            var key = DedupKey(descripcion, unidad);
-            if (existingKeys.Contains(key) || !seenKeys.Add(key)) { duplicadas++; continue; }
+            nuevas.Add((new CrearRequerimientoRequest(origenId, area, null, descripcion, cantidad, unidad, fecha,
+                SolicitanteUserId: solicitanteUserId, SolicitanteNombre: solicitanteNombre,
+                SourceTaskItemId: sourceTaskId,
+                Observaciones: observaciones, ObservacionesDespacho: obsDespacho), dynValues));
+        }
 
+        var repetida = Repetidas(existentes, nuevas.Select(n => (n.Request.Descripcion, n.Request.UnidadMedida)).ToList());
+        for (var i = 0; i < nuevas.Count; i++)
+        {
+            if (repetida[i]) { duplicadas++; continue; }
+            var (request, dynValues) = nuevas[i];
+            var descripcion = request.Descripcion;
             try
             {
-                var saved = await _req.CrearAsync(
-                    new CrearRequerimientoRequest(origenId, area, null, descripcion, cantidad, unidad, fecha,
-                        SolicitanteUserId: solicitanteUserId, SolicitanteNombre: solicitanteNombre,
-                        SourceTaskItemId: sourceTaskId,
-                        Observaciones: observaciones, ObservacionesDespacho: obsDespacho),
-                    cancellationToken);
+                var saved = await _req.CrearAsync(request, cancellationToken);
                 if (saved is null) { return new RuleVerbResult(false, $"No se pudo crear la necesidad '{descripcion}'.", created); }
                 // Campos propios de la necesidad creada.
                 foreach (var (defId, v) in dynValues)
@@ -320,6 +323,31 @@ public sealed class GenerarRequerimientosDesdeTablaVerb : IRuleVerb
             }
         }
         return (null, null);
+    }
+
+    /// <summary>Que filas ya estan creadas. Una necesidad a la que se le corrigio la unidad en Compras ya no calza con
+    /// ninguna fila: cuenta como la fila del mismo producto que quedo sin pareja, para no volver a pedirla.</summary>
+    internal static bool[] Repetidas(
+        IReadOnlyList<(string Descripcion, string Unidad)> existentes, IReadOnlyList<(string Descripcion, string Unidad)> filas)
+    {
+        var clavesFilas = filas.Select(f => DedupKey(f.Descripcion, f.Unidad)).ToHashSet();
+        var clavesExistentes = existentes.Select(e => DedupKey(e.Descripcion, e.Unidad)).ToHashSet();
+        var corregidas = existentes.Where(e => !clavesFilas.Contains(DedupKey(e.Descripcion, e.Unidad)))
+            .GroupBy(e => DedupKey(e.Descripcion, null)).ToDictionary(g => g.Key, g => g.Count());
+        var vistas = new HashSet<string>();
+        var res = new bool[filas.Count];
+        for (var i = 0; i < filas.Count; i++)
+        {
+            var clave = DedupKey(filas[i].Descripcion, filas[i].Unidad);
+            if (clavesExistentes.Contains(clave) || !vistas.Add(clave)) { res[i] = true; continue; }
+            var producto = DedupKey(filas[i].Descripcion, null);
+            if (corregidas.TryGetValue(producto, out var quedan) && quedan > 0)
+            {
+                corregidas[producto] = quedan - 1;
+                res[i] = true;
+            }
+        }
+        return res;
     }
 
     /// <summary>Clave de deduplicacion: producto + unidad, insensible a mayusculas y espacios colapsados.</summary>

@@ -47,7 +47,7 @@ public sealed class RequerimientoProveedorRegla : TenantEntity
 /// <summary>OPERATIVO: una necesidad de compra (linea). Llega de un origen (o alta manual), referencia un
 /// item del modulo de Inventarios y se agrupa por producto (<see cref="ClaveAgrupacion"/>). Se puede
 /// dividir en <see cref="RequerimientoCompraHijo"/> para la granularidad en el tiempo.</summary>
-public sealed class RequerimientoCompra : TenantEntity
+public sealed class RequerimientoCompra : TenantEntity, ISoftDeletable
 {
     public Guid? OrigenId { get; set; }
     public RequerimientoOrigen? Origen { get; set; }
@@ -79,6 +79,11 @@ public sealed class RequerimientoCompra : TenantEntity
     public string? Observaciones { get; set; }
     /// <summary>Observaciones/caracteristicas de despacho deseadas; sirven de default al planificar el hijo.</summary>
     public string? ObservacionesDespacho { get; set; }
+
+    // ---- Borrado logico: el filtro global la oculta; se recupera en la base de datos ----
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
 
     public ICollection<RequerimientoCompraHijo> Hijos { get; set; } = new List<RequerimientoCompraHijo>();
 }

@@ -48,7 +48,7 @@
                 </div>
                 <div class="rqc-reco-price">
                     <span class="rqc-reco-total">@Money(TotalLanded(reco.Oferta))</span>
-                    <small>@(reco.Oferta.FleteMonto > 0m ? "total con flete" : "total")</small>
+                    <small>@(reco.Oferta.FleteMonto > 0m ? "total con IVA y flete" : "total con IVA")</small>
                 </div>
             </div>
             <ul class="rqc-reco-reasons">
@@ -68,16 +68,48 @@
         </div>
     }
 
+    @if (!_ofertasListas)
+    {
+        <div class="rqc-empty">Cargando cotizaciones...</div>
+    }
+    else if (_ofertas.Count == 0)
+    {
+        <div class="rqc-aviso">
+            <div><strong>Este producto no tiene cotizaciones.</strong>
+                @if (CanEdit) { <text>&#32;Pidelas a los proveedores, usa <strong>Sembrar</strong> para traerlas de la matriz o del historico, o agregalas a mano.</text> }
+            </div>
+            <div class="rqc-aviso-acc">
+                @if (PuedePedir) { <button type="button" class="btn btn-primary btn-sm" @onclick="() => OnPedirMas.InvokeAsync()" disabled="@_busy">Pedir cotizaciones</button> }
+                @if (ShowBasket)
+                {
+                    <button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => _canastaAbierta = !_canastaAbierta"
+                            title="Compara a los proveedores en los demas productos">@(_canastaAbierta ? "Ocultar canasta de otros productos" : "Ver canasta de otros productos")</button>
+                }
+            </div>
+        </div>
+    }
+    else if (_provsConPrecio == 1)
+    {
+        <div class="rqc-aviso">
+            <div><strong>Unica oferta.</strong> Solo @ProveedorUnico() dio precio: no hay con que compararlo. Puedes usarla@(PuedePedir ? " o pedir mas cotizaciones" : "").</div>
+            @if (PuedePedir)
+            {
+                <div class="rqc-aviso-acc"><button type="button" class="btn btn-outline-secondary btn-sm" @onclick="() => OnPedirMas.InvokeAsync()" disabled="@_busy">Pedir mas cotizaciones</button></div>
+            }
+        </div>
+    }
+
     @* La canasta (comparacion global de todos los articulos) vive arriba, en pestanas: Resumen (3 barras),
-       Graficas y Datos. Antes la tabla y las graficas iban en una seccion aparte al final del comparador. *@
-    @if (ShowBasket)
+       Graficas y Datos. Antes la tabla y las graficas iban en una seccion aparte al final del comparador.
+       Si este producto no tiene ofertas no se abre sola: sus cifras son de OTROS productos y se leian como suyas. *@
+    @if (ShowBasket && _ofertasListas && (_ofertas.Count > 0 || _canastaAbierta))
     {
         <div class="rqc-basket-top">
             <div class="rqc-basket-top-head">
-                <strong title="Suma, por proveedor, el precio x cantidad de los articulos de la canasta. Un proveedor puede ganar por articulo y perder en el total.">Canasta: comparacion total por proveedor</strong>
+                <strong title="Suma, por proveedor, el precio x cantidad de los articulos de la canasta. Un proveedor puede ganar por articulo y perder en el total.">@(_ofertas.Count > 0 ? "Canasta: comparacion total por proveedor" : "Canasta de otros productos (este no tiene ofertas)")</strong>
                 @if (_basket is { ArticulosEnCanasta: > 0 } && !_basketBusy)
                 {
-                    <span class="rqc-basket-top-meta">@_basket.ArticulosEnCanasta articulo(s) &middot; <span title="Sumando el articulo mas barato de cada producto, mezclando proveedores (piso teorico)">mejor canasta posible <strong>@Money(_basket.MejorCanastaTotal)</strong></span></span>
+                    <span class="rqc-basket-top-meta">@_basket.ArticulosEnCanasta articulo(s) &middot; <span title="Sumando el articulo mas barato de cada producto, mezclando proveedores (piso teorico)">mejor canasta posible (con IVA) <strong>@Money(_basket.MejorCanastaTotal)</strong></span></span>
                 }
                 <div class="rqc-basket-tools">
                 <div class="rqc-basket-seg" role="group" aria-label="Vista de la canasta">
@@ -125,7 +157,7 @@
                 @if (_view == "resumen")
                 {
                 <div class="rqc-basket-top-bars">
-                @foreach (var row in ChartRows().Take(3))
+                @foreach (var row in ChartRows("total").Take(3))
                 {
                     <div class="rqc-basket-top-row">
                         <div class="rqc-basket-top-lbl" title="@row.Name">
@@ -148,8 +180,8 @@
                             <tr>
                                 <th>Proveedor</th>
                                 <th class="num" title="En cuantos articulos de la canasta tiene oferta">Cobertura</th>
-                                <th class="num" title="En cuantos articulos tiene el precio mas bajo">Gana en</th>
-                                <th class="num">Total canasta</th>
+                                <th class="num" title="En cuantos articulos tiene el precio mas bajo, de los que cotizaron dos o mas proveedores">Gana en</th>
+                                <th class="num" title="Con descuento, IVA y flete">Total canasta (con IVA)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -162,7 +194,7 @@
                                         @if (esMejor) { <span class="rqc-badge rqc-badge-low">Mejor total</span> }
                                     </td>
                                     <td class="num @(p.CubreTodo ? "" : "rqc-basket-partial")">@p.CubreCount/@_basket.ArticulosEnCanasta</td>
-                                    <td class="num">@p.GanaCount</td>
+                                    <td class="num">@GanaTexto(p)</td>
                                     <td class="num"><strong>@Money(p.Total)</strong>@if (!p.CubreTodo) { <small class="rqc-basket-partialnote"> parcial</small> }</td>
                                 </tr>
                             }
@@ -176,7 +208,7 @@
                     <div class="rqc-chart-head">
                         <div class="rqc-chart-title">@ChartTitle() <span class="rqc-chart-hint">@ChartHint()</span></div>
                         <select class="form-select form-select-sm rqc-chart-pick" value="@_chartKind" @onchange="e => SetChartAsync(e.Value?.ToString())">
-                            <option value="total">Total por proveedor</option>
+                            <option value="total">Total por proveedor (con IVA)</option>
                             <option value="cobertura">Cobertura</option>
                             <option value="precio">Competitividad de precio</option>
                             <option value="gana">Gana en</option>
@@ -211,7 +243,7 @@
                     else
                     {
                         <div class="rqc-chart-bars">
-                            @foreach (var row in ChartRows())
+                            @foreach (var row in ChartRows(_chartKind))
                             {
                                 <div class="rqc-chart-row">
                                     <div class="rqc-chart-lbl" title="@row.Name">
@@ -227,7 +259,7 @@
                         </div>
                     }
                 </div>
-                <div class="rqc-basket-note">Para hallar el proveedor ideal combina las vistas: <strong>Cobertura</strong> (cuanto puede surtir), <strong>Competitividad</strong> (que tan cerca del mejor precio, menor es mejor) y el <strong>Mapa</strong> (arriba-derecha). El total de cada proveedor suma solo lo que cotiza; "Gana en" es en cuantos articulos tiene el precio mas bajo.</div>
+                <div class="rqc-basket-note">Para hallar el proveedor ideal combina las vistas: <strong>Cobertura</strong> (cuanto puede surtir), <strong>Competitividad</strong> (que tan cerca del mejor precio, menor es mejor) y el <strong>Mapa</strong> (arriba-derecha). El total de cada proveedor suma solo lo que cotiza; "Gana en" y el sobreprecio miran solo los articulos que cotizaron dos o mas proveedores.</div>
                 }
             }
         </div>
@@ -263,20 +295,13 @@
         }
     }
 
-    @if (_ofertas.Count == 0)
-    {
-        <div class="rqc-empty">
-            Sin cotizaciones para este producto.
-            @if (CanEdit) { <text>Usa <strong>Sembrar</strong> para traerlas de la matriz/historico o <strong>+ Agregar oferta</strong>.</text> }
-        </div>
-    }
-    else
+    @if (_ofertas.Count > 0)
     {
         <div class="rqc-cards">
             @foreach (var o in _ofertas)
             {
                 var oc = o;
-                var esMejorPrecio = o.PrecioUnitario > 0m && o.PrecioUnitario == _minPrecio;
+                var esMejorPrecio = HayComparacion && o.PrecioUnitario > 0m && o.PrecioUnitario == _minPrecio;
                 var esGanador = _evaluado && _ganador == o.ProveedorId;
                 (int Pos, string Motivo)? rk = _rank.TryGetValue(o.ProveedorId, out var rv) ? rv : null;
                 var vig = Vig(oc);
@@ -288,6 +313,7 @@
                         <div class="rqc-badges">
                             @if (esGanador) { <span class="rqc-badge rqc-badge-ai">Recomendado por IA@(rk is { } rr ? $" (#{rr.Pos})" : "")</span> }
                             else if (rk is { } rr2) { <span class="rqc-badge rqc-badge-rank">#@rr2.Pos</span> }
+                            @if (_provsConPrecio == 1 && o.PrecioUnitario > 0m) { <span class="rqc-badge rqc-badge-unica" title="Ningun otro proveedor ha dado precio para este producto">Unica oferta</span> }
                             @if (esMejorPrecio) { <span class="rqc-badge rqc-badge-low">Mejor precio</span> }
                             @if (EsMejorLanded(oc)) { <span class="rqc-badge rqc-badge-low" title="Menor total una vez sumado el flete (costo real de traerlo)">Mejor con flete</span> }
                             @if (EsMejorEfectivo(oc)) { <span class="rqc-badge rqc-badge-credit" title="Menor precio una vez ajustado por el credito a tu tasa de oportunidad">Mejor efectivo</span> }
@@ -555,7 +581,17 @@
     // (el comprador puede sobrescribirlo aqui). Null = no hay fecha y el semaforo solo rankea por rapidez.
     [Parameter] public DateTimeOffset? FechaNecesidad { get; set; }
 
+    // Lleva a pedir cotizaciones a otros proveedores (lo resuelve la pagina que contiene el comparador).
+    [Parameter] public EventCallback OnPedirMas { get; set; }
+
     private List<CotizacionDto> _ofertas = new();
+    private bool _ofertasListas;      // ya se consultaron: antes de eso no se afirma que no hay ofertas
+    private bool _canastaAbierta;     // producto sin ofertas: la canasta (de otros productos) solo si la piden
+    private int _provsConPrecio;
+    private bool HayComparacion => _provsConPrecio >= 2;
+    private bool PuedePedir => CanEdit && OnPedirMas.HasDelegate;
+    private string ProveedorUnico()
+        => _ofertas.FirstOrDefault(o => o.PrecioUnitario > 0m)?.ProveedorNombre is { Length: > 0 } n ? n : "un proveedor";
     private List<RequerimientoOpcionDto> _provs = new();
     private decimal _minPrecio;
     // Ola 15: semaforo de entrega. _targetDate = plazo contra el que se mide (sembrado de FechaNecesidad,
@@ -635,14 +671,14 @@
 
     // ---- Punto #5 (UX): recomendacion a primer plano ----
     // Elige la mejor oferta por costo total con flete (landed) con desempates por confiabilidad, credito y
-    // rapidez, y arma el "porque". Si el agente de IA ya evaluo, su ganador manda. Null con menos de 2 ofertas.
+    // rapidez, y arma el "porque". Si el agente de IA ya evaluo, su ganador manda. Null si no hay 2 proveedores con precio.
     private sealed record RecoRazon(string Tipo, string Txt);   // Tipo: "ok" | "warn"
     private sealed record RecoVm(CotizacionDto Oferta, string Fuente, IReadOnlyList<RecoRazon> Razones);
 
     private RecoVm? RecoActual()
     {
         var cands = _ofertas.Where(o => o.PrecioUnitario > 0m).ToList();
-        if (cands.Count < 2) { return null; }
+        if (!HayComparacion) { return null; }
 
         // Si el agente ya evaluo y su ganador tiene una oferta con precio, esa es la recomendacion.
         if (_evaluado && _ganador is { } gid)
@@ -669,7 +705,7 @@
     {
         var rs = new List<RecoRazon>();
         if (EsMejorLanded(o) || (!_anyFlete && o.PrecioUnitario > 0m && o.PrecioUnitario == _minPrecio))
-        { rs.Add(new("ok", $"Mejor precio total ({Money(TotalLanded(o))}{(o.FleteMonto > 0m ? " con flete" : "")}).")); }
+        { rs.Add(new("ok", $"Mejor precio total ({Money(TotalLanded(o))}{(o.FleteMonto > 0m ? " con IVA y flete" : " con IVA")}).")); }
         else
         { rs.Add(new("ok", $"Precio total competitivo ({Money(TotalLanded(o))}).")); }
 
@@ -708,10 +744,10 @@
         return rs;
     }
 
-    // El mas barato entre los proveedores que cubren TODA la canasta (la lista viene ordenada: cubre-todo
-    // primero, total asc), para marcar "Mejor total". Null si ninguno cubre todos los articulos.
+    // El mas barato entre los proveedores que cubren TODA la canasta, para marcar "Mejor total". Null si ninguno cubre
+    // todos los articulos o si solo hay un proveedor (no hay contra quien ser mejor).
     private decimal? MejorTotalCubreTodo
-        => _basket?.Proveedores.Where(p => p.CubreTodo).Select(p => (decimal?)p.Total).FirstOrDefault();
+        => _basket is { Proveedores.Count: > 1 } b ? b.Proveedores.Where(p => p.CubreTodo).Min(p => (decimal?)p.Total) : null;
 
     private static string FmtPct(double d)
         => Math.Max(0, Math.Min(100, d)).ToString("0.##", Inv);
@@ -719,15 +755,17 @@
     // ---- Datos para las vistas de grafico (barras y mapa). Una fila lista por proveedor segun el tipo. ----
     private sealed record ChartRow(string Name, string? Cov, bool CovPartial, double Pct, string Cls, string Val);
 
-    private IReadOnlyList<ChartRow> ChartRows()
+    // El orden es SIEMPRE el de la canasta (ComparadorReglas.OrdenarCanasta), en Resumen, Graficas y Datos: cada
+    // proveedor queda en el mismo puesto aunque cambie la medida que se grafica.
+    private IReadOnlyList<ChartRow> ChartRows(string kind)
     {
         var rows = new List<ChartRow>();
         if (_basket is null || _basket.Proveedores.Count == 0) { return rows; }
         var n = _basket.ArticulosEnCanasta;
-        switch (_chartKind)
+        switch (kind)
         {
             case "cobertura":
-                foreach (var p in _basket.Proveedores.OrderByDescending(p => p.CubreCount).ThenBy(p => p.ProveedorNombre, StringComparer.OrdinalIgnoreCase))
+                foreach (var p in _basket.Proveedores)
                 {
                     rows.Add(new(p.ProveedorNombre, null, false, n > 0 ? (double)p.CubreCount / n * 100 : 0,
                         p.CubreTodo ? "win" : "cover", $"{p.CubreCount}/{n}" + (p.CubreTodo ? " (todo)" : "")));
@@ -735,21 +773,21 @@
                 break;
             case "precio":
                 var maxPrem = (double)_basket.Proveedores.Select(p => p.SobreprecioPct).DefaultIfEmpty(0m).Max();
-                foreach (var p in _basket.Proveedores.OrderBy(p => p.SobreprecioPct).ThenByDescending(p => p.CubreCount))
+                foreach (var p in _basket.Proveedores)
                 {
                     var prem = (double)p.SobreprecioPct;
                     rows.Add(new(p.ProveedorNombre, $"{p.CubreCount}/{n}", !p.CubreTodo,
-                        maxPrem > 0 ? prem / maxPrem * 100 : (prem <= 0 ? 4 : 0),
+                        p.ComparadosCount == 0 ? 0 : maxPrem > 0 ? prem / maxPrem * 100 : (prem <= 0 ? 4 : 0),
                         prem <= 0 ? "win" : "premium",
-                        prem <= 0 ? "0% (mas barato)" : "+" + p.SobreprecioPct.ToString("0.#", Inv) + "%"));
+                        p.ComparadosCount == 0 ? SinComparar : prem <= 0 ? "0% (mas barato)" : "+" + p.SobreprecioPct.ToString("0.#", Inv) + "%"));
                 }
                 break;
             case "gana":
                 var maxGana = _basket.Proveedores.Select(p => p.GanaCount).DefaultIfEmpty(0).Max();
-                foreach (var p in _basket.Proveedores.OrderByDescending(p => p.GanaCount).ThenBy(p => p.ProveedorNombre, StringComparer.OrdinalIgnoreCase))
+                foreach (var p in _basket.Proveedores)
                 {
                     rows.Add(new(p.ProveedorNombre, $"{p.CubreCount}/{n}", !p.CubreTodo,
-                        maxGana > 0 ? (double)p.GanaCount / maxGana * 100 : 0, "gana", p.GanaCount.ToString(Inv)));
+                        maxGana > 0 ? (double)p.GanaCount / maxGana * 100 : 0, "gana", GanaTexto(p)));
                 }
                 break;
             default: // total
@@ -765,6 +803,12 @@
         }
         return rows;
     }
+
+    private const string SinComparar = "sin comparar";
+
+    // Sobre cuantos articulos compitio: "1 de 2". Donde solo cotizo un proveedor no hay a quien ganarle.
+    private static string GanaTexto(BasketProveedorFilaDto p)
+        => p.ComparadosCount == 0 ? SinComparar : $"{p.GanaCount} de {p.ComparadosCount}";
 
     // Mapa de dispersion: X = cobertura %, Y = sobreprecio % (0 arriba = mas barato). Ideal = arriba-derecha.
     private sealed record ScatterPt(string Name, double XPct, double YPct, bool Partial, bool Ideal);
@@ -795,7 +839,7 @@
         "precio" => "Competitividad de precio",
         "gana" => "Gana en",
         "mapa" => "Mapa cobertura vs. precio",
-        _ => "Total por proveedor",
+        _ => "Total por proveedor (con IVA)",
     };
     private string ChartHint() => _chartKind switch
     {
@@ -930,7 +974,7 @@
     {
         _busy = true; _error = null; _info = null;
         _evaluado = false; _ganador = null; _resumen = ""; _rank = new();
-        _showForm = false;
+        _showForm = false; _canastaAbierta = false;
         try
         {
             _ofertas = (await Svc.ListCotizacionesAsync(ItemId, Descripcion, Cantidad)).ToList();
@@ -939,11 +983,12 @@
             RecalcMin();
         }
         catch (Exception ex) { _error = ex.Message; }
-        finally { _busy = false; }
+        finally { _busy = false; _ofertasListas = true; }
     }
 
     private void RecalcMin()
     {
+        _provsConPrecio = ComparadorReglas.ProveedoresConPrecio(_ofertas);
         _minPrecio = _ofertas.Where(o => o.PrecioUnitario > 0m)
             .Select(o => o.PrecioUnitario).DefaultIfEmpty(0m).Min();
         // Ranking por rapidez: menor tiempo de entrega parseado; "mas rapido" solo si hay variedad.
@@ -969,7 +1014,7 @@
     /// <summary>Total real de la oferta: base gravable (subtotal - descuento) + IVA + flete.</summary>
     private decimal TotalLanded(CotizacionDto o) => Fiscal(o).Total;
     private bool EsMejorLanded(CotizacionDto o)
-        => _anyFlete && _minLanded is { } mn && o.PrecioUnitario > 0m && TotalLanded(o) == mn;
+        => HayComparacion && _anyFlete && _minLanded is { } mn && o.PrecioUnitario > 0m && TotalLanded(o) == mn;
 
     private string FleteTip(CotizacionDto o)
         => o.FleteEsPorUnidad
@@ -1044,7 +1089,7 @@
     }
 
     private bool EsMejorEfectivo(CotizacionDto o)
-        => _oppRate > 0m && _minEfectivo is { } mn && Efectivo(o) is { } e && e == mn;
+        => HayComparacion && _oppRate > 0m && _minEfectivo is { } mn && Efectivo(o) is { } e && e == mn;
 
     // ---- Punto #3: scorecard de confiabilidad (estrellas) + captura de calificacion ----
     private static string Stars(decimal g)

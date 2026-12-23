@@ -1,0 +1,8 @@
+/* Frenos de la orden de compra: rojo = no deja seguir, ambar = solo avisa. */
+.ocf { font-size: 12.5px; border-radius: 8px; padding: 9px 12px; margin-bottom: 12px; line-height: 1.5; }
+.ocf-stop { color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; }
+.ocf-warn { color: #92400e; background: #fffbeb; border: 1px solid #fde68a; }
+.ocf ul { list-style: none; margin: 6px 0 0; padding: 0; max-height: 170px; overflow: auto; }
+.ocf li { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 4px 0; border-top: 1px solid #fee2e2; }
+.ocf-btn { appearance: none; cursor: pointer; font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 7px; border: 1px solid #fca5a5; background: var(--surface, #fff); color: #991b1b; white-space: nowrap; }
+.ocf-btn:hover { background: #fee2e2; }

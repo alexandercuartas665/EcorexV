@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-22 - ECOREX.desarrollo: v0.16.523, integradas las 5 olas de Compras (rama feat/compras-ola5-productos)
+
+- Union al tronco (v0.16.522) de las 5 olas aprobadas por el usuario en localhost: caja, frenos antes de ordenar,
+  comparador por cobertura, dia a dia con borrado recuperable y productos parecidos. Conflicto solo en esta bitacora.
+- **Migracion dual** `RequerimientoSoftDelete` (solo agrega 3 columnas). Su fecha es anterior a la de
+  `AddContactWorkflowPacing`, ya aplicada en produccion: EF aplica igual las pendientes, sin importar el orden.
+- **Produccion (solo lectura)**: 0 lineas en orden de compra sin emitir quedan bloqueadas por los frenos. Las compras
+  planificadas con proveedores sin telefono ni correo piden cargar el contacto antes de pasar a orden.
+- **Siguiente**: CI completo y despliegue solo con el OK del usuario (respaldo de la base antes, por la migracion).
+
 ## 2026-12-22 - ECOREX.desarrollo: la actividad de linea puede crear su tarea, v0.16.522 (ADR-0258 punto 7, rama feat/actividad-crea-tarea)
 
 - Pedido del usuario por medio de ECOREX.formularios_sol: cada actividad del lead crea UNA tarea para su responsable. Se
@@ -100,6 +110,88 @@
   gastan cupo, limites del dia en Bogota, validacion) y 34 de integracion MCP en PG.
 - Siguiente: integrar a main y desplegar con OK (backup antes por la migracion). Mejora futura: tope por cuenta de
   envio compartido entre acciones.
+
+## 2026-12-22 - Compras, ola 5 (Productos): sugerencias al escribir, unidades distintas y completar datos (rama feat/compras-ola5-productos, sale de la ola 4)
+
+- **Hecho**: 1) Al escribir un producto nuevo se sugieren los ya pedidos que se parecen (`ProductoParecidos`): ignora
+  mayusculas, tildes, espacios, plurales y abreviaturas (pulg, cal, mm, kg...). Una medida distinta es otro producto
+  (calibre 16 no sugiere calibre 18). Solo sugiere: lo nuevo se crea igual y no cambia ni une productos existentes
+  (`RequerimientoClave` queda intacta). Si el producto se viene pidiendo en otra unidad, avisa. 2) El mismo producto
+  en unidades distintas sigue agrupado, con aviso y cantidades por separado ("6 Lamina + 8 Und"). Cada linea de
+  planificacion y de orden usa la unidad de su necesidad (antes todas tomaban la primera del grupo). "Und" y "Unidad"
+  son la misma (`RequerimientoUnidades.Clave`). 3) En Detalle se completan o corrigen unidad, fecha y area
+  (`ActualizarDatosAsync`): no deja vacio un dato que ya estaba, no toca lo ya comprado y no cambia la unidad si ya va
+  en una orden. No convierte cantidades ni precios. 4) Al repetir la regla de una requisicion, una necesidad con la
+  unidad corregida no se vuelve a crear (`GenerarRequerimientosDesdeTablaVerb.Repetidas`).
+- **Sin migracion**.
+- **Pruebas**: unitarias (ProductoParecidosTests, Repetidas) e integracion PostgreSQL (RequerimientoDiaADiaTests,
+  aislamiento); SQL Server queda para el CI. Recorrido en localhost.
+- **Limitacion**: las sugerencias salen de las necesidades ya registradas, no del catalogo de inventario.
+- **Siguiente**: revision del usuario en localhost. Es la ultima ola del plan; falta integrar las cinco. Sin desplegar.
+
+## 2026-12-22 - Compras, ola 4 (Dia a dia): lista por urgencia y borrado recuperable (rama feat/compras-ola4-dia-a-dia, sale de la ola 3)
+
+- **Hecho**: 1) La lista abre por urgencia (`RequerimientoLista`): pendientes por fecha de necesidad, pendientes sin
+  fecha y, al final, lo ya comprado. Lo vencido sin comprar va en rojo con los dias. Manda el orden guardado de cada
+  usuario, que ahora tambien mueve las lineas consolidadas (antes siempre iban por nombre). La fecha queda junto al
+  producto; en vistas ya guardadas se acerca una sola vez. 2) Al crear a mano son obligatorios fecha, unidad y area
+  (vacia usa la del origen). Las de requisicion no se rechazan: se marcan "incompleta" con lo que falta. 3) Los
+  totales dicen si llevan IVA; la lista muestra ambos. 4) "Planificado" dice cuantas tienen proveedor; los contadores
+  "Agrupado" y "Con proveedor" se ocultan en 0 (una necesidad no pasa por esos estados). 5) "Eliminar" solo sale si se
+  puede, y el borrado es logico. 6) Canasta: "Gana en" y sobreprecio miran solo articulos con dos o mas proveedores.
+- **Migracion dual** `RequerimientoSoftDelete`: agrega is_deleted, deleted_at y deleted_by_tenant_user_id a
+  requerimientos_compra. Solo agrega columnas.
+- **Pruebas**: unitarias (RequerimientoListaTests) e integracion PostgreSQL (RequerimientoDiaADiaTests, canasta,
+  aislamiento); SQL Server queda para el CI. Recorrido en localhost.
+- **Limitacion**: una necesidad incompleta aun no se puede completar desde la pantalla. Se propone para la ola 5, que
+  ya pide un acceso para corregir unidades.
+- **Siguiente**: revision del usuario en localhost y ola 5 (productos). Sin desplegar.
+
+## 2026-12-22 - Compras, ola 3 (Comparador): canasta por cobertura y "Unica oferta" (rama feat/compras-ola3-comparador, sale de la ola 2)
+
+- **Hecho**: 1) La canasta ordena por cobertura; en empate, por menor sobreprecio frente al mejor precio de cada
+  articulo y despues por total (antes ganaba el menor total, o sea quien cubria menos). El orden sale del servicio
+  (`ComparadorReglas.OrdenarCanasta`) y es el mismo en Resumen, Graficas (todas las medidas) y Datos. Resumen muestra
+  siempre el total, no la ultima medida elegida en Graficas. 2) Con un solo proveedor con precio: aviso y etiqueta
+  "Unica oferta" con acceso a "Pedir mas cotizaciones"; se puede usar igual. "Mejor precio", "Mejor con flete",
+  "Mejor efectivo", "Mejor total" y la recomendacion exigen dos proveedores distintos. 3) Producto sin ofertas: lo
+  dice y ofrece pedirlas; la canasta queda cerrada y, al abrirla, titulada como de otros productos.
+- **Pruebas**: unitarias (ComparadorReglasTests) e integracion PostgreSQL (CanastaProveedoresTests); SQL Server queda
+  para el CI. Recorrido en localhost: Aceros Mapa (7) primero y Sodimac (3) despues de los de 6. Sin migracion.
+- **Pendiente de decidir**: "Gana en" y "0% (mas barato)" cuentan tambien los articulos con un solo proveedor.
+- **Siguiente**: revision del usuario en localhost y ola 4 (dia a dia). Sin desplegar.
+
+## 2026-12-22 - Compras, ola 2 (Frenos): sin precio o sin contacto no hay orden (rama feat/compras-ola2-frenos, sale de la ola 1)
+
+- **Hecho**: 1) Una compra sin precio, o con un proveedor sin telefono ni correo, no genera orden por ningun camino:
+  enviar a orden, emitir la orden y ejecutar una linea validan en el servicio (`OcFrenos` + `FrenosOcAsync`) antes de
+  tomar consecutivos o crear actividades; emitir es todo o nada y el mensaje nombra cada producto y proveedor. El plan
+  si se puede guardar sin precio. 2) Fecha de compra pasada: solo aviso. 3) Orden de compra muestra arriba lo que
+  falta, con "Cargar contacto" y "Poner precio"; los botones quedan apagados mientras falte algo. 4) Los errores de la
+  ficha salen arriba y sin "padre" ni "hijos". 5) "Enviar a orden de compra" guarda antes lo que hay en pantalla (un
+  precio recien escrito se perdia). 6) Si el primer contacto del proveedor no tiene datos, usa el primero que si tenga.
+- **Corregido de paso**: el calculo de fletes salia al redibujar y podia cruzarse con un guardado o con la lectura del
+  contacto ("A second operation was started"). Las consultas de la ficha ahora piden turno (`TurnoAsync`).
+- **Efecto a tener en cuenta**: lineas que ya esten en orden de compra sin precio o sin contacto no se podran emitir
+  hasta completarlas (el precio, liberandolas primero).
+- **Pruebas**: unitarias (OcFrenosTests) e integracion PostgreSQL (OcFrenosServicioTests); SQL Server queda para el CI.
+  Recorrido en localhost con datos de prueba ya borrados, sin emitir ordenes. Sin migracion.
+- **Siguiente**: revision del usuario en localhost y ola 3 (comparador). Sin desplegar.
+
+## 2026-12-22 - Compras, ola 1 (Caja): la grafica de pagos muestra deuda real (rama feat/compras-ola1-caja)
+
+- **Plan**: docs/compras/PLAN-ajustes-jefe-de-compras.md, 5 olas acordadas con el usuario tras revisar el modulo como
+  jefe de compras. Se entrega una por una, con revision en localhost entre ola y ola.
+- **Hecho**: 1) Lo recibido a credito sigue por pagar hasta su fecha de pago (antes desaparecia al recibirlo); con
+  orden emitida y fecha cumplida se da por pagado y sale solo. 2) Fuera la barra "Atrasado": lo planificado con fecha
+  de compra pasada y sin orden emitida va en un aviso, fuera del total, con lista para reprogramar una o todas.
+  3) El total incluye el flete de la oferta, repartido igual que en la orden. 4) Totales separados: con orden y solo
+  planificado. 5) "Hoy" es la fecha de la empresa, no la del servidor (UTC). Regla pura en `ComprasPago.Situacion`;
+  servicio `ReprogramarComprasAsync` (todo o nada; rechaza fecha pasada y lineas ya en orden).
+- **Decision del usuario**: sin registro de pagos; el sistema supone que se paga a tiempo y no avisa facturas vencidas.
+- **Pruebas**: unitarias (ComprasPago) e integracion PostgreSQL (CompromisosPagoTests); SQL Server queda para el CI.
+  Recorrido en localhost: grafica, tabla mensual, filtros y reprogramar. Sin migracion.
+- **Siguiente**: revision del usuario en localhost y ola 2 (frenos antes de ordenar). Sin desplegar.
 
 ## 2026-12-22 - ECOREX.desarrollo: el chequeo de formato del CI ya no se corta con las migraciones (ADR-0250, adenda)
 

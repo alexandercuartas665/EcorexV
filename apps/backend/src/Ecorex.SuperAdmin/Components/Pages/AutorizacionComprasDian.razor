@@ -396,6 +396,7 @@
                     <table class="ac-tbl">
                         <thead>
                             <tr>
+                                <th class="ac-th-pdf" title="Ver los PDF de la factura">PDF</th>
                                 <th class="ac-th-x"></th>
                                 @foreach (var c in ColsAprobados)
                                 {
@@ -415,6 +416,12 @@
                             {
                                 var abierta = _aprAbierta == a.TaskId;
                                 <tr class="ac-tr @(abierta ? "abierta" : "")" @key="a.TaskId" @onclick="() => ToggleAprobadaAsync(a)">
+                                    <td class="ac-th-pdf">
+                                        <button type="button" class="ac-pdf-btn" title="Ver los PDF de la factura @a.Factura.NumFacturaProveedor"
+                                                @onclick="() => AbrirPdfAsync(a)" @onclick:stopPropagation="true">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15h6M9 18h4"/></svg>
+                                        </button>
+                                    </td>
                                     <td class="ac-th-x">@(abierta ? "\u25BE" : "\u25B8")</td>
                                     <td class="ac-td-prov" title="@a.Factura.NombreProveedor">@Txt(a.Factura.NombreProveedor)</td>
                                     <td>@Txt(a.Factura.NitProveedor)</td>
@@ -438,7 +445,7 @@
                                 @if (abierta)
                                 {
                                     <tr class="ac-tr-det" @key="(a.TaskId, 1)">
-                                        <td colspan="@(ColsAprobados.Length + 2)">
+                                        <td colspan="@(ColsAprobados.Length + 3)">
                                             <div class="ac-det">
                                                 <div class="ac-det-col">
                                                     <h6>Usuarios del proceso</h6>
@@ -508,6 +515,44 @@
                             }
                         </tbody>
                     </table>
+                </div>
+            }
+            @if (_pdfApr is { } pa)
+            {
+                @* Visor de los PDF de una factura aprobada (mismo visor con zoom y arrastre de "En proceso"). *@
+                <div class="ac-modal-backdrop" @onclick="CerrarPdfAsync"></div>
+                <div class="ac-modal ac-pdf-modal" @onclick:stopPropagation="true">
+                    <div class="ac-modal-head">
+                        <h3 title="@pa.Factura.NombreProveedor">@Txt(pa.Factura.NombreProveedor) &middot; @Txt(pa.Factura.NumFacturaProveedor) &middot; @pa.Actividad</h3>
+                        <button class="ac-modal-close" @onclick="CerrarPdfAsync">&times;</button>
+                    </div>
+                    <div class="ac-visor ac-visor-mdl">
+                        @if (_pdfLoading)
+                        {
+                            <div class="ac-visor-msg"><span>Cargando documento...</span></div>
+                        }
+                        else if (_pdfFile is null)
+                        {
+                            <div class="ac-visor-msg"><div class="ac-visor-ico">PDF</div><span>La factura @Txt(pa.Factura.NumFacturaProveedor) no tiene documento descargado.</span></div>
+                        }
+                        else
+                        {
+                            <div class="ac-visor-bar">
+                                @foreach (var f in _pdfFiles)
+                                {
+                                    <button class="ac-doc-tab @(_pdfFile?.Id == f.Id ? "on" : "")" @onclick="() => { _pdfFile = f; }">@Tag(f)</button>
+                                }
+                                <div class="ac-zoom">
+                                    <button type="button" @onclick='() => VisorModalAsync("zoomMas")' title="Acercar">+</button>
+                                    <button type="button" @onclick='() => VisorModalAsync("zoomMenos")' title="Alejar">&minus;</button>
+                                    <button type="button" @onclick='() => VisorModalAsync("zoomAncho")' title="Ajustar al ancho">Ancho</button>
+                                </div>
+                                <div style="flex:1"></div>
+                                <a class="ac-doc-open" href="@_pdfFile.Url" target="_blank" rel="noopener">Abrir en pestana &#8599;</a>
+                            </div>
+                            <div class="ac-pdf-scroll" id="acMdlScroll"><div id="acMdlPages"></div></div>
+                        }
+                    </div>
                 </div>
             }
         </div>;
@@ -781,6 +826,12 @@
     private Guid? _aprAbierta;                       // fila expandida (TaskId)
     private List<StoredFileDto> _aprFiles = new();   // PDFs de la fila expandida
     private bool _aprFilesLoading;
+    // Modal visor de PDF de la pestana "Aprobados" (boton de la primera columna).
+    private AutorizacionAprobadaDto? _pdfApr;
+    private List<StoredFileDto> _pdfFiles = new();
+    private StoredFileDto? _pdfFile;
+    private bool _pdfLoading;
+    private string? _pdfLoadedUrl;
     private string _aprSort = "cierre";
     private bool _aprDesc = true;
 
@@ -1168,6 +1219,40 @@
         _panelOpen = false;
     }
 
+    // ---- Modal de PDF de la pestana "Aprobados" ----
+    private async Task AbrirPdfAsync(AutorizacionAprobadaDto a)
+    {
+        _pdfApr = a;
+        _pdfFiles = new(); _pdfFile = null; _pdfLoadedUrl = null;
+        _pdfLoading = true;
+        try
+        {
+            var files = string.IsNullOrWhiteSpace(a.Factura.Cufe)
+                ? new List<StoredFileDto>()
+                : await EnTurnoAsync(async () => (await Files.ListAsync("ConciliacionDian", a.Factura.Cufe)).ToList());
+            if (_pdfApr?.TaskId == a.TaskId)
+            {
+                // Solo PDFs; primero la representacion grafica de NEWTON, luego el de la DIAN (como el visor de "En proceso").
+                _pdfFiles = files.Where(EsPdf).OrderByDescending(EsNewton).ToList();
+                _pdfFile = _pdfFiles.FirstOrDefault();
+            }
+        }
+        catch { if (_pdfApr?.TaskId == a.TaskId) { _pdfFiles = new(); _pdfFile = null; } }
+        // Si mientras tanto se abrio otra factura, la carga en curso es la suya: no apagar su "Cargando".
+        finally { if (_pdfApr?.TaskId == a.TaskId) { _pdfLoading = false; } }
+    }
+
+    private async Task CerrarPdfAsync()
+    {
+        _pdfApr = null; _pdfFiles = new(); _pdfFile = null; _pdfLoadedUrl = null;
+        try { await JS.InvokeVoidAsync("ecorexAutVisor.modal.soltar"); } catch { }
+    }
+
+    private async Task VisorModalAsync(string accion)
+    {
+        try { await JS.InvokeVoidAsync("ecorexAutVisor.modal." + accion); } catch { }
+    }
+
     // ---- Visor PDF (zoom + arrastre) via interop ----
     private string? _loadedUrl;
 
@@ -1195,6 +1280,12 @@
             try { await JS.InvokeVoidAsync("ecorexAutVisor.cargar", u); } catch { /* el visor muestra su propio error */ }
         }
         else if (_viewUrl is null) { _loadedUrl = null; }
+        // Modal de PDF de "Aprobados": su propio visor (no pisa el de la galeria).
+        if (_pdfFile?.Url is { } mu && mu != _pdfLoadedUrl)
+        {
+            _pdfLoadedUrl = mu;
+            try { await JS.InvokeVoidAsync("ecorexAutVisor.modal.cargar", mu); } catch { }
+        }
     }
 
     private async Task ZoomMas() { try { await JS.InvokeVoidAsync("ecorexAutVisor.zoomMas"); } catch { } }

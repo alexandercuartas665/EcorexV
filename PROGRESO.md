@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-23 - ECOREX.desarrollo: PDF de la factura en la pestana Aprobados, v0.16.524 (rama feat/buzon-aprobados-pdf)
+
+- Union al tronco (v0.16.523) de la rama de ECOREX.soldarco: la primera columna de "Aprobados" trae un boton que abre los
+  PDF de la factura (NEWTON primero, luego DIAN) con el mismo visor de "En proceso". Sin migracion ni cambios de servidor.
+- **Al integrar**: `autorizacion-visor.js` pasa de `?v=2` a `?v=3`; con el archivo viejo en la cache del navegador el modal
+  quedaba vacio y sin aviso. Abrir otra factura mientras carga la primera ya no muestra "no tiene documento" por un momento.
+- **Siguiente**: CI completo y despliegue solo con el OK del usuario.
+
 ## 2026-12-22 - ECOREX.desarrollo: v0.16.523, integradas las 5 olas de Compras (rama feat/compras-ola5-productos)
 
 - Union al tronco (v0.16.522) de las 5 olas aprobadas por el usuario en localhost: caja, frenos antes de ordenar,

@@ -169,3 +169,12 @@
 .ac-hist li.com { background: #fffbeb; }
 .ac-hist-f { display: inline-block; min-width: 108px; color: var(--ink-3, #9ca3af); font-variant-numeric: tabular-nums; }
 @container (max-width: 900px) { .ac-det { grid-template-columns: 1fr; padding-left: 16px; } }
+
+/* Pestana "Aprobados": boton de PDF (primera columna) y su modal visor. */
+.ac-th-pdf { width: 40px; text-align: center; }
+.ac-pdf-btn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 26px; border: 1px solid var(--line, #e5e7eb); border-radius: 7px; background: var(--surface, #fff); color: #b91c1c; cursor: pointer; }
+.ac-pdf-btn:hover { background: #fef2f2; border-color: #fca5a5; }
+.ac-pdf-modal { width: min(1000px, 96vw); height: 92vh; }
+.ac-pdf-modal .ac-modal-head h3 { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ac-visor-mdl { flex: 1; min-height: 0; border-radius: 0; }
+.ac-visor-mdl .ac-pdf-scroll { min-height: 0; }

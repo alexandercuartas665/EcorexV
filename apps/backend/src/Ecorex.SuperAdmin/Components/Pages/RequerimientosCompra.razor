@@ -881,13 +881,13 @@ else
                 <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;margin-bottom:12px;">
                     @{ var _uSuf = string.IsNullOrWhiteSpace(PlanUnidad) ? "" : " " + PlanUnidad; }
                     @if (!string.IsNullOrWhiteSpace(PlanUnidad)) { <span>Unidad: <strong>@PlanUnidad</strong></span> }
-                    <span>Cantidad total: <strong>@(UnidadesMezcladas(_planRegs) ?? Fmt(TotalPlan))</strong>@_uSuf</span>
-                    <span>Planificada: <strong>@Fmt(PlanificadaActual)</strong>@_uSuf</span>
+                    <span>Cantidad total: <strong>@(PlanMezclado ? PlanTexto(_planRegs.Select(r => (r.Id, r.Cantidad))) : Fmt(TotalPlan))</strong>@_uSuf</span>
+                    <span>Planificada: <strong>@(PlanMezclado ? PlanTexto(_pHijos.Select(h => (h.ReqId, h.Cantidad))) : Fmt(PlanificadaActual))</strong>@_uSuf</span>
                     @if (ComprometidoActual > 0)
                     {
-                        <span style="color:#b45309;" title="Cantidad ya enviada a orden de compra o gestionada: queda reservada y no se puede re-pedir (liberala para volver a editarla).">Comprometido (OC): <strong>@Fmt(ComprometidoActual)</strong>@_uSuf</span>
+                        <span style="color:#b45309;" title="Cantidad ya enviada a orden de compra o gestionada: queda reservada y no se puede re-pedir (liberala para volver a editarla).">Comprometido (OC): <strong>@(PlanMezclado ? PlanTexto(_pHijos.Where(HiComprometido).Select(h => (h.ReqId, h.Cantidad))) : Fmt(ComprometidoActual))</strong>@_uSuf</span>
                     }
-                    <span style="color:@(RestanteActual < 0 ? "#b91c1c" : "#b45309")">Sin planificar: <strong>@Fmt(RestanteActual)</strong>@_uSuf</span>
+                    <span style="color:@(PlanExcedido ? "#b91c1c" : "#b45309")">Sin planificar: <strong>@(PlanMezclado ? PlanTexto(RestantePorNecesidad) : Fmt(RestanteActual))</strong>@_uSuf</span>
                     <span style="color:var(--brand,#4f46e5);" title="Total con descuento e IVA incluidos">Monto planificado (con IVA): <strong>@Fmt(_pHijos.Sum(h => FiscalHi(h).Total))</strong></span>
                 </div>
 
@@ -2478,7 +2478,19 @@ else
     private int ListasParaOc => _pHijos.Count(h => h.Cantidad > 0 && !string.IsNullOrWhiteSpace(h.Prov) && !HiComprometido(h));
     // Unidad de medida del producto que se planifica (primera no vacia entre las necesidades; mismo producto = misma unidad).
     // Con unidades mezcladas no hay una unidad del grupo: cada linea dice la suya.
-    private string PlanUnidad => UnidadesMezcladas(_planRegs) is not null ? "" : _planRegs.Select(r => r.UnidadMedida).FirstOrDefault(u => !string.IsNullOrWhiteSpace(u))?.Trim() ?? "";
+    private bool PlanMezclado => _planIsGroup && RequerimientoUnidades.PorUnidad(_planRegs).Count > 1;
+    // Con unidades distintas las cantidades del plan se dicen por separado ("20 Und + 10 Paquete"), nunca sumadas.
+    // Las necesidades van primero, en cero, para que todas las cifras usen el mismo orden y los mismos nombres.
+    private string PlanTexto(IEnumerable<(Guid ReqId, decimal Cantidad)> cantidades)
+        => RequerimientoUnidades.Texto(_planRegs.Select(r => ((string?)r.UnidadMedida, 0m))
+            .Concat(cantidades.Select(x => ((string?)UnidadDe(x.ReqId), x.Cantidad))), Fmt);
+    private IEnumerable<(Guid ReqId, decimal Cantidad)> RestantePorNecesidad
+        => _planRegs.Select(r => (r.Id, r.Cantidad)).Concat(_pHijos.Select(h => (h.ReqId, -h.Cantidad)));
+    // Pasarse en una unidad es pasarse aunque falte de otra: cada una se mira sola.
+    private bool PlanExcedido => PlanMezclado
+        ? RestantePorNecesidad.GroupBy(x => RequerimientoUnidades.Clave(UnidadDe(x.ReqId))).Any(g => g.Sum(x => x.Cantidad) < 0)
+        : RestanteActual < 0;
+    private string PlanUnidad => PlanMezclado ? "" : _planRegs.Select(r => r.UnidadMedida).FirstOrDefault(u => !string.IsNullOrWhiteSpace(u))?.Trim() ?? "";
 
     // ---- Constructor de filtros (arbol AND/OR anidado; se evalua en cliente) ----
     private const string FilterModule = "RequerimientosCompra";
@@ -4541,17 +4553,17 @@ else
                 // Una llamada de reemplazo por cada necesidad (padre); las filas se agrupan por su ReqId.
                 var conCantidad = _pHijos.Where(h => h.Cantidad > 0).ToList();
                 if (conCantidad.Count == 0) { _planError = "Indica al menos una cantidad a planificar."; return; }
-                var totalDiv = 0; var sinPlan = 0m;
+                var totalDiv = 0; var sinPlan = new List<(Guid ReqId, decimal Cantidad)>();
                 foreach (var g in conCantidad.GroupBy(h => h.ReqId))
                 {
                     var req = new GuardarHijosRequest(g.Key, g.Select(ToHijoInput).ToList());
                     var plan = await Svc.GuardarHijosAsync(req);
                     if (plan is null) { _planError = "No se pudo guardar una de las necesidades."; return; }
                     totalDiv += plan.Hijos.Count;
-                    sinPlan += plan.CantidadSinPlanificar;
+                    sinPlan.Add((g.Key, plan.CantidadSinPlanificar));
                 }
                 _showPlan = false;
-                _msg = $"Plan de grupo guardado: {totalDiv} division(es) en {conCantidad.GroupBy(h => h.ReqId).Count()} necesidad(es), sin planificar {Fmt(sinPlan)}.";
+                _msg = $"Plan de grupo guardado: {totalDiv} division(es) en {conCantidad.GroupBy(h => h.ReqId).Count()} necesidad(es), sin planificar {(PlanMezclado ? PlanTexto(sinPlan) : Fmt(sinPlan.Sum(x => x.Cantidad)))}.";
                 await ReloadAsync();
             }
             else

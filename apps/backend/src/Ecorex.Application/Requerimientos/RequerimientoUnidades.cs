@@ -85,4 +85,16 @@ public static class RequerimientoUnidades
             .GroupBy(r => Clave(r.UnidadMedida))
             .Select(g => (g.First().UnidadMedida.Trim(), g.Sum(r => r.Cantidad)))
             .ToList();
+
+    /// <summary>"20 Und + 10 Paquete": suma por unidad, en el orden en que aparecen y con el primer nombre visto. Las que
+    /// quedan en cero no se nombran; lo que no tiene unidad se dice, para que las cuentas cuadren.</summary>
+    public static string Texto(IEnumerable<(string? Unidad, decimal Cantidad)> cantidades, Func<decimal, string> formato)
+    {
+        var partes = cantidades.GroupBy(x => Clave(x.Unidad))
+            .Select(g => (Unidad: string.IsNullOrWhiteSpace(g.First().Unidad) ? "sin unidad" : g.First().Unidad!.Trim(), Cantidad: g.Sum(x => x.Cantidad)))
+            .Where(x => x.Cantidad != 0m)
+            .Select(x => $"{formato(x.Cantidad)} {x.Unidad}")
+            .ToList();
+        return partes.Count == 0 ? formato(0m) : string.Join(" + ", partes);
+    }
 }

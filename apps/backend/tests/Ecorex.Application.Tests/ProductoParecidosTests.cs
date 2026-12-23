@@ -75,6 +75,17 @@ public sealed class ProductoParecidosTests
             new[] { ("Lamina", 20m), ("Und", 10m) },
             RequerimientoUnidades.PorUnidad(new[] { Fila("A", "Lamina"), Fila("A", "Und"), Fila("A", "laminas"), Fila("A", "") }));
 
+    [Fact]
+    public void Texto_NoSumaUnidadesDistintas_NiCompensaUnaConOtra()
+    {
+        static string T(params (string?, decimal)[] x) => RequerimientoUnidades.Texto(x, d => d.ToString("0"));
+        Assert.Equal("20 Und + 10 Paquete", T(("Und", 15m), ("Paquete", 10m), ("unidades", 5m)));
+        Assert.Equal("10 Paquete", T(("Und", 0m), ("Paquete", 10m)));
+        Assert.Equal("-5 Und + 5 Paquete", T(("Und", -5m), ("Paquete", 5m)));
+        Assert.Equal("20 Und + 3 sin unidad", T(("Und", 20m), ("", 3m)));
+        Assert.Equal("0", T(("Und", 0m), ("Paquete", 0m)));
+    }
+
     private static RequerimientoDto Fila(string nombre, string unidad)
         => new(Guid.NewGuid(), null, null, "Taller", null, null, null, nombre, 10m, unidad, null, RequerimientoEstado.Recibido, nombre, 0, 0m, 0m,
             Array.Empty<RequerimientoHijoDto>());

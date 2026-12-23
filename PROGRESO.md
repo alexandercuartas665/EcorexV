@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-23 - ECOREX.compras: cantidades del plan separadas por unidad (rama fix/compras-planificada-por-unidad)
+
+- Planificar un grupo con unidades distintas sumaba "Planificada: 30" aunque fueran 20 Und + 10 Paquete. Ahora Cantidad
+  total, Planificada, Comprometido (OC) y Sin planificar se dicen por unidad, igual que el mensaje al guardar.
+- "Sin planificar" ya no compensa una unidad con otra: pasarse en Und y quedar corto en Paquete se ve, y sale en rojo.
+- Solo texto en pantalla (`RequerimientoUnidades.Texto`): no cambia lo guardado ni las ordenes. Sin migracion.
+- **Produccion AGROMETALICAS (OK del usuario, 2026-12-23 09:56)**, solo configuracion: FLW-REQMAT v13 reabre el formulario
+  al reiniciar; la tarjeta de cotizacion pasa a "Respuesta recibida" cuando el proveedor responde; regla autonoma
+  COTIZAR_SEGUN_MATRIZ en MODO PRUEBA (solo al proveedor de prueba). Respaldo y reversa en /opt/ecorex/backups.
+- **Siguiente**: revision del usuario en local; integrar y desplegar solo con su OK.
+
 ## 2026-12-23 - ECOREX.desarrollo: PDF de la factura en la pestana Aprobados, v0.16.524 (rama feat/buzon-aprobados-pdf)
 
 - Union al tronco (v0.16.523) de la rama de ECOREX.soldarco: la primera columna de "Aprobados" trae un boton que abre los

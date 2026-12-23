@@ -96,6 +96,41 @@
   M.ES_SERVICIO = function (t) { return ['04', '05', '33', '34', '36'].indexOf(t) >= 0; };
   M.ES_INTANGIBLE = function (t) { return ['25', '26', '54', '55'].indexOf(t) >= 0; };
   M.formsCliente = function (e) { return M.FORM_KEYS.filter(function (k) { return e.forms && e.forms[k] && e.forms[k].estado !== 'No aplica'; }); };
+  /* ---- Insumos del cliente: fecha limite por encargo y pendientes vencidos (nota 13, seccion 9; RF-RPT-05) ---- */
+  M.semUmbral = function (ag) {
+    var p = (L.param && L.param(ag)) || {}, n = function (k, d) { return p[k] == null || isNaN(+p[k]) ? d : +p[k]; };
+    return { plazo: n('plazoInsumos', 30), corr: n('plazoCorr', 5), atraso: n('atrasoRojo', 5), amarilla: n('holguraAmarilla', 5) };
+  };
+  M.limDe = function (e) { return e && e.limInsumos ? M.parseIso(e.limInsumos) : null; };
+  /* Formularios que siguen en manos del cliente. Todos los que aplican son obligatorios: la compuerta C-ARR los exige (RN-PT-40).
+     Uno devuelto o reactivado por la firma recibe su propio plazo de correccion, para no nacer vencido. El atraso va en dias calendario. */
+  M.pendCliente = function (e) {
+    if (!e || e.borrador || e.etapa === 'Presentado' || !e.forms) { return []; }
+    var gen = M.limDe(e), U = M.semUmbral(e.ag);
+    return M.formsCliente(e).filter(function (k) { return ['Pendiente', 'En diligenciamiento', 'Devuelto'].indexOf(e.forms[k].estado) >= 0; }).map(function (k) {
+      var f = e.forms[k], lim = gen;
+      if (gen && f.desde) { var c = L.sumarHabiles(M.parseIso(f.desde), U.corr); if (c > lim) { lim = c; } }
+      return { k: k, estado: f.estado, limite: lim, atraso: lim ? Math.max(0, M.diffDays(M.TODAY, lim)) : 0 };
+    });
+  };
+  /* Dia en que se le piden los formularios al cliente: hoy si algun flujo ya llego a su fecha; si no, el dia en que sale el primero */
+  M.limBase = function (e, hoy) {
+    var min = null;
+    (M.PROGS || []).forEach(function (p) { if (p.encId === e.id && p.activa !== false && p.vence) { var d = M.addDays(M.parseIso(p.vence), -p.diasAntes); if (!min || d < min) { min = d; } } });
+    return min && min > hoy ? min : hoy;
+  };
+  /* Propuesta de fecha limite: dias habiles (parametro del ano) desde que se piden los formularios, sin pasar del ultimo dia
+     habil que deja los dias estimados de elaboracion antes del vencimiento legal. Devuelve la fecha y por que salio esa. */
+  M.limPropuestaDe = function (e, hoy) {
+    hoy = hoy || M.TODAY;
+    var U = M.semUmbral(e.ag), base = M.limBase(e, hoy), p = L.sumarHabiles(base, U.plazo), r = +base === +hoy ? 'plazo' : 'flujo';
+    if (e.vence) {
+      var tope = M.addDays(e.vence, -(e.diasRestantes == null ? 20 : e.diasRestantes)); while (!L.esHabil(tope)) { tope = M.addDays(tope, -1); }
+      if (p > tope) { var min = L.sumarHabiles(base, U.corr); if (tope > min) { p = tope; r = 'tope'; } else { p = min; r = 'tarde'; } }
+      if (p >= e.vence) { var a = M.addDays(e.vence, -1); p = a >= hoy ? a : hoy; r = 'tarde'; }
+    }
+    return { f: p, r: r, U: U, base: base };
+  };
   function formsBase(st) {
     var s = st === 'all' ? null : (st || {}), out = {};
     M.FORM_KEYS.forEach(function (k) { var x = s ? (s[k] || 'Pendiente') : 'Aceptado'; out[k] = { estado: x, avance: x === 'Aceptado' ? 100 : 0, datos: {}, obs: [] }; });
@@ -305,6 +340,10 @@
         }
         M.PROGS.push(p);
       });
+      if (!e.limInsumos && !e.presentado) {
+        e.limInsumos = M.iso(M.limPropuestaDe(e, M.parseIso('2026-06-03')).f);
+        (e.bitacora || []).forEach(function (b) { if (b.t.indexOf('Encargo activado: biblioteca') === 0) { b.t += '; fecha l\u00edmite de insumos del cliente: ' + M.fd(M.parseIso(e.limInsumos)); } });
+      }
     });
   }
   M.PROGS = M.load('progs', null);

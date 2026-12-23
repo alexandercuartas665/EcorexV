@@ -75,6 +75,7 @@
       var hoyIso = M.iso(M.TODAY), ife = M.ENCARGOS.filter(function (e) { return e.ifeTarea && e.ifeTarea.creada === hoyIso; });
       if (M.F.rgRec) { body.innerHTML += '<div class="src-box" id="reloj-rec" style="margin-top:8px">' + M.F.rgRec + ' recordatorio(s) de vencimiento enviados al equipo y al cliente (RN-PT-24).</div>'; }
       if (n > 0 && ife.length) { body.innerHTML += '<div class="src-box" id="reloj-ife" style="margin-top:8px">Tarea del cliente creada: verificar RUT e IFE, tres d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23): ' + ife.map(function (e) { return h(e.codigo); }).join(', ') + '.</div>'; }
+      if (M.F.limVenc && M.F.limVenc.length) { body.innerHTML += '<div class="src-box" id="reloj-lim" style="margin-top:8px">Venci\u00f3 la fecha l\u00edmite de insumos del cliente en ' + M.F.limVenc.length + ' encargo(s): ' + M.F.limVenc.map(function (c) { return h(c); }).join(', ') + '. Aviso al cliente y al gerente (correo simulado, sin cifras).</div>'; }
       var ok = bg.querySelector('#reloj-ok'); if (ok) { ok.remove(); }
     }
   };
@@ -185,13 +186,14 @@
   };
 
   /* ---------------- Parametros del ano (RF-ADM-04, RN-PT-01) ---------------- */
-  var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato'], ['cbcDia', 'D\u00eda h\u00e1bil de diciembre en que vence el pa\u00eds por pa\u00eds', 'plazos'], ['topeCbc', 'Umbral del pa\u00eds por pa\u00eds (UVT de ingresos consolidados)', 'cbc'], ['uvtSancion', 'UVT con la que se liquidan las sanciones', 'uvtSancion'], ['sancionMin', 'Sanci\u00f3n m\u00ednima (UVT)', 'sancionMin']];
+  var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato'], ['cbcDia', 'D\u00eda h\u00e1bil de diciembre en que vence el pa\u00eds por pa\u00eds', 'plazos'], ['topeCbc', 'Umbral del pa\u00eds por pa\u00eds (UVT de ingresos consolidados)', 'cbc'], ['uvtSancion', 'UVT con la que se liquidan las sanciones', 'uvtSancion'], ['sancionMin', 'Sanci\u00f3n m\u00ednima (UVT)', 'sancionMin'], ['plazoInsumos', 'Plazo de insumos del cliente (d\u00edas h\u00e1biles desde que se le piden los formularios)', 'sem'], ['plazoCorr', 'Plazo para corregir un formulario devuelto (d\u00edas h\u00e1biles)', 'sem'], ['atrasoRojo', 'Sem\u00e1foro: d\u00edas de atraso de un pendiente del cliente que lo ponen en rojo', 'sem'], ['holguraAmarilla', 'Sem\u00e1foro: holgura m\u00ednima en d\u00edas (por debajo, amarillo)', 'sem']];
   /* Fuente de las cifras que no traen la suya en los parametros del ano */
   function fuenteDe(p, k) {
     if (p.fuentes[k]) { return p.fuentes[k]; }
     if (k === 'cbc') { return 'ET 260-5 num. 2 [Verificar con asesor]'; }
     if (k === 'sancionMin') { return 'ET 639 [Verificar con asesor]'; }
     if (k === 'uvtSancion') { return p.uvtSancion === p.uvt ? 'Provisional: la UVT del a\u00f1o en que se liquide la sanci\u00f3n a\u00fan no se conoce; por ahora repite la del a\u00f1o [Verificar]' : 'UVT del a\u00f1o siguiente, cuando se liquida la sanci\u00f3n [Verificar con asesor]'; }
+    if (k === 'sem') { return 'RF-RPT-05: umbral que fija la firma (valor de ejemplo, por validar)'; }
     return '';
   }
 

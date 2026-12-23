@@ -901,7 +901,7 @@ window.PORQUE = {
   },
   "q": "Que la socia detecte en segundos qu\u00e9 encargo de la cartera est\u00e1 en riesgo y llegue a \u00e9l sin recorrer la lista completa.",
   "r": "RN-PT-92: sem\u00e1foro rojo si hay hallazgo A abierto, amarillo si B sin A, verde si solo C o D; sem\u00e1foro del encargo de la nota 13 (holgura y atrasos); indicadores que filtran la grilla (RF-RPT).",
-  "s": "El sistema calcula el color de cada encargo con los hallazgos abiertos y la holgura, resume la cartera en KPIs y, al pulsar uno, filtra la grilla a los encargos que lo componen; al abrir el encargo se ve el motivo del rojo."
+  "s": "El sistema calcula el color de cada encargo con los hallazgos abiertos, la holgura y los pendientes vencidos del cliente, resume la cartera en KPIs y, al pulsar uno, filtra la grilla a los encargos que lo componen; al abrir el encargo se ve el motivo del rojo."
  },
  "H03": {
   "p": {
@@ -983,11 +983,11 @@ window.PORQUE = {
    "1": "Cartera muestra barras por etapa y vencimientos por semana porque la socia planea capacidad: cu\u00e1ntos encargos hay en cada etapa y qu\u00e9 vence pronto.",
    "2": "Adelantar 40 d\u00edas corre el worker y salen 3 recordatorios porque RN-PT-24 programa avisos a 7, 3 y 1 d\u00eda del vencimiento; al saltar el tiempo, los que correspond\u00edan se disparan.",
    "3": "Cerrar el reloj deja la cartera recalculada con la nueva fecha; el reloj es una herramienta de la maqueta para ver el efecto del tiempo.",
-   "4": "Los encargos en rojo tienen holgura negativa porque los d\u00edas que faltan al vencimiento ya son menos que los d\u00edas de trabajo que les quedan; el color va acompa\u00f1ado del motivo."
+   "4": "Cada encargo en rojo dice su motivo: holgura negativa, cuando los d\u00edas que faltan al vencimiento ya son menos que los d\u00edas de trabajo que quedan, o pendientes del cliente con m\u00e1s de cinco d\u00edas de atraso."
   },
   "q": "Que la socia vea la carga de trabajo por etapa, los vencimientos de las pr\u00f3ximas semanas y qu\u00e9 encargos no alcanzan a terminar a tiempo.",
-  "r": "Sem\u00e1foro del encargo de la nota 13: holgura = d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n restantes; rojo si la holgura es negativa; recordatorios de RN-PT-24 que el worker env\u00eda al pasar la fecha.",
-  "s": "El sistema dibuja barras por etapa y los vencimientos de 6 semanas; al adelantar el reloj corre el worker, que env\u00eda los recordatorios vencidos y recalcula la holgura; los encargos cuya holgura qued\u00f3 negativa pasan a rojo con su motivo."
+  "r": "Sem\u00e1foro del encargo de la nota 13: holgura = d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n restantes; rojo si la holgura es negativa o si un pendiente del cliente lleva m\u00e1s de 5 d\u00edas de atraso; recordatorios de RN-PT-24 que el worker env\u00eda al pasar la fecha.",
+  "s": "El sistema dibuja barras por etapa y los vencimientos de 6 semanas; al adelantar el reloj corre el worker, que env\u00eda los recordatorios vencidos y recalcula la holgura y los pendientes vencidos del cliente; los encargos en riesgo pasan a rojo con su motivo."
  },
  "H10": {
   "p": {
@@ -2723,15 +2723,15 @@ window.PORQUE = {
    "10": "Cada obligaci\u00f3n queda Presentada porque tiene su acuse, y el pa\u00eds por pa\u00eds queda Notificado con el de la declaraci\u00f3n; ECOREX no presenta, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado: cerrarlo es una decisi\u00f3n de la socia.",
    "12": "El worker dispara solo los flujos con fecha cumplida porque cada uno tiene d\u00edas de anticipaci\u00f3n frente al vencimiento (RN-PT-24); el correo va sin cifras (RN-PT-96).",
    "13": "La calculadora muestra base, tarifa, tope y norma porque el art. 260-11 fija la extemporaneidad por mes con topes en UVT y la reducci\u00f3n no depende de subsanar: en la extemporaneidad solo cabe la del art. 640, seg\u00fan los antecedentes.",
-   "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina la holgura y los hallazgos A o B sin resolver. La nota 13 (secci\u00f3n 9) pide contar adem\u00e1s los pendientes vencidos del cliente: esa parte no est\u00e1 en la maqueta.",
-   "15": "Tres encargos pasan a rojo porque la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa al avanzar 40 d\u00edas.",
-   "16": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas; hoy solo el hallazgo A de SERVICIOS PRUEBA lo activa.",
+   "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina la holgura, los hallazgos A o B sin resolver y los pendientes vencidos del cliente (nota 13, secci\u00f3n 9). AGRO FICTICIO est\u00e1 en amarillo por lo \u00faltimo: pas\u00f3 su fecha l\u00edmite de insumos y el cliente no ha entregado.",
+   "15": "Los ocho encargos activos quedan en rojo porque, al avanzar 40 d\u00edas, en unos la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa y en otros el cliente pas\u00f3 de cinco d\u00edas de atraso con sus formularios. Cada rojo dice su motivo, porque no es lo mismo que le falte tiempo a la firma o informaci\u00f3n del cliente.",
+   "16": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas: hallazgo A abierto, holgura negativa o m\u00e1s de cinco d\u00edas de atraso del cliente.",
    "18": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice adem\u00e1s cu\u00e1ndo se archiva y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, que son par\u00e1metros.",
    "19": "Cerrado queda en solo consulta porque lo presentado ante la DIAN no se modifica: una correcci\u00f3n o un requerimiento se tramitan aparte, con su propio rastro."
   },
   "q": "Publicar una versi\u00f3n inmutable, que la cliente descargue con enlaces cortos y cargue acuses, vigilar la cartera y la exposici\u00f3n a sanciones, y cerrar el encargo.",
-  "r": "RN-PT-89 (publicado inmutable), RN-PT-97 (enlaces de 15 minutos y auditor\u00eda), programador de flujos de la nota 10, sem\u00e1foro del encargo (RN-PT-92 y holgura) y sanciones del art. 260-11.",
-  "s": "El sistema publica con huella y no sobrescribe, vence los enlaces a los 15 minutos, rechaza acuses que no corresponden a la obligaci\u00f3n, dispara flujos por fecha, calcula la sanci\u00f3n con su norma y recalcula el sem\u00e1foro de la cartera por holgura y hallazgos a medida que el reloj avanza; lo presentado sale de las listas de riesgo y el encargo solo se cierra cuando la socia lo decide, con todos los acuses."
+  "r": "RN-PT-89 (publicado inmutable), RN-PT-97 (enlaces de 15 minutos y auditor\u00eda), programador de flujos de la nota 10, sem\u00e1foro del encargo (RN-PT-92, holgura y pendientes vencidos del cliente; nota 13, secci\u00f3n 9) y sanciones del art. 260-11.",
+  "s": "El sistema publica con huella y no sobrescribe, vence los enlaces a los 15 minutos, rechaza acuses que no corresponden a la obligaci\u00f3n, dispara flujos por fecha, calcula la sanci\u00f3n con su norma y recalcula el sem\u00e1foro de la cartera por holgura, hallazgos y pendientes vencidos del cliente a medida que el reloj avanza; lo presentado sale de las listas de riesgo y el encargo solo se cierra cuando la socia lo decide, con todos los acuses."
  },
  "h12": {
   "p": {
@@ -2848,7 +2848,7 @@ window.PORQUE = {
    "14": "Los flujos se muestran antes de crear porque la firma trabaja hacia atr\u00e1s desde el vencimiento (RN-PT-20): el gerente debe saber qu\u00e9 se disparar\u00e1 y qui\u00e9n responde.",
    "15": "Nace en Borrador sin flujos porque activar es decisi\u00f3n del socio (P-05): es la validaci\u00f3n de que el alcance y el cliente est\u00e1n bien antes de avisar.",
    "16": "El \u00e1rbol es provisional y ya trae el 2.9 porque muestra la versi\u00f3n vigente hasta que la activaci\u00f3n lo ancle; la lista de insumos sale de los nodos del \u00e1rbol.",
-   "18": "La socia ve el aviso antes porque RN-PT-96 proh\u00edbe cifras, vinculados y adjuntos en correos: la confirmaci\u00f3n humana es el \u00faltimo control.",
+   "18": "La socia ve el aviso antes porque RN-PT-96 proh\u00edbe cifras, vinculados y adjuntos en correos: la confirmaci\u00f3n humana es el \u00faltimo control. La fecha l\u00edmite de insumos viene propuesta en la misma ventana: desde ese d\u00eda cuentan los pendientes vencidos del cliente en el sem\u00e1foro.",
    "19": "La bit\u00e1cora registra qui\u00e9n activ\u00f3 y el aviso porque toda acci\u00f3n del socio es auditable; la biblioteca queda anclada (RN-PT-04) desde este momento.",
    "20": "Las tarjetas se crean solo para los flujos con fecha cumplida porque cada flujo tiene d\u00edas de anticipaci\u00f3n; todo corre en el tablero del sistema, no en uno aparte.",
    "21": "Las compuertas aparecen como rombos porque el flujo es BPMN: C-ARR, C-EXT y C-EMI son gateways que avanzan o devuelven la tarea seg\u00fan quien apruebe.",
@@ -2867,7 +2867,7 @@ window.PORQUE = {
  },
  "h3": {
   "p": {
-   "1": "El portal muestra cu\u00e1ntos formularios faltan y el vencimiento porque el cliente necesita priorizar; el conteo excluye los No aplica (RN-PT-40).",
+   "1": "El portal muestra cu\u00e1ntos formularios faltan, el vencimiento y la fecha l\u00edmite para entregar porque el cliente necesita priorizar; el conteo excluye los No aplica (RN-PT-40).",
    "2": "El DV se marca en rojo al instante porque RN-PT-30 valida el m\u00f3dulo 11 de la DIAN en el campo; el guardado autom\u00e1tico evita perder trabajo si la sesi\u00f3n expira.",
    "3": "El certificado recibe RI-nn y huella porque RN-PT-42 exige identificar y versionar cada soporte; el certificado alimenta la unidad de entidad (RN-PT-34).",
    "4": "Se pide la declaraci\u00f3n de veracidad porque el formulario es una manifestaci\u00f3n del cliente que respalda el informe; la Ley 527 le da valor al consentimiento electr\u00f3nico.",
@@ -3000,7 +3000,7 @@ window.PORQUE = {
    "11": "Cada obligaci\u00f3n trae su regla y su cifra porque RN-PT-16 exige trazabilidad: la DI por tama\u00f1o y vinculados (RN-PT-10), el IL por tipo sobre 45.000 UVT (RN-PT-11), el IM por grupo (RN-PT-14). La sujeci\u00f3n sale marcada como preliminar porque las cifras las digit\u00f3 la firma; queda en firme con el F1 y la matriz del cliente aceptados.",
    "12": "Los flujos se programan hacia atr\u00e1s desde el vencimiento, que RN-PT-20 fija por el \u00faltimo d\u00edgito del NIT: 90, 75 y 60 d\u00edas antes para el informe local, el maestro y la declaraci\u00f3n. La notificaci\u00f3n del pa\u00eds por pa\u00eds viaja dentro de la declaraci\u00f3n, por eso su flujo cuenta 45 d\u00edas desde esa misma fecha y no desde diciembre.",
    "13": "Nace en Borrador porque la activaci\u00f3n es una decisi\u00f3n del socio (P-05 del proceso): hasta entonces no se avisa al cliente ni se dispara ning\u00fan flujo.",
-   "16": "La vista previa del aviso aparece porque RN-PT-96 proh\u00edbe correos con cifras, nombres de vinculados o adjuntos; la socia confirma que el mensaje cumple antes de enviarlo. Como el encargo se activa en marzo, ning\u00fan flujo ha llegado a su fecha: el programador los dispara cuando toque, no al activar.",
+   "16": "La vista previa del aviso aparece porque RN-PT-96 proh\u00edbe correos con cifras, nombres de vinculados o adjuntos; la socia confirma que el mensaje cumple antes de enviarlo. Como el encargo se activa en marzo, ning\u00fan flujo ha llegado a su fecha: el programador los dispara cuando toque, no al activar. La fecha l\u00edmite de insumos viene propuesta: 30 d\u00edas h\u00e1biles desde el d\u00eda en que el primer flujo le pedir\u00e1 los formularios al cliente. Desde esa fecha, lo que siga en manos del cliente cuenta como pendiente vencido en el sem\u00e1foro.",
    "17": "Se ancla la biblioteca (RN-PT-04) para que un cambio posterior de metodolog\u00eda no altere este encargo. El encargo queda en \u00abPor iniciar\u00bb porque activar no dispara flujos: cada uno espera su fecha. La invitaci\u00f3n vale 72 horas (RN-PT-98); con ella el administrador del cliente crea su propia contrase\u00f1a y registra un segundo factor.",
    "20": "Entre marzo y junio no hay nada que hacer en este encargo, y por eso el reloj salta. El proceso diario revisa cada d\u00eda qu\u00e9 programaci\u00f3n lleg\u00f3 a su fecha y dispara solo esa: aqu\u00ed la del informe local, 90 d\u00edas antes del vencimiento. El flujo es el que le pide los formularios al cliente; antes de esa fecha no recibe nada.",
    "21": "La tarjeta aparece sola porque la crea el programador al disparar el flujo: nadie la da de alta a mano. Cada obligaci\u00f3n corre como un flujo BPMN sobre una tarea del sistema, en el mismo motor de tableros que usan los dem\u00e1s m\u00f3dulos; las otras tres tarjetas llegar\u00e1n en sus fechas.",
@@ -3118,7 +3118,7 @@ window.PORQUE = {
    "167": "Todas las obligaciones quedan Presentadas porque cada una tiene su acuse; ECOREX no presenta ante la DIAN, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado hasta que la socia lo cierre.",
    "169": "Las tarjetas terminan en la columna Presentado porque el estado del flujo BPMN mueve la columna del tablero; nadie las arrastr\u00f3 a mano.",
    "171": "La biblioteca cuenta hallazgos por tipo porque RN-PT-94 alerta un defecto del proceso cuando el mismo tipo aparece en tres encargos; con dos a\u00fan no se enciende.",
-   "172": "La cartera cuenta el encargo en Presentados porque ya tiene todos sus acuses y no le queda vencimiento pendiente; por estado figura en Entregado, a la espera del cierre. Los dem\u00e1s encargos no se movieron mientras el reloj avanz\u00f3 seis meses: el sem\u00e1foro se recalcula con la holgura y los hallazgos, y por eso pasan a amarillo o a rojo.",
+   "172": "La cartera cuenta el encargo en Presentados porque ya tiene todos sus acuses y no le queda vencimiento pendiente; por estado figura en Entregado, a la espera del cierre. Los dem\u00e1s encargos no se movieron mientras el reloj avanz\u00f3 seis meses: el sem\u00e1foro se recalcula con la holgura, los hallazgos y los pendientes vencidos del cliente, y por eso casi todos pasan a rojo.",
    "174": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice cu\u00e1ndo se archiva solo y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, los dos como par\u00e1metros.",
    "175": "Cerrado queda en solo consulta porque lo presentado ante la DIAN no se modifica. A los 30 d\u00edas el sistema lo archiva sin que nadie lo pida; una correcci\u00f3n o un requerimiento de la DIAN se tramitan aparte."
   },
@@ -3626,5 +3626,88 @@ window.PORQUE = {
   "q": "Saber cu\u00e1ndo un pr\u00e9stamo necesita an\u00e1lisis de tasa y cu\u00e1ndo no.",
   "r": "RN-PT-12 (los pr\u00e9stamos se miden por el principal) y tope de documentaci\u00f3n por tipo de operaci\u00f3n (DUR 1.2.2.1.2).",
   "s": "El sistema no abre an\u00e1lisis para un pr\u00e9stamo cuyo tipo no supera el tope y lo dice con la cifra en UVT; cuando el principal corregido supera el tope, abre el bloque de an\u00e1lisis y agrega el chequeo del pr\u00e9stamo, en rojo hasta que se analice."
+ },
+ "IN-01": {
+  "p": {
+   "2": "La fecha viene propuesta porque sin ella no hay contra qu\u00e9 medir un pendiente vencido. El sistema dice c\u00f3mo la calcul\u00f3: aqu\u00ed es el \u00faltimo d\u00eda h\u00e1bil que deja los d\u00edas estimados de elaboraci\u00f3n antes del vencimiento legal, porque los 30 d\u00edas h\u00e1biles del par\u00e1metro se pasaban.",
+   "3": "El aviso lleva la fecha y nada m\u00e1s del encargo porque RN-PT-96 proh\u00edbe cifras, vinculados y adjuntos en los correos.",
+   "4": "La fecha queda en el panel y en la bit\u00e1cora porque desde ese d\u00eda el sem\u00e1foro cuenta como vencido cada formulario que siga en manos del cliente."
+  },
+  "q": "Que el cliente sepa desde el primer aviso hasta cu\u00e1ndo debe entregar su informaci\u00f3n, y que la firma tenga una fecha contra la cual medir el atraso.",
+  "r": "Nota 13, secci\u00f3n 9 (sem\u00e1foro del encargo) y RF-RPT-05 (umbrales configurables). El requerimiento pide contar los pendientes vencidos del cliente, pero no dice de d\u00f3nde sale la fecha de cada uno. Decisi\u00f3n del usuario: una sola fecha l\u00edmite de insumos por encargo, que el sistema propone al activar. Propuesta de la maqueta, por validar con la firma: 30 d\u00edas h\u00e1biles desde que se piden los formularios, sin pasar del \u00faltimo d\u00eda h\u00e1bil que deja los d\u00edas estimados de elaboraci\u00f3n antes del vencimiento legal. RN-PT-96: el aviso no lleva cifras.",
+  "s": "Al activar, el sistema propone la fecha, dice c\u00f3mo la calcul\u00f3, la escribe en el aviso al cliente y la deja en el panel del encargo y en la bit\u00e1cora."
+ },
+ "IN-02": {
+  "p": {
+   "4": "No activa porque una fecha de insumos igual o posterior al vencimiento legal no deja tiempo para elaborar ni presentar.",
+   "5": "El aviso cambia al escribir porque el cliente debe recibir exactamente la fecha con la que queda el encargo."
+  },
+  "q": "Impedir que se le prometa al cliente un plazo que ya no deja presentar a tiempo.",
+  "r": "Validaci\u00f3n de la maqueta sobre la fecha l\u00edmite de insumos (decisi\u00f3n del usuario: una fecha por encargo): no puede quedar vac\u00eda, ser anterior a hoy ni llegar al vencimiento legal de la obligaci\u00f3n.",
+  "s": "El sistema rechaza la fecha, deja el encargo en Borrador y dice por qu\u00e9; con una fecha v\u00e1lida activa, y el aviso al cliente lleva la fecha escrita."
+ },
+ "IN-03": {
+  "p": {
+   "2": "El aviso sale una sola vez, el d\u00eda siguiente a la fecha l\u00edmite, porque es el momento en que el pendiente pasa de \u00abpor entregar\u00bb a \u00abvencido\u00bb.",
+   "4": "La lista va por cliente porque el atraso no es de la firma: muestra qui\u00e9n debe, cu\u00e1ntos formularios y cu\u00e1ntos d\u00edas lleva.",
+   "5": "El motivo acompa\u00f1a al color porque un amarillo sin causa no dice qu\u00e9 hacer: aqu\u00ed la causa es el cliente, no el trabajo de la firma."
+  },
+  "q": "Que la socia vea a tiempo qu\u00e9 clientes no han entregado, antes de que el atraso se coma el plazo de la firma.",
+  "r": "Nota 13, secci\u00f3n 9 (sem\u00e1foro del encargo) y RF-RPT-05 (umbrales configurables). Amarillo si alg\u00fan pendiente del cliente est\u00e1 vencido. Decisi\u00f3n del usuario: un pendiente est\u00e1 vencido cuando pas\u00f3 la fecha l\u00edmite de insumos del encargo y el formulario sigue en manos del cliente. Decisi\u00f3n de la maqueta, por validar: el atraso se cuenta en d\u00edas calendario.",
+  "s": "El proceso diario registra, el d\u00eda siguiente a la fecha, que el cliente no entreg\u00f3 y avisa (correo simulado, sin cifras); la cartera lista los formularios vencidos por cliente y el sem\u00e1foro pasa a amarillo con el motivo escrito."
+ },
+ "IN-04": {
+  "p": {
+   "2": "Con siete d\u00edas de atraso ya se pas\u00f3 el umbral de cinco: el encargo deja de estar en vigilancia y pasa a riesgo.",
+   "5": "El motivo dice que es por el cliente porque lo que sigue no es trabajar m\u00e1s, sino pedirle la informaci\u00f3n o mover la fecha con motivo."
+  },
+  "q": "Distinguir un atraso que se puede esperar de uno que ya pone en riesgo el encargo.",
+  "r": "Nota 13, secci\u00f3n 9 (sem\u00e1foro del encargo) y RF-RPT-05 (umbrales configurables). Rojo si un pendiente obligatorio del cliente lleva m\u00e1s de 5 d\u00edas de atraso; el umbral es un par\u00e1metro del a\u00f1o. Todos los formularios que aplican son obligatorios (RN-PT-40).",
+  "s": "Pasados m\u00e1s de cinco d\u00edas de atraso el sistema cambia el sem\u00e1foro de amarillo a rojo, dice que la causa es el cliente y suma el encargo a los rojos de la cartera."
+ },
+ "IN-05": {
+  "p": {
+   "1": "El cliente ve su fecha y sus formularios vencidos; lo interno de la firma (hallazgos, compuertas) sigue oculto (RN-PT-95).",
+   "5": "El F2 deja de estar vencido porque ya no est\u00e1 en manos del cliente: desde el env\u00edo el tiempo corre para la firma, que debe revisarlo."
+  },
+  "q": "Que el cliente sepa qu\u00e9 tiene vencido sin que la firma tenga que llamarlo, y que entregar le quite el pendiente de inmediato.",
+  "r": "Nota 13, secci\u00f3n 9 (sem\u00e1foro del encargo) y RF-RPT-05 (umbrales configurables). Pendiente del cliente es el formulario que aplica y sigue en sus manos: Pendiente, En diligenciamiento o Devuelto. RN-PT-95: el cliente no ve borradores, hallazgos ni compuertas. Declaraci\u00f3n de veracidad al enviar.",
+  "s": "El portal muestra la fecha l\u00edmite y marca cada formulario vencido con sus d\u00edas; al enviar uno, pasa a manos de la firma y deja de contar como pendiente del cliente."
+ },
+ "IN-06": {
+  "p": {
+   "4": "Sin motivo no cambia porque mover la fecha cambia el sem\u00e1foro: quien mire despu\u00e9s debe saber por qu\u00e9 el encargo dej\u00f3 de estar vencido.",
+   "6": "El historial conserva la fecha anterior y qui\u00e9n la cambi\u00f3: as\u00ed se sabe si un encargo est\u00e1 en verde porque el cliente cumpli\u00f3 o porque se le dio m\u00e1s plazo.",
+   "7": "El cliente ve la fecha nueva y el motivo porque es su compromiso: no debe enterarse por una llamada."
+  },
+  "q": "Dar m\u00e1s plazo al cliente cuando hay una raz\u00f3n, sin que la fecha se mueva en silencio.",
+  "r": "Decisi\u00f3n del usuario: la fecha l\u00edmite de insumos la propone el sistema y el gerente la puede cambiar con motivo. Trazabilidad de la bit\u00e1cora del encargo: qui\u00e9n, cu\u00e1ndo y qu\u00e9.",
+  "s": "El sistema no guarda el cambio sin motivo; con motivo deja la fecha nueva, la anterior en el historial y el registro en la bit\u00e1cora, y el cliente ve la fecha nueva con el porqu\u00e9."
+ },
+ "IN-07": {
+  "p": {
+   "2": "El intento queda registrado porque mover esa fecha puede apagar un rojo: un control que cualquiera puede saltarse no es un control."
+  },
+  "q": "Que la fecha contra la que se mide al cliente no la mueva quien no responde por el encargo.",
+  "r": "Tabla de roles de la maqueta: cambiar la fecha l\u00edmite de insumos es de quien puede activar el encargo (gerente o socia).",
+  "s": "El sistema no abre la ventana, avisa que la acci\u00f3n no corresponde al rol y deja el intento en la bit\u00e1cora; la fecha no cambia."
+ },
+ "IN-08": {
+  "p": {
+   "4": "El F1 no nace vencido porque el cliente lo entreg\u00f3 a tiempo: el atraso desde entonces fue de la firma, y la correcci\u00f3n tiene su propio plazo.",
+   "5": "El conteo de vencidos no cambia porque solo incluye lo que el cliente dej\u00f3 pasar."
+  },
+  "q": "No cargarle al cliente el tiempo que la firma tard\u00f3 en revisar.",
+  "r": "Nota 13, secci\u00f3n 9 (sem\u00e1foro del encargo) y RF-RPT-05 (umbrales configurables). Decisi\u00f3n de la maqueta, por validar con la firma: un formulario que la firma devuelve o reactiva tiene 5 d\u00edas h\u00e1biles propios para corregirse (par\u00e1metro del a\u00f1o), aunque la fecha general ya haya pasado.",
+  "s": "Al devolver, el sistema le da al F1 su propio plazo y no lo cuenta entre los vencidos; los formularios que el cliente nunca entreg\u00f3 siguen vencidos."
+ },
+ "IN-09": {
+  "p": {
+   "2": "Cada valor muestra su fuente porque no viene de la norma: es un umbral que fija la firma, y as\u00ed se declara.",
+   "3": "El cambio queda en borrador porque un par\u00e1metro del a\u00f1o solo rige cuando la socia lo aprueba; el AG 2025, ya aprobado, sigue con 30 d\u00edas."
+  },
+  "q": "Que los plazos y umbrales del sem\u00e1foro los fije la firma por a\u00f1o y no queden escritos en el programa.",
+  "r": "RF-RPT-05: los umbrales del sem\u00e1foro son configurables. Los cuatro valores (plazo de insumos, plazo de correcci\u00f3n, d\u00edas de atraso para rojo y holgura para amarillo) son de ejemplo, por validar con la firma. Los par\u00e1metros del a\u00f1o los edita metodolog\u00eda y los aprueba la socia.",
+  "s": "El sistema muestra los cuatro valores con su fuente, guarda el cambio en el a\u00f1o que est\u00e1 en Borrador y no toca el a\u00f1o ya aprobado."
  }
 };

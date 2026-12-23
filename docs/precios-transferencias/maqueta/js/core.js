@@ -65,9 +65,9 @@
     throw x;
   };
   /* Version de la semilla: si cambia, se descartan los datos guardados de la maqueta */
-  if (M.load('dataV', 0) !== 6) {
+  if (M.load('dataV', 0) !== 7) {
     try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('pt.') === 0) { localStorage.removeItem(k); } }); } catch (e) { /* sin storage */ }
-    M.save('dataV', 6);
+    M.save('dataV', 7);
   }
 
   /* ---------------- Toasts ---------------- */

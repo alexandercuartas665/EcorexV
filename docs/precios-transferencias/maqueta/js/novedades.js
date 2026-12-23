@@ -333,7 +333,7 @@
   ACT.novReabOk = function () {
     var e = M.F.e, k = M.F.nvK, f = e.forms[k], m = motivo(); if (!m) { return; }
     f.versiones = (f.versiones || []).concat([{ estado: 'Aceptado', datos: JSON.parse(JSON.stringify(f.datos || {})), f: M.iso(M.TODAY), motivo: m }]);
-    f.estado = 'Devuelto'; f.avance = Math.min(f.avance || 0, 90); f.obs = (f.obs || []).concat([{ campo: '', txt: 'Reabierto: ' + m, estado: 'Abierta', f: M.iso(M.TODAY), u: M.ME.id }]);
+    f.estado = 'Devuelto'; f.desde = M.iso(M.TODAY); f.avance = Math.min(f.avance || 0, 90); f.obs = (f.obs || []).concat([{ campo: '', txt: 'Reabierto: ' + m, estado: 'Abierta', f: M.iso(M.TODAY), u: M.ME.id }]);
     if (e.arrPor) { e.arrHist = (e.arrHist || []).concat([{ aprobo: e.arrPor, revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: 'Reapertura de ' + k + ': ' + m, etapa: e.etapa }]); e.arrPor = null; e.arrReq = true; }
     M.marcarDesact(e, 'rango', 'se reabri\u00f3 ' + k);
     M.log(e, k + ' REABIERTO (RN-PT-104): ' + m + '. La versi\u00f3n aceptada queda en el historial' + (e.arrReq ? '; C-ARR requiere re-aprobaci\u00f3n' : ''));

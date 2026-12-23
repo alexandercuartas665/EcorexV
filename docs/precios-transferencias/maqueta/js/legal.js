@@ -52,6 +52,11 @@
       p.fuentes.festivos = p.fuentes.festivos || 'Ley 51 de 1983 y decreto de festivos ' + p.festAnio + ' [Verificar]';
       p.fuentes.tarifas = p.fuentes.tarifas || 'ET 260-11 y ET 639 [Verificar con asesor]';
       p.cambios = p.cambios || [];
+      /* Umbrales del semaforo y plazos de los insumos del cliente (RF-RPT-05): valores de ejemplo, los fija la firma */
+      if (p.plazoInsumos == null) { p.plazoInsumos = 30; }
+      if (p.plazoCorr == null) { p.plazoCorr = 5; }
+      if (p.atrasoRojo == null) { p.atrasoRojo = 5; }
+      if (p.holguraAmarilla == null) { p.holguraAmarilla = 5; }
     });
     return ps;
   }
@@ -266,14 +271,26 @@
   };
 
   /* ---------------- Semaforo (nota 13 sec. 9, RN-PT-92) ---------------- */
+  /* Semaforo del encargo (nota 13, seccion 9; RF-RPT-05).
+     ROJO: holgura negativa, hallazgo A sin resolver o un pendiente del cliente con mas dias de atraso que el umbral.
+     AMARILLO: holgura bajo el umbral, hallazgo B sin resolver (agregado de la maqueta) o algun pendiente vencido. */
   L.semaforo = function (enc) {
     var v = enc.vence ? M.diffDays(enc.vence, M.TODAY) : 999, rest = enc.diasRestantes == null ? 20 : enc.diasRestantes;
     var holgura = v - rest, sinRes = function (x) { return x.estado === 'Abierto' || x.estado === 'Parcial'; }, hallA = (enc.hallazgos || []).some(function (x) { return x.sev === 'A' && sinRes(x); });
     var hallB = (enc.hallazgos || []).some(function (x) { return x.sev === 'B' && sinRes(x); });
     if (enc.etapa === 'Presentado') { return { c: 'verde', txt: 'Presentado' }; }
-    if (holgura < 0 || hallA) { return { c: 'rojo', txt: hallA ? 'Hallazgo A abierto' : 'Holgura negativa (' + holgura + ' d)' }; }
-    if (holgura < 5 || hallB) { return { c: 'amarillo', txt: hallB ? 'Hallazgo B abierto' : 'Holgura de ' + holgura + ' d' }; }
-    return { c: 'verde', txt: 'Holgura de ' + holgura + ' d' };
+    var U = M.semUmbral ? M.semUmbral(enc.ag) : { atraso: 5, amarilla: 5 };
+    var venc = (M.pendCliente ? M.pendCliente(enc) : []).filter(function (x) { return x.atraso > 0; }), mx = venc.reduce(function (a, x) { return Math.max(a, x.atraso); }, 0);
+    var graves = venc.filter(function (x) { return x.atraso > U.atraso; }), rojo = [], am = [];
+    if (hallA) { rojo.push('Hallazgo A abierto'); }
+    if (holgura < 0) { rojo.push('Holgura negativa (' + holgura + ' d)'); }
+    if (graves.length) { rojo.push(graves.length + (graves.length === 1 ? ' pendiente del cliente' : ' pendientes del cliente') + ' con m\u00e1s de ' + U.atraso + ' d\u00edas de atraso (' + mx + ' d)'); }
+    if (rojo.length) { return { c: 'rojo', txt: rojo.join(' \u00b7 '), venc: venc.length }; }
+    if (hallB) { am.push('Hallazgo B abierto'); }
+    if (holgura < U.amarilla) { am.push('Holgura de ' + holgura + ' d'); }
+    if (venc.length) { am.push(venc.length + (venc.length === 1 ? ' pendiente del cliente vencido' : ' pendientes del cliente vencidos') + ' (' + mx + ' d de atraso)'); }
+    if (am.length) { return { c: 'amarillo', txt: am.join(' \u00b7 '), venc: venc.length }; }
+    return { c: 'verde', txt: 'Holgura de ' + holgura + ' d', venc: 0 };
   };
   L.semHtml = function (s) { var t = { rojo: 't-rose', amarillo: 't-amber', verde: 't-green' }[s.c]; return '<span class="pill ' + t + '" title="' + M.h(s.txt) + '"><i class="d"></i>' + s.c.charAt(0).toUpperCase() + s.c.slice(1) + '</span>'; };
 })();

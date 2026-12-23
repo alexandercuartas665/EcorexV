@@ -122,7 +122,8 @@
     var e = F.e, c = M.cliente(e.clienteId), html = '';
     html += '<div class="who-c"><span class="tile" style="background:' + c.color + '">' + h(c.nombre.charAt(0)) + '</span><div><div class="nm">' + h(c.nombre) + '</div><div class="sb">NIT ' + L.nitFmt(c.nit) + ' \u00b7 ' + h(c.ciudad) + '</div></div></div>';
     html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.estadoPill(e) + '<span class="pill t-violet">AG ' + e.ag + '</span>' + (e.correccion ? '<span class="pill t-amber">Correcci\u00f3n</span>' : '') + '</div>';
-    html += '<div class="muted" style="font-size:11.5px">' + h(e.sem.txt) + ' \u00b7 regla de sem\u00e1foro RN-PT-92</div>';
+    html += '<div class="muted" style="font-size:11.5px" id="f-sem-txt">' + h(e.sem.txt) + ' \u00b7 regla de sem\u00e1foro RN-PT-92</div>';
+    html += M.limSideHtml ? M.limSideHtml(e) : '';
     html += '<h6>Obligaciones y vencimientos</h6>' + (M.sujOrigenHtml ? M.sujOrigenHtml(e) : '') + '<div>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       var on = e.alcance[k], st = e.oblEstado[k] || {}, v = M.venceObl(e, k), nt = on && k === 'CBC' && M.cbcModo(e) === 'Notifica' ? ' <span class="src" id="cbc-como" title="Quien solo notifica lo hace en la fecha de la declaraci\u00f3n informativa; diciembre es para quien presenta el informe">' + (e.alcance.DI ? 'va en el F120' : 'por correo') + '</span>' : '';
@@ -145,7 +146,7 @@
   var TABS = [['resumen', 'Resumen', 'eye'], ['vinculados', 'Vinculados', 'users'], ['matriz', 'Matriz de operaciones', 'sheet'], ['formularios', 'Formularios', 'form'], ['analisis', 'An\u00e1lisis econ\u00f3mico', 'chart'], ['documento', 'Documento', 'file'], ['maestro', 'Maestro y CbC', 'globe'], ['flujos', 'Programaci\u00f3n y tareas', 'repeat'], ['sanciones', 'Sanciones', 'scale'], ['bitacora', 'Bit\u00e1cora', 'history']];
   function renderHeadCli() {
     var e = F.e, c = M.cliente(e.clienteId);
-    var html = '<div class="f-top"><div style="flex:1"><div class="f-title">' + h(M.encTitulo(e)) + '</div><div class="f-meta"><span class="chip">' + I('building') + h(c.nombre) + '</span><span class="chip">' + I('calendar') + (e.correccion ? 'Fecha acordada: ' : 'Presentaci\u00f3n ante la DIAN: ') + M.fd(e.vence) + '</span>' + (M.novPill ? M.novPill(e) : '') + '</div></div>';
+    var html = '<div class="f-top"><div style="flex:1"><div class="f-title">' + h(M.encTitulo(e)) + '</div><div class="f-meta"><span class="chip">' + I('building') + h(c.nombre) + '</span><span class="chip">' + I('calendar') + (e.correccion ? 'Fecha acordada: ' : 'Presentaci\u00f3n ante la DIAN: ') + M.fd(e.vence) + '</span>' + (M.limCliChip ? M.limCliChip(e) : '') + (M.novPill ? M.novPill(e) : '') + '</div></div>';
     html += '<button class="btn btn-sm" data-act="closeTop">' + I('chevl') + 'Mis encargos</button><button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
     html += '<div class="f-tabs">' + CLI_TABS.map(function (t) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fTab" data-t="' + t[0] + '"><b class="n">' + t[2] + '</b>' + t[1] + '</button>'; }).join('') + '</div>';
     M.$('#f-head').innerHTML = html;

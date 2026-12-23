@@ -1180,7 +1180,7 @@
     ].concat(acuse('IL', '1729000012346', '2026-07-15'), acuse('IM', '5231000012347', '2026-07-15', 'Cargar el \u00faltimo acuse: el encargo pasa a Presentado')),
     check: function () { var e = M.enc('enc-6'); return [M.F.simB !== 'Presentada' && e.etapa === 'Presentado' && ['DI', 'IL', 'IM', 'CBC'].every(function (k) { return e.oblEstado[k].version === 1 && !!e.oblEstado[k].ri; }) && e.oblEstado.CBC.conDi === true && e.oblEstado.CBC.ri === e.oblEstado.DI.ri, 'Primer intento: ' + M.F.simB + ' \u00b7 etapa ' + e.etapa + ' \u00b7 DI ' + e.oblEstado.DI.acuse + ' \u00b7 CbC ' + e.oblEstado.CBC.estado + ' con el acuse de la DI']; } });
 
-  caso({ id: 'H09', g: 'Roles y portal', t: 'Cartera de la socia: etapas, vencimientos y rojo por holgura negativa', actor: 'u-soc', d: 'La socia mira la cartera y adelanta el reloj 40 d\u00edas.', esperado: 'Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo por holgura negativa.',
+  caso({ id: 'H09', g: 'Roles y portal', t: 'Cartera de la socia: etapas, vencimientos y rojos con su motivo', actor: 'u-soc', d: 'La socia mira la cartera y adelanta el reloj 40 d\u00edas.', esperado: 'Barras por etapa, vencimientos de 6 semanas por semana y encargos en rojo con su motivo: holgura negativa o pendientes vencidos del cliente.',
     pasos: [
       ['Ir a Cartera', '#ca-kpis', function () { X.go('cartera'); M.F.simB = M.$('#ca-rojo .v').innerText; }],
       ['Adelantar el reloj 40 d\u00edas: corre el worker', '#reloj-res', function () { X.reloj(40); }],
@@ -3389,6 +3389,111 @@
       ['El chequeo del pr\u00e9stamo aparece en rojo: faltan las tasas comparables', '#f-side [data-chk="V-PRE"]', null]
     ],
     check: function () { var s = prEst('enc-1'); return [M.F.simB === true && M.prestDe(s.e).length === 1 && !!s.ch && !s.ch.ok && /sin tasas comparables/.test(s.ch.motivo), 'Bajo el tope: sin an\u00e1lisis \u00b7 con principal ' + M.money(s.o.principal) + ': ' + (s.ch ? 'chequeo del pr\u00e9stamo en ' + (s.ch.ok ? 'verde' : 'rojo') : 'sin chequeo')]; } });
+
+  /* ---------------- Insumos del cliente: fecha limite por encargo y pendientes vencidos en el semaforo ---------------- */
+  var GI = 'Insumos del cliente y sem\u00e1foro';
+  function inVenc(id) { return M.pendCliente(M.enc(id)).filter(function (x) { return x.atraso > 0; }); }
+  /* Dias que faltan para la fecha limite de insumos de un encargo, mas los de atraso que se quieren ver */
+  function inDias(id, extra) { return M.diffDays(M.limDe(M.enc(id)), M.TODAY) + (extra || 0); }
+  function inBit(e, s) { return (e.bitacora || []).some(function (b) { return b.t.indexOf(s) >= 0; }); }
+
+  caso({ id: 'IN-01', g: GI, t: 'Al activar, el sistema propone la fecha l\u00edmite de insumos y el cliente la recibe en el aviso', actor: 'u-ger', d: 'Andr\u00e9s activa el encargo que cre\u00f3 en Borrador. La ventana de activar trae la fecha l\u00edmite para que el cliente entregue su informaci\u00f3n.', esperado: 'El encargo queda activo con su fecha l\u00edmite de insumos; el aviso al cliente la lleva, sin cifras, y la bit\u00e1cora la registra.',
+    ini: 'Andr\u00e9s ya cre\u00f3 en Borrador el encargo de NUEVA DEMO EXPORT S.A.S. (caso A01 completo).',
+    pre: function () { correrPasos('A01'); },
+    pasos: [
+      ['Abrir el encargo en Borrador', '#f-activar', function () { X.open(M.lastCreated.id, 'resumen'); }],
+      ['Pulsar Activar: el sistema propone la fecha l\u00edmite de insumos', '#act-lim-box', function () { X.click('#f-activar'); M.F.simB = M.$('#act-lim').value; }],
+      ['Leer el aviso al cliente: lleva la fecha l\u00edmite, sin cifras', '#act-aviso', null],
+      ['Confirmar la activaci\u00f3n: la ficha muestra la fecha l\u00edmite', '#f-lim', function () { M.F.simD = M.$('#act-aviso').innerText; X.click('#act-ok'); }]
+    ],
+    check: function () { var e = M.lastCreated, av = M.F.simD || '', lim = e.limInsumos || '', f = lim ? M.fd(M.parseIso(lim)) : '?'; return [!e.borrador && !!lim && lim === M.F.simB && lim > M.iso(M.TODAY) && lim < M.iso(e.vence) && av.indexOf(f) >= 0 && !/\$|\d{3}\.\d{3}/.test(av) && inBit(e, 'fecha l\u00edmite de insumos del cliente ' + f) && !!M.$('#f-lim'), 'Fecha l\u00edmite ' + f + ' \u00b7 vencimiento legal ' + M.fd(e.vence) + ' \u00b7 aviso con la fecha y sin cifras']; } });
+
+  caso({ id: 'IN-02', g: GI, t: 'La fecha l\u00edmite de insumos no puede pasar del vencimiento legal', actor: 'u-ger', d: 'Andr\u00e9s quiere darle m\u00e1s tiempo al cliente y escribe una fecha posterior al vencimiento de la declaraci\u00f3n.', esperado: 'El sistema no activa con esa fecha. Con una anterior al vencimiento legal s\u00ed, y esa es la que le llega al cliente.',
+    ini: 'Andr\u00e9s ya cre\u00f3 en Borrador el encargo de NUEVA DEMO EXPORT S.A.S. (caso A01 completo).',
+    pre: function () { M.F.limBloq = 0; correrPasos('A01'); },
+    pasos: [
+      ['Abrir el encargo en Borrador', '#f-activar', function () { X.open(M.lastCreated.id, 'resumen'); }],
+      ['Pulsar Activar: la ventana trae la fecha propuesta', '#act-lim-box', function () { X.click('#f-activar'); }],
+      ['Escribir una fecha posterior al vencimiento legal', '#act-lim', function () { X.set('#act-lim', M.iso(M.addDays(M.lastCreated.vence, 5))); }],
+      ['Confirmar: el sistema no activa el encargo', '#act-lim-box', function () { X.click('#act-ok'); M.F.simB = M.lastCreated.borrador; }],
+      ['Escribir una fecha anterior al vencimiento: el aviso al cliente la toma', '#act-lim-txt', function () { X.set('#act-lim', M.iso(M.addDays(M.lastCreated.vence, -30))); }],
+      ['Confirmar la activaci\u00f3n', '#f-lim', function () { X.click('#act-ok'); }]
+    ],
+    check: function () { var e = M.lastCreated, q = M.iso(M.addDays(e.vence, -30)); return [M.F.simB === true && M.F.limBloq >= 1 && !e.borrador && e.limInsumos === q, 'Intento con fecha posterior al vencimiento: ' + (M.F.simB === true ? 'no activ\u00f3' : 'activ\u00f3') + ' \u00b7 fecha l\u00edmite ' + (e.limInsumos ? M.fd(M.parseIso(e.limInsumos)) : '?') + ' \u00b7 vence ' + M.fd(e.vence)]; } });
+
+  caso({ id: 'IN-03', g: GI, t: 'Pasa la fecha l\u00edmite y el cliente no ha entregado: el encargo queda en amarillo', actor: 'u-soc', d: 'La fecha l\u00edmite de insumos de EMPRESA DEMO es el 28 de julio. Sof\u00eda adelanta el reloj dos semanas y mira qu\u00e9 clientes siguen sin entregar.', esperado: 'El worker avisa el d\u00eda siguiente a la fecha; la cartera lista los formularios vencidos por cliente y EMPRESA DEMO queda en amarillo con su motivo.',
+    pasos: [
+      ['Ir a Cartera: ning\u00fan cliente tiene formularios vencidos', '#ca-pend', function () { X.go('cartera'); M.F.simB = M.$$('#ca-pend [data-capend]').length; }],
+      ['Adelantar el reloj 14 d\u00edas: pasa la fecha l\u00edmite del 28 de julio', '#reloj-lim', function () { X.reloj(inDias('enc-1', 1)); }],
+      ['Cerrar el reloj', '#ca-kpis', function () { X.cerrar(); }],
+      ['Ver los pendientes vencidos del cliente', '#ca-pend', null],
+      ['Abrir EMPRESA DEMO: amarillo por pendientes vencidos', '#f-lim', function () { X.click('#ca-pend-open-enc-1'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), v = inVenc('enc-1'); return [M.F.simB === 0 && e.sem.c === 'amarillo' && /pendientes del cliente vencidos/.test(e.sem.txt) && v.length > 0 && inBit(e, 'Venci\u00f3 la fecha l\u00edmite de insumos') && /vencidos/.test((M.$('#f-lim-pill') || {}).innerText || ''), 'Sem\u00e1foro ' + e.sem.c + ': ' + e.sem.txt + ' \u00b7 ' + v.length + ' formulario(s) vencido(s)']; } });
+
+  caso({ id: 'IN-04', g: GI, t: 'M\u00e1s de cinco d\u00edas de atraso del cliente: el encargo pasa a rojo', actor: 'u-soc', d: 'EMPRESA DEMO no entrega despu\u00e9s de su fecha l\u00edmite del 28 de julio. Sof\u00eda adelanta el reloj hasta el 4 de agosto.', esperado: 'Con m\u00e1s de 5 d\u00edas de atraso el sem\u00e1foro pasa de amarillo a rojo y dice que es por el cliente; el encargo aparece entre los rojos de la cartera.',
+    pasos: [
+      ['Ir a Cartera: un solo encargo en rojo', '#ca-kpis', function () { X.go('cartera'); M.F.simB = M.$('#ca-rojo .v').innerText; }],
+      ['Adelantar el reloj 20 d\u00edas: los pendientes llevan 7 d\u00edas de atraso', '#reloj-lim', function () { X.reloj(inDias('enc-1', 7)); }],
+      ['Cerrar el reloj', '#ca-kpis', function () { X.cerrar(); }],
+      ['Ver los encargos en rojo', '#ca-rojos', null],
+      ['Abrir EMPRESA DEMO: rojo por el atraso del cliente', '#f-sem-txt', function () { X.click('#ca-open-enc-1'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), r = M.ENCARGOS.filter(function (x) { return x.sem.c === 'rojo' && /de atraso/.test(x.sem.txt); }); return [M.F.simB === '1' && e.sem.c === 'rojo' && /pendientes del cliente con m\u00e1s de 5 d\u00edas de atraso/.test(e.sem.txt) && r.length > 1, 'Rojos antes: ' + M.F.simB + ' \u00b7 ' + e.codigo + ' ' + e.sem.c + ': ' + e.sem.txt + ' \u00b7 en rojo por el cliente: ' + r.length]; } });
+
+  caso({ id: 'IN-05', g: GI, t: 'El cliente ve su fecha l\u00edmite y qu\u00e9 tiene vencido; lo que env\u00eda deja de contarle', actor: 'c-adm', d: 'Mario entra a su portal al d\u00eda siguiente de la fecha l\u00edmite: ve la fecha, los formularios vencidos y entrega el F2.', esperado: 'El portal muestra la fecha l\u00edmite y marca cada formulario vencido. El F2 enviado pasa a manos de la firma y deja de contar como pendiente del cliente.',
+    ini: 'La fecha l\u00edmite de insumos de EMPRESA DEMO (28 de julio) pas\u00f3 ayer y Mario no ha terminado de entregar. Entra Mario (cliente).',
+    pre: function () { M.avanzarDias(inDias('enc-1', 1)); M.setUser('c-adm'); },
+    pasos: [
+      ['Mirar el portal: la fecha l\u00edmite pas\u00f3 y hay formularios vencidos', '#cl-lim-enc-1', null],
+      ['Abrir el F2, vencido hace 1 d\u00eda', '[data-act="fillEjemplo"]', function () { M.F.simB = inVenc('enc-1').length; X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); }],
+      ['Completar el formulario con el relleno de ejemplo', '[data-act="formSubmit"]', function () { X.click('[data-act="fillEjemplo"]'); }],
+      ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar: el F2 ya no est\u00e1 vencido', '#f-body [data-form="F2"]', function () { X.veraz(); M.F.simD = !M.$('#f-body [data-flim="F2"]'); }],
+      ['Volver a Mis encargos: queda un formulario vencido menos', '#cl-lim-enc-1', function () { X.click('[data-act="closeTop"]'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), v = inVenc('enc-1'), p = (M.$('#cl-lim-enc-1') || {}).innerText || ''; return [e.forms.F2.estado === 'Enviado' && v.length === M.F.simB - 1 && !v.some(function (x) { return x.k === 'F2'; }) && M.F.simD === true && !M.$('#tab-portal [data-penc="enc-1"] [data-flim="F2"]') && p.indexOf(v.length + ' formularios vencidos') >= 0, 'F2 ' + e.forms.F2.estado + ' \u00b7 vencidos: de ' + M.F.simB + ' a ' + v.length]; } });
+
+  caso({ id: 'IN-06', g: GI, t: 'Mover la fecha l\u00edmite exige motivo y el cliente ve la fecha nueva', actor: 'u-ger', d: 'El cliente cierra sus estados financieros el 31 de julio y pidi\u00f3 plazo. Andr\u00e9s mueve la fecha l\u00edmite de insumos del 28 de julio al 6 de agosto.', esperado: 'Sin motivo el sistema no cambia la fecha. Con motivo queda la fecha nueva, su historial y el registro en la bit\u00e1cora; el cliente la ve en su portal con el porqu\u00e9.',
+    ini: 'EMPRESA DEMO tiene fecha l\u00edmite de insumos el 28 de julio y seis formularios por entregar.',
+    pre: function () { M.F.limBloq = 0; },
+    pasos: [
+      ['Abrir EMPRESA DEMO: la fecha l\u00edmite est\u00e1 en el panel', '#f-lim', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Cambiar la fecha l\u00edmite', '#lim-act', function () { X.click('#f-lim-btn'); }],
+      ['Escribir la fecha nueva: 6 de agosto', '#lim-nueva', function () { X.set('#lim-nueva', '2026-08-06'); }],
+      ['Guardar sin motivo: el sistema no cambia la fecha', '#lim-motivo', function () { X.click('#lim-ok'); M.F.simB = M.enc('enc-1').limInsumos; }],
+      ['Escribir el motivo', '#lim-motivo', function () { X.set('#lim-motivo', 'El cliente cierra sus estados financieros el 31 de julio'); }],
+      ['Guardar: fecha nueva con su historial', '#f-lim-hist', function () { X.click('#lim-ok'); }],
+      ['Entrar como Mario (cliente): ve la fecha nueva y el motivo', '#cl-lim-enc-1', function () { X.user('c-adm'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), p = (M.$('#cl-lim-enc-1') || {}).innerText || ''; return [M.F.simB === '2026-07-28' && M.F.limBloq >= 1 && e.limInsumos === '2026-08-06' && (e.limHist || []).length === 1 && inBit(e, 'Fecha l\u00edmite de insumos cambiada por Andr\u00e9s Gerente') && p.indexOf('06/08/2026') >= 0 && p.indexOf('estados financieros') >= 0, 'Sin motivo: sigue el ' + M.fd(M.parseIso(M.F.simB || '2026-07-28')) + ' \u00b7 con motivo: ' + M.fd(M.parseIso(e.limInsumos)) + ' \u00b7 el cliente la ve: ' + (p.indexOf('06/08/2026') >= 0 ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'IN-07', g: GI, t: 'Solo el gerente o la socia mueven la fecha l\u00edmite', actor: 'u-doc', d: 'Diego (documentador) intenta mover la fecha l\u00edmite de insumos de un encargo.', esperado: 'El sistema no abre la ventana: la acci\u00f3n es del gerente o de la socia. El intento queda en la bit\u00e1cora y la fecha no cambia.',
+    pasos: [
+      ['Abrir EMPRESA DEMO: la fecha l\u00edmite est\u00e1 a la vista', '#f-lim', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Cambiar la fecha l\u00edmite: el sistema no lo deja', '#f-lim', function () { X.click('#f-lim-btn'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'); return [!M.$('#lim-nueva') && e.limInsumos === '2026-07-28' && !(e.limHist || []).length && inBit(e, 'Acci\u00f3n bloqueada por rol: Diego Documentador'), 'Ventana abierta: ' + (M.$('#lim-nueva') ? 's\u00ed' : 'no') + ' \u00b7 fecha: ' + M.fd(M.parseIso(e.limInsumos)) + ' \u00b7 intento en bit\u00e1cora: ' + (inBit(e, 'Acci\u00f3n bloqueada por rol') ? 's\u00ed' : 'no')]; } });
+
+  caso({ id: 'IN-08', g: GI, t: 'Un formulario devuelto despu\u00e9s de la fecha no nace vencido', actor: 'u-ger', d: 'DEMO ENSAMBLES envi\u00f3 el F1 a tiempo. Andr\u00e9s lo revisa despu\u00e9s de la fecha l\u00edmite y lo devuelve con una observaci\u00f3n.', esperado: 'El F1 devuelto recibe 5 d\u00edas h\u00e1biles para corregirse y no cuenta entre los vencidos; los formularios que el cliente nunca entreg\u00f3 s\u00ed.',
+    ini: 'La fecha l\u00edmite de insumos de DEMO ENSAMBLES (6 de agosto) pas\u00f3 hace cuatro d\u00edas. El cliente hab\u00eda enviado el F1 a tiempo; los dem\u00e1s formularios siguen sin entregar.',
+    pre: function () { M.avanzarDias(inDias('enc-9', 4)); },
+    pasos: [
+      ['Abrir DEMO ENSAMBLES \u00b7 Formularios: el F1 lleg\u00f3 a tiempo, los dem\u00e1s est\u00e1n vencidos', '#fm-lim', function () { X.open('enc-9', 'formularios'); M.F.simB = inVenc('enc-9').length; }],
+      ['Abrir el F1 enviado', '[data-act="formDevolver"]', function () { X.click('#f-body [data-form="F1"]'); }],
+      ['Pulsar Devolver', '#pm-in', function () { X.click('[data-act="formDevolver"]'); }],
+      ['Escribir la observaci\u00f3n y confirmar: el F1 vuelve al cliente con plazo propio', '#f-body [data-flim="F1"]', function () { X.prompt('Falta el organigrama del grupo con los porcentajes de participaci\u00f3n'); }],
+      ['Abrir el Resumen: el F1 no cuenta entre los vencidos', '#f-lim-pend', function () { X.tab('resumen'); }]
+    ],
+    check: function () { var e = M.enc('enc-9'), x = M.pendCliente(e).filter(function (q) { return q.k === 'F1'; })[0], q = M.iso(L.sumarHabiles(M.TODAY, 5)), v = inVenc('enc-9'); return [e.forms.F1.estado === 'Devuelto' && !!x && x.atraso === 0 && M.iso(x.limite) === q && v.length === M.F.simB && !v.some(function (y) { return y.k === 'F1'; }), 'F1 ' + e.forms.F1.estado + ' con plazo hasta el ' + (x ? M.fd(x.limite) : '?') + ' \u00b7 vencidos: ' + v.length + ' (igual que antes de devolver)']; } });
+
+  caso({ id: 'IN-09', g: GI, t: 'Los umbrales del sem\u00e1foro son par\u00e1metros del a\u00f1o', actor: 'u-met', d: 'Laura revisa los plazos y umbrales de los insumos del cliente y ajusta el plazo del a\u00f1o que est\u00e1 en borrador.', esperado: 'Los cuatro valores se ven con su fuente. El cambio queda en el borrador del AG 2026, a la espera de la socia; el AG 2025, ya aprobado, no cambia.',
+    pasos: [
+      ['Ir a Par\u00e1metros del a\u00f1o', '#par-apr-2026', function () { X.go('params'); }],
+      ['Ver los plazos y umbrales de los insumos del cliente, con su fuente', '[data-on="change:param"][data-ag="2026"][data-k="atrasoRojo"]', null],
+      ['Cambiar el plazo de insumos del AG 2026 a 20 d\u00edas h\u00e1biles', '[data-on="change:param"][data-ag="2026"][data-k="plazoInsumos"]', function () { X.set('[data-on="change:param"][data-ag="2026"][data-k="plazoInsumos"]', '20'); }]
+    ],
+    check: function () { var p = M.PARAMS[2026]; return [p.plazoInsumos === 20 && p.estado === 'Borrador' && p.editadoPor === 'u-met' && M.semUmbral(2026).plazo === 20 && M.semUmbral(2025).plazo === 30 && M.semUmbral(2025).atraso === 5, 'AG 2026: ' + p.plazoInsumos + ' d\u00edas h\u00e1biles (' + p.estado + ', editado por ' + M.user(p.editadoPor || 'u-met').nombre + ') \u00b7 AG 2025: ' + M.semUmbral(2025).plazo]; } });
 
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };

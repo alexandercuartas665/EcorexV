@@ -28,8 +28,12 @@
 - **Subido a PROYECTOS (con OK expreso del usuario):** maqueta `precios-transferencia` v7, 2.732 archivos, por la
   API de plataforma (respuesta 201). Paquete revisado antes de subir (sin nombre de la firma, tokens ni rutas
   privadas). No se pudo abrir la version publicada para comprobarla: pide sesion iniciada. El cerebro no se toco.
-- **No hecho:** el vault no se toco.
-- **Siguiente:** que el usuario abra la v7 en PROYECTOS y validar las presentaciones con la firma.
+- **Maqueta nueva en PROYECTOS (2026-12-24, pedido y OK expreso del usuario):** `presentaciones-precios-transferencia`
+  v1, 3 archivos (portada con los dos accesos, presentacion de la firma y del cliente; las mismas de la carpeta de
+  descargas). Probadas en local con las cabeceras del enlace publico de maquetas (`/mq/{token}`): las pantallas,
+  los estilos y la tipografia cargan. No se pudo abrir la version publicada: pide sesion iniciada.
+- **No hecho:** el vault no se toco. No se creo ningun enlace publico: lo crea el usuario con el boton Compartir.
+- **Siguiente:** que el usuario abra la v7 y la maqueta de presentaciones en PROYECTOS y las valide con la firma.
 
 ## 2026-12-22 (43) - Precios de Transferencia: semaforo completo (pendientes vencidos del cliente)
 

@@ -205,7 +205,7 @@ public sealed class MaquetaHubTests : IDisposable
     }
 
     /// <summary>Doble de IMockupService: solo resuelve el slug "nube" (actual o por numero).</summary>
-    private sealed class FakeMockups(Dictionary<int, MockupServeTarget> versions, int currentNumber) : IMockupService
+    internal sealed class FakeMockups(Dictionary<int, MockupServeTarget> versions, int currentNumber) : IMockupService
     {
         public Task<MockupServeTarget?> ResolveForServingAsync(string slug, int? versionNumber, CancellationToken ct = default)
             => Task.FromResult(slug == "nube" && versions.TryGetValue(versionNumber ?? currentNumber, out var t) ? t : null);

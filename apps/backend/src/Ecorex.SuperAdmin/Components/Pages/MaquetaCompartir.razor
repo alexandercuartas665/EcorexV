@@ -1,0 +1,250 @@
+@* Compartir una maqueta (ADR-0259): enlaces publicos /mq/{token} con clave y vencimiento. Modal comun de la galeria y
+   del editor; solo Owner/Admin. La clave se ve una sola vez, al crearla o cambiarla. Solo ASCII. *@
+@using Ecorex.Application.Integraciones.Maqueta
+@using Ecorex.Application.Tenancy
+@using Ecorex.SuperAdmin.Maqueta
+@inject IServiceScopeFactory ScopeFactory
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<div class="mc-back" @onclick="OnClose"></div>
+<div class="mc-modal" role="dialog" aria-modal="true" aria-labelledby="mc-title" tabindex="-1" @ref="_dialog" @onkeydown="OnKeyAsync">
+    <div class="mc-head">
+        <div>
+            <h2 id="mc-title">Compartir @ProjectName</h2>
+            <p>Quien tenga el enlace y la clave ve siempre la version actual, sin cuenta de ECOREX.</p>
+        </div>
+        <button class="mc-x" aria-label="Cerrar" title="Cerrar" @onclick="OnClose"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="mc-body">
+        @if (_error is not null) { <div class="alert alert-danger py-2" role="alert">@_error</div> }
+
+        @if (_fresh is { } f)
+        {
+            <div class="mc-fresh" role="status">
+                <div class="mc-fresh-title">@f.Title</div>
+                @if (f.Url is not null) { <div class="mc-line"><span>Enlace</span><code>@f.Url</code></div> }
+                <div class="mc-line"><span>Clave</span><code>@f.Password</code></div>
+                <div class="mc-hint">Copia la clave ahora: despues no se puede volver a ver, solo cambiar.</div>
+                <div class="mc-actions">
+                    <button class="btn btn-sm btn-primary" @onclick="() => CopyAsync(FreshKey, f.Message)">@(_copied == FreshKey ? "Copiado" : f.Url is null ? "Copiar clave" : "Copiar enlace y clave")</button>
+                    <button class="btn btn-sm btn-link" @onclick="() => _fresh = null">Listo</button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="mc-form">
+                <div class="mc-form-title">@(_editing is null ? "Nuevo enlace" : "Cambiar enlace")</div>
+                <div class="mc-grid">
+                    <label>Para quien es<input class="form-control form-control-sm" maxlength="150" @bind="_label" placeholder="Cliente, comite..." /></label>
+                    <label>Ultimo dia que abre<input type="date" class="form-control form-control-sm" min="@Iso(_today)" max="@Iso(_today.AddDays(MockupShareService.MaxDays))" @bind="_lastDay" /></label>
+                    <div class="mc-quick" role="group" aria-label="Vence en">
+                        @foreach (var d in QuickDays)
+                        {
+                            <button type="button" class="@(_lastDay == _today.AddDays(d) ? "on" : null)" @onclick="() => _lastDay = _today.AddDays(d)">@d dias</button>
+                        }
+                    </div>
+                    <label class="mc-wide">@(_editing is null ? "Clave" : "Clave nueva (vacia = sigue la misma)")
+                        <span class="mc-pass">
+                            <input class="form-control form-control-sm" maxlength="@MockupShareService.MaxPasswordLength" autocomplete="off" spellcheck="false" @bind="_password" />
+                            <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _password = MockupShareService.SuggestPassword()">Generar</button>
+                        </span>
+                    </label>
+                </div>
+                <div class="mc-actions">
+                    <button class="btn btn-sm btn-primary" disabled="@(_busy || _loading)" @onclick="SaveAsync">@(_editing is null ? "Crear enlace" : "Guardar cambios")</button>
+                    @if (_editing is not null) { <button class="btn btn-sm btn-link" @onclick="ResetForm">Cancelar</button> }
+                </div>
+            </div>
+        }
+
+        @if (_loading)
+        {
+            <div class="mc-hint">Cargando...</div>
+        }
+        else if (_links.Count > 0)
+        {
+            <ul class="mc-list">
+                @foreach (var l in _links)
+                {
+                    <li @key="l.Id" class="@(l.Status == MockupShareStatus.Active ? null : "off")">
+                        <div class="mc-info">
+                            <div class="mc-name">@(l.Label ?? "Sin nombre") <span class="mc-chip @ChipClass(l)">@ChipText(l)</span></div>
+                            <div class="mc-meta">
+                                <span>@(l.Status switch { MockupShareStatus.Expired => "Vencio", MockupShareStatus.Revoked => "Vencia", _ => "Abre hasta" }) el @l.ExpiresAtLocal.ToString("dd/MM/yyyy")</span>
+                                <span>@(l.VisitCount switch { 0 => "Nadie ha entrado", 1 => "1 entrada", var n => $"{n} entradas" })</span>
+                                @if (l.CreatedByName is not null) { <span>Creado por @l.CreatedByName</span> }
+                            </div>
+                        </div>
+                        <div class="mc-row-actions">
+                            @if (_revoking == l.Id)
+                            {
+                                <span class="mc-hint">Deja de abrir para todos.</span>
+                                <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="() => RevokeAsync(l)">Desactivar</button>
+                                <button class="btn btn-sm btn-link" @onclick="() => _revoking = null">Cancelar</button>
+                            }
+                            else if (l.Status != MockupShareStatus.Revoked)
+                            {
+                                @if (l.Token is { } token)
+                                {
+                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => CopyAsync(l.Id, UrlFor(token))">@(_copied == l.Id ? "Copiado" : "Copiar enlace")</button>
+                                }
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => Edit(l)">@(l.Status == MockupShareStatus.Expired ? "Renovar" : "Cambiar")</button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => _revoking = l.Id">Desactivar</button>
+                            }
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProjectId { get; set; }
+    [Parameter, EditorRequired] public string ProjectName { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public Guid TenantId { get; set; }
+    [Parameter, EditorRequired] public Guid UserId { get; set; }
+    [Parameter] public string? UserName { get; set; }
+    [Parameter, EditorRequired] public bool IsAdmin { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private sealed record Fresh(string Title, string? Url, string Password, string Message);
+
+    private static readonly int[] QuickDays = { 7, 15, 30, 90 };
+    private static readonly Guid FreshKey = Guid.Empty;
+    private const int DefaultDays = 15;
+
+    private ElementReference _dialog;
+    private IReadOnlyList<MockupShareLinkDto> _links = Array.Empty<MockupShareLinkDto>();
+    private bool _loading = true;
+    private bool _busy;
+    private string? _error;
+    private DateOnly _today = DateOnly.FromDateTime(DateTime.UtcNow);
+    private DateOnly _lastDay;
+    private string? _label;
+    private string? _password;
+    private Guid? _editing;
+    private Guid? _revoking;
+    private Guid? _copied;
+    private Fresh? _fresh;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _today = await RunAsync(s => s.TodayAsync());
+        ResetForm();
+        await ReloadAsync();
+        _loading = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) { await _dialog.FocusAsync(); }
+    }
+
+    private async Task ReloadAsync() => _links = await RunAsync(s => s.ListAsync(ProjectId, IsAdmin));
+
+    private void ResetForm()
+    {
+        _editing = null;
+        _label = null;
+        _password = MockupShareService.SuggestPassword();
+        _lastDay = _today.AddDays(DefaultDays);
+        _error = null;
+    }
+
+    private void Edit(MockupShareLinkDto l)
+    {
+        _fresh = null;
+        _error = null;
+        _revoking = null;
+        _editing = l.Id;
+        _label = l.Label;
+        _password = null;
+        _lastDay = l.Status == MockupShareStatus.Expired ? _today.AddDays(DefaultDays) : DateOnly.FromDateTime(l.ExpiresAtLocal);
+    }
+
+    private async Task SaveAsync()
+    {
+        _error = null;
+        _busy = true;
+        try
+        {
+            var password = _password?.Trim() ?? string.Empty;
+            if (_editing is { } id)
+            {
+                var updated = await RunAsync(s => s.UpdateAsync(id, _label, _lastDay, password, IsAdmin));
+                if (!updated.IsOk) { _error = updated.Error ?? "No se pudo guardar."; return; }
+                ResetForm();
+                if (password.Length > 0) { _fresh = new Fresh("Clave cambiada", null, password, password); }
+            }
+            else
+            {
+                var created = await RunAsync(s => s.CreateAsync(ProjectId, _label, password, _lastDay, UserName, IsAdmin));
+                if (!created.IsOk || created.Value?.Token is not { } token) { _error = created.Error ?? "No se pudo crear el enlace."; return; }
+                var url = UrlFor(token);
+                _fresh = new Fresh($"Enlace listo, abre hasta el {created.Value.ExpiresAtLocal:dd/MM/yyyy}", url, password,
+                    $"Maqueta {ProjectName}\n{url}\nClave: {password}\nAbre hasta el {created.Value.ExpiresAtLocal:dd/MM/yyyy}");
+                ResetForm();
+            }
+            await ReloadAsync();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task RevokeAsync(MockupShareLinkDto l)
+    {
+        _error = null;
+        _busy = true;
+        var res = await RunAsync(s => s.RevokeAsync(l.Id, IsAdmin));
+        _busy = false;
+        _revoking = null;
+        if (!res.IsOk) { _error = res.Error ?? "No se pudo desactivar."; return; }
+        if (_editing == l.Id) { ResetForm(); }
+        await ReloadAsync();
+    }
+
+    private async Task CopyAsync(Guid key, string text)
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            _copied = key;
+        }
+        catch (JSException)
+        {
+            _error = "El navegador no dejo copiar. Enlace: " + text;
+        }
+    }
+
+    private async Task OnKeyAsync(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") { await OnClose.InvokeAsync(); }
+    }
+
+    private string UrlFor(string token) => Nav.BaseUri.TrimEnd('/') + MockupShareSite.PathFor(token);
+
+    private static string Iso(DateOnly d) => d.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static string ChipText(MockupShareLinkDto l) => l.Status switch
+    {
+        MockupShareStatus.Revoked => "Desactivado",
+        MockupShareStatus.Expired => "Vencido",
+        _ => l.IsLocked ? "Bloqueado por intentos" : "Activo"
+    };
+
+    private static string ChipClass(MockupShareLinkDto l)
+        => l.Status != MockupShareStatus.Active ? "gray" : l.IsLocked ? "amber" : "green";
+
+    /// <summary>Cada operacion corre en un scope propio con el tenant de la sesion (el circuito no tiene HttpContext).</summary>
+    private async Task<T> RunAsync<T>(Func<IMockupShareService, Task<T>> action)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<IMockupShareService>());
+    }
+}

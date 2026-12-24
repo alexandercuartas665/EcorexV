@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-24 - ECOREX.maquetas: enlace publico de una maqueta con clave y vencimiento (ADR-0259, rama claude/ecorex-maquetas-8bf541)
+
+- Pedido del usuario. "Compartir" en la galeria y en el editor (Owner/Admin) crea enlaces `/mq/{token}` que piden clave y
+  abren hasta el dia elegido en la zona de la empresa. Sin cuenta de ECOREX; siempre la version actual.
+- Se puede volver a copiar el enlace, renovarlo, cambiarle la clave o desactivarlo; cualquiera de los cortes saca tambien
+  a quien ya habia entrado. 10 claves malas bloquean el enlace 15 minutos; ademas, 30 intentos por minuto por IP.
+- La maqueta compartida no puede llamar a la consola aunque quien la abra tenga sesion (CSP limitada a su ruta + COOP).
+  Por lo mismo, no puede llamar a APIs externas.
+- **Migracion dual** `AddMockupShareLinks` (solo agrega la tabla `mockup_share_links`).
+- **Pruebas**: Application 3013, SuperAdmin 430 y Domain 35 en verde; integracion en PostgreSQL de maquetas, cerebros y
+  aislamiento en verde. En el navegador con la maqueta real de VISAL (285 archivos), incluido un manual con iframes.
+- **Integrado** por ECOREX.desarrollo como v0.16.526 (2026-12-24), sin cambios al codigo: Application 3013, SuperAdmin 430,
+  61 de integracion en PostgreSQL y modelo sin cambios pendientes en los dos motores.
+- **Siguiente**: CI y despliegue solo con el OK del usuario (respaldo antes, por la migracion); despues, revisar que la CSP de
+  `/mq/{token}` salga con https y abrir un enlace real.
+
 ## 2026-12-23 - ECOREX.desarrollo: quien vio los estados de WhatsApp, v0.16.525 (ADR-0219, rama feat/estados-quien-ve)
 
 - Union al tronco (v0.16.524). Conflicto solo en esta bitacora. Sin migracion.

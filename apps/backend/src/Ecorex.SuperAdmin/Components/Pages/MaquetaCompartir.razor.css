@@ -1,0 +1,227 @@
+/* Compartir maqueta (ADR-0259). Tokens del workspace. */
+.mc-back {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: rgba(20, 20, 25, .42);
+}
+
+.mc-modal {
+    position: fixed;
+    z-index: 1201;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(720px, calc(100vw - 24px));
+    max-height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    background: var(--surface, #fff);
+    color: var(--ink, #1b1b1e);
+    box-shadow: var(--sh-lg, 0 20px 50px -12px rgba(20, 20, 25, .22));
+    outline: none;
+}
+
+.mc-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--line, #eee);
+}
+
+.mc-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 650;
+}
+
+.mc-head p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--ink-2, #5c5c66);
+}
+
+.mc-x {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--ink-2, #5c5c66);
+}
+
+.mc-x:hover {
+    background: var(--surface-3, #f2f2f3);
+}
+
+.mc-body {
+    padding: 16px 20px 20px;
+    overflow-y: auto;
+}
+
+.mc-form, .mc-fresh {
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: var(--surface-2, #fafafa);
+}
+
+.mc-fresh {
+    background: var(--t-green-bg, #ddf6e6);
+}
+
+.mc-form-title, .mc-fresh-title {
+    margin-bottom: 10px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.mc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 12px;
+}
+
+.mc-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12.5px;
+}
+
+.mc-wide {
+    grid-column: 1 / -1;
+}
+
+.mc-pass {
+    display: flex;
+    gap: 8px;
+}
+
+.mc-quick {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+}
+
+.mc-quick button {
+    padding: 3px 11px;
+    border: 1px solid var(--line-2, #e5e7eb);
+    border-radius: 999px;
+    background: var(--surface, #fff);
+    color: var(--ink-2, #5c5c66);
+    font-size: 12.5px;
+}
+
+.mc-quick button.on {
+    border-color: var(--brand, #1b1b1e);
+    background: var(--brand, #1b1b1e);
+    color: var(--on-brand, #fff);
+}
+
+.mc-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.mc-line {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    margin-bottom: 4px;
+    font-size: 13px;
+}
+
+.mc-line span {
+    flex: none;
+    width: 48px;
+    color: var(--ink-2, #5c5c66);
+}
+
+.mc-line code {
+    overflow-wrap: anywhere;
+    color: var(--ink, #1b1b1e);
+    font-size: 13px;
+}
+
+.mc-hint {
+    font-size: 12.5px;
+    color: var(--ink-2, #5c5c66);
+}
+
+.mc-list {
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mc-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 14px;
+    padding: 12px 2px;
+    border-top: 1px solid var(--line, #eee);
+}
+
+.mc-list li:first-child {
+    border-top: 0;
+}
+
+.mc-list li.off .mc-name {
+    color: var(--ink-2, #5c5c66);
+}
+
+.mc-name {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mc-chip {
+    margin-left: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.mc-chip.green { background: var(--t-green-bg, #ddf6e6); color: #11703a; }
+.mc-chip.amber { background: var(--t-amber-bg, #fbefd4); color: #8a5404; }
+.mc-chip.gray { background: var(--surface-3, #f2f2f3); color: var(--ink-2, #5c5c66); }
+
+html.dark .mc-chip.green { color: var(--t-green); }
+html.dark .mc-chip.amber { color: var(--t-amber); }
+
+.mc-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    font-size: 12.5px;
+    color: var(--ink-2, #5c5c66);
+}
+
+.mc-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+@media (max-width: 600px) {
+    .mc-quick {
+        justify-content: flex-start;
+    }
+
+    .mc-grid {
+        grid-template-columns: 1fr;
+    }
+}

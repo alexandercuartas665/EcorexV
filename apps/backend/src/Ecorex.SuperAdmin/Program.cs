@@ -261,6 +261,8 @@ builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMaquetaSoli
 builder.Services.AddMaquetaHub(builder.Configuration, builder.Environment.IsDevelopment());
 // Maquetas en la nube (ADR-0179): proyectos/versiones por ZIP + cache en disco para servirlas en /maqueta/{slug}/.
 builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMockupService, Ecorex.Application.Integraciones.Maqueta.MockupService>();
+// Enlaces publicos de maquetas con clave y vencimiento (ADR-0259).
+builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMockupShareService, Ecorex.Application.Integraciones.Maqueta.MockupShareService>();
 // Cerebro digital de la maqueta (ADR-0183): notas enlazadas tipo Obsidian, backlinks, grafo e importacion de vault.
 builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMockupBrainService, Ecorex.Application.Integraciones.Maqueta.MockupBrainService>();
 // ADR-0200: catalogo de cerebros (modulo Cerebros, categorias, vinculo con maquetas).
@@ -406,6 +408,8 @@ builder.Services.AddRateLimiter(o =>
         var prefix = ctx.Request.Path.StartsWithSegments("/a") ? "a:"
             : ctx.Request.Path.StartsWithSegments("/subir") || ctx.Request.Path.StartsWithSegments("/api/subir") ? "s:"
             : ctx.Request.Path.StartsWithSegments("/subir-contactos") || ctx.Request.Path.StartsWithSegments("/api/contactos/carga") ? "c:"
+            // Solo los intentos de clave: una maqueta pide decenas de archivos por pantalla.
+            : MockupShareSite.IsUnlockAttempt(ctx) ? "mq:"
             : null;
         return prefix is not null
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(
@@ -1056,6 +1060,8 @@ app.UseMaquetaHub();
 // Enlace publico de libros de indicadores /a/{token} (ADR-0158 D7): tope por IP solo en /a
 // (el limitador global no limita nada fuera de esa ruta).
 app.UseRateLimiter();
+// Enlace publico de una maqueta /mq/{token} con clave y vencimiento (ADR-0259).
+app.UseMockupShareSite();
 // Formulario publico /f/{token} embebible en cualquier dominio (iframe de leads); el resto conserva anti-framing.
 Ecorex.SuperAdmin.Endpoints.PublicFormFraming.UsePublicFormFraming(app);
 app.UseAntiforgery();

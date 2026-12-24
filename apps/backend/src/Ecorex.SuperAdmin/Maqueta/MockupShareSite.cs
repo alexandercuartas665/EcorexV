@@ -1,0 +1,254 @@
+using System.Net;
+using System.Security.Cryptography;
+using Ecorex.Application.Integraciones.Maqueta;
+using Ecorex.Application.Storage;
+using Ecorex.SuperAdmin.Auth;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http.Features;
+
+namespace Ecorex.SuperAdmin.Maqueta;
+
+/// <summary>
+/// Sitio publico de un enlace de maqueta (ADR-0259): /mq/{token}/... Sin acceso muestra la pagina de la clave; con la
+/// clave correcta deja una cookie firmada, HttpOnly y limitada a la ruta de ESE enlace, y sirve la version actual desde
+/// la misma cache que el editor. En CADA archivo se vuelve a mirar el enlace en la BD: desactivarlo, vencerlo o cambiarle
+/// la clave corta tambien a quien ya habia entrado. No pasa por Blazor ni usa la sesion de ECOREX.
+/// </summary>
+public static class MockupShareSite
+{
+    public const string PathPrefix = "/mq";
+    public const string CookieName = "ecorex.mq";
+
+    /// <summary>Lo que dura la entrada sin volver a pedir la clave (nunca mas alla del vencimiento del enlace).</summary>
+    public static readonly TimeSpan AccessDuration = TimeSpan.FromHours(12);
+
+    private const string ProtectorPurpose = "Ecorex.MockupShareAccess.v1";
+    private const long MaxFormBytes = 4 * 1024;
+
+    /// <summary>Ruta del enlace: /mq/{token}.</summary>
+    public static string PathFor(string token) => $"{PathPrefix}/{token}";
+
+    /// <summary>True si es un intento de clave (lo que limita por IP el limitador global).</summary>
+    public static bool IsUnlockAttempt(HttpContext ctx)
+        => HttpMethods.IsPost(ctx.Request.Method) && ctx.Request.Path.StartsWithSegments(PathPrefix);
+
+    /// <summary>Middleware del area /mq. Va DESPUES de UseRateLimiter (tope de intentos por IP).</summary>
+    public static IApplicationBuilder UseMockupShareSite(this IApplicationBuilder app)
+        => app.UseWhen(ctx => ctx.Request.Path.StartsWithSegments(PathPrefix, StringComparison.OrdinalIgnoreCase),
+            branch => branch.Run(HandleAsync));
+
+    /// <summary>/mq/{token}[/resto] -> (token, "/resto"). El token distingue mayusculas.</summary>
+    public static bool TryParsePath(PathString path, out string token, out PathString subPath)
+    {
+        token = string.Empty;
+        subPath = PathString.Empty;
+        if (!path.StartsWithSegments(PathPrefix, StringComparison.OrdinalIgnoreCase, out var rest) || !rest.HasValue || rest.Value!.Length < 2) { return false; }
+        var value = rest.Value;
+        var slash = value.IndexOf('/', 1);
+        token = slash < 0 ? value[1..] : value[1..slash];
+        subPath = slash < 0 ? PathString.Empty : new PathString(value[slash..]);
+        return token.Length is > 0 and <= 64 && token.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
+    }
+
+    /// <summary>
+    /// La maqueta la sube un tenant y comparte dominio con la consola. Una maqueta necesita correr su JS y leer sus propios
+    /// iframes (los manuales lo hacen), asi que no se puede aislar con sandbox: se le cierra el paso al RESTO del dominio.
+    /// Peticiones, iframes y formularios solo dentro de su enlace; y COOP corta el acceso a ventanas de la consola. Asi un
+    /// enlace abierto por alguien con sesion en ECOREX (de esta u otra empresa) no puede actuar en su nombre.
+    /// </summary>
+    public static string BuildCsp(string siteRoot)
+        => $"connect-src {siteRoot} data: blob:; frame-src {siteRoot} data: blob:; object-src {siteRoot}; "
+           + $"form-action {siteRoot.TrimEnd('/')} {siteRoot}; "
+           + "worker-src blob:; base-uri 'self'; frame-ancestors 'self'";
+
+    private static async Task HandleAsync(HttpContext ctx)
+    {
+        var res = ctx.Response;
+        if (!TryParsePath(ctx.Request.Path, out var token, out var subPath))
+        {
+            SetSecurityHeaders(ctx, null);
+            await WriteMessageAsync(ctx, StatusCodes.Status404NotFound, UnavailableTitle, UnavailableText);
+            return;
+        }
+        var linkPath = ctx.Request.PathBase.Add(PathFor(token)).ToUriComponent();
+        SetSecurityHeaders(ctx, $"{ctx.Request.Scheme}://{ctx.Request.Host.ToUriComponent()}{linkPath}/");
+
+        var isRead = HttpMethods.IsGet(ctx.Request.Method) || HttpMethods.IsHead(ctx.Request.Method);
+        if (!isRead && !HttpMethods.IsPost(ctx.Request.Method))
+        {
+            res.StatusCode = StatusCodes.Status405MethodNotAllowed;
+            return;
+        }
+
+        var shares = ctx.RequestServices.GetRequiredService<IMockupShareService>();
+        var (lookup, target) = await shares.ResolveAsync(token, ctx.RequestAborted);
+        if (target is null)
+        {
+            await (lookup == MockupShareLookup.Expired
+                ? WriteMessageAsync(ctx, StatusCodes.Status410Gone, "El enlace venci&oacute;", "P&iacute;dele a quien te lo envi&oacute; que lo renueve.")
+                : WriteMessageAsync(ctx, StatusCodes.Status404NotFound, UnavailableTitle, UnavailableText));
+            return;
+        }
+
+        var protector = ctx.RequestServices.GetRequiredService<IDataProtectionProvider>().CreateProtector(ProtectorPurpose).ToTimeLimitedDataProtector();
+        if (!isRead)
+        {
+            await UnlockAsync(ctx, shares, protector, token, target, linkPath);
+            return;
+        }
+        if (!HasAccess(ctx, protector, target))
+        {
+            // Una pantalla pide la clave ahi mismo; un css/js/imagen suelto solo responde 401.
+            if (IsPage(subPath)) { await WritePasswordPageAsync(ctx, StatusCodes.Status200OK, null); }
+            else { res.StatusCode = StatusCodes.Status401Unauthorized; }
+            return;
+        }
+        await ServeAsync(ctx, target, subPath, linkPath);
+    }
+
+    private static async Task UnlockAsync(HttpContext ctx, IMockupShareService shares, ITimeLimitedDataProtector protector, string token,
+        MockupShareTarget target, string linkPath)
+    {
+        var sizeLimit = ctx.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (sizeLimit is { IsReadOnly: false }) { sizeLimit.MaxRequestBodySize = MaxFormBytes; }
+        if (!ctx.Request.HasFormContentType || ctx.Request.ContentLength is null or > MaxFormBytes)
+        {
+            ctx.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
+        var form = await ctx.Request.ReadFormAsync(ctx.RequestAborted);
+        switch (await shares.UnlockAsync(token, form["clave"].ToString(), ctx.RequestAborted))
+        {
+            case MockupShareUnlock.Ok:
+                var now = DateTimeOffset.UtcNow;
+                var until = target.ExpiresAt < now + AccessDuration ? target.ExpiresAt : now + AccessDuration;
+                ctx.Response.Cookies.Append(CookieName, protector.Protect(AccessPayload(target), until), new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = ctx.Request.IsHttps,
+                    SameSite = SameSiteMode.Lax,
+                    Path = linkPath,
+                    Expires = until,
+                    IsEssential = true
+                });
+                ctx.Response.StatusCode = StatusCodes.Status303SeeOther;
+                ctx.Response.Headers.Location = ctx.Request.PathBase.Add(ctx.Request.Path).ToUriComponent() + ctx.Request.QueryString.ToUriComponent();
+                break;
+            case MockupShareUnlock.WrongPassword:
+                await WritePasswordPageAsync(ctx, StatusCodes.Status401Unauthorized, "La clave no es correcta.");
+                break;
+            case MockupShareUnlock.Locked:
+                await WritePasswordPageAsync(ctx, StatusCodes.Status429TooManyRequests,
+                    $"Demasiados intentos. Vuelve a probar en {(int)MockupShareService.LockDuration.TotalMinutes} minutos.");
+                break;
+            default:
+                await WriteMessageAsync(ctx, StatusCodes.Status404NotFound, UnavailableTitle, UnavailableText);
+                break;
+        }
+    }
+
+    private static async Task ServeAsync(HttpContext ctx, MockupShareTarget target, PathString subPath, string linkPath)
+    {
+        // Scope propio con la empresa del ENLACE: aunque quien abre tenga sesion en otra, el filtro global mira esta.
+        using var ambient = AmbientTenantContext.Begin(target.TenantId);
+        await using var scope = ctx.RequestServices.CreateAsyncScope();
+        var mockup = await scope.ServiceProvider.GetRequiredService<IMockupService>().ResolveForServingAsync(target.Slug, null, ctx.RequestAborted);
+        if (mockup is null)
+        {
+            await WriteMessageAsync(ctx, StatusCodes.Status404NotFound, UnavailableTitle, UnavailableText);
+            return;
+        }
+        if (!subPath.HasValue || subPath.Value == "/")
+        {
+            var entry = mockup.EntryPath == MockupService.AnotadorEntry ? "index.html" : mockup.EntryPath;
+            ctx.Response.Redirect(linkPath + new PathString("/" + entry).ToUriComponent());
+            return;
+        }
+        var cache = ctx.RequestServices.GetRequiredService<MockupSiteCache>();
+        var root = await cache.EnsureExtractedAsync(mockup, scope.ServiceProvider.GetRequiredService<IFileStorageService>());
+        if (await cache.TryServeAsync(ctx, mockup.VersionId, root, subPath)) { return; }
+        if (IsPage(subPath)) { await WriteMessageAsync(ctx, StatusCodes.Status404NotFound, "Esta pantalla no existe", "La maqueta no tiene esa pantalla."); }
+        else { ctx.Response.StatusCode = StatusCodes.Status404NotFound; }
+    }
+
+    private static string AccessPayload(MockupShareTarget target) => $"{target.LinkId:N}|{target.AccessStamp}";
+
+    private static bool HasAccess(HttpContext ctx, ITimeLimitedDataProtector protector, MockupShareTarget target)
+    {
+        if (!ctx.Request.Cookies.TryGetValue(CookieName, out var cookie) || string.IsNullOrEmpty(cookie)) { return false; }
+        try { return protector.Unprotect(cookie) == AccessPayload(target); }
+        catch (CryptographicException) { return false; }
+    }
+
+    private static bool IsPage(PathString subPath)
+    {
+        var ext = Path.GetExtension(subPath.Value ?? string.Empty);
+        return ext.Length == 0 || ext.Equals(".html", StringComparison.OrdinalIgnoreCase) || ext.Equals(".htm", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static void SetSecurityHeaders(HttpContext ctx, string? siteRoot)
+        => ctx.Response.OnStarting(() =>
+        {
+            var h = ctx.Response.Headers;
+            // Nada de caches compartidas ni buscadores, y el token de la URL no sale en el Referer hacia terceros.
+            h.CacheControl = "private, no-cache";
+            h["X-Robots-Tag"] = "noindex, nofollow";
+            h["Referrer-Policy"] = "same-origin";
+            h.XContentTypeOptions = "nosniff";
+            h.XFrameOptions = "SAMEORIGIN";
+            h["Cross-Origin-Opener-Policy"] = "same-origin";
+            h.ContentSecurityPolicy = siteRoot is null ? "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'" : BuildCsp(siteRoot);
+            return Task.CompletedTask;
+        });
+
+    // ---- Paginas (HTML propio, sin Blazor ni archivos externos) ----
+
+    private const string UnavailableTitle = "Este enlace no est&aacute; disponible";
+    private const string UnavailableText = "Puede estar incompleto o desactivado. P&iacute;dele uno nuevo a quien te lo envi&oacute;.";
+
+    private static Task WriteMessageAsync(HttpContext ctx, int status, string titleHtml, string textHtml)
+        => WriteHtmlAsync(ctx, status, titleHtml, $"<h1>{titleHtml}</h1><p>{textHtml}</p>");
+
+    private static Task WritePasswordPageAsync(HttpContext ctx, int status, string? error)
+    {
+        var alert = error is null ? string.Empty : $"<div class=\"err\" id=\"err\" role=\"alert\">{WebUtility.HtmlEncode(error)}</div>";
+        var described = error is null ? string.Empty : " aria-invalid=\"true\" aria-describedby=\"err\"";
+        return WriteHtmlAsync(ctx, status, "Maqueta protegida", $"""
+            <h1>Maqueta protegida</h1>
+            <p>Escribe la clave que te compartieron para verla.</p>
+            <form method="post" autocomplete="off">
+            <label for="clave">Clave</label>
+            <input id="clave" name="clave" type="password" maxlength="{MockupShareService.MaxPasswordLength}" autocomplete="off" required autofocus{described}>
+            {alert}
+            <button type="submit">Ver la maqueta</button>
+            </form>
+            """);
+    }
+
+    private static Task WriteHtmlAsync(HttpContext ctx, int status, string titleHtml, string bodyHtml)
+    {
+        ctx.Response.StatusCode = status;
+        ctx.Response.ContentType = "text/html; charset=utf-8";
+        if (HttpMethods.IsHead(ctx.Request.Method)) { return Task.CompletedTask; }
+        return ctx.Response.WriteAsync($$"""
+            <!DOCTYPE html>
+            <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>{{titleHtml}}</title>
+            <style>
+            *{box-sizing:border-box}
+            body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#fafafa;color:#1b1b1e;font:15px/1.5 'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif}
+            main{width:100%;max-width:380px;background:#fff;border:1px solid rgba(20,20,25,.12);border-radius:14px;padding:28px}
+            h1{margin:0 0 6px;font-size:20px;line-height:1.3;font-weight:650}
+            p{margin:0;color:#5c5c66}
+            form{margin-top:20px}
+            label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+            input{width:100%;height:44px;padding:0 12px;border:1px solid rgba(20,20,25,.3);border-radius:10px;font:inherit;font-size:16px;color:inherit;background:#fff}
+            input:focus-visible,button:focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+            input[aria-invalid]{border-color:#c81e40}
+            .err{margin-top:8px;font-size:13.5px;color:#c81e40}
+            button{width:100%;height:44px;margin-top:16px;border:0;border-radius:10px;background:#1b1b1e;color:#fff;font:inherit;font-weight:600;cursor:pointer}
+            button:hover{background:#000}
+            </style></head><body><main>{{bodyHtml}}</main></body></html>
+            """, ctx.RequestAborted);
+    }
+}

@@ -35,6 +35,10 @@ else if (_error is not null)
 }
 else
 {
+    @if (_sharing && _isAdmin && _project is not null)
+    {
+        <MaquetaCompartir ProjectId="_project.Id" ProjectName="@_project.Name" TenantId="_tenantId" UserId="_userId" UserName="@_userName" IsAdmin="_isAdmin" OnClose="() => _sharing = false" />
+    }
     <div class="me-shell">
         <header class="me-top">
             <a class="me-back" href="/maqueta" title="Volver a Maquetas"><i class="fa-solid fa-arrow-left"></i></a>
@@ -94,6 +98,7 @@ else
             }
             @if (_isAdmin && _project is not null)
             {
+                <button class="me-btn" title="Enlace con clave y vencimiento para quien no tiene cuenta" @onclick="() => _sharing = true"><i class="fa-solid fa-share-nodes"></i> Compartir</button>
                 <a class="me-btn" href="@($"/maqueta?gestionar={_project.Slug}")" title="Versiones y configuracion del proyecto"><i class="fa-solid fa-layer-group"></i> Versiones</a>
             }
             @if (_tab == TabMaqueta)
@@ -453,6 +458,7 @@ else
     private bool _frameLoaded;
     private bool _jsReady;
     private bool _isAdmin;
+    private bool _sharing;
     private Guid _tenantId;
     private Guid _userId;
     private string _userName = "Usuario";

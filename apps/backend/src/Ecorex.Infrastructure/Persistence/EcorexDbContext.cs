@@ -385,6 +385,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     // ADR-0179: maquetas en la nube (proyecto + versiones inmutables por ZIP).
     public DbSet<MockupProject> MockupProjects => Set<MockupProject>();
     public DbSet<MockupVersion> MockupVersions => Set<MockupVersion>();
+    public DbSet<MockupShareLink> MockupShareLinks => Set<MockupShareLink>();
     // ADR-0183: cerebro digital (notas enlazadas) de cada proyecto de maqueta.
     public DbSet<MockupNote> MockupNotes => Set<MockupNote>();
     public DbSet<MockupNoteLink> MockupNoteLinks => Set<MockupNoteLink>();
@@ -4197,6 +4198,20 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.UploadedByName).HasMaxLength(150);
             b.HasIndex(x => new { x.TenantId, x.MockupProjectId, x.Number }).IsUnique();
             b.HasOne(x => x.MockupProject).WithMany(p => p.Versions).HasForeignKey(x => x.MockupProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+        // ADR-0259: enlaces publicos con clave y vencimiento. El hash del token es unico en TODA la plataforma porque el
+        // visitante anonimo no trae empresa.
+        modelBuilder.Entity<MockupShareLink>(b =>
+        {
+            b.Property(x => x.Label).HasMaxLength(150);
+            b.Property(x => x.TokenHash).HasMaxLength(64).IsRequired();
+            b.Property(x => x.TokenProtected).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.PasswordHash).HasMaxLength(300).IsRequired();
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.HasIndex(x => x.TokenHash).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.MockupProjectId });
+            b.HasOne(x => x.MockupProject).WithMany().HasForeignKey(x => x.MockupProjectId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

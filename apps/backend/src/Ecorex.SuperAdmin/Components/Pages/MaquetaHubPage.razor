@@ -120,6 +120,7 @@ else
                         <a class="btn btn-sm btn-primary" href="@($"/maqueta/{p.Slug}")">Abrir</a>
                         @if (_isAdmin)
                         {
+                            <button class="btn btn-sm btn-outline-secondary" disabled="@(!hasVersion)" title="@(hasVersion ? "Enlace con clave y vencimiento" : "Sube una version para poder compartirla")" @onclick="() => _share = p">Compartir</button>
                             <button class="btn btn-sm btn-outline-secondary" @onclick="() => ToggleManageAsync(p)">@(_manage?.Id == p.Id ? "Cerrar" : "Versiones")</button>
                         }
                     </div>
@@ -141,6 +142,11 @@ else
             </div>
         }
     </div>
+}
+
+@if (_share is { } shared && _isAdmin)
+{
+    <MaquetaCompartir ProjectId="shared.Id" ProjectName="@shared.Name" TenantId="_tenantId" UserId="_userId" UserName="@_userName" IsAdmin="_isAdmin" OnClose="() => _share = null" />
 }
 
 @if (_manage is { } proj && _isAdmin)
@@ -210,6 +216,7 @@ else
     private List<MockupProjectDto> _projects = new();
     private List<MaquetaHubProject> _locals = new();
     private MockupProjectDto? _manage;
+    private MockupProjectDto? _share;
     private List<MockupVersionDto> _versions = new();
     private bool _loading = true;
     private bool _isAdmin;

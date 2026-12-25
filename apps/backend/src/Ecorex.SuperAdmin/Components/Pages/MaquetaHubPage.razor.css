@@ -121,12 +121,13 @@
 
 .mh-card-title {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    justify-content: space-between;
+    gap: 4px 8px;
 }
 
-.mh-card-title a {
+.mh-card-title a:not(.mh-badge) {
+    margin-right: auto;
     font-weight: 650;
     font-size: 14.5px;
     color: var(--ink, #1b1b1e);
@@ -138,6 +139,7 @@
 }
 
 .mh-badge {
+    text-decoration: none;
     font-size: 11px;
     font-weight: 600;
     padding: 2px 8px;

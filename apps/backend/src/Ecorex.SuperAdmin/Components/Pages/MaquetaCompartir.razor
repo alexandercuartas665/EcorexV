@@ -51,6 +51,7 @@
                             <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="() => _password = MockupShareService.SuggestPassword()">Generar</button>
                         </span>
                     </label>
+                    <label class="mc-check mc-wide"><input type="checkbox" @bind="_suggestions" /> <span>Permitir sugerencias de cambio<small>Quien entre puede senalar algo de la maqueta y comentarlo. Te llega a la bandeja Sugerencias para que lo aceptes o descartes.</small></span></label>
                 </div>
                 <div class="mc-actions">
                     <button class="btn btn-sm btn-primary" disabled="@(_busy || _loading)" @onclick="SaveAsync">@(_editing is null ? "Crear enlace" : "Guardar cambios")</button>
@@ -74,6 +75,7 @@
                             <div class="mc-meta">
                                 <span>@(l.Status switch { MockupShareStatus.Expired => "Vencio", MockupShareStatus.Revoked => "Vencia", _ => "Abre hasta" }) el @l.ExpiresAtLocal.ToString("dd/MM/yyyy")</span>
                                 <span>@(l.VisitCount switch { 0 => "Nadie ha entrado", 1 => "1 entrada", var n => $"{n} entradas" })</span>
+                                @if (l.AllowSuggestions) { <span>Recibe sugerencias</span> }
                                 @if (l.CreatedByName is not null) { <span>Creado por @l.CreatedByName</span> }
                             </div>
                         </div>
@@ -125,6 +127,7 @@
     private DateOnly _lastDay;
     private string? _label;
     private string? _password;
+    private bool _suggestions = true;
     private Guid? _editing;
     private Guid? _revoking;
     private Guid? _copied;
@@ -151,6 +154,7 @@
         _label = null;
         _password = MockupShareService.SuggestPassword();
         _lastDay = _today.AddDays(DefaultDays);
+        _suggestions = true;
         _error = null;
     }
 
@@ -162,6 +166,7 @@
         _editing = l.Id;
         _label = l.Label;
         _password = null;
+        _suggestions = l.AllowSuggestions;
         _lastDay = l.Status == MockupShareStatus.Expired ? _today.AddDays(DefaultDays) : DateOnly.FromDateTime(l.ExpiresAtLocal);
     }
 
@@ -174,14 +179,14 @@
             var password = _password?.Trim() ?? string.Empty;
             if (_editing is { } id)
             {
-                var updated = await RunAsync(s => s.UpdateAsync(id, _label, _lastDay, password, IsAdmin));
+                var updated = await RunAsync(s => s.UpdateAsync(id, _label, _lastDay, password, IsAdmin, _suggestions));
                 if (!updated.IsOk) { _error = updated.Error ?? "No se pudo guardar."; return; }
                 ResetForm();
                 if (password.Length > 0) { _fresh = new Fresh("Clave cambiada", null, password, password); }
             }
             else
             {
-                var created = await RunAsync(s => s.CreateAsync(ProjectId, _label, password, _lastDay, UserName, IsAdmin));
+                var created = await RunAsync(s => s.CreateAsync(ProjectId, _label, password, _lastDay, UserName, IsAdmin, _suggestions));
                 if (!created.IsOk || created.Value?.Token is not { } token) { _error = created.Error ?? "No se pudo crear el enlace."; return; }
                 var url = UrlFor(token);
                 _fresh = new Fresh($"Enlace listo, abre hasta el {created.Value.ExpiresAtLocal:dd/MM/yyyy}", url, password,

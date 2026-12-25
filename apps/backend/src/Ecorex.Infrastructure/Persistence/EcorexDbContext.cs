@@ -386,6 +386,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MockupProject> MockupProjects => Set<MockupProject>();
     public DbSet<MockupVersion> MockupVersions => Set<MockupVersion>();
     public DbSet<MockupShareLink> MockupShareLinks => Set<MockupShareLink>();
+    // ADR-0262: sugerencias de los visitantes de esos enlaces.
+    public DbSet<MockupSuggestion> MockupSuggestions => Set<MockupSuggestion>();
     // ADR-0183: cerebro digital (notas enlazadas) de cada proyecto de maqueta.
     public DbSet<MockupNote> MockupNotes => Set<MockupNote>();
     public DbSet<MockupNoteLink> MockupNoteLinks => Set<MockupNoteLink>();
@@ -504,6 +506,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         configurationBuilder.Properties<BusinessUnitModalKind>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<TaskActivityType>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<NotificationKind>().HaveConversion<string>().HaveMaxLength(40);
+        configurationBuilder.Properties<MockupSuggestionStatus>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<DofaQuadrant>().HaveConversion<string>().HaveMaxLength(20);
         configurationBuilder.Properties<OportunidadEtapa>().HaveConversion<string>().HaveMaxLength(40);
         configurationBuilder.Properties<OportunidadEstadoTipo>().HaveConversion<string>().HaveMaxLength(20);
@@ -4212,6 +4215,28 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => x.TokenHash).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.MockupProjectId });
             b.HasOne(x => x.MockupProject).WithMany().HasForeignKey(x => x.MockupProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ADR-0262: sugerencias de visitantes; contenido externo, siempre acotado.
+        modelBuilder.Entity<MockupSuggestion>(b =>
+        {
+            b.Property(x => x.AuthorName).HasMaxLength(80).IsRequired();
+            b.Property(x => x.Body).HasMaxLength(2000).IsRequired();
+            b.Property(x => x.PageFile).HasMaxLength(400);
+            b.Property(x => x.PageTitle).HasMaxLength(200);
+            b.Property(x => x.Selector).HasMaxLength(600);
+            b.Property(x => x.ElementTag).HasMaxLength(40);
+            b.Property(x => x.ElementText).HasMaxLength(200);
+            b.Property(x => x.Viewport).HasMaxLength(20);
+            b.Property(x => x.DecidedByName).HasMaxLength(150);
+            b.HasIndex(x => new { x.TenantId, x.MockupProjectId, x.Status });
+            b.HasIndex(x => new { x.MockupShareLinkId, x.CreatedAt });
+            b.HasOne(x => x.MockupShareLink).WithMany().HasForeignKey(x => x.MockupShareLinkId)
+                .OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.MockupProject).WithMany().HasForeignKey(x => x.MockupProjectId)
+                .OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.TaskItem).WithMany().HasForeignKey(x => x.TaskItemId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
 

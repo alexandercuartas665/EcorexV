@@ -45,6 +45,7 @@ public interface IApplicationDbContext
     DbSet<MockupProject> MockupProjects => throw new NotSupportedException();
     DbSet<MockupVersion> MockupVersions => throw new NotSupportedException();
     DbSet<MockupShareLink> MockupShareLinks => throw new NotSupportedException();
+    DbSet<MockupSuggestion> MockupSuggestions => throw new NotSupportedException();
     // Cerebro digital de la maqueta (ADR-0183).
     DbSet<MockupNote> MockupNotes => throw new NotSupportedException();
     DbSet<MockupNoteLink> MockupNoteLinks => throw new NotSupportedException();

@@ -100,6 +100,28 @@ public sealed class MockupShareLinksTests_Postgres : IClassFixture<PostgresTenan
     }
 
     [Fact]
+    public async Task Sugerencias_SeActivanYSeApagan_SinTocarLoDemas()
+    {
+        var tenant = await SeedTenantAsync();
+        await using var ctx = _fixture.CreateContext(tenant);
+        var project = await SeedProjectAsync(ctx, tenant);
+        var svc = Build(ctx, tenant);
+        var link = (await svc.CreateAsync(project, "C", Password, BogotaToday, "Ana", true)).Value!;
+        Assert.False(link.AllowSuggestions);
+
+        Assert.True((await svc.UpdateAsync(link.Id, "C", BogotaToday, null, true, allowSuggestions: true)).IsOk);
+        var target = (await svc.ResolveAsync(link.Token!)).Target!;
+        Assert.Equal((true, "Demo"), (target.AllowSuggestions, target.ProjectName));
+        Assert.NotNull((await ctx.MockupShareLinks.AsNoTracking().SingleAsync()).SuggestionsNotifyUserId);
+
+        // Sin decir nada queda como estaba.
+        Assert.True((await svc.UpdateAsync(link.Id, "C", BogotaToday.AddDays(1), null, true)).IsOk);
+        Assert.True((await svc.ResolveAsync(link.Token!)).Target!.AllowSuggestions);
+        Assert.True((await svc.UpdateAsync(link.Id, "C", BogotaToday, null, true, allowSuggestions: false)).IsOk);
+        Assert.False((await svc.ResolveAsync(link.Token!)).Target!.AllowSuggestions);
+    }
+
+    [Fact]
     public async Task ArchivarLaMaqueta_ApagaSusEnlaces()
     {
         var tenant = await SeedTenantAsync();

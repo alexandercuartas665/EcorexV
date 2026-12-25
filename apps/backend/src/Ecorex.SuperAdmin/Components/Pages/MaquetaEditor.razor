@@ -255,6 +255,20 @@ else
 
         <div class="me-main @(_tab == TabCerebro ? "off" : null)">
             <aside class="me-side">
+                @if (_isAdmin && _project is not null)
+                {
+                    <div class="me-side-tabs" role="tablist">
+                        <button role="tab" aria-selected="@(_showSuggestions ? "false" : "true")" class="@(_showSuggestions ? null : "on")" @onclick="() => _showSuggestions = false">Solicitudes</button>
+                        <button role="tab" aria-selected="@(_showSuggestions ? "true" : "false")" class="@(_showSuggestions ? "on" : null)" @onclick="() => _showSuggestions = true">Sugerencias@(_pendingSuggestions > 0 ? $" ({_pendingSuggestions})" : "")</button>
+                    </div>
+                }
+                @if (_showSuggestions && _isAdmin && _project is not null)
+                {
+                    <MaquetaSugerencias ProjectId="_project.Id" TenantId="_tenantId" UserId="_userId" IsAdmin="_isAdmin" OnGoto="GotoSuggestionAsync"
+                                        OnOpenTask="OpenTaskFromBrainAsync" OnAccepted="OnSuggestionAcceptedAsync" OnPendingChanged="n => _pendingSuggestions = n" />
+                }
+                else
+                {
                 <div class="me-side-head">
                     <div class="me-side-title">
                         <h2>Solicitudes</h2>
@@ -361,6 +375,7 @@ else
                         </div>
                     }
                 </div>
+                }
             </aside>
 
             <section class="me-stage @(_mobile ? "mobile" : null) @(_picking ? "picking" : null)">
@@ -397,6 +412,8 @@ else
     [SupplyParameterFromQuery(Name = "page")] public string? StartPage { get; set; }
     /// <summary>Pestana inicial: "cerebro" abre el cerebro digital (ADR-0183).</summary>
     [SupplyParameterFromQuery(Name = "tab")] public string? Tab { get; set; }
+    /// <summary>Panel lateral inicial: "sugerencias" abre la bandeja de los enlaces compartidos (ADR-0262).</summary>
+    [SupplyParameterFromQuery(Name = "panel")] public string? Panel { get; set; }
     /// <summary>Nota del cerebro a abrir (por titulo) al entrar con ?tab=cerebro.</summary>
     [SupplyParameterFromQuery(Name = "nota")] public string? Nota { get; set; }
 
@@ -459,6 +476,8 @@ else
     private bool _jsReady;
     private bool _isAdmin;
     private bool _sharing;
+    private bool _showSuggestions;
+    private int _pendingSuggestions;
     private Guid _tenantId;
     private Guid _userId;
     private string _userName = "Usuario";
@@ -559,6 +578,12 @@ else
 
         if (_error is null) { await LoadSolicitudesAsync(); }
         if (_project is not null) { await LoadLinkedAsync(); }
+        if (_project is not null && _isAdmin)
+        {
+            var pending = await RunAsync(sp => sp.GetRequiredService<IMockupSuggestionService>().CountPendingAsync(_isAdmin));
+            _pendingSuggestions = pending.GetValueOrDefault(_project.Id);
+            _showSuggestions = string.Equals(Panel, "sugerencias", StringComparison.OrdinalIgnoreCase);
+        }
         if (_project is not null && string.Equals(Tab, TabCerebro, StringComparison.OrdinalIgnoreCase))
         {
             _tab = TabCerebro;
@@ -792,6 +817,7 @@ else
         _picking = false;
         PickedContext? ctx = null;
         try { ctx = JsonSerializer.Deserialize<PickedContext>(ctxJson ?? "{}", Json); } catch (JsonException) { ctx = null; }
+        _showSuggestions = false;
         _pending = ctx ?? new PickedContext();
         _capture = dataUrl is { Length: > 0 } && dataUrl.StartsWith("data:image/", StringComparison.Ordinal) ? dataUrl : null;
         _captureError = error;
@@ -843,6 +869,17 @@ else
     {
         if (!_jsReady || string.IsNullOrEmpty(s.Archivo)) { return; }
         await JS.InvokeVoidAsync("ecxMaquetaEditor.goto", s.Archivo, s.Selector);
+    }
+
+    private async Task GotoSuggestionAsync((string File, string? Selector) target)
+    {
+        if (_jsReady) { await JS.InvokeVoidAsync("ecxMaquetaEditor.goto", target.File, target.Selector); }
+    }
+
+    private async Task OnSuggestionAcceptedAsync(string number)
+    {
+        ShowToast($"Tarjeta {number} creada en '{_boardName}'.");
+        await LoadSolicitudesAsync();
     }
 
     private async Task OpenTaskAsync(MockupSolicitudDto s)
@@ -974,7 +1011,7 @@ else
     };
 
     /// <summary>Hace cuanto (independiente de la zona horaria).</summary>
-    private static string Ago(DateTimeOffset when)
+    internal static string Ago(DateTimeOffset when)
     {
         var d = DateTimeOffset.UtcNow - when;
         if (d.TotalMinutes < 1) { return "ahora"; }

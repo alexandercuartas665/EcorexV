@@ -27,7 +27,7 @@ window.ecxMaquetaEditor = (function () {
     if (agent()) { cb(true); return; }
     function addAgent() {
       var a = d.createElement('script');
-      a.src = '/js/maqueta-agente.js?v=1';
+      a.src = '/js/maqueta-agente.js?v=2';
       a.onload = function () { cb(!!agent()); };
       a.onerror = function () { cb(false); };
       d.body.appendChild(a);

@@ -96,6 +96,22 @@
     grid-column: 1 / -1;
 }
 
+.mc-grid label.mc-check {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.mc-check input {
+    margin-top: 3px;
+}
+
+.mc-check small {
+    display: block;
+    color: var(--ink-2, #5c5c66);
+}
+
 .mc-pass {
     display: flex;
     gap: 8px;

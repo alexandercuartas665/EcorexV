@@ -15,11 +15,14 @@ public enum MockupShareStatus { Active, Expired, Revoked }
 /// <summary>Enlace para la UI de Owner/Admin. <see cref="Token"/> es null si ya no se puede descifrar.</summary>
 public sealed record MockupShareLinkDto(
     Guid Id, string? Label, string? Token, DateTimeOffset ExpiresAt, DateTime ExpiresAtLocal, MockupShareStatus Status,
-    bool IsLocked, int VisitCount, DateTimeOffset? LastVisitAt, string? CreatedByName, DateTimeOffset CreatedAt);
+    bool IsLocked, int VisitCount, DateTimeOffset? LastVisitAt, string? CreatedByName, DateTimeOffset CreatedAt,
+    bool AllowSuggestions = false);
 
 /// <summary>Enlace vigente resuelto por su token (visitante anonimo).</summary>
+/// <param name="AllowSuggestions">El visitante puede dejar sugerencias (ADR-0262).</param>
 /// <param name="AccessStamp">Huella de la clave vigente: al cambiarla, los accesos ya dados dejan de servir.</param>
-public sealed record MockupShareTarget(Guid LinkId, Guid TenantId, string Slug, string AccessStamp, DateTimeOffset ExpiresAt);
+public sealed record MockupShareTarget(Guid LinkId, Guid TenantId, string Slug, string AccessStamp, DateTimeOffset ExpiresAt,
+    bool AllowSuggestions = false, string ProjectName = "");
 
 public enum MockupShareLookup { NotFound, Expired, Ok }
 
@@ -35,11 +38,12 @@ public interface IMockupShareService
 
     /// <summary>Crea el enlace. <paramref name="lastDay"/> es el ultimo dia que abre, en la zona horaria de la empresa.</summary>
     Task<TaskCoreResult<MockupShareLinkDto>> CreateAsync(Guid projectId, string? label, string password, DateOnly lastDay,
-        string? createdByName, bool isOwnerOrAdmin, CancellationToken ct = default);
+        string? createdByName, bool isOwnerOrAdmin, bool allowSuggestions = false, CancellationToken ct = default);
 
-    /// <summary>Cambia el vencimiento y, si viene, la clave (los que ya habian entrado tienen que escribir la nueva).</summary>
+    /// <summary>Cambia el vencimiento y, si viene, la clave (los que ya habian entrado tienen que escribir la nueva).
+    /// <paramref name="allowSuggestions"/> null = queda como estaba.</summary>
     Task<TaskCoreResult<bool>> UpdateAsync(Guid linkId, string? label, DateOnly lastDay, string? newPassword,
-        bool isOwnerOrAdmin, CancellationToken ct = default);
+        bool isOwnerOrAdmin, bool? allowSuggestions = null, CancellationToken ct = default);
 
     Task<TaskCoreResult<bool>> RevokeAsync(Guid linkId, bool isOwnerOrAdmin, CancellationToken ct = default);
 
@@ -102,7 +106,7 @@ public sealed class MockupShareService : IMockupShareService
     }
 
     public async Task<TaskCoreResult<MockupShareLinkDto>> CreateAsync(Guid projectId, string? label, string password, DateOnly lastDay,
-        string? createdByName, bool isOwnerOrAdmin, CancellationToken ct = default)
+        string? createdByName, bool isOwnerOrAdmin, bool allowSuggestions = false, CancellationToken ct = default)
     {
         if (!isOwnerOrAdmin) { return TaskCoreResult<MockupShareLinkDto>.Forbidden("Solo Owner/Admin comparte maquetas."); }
         if (_tenant.TenantId is not Guid tenantId) { return TaskCoreResult<MockupShareLinkDto>.Invalid("No hay tenant activo."); }
@@ -125,17 +129,19 @@ public sealed class MockupShareService : IMockupShareService
             TokenProtected = _secrets.Protect(token),
             PasswordHash = _hasher.Hash(password.Trim()),
             ExpiresAt = EndOfDay(lastDay, zone),
-            CreatedByName = Clean(createdByName, 150)
+            CreatedByName = Clean(createdByName, 150),
+            AllowSuggestions = allowSuggestions,
+            SuggestionsNotifyUserId = allowSuggestions ? _tenant.UserId : null
         };
         _db.MockupShareLinks.Add(link);
         _audit.Write(_tenant.UserId ?? Guid.Empty, "maqueta.enlace.create", nameof(MockupShareLink), link.Id,
-            previousValue: null, newValue: new { project.Slug, link.Label, link.ExpiresAt }, tenantId: tenantId, reason: AuditReason);
+            previousValue: null, newValue: new { project.Slug, link.Label, link.ExpiresAt, link.AllowSuggestions }, tenantId: tenantId, reason: AuditReason);
         await _db.SaveChangesAsync(ct);
         return TaskCoreResult<MockupShareLinkDto>.Ok(ToDto(link, zone));
     }
 
     public async Task<TaskCoreResult<bool>> UpdateAsync(Guid linkId, string? label, DateOnly lastDay, string? newPassword,
-        bool isOwnerOrAdmin, CancellationToken ct = default)
+        bool isOwnerOrAdmin, bool? allowSuggestions = null, CancellationToken ct = default)
     {
         if (!isOwnerOrAdmin) { return TaskCoreResult<bool>.Forbidden("Solo Owner/Admin comparte maquetas."); }
         var changesPassword = !string.IsNullOrWhiteSpace(newPassword);
@@ -146,9 +152,14 @@ public sealed class MockupShareService : IMockupShareService
         if (link is null) { return TaskCoreResult<bool>.NotFound("Enlace no encontrado."); }
         if (link.RevokedAt is not null) { return TaskCoreResult<bool>.Invalid("El enlace esta desactivado: crea uno nuevo."); }
 
-        var previous = new { link.Label, link.ExpiresAt };
+        var previous = new { link.Label, link.ExpiresAt, link.AllowSuggestions };
         link.Label = Clean(label, 150);
         link.ExpiresAt = EndOfDay(lastDay, zone);
+        if (allowSuggestions is bool allow && allow != link.AllowSuggestions)
+        {
+            link.AllowSuggestions = allow;
+            link.SuggestionsNotifyUserId = allow ? _tenant.UserId : null;
+        }
         if (changesPassword)
         {
             link.PasswordHash = _hasher.Hash(newPassword!.Trim());
@@ -156,7 +167,7 @@ public sealed class MockupShareService : IMockupShareService
             link.LockedUntil = null;
         }
         _audit.Write(_tenant.UserId ?? Guid.Empty, "maqueta.enlace.update", nameof(MockupShareLink), link.Id,
-            previousValue: previous, newValue: new { link.Label, link.ExpiresAt, claveCambiada = changesPassword }, tenantId: link.TenantId, reason: AuditReason);
+            previousValue: previous, newValue: new { link.Label, link.ExpiresAt, link.AllowSuggestions, claveCambiada = changesPassword }, tenantId: link.TenantId, reason: AuditReason);
         await _db.SaveChangesAsync(ct);
         return TaskCoreResult<bool>.Ok(true);
     }
@@ -181,7 +192,8 @@ public sealed class MockupShareService : IMockupShareService
         var row = await FindAsync(token, ct);
         if (row is null) { return (MockupShareLookup.NotFound, null); }
         if (row.ExpiresAt <= _clock.GetUtcNow()) { return (MockupShareLookup.Expired, null); }
-        return (MockupShareLookup.Ok, new MockupShareTarget(row.Id, row.TenantId, row.Slug, HashToken(row.PasswordHash), row.ExpiresAt));
+        return (MockupShareLookup.Ok, new MockupShareTarget(row.Id, row.TenantId, row.Slug, HashToken(row.PasswordHash), row.ExpiresAt,
+            row.AllowSuggestions, row.ProjectName));
     }
 
     public async Task<MockupShareUnlock> UnlockAsync(string token, string? password, CancellationToken ct = default)
@@ -211,7 +223,7 @@ public sealed class MockupShareService : IMockupShareService
 
     // ---------------------------------------------------------------------------------------------------------
 
-    private sealed record Row(Guid Id, Guid TenantId, string Slug, string PasswordHash, DateTimeOffset ExpiresAt);
+    private sealed record Row(Guid Id, Guid TenantId, string Slug, string PasswordHash, DateTimeOffset ExpiresAt, bool AllowSuggestions, string ProjectName);
 
     /// <summary>
     /// UNICO punto cross-tenant del modulo: el visitante anonimo no trae empresa, asi que se ignora el filtro global pero
@@ -223,7 +235,7 @@ public sealed class MockupShareService : IMockupShareService
         var hash = HashToken(token);
         return await _db.MockupShareLinks.IgnoreQueryFilters().AsNoTracking()
             .Where(l => l.TokenHash == hash && l.RevokedAt == null && l.MockupProject!.DeletedAt == null)
-            .Select(l => new Row(l.Id, l.TenantId, l.MockupProject!.Slug, l.PasswordHash, l.ExpiresAt))
+            .Select(l => new Row(l.Id, l.TenantId, l.MockupProject!.Slug, l.PasswordHash, l.ExpiresAt, l.AllowSuggestions, l.MockupProject.Name))
             .FirstOrDefaultAsync(ct);
     }
 
@@ -240,7 +252,7 @@ public sealed class MockupShareService : IMockupShareService
         // ExpiresAt es la medianoche del dia SIGUIENTE; se muestra el ultimo minuto que abre.
         var local = TimeZoneInfo.ConvertTime(l.ExpiresAt, zone).DateTime.AddMinutes(-1);
         return new MockupShareLinkDto(l.Id, l.Label, token, l.ExpiresAt, local, status, l.LockedUntil > now, l.VisitCount, l.LastVisitAt,
-            l.CreatedByName, l.CreatedAt);
+            l.CreatedByName, l.CreatedAt, l.AllowSuggestions);
     }
 
     private async Task<TimeZoneInfo> ZoneAsync(CancellationToken ct)

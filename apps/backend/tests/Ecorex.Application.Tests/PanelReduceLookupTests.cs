@@ -44,6 +44,15 @@ public class PanelReduceLookupTests
     }
 
     [Fact]
+    public void TareaCopiada_ConLaMismaFechaDeCreacion_DecideElMayorSufijo()
+    {
+        const string copia = "2026-12-04T15:49:15Z";
+        Dictionary<string, object?>[] v = [Fila("T1", 25m, copia), Fila("T1-2", 48m, copia), Fila("T1-10", 60m, copia)];
+        Assert.Equal(60m, Assert.Single(Reducir(v))["tot_total"]);
+        Assert.Equal(60m, Assert.Single(Reducir(v.Reverse()))["tot_total"]);
+    }
+
+    [Fact]
     public void SinSufijo_TambienEsUnaVersion_YLasClavesNoSeMezclan()
     {
         var filas = Reducir([Fila("T1", 10m, "2026-12-09T10:00:00Z"), V2, Fila("t2-1", 7m, "2026-12-01T10:00:00Z"), Fila("T2-2", 8m, "2026-12-02T10:00:00Z")]);

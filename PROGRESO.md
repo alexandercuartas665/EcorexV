@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-25 - ECOREX.desarrollo: versiones de una tarea copiada en los reportes, v0.16.529 (ADR-0261, rama fix/paneles-empate-versiones)
+
+- Al copiar una tarea, todas las versiones de su cotizacion quedan con la misma fecha de creacion y en ese empate podia ganar
+  la version vieja. Ahora desempata el mayor sufijo. Afectaba 4 tareas del tablero comercial de AGRO.
+- La v0.16.528 esta en produccion desde el 2026-12-25 10:05, sin errores; las demas etapas ya cuadran. Sin migracion.
+- **Pruebas**: Application 3032, SuperAdmin 430 y 60 de reportes y analisis en PostgreSQL en verde.
+- **Siguiente**: CI y despliegue solo con el OK del usuario.
+
 ## 2026-12-25 - ECOREX.desarrollo: los reportes toman la ultima version de la cotizacion, v0.16.528 (ADR-0261, rama fix/paneles-ultima-version-lookup)
 
 - Reportado por ECOREX.reportes.agro. En un cruce con beforeDash ("T1-1", "T1-2" -> "T1") sobrevivian todas las versiones y

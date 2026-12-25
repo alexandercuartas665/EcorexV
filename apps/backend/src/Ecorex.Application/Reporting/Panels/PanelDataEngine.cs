@@ -127,6 +127,11 @@ public static class PanelDataEngine
         };
     }
 
+    /// <summary>Numero de version de una referencia: lo que sigue al ultimo '-' ("T1-2" -> 2). Sin numero -> 0.</summary>
+    internal static int VersionSuffix(string reference)
+        => reference.LastIndexOf('-') is var i and >= 0
+            && int.TryParse(reference.AsSpan(i + 1), NumberStyles.None, Inv, out var n) ? n : 0;
+
     /// <summary>
     /// Dedupe de un lookup (paneles y libros, ADR-0068 + ADR-0261): una fila por grupo.
     /// SIN KeyTransform agrupa por <paramref name="by"/> y gana la de mayor marca de tiempo (la primera de
@@ -134,6 +139,7 @@ public static class PanelDataEngine
     /// CON KeyTransform varias referencias son VERSIONES de la misma clave ("T1-1", "T1-2" -> "T1"): se agrupa por la
     /// clave YA transformada y gana la version CREADA de ultima (CreatedAt). No se usa la fecha de envio o de
     /// transaccion porque re-guardar una version vieja la haria ganar; solo desempatan o suplen si no hay CreatedAt.
+    /// Al copiar una tarea todas sus versiones quedan con la MISMA fecha de creacion: ahi decide el mayor sufijo.
     /// <paramref name="keepLatest"/> false conserva la primera fila que llega de cada grupo. Puro (sin EF).
     /// </summary>
     /// <param name="value">Lee un campo de la fila.</param>
@@ -165,6 +171,7 @@ public static class PanelDataEngine
             .GroupBy(r => TransformKey(Norm(value(r, key)), transform), StringComparer.OrdinalIgnoreCase)
             .Select(g => keepLatest
                 ? g.OrderByDescending(r => (creada is null ? null : AsDate(value(r, creada))) ?? Stamp(r))
+                    .ThenByDescending(r => VersionSuffix(Norm(value(r, key))))
                     .ThenByDescending(Stamp).First()
                 : g.First())
             .ToList();

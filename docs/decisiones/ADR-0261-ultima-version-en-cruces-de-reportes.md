@@ -17,6 +17,8 @@ BD, sin orden definido. En produccion el panel sumaba montos de versiones viejas
   funcion, `PanelDataEngine.ReduceLookup`.
 - "Ultima version" = la CREADA de ultima (`CreatedAt`). Fecha de transaccion y de envio solo desempatan, o suplen si la
   fuente no trae `CreatedAt`.
+- **Empate** (v0.16.529): al copiar una tarea, todas las versiones de su formulario quedan con la misma fecha de creacion.
+  Entonces gana el mayor numero de version ("-10" sobre "-2" sobre sin sufijo).
 - `Keep = first` conserva la primera fila que llega. Sin KeyTransform nada cambia.
 - `FormResponseReportReader` entrega las respuestas en orden de creacion y, si se supera el tope de 50.000, conserva las mas
   nuevas.

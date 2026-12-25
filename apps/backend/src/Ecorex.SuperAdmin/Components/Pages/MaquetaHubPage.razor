@@ -95,6 +95,10 @@ else
                         {
                             <span class="mh-badge" title="Solicitudes abiertas">@p.OpenRequests abiertas</span>
                         }
+                        @if (_pendingSuggestions.TryGetValue(p.Id, out var pending))
+                        {
+                            <a class="mh-badge" href="@MockupSuggestionService.InboxRoute(p.Slug)">@pending @(pending == 1 ? "sugerencia" : "sugerencias") por revisar</a>
+                        }
                     </div>
                     <div class="mh-card-meta">
                         @if (hasVersion)
@@ -217,6 +221,7 @@ else
     private List<MaquetaHubProject> _locals = new();
     private MockupProjectDto? _manage;
     private MockupProjectDto? _share;
+    private IReadOnlyDictionary<Guid, int> _pendingSuggestions = new Dictionary<Guid, int>();
     private List<MockupVersionDto> _versions = new();
     private bool _loading = true;
     private bool _isAdmin;
@@ -263,6 +268,7 @@ else
     private async Task ReloadAsync()
     {
         _projects = (await RunAsync(svc => svc.ListProjectsAsync())).ToList();
+        _pendingSuggestions = await LoadPendingSuggestionsAsync();
         // Maquetas de disco local (solo Development/bandera): no chocan con un slug de la nube.
         _locals = Hub.Projects.Where(l => _projects.All(p => p.Slug != l.Id)).ToList();
         if (_manage is not null)
@@ -270,6 +276,14 @@ else
             _manage = _projects.FirstOrDefault(p => p.Id == _manage.Id);
             await LoadVersionsAsync();
         }
+    }
+
+    /// <summary>Sugerencias de los enlaces compartidos sin revisar, por maqueta (ADR-0261).</summary>
+    private async Task<IReadOnlyDictionary<Guid, int>> LoadPendingSuggestionsAsync()
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(_tenantId, _userId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IMockupSuggestionService>().CountPendingAsync(_isAdmin);
     }
 
     /// <summary>Pagina de la vista previa: index.html (las versiones viejas pudieron registrar el anotador como entrada).</summary>

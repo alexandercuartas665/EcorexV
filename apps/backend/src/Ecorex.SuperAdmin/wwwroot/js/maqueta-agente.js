@@ -35,10 +35,11 @@
   }
 
   /* ---------- selector de elementos ---------- */
-  var pick = { on: false, box: null, hover: null, onPicked: null, onCancel: null };
+  var pick = { on: false, box: null, hover: null, onPicked: null, onCancel: null, onChosen: null };
 
-  function pickStart(onPicked, onCancel) {
-    pick.onPicked = onPicked; pick.onCancel = onCancel;
+  /* onChosen (opcional): avisa apenas se elige el elemento, antes de la captura (que puede tardar). */
+  function pickStart(onPicked, onCancel, onChosen) {
+    pick.onPicked = onPicked; pick.onCancel = onCancel; pick.onChosen = onChosen || null;
     if (pick.on) { return; }
     pick.on = true;
     pick.box = document.createElement('div');
@@ -97,6 +98,7 @@
       selector: cssSelector(t),
       rect: { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) }
     };
+    if (pick.onChosen) { pick.onChosen(ctx); }
     var done = pick.onPicked;
     captura(t).then(function (dataUrl) { if (done) { done(ctx, dataUrl, null); } })
       .catch(function (err) { if (done) { done(ctx, null, String((err && err.message) || err)); } });
@@ -136,23 +138,70 @@
     });
   }
 
+  /* html2canvas no entiende oklch() y parecidos (Tailwind 4) y aborta: mientras captura, lee los colores ya en rgba. */
+  var MODERN_COLOR = /\b(?:oklch|oklab|lch|lab|color)\([^()]*\)/g;
+  var rgbaCache = {}, brush = null;
+  function toRgba(color) {
+    if (rgbaCache[color]) { return rgbaCache[color]; }
+    if (!brush) {
+      var c = document.createElement('canvas');
+      c.width = c.height = 1;
+      brush = c.getContext('2d', { willReadFrequently: true });
+    }
+    brush.clearRect(0, 0, 1, 1);
+    brush.fillStyle = 'rgba(0,0,0,0)';
+    brush.fillStyle = color;
+    brush.fillRect(0, 0, 1, 1);
+    var d = brush.getImageData(0, 0, 1, 1).data;
+    return (rgbaCache[color] = 'rgba(' + d[0] + ', ' + d[1] + ', ' + d[2] + ', ' + (d[3] / 255).toFixed(3) + ')');
+  }
+
+  function conColoresRgba(trabajo) {
+    var original = window.getComputedStyle;
+    window.getComputedStyle = function (el, pseudo) {
+      return new Proxy(original.call(window, el, pseudo), {
+        get: function (style, prop) {
+          var v = style[prop];
+          if (typeof v === 'function') { return v.bind(style); }
+          return typeof v === 'string' && v.indexOf('(') > 0 ? v.replace(MODERN_COLOR, toRgba) : v;
+        }
+      });
+    };
+    function restaurar() { window.getComputedStyle = original; }
+    var p;
+    try { p = trabajo(); } catch (e) { restaurar(); throw e; }
+    return p.then(function (r) { restaurar(); return r; }, function (e) { restaurar(); throw e; });
+  }
+
+  /* Lo que no sale en la captura no se copia: una pagina de miles de elementos pasa de 9 s a menos de 1. El margen deja
+     suficiente pagina para que el desplazamiento no cambie; una tabla visible va entera (sus filas fijan las columnas). */
+  function sobra(el) {
+    if (!document.body.contains(el) || el === document.body) { return false; }
+    if (!el.getClientRects().length) { return getComputedStyle(el).display === 'none'; }
+    if (el.getBoundingClientRect().top <= window.innerHeight + 300) { return false; }
+    return el.tagName === 'TABLE' || !el.closest('table');
+  }
+
+  /* Captura lo visible; con node, ademas lo enmarca. */
   function captura(node) {
     return ensureH2C().then(function (h2c) {
-      var rect = node.getBoundingClientRect();
+      var rect = node ? node.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 };
       var hl = document.createElement('div');
-      hl.style.cssText = 'position:absolute;z-index:2147483646;pointer-events:none;border:3px solid #e11d48;' +
+      hl.style.cssText = (node ? '' : 'display:none;') + 'position:absolute;z-index:2147483646;pointer-events:none;border:3px solid #e11d48;' +
         'box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 0 5px rgba(225,29,72,.35);border-radius:4px;' +
         'left:' + (rect.left + window.scrollX - 3) + 'px;top:' + (rect.top + window.scrollY - 3) + 'px;' +
         'width:' + (rect.width + 6) + 'px;height:' + (rect.height + 6) + 'px;';
       document.body.appendChild(hl);
-      var bg = getComputedStyle(document.body).backgroundColor;
+      var bg = getComputedStyle(document.body).backgroundColor.replace(MODERN_COLOR, toRgba);
       // Solo la parte visible (no la pagina entera): la captura queda liviana y muestra lo que el usuario vio.
-      return h2c(document.body, {
+      return conColoresRgba(function () { return h2c(document.body, {
         backgroundColor: bg && bg !== 'rgba(0, 0, 0, 0)' ? bg : '#ffffff',
-        scale: Math.min(window.devicePixelRatio || 1, 1.5), useCORS: true, logging: false, imageTimeout: 0,
+        scale: Math.min(window.devicePixelRatio || 1, 1.5), useCORS: true, logging: false, imageTimeout: 0, ignoreElements: sobra,
         x: window.scrollX, y: window.scrollY, width: window.innerWidth, height: window.innerHeight,
-        windowWidth: document.documentElement.clientWidth, windowHeight: window.innerHeight
-      }).then(function (canvas) { hl.remove(); return canvas.toDataURL('image/png'); },
+        windowWidth: document.documentElement.clientWidth, windowHeight: window.innerHeight,
+        // Con scroll-behavior: smooth la copia se fotografiaba antes de llegar a donde estaba la pagina.
+        onclone: function (doc) { doc.defaultView.scrollTo({ left: window.scrollX, top: window.scrollY, behavior: 'instant' }); }
+      }); }).then(function (canvas) { hl.remove(); return canvas.toDataURL('image/png'); },
         function (e) { hl.remove(); throw e; });
     });
   }
@@ -187,6 +236,7 @@
     theme: aplicarTema,
     pickStart: pickStart,
     pickStop: pickStop,
+    capture: function () { return captura(null); },
     highlight: highlight
   };
 })();

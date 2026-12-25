@@ -1,0 +1,167 @@
+@* Bandeja de sugerencias externas de una maqueta (ADR-0261): lo que dejan los visitantes de los enlaces publicos. Va en
+   el panel lateral del editor; solo Owner/Admin. Aceptar crea la tarjeta en el tablero de la maqueta. Solo ASCII. *@
+@using Ecorex.Application.Integraciones.Maqueta
+@using Ecorex.Application.Tenancy
+@using Ecorex.Domain.Enums
+@inject IServiceScopeFactory ScopeFactory
+
+<div class="ms-tools">
+    <select class="ms-select" aria-label="Filtrar sugerencias" @bind="_all">
+        <option value="false">Por revisar</option>
+        <option value="true">Todas</option>
+    </select>
+    <button class="ms-btn" disabled="@_busy" @onclick="LoadAsync">Actualizar</button>
+</div>
+<div class="ms-list">
+    @if (_error is not null) { <div class="ms-error" role="alert">@_error</div> }
+    @{ var visible = _items.Where(s => _all || s.Status == MockupSuggestionStatus.Pending).ToList(); }
+    @if (_loading) { <div class="ms-empty">Cargando...</div> }
+    else if (visible.Count == 0)
+    {
+        <div class="ms-empty">
+            @(_items.Count == 0 ? "Aun no hay sugerencias. Llegan cuando alguien comenta desde un enlace compartido que las permite." : "No hay sugerencias por revisar.")
+        </div>
+    }
+    @foreach (var s in visible)
+    {
+        <article class="ms-card" @key="s.Id">
+            <div class="ms-top">
+                <strong>@s.Author</strong>
+                @if (s.Status != MockupSuggestionStatus.Pending) { <span class="ms-chip @(s.Status == MockupSuggestionStatus.Accepted ? "ok" : null)">@(s.Status == MockupSuggestionStatus.Accepted ? "Aceptada" : "Descartada")</span> }
+                <span class="ms-when">@MaquetaEditor.Ago(s.CreatedAt)</span>
+            </div>
+            <p class="ms-text">@s.Text</p>
+            <div class="ms-ctx">
+                @if (s.CaptureUrl is not null) { <a href="@s.CaptureUrl" target="_blank" rel="noopener" title="Ver la captura"><img src="@s.CaptureUrl" alt="Captura de la sugerencia" loading="lazy" /></a> }
+                <div>
+                    <div class="ms-page">@(s.PageTitle ?? s.File ?? "Pantalla sin identificar")</div>
+                    <div class="ms-el">@(s.Selector is null ? "Toda la pantalla" : string.IsNullOrEmpty(s.ElementText) ? $"<{s.ElementTag}>" : s.ElementText)</div>
+                    <div class="ms-meta">Enlace: @(s.LinkLabel ?? "sin nombre")@(s.VersionNumber is int v ? $", v{v}" : "")</div>
+                </div>
+            </div>
+            @if (_accepting == s.Id)
+            {
+                <div class="ms-form">
+                    <label>Titulo de la tarjeta<input class="ms-input" maxlength="300" @bind="_title" @bind:event="oninput" /></label>
+                    <label>Prioridad<select class="ms-input" @bind="_priority"><option>Alta</option><option>Media</option><option>Baja</option></select></label>
+                    <div class="ms-actions">
+                        <button class="ms-btn primary" disabled="@(_busy || string.IsNullOrWhiteSpace(_title))" @onclick="() => AcceptAsync(s)">@(_busy ? "Creando..." : "Crear tarjeta")</button>
+                        <button class="ms-btn" disabled="@_busy" @onclick="() => _accepting = null">Cancelar</button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="ms-actions">
+                    @if (s.Status != MockupSuggestionStatus.Accepted)
+                    {
+                        <button class="ms-btn primary" disabled="@_busy" @onclick="() => StartAccept(s)">Aceptar</button>
+                    }
+                    @if (s.Status == MockupSuggestionStatus.Pending)
+                    {
+                        <button class="ms-btn" disabled="@_busy" @onclick="() => DiscardAsync(s)">Descartar</button>
+                    }
+                    @if (s.TaskId is Guid taskId)
+                    {
+                        <button class="ms-btn" @onclick="() => OnOpenTask.InvokeAsync(taskId)">Abrir @(s.TaskNumber ?? "tarjeta")</button>
+                    }
+                    @if (s.File is not null)
+                    {
+                        <button class="ms-btn" @onclick="() => OnGoto.InvokeAsync((s.File, s.Selector))">Ver en la maqueta</button>
+                    }
+                </div>
+            }
+        </article>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Guid ProjectId { get; set; }
+    [Parameter, EditorRequired] public Guid TenantId { get; set; }
+    [Parameter, EditorRequired] public Guid UserId { get; set; }
+    [Parameter, EditorRequired] public bool IsAdmin { get; set; }
+    /// <summary>Abrir la pantalla (archivo, selector) en el editor.</summary>
+    [Parameter] public EventCallback<(string File, string? Selector)> OnGoto { get; set; }
+    [Parameter] public EventCallback<Guid> OnOpenTask { get; set; }
+    /// <summary>Se acepto una: numero de la tarjeta creada.</summary>
+    [Parameter] public EventCallback<string> OnAccepted { get; set; }
+    /// <summary>Cuantas quedan por revisar.</summary>
+    [Parameter] public EventCallback<int> OnPendingChanged { get; set; }
+
+    private IReadOnlyList<MockupSuggestionDto> _items = Array.Empty<MockupSuggestionDto>();
+    private bool _loading = true;
+    private bool _busy;
+    private bool _all;
+    private string? _error;
+    private Guid? _accepting;
+    private string _title = string.Empty;
+    private string _priority = "Media";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+        _loading = false;
+    }
+
+    private async Task LoadAsync()
+    {
+        _error = null;
+        _items = await RunAsync(sp => sp.GetRequiredService<IMockupSuggestionService>().ListAsync(ProjectId, IsAdmin));
+        await OnPendingChanged.InvokeAsync(_items.Count(s => s.Status == MockupSuggestionStatus.Pending));
+    }
+
+    private void StartAccept(MockupSuggestionDto s)
+    {
+        _error = null;
+        _accepting = s.Id;
+        _priority = "Media";
+        var line = s.Text.Split('\n', 2)[0].Trim();
+        _title = line.Length <= 120 ? line : line[..(char.IsHighSurrogate(line[116]) ? 116 : 117)] + "...";
+    }
+
+    private async Task AcceptAsync(MockupSuggestionDto s)
+    {
+        var res = await DecideAsync((svc, actor) => svc.AcceptAsync(s.Id, _title, _priority, actor));
+        if (res?.Value is not { } created) { return; }
+        _accepting = null;
+        await LoadAsync();
+        await OnAccepted.InvokeAsync(created.Number);
+    }
+
+    private async Task DiscardAsync(MockupSuggestionDto s)
+    {
+        if (await DecideAsync((svc, actor) => svc.DiscardAsync(s.Id, actor)) is not null) { await LoadAsync(); }
+    }
+
+    /// <summary>Corre la decision con el actor de la sesion; null (y el error a la vista) si no se pudo.</summary>
+    private async Task<TaskCoreResult<T>?> DecideAsync<T>(Func<IMockupSuggestionService, Ecorex.Application.Mcp.McpActor, Task<TaskCoreResult<T>>> action)
+    {
+        _error = null;
+        _busy = true;
+        try
+        {
+            var res = await RunAsync(async sp =>
+            {
+                var actor = await sp.GetRequiredService<IMaquetaSolicitudService>().ResolveSessionActorAsync(UserId);
+                return actor is null
+                    ? TaskCoreResult<T>.Forbidden("Tu usuario no puede revisar sugerencias en esta empresa.")
+                    : await action(sp.GetRequiredService<IMockupSuggestionService>(), actor);
+            });
+            if (res.IsOk) { return res; }
+            _error = res.Error ?? "No se pudo completar la accion.";
+            return null;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    /// <summary>Cada operacion corre en un scope propio con el tenant de la sesion (el circuito no tiene HttpContext).</summary>
+    private async Task<T> RunAsync<T>(Func<IServiceProvider, Task<T>> action)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await action(scope.ServiceProvider);
+    }
+}

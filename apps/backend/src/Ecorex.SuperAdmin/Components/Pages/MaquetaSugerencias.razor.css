@@ -1,0 +1,157 @@
+/* Bandeja de sugerencias externas (ADR-0261). Tokens del workspace, mismo ritmo que las tarjetas del editor. */
+.ms-tools {
+    display: flex;
+    gap: 6px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line, #eee);
+}
+
+.ms-select, .ms-input {
+    width: 100%;
+    padding: 6px 9px;
+    border: 1px solid var(--line-2, #e5e7eb);
+    border-radius: 9px;
+    background: var(--surface, #fff);
+    color: var(--ink, #1b1b1e);
+    font-size: 13px;
+}
+
+.ms-list {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 14px;
+    overflow-y: auto;
+}
+
+.ms-empty {
+    padding: 18px 8px;
+    color: var(--ink-2, #5c5c66);
+    font-size: 13px;
+    text-align: center;
+}
+
+.ms-error {
+    color: var(--danger, #e11d48);
+    font-size: 13px;
+}
+
+.ms-card {
+    padding: 10px 11px;
+    border: 1px solid var(--line-2, #e5e7eb);
+    border-radius: 11px;
+    background: var(--surface, #fff);
+    color: var(--ink, #1b1b1e);
+}
+
+.ms-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 13px;
+}
+
+.ms-top strong {
+    overflow-wrap: anywhere;
+}
+
+.ms-when {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: var(--ink-2, #5c5c66);
+}
+
+.ms-chip {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--t-slate-bg, #eef1f5);
+    color: var(--t-slate, #64748b);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.ms-chip.ok {
+    background: var(--t-green-bg, #ddf6e6);
+    color: var(--t-green, #16a34a);
+}
+
+.ms-text {
+    margin: 4px 0 8px;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.ms-ctx {
+    display: flex;
+    gap: 9px;
+    margin-bottom: 9px;
+    font-size: 12px;
+}
+
+.ms-ctx > div {
+    min-width: 0;
+}
+
+.ms-ctx img {
+    width: 84px;
+    height: 56px;
+    object-fit: cover;
+    object-position: top left;
+    border: 1px solid var(--line-2, #e5e7eb);
+    border-radius: 6px;
+}
+
+.ms-el {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+}
+
+.ms-page, .ms-meta {
+    color: var(--ink-2, #5c5c66);
+}
+
+.ms-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ms-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ms-btn {
+    padding: 4px 10px;
+    border: 1px solid var(--line-2, #e5e7eb);
+    border-radius: 8px;
+    background: var(--surface, #fff);
+    color: var(--ink, #1b1b1e);
+    font-size: 12.5px;
+    white-space: nowrap;
+}
+
+.ms-btn:hover {
+    background: var(--surface-3, #f2f2f3);
+}
+
+.ms-btn.primary {
+    border-color: var(--brand, #1b1b1e);
+    background: var(--brand, #1b1b1e);
+    color: var(--on-brand, #fff);
+}
+
+.ms-btn:disabled {
+    opacity: .5;
+}

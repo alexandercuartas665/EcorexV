@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0261, rama claude/ecorex-maquetas-8bf541)
+
+- Pedido del usuario. Quien abre una maqueta por su enlace puede pulsar "Sugerir un cambio", tocar lo que quiere cambiar (o
+  comentar toda la pantalla) y escribir. Ve las sugerencias de ese enlace y su estado; nada mas del equipo.
+- Llegan a la bandeja **Sugerencias** del editor (solo Owner/Admin): Aceptar crea la tarjeta en el tablero de la maqueta,
+  Descartar la cierra. Aviso en la campana (uno solo mientras no se lea) y contador en la galeria.
+- Casilla "Permitir sugerencias de cambio" en Compartir: marcada en los enlaces nuevos, **apagada en los que ya existen**
+  (se activa con Cambiar).
+- **Arreglos en la captura, tambien para el editor interno**: fallaba en maquetas con colores `oklch` (VISAL), no respetaba
+  el desplazamiento cuando la pagina usa scroll animado, y tardaba unos 9 s en paginas de miles de elementos (ahora 2 a 3).
+- **Migracion dual** `AddMockupSuggestions`: tabla `mockup_suggestions` y dos columnas en `mockup_share_links`. Solo agrega.
+- **Pruebas**: Application 3013, SuperAdmin 430, Domain 35 y 53 de integracion en PostgreSQL (maquetas y aislamiento). En el
+  navegador con la maqueta de VISAL en una BD local: escritorio y celular, enviar, aceptar, descartar y estados.
+- **Siguiente**: integrar y desplegar solo con el OK del usuario (respaldo antes, por la migracion). Despues, activar la
+  casilla en los enlaces que ya se entregaron, si el usuario lo quiere.
+
 ## 2026-12-24 - ECOREX.maquetas: enlace publico de una maqueta con clave y vencimiento (ADR-0259, rama claude/ecorex-maquetas-8bf541)
 
 - Pedido del usuario. "Compartir" en la galeria y en el editor (Owner/Admin) crea enlaces `/mq/{token}` que piden clave y

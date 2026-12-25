@@ -307,6 +307,28 @@
     background: var(--surface, #fff);
 }
 
+.me-side-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 14px 0;
+    border-bottom: 1px solid var(--line, #eee);
+}
+
+.me-side-tabs button {
+    padding: 6px 8px 8px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--ink-2, #5c5c66);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.me-side-tabs button.on {
+    border-bottom-color: var(--brand, #1b1b1e);
+    color: var(--ink, #1b1b1e);
+}
+
 .me-side-head {
     padding: 12px 14px 10px;
     border-bottom: 1px solid var(--line, #eee);

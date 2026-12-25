@@ -41,4 +41,10 @@ public class MockupShareLink : TenantEntity
     public DateTimeOffset? LastVisitAt { get; set; }
 
     public string? CreatedByName { get; set; }
+
+    /// <summary>Quien abre el enlace puede dejar sugerencias de cambio (ADR-0261).</summary>
+    public bool AllowSuggestions { get; set; }
+
+    /// <summary>PlatformUser que activo las sugerencias: a esa persona le avisa la campana.</summary>
+    public Guid? SuggestionsNotifyUserId { get; set; }
 }

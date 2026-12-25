@@ -14729,6 +14729,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("id");
 
+                    b.Property<bool>("AllowSuggestions")
+                        .HasColumnType("bit")
+                        .HasColumnName("allow_suggestions");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("created_at");
@@ -14777,6 +14781,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("revoked_at");
 
+                    b.Property<Guid?>("SuggestionsNotifyUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("suggestions_notify_user_id");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");
@@ -14819,6 +14827,128 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasDatabaseName("ix_mockup_share_links_tenant_id_mockup_project_id");
 
                     b.ToTable("mockup_share_links", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MockupSuggestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AuthorName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("author_name");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("body");
+
+                    b.Property<Guid?>("CaptureFileId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("capture_file_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("DecidedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("decided_by_name");
+
+                    b.Property<string>("ElementTag")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("element_tag");
+
+                    b.Property<string>("ElementText")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("element_text");
+
+                    b.Property<Guid>("MockupProjectId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("mockup_project_id");
+
+                    b.Property<Guid>("MockupShareLinkId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("mockup_share_link_id");
+
+                    b.Property<string>("PageFile")
+                        .HasMaxLength(400)
+                        .HasColumnType("nvarchar(400)")
+                        .HasColumnName("page_file");
+
+                    b.Property<string>("PageTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("page_title");
+
+                    b.Property<string>("Selector")
+                        .HasMaxLength(600)
+                        .HasColumnType("nvarchar(600)")
+                        .HasColumnName("selector");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid?>("TaskItemId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int?>("VersionNumber")
+                        .HasColumnType("int")
+                        .HasColumnName("version_number");
+
+                    b.Property<string>("Viewport")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("viewport");
+
+                    b.HasKey("Id")
+                        .HasName("pk_mockup_suggestions");
+
+                    b.HasIndex("MockupProjectId")
+                        .HasDatabaseName("ix_mockup_suggestions_mockup_project_id");
+
+                    b.HasIndex("TaskItemId")
+                        .HasDatabaseName("ix_mockup_suggestions_task_item_id");
+
+                    b.HasIndex("MockupShareLinkId", "CreatedAt")
+                        .HasDatabaseName("ix_mockup_suggestions_mockup_share_link_id_created_at");
+
+                    b.HasIndex("TenantId", "MockupProjectId", "Status")
+                        .HasDatabaseName("ix_mockup_suggestions_tenant_id_mockup_project_id_status");
+
+                    b.ToTable("mockup_suggestions", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MockupVersion", b =>
@@ -28452,6 +28582,35 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_mockup_share_links_mockup_projects_mockup_project_id");
 
                     b.Navigation("MockupProject");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MockupSuggestion", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.MockupProject", "MockupProject")
+                        .WithMany()
+                        .HasForeignKey("MockupProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_mockup_suggestions_mockup_projects_mockup_project_id");
+
+                    b.HasOne("Ecorex.Domain.Entities.MockupShareLink", "MockupShareLink")
+                        .WithMany()
+                        .HasForeignKey("MockupShareLinkId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_mockup_suggestions_mockup_share_links_mockup_share_link_id");
+
+                    b.HasOne("Ecorex.Domain.Entities.TaskItem", "TaskItem")
+                        .WithMany()
+                        .HasForeignKey("TaskItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_mockup_suggestions_task_items_task_item_id");
+
+                    b.Navigation("MockupProject");
+
+                    b.Navigation("MockupShareLink");
+
+                    b.Navigation("TaskItem");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.MockupVersion", b =>

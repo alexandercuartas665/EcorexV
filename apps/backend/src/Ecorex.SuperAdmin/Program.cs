@@ -263,6 +263,7 @@ builder.Services.AddMaquetaHub(builder.Configuration, builder.Environment.IsDeve
 builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMockupService, Ecorex.Application.Integraciones.Maqueta.MockupService>();
 // Enlaces publicos de maquetas con clave y vencimiento (ADR-0259).
 builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMockupShareService, Ecorex.Application.Integraciones.Maqueta.MockupShareService>();
+builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMockupSuggestionService, Ecorex.Application.Integraciones.Maqueta.MockupSuggestionService>();
 // Cerebro digital de la maqueta (ADR-0183): notas enlazadas tipo Obsidian, backlinks, grafo e importacion de vault.
 builder.Services.AddScoped<Ecorex.Application.Integraciones.Maqueta.IMockupBrainService, Ecorex.Application.Integraciones.Maqueta.MockupBrainService>();
 // ADR-0200: catalogo de cerebros (modulo Cerebros, categorias, vinculo con maquetas).

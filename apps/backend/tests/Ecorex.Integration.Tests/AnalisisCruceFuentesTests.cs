@@ -58,6 +58,44 @@ public abstract class AnalisisCruceFuentesTestsBase
         Assert.Equal("Cierre", ds.Rows[0][0]);   // orden por la medida, de mayor a menor
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Cruce_toma_la_ultima_version_aunque_llegue_en_otro_orden(bool viejaPrimero)
+    {
+        // ADR-0261: T4 tiene T4-1 (700) y T4-2 (40, creada despues). Se insertan en los dos ordenes.
+        var tenantId = await SeedAsync("Cruce versiones " + viejaPrimero);
+        var hoy = DateTimeOffset.UtcNow;
+        var versiones = new[] { (Ref: "T4-1", Monto: 700, Creada: hoy.AddDays(-9)), (Ref: "T4-2", Monto: 40, Creada: hoy.AddDays(-2)) };
+        foreach (var v in viejaPrimero ? versiones : versiones.Reverse())
+        {
+            await using var ctx = _fixture.CreateContext(tenantId);
+            var cotId = ctx.FormDefinitions.Single(d => d.Code == "COT").Id;
+            var r = new FormResponse
+            {
+                TenantId = tenantId,
+                DefinitionId = cotId,
+                Reference = v.Ref,
+                Status = FormResponseStatus.Submitted,
+                Data = "{\"tot_total\":{\"value\":\"" + v.Monto + "\",\"type\":\"number\"}}",
+                SubmittedAt = hoy
+            };
+            ctx.FormResponses.Add(r);
+            await ctx.SaveChangesAsync();
+            r.CreatedAt = v.Creada; // el alta sella la fecha: se corrige despues
+            await ctx.SaveChangesAsync();
+        }
+
+        var ds = await QueryAsync(tenantId, MontoPorEtapa());
+
+        var porEtapa = ds.Rows.ToDictionary(r => (string)r[0]!, r => Convert.ToDecimal(r[1]));
+        Assert.Equal(190m, porEtapa["Seguimiento"]); // T1 150 + T4 40 (no 700)
+
+        // El lector entrega las respuestas en orden de creacion.
+        var filas = await QueryAsync(tenantId, new ReportQuerySpec { SourceKey = "form:COT", Fields = new[] { "Reference" } });
+        Assert.Equal(new[] { "T4-1", "T4-2" }, filas.Rows.Take(2).Select(f => (string)f[0]!));
+    }
+
     [Fact]
     public async Task Widget_de_libro_con_cruce_pinta_barras_y_kpi_y_filtra_por_alias()
     {

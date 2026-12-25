@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-25 - ECOREX.desarrollo: los reportes toman la ultima version de la cotizacion, v0.16.528 (ADR-0261, rama fix/paneles-ultima-version-lookup)
+
+- Reportado por ECOREX.reportes.agro. En un cruce con beforeDash ("T1-1", "T1-2" -> "T1") sobrevivian todas las versiones y
+  ganaba la primera que devolvia la BD, sin orden. Los libros de Analisis tenian una copia del mismo error.
+- Ahora queda una fila por clave ya transformada: la version CREADA de ultima. Una sola funcion para paneles y libros
+  (`PanelDataEngine.ReduceLookup`). El lector de formularios entrega en orden de creacion y el tope conserva las mas nuevas.
+- Sin migracion ni cambio de spec. Los montos de los paneles con versiones cambian al desplegar: es la correccion.
+- Limite: las tarjetas del tablero prefieren la version marcada como principal, asi que pueden diferir del panel.
+- **Despliegue de la v0.16.527** (WhenNot): en produccion el 2026-12-25 9:05, sin errores; ya aplicado al panel de AGRO.
+- **Pruebas**: Application 3031, SuperAdmin 430 y 60 de reportes y analisis en PostgreSQL en verde; formato en verde.
+- **Siguiente**: CI y despliegue solo con el OK del usuario; ECOREX.reportes.agro compara los montos antes y despues.
+
 ## 2026-12-25 - ECOREX.desarrollo: excluir filas por combinacion en paneles (WhenNot), v0.16.527 (ADR-0260, rama feat/paneles-whennot)
 
 - Pedido de ECOREX.reportes.agro. `WhenNot` en KPI y widgets quita las filas que cumplen TODAS sus condiciones. Caso: sacar

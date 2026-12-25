@@ -114,7 +114,8 @@ public sealed class PanelLookup
     public string? KeyTransform { get; set; }
 
     /// <summary>Dedupe del lookup antes de cruzar (ADR-0068): si una clave tiene varias filas (revisiones),
-    /// conserva una sola. Ej. { By: "Reference", Keep: "latest" } se queda con la mas reciente.</summary>
+    /// conserva una sola. Ej. { By: "Reference", Keep: "latest" } se queda con la mas reciente. Con KeyTransform se
+    /// conserva UNA por clave ya transformada: la version creada de ultima (ADR-0261).</summary>
     public PanelReduce? Reduce { get; set; }
 
     /// <summary>Campos a traer del lookup: campoOrigen -> aliasDestino (nombre logico en la fila). El origen

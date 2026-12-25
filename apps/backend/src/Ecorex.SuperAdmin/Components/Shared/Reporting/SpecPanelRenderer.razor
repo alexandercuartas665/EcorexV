@@ -499,14 +499,13 @@
             return d;
         }).ToList();
 
-        // Dedupe por Reduce.By: una fila por grupo (latest por timestamp, o first).
+        // Dedupe por Reduce: una fila por grupo (latest o first). Con KeyTransform, una por clave ya transformada:
+        // la version creada de ultima (ADR-0261). Misma funcion que los cruces de los libros.
         if (lookupSpec.Reduce is not null && reduceByKey is not null)
         {
             var keepLatest = !string.Equals(lookupSpec.Reduce.Keep, "first", StringComparison.OrdinalIgnoreCase);
-            lkRows = lkRows
-                .GroupBy(r => PanelDataEngine.Norm(r.GetValueOrDefault(reduceByKey)))
-                .Select(g => keepLatest ? g.OrderByDescending(r => RowStamp(r, tsKeys)).First() : g.First())
-                .ToList();
+            lkRows = PanelDataEngine.ReduceLookup(lkRows, static (r, f) => r.GetValueOrDefault(f), reduceByKey, keyField,
+                lookupSpec.KeyTransform, keepLatest, tsKeys);
         }
 
         var transform = lookupSpec.KeyTransform;
@@ -539,22 +538,6 @@
                 }
             }
         }
-    }
-
-    /// <summary>Marca de tiempo de una fila de lookup para "latest": primer timestamp no nulo en orden de
-    /// preferencia (TransactionDate, SubmittedAt, CreatedAt).</summary>
-    private static DateTimeOffset RowStamp(Dictionary<string, object?> row, List<string> tsKeys)
-    {
-        foreach (var k in tsKeys)
-        {
-            var d = PanelDataEngine.AsDate(row.GetValueOrDefault(k));
-            if (d is not null)
-            {
-                return d.Value;
-            }
-        }
-
-        return DateTimeOffset.MinValue;
     }
 
     /// <summary>Construye los controles de filtro UNA vez (se conservan entre re-consultas). Un dropdown con

@@ -51,7 +51,8 @@ public sealed record ReportLookup
     /// <summary>Normalizacion de ambas claves antes de comparar: "beforeDash" (lo anterior al primer '-') o nada.</summary>
     public string? KeyTransform { get; init; }
 
-    /// <summary>Dedupe del lookup: si varias filas comparten este campo (revisiones), se conserva una.</summary>
+    /// <summary>Dedupe del lookup: si varias filas comparten este campo (revisiones), se conserva una. Con
+    /// KeyTransform se conserva una por clave ya transformada (ADR-0261).</summary>
     public string? ReduceBy { get; init; }
 
     /// <summary>Cual conservar al deduplicar: "latest" (la mas reciente, por defecto) o "first".</summary>

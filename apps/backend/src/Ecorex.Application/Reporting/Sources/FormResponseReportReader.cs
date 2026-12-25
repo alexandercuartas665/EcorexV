@@ -161,6 +161,8 @@ public sealed class FormResponseReportReader
         // registro (Status) y IsActive quedan como campos para que el panel filtre a voluntad.
         var raw = await _db.FormResponses.AsNoTracking()
             .Where(r => r.DefinitionId == definitionId && r.RecordStatus != FormRecordStatus.Voided)
+            // Orden estable antes del tope: si se supera, quedan las mas NUEVAS (ADR-0261).
+            .OrderByDescending(r => r.CreatedAt).ThenByDescending(r => r.Id)
             .Select(r => new
             {
                 r.Data,
@@ -174,6 +176,7 @@ public sealed class FormResponseReportReader
             })
             .Take(MaterializeCap)
             .ToListAsync(ct);
+        raw.Reverse(); // en orden de creacion, para que "la primera" sea la mas antigua
 
         // Pivotea cada respuesta a un diccionario campoKey -> valor (string) leyendo el jsonb + sinteticos.
         var rows = new List<Dictionary<string, string?>>(raw.Count);

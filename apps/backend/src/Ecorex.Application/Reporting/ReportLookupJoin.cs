@@ -22,7 +22,7 @@ public sealed record ReportLookupPlan(ReportSourceDescriptor Descriptor, ReportS
 /// <summary>
 /// Cruce declarativo de fuentes (lookup) en memoria, con la MISMA semantica que los paneles por spec
 /// (<c>SpecPanelRenderer</c>, ADR-0068): clave normalizada (trim + KeyTransform "beforeDash" en ambos lados),
-/// dedupe opcional del lookup (latest por TransactionDate/SubmittedAt/CreatedAt, o first) y primera coincidencia
+/// dedupe opcional del lookup (<see cref="PanelDataEngine.ReduceLookup"/>, ADR-0261) y primera coincidencia
 /// gana. Puro: recibe descriptores y datasets ya consultados (tenant-safe via el filtro global de cada fuente).
 /// </summary>
 public static class ReportLookupJoin
@@ -30,7 +30,8 @@ public static class ReportLookupJoin
     /// <summary>Tope de cruces por consulta (cada uno es una lectura tabular de su fuente).</summary>
     public const int MaxCruces = 3;
 
-    /// <summary>Marcas de tiempo conocidas para elegir la fila mas reciente al deduplicar (orden de preferencia).</summary>
+    /// <summary>Marcas de tiempo conocidas para elegir la fila mas reciente al deduplicar (orden de preferencia; con
+    /// KeyTransform manda CreatedAt, ADR-0261).</summary>
     public static readonly string[] CamposFechaConocidos = { "TransactionDate", "SubmittedAt", "CreatedAt" };
 
     public static readonly string[] Transformaciones = { "beforeDash" };
@@ -221,11 +222,9 @@ public static class ReportLookupJoin
         IEnumerable<IReadOnlyList<object?>> filas = ds.Rows;
         if (cruce.CampoDedupe is { } dedupe)
         {
-            // Una fila por grupo (revisiones de la misma referencia): la mas reciente o la primera vista.
-            filas = ds.Rows
-                .GroupBy(r => PanelDataEngine.Norm(Val(r, dedupe)))
-                .Select(g => cruce.ConservarUltimo ? g.OrderByDescending(r => Marca(r, cruce.CamposFecha, Val)).First() : g.First())
-                .ToList();
+            // Una fila por grupo (versiones de la misma clave, ADR-0261): la mas reciente o la primera vista.
+            filas = PanelDataEngine.ReduceLookup(ds.Rows, Val, dedupe, cruce.CampoClave,
+                cruce.Spec.KeyTransform, cruce.ConservarUltimo, cruce.CamposFecha);
         }
 
         foreach (var r in filas)
@@ -245,20 +244,6 @@ public static class ReportLookupJoin
     /// <summary>Clave comparable: texto recortado y normalizado (beforeDash) igual que el panel.</summary>
     public static string Clave(object? valor, string? transformacion) =>
         PanelDataEngine.TransformKey(PanelDataEngine.Norm(valor), transformacion);
-
-    private static DateTimeOffset Marca(
-        IReadOnlyList<object?> fila, IReadOnlyList<string> campos, Func<IReadOnlyList<object?>, string, object?> val)
-    {
-        foreach (var c in campos)
-        {
-            if (PanelDataEngine.AsDate(val(fila, c)) is DateTimeOffset d)
-            {
-                return d;
-            }
-        }
-
-        return DateTimeOffset.MinValue;
-    }
 
     /// <summary>Campo por clave o, si no, por nombre visible (el panel admite ambos).</summary>
     public static ReportField? Buscar(ReportSourceDescriptor d, string claveONombre) =>

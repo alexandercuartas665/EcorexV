@@ -127,6 +127,49 @@ public static class PanelDataEngine
         };
     }
 
+    /// <summary>
+    /// Dedupe de un lookup (paneles y libros, ADR-0068 + ADR-0261): una fila por grupo.
+    /// SIN KeyTransform agrupa por <paramref name="by"/> y gana la de mayor marca de tiempo (la primera de
+    /// <paramref name="dateFields"/> que tenga valor).
+    /// CON KeyTransform varias referencias son VERSIONES de la misma clave ("T1-1", "T1-2" -> "T1"): se agrupa por la
+    /// clave YA transformada y gana la version CREADA de ultima (CreatedAt). No se usa la fecha de envio o de
+    /// transaccion porque re-guardar una version vieja la haria ganar; solo desempatan o suplen si no hay CreatedAt.
+    /// <paramref name="keepLatest"/> false conserva la primera fila que llega de cada grupo. Puro (sin EF).
+    /// </summary>
+    /// <param name="value">Lee un campo de la fila.</param>
+    /// <param name="by">Campo del Reduce.</param>
+    /// <param name="key">Campo clave del lookup (al que se aplica <paramref name="transform"/>).</param>
+    public static List<T> ReduceLookup<T>(IEnumerable<T> rows, Func<T, string, object?> value, string by, string key,
+        string? transform, bool keepLatest, IReadOnlyList<string> dateFields)
+    {
+        DateTimeOffset Stamp(T row) => dateFields
+            .Select(f => AsDate(value(row, f)))
+            .FirstOrDefault(d => d is not null) ?? DateTimeOffset.MinValue;
+
+        var versiones = !string.IsNullOrWhiteSpace(transform);
+        if (!versiones || !string.Equals(by, key, StringComparison.OrdinalIgnoreCase))
+        {
+            rows = rows
+                .GroupBy(r => Norm(value(r, by)))
+                .Select(g => keepLatest ? g.OrderByDescending(Stamp).First() : g.First())
+                .ToList();
+        }
+
+        if (!versiones)
+        {
+            return rows.ToList();
+        }
+
+        var creada = dateFields.FirstOrDefault(f => string.Equals(f, "CreatedAt", StringComparison.OrdinalIgnoreCase));
+        return rows
+            .GroupBy(r => TransformKey(Norm(value(r, key)), transform), StringComparer.OrdinalIgnoreCase)
+            .Select(g => keepLatest
+                ? g.OrderByDescending(r => (creada is null ? null : AsDate(value(r, creada))) ?? Stamp(r))
+                    .ThenByDescending(Stamp).First()
+                : g.First())
+            .ToList();
+    }
+
     /// <summary>Evalua una condicion fija (Where/When) sobre una fila. Ops: eq | ne | contains | gt | gte |
     /// lt | lte | lastDays. Para gt/lt intenta numero y luego fecha. lastDays usa la zona del tenant
     /// (<paramref name="zone"/>, UTC si falta) y <paramref name="now"/> (ahora si falta). Puro (sin EF).</summary>

@@ -846,7 +846,8 @@
         // When por widget: el widget mira SOLO el subconjunto que cumple sus condiciones (vacio = todo el panel).
         // ADR-0210: con DateField el tile parte del conjunto sin daterange y los reevalua contra su campo.
         var wbase = BaseFor(w.IgnoreDateRange, w.DateField);
-        var data = w.When.Count == 0 ? wbase : PanelDataEngine.Subset(wbase, w.When, _zone);
+        // ADR-0260: WhenNot quita antes las filas que cumplen todas sus condiciones (NOT(A y B)).
+        var data = PanelDataEngine.WidgetRows(wbase, w, _zone);
         var full = string.Equals(w.Width, "full", StringComparison.OrdinalIgnoreCase);
         var rw = new RenderWidget { Title = w.Title, Full = full };
         var scale = w.Scale is double sc && sc > 0 ? sc : 1d;

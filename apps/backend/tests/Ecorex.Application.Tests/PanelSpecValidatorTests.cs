@@ -447,6 +447,24 @@ public class PanelSpecValidatorTests
     }
 
     [Fact]
+    public void WhenNot_MismasReglasQueWhen_EnKpiYWidget()
+    {
+        var spec = PipelineSpec();
+        spec.Kpis[0].WhenNot.Add(new PanelWhere { Field = "Etapa", Op = "eq", Value = "Seguimiento" });
+        spec.Widgets[0].WhenNot.Add(new PanelWhere { Field = "Etapa", Op = "eq", Value = "Seguimiento" });
+        Assert.Empty(PanelSpecValidator.Validate(spec, PipelineCatalog()));
+
+        spec.Kpis[0].WhenNot.Add(new PanelWhere { Field = "NoExisteKpi", Op = "raro", Value = "x" });
+        spec.Widgets[0].WhenNot.Add(new PanelWhere { Field = "NoExisteWidget", Op = "raro", Value = "x" });
+        spec.Widgets[0].WhenNot.Add(new PanelWhere { Field = "Etapa", Op = "lastDays", Value = "0" });
+        var errors = PanelSpecValidator.Validate(spec, PipelineCatalog());
+        Assert.Contains(errors, e => e.Contains("whenNot sobre 'NoExisteKpi'"));
+        Assert.Contains(errors, e => e.Contains("whenNot sobre 'NoExisteWidget'"));
+        Assert.Equal(2, errors.Count(e => e.Contains("whenNot con operador desconocido")));
+        Assert.Contains(errors, e => e.Contains("(whenNot) usa lastDays"));
+    }
+
+    [Fact]
     public void IgnoreDateRange_ConDateField_SeRechaza_YSoloEsValido()
     {
         var spec = PipelineSpec();

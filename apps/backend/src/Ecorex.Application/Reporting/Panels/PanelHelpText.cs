@@ -4,7 +4,7 @@ namespace Ecorex.Application.Reporting.Panels;
 
 /// <summary>
 /// Ficha tecnica AUTOMATICA de un KPI (ADR-0254): de donde sale el dato, derivado 100% del spec (sin texto libre
-/// del autor). Lineas cortas: Mide, Filtro, Base (100%) en percentOfTotal, Fecha (IgnoreDateRange > DateField >
+/// del autor). Lineas cortas: Mide, Filtro, Excluye (WhenNot), Base (100%) en percentOfTotal, Fecha (IgnoreDateRange > DateField >
 /// daterange del panel) y Ambito (Where fijo del panel). Los nombres de campo se traducen con <c>label</c> (catalogo
 /// de la fuente); si no hay traduccion se muestra el nombre tal cual. Puro (sin EF ni Blazor), testeable.
 /// </summary>
@@ -16,6 +16,11 @@ public static class PanelHelpText
         var lines = new List<string> { "Mide: " + Measure(kpi, label) };
 
         lines.Add(kpi.When.Count == 0 ? "Filtro: sin filtro propio" : "Filtro: " + WhereToText(kpi.When, label));
+
+        if (kpi.WhenNot.Count > 0)
+        {
+            lines.Add("Excluye: " + WhereToText(kpi.WhenNot, label));
+        }
 
         if (string.Equals(kpi.Agg, "percentOfTotal", StringComparison.OrdinalIgnoreCase))
         {

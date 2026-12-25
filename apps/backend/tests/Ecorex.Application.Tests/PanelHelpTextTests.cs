@@ -61,6 +61,15 @@ public class PanelHelpTextTests
     }
 
     [Fact]
+    public void Excluye_SoloSiHayWhenNot()
+    {
+        var con = PanelHelpText.ForKpi(new PanelKpi { Label = "x", WhenNot = [W("Etapa", "eq", "Seguimiento"), W("Archivada", "eq", "true")] }, Panel(), Label);
+        Assert.Contains("Excluye: Etapa = Seguimiento y Archivada = Si", con);
+        Assert.DoesNotContain(PanelHelpText.ForKpi(new PanelKpi { Label = "x" }, Panel(), Label),
+            l => l.StartsWith("Excluye", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void WhereToText_MapeaOperadores_YUsaEtiquetas()
     {
         var texto = PanelHelpText.WhereToText(

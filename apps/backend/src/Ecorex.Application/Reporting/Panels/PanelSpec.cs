@@ -250,6 +250,12 @@ public sealed class PanelKpi
     /// (todas, AND). Vacio = sobre todas las filas del panel.</summary>
     public List<PanelWhere> When { get; set; } = new();
 
+    /// <summary>EXCLUSION propia (ADR-0260): quita del conjunto base las filas que cumplen TODAS estas condiciones
+    /// (NOT(A y B)). Se aplica antes de <see cref="When"/> y <see cref="DenWhen"/>, asi que en percentOfTotal
+    /// afecta numerador y denominador. Ej. [Etapa=Seguimiento, IsArchived=true] quita solo las archivadas de
+    /// Seguimiento y deja las archivadas de Cierre. Vacio = no excluye nada (comportamiento previo).</summary>
+    public List<PanelWhere> WhenNot { get; set; } = new();
+
     /// <summary>SOLO percentOfTotal (ADR-0249): condiciones (AND) que definen el DENOMINADOR, evaluadas sobre el
     /// mismo conjunto base del KPI (respeta DateField). Ej. When=[Etapa=Cierre, CloseReason=GANADO] +
     /// DenWhen=[Etapa=Cierre] da "% ganadas sobre cierres". Vacio = conjunto filtrado completo del panel
@@ -318,6 +324,11 @@ public sealed class PanelWidget
     /// Vacio = sobre todo el conjunto filtrado del panel. Permite graficas de un subconjunto (p.ej. solo la
     /// etapa Cierre, o los ultimos 7 dias con lastDays) dentro de un panel mixto sin crear otro reporte.</summary>
     public List<PanelWhere> When { get; set; } = new();
+
+    /// <summary>EXCLUSION propia (ADR-0260), misma semantica que <see cref="PanelKpi.WhenNot"/>: quita las filas
+    /// que cumplen TODAS estas condiciones y se combina con <see cref="When"/> (AND). Aplica a todos los tipos de
+    /// widget. Vacio = no excluye nada (comportamiento previo).</summary>
+    public List<PanelWhere> WhenNot { get; set; } = new();
 
     /// <summary>Campo de FECHA propio (ADR-0210, rebind): si se declara, los filtros daterange del panel se
     /// evaluan contra ESTE campo en lugar del campo del filtro (REEMPLAZA la fecha, no suma una segunda

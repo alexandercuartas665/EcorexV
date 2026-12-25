@@ -324,6 +324,22 @@ public static class PanelSpecValidator
                 RequireLastDaysValue(errors, $"El KPI '{k.Label}'", w);
             }
 
+            // ADR-0260: exclusion propia, mismas reglas que el When.
+            foreach (var w in k.WhenNot)
+            {
+                if (!available.Contains(w.Field))
+                {
+                    errors.Add($"El KPI '{k.Label}' tiene un whenNot sobre '{w.Field}', que no es un campo disponible.");
+                }
+
+                if (!KnownWhereOps.Contains(w.Op ?? ""))
+                {
+                    errors.Add($"El KPI '{k.Label}' tiene un whenNot con operador desconocido: '{w.Op}'.");
+                }
+
+                RequireLastDaysValue(errors, $"El KPI '{k.Label}' (whenNot)", w);
+            }
+
             // ADR-0249: el denominador propio solo tiene sentido en percentOfTotal; sus campos deben existir.
             if (k.DenWhen.Count > 0 && !isPercentOfTotal)
             {
@@ -381,6 +397,22 @@ public static class PanelSpecValidator
                 }
 
                 RequireLastDaysValue(errors, $"El widget '{label}'", cond);
+            }
+
+            // ADR-0260: exclusion propia, mismas reglas que el When.
+            foreach (var cond in w.WhenNot)
+            {
+                if (!available.Contains(cond.Field))
+                {
+                    errors.Add($"El widget '{label}' tiene un whenNot sobre '{cond.Field}', que no es un campo disponible.");
+                }
+
+                if (!KnownWhereOps.Contains(cond.Op ?? ""))
+                {
+                    errors.Add($"El widget '{label}' tiene un whenNot con operador desconocido: '{cond.Op}'.");
+                }
+
+                RequireLastDaysValue(errors, $"El widget '{label}' (whenNot)", cond);
             }
 
             switch (w.Type!.ToLowerInvariant())

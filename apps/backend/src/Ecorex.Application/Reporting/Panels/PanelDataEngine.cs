@@ -215,6 +215,24 @@ public static class PanelDataEngine
         TimeZoneInfo? zone = null, DateTimeOffset? now = null)
         => rows.Where(r => conds.All(c => Matches(r, c.Field, c.Op, c.Value, zone, now))).ToList();
 
+    /// <summary>Complemento de <see cref="Subset"/> (ADR-0260): quita las filas que cumplen TODAS las condiciones
+    /// (NOT(A y B)), el WhenNot de un KPI o de un widget. Sin condiciones no quita nada.</summary>
+    public static IReadOnlyList<PanelRow> Exclude(IReadOnlyList<PanelRow> rows, IReadOnlyCollection<PanelWhere> conds,
+        TimeZoneInfo? zone = null, DateTimeOffset? now = null)
+        => conds.Count == 0
+            ? rows
+            : rows.Where(r => !conds.All(c => Matches(r, c.Field, c.Op, c.Value, zone, now))).ToList();
+
+    /// <summary>Filas que agrega un widget: su conjunto base (<see cref="BaseSet"/>) menos las que cumplen
+    /// <see cref="PanelWidget.WhenNot"/>, y de esas las que cumplen <see cref="PanelWidget.When"/>. Es el mismo
+    /// conjunto para todos los tipos de widget.</summary>
+    public static IReadOnlyList<PanelRow> WidgetRows(IReadOnlyList<PanelRow> wbase, PanelWidget w,
+        TimeZoneInfo? zone = null, DateTimeOffset? now = null)
+    {
+        var rows = Exclude(wbase, w.WhenNot, zone, now);
+        return w.When.Count == 0 ? rows : Subset(rows, w.When, zone, now);
+    }
+
     /// <summary>Fecha RELATIVA: true si la fecha de <paramref name="cell"/> cae en los ultimos N dias calendario
     /// del tenant contando hoy (N = <paramref name="days"/>; 7 = hoy y los 6 anteriores). Fechas futuras no
     /// cuentan. N invalido (no entero o menor que 1) o celda sin fecha -> false.</summary>
@@ -326,10 +344,12 @@ public static class PanelDataEngine
     /// <summary>Valor de un KPI sobre su conjunto base (el filtrado del panel, o el de su DateField, ADR-0210).
     /// Numerador = filas que cumplen <see cref="PanelKpi.When"/>. Si el KPI es percentOfTotal, el denominador
     /// son las filas del MISMO conjunto base que cumplen <see cref="PanelKpi.DenWhen"/> (vacio = todo el
-    /// conjunto base, comportamiento previo). DenWhen no se usa en otras agregaciones.</summary>
+    /// conjunto base, comportamiento previo). DenWhen no se usa en otras agregaciones.
+    /// <see cref="PanelKpi.WhenNot"/> (ADR-0260) recorta ese conjunto base antes, para ambos lados.</summary>
     public static decimal KpiValue(IReadOnlyList<PanelRow> kbase, PanelKpi k, TimeZoneInfo? zone = null,
         DateTimeOffset? now = null)
     {
+        kbase = Exclude(kbase, k.WhenNot, zone, now);
         var numerator = k.When.Count == 0 ? kbase : Subset(kbase, k.When, zone, now);
         if (!string.Equals(k.Agg, "percentOfTotal", StringComparison.OrdinalIgnoreCase))
         {

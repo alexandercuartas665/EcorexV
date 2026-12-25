@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-25 - ECOREX.desarrollo: excluir filas por combinacion en paneles (WhenNot), v0.16.527 (ADR-0260, rama feat/paneles-whennot)
+
+- Pedido de ECOREX.reportes.agro. `WhenNot` en KPI y widgets quita las filas que cumplen TODAS sus condiciones. Caso: sacar
+  las archivadas de Seguimiento sin perder las archivadas de Cierre en "Pipeline comercial - monto por estado".
+- Se aplica sobre el conjunto base del tile, despues de su fecha y antes de When; en percentOfTotal recorta numerador y
+  denominador. Sirve para todos los tipos de widget. El validador usa las reglas de When y la ficha del KPI dice "Excluye: ...".
+- Sin migracion. Los paneles existentes no cambian.
+- **Pruebas**: Application 3024, SuperAdmin 430 y 29 de reportes en PostgreSQL en verde; formato en verde.
+- **Siguiente**: CI y despliegue solo con el OK del usuario; despues ECOREX.reportes.agro lo configura en el panel.
+
 ## 2026-12-24 - ECOREX.maquetas: enlace publico de una maqueta con clave y vencimiento (ADR-0259, rama claude/ecorex-maquetas-8bf541)
 
 - Pedido del usuario. "Compartir" en la galeria y en el editor (Owner/Admin) crea enlaces `/mq/{token}` que piden clave y

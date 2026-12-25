@@ -1,0 +1,48 @@
+# ADR-0263: Modulo de Conciliacion bancaria
+
+- Estado: Aceptado (olas 1 y 2 en la rama `feat/conciliacion-bancaria`, sin integrar)
+- Fecha: 2026-12-25
+- Relacionados: ADR-0225 (Mantenimientos: patron de modulo, estilos y runner), motor de tabla `EcxGrid` (ADR-0207),
+  manual simulado `conciliacion-bancaria` en PROYECTOS (65 casos auditados, aprobado por el usuario para desarrollar)
+
+## Contexto
+
+Cada mes el auxiliar contable compara el extracto del banco con el auxiliar de su programa contable, en Excel. El
+usuario pidio un modulo con la misma parrilla de Mantenimientos y Conciliar DIAN, y antes una simulacion con los casos
+que pasan de verdad. Esa simulacion es la especificacion: el motor en .NET debe dar los mismos resultados.
+
+## Decision
+
+1. **Motor puro** (`CbanMotor`): trabaja sobre las entidades en memoria, sin base de datos. El servicio carga el agregado,
+   llama al motor y guarda en una transaccion. Asi se compara renglon por renglon con la maqueta.
+2. **Reglas y busquedas son calculos fijos del sistema**, no reglas libres ni IA. Se prenden, se apagan y se ajustan dentro
+   de limites. Una busqueda avanzada solo propone; el servidor vuelve a calcular lo que la persona confirma.
+3. **Nada se adivina.** Dos pagos iguales el mismo dia, dos candidatos o un cheque con otro numero quedan para una persona.
+4. **Toda diferencia termina en un comprobante**, tambien los centavos (539581 / 429581). No se envia con algo por explicar.
+5. **Separacion de funciones**: quien la trabaja queda anotado y no la puede revisar. El contador revisa y el representante
+   aprueba; la firma se puede apagar por cuenta.
+6. **El cierre exige lo que hay en el programa contable**: se exporta a Excel, se vuelve a cargar el auxiliar y cada
+   comprobante se reconoce por fecha y valor (el numero lo pone el otro programa).
+7. **Reabrir conserva el mes siguiente**: queda en pausa y se actualiza al cerrar otra vez.
+8. **Concurrencia**: la version que ve la persona viaja en cada llamada; si cambio, no se aplica.
+9. Las conciliaciones se anulan, no se borran. La bitacora solo agrega.
+
+Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agrega). Rutas `conciliacion-bancaria` y
+`conciliacion-bancaria-config`, con permisos por menu.
+
+## Diferencias con la maqueta (a proposito)
+
+- El archivo se reconoce por su contenido (SHA-256), no por su nombre.
+- Si el archivo trae movimientos de otro mes se rechaza, aunque sean pocos.
+- Si el extracto no trae un saldo que vaya corriendo renglon por renglon, la persona escribe el saldo final.
+- Un archivo nuevo al que le faltan movimientos ya cargados se rechaza en vez de mezclarse.
+- Un mes solo se crea si el anterior esta cerrado y es el que sigue.
+- El recaudo de un cliente pide el nombre: sin tercero, cartera no cuadra.
+- En la comprobacion con el programa contable, solo se avisa "otro valor" si difiere hasta el 20 %.
+
+## Pendiente
+
+- Ola 3: leer extractos en PDF con IA y confirmacion humana; tareas en el tablero al enviar, devolver y vencer plazos;
+  plan de cuotas de la tarjeta; unidades de la fiducia.
+- Preguntas para el contador: cuenta de la retencion en fiducia (135515), cuenta puente de errores en libros (138095)
+  y datafono de varios dias en un solo abono. Las cuentas se cambian en Configuracion; las del reparto son fijas.

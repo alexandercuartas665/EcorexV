@@ -3345,6 +3345,14 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Configuracion de mantenimientos", "mantenimientos-config"),
         ], cancellationToken);
 
+    /// <summary>Backfill IDEMPOTENTE del modulo de Conciliacion bancaria (ADR-0263), con las mismas reglas que el de Mantenimientos.</summary>
+    public Task EnsureConciliacionBancariaMenuAsync(CancellationToken cancellationToken = default)
+        => EnsureMenuSectionAsync("conciliacion-bancaria-sec", "Conciliacion bancaria", "bank",
+        [
+            ("Conciliaciones", "conciliacion-bancaria"),
+            ("Configuracion de conciliacion bancaria", "conciliacion-bancaria-config"),
+        ], cancellationToken);
+
     /// <summary>Backfill IDEMPOTENTE del modulo de Pronosticos (ADR-0232), con las mismas reglas que el de Mantenimientos.</summary>
     public Task EnsurePronosticosMenuAsync(CancellationToken cancellationToken = default)
         => EnsureMenuSectionAsync("pronosticos-sec", "Pronosticos", "chart",

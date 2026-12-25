@@ -1,0 +1,456 @@
+@page "/conciliacion-bancaria/{Id:guid}"
+@attribute [Authorize(Policy = "Perm:conciliacion-bancaria:View")]
+@* Mesa de trabajo de una conciliacion (ADR-0263): renglones en la grilla comun, estado de conciliacion, ajustes,
+   archivos y bitacora. Las acciones que cambian datos pasan por HacerAsync, que recarga con la version nueva. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.ConciliacionBancaria
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Ecorex.SuperAdmin.Components.Shared.Grid
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>@(_c is null ? "Conciliaci\u00f3n" : _c.Codigo + " " + _c.Cuenta.Banco)</PageTitle>
+
+<div class="mt cban">
+@if (_c is null)
+{
+    <div class="muted" style="padding:30px 4px;">@(_cargado ? "Esta conciliaci\u00f3n no existe." : "Cargando...")</div>
+}
+else
+{
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><a href="conciliacion-bancaria">Conciliaciones</a><span>/ @_c.Codigo</span></div>
+            <h1 class="page-title">@_c.Cuenta.Banco @_c.Cuenta.Numero <span class="mt-pill @CbanFmt.Tono(_c.Estado) cban-estado"><i class="d"></i>@CbanCatalogo.Estado(_c.Estado)</span></h1>
+            <p class="page-sub" style="margin-bottom:0;">@CbanFmt.Mes(_c.Periodo), versi&#243;n @_c.Revision. La trabaja @(_c.Responsable ?? "nadie todav\u00eda"). Vence el @CbanCatalogo.Dia(_c.Vence).</p>
+        </div>
+        <div class="head-actions">
+            @if (_canEdit)
+            {
+                @if (_c.Editable && _c.Estado != CbanEstado.SinArchivos) { <button class="mt-btn mt-btn-primary cban-enviar" disabled="@_busy" @onclick="() => HacerAsync((s, v) => s.EnviarAsync(Id, v))">@MttoSvg.I("send")Enviar a revisi&#243;n</button> }
+                @if (_c.PuedeAprobar) { <button class="mt-btn mt-btn-primary cban-aprobar" disabled="@_busy" @onclick="() => HacerAsync((s, v) => s.AprobarAsync(Id, v))">@MttoSvg.I("check")Aprobar</button> }
+                @if (_c.PuedeDecidir && _c.Estado is CbanEstado.EnRevision or CbanEstado.PorAprobar) { <button class="mt-btn" @onclick="@(() => Pedir("Devolver la conciliaci&#243;n", "El auxiliar lee este motivo.", "Devolver", m => (s, v) => s.DevolverAsync(Id, v, m)))">Devolver</button> }
+                @if (_c.PuedeDecidir && _c.Estado == CbanEstado.Aprobada) { <button class="mt-btn mt-btn-primary cban-cerrar" disabled="@_busy" @onclick="() => HacerAsync((s, v) => s.CerrarAsync(Id, v))">@MttoSvg.I("lock")Cerrar el mes</button> }
+                @if (_c.PuedeDecidir && _c.Estado == CbanEstado.Cerrada) { <button class="mt-btn" @onclick="@(() => Pedir("Reabrir el mes", "El mes siguiente se conserva y se actualiza cuando este se cierre otra vez.", "Reabrir", m => (s, v) => s.ReabrirAsync(Id, v, m)))">Reabrir</button> }
+                @if (_c.Estado == CbanEstado.Suspendida) { <button class="mt-btn mt-btn-primary" @onclick="() => HacerAsync((s, v) => s.ReanudarAsync(Id, v))">Reanudar</button> }
+                @if (_c.Estado is not (CbanEstado.Cerrada or CbanEstado.Anulada))
+                {
+                    <div class="cd-dd"><button class="mt-btn" @onclick="() => _menu = !_menu">M&#225;s @MttoSvg.I("chevd", 12)</button>
+                    @if (_menu)
+                    {
+                        <div class="dd-overlay" @onclick="() => _menu = false"></div>
+                        <div class="dd-panel right" style="min-width:220px;">
+                            <button class="dd-item" @onclick="AbrirReasignar">@MttoSvg.I("user")Pasar a otra persona</button>
+                            @if (_c.Estado != CbanEstado.Suspendida) { <button class="dd-item" @onclick="@(() => Pedir("Suspender", "Queda en pausa hasta que la reanuden.", "Suspender", m => (s, v) => s.SuspenderAsync(Id, v, m)))">@MttoSvg.I("pause")Suspender</button> }
+                            <button class="dd-item" @onclick="@(() => Pedir("Anular la conciliaci&#243;n", "No se borra, pero ya no se puede trabajar. Podr&#225; crear otra del mismo mes.", "Anular", m => (s, v) => s.AnularAsync(Id, v, m)))">@MttoSvg.I("trash")Anular</button>
+                        </div>
+                    }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    @if (_c.EnPausaPor is not null) { <div class="note" style="margin-bottom:10px;">@MttoSvg.I("alert")Se reabri&#243; @_c.EnPausaPor. Puede seguir trabajando, pero no enviarla hasta que ese mes se cierre otra vez.</div> }
+    @if (_c.Motivo is not null) { <div class="note" style="margin-bottom:10px;">@MttoSvg.I("chat")<span><b>Motivo:</b> @_c.Motivo</span></div> }
+    @if (_error is not null) { <div class="note cban-err" style="margin-bottom:10px;">@MttoSvg.I("alert")<span>@_error</span><button class="mt-dlg-x" @onclick="() => _error = null">&times;</button></div> }
+
+    @if (_c.PideSaldosIniciales)
+    {
+        <div class="form-sec cban-iniciales">
+            <div class="form-sec-h"><h5>Saldos iniciales</h5></div>
+            <p class="muted" style="margin:0 0 10px;">Es el primer mes de esta cuenta. Escriba los saldos con los que termin&#243; el mes anterior y cargue los comprobantes que el banco no hab&#237;a reflejado.</p>
+            <div class="fgrid">
+                <div class="fld w3"><label>Saldo en el banco</label><input class="mt-in cban-ini-b" @bind="_iniB" /></div>
+                <div class="fld w3"><label>Saldo en libros</label><input class="mt-in cban-ini-l" @bind="_iniL" /></div>
+                <div class="fld w6"><label>Partidas pendientes (Excel o CSV, si las hay)</label><label class="mt-btn" style="cursor:pointer;">@MttoSvg.I("file")<span>@(_partidasNombre ?? "Elegir archivo")</span><InputFile OnChange="PartidasAsync" accept=".xlsx,.csv" style="display:none" /></label></div>
+            </div>
+            <div style="margin-top:10px;">@if (_canEdit) { <button class="mt-btn mt-btn-primary cban-ini-ok" disabled="@_busy" @onclick="SaldosAsync">Guardar saldos iniciales</button> }</div>
+        </div>
+    }
+    else
+    {
+    <div class="kpis">
+        <div class="kpi"><span class="l">Saldo banco</span><span class="v">@(_c.TieneBanco ? P(_c.Estados.SaldoBanco) : "-")</span></div>
+        <div class="kpi"><span class="l">Saldo libros</span><span class="v">@(_c.TieneLibros ? P(_c.Estados.SaldoLibros) : "-")</span></div>
+        <div class="kpi accent cban-explicar"><span class="l">Por explicar</span><span class="v">@(_c.TieneBanco && _c.TieneLibros ? P(_c.Estados.PorExplicar) : "-")</span></div>
+        @foreach (var e in Enum.GetValues<CbanEstadoRenglon>())
+        {
+            var ee = e;
+            <div class="kpi @(_fEstado == ee ? "on" : null)" @onclick="() => { _fEstado = _fEstado == ee ? null : ee; _tab = 0; }"><span class="l"><i class="dot @CbanFmt.Tono(ee)"></i>@CbanCatalogo.Estado(ee)</span><span class="v">@_c.Renglones.Count(r => r.Estado == ee)</span></div>
+        }
+    </div>
+
+    <div class="mod-tabs">
+        @foreach (var (t, i) in Tabs.Select((t, i) => (t, i)))
+        {
+            var ii = i;
+            <button class="mod-tab @(_tab == ii ? "on" : null)" @onclick="() => _tab = ii">@t@if (ii == 0) { <span class="badge-n">@_c.Renglones.Count</span> } else if (ii == 2 && _c.Comprobantes.Count > 0) { <span class="badge-n">@_c.Comprobantes.Count</span> }</button>
+        }
+    </div>
+
+    @if (_tab == 0)
+    {
+        @if (Editar)
+        {
+            <div class="cd-toolbar">
+                <button class="cd-tbtn cban-b-banco" @onclick="() => _subir = CbanLado.Banco">@MttoSvg.I("file")Cargar extracto</button>
+                <button class="cd-tbtn cban-b-libros" @onclick="() => _subir = CbanLado.Libros">@MttoSvg.I("file")Cargar auxiliar</button>
+                <span class="cd-sep"></span>
+                <button class="cd-tbtn cban-b-reglas" disabled="@(_busy || _c.Renglones.Count == 0)" @onclick="() => HacerAsync((s, v) => s.AplicarReglasAsync(Id, v, false))">@MttoSvg.I("bolt")Aplicar reglas</button>
+                <button class="cd-tbtn" disabled="@(_busy || _c.Renglones.Count == 0)" title="@("Deshace los cruces hechos por reglas y los vuelve a calcular. Lo que hizo una persona no cambia.")" @onclick="() => HacerAsync((s, v) => s.AplicarReglasAsync(Id, v, true))">@MttoSvg.I("repeat")Recalcular</button>
+                <button class="cd-tbtn cban-b-buscar" disabled="@(_busy || _c.Renglones.Count == 0)" @onclick="BuscarAsync">@MttoSvg.I("search")B&#250;squedas avanzadas</button>
+                @if (PorRepartir.Count > 0) { <button class="cd-tbtn cban-b-repartir" @onclick="AbrirRepartir">@MttoSvg.I("layers")Repartir valores (@PorRepartir.Count)</button> }
+                @if (_c.Cuenta.Tipo == CbanTipoCuenta.Dolares) { <button class="cd-tbtn" @onclick="AbrirTasas">@MttoSvg.I("dollar")Tasa de cambio</button> }
+                <span class="cd-spacer"></span>
+                @if (_sel.Count > 0)
+                {
+                    <span class="cd-filter-active">@_sel.Count marcados, diferencia @P(Marcados.Sum(r => r.Diferencia))</span>
+                    <button class="cd-tbtn on cban-b-cruzar" disabled="@(_sel.Count < 2)" @onclick="() => AbrirClase(true)">Conciliar</button>
+                    <button class="cd-tbtn on cban-b-clase" @onclick="() => AbrirClase(false)">Clasificar</button>
+                    <button class="cd-link" @onclick="() => _sel.Clear()">Quitar marcas</button>
+                }
+            </div>
+        }
+        <div class="cd-filtros"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar texto, tercero, valor...")" value="@_q" @oninput="e => _q = e.Value?.ToString() ?? string.Empty" /></label>
+            @foreach (var (n, k) in Lados) { var kk = k; <div class="qf-chip @(_fLado == kk ? "on" : null)"><button class="qf-main" @onclick="() => _fLado = _fLado == kk ? null : kk">@n</button></div> }
+        </div>
+        <EcxGrid TItem="CbanRenglonDto" Items="Filtrados" Columns="_cols" TableKey="conciliacion-bancaria-renglones" FilterModule="ConciliacionBancariaRenglones" RowKey="r => r.Id" OnRowClick="r => _abierto = r.Id"
+                 RowClass="@(r => r.MarcaColor is null ? null : "cban-m-" + r.MarcaColor)" ExportName="@(_c.Codigo + "_renglones")" EmptyText="@(_c.Renglones.Count == 0 ? "Cargue el extracto del banco y el auxiliar contable para empezar." : "Ning\u00fan rengl\u00f3n coincide con los filtros.")" DefaultPageSize="100" />
+    }
+    else if (_tab == 1)
+    {
+        <div class="cban-estado-cuenta">
+            @foreach (var (titulo, saldo, nombre, ids, signo, total) in Columnas)
+            {
+                <div class="sec"><div class="sec-h"><h5>@titulo</h5></div>
+                    <table class="dt"><tbody>
+                        <tr><td><b>@nombre</b></td><td class="cban-n"><b>@P(saldo)</b></td></tr>
+                        @foreach (var g in ids.Select(i => _c.Renglones.First(r => r.Id == i)).GroupBy(r => r.Clase ?? "Sin clase"))
+                        {
+                            <tr class="cban-g"><td>@g.Key (@g.Count())</td><td class="cban-n">@P(signo * g.Sum(r => r.Diferencia))</td></tr>
+                            @foreach (var r in g) { var rr = r; var m = rr.DeLibros ?? rr.DelBanco!; <tr class="cban-d" @onclick="() => _abierto = rr.Id"><td>@CbanCatalogo.Dia(m.Fecha) @m.Descripcion @(m.Tercero)</td><td class="cban-n">@P(signo * rr.Diferencia)</td></tr> }
+                        }
+                        @if (signo > 0 && _c.Estados.Centavos != 0) { <tr class="cban-g"><td>Ajuste al peso</td><td class="cban-n">@P(_c.Estados.Centavos)</td></tr> }
+                        <tr class="cban-t"><td><b>Saldo conciliado</b></td><td class="cban-n"><b>@P(total)</b></td></tr>
+                    </tbody></table></div>
+            }
+        </div>
+        <div class="note" style="margin-top:12px;">@MttoSvg.I(_c.Estados.PorExplicar == 0 && _c.Estados.Abiertos == 0 ? "checkc" : "alert")
+            @if (_c.Estados.PorExplicar == 0 && _c.Estados.Abiertos == 0) { <span>Las dos columnas dan lo mismo: no queda nada por explicar.</span> }
+            else { <span>Faltan <b>@P(_c.Estados.PorExplicar)</b> por explicar en @_c.Estados.Abiertos renglones sin resolver.</span> }</div>
+    }
+    else if (_tab == 2)
+    {
+        <div class="cd-toolbar">
+            @if (Editar) { <button class="cd-tbtn cban-b-proponer" disabled="@_busy" @onclick="() => HacerAsync((s, v) => s.ProponerAjustesAsync(Id, v))">@MttoSvg.I("clipboard")Proponer ajustes</button> }
+            @if (_canEdit && _c.Comprobantes.Any(a => a.Estado == CbanEstadoComprobante.Aprobado)) { <button class="cd-tbtn cban-b-exportar" disabled="@_busy" @onclick="ExportarAsync">@MttoSvg.I("download")Exportar para el programa contable</button> }
+            @if (_canEdit && _c.Comprobantes.Any(a => a.Estado is CbanEstadoComprobante.Exportado or CbanEstadoComprobante.DistintoEnErp))
+            {
+                <label class="cd-tbtn" style="cursor:pointer;" title="@("Descargue otra vez el auxiliar del mes. El sistema busca cada comprobante por su fecha y su valor.")">@MttoSvg.I("checkc")Comprobar con el auxiliar<InputFile class="cban-erp" OnChange="ComprobarAsync" accept=".xlsx,.csv" style="display:none" /></label>
+            }
+        </div>
+        @if (_c.Comprobantes.Count == 0) { <p class="muted">Todav&#237;a no hay comprobantes. Clasifique los renglones que faltan en libros y pulse "Proponer ajustes".</p> }
+        @foreach (var a in _c.Comprobantes)
+        {
+            var aa = a;
+            <div class="sec cban-comp"><div class="sec-h"><span class="code">@aa.Codigo</span><h5>@aa.Concepto</h5><span class="mt-pill @CbanFmt.Tono(aa.Estado)"><i class="d"></i>@CbanCatalogo.Estado(aa.Estado)</span>@if (aa.NumeroErp is not null) { <span class="muted">En el programa contable: @aa.NumeroErp</span> }<span class="cd-spacer"></span>
+                @if (Editar && aa.Estado == CbanEstadoComprobante.Propuesto) { <button class="cd-link" @onclick="@(() => Pedir("Rechazar " + aa.Codigo, "Sus renglones vuelven a quedar abiertos.", "Rechazar", m => (s, v) => s.RechazarComprobanteAsync(Id, v, aa.Id, m)))">Rechazar</button> }
+                @if (_canEdit && _c.Estado != CbanEstado.Cerrada && aa.Estado is CbanEstadoComprobante.Exportado or CbanEstadoComprobante.Registrado or CbanEstadoComprobante.DistintoEnErp) { <button class="cd-link" @onclick="@(() => Pedir("Reversar " + aa.Codigo, "Se crea un comprobante contrario y sus renglones vuelven a quedar abiertos.", "Reversar", m => (s, v) => s.ReversarComprobanteAsync(Id, v, aa.Id, m)))">Reversar</button> }</div>
+                @if (aa.Motivo is not null) { <div class="muted" style="margin-bottom:6px;">@aa.Motivo</div> }
+                <div class="dt-wrap"><table class="dt"><thead><tr><th>Cuenta</th><th>Nombre</th><th>Tercero</th><th>NIT</th><th class="cban-n">D&#233;bito</th><th class="cban-n">Cr&#233;dito</th></tr></thead><tbody>
+                    @foreach (var l in aa.Lineas) { <tr><td class="code">@l.Cuenta</td><td>@l.Nombre</td><td>@l.Tercero</td><td>@l.Nit</td><td class="cban-n">@(l.Debito == 0 ? "" : CbanCatalogo.Plata(l.Debito))</td><td class="cban-n">@(l.Credito == 0 ? "" : CbanCatalogo.Plata(l.Credito))</td></tr> }
+                </tbody><tfoot><tr><td colspan="4">Sumas iguales</td><td class="cban-n">@CbanCatalogo.Plata(aa.Lineas.Sum(l => l.Debito))</td><td class="cban-n">@CbanCatalogo.Plata(aa.Lineas.Sum(l => l.Credito))</td></tr></tfoot></table></div></div>
+        }
+    }
+    else if (_tab == 3)
+    {
+        <div class="dt-wrap"><table class="dt"><thead><tr><th>Archivo</th><th>Es de</th><th class="cban-n">Movimientos</th><th>Cargado</th><th>Por</th></tr></thead><tbody>
+            @foreach (var f in _c.Archivos) { <tr><td>@f.Nombre</td><td>@(f.Lado == CbanLado.Banco ? "Banco" : "Libros")</td><td class="cban-n">@f.Movimientos</td><td>@MttoFmt.FechaHora(f.Fecha)</td><td>@f.Quien</td></tr> }
+            @if (_c.Archivos.Count == 0) { <tr><td colspan="5" class="muted">No se han cargado archivos.</td></tr> }
+        </tbody></table></div>
+    }
+    else
+    {
+        <div class="dt-wrap"><table class="dt"><thead><tr><th>Cu&#225;ndo</th><th>Qui&#233;n</th><th>Qu&#233; hizo</th><th>Motivo</th></tr></thead><tbody>
+            @foreach (var b in _c.Bitacora) { <tr><td style="white-space:nowrap;">@MttoFmt.FechaHora(b.Fecha)</td><td>@b.Quien</td><td>@b.Texto</td><td>@b.Motivo</td></tr> }
+        </tbody></table></div>
+    }
+    }
+
+    @* ---------------- Ventanas ---------------- *@
+    @if (_subir is CbanLado lado) { <CbanArchivoModal Runner="_run!" C="_c" Lado="lado" OnClose="() => _subir = null" OnCargado="CargadoAsync" /> }
+
+    @if (_abierto is Guid ab && _c.Renglones.FirstOrDefault(r => r.Id == ab) is { } ren)
+    {
+        <CbanRenglonModal @key="@(ren.Id + ":" + _c.Version)" R="ren" C="_c" Cfg="_cfg!" Editable="Editar" Error="@_error" OnClose="() => { _abierto = null; _error = null; }" Hacer="f => HacerAsync(f)" OnDeshacer="@(() => Pedir("Deshacer el cruce", "Los movimientos vuelven a quedar separados.", "Deshacer", m => (s, v) => s.DeshacerAsync(Id, v, ren.Id, m)))" />
+    }
+
+    @if (_pide is not null)
+    {
+        <Dialogo Titulo="@_pide.Titulo" Texto="@_pide.Texto" Error="@_error" Boton="@_pide.Boton" Ocupado="_busy" OnClose="() => _pide = null" OnOk="PedirOkAsync">
+            <div class="fld"><label>Motivo</label><textarea class="mt-in cban-motivo" style="height:80px;padding:8px 10px;" @bind="_motivo"></textarea></div>
+        </Dialogo>
+    }
+    @if (_reasignar)
+    {
+        <Dialogo Titulo="Pasar a otra persona" Texto="@("Quien ya la trabaj\u00f3 sigue sin poder revisarla.")" Error="@_error" Boton="Pasar" Ocupado="_busy" OnClose="() => _reasignar = false" OnOk="@(async () => { if (await HacerAsync((s, v) => s.ReasignarAsync(Id, v, _persona, _motivo))) { _reasignar = false; } })">
+            <div class="fgrid"><div class="fld w6"><label>Persona</label><select class="mt-in" @bind="_persona"><option value="@Guid.Empty">Elija...</option>@foreach (var u in _cfg!.Personas) { <option value="@u.Id">@u.Nombre</option> }</select></div>
+            <div class="fld w6"><label>Motivo</label><input class="mt-in" @bind="_motivo" /></div></div>
+        </Dialogo>
+    }
+    @if (_clase is bool cruzar)
+    {
+        var dif = Marcados.Sum(r => r.Diferencia);
+        <Dialogo Titulo="@(cruzar ? "Conciliar renglones" : "Clasificar renglones")" Texto="@($"{_sel.Count} renglones. Banco menos libros: {P(dif)}.")" Error="@_error" Boton="@(cruzar ? "Conciliar" : "Clasificar")" Ocupado="_busy" OnClose="() => _clase = null" OnOk="ClaseOkAsync">
+            <div class="fgrid">
+                @if (!cruzar || dif != 0)
+                {
+                    <div class="fld w6"><label>@(cruzar ? "Clase de la diferencia" : "Clase")</label><select class="mt-in cban-clase" @bind="_claseSel"><option value="">Elija...</option>@foreach (var g in _cfg!.Clases.Where(k => !cruzar || k.Tipo == CbanTipoClase.Ajuste).GroupBy(k => k.Tipo)) { <optgroup label="@(g.Key == CbanTipoClase.Esperar ? "Esperar al banco" : "Registrar en libros")">@foreach (var k in g) { <option value="@k.Codigo">@k.Nombre</option> }</optgroup> }</select></div>
+                }
+                @if (_claseSel == CbanClases.RecaudoCliente) { <div class="fld w3"><label>Cliente</label><input class="mt-in" @bind="_ter" /></div><div class="fld w3"><label>NIT</label><input class="mt-in" @bind="_nit" /></div> }
+                <div class="fld w6"><label>Observaci&#243;n</label><input class="mt-in" @bind="_motivo" /></div>
+            </div>
+        </Dialogo>
+    }
+    @if (_props is not null)
+    {
+        <Dialogo Ancho="lg" Titulo="@("B\u00fasquedas avanzadas")" Texto="@("Son c\u00e1lculos fijos, no inteligencia artificial. Nada cambia hasta que confirme.")" Error="@_error" Boton="@($"Confirmar {_marcadas.Count}")" Ocupado="@(_busy || _marcadas.Count == 0)" OnClose="() => _props = null" OnOk="@(async () => { if (await HacerAsync((s, v) => s.ConfirmarAsync(Id, v, _props.Where((_, i) => _marcadas.Contains(i)).ToList()))) { _props = null; } })">
+            @if (_props.Count == 0) { <p class="muted">No se encontraron parejas nuevas.</p> }
+            @for (var i = 0; i < _props.Count; i++)
+            {
+                var ii = i; var p = _props[i];
+                <label class="cban-prop"><input type="checkbox" checked="@_marcadas.Contains(ii)" @onchange="e => { if (e.Value is true) { _marcadas.Add(ii); } else { _marcadas.Remove(ii); } }" />
+                    <div><b>@p.Regla</b>@if (!p.Segura) { <span class="mt-pill t-amber">Confirme el tercero</span> }<div>@p.Texto, @P(p.Valor)</div><div class="muted">@p.Razon</div>
+                    @if (p.ClaseCodigo is not null) { <div class="muted">Queda como: @_cfg!.Clases.FirstOrDefault(k => k.Codigo == p.ClaseCodigo)?.Nombre@(p.Diferencia != 0 && p.Renglones.Count > 1 ? $", diferencia {P(p.Diferencia)}" : "")</div> }</div></label>
+            }
+        </Dialogo>
+    }
+    @if (_repartir)
+    {
+        <Dialogo Ancho="lg" Titulo="Repartir valores" Texto="@("El banco cobr\u00f3 un solo valor y en libros va a varias cuentas. Tome los valores del soporte del banco. Si algo no aplica, escriba 0.")" Error="@_error" Boton="Guardar" Ocupado="_busy" OnClose="() => _repartir = false" OnOk="RepartirOkAsync">
+            @foreach (var r in Repartibles)
+            {
+                var rr = r; var def = CbanCatalogo.Repartos[rr.ClaseCodigo!];
+                <div class="form-sec"><div class="form-sec-h"><h5>@((rr.DelBanco ?? rr.DeLibros)!.Descripcion): @P(Math.Abs(rr.Diferencia))</h5></div>
+                    <div class="fgrid">
+                        @foreach (var p in def.Partes) { var k = (rr.Id, p.Clave); <div class="fld w3"><label>@p.Nombre</label><input class="mt-in" value="@_partes.GetValueOrDefault(k)" @onchange="e => _partes[k] = e.Value?.ToString() ?? string.Empty" /></div> }
+                        <div class="fld w3"><label>@def.Resto (lo que queda)</label><input class="mt-in" disabled value="@P(Math.Abs(rr.Diferencia) - def.Partes.Sum(p => CbanFmt.Num(_partes.GetValueOrDefault((rr.Id, p.Clave))) ?? 0))" /></div>
+                    </div></div>
+            }
+        </Dialogo>
+    }
+    @if (_verTasas)
+    {
+        <Dialogo Titulo="Tasa de cambio" Texto="@("La tasa oficial de cada d\u00eda. La \u00faltima es la del cierre del mes.")" Error="@_error" Boton="Guardar" Ocupado="_busy" OnClose="() => _verTasas = false" OnOk="TasasOkAsync">
+            <div class="fgrid">@foreach (var f in _c.Tasas.Keys.Order()) { var ff = f; <div class="fld w3"><label>@CbanCatalogo.Dia(ff)</label><input class="mt-in" value="@_tasas.GetValueOrDefault(ff)" @onchange="e => _tasas[ff] = e.Value?.ToString() ?? string.Empty" /></div> }</div>
+        </Dialogo>
+    }
+    @if (_toast is not null) { <div class="mt-toasts"><div class="mt-toast">@MttoSvg.I("checkc")<span>@_toast</span></div></div> }
+}
+</div>
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private sealed record Peticion(string Titulo, string Texto, string Boton, Func<string, Func<IConciliacionBancariaService, long, Task<CbanResult>>> Accion);
+
+    private static readonly string[] Tabs = ["Renglones", "Estado de conciliaci\u00f3n", "Ajustes", "Archivos", "Bit\u00e1cora"];
+    private static readonly (string, string)[] Lados = [("Solo banco", "B"), ("Solo libros", "L"), ("Con diferencia de centavos", "C"), ("Cheques vencidos", "V")];
+
+    private CbanRunner? _run;
+    private CbanDetalleDto? _c;
+    private CbanConfigDto? _cfg;
+    private IReadOnlyList<GridColumn<CbanRenglonDto>> _cols = [];
+    private bool _cargado, _canEdit, _busy, _menu, _reasignar, _repartir, _verTasas;
+    private int _tab;
+    private string? _error, _toast, _fLado, _partidasNombre;
+    private string _q = "", _motivo = "", _claseSel = "", _ter = "", _nit = "", _iniB = "", _iniL = "";
+    private CbanEstadoRenglon? _fEstado;
+    private readonly HashSet<Guid> _sel = [];
+    private Guid? _abierto;
+    private Guid _persona;
+    private CbanLado? _subir;
+    private Peticion? _pide;
+    private bool? _clase;
+    private IReadOnlyList<CbanPropuesta>? _props;
+    private readonly HashSet<int> _marcadas = [];
+    private readonly Dictionary<(Guid, string), string> _partes = new();
+    private readonly Dictionary<DateOnly, string> _tasas = new();
+    private byte[]? _partidas;
+    private int _toastN;
+
+    private bool Editar => _canEdit && _c!.Editable;
+    private string P(decimal n) => CbanCatalogo.Plata(n, _c!.Cuenta.Tipo == CbanTipoCuenta.Dolares ? "US$" : "$");
+    private List<CbanRenglonDto> Marcados => _c!.Renglones.Where(r => _sel.Contains(r.Id)).ToList();
+    private List<CbanRenglonDto> Repartibles => _c!.Renglones.Where(r => r.Abierto && r.Comprobante is null && r.ClaseCodigo is not null && CbanCatalogo.Repartos.ContainsKey(r.ClaseCodigo)).ToList();
+    private List<CbanRenglonDto> PorRepartir => Repartibles.Where(r => r.Partes.Count == 0).ToList();
+
+    private (string, decimal, string, IReadOnlyList<Guid>, int, decimal)[] Columnas =>
+    [
+        ("Banco", _c!.Estados.SaldoBanco, "Saldo seg\u00fan el extracto", _c.Estados.EnEspera, -1, _c.Estados.BancoConciliado),
+        ("Libros", _c.Estados.SaldoLibros, "Saldo seg\u00fan el auxiliar", _c.Estados.EnAjuste, 1, _c.Estados.LibrosConciliado),
+    ];
+
+    private List<CbanRenglonDto> Filtrados => _c!.Renglones.Where(r => (_fEstado is null || r.Estado == _fEstado)
+        && (_fLado is null || (_fLado == "B" && r.Libros is null) || (_fLado == "L" && r.Banco is null) || (_fLado == "C" && r.Estado == CbanEstadoRenglon.Conciliado && r.Diferencia != 0) || (_fLado == "V" && r.Vencido)) && Coincide(r)).ToList();
+
+    private bool Coincide(CbanRenglonDto r)
+    {
+        var q = _q.Trim();
+        if (q.Length == 0) { return true; }
+        if (CbanFmt.Num(q) is decimal n && r.Movimientos.Any(m => Math.Abs(m.Valor) == Math.Abs(n))) { return true; }
+        return new[] { r.Clase, r.Observacion, r.Comprobante }.Concat(r.Movimientos.SelectMany(m => new[] { m.Descripcion, m.Documento, m.Tercero, m.Nit })).Any(s => s?.Contains(q, StringComparison.OrdinalIgnoreCase) == true);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Guid t = Guid.Empty, u = Guid.Empty;
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out t);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out u);
+            _canEdit = (await AuthZ.AuthorizeAsync(user, "Perm:conciliacion-bancaria:Edit")).Succeeded;
+        }
+        _run = new(ScopeFactory, t, u);
+        _cfg = await _run.Cfg(s => s.CargarAsync());
+        _cols = Armar();
+        await RecargarAsync();
+        _cargado = true;
+    }
+
+    private async Task RecargarAsync()
+    {
+        _c = await _run!.Run(s => s.AbrirAsync(Id));
+        if (_c is not null) { _sel.IntersectWith(_c.Renglones.Select(r => r.Id)); }
+    }
+
+    /// <summary>Toda accion pasa por aqui: usa la version que se esta viendo, muestra el resultado y recarga.</summary>
+    private async Task<bool> HacerAsync(Func<IConciliacionBancariaService, long, Task<CbanResult>> f)
+    {
+        if (_busy || _c is null) { return false; }
+        _busy = true; _error = null; _menu = false;
+        CbanResult r;
+        try { var v = _c.Version; r = await _run!.Run(s => f(s, v)); await RecargarAsync(); }
+        finally { _busy = false; }
+        if (r.Ok) { _ = AvisarAsync(r.Mensaje); } else { _error = r.Error; }
+        return r.Ok;
+    }
+
+    private async Task AvisarAsync(string? m)
+    {
+        if (m is null) { return; }
+        var n = ++_toastN; _toast = m;
+        await Task.Delay(4000);
+        if (n == _toastN) { _toast = null; await InvokeAsync(StateHasChanged); }
+    }
+
+    private void Pedir(string titulo, string texto, string boton, Func<string, Func<IConciliacionBancariaService, long, Task<CbanResult>>> accion) { _motivo = ""; _error = null; _menu = false; _pide = new(titulo, texto, boton, accion); }
+    private async Task PedirOkAsync() { if (await HacerAsync(_pide!.Accion(_motivo))) { _pide = null; _abierto = null; } }
+    private void AbrirReasignar() { _menu = false; _motivo = ""; _persona = Guid.Empty; _error = null; _reasignar = true; }
+    private void AbrirClase(bool cruzar) { _clase = cruzar; _claseSel = _motivo = _ter = _nit = ""; _error = null; }
+
+    private async Task ClaseOkAsync()
+    {
+        var ids = _c!.Renglones.Where(r => _sel.Contains(r.Id)).Select(r => r.Id).ToList();
+        if (await HacerAsync((s, v) => _clase == true ? s.CruzarAsync(Id, v, ids, _claseSel, _motivo) : s.ClasificarAsync(Id, v, ids, _claseSel, _motivo, _ter, _nit))) { _clase = null; _sel.Clear(); }
+    }
+
+    private async Task BuscarAsync()
+    {
+        _error = null; _props = await _run!.Run(s => s.ProponerAsync(Id));
+        _marcadas.Clear(); for (var i = 0; i < _props.Count; i++) { if (_props[i].Segura) { _marcadas.Add(i); } }
+    }
+
+    private void AbrirRepartir()
+    {
+        _error = null; _partes.Clear();
+        foreach (var r in Repartibles) { foreach (var p in r.Partes) { _partes[(r.Id, p.Key)] = CbanFmt.Txt(p.Value); } }
+        _repartir = true;
+    }
+
+    private async Task RepartirOkAsync()
+    {
+        var v = Repartibles.ToDictionary(r => r.Id, r => (IReadOnlyDictionary<string, decimal?>)CbanCatalogo.Repartos[r.ClaseCodigo!].Partes.ToDictionary(p => p.Clave, p => CbanFmt.Num(_partes.GetValueOrDefault((r.Id, p.Clave)))));
+        if (await HacerAsync((s, ver) => s.RepartirAsync(Id, ver, v))) { _repartir = false; }
+    }
+
+    private void AbrirTasas() { _error = null; _tasas.Clear(); foreach (var (f, v) in _c!.Tasas) { _tasas[f] = CbanFmt.Txt(v); } _verTasas = true; }
+
+    private async Task TasasOkAsync()
+    {
+        var v = _tasas.ToDictionary(t => t.Key, t => CbanFmt.Num(t.Value) ?? 0);
+        if (await HacerAsync((s, ver) => s.GuardarTasasAsync(Id, ver, v))) { _verTasas = false; }
+    }
+
+    private async Task PartidasAsync(InputFileChangeEventArgs e) { (_partidas, _error) = await CbanFmt.LeerAsync(e.File); _partidasNombre = _partidas is null ? null : e.File.Name; }
+
+    private async Task SaldosAsync()
+    {
+        if (CbanFmt.Num(_iniB) is not decimal b || CbanFmt.Num(_iniL) is not decimal l) { _error = "Escriba los dos saldos con coma para los decimales, por ejemplo 1.234.567,89."; return; }
+        await HacerAsync((s, v) => s.SaldosInicialesAsync(Id, v, b, l, _partidas, _partidasNombre, ",", true));
+    }
+
+    private async Task CargadoAsync(CbanResult r) { _subir = null; await RecargarAsync(); _ = AvisarAsync(r.Mensaje); }
+
+    private async Task ExportarAsync()
+    {
+        CbanArchivoSalida? a = null;
+        if (await HacerAsync(async (s, v) => { var (r, x) = await s.ExportarComprobantesAsync(Id, v); a = x; return r; }) && a is not null)
+        {
+            await JS.InvokeVoidAsync("ecorexDescargarArchivo", a.Nombre, CbanFmt.Xlsx, Convert.ToBase64String(a.Contenido));
+        }
+    }
+
+    private async Task ComprobarAsync(InputFileChangeEventArgs e)
+    {
+        var (b, err) = await CbanFmt.LeerAsync(e.File);
+        if (b is null) { _error = err; return; }
+        await HacerAsync((s, v) => s.ComprobarErpAsync(Id, v, b, e.File.Name, ",", default));
+    }
+
+    private IReadOnlyList<GridColumn<CbanRenglonDto>> Armar()
+    {
+        string? T(CbanRenglonDto r, Func<CbanMovDto, string?> f, CbanLado l) => string.Join(", ", r.Movimientos.Where(m => m.Lado == l).Select(f).Where(s => !string.IsNullOrEmpty(s)).Distinct());
+        var cols = new List<GridColumn<CbanRenglonDto>>
+        {
+            new() { Key = "marca", Label = "Marcar", Value = _ => null, Sortable = false, Filterable = false, Groupable = false, Exportable = false, Cell = r => @<span @onclick:stopPropagation="true"><input type="checkbox" class="cban-chk" disabled="@(!Editar || !(r.Abierto || r.Estado == CbanEstadoRenglon.EnEsperaDelBanco))" checked="@_sel.Contains(r.Id)" @onchange="e => { if (e.Value is true) { _sel.Add(r.Id); } else { _sel.Remove(r.Id); } }" /></span> },
+            new() { Key = "numero", Label = "Rengl\u00f3n", Type = GridColType.Number, Value = r => (decimal)r.Numero, Groupable = false },
+            new() { Key = "estado", Label = "Estado", Value = r => CbanCatalogo.Estado(r.Estado), Cell = r => @<span class="mt-pill @CbanFmt.Tono(r.Estado)"><i class="d"></i>@CbanCatalogo.Estado(r.Estado)</span> },
+            new() { Key = "fbanco", Label = "Fecha banco", Type = GridColType.Date, Value = r => r.DelBanco?.Fecha },
+            new() { Key = "tbanco", Label = "Descripci\u00f3n del banco", Value = r => T(r, m => m.Descripcion, CbanLado.Banco) },
+            new() { Key = "vbanco", Label = "Valor banco", Type = GridColType.Number, Value = r => r.Banco, Summable = true, Text = r => r.Banco is decimal d ? P(d) : "" },
+            new() { Key = "flibros", Label = "Fecha libros", Type = GridColType.Date, Value = r => r.DeLibros?.Fecha },
+            new() { Key = "doc", Label = "Comprobante", Value = r => T(r, m => m.Documento, CbanLado.Libros) },
+            new() { Key = "tercero", Label = "Tercero", Value = r => r.Tercero ?? T(r, m => m.Tercero, CbanLado.Libros) },
+            new() { Key = "tlibros", Label = "Descripci\u00f3n en libros", Value = r => T(r, m => m.Descripcion, CbanLado.Libros), DefaultHidden = true },
+            new() { Key = "vlibros", Label = "Valor libros", Type = GridColType.Number, Value = r => r.Libros, Summable = true, Text = r => r.Libros is decimal d ? P(d) : "" },
+            new() { Key = "dif", Label = "Diferencia", Type = GridColType.Number, Value = r => r.Diferencia, Summable = true, Text = r => P(r.Diferencia) },
+            new() { Key = "clase", Label = "Clase", Value = r => r.Clase, Cell = r => @<span>@r.Clase@if (r.Vencido) { <span class="mt-pill t-rose" style="margin-left:6px;">Vencido</span> }</span> },
+            new() { Key = "metodo", Label = "C\u00f3mo se cruz\u00f3", Value = r => r.Regla ?? CbanCatalogo.Metodo(r.Metodo) },
+            new() { Key = "ajuste", Label = "Ajuste", Value = r => r.Comprobante },
+            new() { Key = "obs", Label = "Observaci\u00f3n", Value = r => r.Observacion },
+            new() { Key = "ref", Label = "Referencia", Value = r => T(r, m => m.Referencia, CbanLado.Banco), DefaultHidden = true },
+            new() { Key = "nit", Label = "NIT", Value = r => r.Nit ?? T(r, m => m.Nit, CbanLado.Libros), DefaultHidden = true },
+            new() { Key = "anterior", Label = "Del mes anterior", Type = GridColType.Bool, Value = r => r.DeMesAnterior, DefaultHidden = true },
+        };
+        foreach (var f in _cfg!.Campos)
+        {
+            var k = f.Clave;
+            string? V(CbanRenglonDto r) => r.Campos.GetValueOrDefault(k);
+            cols.Add(f.Tipo switch
+            {
+                "Number" => new() { Key = "dyn:" + f.Id, Label = f.Nombre, Section = "Campos propios", Type = GridColType.Number, Summable = true, Value = r => CbanFmt.Num(V(r)), Text = V },
+                "Date" => new() { Key = "dyn:" + f.Id, Label = f.Nombre, Section = "Campos propios", Type = GridColType.Date, Value = r => DateOnly.TryParseExact(V(r), "yyyy-MM-dd", out var d) ? d : (DateOnly?)null },
+                "Bool" => new() { Key = "dyn:" + f.Id, Label = f.Nombre, Section = "Campos propios", Type = GridColType.Bool, Value = r => V(r) is string s ? s == "true" : (bool?)null },
+                _ => new() { Key = "dyn:" + f.Id, Label = f.Nombre, Section = "Campos propios", Value = V },
+            });
+        }
+        return cols;
+    }
+}

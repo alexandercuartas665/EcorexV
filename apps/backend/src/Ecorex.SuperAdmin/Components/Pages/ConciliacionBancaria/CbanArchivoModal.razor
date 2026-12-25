@@ -1,0 +1,90 @@
+@* Carga de extracto o auxiliar: elegir archivo, revisar columnas y saldos, y cargar. Nada se guarda hasta "Cargar". *@
+@using Ecorex.Application.ConciliacionBancaria
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg"><div class="mt-dlg md" @onclick:stopPropagation="true">
+    <div class="mt-dlg-head"><div class="module-icon">@MttoSvg.I("table")</div><div><h3>@(Lado == CbanLado.Banco ? "Cargar extracto del banco" : "Cargar auxiliar contable")</h3><p>@C.Cuenta.Banco @C.Cuenta.Numero, @CbanCatalogo.Mes(C.Periodo). Excel (.xlsx) o CSV.</p></div><button class="mt-dlg-x" @onclick="OnClose">&times;</button></div>
+    <div class="mt-dlg-body">
+        <label class="mt-btn" style="cursor:pointer;">@MttoSvg.I("file")<span>@(_nombre ?? "Elegir archivo")</span><InputFile class="cban-file" OnChange="ElegirAsync" accept=".xlsx,.csv,.txt" style="display:none" /></label>
+        @if (_busy) { <span class="muted" style="margin-left:8px;">Leyendo...</span> }
+        @if (_error is not null) { <div class="note cban-err" style="margin-top:10px;">@MttoSvg.I("alert")@_error</div> }
+        @if (_r is not null)
+        {
+            <div class="cban-msgs">@foreach (var m in _r.Mensajes) { <div class="@m.Tipo">@MttoSvg.I(m.Tipo == "ok" ? "checkc" : "alert", 14)<span>@m.Texto</span></div> }</div>
+            <div class="form-sec">
+                <div class="form-sec-h"><h5>C&#243;mo se lee</h5></div>
+                <div class="fgrid">
+                    @foreach (var k in CbanLector.Campos(Lado))
+                    {
+                        var kk = k;
+                        <div class="fld w3"><label>@kk</label><select class="mt-in" value="@(_cols.GetValueOrDefault(kk) ?? "")" @onchange="e => ColumnaAsync(kk, e.Value?.ToString())"><option value="">No viene</option>@foreach (var h in _r.Encabezado) { <option value="@h">@h</option> }</select></div>
+                    }
+                    <div class="fld w3"><label>Decimales con</label><select class="mt-in" value="@_dec" @onchange="e => { _dec = e.Value?.ToString() ?? string.Empty; return RevisarAsync(); }"><option value=",">Coma (1.234,50)</option><option value=".">Punto (1,234.50)</option></select></div>
+                    <div class="fld w3"><label>Saldo inicial</label><input class="mt-in" placeholder="@(CbanFmt.Txt(_r.SaldoInicial))" value="@_ini" @onchange="e => { _ini = e.Value?.ToString() ?? string.Empty; return RevisarAsync(); }" /></div>
+                    <div class="fld w3"><label>Saldo final</label><input class="mt-in" placeholder="@(CbanFmt.Txt(_r.SaldoFinal))" value="@_fin" @onchange="e => { _fin = e.Value?.ToString() ?? string.Empty; return RevisarAsync(); }" /></div>
+                    @if (Lado == CbanLado.Banco)
+                    {
+                        <div class="fld w6"><label><input type="checkbox" checked="@_inv" @onchange="e => { _inv = e.Value is true; return RevisarAsync(); }" /> El archivo trae las salidas en positivo</label></div>
+                    }
+                    else if (C.Cuenta.Tipo == CbanTipoCuenta.Dolares) { <div class="fld w3"><label>Saldo final en pesos</label><input class="mt-in" @bind="_pesos" /></div> }
+                </div>
+            </div>
+            @if (_r.Muestra.Count > 0)
+            {
+                <div class="dt-wrap"><table class="dt"><thead><tr><th>Fecha</th><th>Descripci&#243;n</th><th>@(Lado == CbanLado.Banco ? "Referencia" : "Comprobante")</th><th class="cban-n">Valor</th></tr></thead><tbody>
+                    @foreach (var m in _r.Muestra) { <tr><td>@CbanCatalogo.Dia(m.Fecha)</td><td>@m.Descripcion</td><td>@(Lado == CbanLado.Banco ? m.Referencia : m.Documento)</td><td class="cban-n">@CbanCatalogo.Plata(m.Valor)</td></tr> }
+                </tbody></table></div>
+            }
+        }
+    </div>
+    <div class="mt-dlg-foot"><span class="sp"></span><button class="mt-btn" @onclick="OnClose">Cancelar</button>
+        <button class="mt-btn mt-btn-primary cban-cargar" disabled="@(_busy || _r is null || _r.HayError || _r.Movimientos == 0)" @onclick="CargarAsync">Cargar @(_r?.Movimientos ?? 0) movimientos</button></div>
+</div></div>
+
+@code {
+    [Parameter, EditorRequired] public CbanRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public CbanDetalleDto C { get; set; } = default!;
+    [Parameter] public CbanLado Lado { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<CbanResult> OnCargado { get; set; }
+
+    private byte[]? _bytes;
+    private string? _nombre, _error;
+    private CbanRevisionDto? _r;
+    private Dictionary<string, string> _cols = new();
+    private string _dec = ",", _ini = "", _fin = "", _pesos = "";
+    private bool _inv, _busy;
+
+    private CbanLectura Lectura => new(_cols, _dec, _inv, CbanFmt.Num(_ini), CbanFmt.Num(_fin));
+
+    private async Task ElegirAsync(InputFileChangeEventArgs e)
+    {
+        _busy = true; _r = null; _nombre = e.File.Name; _ini = _fin = "";
+        (_bytes, _error) = await CbanFmt.LeerAsync(e.File);
+        if (_bytes is not null)
+        {
+            (_r, _error) = await Runner.Run(s => s.RevisarArchivoAsync(C.Id, Lado, _bytes, _nombre, null));
+            if (_r is not null) { _cols = new(_r.Columnas); _dec = _r.Decimal; _inv = _r.InvertirSigno; }
+        }
+        _busy = false;
+    }
+
+    private Task ColumnaAsync(string k, string? v) { if (string.IsNullOrEmpty(v)) { _cols.Remove(k); } else { _cols[k] = v; } return RevisarAsync(); }
+
+    private async Task RevisarAsync()
+    {
+        if (_bytes is null) { return; }
+        if ((_ini.Trim().Length > 0 && CbanFmt.Num(_ini) is null) || (_fin.Trim().Length > 0 && CbanFmt.Num(_fin) is null)) { _error = "Escriba el saldo con coma para los decimales, por ejemplo 1.234.567,89."; return; }
+        var (r, e) = await Runner.Run(s => s.RevisarArchivoAsync(C.Id, Lado, _bytes, _nombre!, Lectura));
+        _error = e; _r = r ?? _r;
+    }
+
+    private async Task CargarAsync()
+    {
+        _busy = true;
+        var r = await Runner.Run(s => s.CargarArchivoAsync(C.Id, C.Version, Lado, _bytes!, _nombre!, Lectura, CbanFmt.Num(_pesos)));
+        _busy = false;
+        if (r.Ok) { await OnCargado.InvokeAsync(r); } else { _error = r.Error; }
+    }
+}

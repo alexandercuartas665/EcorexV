@@ -1,0 +1,19 @@
+@* Ventana sencilla con titulo, error, contenido y dos botones. *@
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+<div class="mt-modal-bg cban-dlg"><div class="mt-dlg @Ancho" @onclick:stopPropagation="true">
+    <div class="mt-dlg-head"><div><h3>@Titulo</h3>@if (Texto is not null) { <p>@Texto</p> }</div><button class="mt-dlg-x" @onclick="OnClose">&times;</button></div>
+    <div class="mt-dlg-body">@if (Error is not null) { <div class="note cban-err" style="margin-bottom:10px;">@MttoSvg.I("alert")@Error</div> }@ChildContent</div>
+    <div class="mt-dlg-foot"><span class="sp"></span><button class="mt-btn" @onclick="OnClose">Cancelar</button><button class="mt-btn mt-btn-primary cban-ok" disabled="@Ocupado" @onclick="OnOk">@Boton</button></div>
+</div></div>
+
+@code {
+    [Parameter] public string Titulo { get; set; } = "";
+    [Parameter] public string? Texto { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string Boton { get; set; } = "Guardar";
+    [Parameter] public string Ancho { get; set; } = "";
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnOk { get; set; }
+}

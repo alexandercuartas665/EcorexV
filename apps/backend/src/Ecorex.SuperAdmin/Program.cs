@@ -486,6 +486,8 @@ if (!app.Environment.IsDevelopment())
         await seeder.EnsureFormacionMenuItemAsync();
         // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
         await seeder.EnsureMantenimientosMenuAsync();
+        // ADR-0263: seccion "Conciliacion bancaria" en todas las vistas de menu.
+        await seeder.EnsureConciliacionBancariaMenuAsync();
         await seeder.EnsurePronosticosMenuAsync();
         await seeder.EnsureMarketingMenuItemAsync();
         // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
@@ -669,6 +671,8 @@ else
     await seeder.EnsureFormacionMenuItemAsync();
     // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
     await seeder.EnsureMantenimientosMenuAsync();
+    // ADR-0263: seccion "Conciliacion bancaria" en todas las vistas de menu.
+    await seeder.EnsureConciliacionBancariaMenuAsync();
     // ADR-0232: seccion "Pronosticos" (Historicos).
     await seeder.EnsurePronosticosMenuAsync();
     // ADR-0217: item "Estudio de contenido" (ruta marketing) debajo de "Cargador de contactos".

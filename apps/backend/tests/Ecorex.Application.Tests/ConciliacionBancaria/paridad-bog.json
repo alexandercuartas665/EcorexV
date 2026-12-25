@@ -1,0 +1,885 @@
+{
+ "cta": "BOG",
+ "tipo": "Corriente",
+ "puc": "11100503",
+ "banco": "Banco de Bogot\u00e1",
+ "per": "2025-02",
+ "iniB": 25000000,
+ "iniL": 22510000,
+ "finB": 34738269.4,
+ "finL": 31175000,
+ "movs": [
+  {
+   "lado": "L",
+   "f": "2025-01-29",
+   "d": "CHEQUE 1045",
+   "ref": null,
+   "tipo": "CE",
+   "cbte": "3088",
+   "ter": "TALLER LA ESTRELLA",
+   "v": -1850000,
+   "prev": true,
+   "clase": "Cheque girado no cobrado"
+  },
+  {
+   "lado": "L",
+   "f": "2024-07-18",
+   "d": "CHEQUE 0987",
+   "ref": null,
+   "tipo": "CE",
+   "cbte": "2790",
+   "ter": "EVENTOS LA CIMA",
+   "v": -640000,
+   "prev": true,
+   "clase": "Cheque girado no cobrado"
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-03",
+   "d": "Consignaci\u00f3n en cheques oficina Cali",
+   "ref": "88120",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": 6400000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-04",
+   "d": "Cheque pagado 1045",
+   "ref": "1045",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -1850000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-05",
+   "d": "Transferencia ACH a RODAMIENTOS DEL SUR",
+   "ref": "55021",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -2360000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-06",
+   "d": "Cheque pagado 1046",
+   "ref": "1046",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -980000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-10",
+   "d": "Consignaci\u00f3n en efectivo oficina Pereira",
+   "ref": "90211",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": 3200000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-11",
+   "d": "Transferencia ACH a HIDRAULICOS JR",
+   "ref": "55034",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -4150000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-12",
+   "d": "Devoluci\u00f3n ACH 55034 cuenta destino inv\u00e1lida",
+   "ref": "55034",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": 4150000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-14",
+   "d": "Transferencia recibida CONSTRUCTORA ALBA",
+   "ref": "71450",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": 5275000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-17",
+   "d": "Cobro chequera 30 cheques",
+   "ref": "40017",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -185000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-17",
+   "d": "IVA cobro chequera",
+   "ref": "40017",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -35150,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-18",
+   "d": "Cobro chequera 30 cheques",
+   "ref": "40017",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -185000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-20",
+   "d": "Cargo no reconocido convenio 3321",
+   "ref": "3321",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -750000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-21",
+   "d": "Reverso cargo convenio 3321",
+   "ref": "3321",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": 750000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-24",
+   "d": "Transferencia a tercero 1",
+   "ref": "55071",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -1200000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-24",
+   "d": "Transferencia a tercero 2",
+   "ref": "55072",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -1200000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-26",
+   "d": "Abono ventas con dat\u00e1fono",
+   "ref": "POS26",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": 2910000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "B",
+   "f": "2025-02-28",
+   "d": "Gravamen a los movimientos financieros 4x1000",
+   "ref": "0000",
+   "tipo": null,
+   "cbte": null,
+   "ter": null,
+   "v": -51580.6,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-03",
+   "d": "ABONO FACTURA 310",
+   "ref": null,
+   "tipo": "RC",
+   "cbte": "2201",
+   "ter": "CONSTRUCTORA ALBA SAS",
+   "v": 6400000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-05",
+   "d": "PAGO FACTURA",
+   "ref": null,
+   "tipo": "CE",
+   "cbte": "3101",
+   "ter": "RODAMIENTOS DEL SUR SAS",
+   "v": -2360000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-05",
+   "d": "CHEQUE 1046",
+   "ref": null,
+   "tipo": "CE",
+   "cbte": "3102",
+   "ter": "PAPELERIA EL LAPIZ",
+   "v": -980000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-14",
+   "d": "ABONO FACTURA 318",
+   "ref": null,
+   "tipo": "RC",
+   "cbte": "2203",
+   "ter": "CONSTRUCTORA ALBA SAS",
+   "v": 5725000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-24",
+   "d": "ARRIENDO BODEGA",
+   "ref": null,
+   "tipo": "CE",
+   "cbte": "3107",
+   "ter": "INMOBILIARIA LA PLAZA",
+   "v": -1200000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-24",
+   "d": "SERVICIO DE ASEO",
+   "ref": null,
+   "tipo": "CE",
+   "cbte": "3108",
+   "ter": "ASEO TOTAL SAS",
+   "v": -1200000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-26",
+   "d": "VENTAS DEL DIA",
+   "ref": null,
+   "tipo": "RC",
+   "cbte": "2206",
+   "ter": "VENTAS CON TARJETA",
+   "v": 3000000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-26",
+   "d": "CHEQUE 1047",
+   "ref": null,
+   "tipo": "CE",
+   "cbte": "3109",
+   "ter": "MONTAJES EL FARO",
+   "v": -2700000,
+   "prev": false,
+   "clase": null
+  },
+  {
+   "lado": "L",
+   "f": "2025-02-28",
+   "d": "CONSIGNACION DE LA TARDE",
+   "ref": null,
+   "tipo": "RC",
+   "cbte": "2207",
+   "ter": "COOPERATIVA EL SOL",
+   "v": 1980000,
+   "prev": false,
+   "clase": null
+  }
+ ],
+ "res": {
+  "cruces": 4,
+  "clases": 4,
+  "dudas": 6
+ },
+ "reglas": [
+  {
+   "k": [
+    "B|2025-02-04|Cheque pagado 1045|1045|-1850000",
+    "L|2025-01-29|CHEQUE 1045|3088|-1850000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "met": "Regla"
+  },
+  {
+   "k": [
+    "L|2024-07-18|CHEQUE 0987|2790|-640000"
+   ],
+   "est": "En espera del banco",
+   "clase": "Cheque girado no cobrado",
+   "met": "Viene del mes anterior"
+  },
+  {
+   "k": [
+    "B|2025-02-03|Consignaci\u00f3n en cheques oficina Cali|88120|6400000",
+    "L|2025-02-03|ABONO FACTURA 310|2201|6400000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "met": "Regla"
+  },
+  {
+   "k": [
+    "B|2025-02-05|Transferencia ACH a RODAMIENTOS DEL SUR|55021|-2360000",
+    "L|2025-02-05|PAGO FACTURA|3101|-2360000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "met": "Regla"
+  },
+  {
+   "k": [
+    "B|2025-02-06|Cheque pagado 1046|1046|-980000",
+    "L|2025-02-05|CHEQUE 1046|3102|-980000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "met": "Regla"
+  },
+  {
+   "k": [
+    "B|2025-02-10|Consignaci\u00f3n en efectivo oficina Pereira|90211|3200000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-11|Transferencia ACH a HIDRAULICOS JR|55034|-4150000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-12|Devoluci\u00f3n ACH 55034 cuenta destino inv\u00e1lida|55034|4150000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-14|Transferencia recibida CONSTRUCTORA ALBA|71450|5275000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-17|Cobro chequera 30 cheques|40017|-185000"
+   ],
+   "est": "Sin cruzar",
+   "clase": "Gasto bancario",
+   "met": "Clase por descripci\u00f3n"
+  },
+  {
+   "k": [
+    "B|2025-02-17|IVA cobro chequera|40017|-35150"
+   ],
+   "est": "Sin cruzar",
+   "clase": "IVA bancario",
+   "met": "Clase por descripci\u00f3n"
+  },
+  {
+   "k": [
+    "B|2025-02-18|Cobro chequera 30 cheques|40017|-185000"
+   ],
+   "est": "Sin cruzar",
+   "clase": "Gasto bancario",
+   "met": "Clase por descripci\u00f3n"
+  },
+  {
+   "k": [
+    "B|2025-02-20|Cargo no reconocido convenio 3321|3321|-750000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-21|Reverso cargo convenio 3321|3321|750000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-24|Transferencia a tercero 1|55071|-1200000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-24|Transferencia a tercero 2|55072|-1200000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-26|Abono ventas con dat\u00e1fono|POS26|2910000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "B|2025-02-28|Gravamen a los movimientos financieros 4x1000|0000|-51580.6"
+   ],
+   "est": "Sin cruzar",
+   "clase": "Gravamen 4x1000",
+   "met": "Clase por descripci\u00f3n"
+  },
+  {
+   "k": [
+    "L|2025-02-14|ABONO FACTURA 318|2203|5725000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "L|2025-02-24|ARRIENDO BODEGA|3107|-1200000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "L|2025-02-24|SERVICIO DE ASEO|3108|-1200000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "L|2025-02-26|VENTAS DEL DIA|2206|3000000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "L|2025-02-26|CHEQUE 1047|3109|-2700000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  },
+  {
+   "k": [
+    "L|2025-02-28|CONSIGNACION DE LA TARDE|2207|1980000"
+   ],
+   "est": "Sin cruzar",
+   "clase": null,
+   "met": null
+  }
+ ],
+ "props": [
+  {
+   "regla": "Devoluci\u00f3n o reverso",
+   "k": [
+    "B|2025-02-11|Transferencia ACH a HIDRAULICOS JR|55034|-4150000",
+    "B|2025-02-12|Devoluci\u00f3n ACH 55034 cuenta destino inv\u00e1lida|55034|4150000"
+   ],
+   "conf": 97,
+   "clase": null,
+   "dif": 0
+  },
+  {
+   "regla": "Devoluci\u00f3n o reverso",
+   "k": [
+    "B|2025-02-20|Cargo no reconocido convenio 3321|3321|-750000",
+    "B|2025-02-21|Reverso cargo convenio 3321|3321|750000"
+   ],
+   "conf": 97,
+   "clase": null,
+   "dif": 0
+  },
+  {
+   "regla": "D\u00edgitos invertidos",
+   "k": [
+    "B|2025-02-14|Transferencia recibida CONSTRUCTORA ALBA|71450|5275000",
+    "L|2025-02-14|ABONO FACTURA 318|2203|5725000"
+   ],
+   "conf": 92,
+   "clase": "Error en libros",
+   "dif": -450000
+  },
+  {
+   "regla": "Dat\u00e1fono con descuentos",
+   "k": [
+    "B|2025-02-26|Abono ventas con dat\u00e1fono|POS26|2910000",
+    "L|2025-02-26|VENTAS DEL DIA|2206|3000000"
+   ],
+   "conf": 90,
+   "clase": "Descuento de dat\u00e1fono",
+   "dif": -90000
+  },
+  {
+   "regla": "Pagos gemelos",
+   "k": [
+    "B|2025-02-24|Transferencia a tercero 1|55071|-1200000",
+    "L|2025-02-24|ARRIENDO BODEGA|3107|-1200000"
+   ],
+   "conf": 60,
+   "clase": null,
+   "dif": 0
+  },
+  {
+   "regla": "Pagos gemelos",
+   "k": [
+    "B|2025-02-24|Transferencia a tercero 2|55072|-1200000",
+    "L|2025-02-24|SERVICIO DE ASEO|3108|-1200000"
+   ],
+   "conf": 60,
+   "clase": null,
+   "dif": 0
+  },
+  {
+   "regla": "Cobro repetido del banco",
+   "k": [
+    "B|2025-02-18|Cobro chequera 30 cheques|40017|-185000"
+   ],
+   "conf": 85,
+   "clase": "Reclamo al banco",
+   "dif": -185000
+  }
+ ],
+ "est1": {
+  "cb": 34098269.4,
+  "cl": 31175000,
+  "dif": 2923269.4,
+  "abiertos": 19,
+  "cent": 0
+ },
+ "fin": [
+  {
+   "k": [
+    "B|2025-02-04|Cheque pagado 1045|1045|-1850000",
+    "L|2025-01-29|CHEQUE 1045|3088|-1850000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "L|2024-07-18|CHEQUE 0987|2790|-640000"
+   ],
+   "est": "En espera del banco",
+   "clase": "Cheque girado no cobrado",
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-03|Consignaci\u00f3n en cheques oficina Cali|88120|6400000",
+    "L|2025-02-03|ABONO FACTURA 310|2201|6400000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-05|Transferencia ACH a RODAMIENTOS DEL SUR|55021|-2360000",
+    "L|2025-02-05|PAGO FACTURA|3101|-2360000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-06|Cheque pagado 1046|1046|-980000",
+    "L|2025-02-05|CHEQUE 1046|3102|-980000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-10|Consignaci\u00f3n en efectivo oficina Pereira|90211|3200000"
+   ],
+   "est": "En ajuste",
+   "clase": "Consignaci\u00f3n sin identificar",
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-11|Transferencia ACH a HIDRAULICOS JR|55034|-4150000",
+    "B|2025-02-12|Devoluci\u00f3n ACH 55034 cuenta destino inv\u00e1lida|55034|4150000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-14|Transferencia recibida CONSTRUCTORA ALBA|71450|5275000",
+    "L|2025-02-14|ABONO FACTURA 318|2203|5725000"
+   ],
+   "est": "En ajuste",
+   "clase": "Error en libros",
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-17|Cobro chequera 30 cheques|40017|-185000"
+   ],
+   "est": "En ajuste",
+   "clase": "Gasto bancario",
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-17|IVA cobro chequera|40017|-35150"
+   ],
+   "est": "En ajuste",
+   "clase": "IVA bancario",
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-18|Cobro chequera 30 cheques|40017|-185000"
+   ],
+   "est": "En espera del banco",
+   "clase": "Reclamo al banco",
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-20|Cargo no reconocido convenio 3321|3321|-750000",
+    "B|2025-02-21|Reverso cargo convenio 3321|3321|750000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-24|Transferencia a tercero 1|55071|-1200000",
+    "L|2025-02-24|ARRIENDO BODEGA|3107|-1200000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-24|Transferencia a tercero 2|55072|-1200000",
+    "L|2025-02-24|SERVICIO DE ASEO|3108|-1200000"
+   ],
+   "est": "Conciliado",
+   "clase": null,
+   "partes": null
+  },
+  {
+   "k": [
+    "B|2025-02-26|Abono ventas con dat\u00e1fono|POS26|2910000",
+    "L|2025-02-26|VENTAS DEL DIA|2206|3000000"
+   ],
+   "est": "En ajuste",
+   "clase": "Descuento de dat\u00e1fono",
+   "partes": {
+    "iva": 5202,
+    "rf": 45000,
+    "ri": 0,
+    "rc": 12420
+   }
+  },
+  {
+   "k": [
+    "B|2025-02-28|Gravamen a los movimientos financieros 4x1000|0000|-51580.6"
+   ],
+   "est": "En ajuste",
+   "clase": "Gravamen 4x1000",
+   "partes": null
+  },
+  {
+   "k": [
+    "L|2025-02-26|CHEQUE 1047|3109|-2700000"
+   ],
+   "est": "En espera del banco",
+   "clase": "Cheque girado no cobrado",
+   "partes": null
+  },
+  {
+   "k": [
+    "L|2025-02-28|CONSIGNACION DE LA TARDE|2207|1980000"
+   ],
+   "est": "En espera del banco",
+   "clase": "Consignaci\u00f3n en tr\u00e1nsito",
+   "partes": null
+  }
+ ],
+ "comps": [
+  {
+   "con": "Consignaci\u00f3n sin identificar",
+   "as": [
+    {
+     "cta": "280595",
+     "deb": 0,
+     "cre": 3200000
+    },
+    {
+     "cta": "11100503",
+     "deb": 3200000,
+     "cre": 0
+    }
+   ]
+  },
+  {
+   "con": "Error en libros",
+   "as": [
+    {
+     "cta": "138095",
+     "deb": 450000,
+     "cre": 0
+    },
+    {
+     "cta": "11100503",
+     "deb": 0,
+     "cre": 450000
+    }
+   ]
+  },
+  {
+   "con": "Gastos bancarios del mes",
+   "as": [
+    {
+     "cta": "240820",
+     "deb": 35150,
+     "cre": 0
+    },
+    {
+     "cta": "511595",
+     "deb": 51580.6,
+     "cre": 0
+    },
+    {
+     "cta": "530505",
+     "deb": 185000,
+     "cre": 0
+    },
+    {
+     "cta": "11100503",
+     "deb": 0,
+     "cre": 271730.6
+    }
+   ]
+  },
+  {
+   "con": "Descuento de dat\u00e1fono",
+   "as": [
+    {
+     "cta": "135515",
+     "deb": 45000,
+     "cre": 0
+    },
+    {
+     "cta": "135518",
+     "deb": 12420,
+     "cre": 0
+    },
+    {
+     "cta": "240820",
+     "deb": 5202,
+     "cre": 0
+    },
+    {
+     "cta": "530515",
+     "deb": 27378,
+     "cre": 0
+    },
+    {
+     "cta": "11100503",
+     "deb": 0,
+     "cre": 90000
+    }
+   ]
+  }
+ ],
+ "est2": {
+  "cb": 33563269.4,
+  "cl": 33563269.4,
+  "dif": 0,
+  "abiertos": 0,
+  "cent": 0
+ }
+}

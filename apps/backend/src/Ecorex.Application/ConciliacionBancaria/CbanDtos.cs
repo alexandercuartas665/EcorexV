@@ -1,0 +1,61 @@
+using Ecorex.Domain.Entities;
+
+namespace Ecorex.Application.ConciliacionBancaria;
+
+public sealed record CbanOpcion(Guid Id, string Nombre);
+
+public sealed record CbanFilaDto(Guid Id, string Codigo, Guid CuentaId, string Banco, string Numero, CbanTipoCuenta Tipo, DateOnly Periodo, CbanEstado Estado,
+    int Renglones, int Abiertos, decimal? SaldoBanco, decimal? SaldoLibros, string? Responsable, string? Revisor, DateOnly Vence, int Revision, string? Motivo);
+
+public sealed record CbanMovDto(CbanLado Lado, DateOnly Fecha, string Descripcion, string? Referencia, string? Documento, string? Tercero, string? Nit, decimal Valor, bool DeMesAnterior);
+
+public sealed record CbanRenglonDto(Guid Id, int Numero, CbanEstadoRenglon Estado, CbanMetodo Metodo, string? Regla, string? ClaseCodigo, string? Clase,
+    decimal? Banco, decimal? Libros, decimal Diferencia, string? Comprobante, string? Observacion, bool DeMesAnterior, string? MarcaColor, string? Tercero, string? Nit, bool Vencido,
+    IReadOnlyList<CbanMovDto> Movimientos, IReadOnlyDictionary<string, string> Campos, IReadOnlyDictionary<string, decimal> Partes)
+{
+    public CbanMovDto? DelBanco => Movimientos.FirstOrDefault(m => m.Lado == CbanLado.Banco);
+    public CbanMovDto? DeLibros => Movimientos.FirstOrDefault(m => m.Lado == CbanLado.Libros);
+    public bool Abierto => Estado is CbanEstadoRenglon.SinCruzar or CbanEstadoRenglon.ConDiferencia;
+}
+
+public sealed record CbanLineaDto(string Cuenta, string Nombre, string? Tercero, string? Nit, decimal Debito, decimal Credito);
+
+public sealed record CbanComprobanteDto(Guid Id, string Codigo, string Concepto, DateOnly Fecha, CbanEstadoComprobante Estado, string? Motivo, string? NumeroErp, decimal Valor,
+    IReadOnlyList<CbanLineaDto> Lineas);
+
+public sealed record CbanArchivoDto(CbanLado Lado, string Nombre, int Movimientos, DateTimeOffset Fecha, string? Quien);
+
+public sealed record CbanBitacoraDto(DateTimeOffset Fecha, string Quien, string Texto, string? Motivo, Guid? RenglonId);
+
+public sealed record CbanEstadoDto(decimal SaldoBanco, decimal SaldoLibros, decimal BancoConciliado, decimal LibrosConciliado, decimal PorExplicar, int Abiertos,
+    decimal Centavos, decimal CentavosSinComprobante, int RenglonesConCentavos, IReadOnlyList<Guid> EnEspera, IReadOnlyList<Guid> EnAjuste, decimal DiferenciaEnCambio);
+
+public sealed record CbanDetalleDto(Guid Id, long Version, string Codigo, CbanCuentaDto Cuenta, DateOnly Periodo, CbanEstado Estado, int Revision, string? Motivo, string? EnPausaPor,
+    bool PideSaldosIniciales, bool Editable, bool PuedeDecidir, bool PuedeAprobar, string? Responsable, string? Revisor, DateOnly Vence,
+    decimal? SaldoInicialBanco, decimal? SaldoInicialLibros, bool TieneBanco, bool TieneLibros,
+    CbanEstadoDto Estados, IReadOnlyList<CbanRenglonDto> Renglones, IReadOnlyList<CbanComprobanteDto> Comprobantes, IReadOnlyList<CbanArchivoDto> Archivos,
+    IReadOnlyDictionary<DateOnly, decimal?> Tasas, IReadOnlyList<CbanBitacoraDto> Bitacora);
+
+public sealed record CbanCuentaDto(Guid Id, string Banco, string Numero, CbanTipoCuenta Tipo, string CuentaContable, string? CentroCosto, string? Nit, Guid? PlantillaId,
+    Guid? ResponsableId, Guid? RevisorId, Guid? AprobadorId, bool PideAprobacion, bool Activa);
+
+public sealed record CbanPlantillaDto(Guid Id, string Nombre, string SeparadorDecimal, bool InvertirSigno, IReadOnlyDictionary<string, string> Columnas);
+
+public sealed record CbanClaseDto(Guid Id, string Codigo, string Nombre, CbanTipoClase Tipo, string? CuentaContable, string? NombreCuenta);
+
+public sealed record CbanReglaDto(string Codigo, string Nombre, string Descripcion, bool EsBusqueda, bool Activa, bool UsaDias, bool UsaTolerancia, int Dias, decimal Tolerancia, decimal? Limite, string? Unidad);
+
+public sealed record CbanCampoDto(Guid Id, string Clave, string Nombre, string Tipo, IReadOnlyList<string> Opciones);
+
+public sealed record CbanAjustesDto(int DiasChequeVencido, int DiasConsignacionSinDueno, bool Gmf50, string CuentaGmfNoDeducible);
+
+public sealed record CbanConfigDto(IReadOnlyList<CbanCuentaDto> Cuentas, IReadOnlyList<CbanPlantillaDto> Plantillas, IReadOnlyList<CbanClaseDto> Clases, IReadOnlyList<CbanReglaDto> Reglas,
+    IReadOnlyList<CbanCampoDto> Campos, CbanAjustesDto Ajustes, IReadOnlyList<CbanOpcion> Personas);
+
+/// <summary>Lo que se le muestra a la persona antes de cargar un archivo.</summary>
+public sealed record CbanRevisionDto(IReadOnlyList<string> Encabezado, IReadOnlyDictionary<string, string> Columnas, string Decimal, bool InvertirSigno, IReadOnlyList<CbanMensaje> Mensajes,
+    bool HayError, int Movimientos, decimal? SaldoInicial, decimal? SaldoFinal, IReadOnlyList<CbanMovDto> Muestra);
+
+public sealed record CbanSinDuenoDto(Guid RenglonId, Guid ConciliacionId, string Codigo, string Banco, DateOnly Fecha, string Descripcion, decimal Valor, int Dias, bool Vencida);
+
+public sealed record CbanArchivoSalida(string Nombre, byte[] Contenido);

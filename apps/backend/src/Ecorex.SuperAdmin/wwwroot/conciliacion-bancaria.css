@@ -1,0 +1,27 @@
+/* Conciliacion bancaria (ADR-0263): solo lo que no trae mantenimientos.css. Todo bajo .cban. */
+.cban .cban-n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cban .cban-num { width: 64px; text-align: right; }
+.cban .cban-err { background: var(--t-rose-bg); color: var(--t-rose); border-color: transparent; }
+.cban .page-title .mt-pill { vertical-align: middle; margin-left: 8px; }
+.cban .kpi .dot.t-rose { background: var(--t-rose); } .cban .kpi .dot.t-amber { background: var(--t-amber); }
+.cban .kpi .dot.t-violet { background: var(--t-violet); } .cban .kpi .dot.t-blue { background: var(--t-blue); }
+.cban .kpi .dot.t-green { background: var(--t-green); }
+.cban .cban-msgs { display: grid; gap: 6px; margin: 12px 0; font-size: 13px; }
+.cban .cban-msgs > div { display: flex; gap: 8px; align-items: flex-start; }
+.cban .cban-msgs .error { color: var(--t-rose); font-weight: 600; } .cban .cban-msgs .aviso { color: var(--t-amber); } .cban .cban-msgs .ok { color: var(--t-green); }
+.cban .cban-msgs svg { flex: none; margin-top: 2px; }
+.cban .dt td { padding: 7px 10px; font-size: 13px; }
+.cban .cban-estado-cuenta { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px; }
+.cban .cban-estado-cuenta .sec { min-width: 0; } .cban .cban-estado-cuenta .dt { width: 100%; } .cban .cban-estado-cuenta .cban-d td:first-child { white-space: normal; }
+.cban .cban-estado-cuenta .cban-g td { font-weight: 600; background: var(--surface-2); }
+.cban .cban-estado-cuenta .cban-d { cursor: pointer; color: var(--ink-2); } .cban .cban-estado-cuenta .cban-d td:first-child { padding-left: 22px; }
+.cban .cban-estado-cuenta .cban-t td { border-top: 2px solid var(--ink); }
+.cban .cban-comp { margin-bottom: 12px; }
+.cban .cban-prop { display: flex; gap: 10px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.cban .cban-m-amarillo td { background: #fff7cc; } .cban .cban-m-verde td { background: #dcfce7; } .cban .cban-m-rojo td { background: #fee2e2; } .cban .cban-m-azul td { background: #dbeafe; }
+html.dark .cban .cban-m-amarillo td { background: #4a3f10; } html.dark .cban .cban-m-verde td { background: #14402a; } html.dark .cban .cban-m-rojo td { background: #4c1d1d; } html.dark .cban .cban-m-azul td { background: #1b3358; }
+.cban .cban-dlg { z-index: 5100; }
+.mt.cban a.mt-btn-primary, .mt.cban a.mt-btn-primary:hover { color: var(--on-brand); }
+.mt.cban { min-width: 0; }
+.cban .mod-tabs { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+.cban .mod-tab { flex: none; white-space: nowrap; }

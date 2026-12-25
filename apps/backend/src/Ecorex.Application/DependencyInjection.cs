@@ -412,6 +412,9 @@ public static class DependencyInjection
         services.AddScoped<Mantenimientos.IMttoKitService, Mantenimientos.MttoKitService>();
         services.AddScoped<Mantenimientos.IMttoDocumentosService, Mantenimientos.MttoDocumentosService>();
         services.AddScoped<Mantenimientos.IMttoProgramacionDispatcher, Mantenimientos.MttoProgramacionDispatcher>();
+        // ADR-0263: Conciliacion bancaria (el motor es puro; estos servicios cargan, operan y guardan).
+        services.AddScoped<ConciliacionBancaria.ICbanConfigService, ConciliacionBancaria.CbanConfigService>();
+        services.AddScoped<ConciliacionBancaria.IConciliacionBancariaService, ConciliacionBancaria.ConciliacionBancariaService>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).

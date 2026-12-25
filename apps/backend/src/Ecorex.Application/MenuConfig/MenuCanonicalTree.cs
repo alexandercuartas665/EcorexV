@@ -82,6 +82,11 @@ public static class MenuCanonicalTree
             Item("Equipos", "mantenimientos"),
             Item("Configuracion de mantenimientos", "mantenimientos-config")),
 
+        // Modulo de Conciliacion bancaria (ADR-0263). Backfill para BD ya sembradas: EnsureConciliacionBancariaMenuAsync.
+        Section("Conciliacion bancaria", "conciliacion-bancaria-sec", "bank",
+            Item("Conciliaciones", "conciliacion-bancaria"),
+            Item("Configuracion de conciliacion bancaria", "conciliacion-bancaria-config")),
+
         // Modulo de Pronosticos (ADR-0232). Backfill para BD ya sembradas: EnsurePronosticosMenuAsync.
         Section("Pronosticos", "pronosticos-sec", "chart",
             Item("Modelos", "pronosticos/modelos"),

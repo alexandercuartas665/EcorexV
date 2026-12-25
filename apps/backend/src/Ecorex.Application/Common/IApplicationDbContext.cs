@@ -73,6 +73,21 @@ public interface IApplicationDbContext
     DbSet<MttoProgramacion> MttoProgramaciones => throw new NotSupportedException();
     DbSet<MttoActividad> MttoActividades => throw new NotSupportedException();
     DbSet<MttoMovimiento> MttoMovimientos => throw new NotSupportedException();
+    // ADR-0263: Conciliacion bancaria.
+    DbSet<CbanCuenta> CbanCuentas => throw new NotSupportedException();
+    DbSet<CbanPlantilla> CbanPlantillas => throw new NotSupportedException();
+    DbSet<CbanClase> CbanClases => throw new NotSupportedException();
+    DbSet<CbanRegla> CbanReglas => throw new NotSupportedException();
+    DbSet<CbanAjustes> CbanAjustes => throw new NotSupportedException();
+    DbSet<CbanCampo> CbanCampos => throw new NotSupportedException();
+    DbSet<CbanConciliacion> CbanConciliaciones => throw new NotSupportedException();
+    DbSet<CbanMovimiento> CbanMovimientos => throw new NotSupportedException();
+    DbSet<CbanRenglon> CbanRenglones => throw new NotSupportedException();
+    DbSet<CbanArchivo> CbanArchivos => throw new NotSupportedException();
+    DbSet<CbanComprobante> CbanComprobantes => throw new NotSupportedException();
+    DbSet<CbanComprobanteLinea> CbanComprobanteLineas => throw new NotSupportedException();
+    DbSet<CbanTasa> CbanTasas => throw new NotSupportedException();
+    DbSet<CbanBitacora> CbanBitacoras => throw new NotSupportedException();
 
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();

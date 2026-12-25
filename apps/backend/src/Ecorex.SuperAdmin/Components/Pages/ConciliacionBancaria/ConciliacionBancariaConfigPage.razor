@@ -1,0 +1,208 @@
+@page "/conciliacion-bancaria-config"
+@attribute [Authorize(Policy = "Perm:conciliacion-bancaria-config:View")]
+@* Configuracion de la conciliacion bancaria (ADR-0263): cuentas y personas, plantillas de extracto, reglas, busquedas,
+   clases con su cuenta contable, campos propios de la tabla y plazos. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.ConciliacionBancaria
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+
+<PageTitle>Configuraci&#243;n de conciliaci&#243;n bancaria</PageTitle>
+
+<div class="mt cban">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("settings")</div><span>Conciliaci&#243;n bancaria</span></div>
+            <h1 class="page-title">Configuraci&#243;n</h1>
+            <p class="page-sub" style="margin-bottom:0;">Las cuentas contables que vienen escritas son ejemplos: rev&#237;selas con su contador.</p>
+        </div>
+        <div class="head-actions"><a class="mt-btn" href="conciliacion-bancaria">Ir a conciliaciones</a></div>
+    </div>
+    @if (_cfg is null) { <div class="muted" style="padding:30px 4px;">Cargando...</div> }
+    else
+    {
+        <div class="mod-tabs">@foreach (var (t, i) in Tabs.Select((t, i) => (t, i))) { var ii = i; <button class="mod-tab @(_tab == ii ? "on" : null)" @onclick="() => _tab = ii">@t</button> }</div>
+        @if (!_canEdit) { <div class="note" style="margin-bottom:12px;">@MttoSvg.I("lock")Usted puede ver la configuraci&#243;n, pero no cambiarla.</div> }
+
+        @if (_tab == 0)
+        {
+            <div class="cd-toolbar">@if (_canEdit) { <button class="mt-btn mt-btn-primary cban-cta-nueva" @onclick="() => Cuenta(null)">@MttoSvg.I("plus")Nueva cuenta</button> }</div>
+            <div class="dt-wrap"><table class="dt"><thead><tr><th>Banco</th><th>N&#250;mero</th><th>Tipo</th><th>Cuenta contable</th><th>La trabaja</th><th>La revisa</th><th>La aprueba</th><th>Estado</th><th></th></tr></thead><tbody>
+                @foreach (var c in _cfg.Cuentas) { var cc = c; <tr><td>@cc.Banco</td><td>@cc.Numero</td><td>@CbanCatalogo.Tipo(cc.Tipo)</td><td class="code">@cc.CuentaContable</td><td>@N(cc.ResponsableId)</td><td>@N(cc.RevisorId)</td><td>@(cc.PideAprobacion ? N(cc.AprobadorId) : "No pide firma")</td><td>@(cc.Activa ? "Activa" : "Inactiva")</td><td>@if (_canEdit) { <button class="cd-link" @onclick="() => Cuenta(cc)">Editar</button> }</td></tr> }
+                @if (_cfg.Cuentas.Count == 0) { <tr><td colspan="9" class="muted">Todav&#237;a no hay cuentas.</td></tr> }
+            </tbody></table></div>
+        }
+        else if (_tab == 1)
+        {
+            <p class="muted">El sistema reconoce las columnas por su nombre. Cree una plantilla solo si el extracto de un banco trae otros t&#237;tulos, usa punto para los decimales o pone las salidas en positivo.</p>
+            <div class="cd-toolbar">@if (_canEdit) { <button class="mt-btn mt-btn-primary" @onclick="() => Plantilla(null)">@MttoSvg.I("plus")Nueva plantilla</button> }</div>
+            <div class="dt-wrap"><table class="dt"><thead><tr><th>Nombre</th><th>Decimales</th><th>Columnas</th><th></th></tr></thead><tbody>
+                @foreach (var p in _cfg.Plantillas) { var pp = p; <tr><td>@pp.Nombre</td><td>@(pp.SeparadorDecimal == "," ? "Coma" : "Punto")</td><td>@string.Join(", ", pp.Columnas.Select(k => k.Key + ": " + k.Value))</td><td>@if (_canEdit) { <button class="cd-link" @onclick="() => Plantilla(pp)">Editar</button> }</td></tr> }
+                @if (_cfg.Plantillas.Count == 0) { <tr><td colspan="4" class="muted">No hay plantillas.</td></tr> }
+            </tbody></table></div>
+        }
+        else if (_tab is 2 or 3)
+        {
+            <p class="muted">@(_tab == 2 ? "Se aplican en este orden. Cada una es un c\u00e1lculo fijo que se puede apagar." : "Buscan parejas dif\u00edciles y solo proponen: una persona confirma. Son c\u00e1lculos fijos, no inteligencia artificial.")</p>
+            <div class="dt-wrap"><table class="dt"><thead><tr><th>Activa</th><th>Nombre</th><th>Qu&#233; hace</th><th>L&#237;mite</th></tr></thead><tbody>
+                @foreach (var r in _cfg.Reglas.Where(r => r.EsBusqueda == (_tab == 3)))
+                {
+                    var rr = r;
+                    <tr><td><input type="checkbox" checked="@rr.Activa" disabled="@(!_canEdit)" @onchange="e => ReglaAsync(rr with { Activa = e.Value is true })" /></td><td><b>@rr.Nombre</b></td><td>@rr.Descripcion</td>
+                        <td style="white-space:nowrap;">
+                            @if (rr.UsaDias) { <span><input class="mt-in cban-num" disabled="@(!_canEdit)" value="@rr.Dias" @onchange="e => ReglaAsync(rr with { Dias = Ent(e) })" /> d&#237;as </span> }
+                            @if (rr.UsaTolerancia) { <span><input class="mt-in cban-num" disabled="@(!_canEdit)" value="@CbanFmt.Txt(rr.Tolerancia)" @onchange="e => ReglaAsync(rr with { Tolerancia = CbanFmt.Num(e.Value?.ToString()) ?? -1 })" /> pesos</span> }
+                            @if (rr.Unidad is not null) { <span><input class="mt-in cban-num" disabled="@(!_canEdit)" value="@CbanFmt.Txt(rr.Limite)" @onchange="e => ReglaAsync(rr with { Limite = CbanFmt.Num(e.Value?.ToString()) })" /> @rr.Unidad</span> }
+                        </td></tr>
+                }
+            </tbody></table></div>
+        }
+        else if (_tab == 4)
+        {
+            <div class="cd-toolbar">@if (_canEdit) { <button class="mt-btn mt-btn-primary" @onclick="() => Clase(null)">@MttoSvg.I("plus")Nueva clase</button> }</div>
+            <div class="dt-wrap"><table class="dt"><thead><tr><th>Clase</th><th>Qu&#233; pasa</th><th>Cuenta contable</th><th>Nombre de la cuenta</th><th></th></tr></thead><tbody>
+                @foreach (var k in _cfg.Clases) { var kk = k; <tr><td>@kk.Nombre</td><td>@(kk.Tipo == CbanTipoClase.Esperar ? "Espera al banco" : "Se registra en libros")</td><td class="code">@kk.CuentaContable</td><td>@kk.NombreCuenta</td><td>@if (_canEdit) { <button class="cd-link" @onclick="() => Clase(kk)">Editar</button> }</td></tr> }
+            </tbody></table></div>
+        }
+        else if (_tab == 5)
+        {
+            <p class="muted">Cada campo es una columna m&#225;s en la tabla de renglones: se filtra, se ordena, se agrupa y se exporta.</p>
+            <div class="cd-toolbar">@if (_canEdit) { <button class="mt-btn mt-btn-primary" @onclick="() => Campo(null)">@MttoSvg.I("plus")Nuevo campo</button> }</div>
+            <div class="dt-wrap"><table class="dt"><thead><tr><th>Campo</th><th>Tipo</th><th>Opciones</th><th></th></tr></thead><tbody>
+                @foreach (var f in _cfg.Campos) { var ff = f; <tr><td>@ff.Nombre</td><td>@MttoFmt.TipoCampo(ff.Tipo)</td><td>@string.Join(", ", ff.Opciones)</td><td>@if (_canEdit) { <button class="cd-link" @onclick="() => Campo(ff)">Editar</button> }</td></tr> }
+                @if (_cfg.Campos.Count == 0) { <tr><td colspan="4" class="muted">No hay campos propios.</td></tr> }
+            </tbody></table></div>
+        }
+        else
+        {
+            <div class="form-sec" style="max-width:720px;"><div class="fgrid">
+                <div class="fld w6"><label>Un cheque se marca vencido a los (d&#237;as)</label><input class="mt-in" @bind="_cheque" disabled="@(!_canEdit)" /></div>
+                <div class="fld w6"><label>Una consignaci&#243;n sin due&#241;o se avisa a los (d&#237;as)</label><input class="mt-in" @bind="_consig" disabled="@(!_canEdit)" /></div>
+                <div class="fld w6"><label>4x1000</label><select class="mt-in" @bind="_gmf" disabled="@(!_canEdit)"><option value="una">En una cuenta</option><option value="dos">Mitad deducible y mitad no deducible</option></select></div>
+                @if (_gmf == "dos") { <div class="fld w6"><label>Cuenta de la mitad no deducible</label><input class="mt-in" @bind="_gmfCta" disabled="@(!_canEdit)" /></div> }
+            </div>@if (_canEdit) { <button class="mt-btn mt-btn-primary" style="margin-top:12px;" @onclick="AjustesAsync">Guardar</button> }</div>
+        }
+        @if (_error is not null && _dlg is null) { <div class="note cban-err" style="margin-top:12px;">@MttoSvg.I("alert")@_error</div> }
+
+        @if (_dlg == "cuenta")
+        {
+            <Dialogo Ancho="md" Titulo="@(_id == Guid.Empty ? "Nueva cuenta" : "Editar cuenta")" Error="@_error" OnClose="Cerrar" OnOk="@(() => GuardarAsync(s => s.GuardarCuentaAsync(new(_id, _banco, _numero, _tipo, _puc, _cc, _nit, G(_pl), G(_resp), G(_rev), G(_apr), _firma, _activa))))">
+                <div class="fgrid">
+                    <div class="fld w6"><label>Banco</label><input class="mt-in cban-c-banco" @bind="_banco" /></div><div class="fld w3"><label>N&#250;mero</label><input class="mt-in cban-c-num" @bind="_numero" /></div>
+                    <div class="fld w3"><label>Tipo</label><select class="mt-in" @bind="_tipo">@foreach (var t in Enum.GetValues<CbanTipoCuenta>()) { <option value="@t">@CbanCatalogo.Tipo(t)</option> }</select></div>
+                    <div class="fld w3"><label>Cuenta contable</label><input class="mt-in cban-c-puc" @bind="_puc" /></div><div class="fld w3"><label>NIT del banco</label><input class="mt-in" @bind="_nit" /></div><div class="fld w3"><label>Centro de costo</label><input class="mt-in" @bind="_cc" /></div>
+                    <div class="fld w3"><label>Plantilla del extracto</label><select class="mt-in" @bind="_pl"><option value="">Reconocer sola</option>@foreach (var p in _cfg.Plantillas) { <option value="@p.Id">@p.Nombre</option> }</select></div>
+                    <div class="fld w3"><label>La trabaja</label><select class="mt-in cban-c-resp" @bind="_resp"><option value="">Sin asignar</option>@Gente</select></div>
+                    <div class="fld w3"><label>La revisa (contador)</label><select class="mt-in cban-c-rev" @bind="_rev"><option value="">Sin asignar</option>@Gente</select></div>
+                    <div class="fld w3"><label>La aprueba (representante)</label><select class="mt-in cban-c-apr" @bind="_apr"><option value="">Sin asignar</option>@Gente</select></div>
+                    <div class="fld w6"><label><input type="checkbox" class="cban-c-firma" @bind="_firma" /> Pide la firma del representante</label><label><input type="checkbox" @bind="_activa" /> Activa</label></div>
+                </div>
+                @if (_id != Guid.Empty) { <button class="cd-link" @onclick="@(() => GuardarAsync(s => s.EliminarCuentaAsync(_id)))">Eliminar esta cuenta</button> }
+            </Dialogo>
+        }
+        else if (_dlg == "plantilla")
+        {
+            <Dialogo Ancho="md" Titulo="Plantilla de extracto" Texto="@("Escriba el t\u00edtulo de cada columna tal como viene en el archivo. Lo que deje vac\u00edo se reconoce solo.")" Error="@_error" OnClose="Cerrar" OnOk="@(() => GuardarAsync(s => s.GuardarPlantillaAsync(new(_id, _nombre, _dec, _inv, _cols))))">
+                <div class="fgrid"><div class="fld w6"><label>Nombre</label><input class="mt-in" @bind="_nombre" /></div><div class="fld w3"><label>Decimales con</label><select class="mt-in" @bind="_dec"><option value=",">Coma</option><option value=".">Punto</option></select></div>
+                    <div class="fld w6"><label><input type="checkbox" @bind="_inv" /> El archivo trae las salidas en positivo</label></div>
+                    @foreach (var k in CbanLector.CamposBanco) { var kk = k; <div class="fld w3"><label>@kk</label><input class="mt-in" value="@_cols.GetValueOrDefault(kk)" @onchange="e => _cols[kk] = e.Value?.ToString() ?? string.Empty" /></div> }</div>
+                @if (_id != Guid.Empty) { <button class="cd-link" @onclick="@(() => GuardarAsync(s => s.EliminarPlantillaAsync(_id)))">Eliminar esta plantilla</button> }
+            </Dialogo>
+        }
+        else if (_dlg == "clase")
+        {
+            <Dialogo Titulo="@(_id == Guid.Empty ? "Nueva clase" : "Editar clase")" Error="@_error" OnClose="Cerrar" OnOk="@(() => GuardarAsync(s => s.GuardarClaseAsync(new(_id, "", _nombre, _tClase, _puc, _nombreCta))))">
+                <div class="fgrid"><div class="fld w6"><label>Nombre</label><input class="mt-in" @bind="_nombre" /></div>
+                    <div class="fld w6"><label>Qu&#233; pasa</label><select class="mt-in" @bind="_tClase" disabled="@(_id != Guid.Empty)"><option value="@CbanTipoClase.Ajuste">Se registra en libros</option><option value="@CbanTipoClase.Esperar">Espera al banco</option></select></div>
+                    @if (_tClase == CbanTipoClase.Ajuste) { <div class="fld w6"><label>Cuenta contable</label><input class="mt-in" @bind="_puc" /></div><div class="fld w6"><label>Nombre de la cuenta</label><input class="mt-in" @bind="_nombreCta" /></div> }</div>
+            </Dialogo>
+        }
+        else if (_dlg == "campo")
+        {
+            <Dialogo Titulo="@(_id == Guid.Empty ? "Nuevo campo" : "Editar campo")" Error="@_error" OnClose="Cerrar" OnOk="@(() => GuardarAsync(s => s.GuardarCampoAsync(new(_id, "", _nombre, _tCampo, _ops.Split(',')))))">
+                <div class="fgrid"><div class="fld w6"><label>Nombre</label><input class="mt-in" @bind="_nombre" /></div>
+                    <div class="fld w6"><label>Tipo</label><select class="mt-in" @bind="_tCampo" disabled="@(_id != Guid.Empty)">@foreach (var t in new[] { "Text", "Number", "Date", "Bool", "Select" }) { <option value="@t">@MttoFmt.TipoCampo(t)</option> }</select></div>
+                    @if (_tCampo == "Select") { <div class="fld w6"><label>Opciones, separadas por coma</label><input class="mt-in" @bind="_ops" /></div> }</div>
+                @if (_id != Guid.Empty) { <button class="cd-link" @onclick="@(() => GuardarAsync(s => s.EliminarCampoAsync(_id)))">Eliminar este campo</button> }
+            </Dialogo>
+        }
+    }
+    @if (_toast is not null) { <div class="mt-toasts"><div class="mt-toast">@MttoSvg.I("checkc")<span>@_toast</span></div></div> }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+    private static readonly string[] Tabs = ["Cuentas", "Plantillas", "Reglas", "B\u00fasquedas avanzadas", "Clases", "Campos propios", "Plazos y 4x1000"];
+
+    private CbanRunner? _run;
+    private CbanConfigDto? _cfg;
+    private bool _canEdit, _firma, _activa, _inv;
+    private int _tab, _toastN;
+    private string? _error, _toast, _dlg;
+    private Guid _id;
+    private string _banco = "", _numero = "", _puc = "", _cc = "", _nit = "", _pl = "", _resp = "", _rev = "", _apr = "", _nombre = "", _nombreCta = "", _dec = ",", _tCampo = "Text", _ops = "", _cheque = "", _consig = "", _gmf = "una", _gmfCta = "";
+    private CbanTipoCuenta _tipo;
+    private CbanTipoClase _tClase;
+    private Dictionary<string, string> _cols = new();
+
+    private RenderFragment Gente => @<text>@foreach (var u in _cfg!.Personas) { <option value="@u.Id">@u.Nombre</option> }</text>;
+    private string? N(Guid? id) => _cfg!.Personas.FirstOrDefault(u => u.Id == id)?.Nombre;
+    private static Guid? G(string s) => Guid.TryParse(s, out var g) ? g : null;
+    private static int Ent(ChangeEventArgs e) => int.TryParse(e.Value?.ToString(), out var n) ? n : -1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Guid t = Guid.Empty, u = Guid.Empty;
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out t);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out u);
+            _canEdit = (await AuthZ.AuthorizeAsync(user, "Perm:conciliacion-bancaria-config:Edit")).Succeeded;
+        }
+        _run = new(ScopeFactory, t, u);
+        await RecargarAsync();
+    }
+
+    private async Task RecargarAsync()
+    {
+        _cfg = await _run!.Cfg(s => s.CargarAsync());
+        var a = _cfg.Ajustes;
+        _cheque = a.DiasChequeVencido.ToString(); _consig = a.DiasConsignacionSinDueno.ToString(); _gmf = a.Gmf50 ? "dos" : "una"; _gmfCta = a.CuentaGmfNoDeducible;
+    }
+
+    private void Abrir(string dlg, Guid id) { _dlg = dlg; _id = id; _error = null; }
+    private void Cerrar() { _dlg = null; _error = null; }
+
+    private void Cuenta(CbanCuentaDto? c)
+    {
+        Abrir("cuenta", c?.Id ?? Guid.Empty);
+        (_banco, _numero, _tipo, _puc, _cc, _nit) = (c?.Banco ?? "", c?.Numero ?? "", c?.Tipo ?? CbanTipoCuenta.Corriente, c?.CuentaContable ?? "", c?.CentroCosto ?? "", c?.Nit ?? "");
+        (_pl, _resp, _rev, _apr, _firma, _activa) = (c?.PlantillaId?.ToString() ?? "", c?.ResponsableId?.ToString() ?? "", c?.RevisorId?.ToString() ?? "", c?.AprobadorId?.ToString() ?? "", c?.PideAprobacion ?? true, c?.Activa ?? true);
+    }
+
+    private void Plantilla(CbanPlantillaDto? p) { Abrir("plantilla", p?.Id ?? Guid.Empty); _nombre = p?.Nombre ?? ""; _dec = p?.SeparadorDecimal ?? ","; _inv = p?.InvertirSigno ?? false; _cols = p is null ? new() : new(p.Columnas); }
+    private void Clase(CbanClaseDto? k) { Abrir("clase", k?.Id ?? Guid.Empty); _nombre = k?.Nombre ?? ""; _tClase = k?.Tipo ?? CbanTipoClase.Ajuste; _puc = k?.CuentaContable ?? ""; _nombreCta = k?.NombreCuenta ?? ""; }
+    private void Campo(CbanCampoDto? f) { Abrir("campo", f?.Id ?? Guid.Empty); _nombre = f?.Nombre ?? ""; _tCampo = f?.Tipo ?? "Text"; _ops = string.Join(", ", f?.Opciones ?? []); }
+
+    private async Task GuardarAsync(Func<ICbanConfigService, Task<CbanResult>> f)
+    {
+        var r = await _run!.Cfg(f);
+        if (!r.Ok) { _error = r.Error; await RecargarAsync(); return; }
+        Cerrar(); await RecargarAsync();
+        var n = ++_toastN; _toast = r.Mensaje; StateHasChanged();
+        await Task.Delay(3500);
+        if (n == _toastN) { _toast = null; }
+    }
+
+    private Task ReglaAsync(CbanReglaDto r) { _error = null; return GuardarAsync(s => s.GuardarReglaAsync(r)); }
+
+    private Task AjustesAsync()
+    {
+        _error = null;
+        if (!int.TryParse(_cheque, out var a) || !int.TryParse(_consig, out var b)) { _error = "Los plazos son n\u00fameros de d\u00edas."; return Task.CompletedTask; }
+        return GuardarAsync(s => s.GuardarAjustesAsync(new(a, b, _gmf == "dos", _gmfCta)));
+    }
+}

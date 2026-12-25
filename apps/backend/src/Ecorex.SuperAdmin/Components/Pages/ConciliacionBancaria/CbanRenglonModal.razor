@@ -1,0 +1,71 @@
+@* Detalle de un renglon: movimientos de los dos lados, clase, observacion, color y campos propios. *@
+@using Ecorex.Application.ConciliacionBancaria
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="mt-modal-bg" @onclick="OnClose"><div class="mt-dlg lg" @onclick:stopPropagation="true">
+    <div class="mt-dlg-head"><div><h3>Rengl&#243;n @R.Numero <span class="mt-pill @CbanFmt.Tono(R.Estado)"><i class="d"></i>@CbanCatalogo.Estado(R.Estado)</span></h3>
+        <p>@(R.Regla ?? CbanCatalogo.Metodo(R.Metodo))@(R.Comprobante is null ? "" : ". Comprobante " + R.Comprobante)</p></div><button class="mt-dlg-x" @onclick="OnClose">&times;</button></div>
+    <div class="mt-dlg-body">
+        @if (Error is not null) { <div class="note cban-err" style="margin-bottom:10px;">@MttoSvg.I("alert")@Error</div> }
+        <div class="dt-wrap"><table class="dt"><thead><tr><th>Lado</th><th>Fecha</th><th>Descripci&#243;n</th><th>Documento</th><th>Tercero</th><th class="cban-n">Valor</th></tr></thead><tbody>
+            @foreach (var m in R.Movimientos) { <tr><td>@(m.Lado == CbanLado.Banco ? "Banco" : "Libros")@(m.DeMesAnterior ? " (mes anterior)" : "")</td><td>@CbanCatalogo.Dia(m.Fecha)</td><td>@m.Descripcion</td><td>@m.Documento</td><td>@m.Tercero @m.Nit</td><td class="cban-n">@P(m.Valor)</td></tr> }
+        </tbody><tfoot><tr><td colspan="5">Diferencia, banco menos libros</td><td class="cban-n">@P(R.Diferencia)</td></tr></tfoot></table></div>
+
+        @if (Editable && R.Comprobante is null && (R.Abierto || R.Estado == CbanEstadoRenglon.EnEsperaDelBanco))
+        {
+            <div class="form-sec" style="margin-top:12px;"><div class="form-sec-h"><h5>Clase</h5></div>
+                <div class="fgrid">
+                    <div class="fld w6"><select class="mt-in cban-r-clase" @bind="_clase"><option value="">Elija...</option>@foreach (var g in Cfg.Clases.GroupBy(k => k.Tipo)) { <optgroup label="@(g.Key == CbanTipoClase.Esperar ? "Esperar al banco" : "Registrar en libros")">@foreach (var k in g) { <option value="@k.Codigo">@k.Nombre</option> }</optgroup> }</select></div>
+                    @if (_clase == CbanClases.RecaudoCliente) { <div class="fld w3"><input class="mt-in" placeholder="Cliente" @bind="_ter" /></div><div class="fld w3"><input class="mt-in" placeholder="NIT" @bind="_nit" /></div> }
+                    <div class="fld w3"><button class="mt-btn mt-btn-primary cban-r-clasificar" @onclick="() => Hacer.InvokeAsync((s, v) => s.ClasificarAsync(C.Id, v, [R.Id], _clase, _obs, _ter, _nit))">Clasificar</button></div>
+                </div></div>
+        }
+        <div class="form-sec" style="margin-top:12px;"><div class="form-sec-h"><h5>Notas y campos propios</h5></div>
+            <fieldset disabled="@(!Editable)" style="border:0;padding:0;margin:0;"><div class="fgrid">
+                <div class="fld w6"><label>Observaci&#243;n</label><input class="mt-in" @bind="_obs" /></div>
+                <div class="fld w3"><label>Color</label><select class="mt-in" @bind="_color"><option value="">Ninguno</option><option value="amarillo">Amarillo</option><option value="verde">Verde</option><option value="rojo">Rojo</option><option value="azul">Azul</option></select></div>
+                @foreach (var f in Cfg.Campos)
+                {
+                    var k = f.Clave;
+                    <div class="fld w3"><label>@f.Nombre</label>
+                        @if (f.Tipo is "Select" or "Bool")
+                        {
+                            <select class="mt-in" value="@_campos.GetValueOrDefault(k)" @onchange="e => _campos[k] = e.Value?.ToString() ?? string.Empty"><option value=""></option>@if (f.Tipo == "Bool") { <option value="true">S&#237;</option><option value="false">No</option> } else { @foreach (var o in f.Opciones) { <option value="@o">@o</option> } }</select>
+                        }
+                        else { <input class="mt-in" type="@(f.Tipo == "Date" ? "date" : "text")" value="@_campos.GetValueOrDefault(k)" @onchange="e => _campos[k] = e.Value?.ToString() ?? string.Empty" /> }</div>
+                }
+            </div></fieldset></div>
+        @if (C.Bitacora.Any(b => b.RenglonId == R.Id))
+        {
+            <div class="muted" style="margin-top:12px;font-size:12px;">@foreach (var b in C.Bitacora.Where(b => b.RenglonId == R.Id)) { <div>@MttoFmt.FechaHora(b.Fecha), @b.Quien: @b.Texto @b.Motivo</div> }</div>
+        }
+    </div>
+    <div class="mt-dlg-foot">
+        @if (Editable && R.Comprobante is null && R.Movimientos.Count > 1) { <button class="mt-btn cban-r-deshacer" @onclick="OnDeshacer">Deshacer el cruce</button> }
+        <span class="sp"></span><button class="mt-btn" @onclick="OnClose">Cerrar</button>
+        @if (Editable) { <button class="mt-btn" @onclick="() => Hacer.InvokeAsync((s, v) => s.AnotarRenglonAsync(C.Id, v, R.Id, _obs, _color, _campos))">Guardar notas</button> }
+    </div>
+</div></div>
+
+@code {
+    [Parameter, EditorRequired] public CbanRenglonDto R { get; set; } = default!;
+    [Parameter, EditorRequired] public CbanDetalleDto C { get; set; } = default!;
+    [Parameter, EditorRequired] public CbanConfigDto Cfg { get; set; } = default!;
+    [Parameter] public bool Editable { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnDeshacer { get; set; }
+    [Parameter] public EventCallback<Func<IConciliacionBancariaService, long, Task<CbanResult>>> Hacer { get; set; }
+
+    private string _clase = "", _obs = "", _color = "", _ter = "", _nit = "";
+    private Dictionary<string, string> _campos = new();
+
+    protected override void OnInitialized()
+    {
+        _clase = R.ClaseCodigo ?? ""; _obs = R.Observacion ?? ""; _color = R.MarcaColor ?? ""; _ter = R.Tercero ?? ""; _nit = R.Nit ?? "";
+        _campos = new(R.Campos);
+    }
+
+    private string P(decimal n) => CbanCatalogo.Plata(n, C.Cuenta.Tipo == CbanTipoCuenta.Dolares ? "US$" : "$");
+}

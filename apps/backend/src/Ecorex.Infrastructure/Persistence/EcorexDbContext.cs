@@ -416,6 +416,21 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
     public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
     public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
+    // ADR-0263: Conciliacion bancaria.
+    public DbSet<CbanCuenta> CbanCuentas => Set<CbanCuenta>();
+    public DbSet<CbanPlantilla> CbanPlantillas => Set<CbanPlantilla>();
+    public DbSet<CbanClase> CbanClases => Set<CbanClase>();
+    public DbSet<CbanRegla> CbanReglas => Set<CbanRegla>();
+    public DbSet<CbanAjustes> CbanAjustes => Set<CbanAjustes>();
+    public DbSet<CbanCampo> CbanCampos => Set<CbanCampo>();
+    public DbSet<CbanConciliacion> CbanConciliaciones => Set<CbanConciliacion>();
+    public DbSet<CbanMovimiento> CbanMovimientos => Set<CbanMovimiento>();
+    public DbSet<CbanRenglon> CbanRenglones => Set<CbanRenglon>();
+    public DbSet<CbanArchivo> CbanArchivos => Set<CbanArchivo>();
+    public DbSet<CbanComprobante> CbanComprobantes => Set<CbanComprobante>();
+    public DbSet<CbanComprobanteLinea> CbanComprobanteLineas => Set<CbanComprobanteLinea>();
+    public DbSet<CbanTasa> CbanTasas => Set<CbanTasa>();
+    public DbSet<CbanBitacora> CbanBitacoras => Set<CbanBitacora>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4543,6 +4558,152 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.RegistradoPor).HasMaxLength(150);
             b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0263: Conciliacion bancaria. Los Id nacen en la aplicacion y el motor trabaja sobre el agregado cargado:
+        // con ValueGeneratedNever, lo que agrega a una coleccion se guarda como fila nueva. Una conciliacion se anula, no se borra.
+        modelBuilder.Entity<CbanCuenta>(b =>
+        {
+            b.Property(x => x.Banco).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Numero).HasMaxLength(40).IsRequired();
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.CuentaContable).HasMaxLength(20).IsRequired();
+            b.Property(x => x.CentroCosto).HasMaxLength(40);
+            b.Property(x => x.Nit).HasMaxLength(30);
+            b.HasIndex(x => new { x.TenantId, x.CuentaContable });
+        });
+        modelBuilder.Entity<CbanPlantilla>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.Property(x => x.SeparadorDecimal).HasMaxLength(1).IsRequired();
+            b.Property(x => x.ColumnasJson).HasColumnType(jsonColumnType);
+            b.HasIndex(x => new { x.TenantId, x.Nombre }).IsUnique();
+        });
+        modelBuilder.Entity<CbanClase>(b =>
+        {
+            b.Property(x => x.Codigo).HasMaxLength(40).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(80).IsRequired();
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.CuentaContable).HasMaxLength(20);
+            b.Property(x => x.NombreCuenta).HasMaxLength(120);
+            b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+        });
+        modelBuilder.Entity<CbanRegla>(b =>
+        {
+            b.Property(x => x.Codigo).HasMaxLength(30).IsRequired();
+            b.Property(x => x.Tolerancia).HasPrecision(18, 2);
+            b.Property(x => x.Limite).HasPrecision(9, 2);
+            b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+        });
+        modelBuilder.Entity<CbanAjustes>(b =>
+        {
+            b.Property(x => x.CuentaGmfNoDeducible).HasMaxLength(20).IsRequired();
+            b.HasIndex(x => x.TenantId).IsUnique();
+        });
+        modelBuilder.Entity<CbanCampo>(b =>
+        {
+            b.Property(x => x.FieldKey).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Label).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Type).HasMaxLength(20).IsRequired();
+            b.Property(x => x.OptionsJson).HasColumnType(jsonColumnType);
+            b.HasIndex(x => new { x.TenantId, x.FieldKey }).IsUnique();
+        });
+        modelBuilder.Entity<CbanConciliacion>(b =>
+        {
+            b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.EstadoAntesDeSuspender).HasConversion<string>().HasMaxLength(20);
+            foreach (var saldo in new[] { "SaldoInicialBanco", "SaldoInicialLibros", "SaldoFinalBanco", "SaldoFinalLibros", "SaldoLibrosAjustado", "SaldoLibrosPesos" })
+            {
+                b.Property<decimal?>(saldo).HasPrecision(18, 2);
+            }
+            b.Property(x => x.ManosJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.Motivo).HasMaxLength(1000);
+            b.Property(x => x.EnPausaPor).HasMaxLength(20);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.CuentaId, x.Periodo });
+            b.HasOne(x => x.Cuenta).WithMany().HasForeignKey(x => x.CuentaId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<CbanRenglon>(b =>
+        {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Metodo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Regla).HasMaxLength(80);
+            b.Property(x => x.ClaseCodigo).HasMaxLength(40);
+            b.Property(x => x.Tercero).HasMaxLength(200);
+            b.Property(x => x.Nit).HasMaxLength(30);
+            b.Property(x => x.Observacion).HasMaxLength(1000);
+            b.Property(x => x.PartesJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.CamposJson).HasColumnType(jsonColumnType);
+            b.Property(x => x.MarcaColor).HasMaxLength(20);
+            b.Property(x => x.Decision).HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.ConciliacionId, x.Numero });
+            b.HasIndex(x => new { x.TenantId, x.ClaseCodigo });
+            b.HasOne(x => x.Conciliacion).WithMany(c => c.Renglones).HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CbanMovimiento>(b =>
+        {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Lado).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.Descripcion).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Referencia).HasMaxLength(100);
+            b.Property(x => x.TipoComprobante).HasMaxLength(20);
+            b.Property(x => x.Comprobante).HasMaxLength(60);
+            b.Property(x => x.Tercero).HasMaxLength(200);
+            b.Property(x => x.Nit).HasMaxLength(30);
+            b.Property(x => x.Valor).HasPrecision(18, 2);
+            b.HasIndex(x => new { x.TenantId, x.ConciliacionId });
+            b.HasOne<CbanConciliacion>().WithMany(c => c.Movimientos).HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Renglon).WithMany(r => r.Movimientos).HasForeignKey(x => x.RenglonId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<CbanArchivo>(b =>
+        {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Lado).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.Nombre).HasMaxLength(260).IsRequired();
+            b.Property(x => x.Huella).HasMaxLength(64).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.ConciliacionId, x.Huella }).IsUnique();
+            b.HasOne<CbanConciliacion>().WithMany(c => c.Archivos).HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CbanComprobante>(b =>
+        {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
+            b.Property(x => x.Concepto).HasMaxLength(120).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Motivo).HasMaxLength(1000);
+            b.Property(x => x.NumeroErp).HasMaxLength(60);
+            b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+            b.HasOne<CbanConciliacion>().WithMany(c => c.Comprobantes).HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CbanComprobanteLinea>(b =>
+        {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.CuentaContable).HasMaxLength(20).IsRequired();
+            b.Property(x => x.NombreCuenta).HasMaxLength(160).IsRequired();
+            b.Property(x => x.Tercero).HasMaxLength(200);
+            b.Property(x => x.Nit).HasMaxLength(30);
+            b.Property(x => x.Debito).HasPrecision(18, 2);
+            b.Property(x => x.Credito).HasPrecision(18, 2);
+            b.HasIndex(x => new { x.TenantId, x.ComprobanteId });
+            b.HasOne<CbanComprobante>().WithMany(c => c.Lineas).HasForeignKey(x => x.ComprobanteId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CbanTasa>(b =>
+        {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Valor).HasPrecision(18, 6);
+            b.HasIndex(x => new { x.TenantId, x.ConciliacionId, x.Fecha }).IsUnique();
+            b.HasOne<CbanConciliacion>().WithMany(c => c.Tasas).HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CbanBitacora>(b =>
+        {
+            b.Property(x => x.Id).ValueGeneratedNever();
+            b.Property(x => x.Texto).HasMaxLength(600).IsRequired();
+            b.Property(x => x.Motivo).HasMaxLength(1000);
+            b.HasIndex(x => new { x.TenantId, x.ConciliacionId, x.Fecha });
+            b.HasOne<CbanConciliacion>().WithMany(c => c.Bitacora).HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y

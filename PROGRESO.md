@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-25 - ECOREX.conciliacion: modulo de Conciliacion bancaria (ADR-0263, rama feat/conciliacion-bancaria)
+
+- Pedido del usuario, despues de auditar el manual simulado (65 casos). Rama aparte, puerto 5295 y la misma BD local.
+- **Motor** (`CbanMotor`): 7 reglas, 7 busquedas avanzadas, reparto en varias cuentas, centavos, dolares, comprobantes,
+  exportar y comprobar con el programa contable, revision, firma, cierre y reapertura. Da lo mismo que la maqueta.
+- **Pantallas**: lista, mesa de trabajo con `EcxGrid` (filtros, orden, agrupar, columnas, campos propios, colores) y
+  configuracion (cuentas, plantillas, reglas, busquedas, clases, campos, plazos).
+- **Migracion dual** `AddConciliacionBancaria`: 14 tablas `cban_*`, solo agrega. Aplicada en la BD local.
+- **Pruebas**: Application 3053 (con la comparacion contra 3 meses de la maqueta), SuperAdmin 430 e integracion en PostgreSQL
+  (mes completo, cierre, reapertura, concurrencia y aislamiento). En el navegador: un mes ficticio desde los archivos hasta
+  dejar $ 0 por explicar, con tres usuarios de prueba: devolver, revisar, firmar, exportar, comprobar con un ajuste mal
+  digitado, cerrar, reabrir y volver a cerrar. Marzo nacio con los saldos y las 4 partidas de febrero. Ancho de 375 px bien.
+- **Sin hacer**: extractos en PDF con IA, tareas en el tablero, plan de cuotas de la tarjeta y unidades de la fiducia.
+- **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Rama subida, sin integrar y sin desplegar.
+
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)
 
 - Pedido del usuario. Quien abre una maqueta por su enlace puede pulsar "Sugerir un cambio", tocar lo que quiere cambiar (o

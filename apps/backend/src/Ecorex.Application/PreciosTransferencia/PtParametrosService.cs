@@ -1,0 +1,513 @@
+using Ecorex.Application.Common;
+using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ecorex.Application.PreciosTransferencia;
+
+/// <summary>
+/// Parametros del regimen de Precios de Transferencia por ano gravable (ADR-0264): propuesta de metodologia,
+/// aprobacion del socio con segregacion, bitacora y reapertura con impacto. Reglas RN-PT-01, 02, 24 y 111.
+/// Tenant-scoped por el filtro global; cada operacion guarda en un solo SaveChanges (todo o nada).
+/// </summary>
+public interface IPtParametrosService
+{
+    Task<PtYoDto> YoAsync(CancellationToken ct = default);
+    Task<IReadOnlyList<PtMiembroDto>> MiembrosAsync(CancellationToken ct = default);
+    /// <summary>Asigna (o quita, con null) el rol de PT de una persona. Solo administradores de la empresa.</summary>
+    Task<PtResult> AsignarRolAsync(Guid tenantUserId, PtRol? rol, CancellationToken ct = default);
+
+    Task<IReadOnlyList<PtAnioDto>> ListarAsync(CancellationToken ct = default);
+    /// <summary>True si el ano esta Aprobado: condicion para calcular obligaciones (RN-PT-01).</summary>
+    Task<bool> EstaAprobadoAsync(int anioGravable, CancellationToken ct = default);
+
+    /// <summary>Crea los anos base en Borrador si la empresa aun no tiene ninguno.</summary>
+    Task<PtResult> CargarBaseAsync(CancellationToken ct = default);
+    /// <summary>Crea el ano siguiente al ultimo, copiando sus cifras, en Borrador y sin fechas de consulta.</summary>
+    Task<PtResult> NuevoAnioAsync(CancellationToken ct = default);
+
+    Task<PtResult> GuardarCifraAsync(int ag, long version, string clave, string? valor, CancellationToken ct = default);
+    Task<PtResult> GuardarTarifaAsync(int ag, long version, string clave, string? valor, CancellationToken ct = default);
+    Task<PtResult> GuardarFuenteAsync(int ag, long version, PtBloque bloque, string? fuente, CancellationToken ct = default);
+    Task<PtResult> GuardarFechaConsultaAsync(int ag, long version, PtBloque bloque, DateOnly? fecha, CancellationToken ct = default);
+    Task<PtResult> GuardarRecordatoriosAsync(int ag, long version, string? dias, CancellationToken ct = default);
+    Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default);
+    Task<PtResult> QuitarFestivoAsync(int ag, long version, DateOnly fecha, CancellationToken ct = default);
+    Task<PtResult> AgregarJncAsync(int ag, long version, string? nombre, CancellationToken ct = default);
+    Task<PtResult> QuitarJncAsync(int ag, long version, string nombre, CancellationToken ct = default);
+
+    Task<PtResult> AprobarAsync(int ag, long version, CancellationToken ct = default);
+    Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
+    Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
+    Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
+    /// <summary>Lista el impacto y deja constancia de que se vio (condicion para aprobar tras una reapertura).</summary>
+    Task<PtImpactoDto?> VerImpactoAsync(int ag, CancellationToken ct = default);
+}
+
+public sealed class PtParametrosService : IPtParametrosService
+{
+    private const string Recargar = "Otra persona modific\u00f3 estos par\u00e1metros. Se recarg\u00f3 la pantalla: revise y repita el cambio.";
+
+    private readonly IApplicationDbContext _db;
+    private readonly ITenantContext _tenant;
+    private readonly TimeProvider _clock;
+
+    public PtParametrosService(IApplicationDbContext db, ITenantContext tenant, TimeProvider clock)
+    {
+        _db = db;
+        _tenant = tenant;
+        _clock = clock;
+    }
+
+    // ============================================== Personas ==============================================
+
+    public async Task<PtYoDto> YoAsync(CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is null || _tenant.UserId is not Guid userId) { return new PtYoDto(Guid.Empty, string.Empty, null, false); }
+        var u = await _db.TenantUsers.AsNoTracking()
+            .Where(x => x.PlatformUserId == userId && x.Status == PlatformUserStatus.Active)
+            .Select(x => new { x.Id, x.Email, Nombre = x.PlatformUser!.DisplayName, x.TenantRole })
+            .FirstOrDefaultAsync(ct);
+        if (u is null) { return new PtYoDto(userId, string.Empty, null, false); }
+        var rol = await _db.PtMiembros.AsNoTracking().Where(m => m.TenantUserId == u.Id).Select(m => (PtRol?)m.Rol).FirstOrDefaultAsync(ct);
+        return new PtYoDto(userId, string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre, rol, u.TenantRole is TenantRole.Owner or TenantRole.Admin);
+    }
+
+    public async Task<IReadOnlyList<PtMiembroDto>> MiembrosAsync(CancellationToken ct = default)
+    {
+        var roles = await _db.PtMiembros.AsNoTracking().ToDictionaryAsync(m => m.TenantUserId, m => m.Rol, ct);
+        var users = await _db.TenantUsers.AsNoTracking().Where(u => u.Status == PlatformUserStatus.Active)
+            .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser!.DisplayName }).ToListAsync(ct);
+        return users.Select(u => new PtMiembroDto(u.Id, string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre, u.Email,
+            roles.TryGetValue(u.Id, out var r) ? r : null)).OrderBy(m => m.Rol is null).ThenBy(m => m.Nombre).ToList();
+    }
+
+    public async Task<PtResult> AsignarRolAsync(Guid tenantUserId, PtRol? rol, CancellationToken ct = default)
+    {
+        if (_tenant.TenantId is not Guid tenantId) { return PtResult.Mal("No hay empresa activa."); }
+        if (!(await YoAsync(ct)).PuedeAsignarRoles) { return PtResult.Mal("Solo un administrador de la empresa asigna los roles de Precios de Transferencia."); }
+        if (rol is PtRol r && !Enum.IsDefined(r)) { return PtResult.Mal("Rol desconocido."); }
+        if (!await _db.TenantUsers.AnyAsync(u => u.Id == tenantUserId, ct)) { return PtResult.Mal("Usuario no encontrado."); }
+        var m = await _db.PtMiembros.FirstOrDefaultAsync(x => x.TenantUserId == tenantUserId, ct);
+        if (rol is not PtRol nuevo) { if (m is not null) { _db.PtMiembros.Remove(m); } }
+        else if (m is null) { _db.PtMiembros.Add(new PtMiembro { TenantId = tenantId, TenantUserId = tenantUserId, Rol = nuevo }); }
+        else { m.Rol = nuevo; }
+        await _db.SaveChangesAsync(ct);
+        return PtResult.Bien("Rol actualizado.");
+    }
+
+    // ============================================== Lectura ==============================================
+
+    public Task<bool> EstaAprobadoAsync(int anioGravable, CancellationToken ct = default)
+        => _db.PtParametrosAnio.AnyAsync(p => p.AnioGravable == anioGravable && p.Estado == PtParametroEstado.Aprobado, ct);
+
+    public async Task<IReadOnlyList<PtAnioDto>> ListarAsync(CancellationToken ct = default)
+    {
+        var anios = await CompletosAsync(_db.PtParametrosAnio.OrderBy(p => p.AnioGravable), ct);
+        var cambios = (await _db.PtParametroCambios.AsNoTracking().ToListAsync(ct)).ToLookup(c => c.ParametroAnioId);
+        var reaperturas = (await _db.PtParametroReaperturas.AsNoTracking().ToListAsync(ct)).ToLookup(r => r.ParametroAnioId);
+        return anios.Select(p => ToDto(p, cambios[p.Id], reaperturas[p.Id].Where(r => r.Estado != PtReaperturaEstado.Cerrada).MaxBy(r => r.PedidaEn))).ToList();
+    }
+
+    private static PtAnioDto ToDto(PtParametroAnio p, IEnumerable<PtParametroCambio> cambios, PtParametroReapertura? reap)
+    {
+        var log = cambios.OrderByDescending(c => c.Fecha).ThenByDescending(c => c.Id).ToList();
+        var fuentes = p.Fuentes.ToDictionary(f => f.Bloque);
+        var festivos = p.Festivos.Select(f => f.Fecha).ToHashSet();
+        string FuenteDe(PtCifraDef d) => d.Bloque is PtBloque b ? fuentes.GetValueOrDefault(b)?.Fuente ?? string.Empty
+            : d.FuenteFija ?? (p.UvtSancion == p.Uvt
+                ? "Provisional: la UVT del a\u00f1o en que se liquide la sanci\u00f3n a\u00fan no se conoce; por ahora repite la del a\u00f1o [Verificar]"
+                : "UVT del a\u00f1o siguiente, cuando se liquida la sanci\u00f3n [Verificar con asesor]");
+        var cifras = PtCatalogo.Cifras.Select(d => new PtCifraDto(d.Clave, d.Etiqueta, PtCatalogo.Numero(d.Leer(p)), FuenteDe(d), false)).ToList();
+        // Mismo orden de la maqueta: la version del formato va despues del dia habil inicial.
+        cifras.Insert(6, new PtCifraDto(PtCatalogo.Version1125Clave, "Versi\u00f3n del formato 1125", p.Version1125,
+            fuentes.GetValueOrDefault(PtBloque.Formato1125)?.Fuente ?? string.Empty, true));
+        return new PtAnioDto(p.AnioGravable, p.Version, p.Estado, cifras,
+            PtCatalogo.Bloques.Select(b => new PtFuenteDto(b.Key, b.Value, fuentes.GetValueOrDefault(b.Key)?.Fuente ?? string.Empty, fuentes.GetValueOrDefault(b.Key)?.ConsultadaEl)).ToList(),
+            festivos.Order().ToList(),
+            p.Jurisdicciones.Select(j => j.Nombre).Order(StringComparer.InvariantCultureIgnoreCase).ToList(),
+            p.Tarifas.ToDictionary(t => t.Clave, t => t.Valor), p.TarifasSinFuente, p.Recordatorios,
+            log.FirstOrDefault(c => c.EsEdicion && c.Ciclo == p.Ciclo)?.UserNombre, p.AprobadoPor, p.AprobadoEn,
+            log.Select(c => new PtCambioDto(c.Texto, c.UserNombre, c.Fecha)).ToList(),
+            reap is null ? null : new PtReaperturaDto(reap.Estado, reap.Motivo, reap.FuenteCambio, reap.PedidaPor, reap.PedidaEn, reap.ImpactoVistoEn),
+            new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 }.Select(d => new PtVencimientoDto(d, PtCalendario.Vencimiento(d, p.AnioGravable, p.MesVencimiento, p.DiaHabilInicial, festivos))).ToList(),
+            PtCalendario.VencimientoCbc(p.AnioGravable, p.DiaHabilCbc, festivos));
+    }
+
+    // ============================================== Anos ==============================================
+
+    public async Task<PtResult> CargarBaseAsync(CancellationToken ct = default)
+    {
+        var (yo, error) = await ExigirAsync(PtRol.Metodologia, ct);
+        if (yo is null) { return PtResult.Mal(error!); }
+        if (await _db.PtParametrosAnio.AnyAsync(ct)) { return PtResult.Mal("La empresa ya tiene par\u00e1metros cargados."); }
+        foreach (var ag in PtCatalogo.AniosBase)
+        {
+            var p = PtCatalogo.CrearBase(_tenant.TenantId!.Value, ag);
+            _db.PtParametrosAnio.Add(p);
+            Anotar(p, yo, "Valores base cargados: verifique cada fuente antes de aprobar");
+        }
+        return await GuardarAsync("Valores base cargados en Borrador: verifique las fuentes y p\u00eddale al socio que los apruebe", ct);
+    }
+
+    public async Task<PtResult> NuevoAnioAsync(CancellationToken ct = default)
+    {
+        var (yo, error) = await ExigirAsync(PtRol.Metodologia, ct);
+        if (yo is null) { return PtResult.Mal(error!); }
+        var u = (await CompletosAsync(_db.PtParametrosAnio.OrderByDescending(p => p.AnioGravable).Take(1), ct)).FirstOrDefault();
+        if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
+        var tenantId = _tenant.TenantId!.Value;
+        var ag = u.AnioGravable + 1;
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios };
+        foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
+        foreach (var f in u.Fuentes)
+        {
+            // Sin fecha de consulta: obliga a revisar cada bloque antes de aprobar (RN-PT-02).
+            n.Fuentes.Add(new PtParametroFuente { TenantId = tenantId, Bloque = f.Bloque, Fuente = f.Bloque == PtBloque.Festivos ? $"Ley 51 de 1983 y decreto de festivos {ag + 1} [Verificar]" : f.Fuente });
+        }
+        foreach (var f in PtCalendario.FestivosColombia(ag + 1)) { n.Festivos.Add(new PtParametroFestivo { TenantId = tenantId, Fecha = f }); }
+        foreach (var j in u.Jurisdicciones) { n.Jurisdicciones.Add(new PtParametroJnc { TenantId = tenantId, Nombre = j.Nombre }); }
+        foreach (var t in u.Tarifas) { n.Tarifas.Add(new PtParametroTarifa { TenantId = tenantId, Clave = t.Clave, Valor = t.Valor }); }
+        _db.PtParametrosAnio.Add(n);
+        Anotar(n, yo, $"A\u00f1o creado con las cifras del AG {u.AnioGravable}");
+        return await GuardarAsync($"AG {ag} creado en Borrador con las cifras del AG {u.AnioGravable}: revise cada bloque y su fecha de consulta", ct);
+    }
+
+    // ============================================== Edicion ==============================================
+
+    public Task<PtResult> GuardarCifraAsync(int ag, long version, string clave, string? valor, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if (clave == PtCatalogo.Version1125Clave)
+            {
+                var v = Clip(valor, 80);
+                if (v is null) { return Cambio.Mal("Escriba la versi\u00f3n del formato 1125."); }
+                if (v == p.Version1125) { return Cambio.Nada; }
+                var antes = p.Version1125;
+                p.Version1125 = v;
+                return Cambio.Con($"Versi\u00f3n del formato 1125: {antes} -> {v}");
+            }
+            var def = PtCatalogo.Cifras.FirstOrDefault(d => d.Clave == clave);
+            if (def is null) { return Cambio.Mal("Par\u00e1metro desconocido."); }
+            if (!PtCatalogo.TryCifra(valor, out var n) || n < def.Min || n > def.Max || (def.Entera && n != decimal.Truncate(n)) || decimal.Round(n, 2) != n)
+            {
+                return Cambio.Mal($"Valor inv\u00e1lido para {def.Etiqueta}: " + (def.Entera
+                    ? $"debe ser un n\u00famero entero entre {def.Min:0} y {def.Max:0}" : "debe ser un n\u00famero mayor que cero, con coma para los decimales (m\u00e1ximo 2)"));
+            }
+            var a = def.Leer(p);
+            if (a == n) { return Cambio.Nada; }
+            def.Escribir(p, n);
+            return Cambio.Con($"{def.Etiqueta}: {PtCatalogo.Numero(a)} -> {PtCatalogo.Numero(n)}");
+        }, ct);
+
+    public Task<PtResult> GuardarTarifaAsync(int ag, long version, string clave, string? valor, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var fila = p.Tarifas.FirstOrDefault(t => t.Clave == clave);
+            if (fila is null || !PtCatalogo.Tarifas.TryGetValue(clave, out var def)) { return Cambio.Mal("Tarifa desconocida."); }
+            var ok = PtCatalogo.EsPorcentaje(clave) ? PtCatalogo.TryPorcentaje(valor, out var n) && n <= 100 : PtCatalogo.TryCifra(valor, out n);
+            if (!ok || n <= 0) { return Cambio.Mal($"Valor inv\u00e1lido para {def.Nombre}: debe ser un n\u00famero mayor que cero"); }
+            if (fila.Valor == n) { return Cambio.Nada; }
+            var a = fila.Valor;
+            fila.Valor = n;
+            p.TarifasSinFuente = true;
+            return Cambio.Con($"Tarifa {def.Nombre}: {PtCatalogo.Numero(a)} -> {PtCatalogo.Numero(n)}");
+        }, ct);
+
+    public Task<PtResult> GuardarFuenteAsync(int ag, long version, PtBloque bloque, string? fuente, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var f = p.Fuentes.FirstOrDefault(x => x.Bloque == bloque);
+            if (f is null) { return Cambio.Mal("Bloque desconocido."); }
+            var v = Clip(fuente, 300);
+            if (v is null) { return Cambio.Mal(bloque == PtBloque.Tarifas ? "Escriba la norma que trae la tarifa nueva" : "Escriba la fuente normativa del bloque"); }
+            if (v == f.Fuente)
+            {
+                return p.TarifasSinFuente && bloque == PtBloque.Tarifas ? Cambio.Mal("Esa es la fuente anterior: escriba la norma que trae la tarifa nueva") : Cambio.Nada;
+            }
+            f.Fuente = v;
+            if (bloque == PtBloque.Tarifas) { p.TarifasSinFuente = false; }
+            return Cambio.Con($"Fuente de {PtCatalogo.Bloques[bloque]}: {v}");
+        }, ct);
+
+    public Task<PtResult> GuardarFechaConsultaAsync(int ag, long version, PtBloque bloque, DateOnly? fecha, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var f = p.Fuentes.FirstOrDefault(x => x.Bloque == bloque);
+            if (f is null) { return Cambio.Mal("Bloque desconocido."); }
+            if (fecha > Hoy()) { return Cambio.Mal("La fecha de consulta no puede ser futura."); }
+            if (f.ConsultadaEl == fecha) { return Cambio.Nada; }
+            f.ConsultadaEl = fecha;
+            var nombre = PtCatalogo.Bloques[bloque];
+            return fecha is DateOnly d ? Cambio.Con($"Fecha de consulta de {nombre}: {d:dd/MM/yyyy}")
+                : Cambio.Con($"Fecha de consulta de {nombre} borrada", $"El bloque {nombre} qued\u00f3 sin fecha de consulta: la aprobaci\u00f3n del a\u00f1o se bloquea (RN-PT-02)");
+        }, ct);
+
+    public Task<PtResult> GuardarRecordatoriosAsync(int ag, long version, string? dias, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var partes = (dias ?? string.Empty).Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            var ns = partes.Select(x => int.TryParse(x, out var n) ? n : 0).ToList();
+            if (ns.Count is 0 or > 10 || ns.Any(n => n is < 1 or > 365)) { return Cambio.Mal("Escriba los d\u00edas separados por coma, por ejemplo 7, 3, 1 (entre 1 y 365)."); }
+            var v = string.Join(",", ns.Distinct().OrderDescending());
+            if (v == p.Recordatorios) { return Cambio.Nada; }
+            p.Recordatorios = v;
+            return Cambio.Con($"Recordatorios: {v.Replace(",", ", ")} d\u00edas antes del vencimiento (RN-PT-24)");
+        }, ct);
+
+    public Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if (fecha is not DateOnly d) { return Cambio.Mal("Escoja la fecha del festivo"); }
+            if (d.Year != ag + 1) { return Cambio.Mal($"Rechazado: los festivos del AG {ag} son del a\u00f1o {ag + 1}, cuando vencen sus obligaciones"); }
+            if (p.Festivos.Any(f => f.Fecha == d)) { return Cambio.Mal("Ese festivo ya est\u00e1 en la lista"); }
+            if (d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday) { return Cambio.Mal($"Rechazado: {d:dd/MM/yyyy} es fin de semana; no cambia los d\u00edas h\u00e1biles"); }
+            _db.PtParametroFestivos.Add(new PtParametroFestivo { TenantId = p.TenantId, ParametroAnioId = p.Id, Fecha = d });
+            return Cambio.Con($"Festivo agregado: {d:dd/MM/yyyy}");
+        }, ct);
+
+    public Task<PtResult> QuitarFestivoAsync(int ag, long version, DateOnly fecha, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var f = p.Festivos.FirstOrDefault(x => x.Fecha == fecha);
+            if (f is null) { return Cambio.Nada; }
+            _db.PtParametroFestivos.Remove(f);
+            return Cambio.Con($"Festivo quitado: {fecha:dd/MM/yyyy}");
+        }, ct);
+
+    public Task<PtResult> AgregarJncAsync(int ag, long version, string? nombre, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var v = Clip(nombre, 120);
+            if (v is null) { return Cambio.Mal("Escriba la jurisdicci\u00f3n"); }
+            if (p.Jurisdicciones.Any(j => string.Equals(j.Nombre, v, StringComparison.OrdinalIgnoreCase))) { return Cambio.Mal($"Rechazado: {v} ya est\u00e1 en la lista JNC del AG {ag}"); }
+            _db.PtParametroJurisdicciones.Add(new PtParametroJnc { TenantId = p.TenantId, ParametroAnioId = p.Id, Nombre = v });
+            return Cambio.Con($"JNC agregada: {v}");
+        }, ct);
+
+    public Task<PtResult> QuitarJncAsync(int ag, long version, string nombre, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var j = p.Jurisdicciones.FirstOrDefault(x => x.Nombre == nombre);
+            if (j is null) { return Cambio.Nada; }
+            _db.PtParametroJurisdicciones.Remove(j);
+            return Cambio.Con($"JNC quitada: {nombre}");
+        }, ct);
+
+    // ============================================== Aprobacion y reapertura ==============================================
+
+    public async Task<PtResult> AprobarAsync(int ag, long version, CancellationToken ct = default)
+    {
+        var (p, error) = await CargarAsync(ag, version, ct);
+        if (p is null) { return PtResult.Mal(error!); }
+        if (p.Estado == PtParametroEstado.Aprobado) { return PtResult.Mal($"El AG {ag} ya est\u00e1 aprobado."); }
+        var yo = await YoAsync(ct);
+        if (yo.Rol != PtRol.Socio) { return PtResult.Mal($"Solo el socio (T-SOC) aprueba los par\u00e1metros. Usuario actual: {RolTexto(yo.Rol)}"); }
+
+        var sinFecha = p.Fuentes.Where(f => f.ConsultadaEl is null || string.IsNullOrWhiteSpace(f.Fuente)).OrderBy(f => f.Bloque).Select(f => PtCatalogo.Bloques[f.Bloque]).ToList();
+        if (sinFecha.Count > 0) { return PtResult.Mal($"RN-PT-02: no se aprueba el AG {ag} sin la fecha de consulta de {string.Join(", ", sinFecha)}"); }
+
+        var reap = await ReaperturaVigenteAsync(p.Id, ct);
+        if (reap is not null)
+        {
+            if (string.IsNullOrWhiteSpace(reap.FuenteCambio)) { return PtResult.Mal("Escriba la fuente del cambio antes de aprobar"); }
+            if (reap.ImpactoVistoEn is null) { return PtResult.Mal("Vea primero la lista de impacto"); }
+        }
+        var edito = await _db.PtParametroCambios.AnyAsync(c => c.ParametroAnioId == p.Id && c.Ciclo == p.Ciclo && c.EsEdicion && c.UserId == yo.UserId, ct);
+        if (edito) { return PtResult.Mal("Segregaci\u00f3n: quien edit\u00f3 los par\u00e1metros no puede aprobarlos"); }
+        if (p.TarifasSinFuente) { return PtResult.Mal("Falta la fuente del cambio de tarifas: una tarifa distinta de la que trae la ley necesita la norma que la respalda"); }
+        if (p.Festivos.Count == 0) { return PtResult.Mal($"El AG {ag} no tiene festivos: sin ellos los vencimientos quedan mal calculados"); }
+
+        p.Estado = PtParametroEstado.Aprobado;
+        p.AprobadoPor = yo.Nombre;
+        p.AprobadoPorUserId = yo.UserId;
+        p.AprobadoEn = _clock.GetUtcNow();
+        if (reap is not null) { reap.Estado = PtReaperturaEstado.Cerrada; reap.CerradaEn = p.AprobadoEn; }
+        Anotar(p, yo, reap is null ? "Par\u00e1metros aprobados" : $"Aprobado tras reapertura ({reap.FuenteCambio})", edicion: false);
+        return await GuardarAsync($"Par\u00e1metros AG {ag} aprobados: ya se pueden calcular obligaciones", ct);
+    }
+
+    public async Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default)
+    {
+        var (yo, errorRol) = await ExigirAsync(PtRol.Metodologia, ct);
+        if (yo is null) { return PtResult.Mal(errorRol!); }
+        var m = Clip(motivo, 500);
+        if (m is null) { return PtResult.Mal("Escriba el motivo de la reapertura"); }
+        var (p, error) = await CargarAsync(ag, version, ct);
+        if (p is null) { return PtResult.Mal(error!); }
+        if (p.Estado != PtParametroEstado.Aprobado) { return PtResult.Mal($"El AG {ag} est\u00e1 en Borrador: se puede editar sin reabrirlo"); }
+        if (await ReaperturaVigenteAsync(p.Id, ct) is not null) { return PtResult.Mal("Ya hay una reapertura pedida para este a\u00f1o"); }
+        _db.PtParametroReaperturas.Add(new PtParametroReapertura
+        {
+            TenantId = p.TenantId,
+            ParametroAnioId = p.Id,
+            Motivo = m,
+            PedidaPorUserId = yo.UserId,
+            PedidaPor = yo.Nombre,
+            PedidaEn = _clock.GetUtcNow(),
+        });
+        Anotar(p, yo, "Reapertura pedida: " + m, edicion: false);
+        return await GuardarAsync("Reapertura pedida al socio", ct);
+    }
+
+    public async Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default)
+    {
+        var yo = await YoAsync(ct);
+        if (yo.Rol != PtRol.Socio) { return PtResult.Mal("Solo el socio aprueba la reapertura"); }
+        var (p, error) = await CargarAsync(ag, version, ct);
+        if (p is null) { return PtResult.Mal(error!); }
+        var reap = await ReaperturaVigenteAsync(p.Id, ct);
+        if (reap is not { Estado: PtReaperturaEstado.Solicitada }) { return PtResult.Mal("No hay una reapertura por aprobar en este a\u00f1o"); }
+        if (reap.PedidaPorUserId == yo.UserId) { return PtResult.Mal("Segregaci\u00f3n: quien pidi\u00f3 la reapertura no puede aprobarla"); }
+        reap.Estado = PtReaperturaEstado.Abierta;
+        reap.AutorizadaPor = yo.Nombre;
+        reap.AutorizadaEn = _clock.GetUtcNow();
+        p.Estado = PtParametroEstado.Borrador;
+        p.Ciclo++;
+        p.AprobadoPor = null;
+        p.AprobadoPorUserId = null;
+        p.AprobadoEn = null;
+        Anotar(p, yo, "Reapertura aprobada: el a\u00f1o vuelve a Borrador", edicion: false);
+        return await GuardarAsync($"AG {ag} reabierto: corrija y vuelva a aprobar", ct);
+    }
+
+    public async Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default)
+    {
+        var yo = await YoAsync(ct);
+        if (yo.Rol is not (PtRol.Metodologia or PtRol.Socio)) { return PtResult.Mal("La fuente del cambio la escribe metodolog\u00eda o el socio"); }
+        var v = Clip(fuente, 300);
+        if (v is null) { return PtResult.Mal("Escriba la fuente del cambio"); }
+        var (p, error) = await CargarAsync(ag, version, ct);
+        if (p is null) { return PtResult.Mal(error!); }
+        var reap = await ReaperturaVigenteAsync(p.Id, ct);
+        if (reap is not { Estado: PtReaperturaEstado.Abierta }) { return PtResult.Mal("El a\u00f1o no est\u00e1 reabierto"); }
+        if (reap.FuenteCambio == v) { return PtResult.Bien("Sin cambios"); }
+        reap.FuenteCambio = v;
+        Anotar(p, yo, "Fuente del cambio: " + v, edicion: false);
+        return await GuardarAsync("Fuente del cambio guardada", ct);
+    }
+
+    public async Task<PtImpactoDto?> VerImpactoAsync(int ag, CancellationToken ct = default)
+    {
+        if ((await YoAsync(ct)).Rol is null) { return null; }
+        var p = await _db.PtParametrosAnio.AsNoTracking().FirstOrDefaultAsync(x => x.AnioGravable == ag, ct);
+        if (p is null) { return null; }
+        var reap = await ReaperturaVigenteAsync(p.Id, ct);
+        if (reap is { Estado: PtReaperturaEstado.Abierta })
+        {
+            reap.ImpactoVistoEn = _clock.GetUtcNow();
+            await _db.SaveChangesAsync(ct);
+        }
+        // Los encargos llegan con el modulo de la firma: hasta entonces ningun encargo depende de estos parametros.
+        return new PtImpactoDto(ag, []);
+    }
+
+    // ============================================== Apoyo ==============================================
+
+    /// <summary>Resultado de aplicar un cambio en memoria: error, sin efecto o con texto para la bitacora.</summary>
+    private sealed record Cambio(string? Error, string? Texto, string? Aviso = null)
+    {
+        public static readonly Cambio Nada = new(null, null);
+        public static Cambio Mal(string error) => new(error, null);
+        public static Cambio Con(string texto, string? aviso = null) => new(null, texto, aviso);
+    }
+
+    private async Task<PtResult> EditarAsync(int ag, long version, Func<PtParametroAnio, Cambio> aplicar, CancellationToken ct)
+    {
+        var (yo, errorRol) = await ExigirAsync(PtRol.Metodologia, ct);
+        if (yo is null) { return PtResult.Mal(errorRol!); }
+        var (p, error) = await CargarAsync(ag, version, ct);
+        if (p is null) { return PtResult.Mal(error!); }
+        if (p.Estado == PtParametroEstado.Aprobado) { return PtResult.Mal($"El AG {ag} ya est\u00e1 aprobado: sus par\u00e1metros no se editan"); }
+        var c = aplicar(p);
+        if (c.Error is not null) { return PtResult.Mal(c.Error); }
+        if (c.Texto is null) { return PtResult.Bien("Sin cambios"); }
+        Anotar(p, yo, c.Texto);
+        if (await ReaperturaVigenteAsync(p.Id, ct) is { ImpactoVistoEn: not null } reap) { reap.ImpactoVistoEn = null; }
+        return await GuardarAsync(c.Aviso ?? c.Texto + " (queda en borrador hasta que el socio apruebe)", ct);
+    }
+
+    private async Task<(PtYoDto? Yo, string? Error)> ExigirAsync(PtRol rol, CancellationToken ct)
+    {
+        if (_tenant.TenantId is null) { return (null, "No hay empresa activa."); }
+        var yo = await YoAsync(ct);
+        return yo.Rol == rol ? (yo, null) : (null, $"Esta acci\u00f3n es de {RolTexto(rol)}. Usted entr\u00f3 como {RolTexto(yo.Rol)}.");
+    }
+
+    private async Task<(PtParametroAnio? P, string? Error)> CargarAsync(int ag, long version, CancellationToken ct)
+    {
+        var p = (await CompletosAsync(_db.PtParametrosAnio.Where(x => x.AnioGravable == ag), ct)).FirstOrDefault();
+        if (p is null) { return (null, $"No hay par\u00e1metros para el AG {ag}."); }
+        return p.Version == version ? (p, null) : (null, Recargar);
+    }
+
+    /// <summary>
+    /// Trae los anos con su detalle, una consulta por tabla: un solo Include multiple multiplicaria las filas
+    /// (fuentes x festivos x jurisdicciones x tarifas). EF enlaza el detalle porque todo queda rastreado.
+    /// </summary>
+    private async Task<List<PtParametroAnio>> CompletosAsync(IQueryable<PtParametroAnio> q, CancellationToken ct)
+    {
+        var anios = await q.ToListAsync(ct);
+        var ids = anios.Select(p => p.Id).ToList();
+        await _db.PtParametroFuentes.Where(x => ids.Contains(x.ParametroAnioId)).LoadAsync(ct);
+        await _db.PtParametroFestivos.Where(x => ids.Contains(x.ParametroAnioId)).LoadAsync(ct);
+        await _db.PtParametroJurisdicciones.Where(x => ids.Contains(x.ParametroAnioId)).LoadAsync(ct);
+        await _db.PtParametroTarifas.Where(x => ids.Contains(x.ParametroAnioId)).LoadAsync(ct);
+        return anios;
+    }
+
+    private Task<PtParametroReapertura?> ReaperturaVigenteAsync(Guid parametroId, CancellationToken ct)
+        => _db.PtParametroReaperturas.FirstOrDefaultAsync(r => r.ParametroAnioId == parametroId && r.Estado != PtReaperturaEstado.Cerrada, ct);
+
+    private void Anotar(PtParametroAnio p, PtYoDto yo, string texto, bool edicion = true)
+    {
+        var ahora = _clock.GetUtcNow();
+        // Tocar la fila del ano aunque solo cambien festivos, tarifas o fuentes: el UPDATE compara la Version leida y
+        // rechaza a quien guardo sobre una vieja. No se usa la hora: dos cambios con la misma hora no marcarian la fila.
+        p.Version++;
+        _db.PtParametroCambios.Add(new PtParametroCambio
+        {
+            TenantId = p.TenantId,
+            ParametroAnioId = p.Id,
+            Ciclo = p.Ciclo,
+            EsEdicion = edicion,
+            UserId = yo.UserId,
+            UserNombre = yo.Nombre,
+            Fecha = ahora,
+            Texto = texto,
+        });
+    }
+
+    private async Task<PtResult> GuardarAsync(string mensaje, CancellationToken ct)
+    {
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+            return PtResult.Bien(mensaje);
+        }
+        catch (DbUpdateConcurrencyException) { return PtResult.Mal(Recargar); }
+    }
+
+    public static string RolTexto(PtRol? rol) => rol switch
+    {
+        PtRol.Metodologia => "metodolog\u00eda",
+        PtRol.Gerente => "gerente",
+        PtRol.Socio => "socio",
+        PtRol.Documentador => "documentador",
+        PtRol.Calidad => "calidad",
+        _ => "alguien sin rol en Precios de Transferencia",
+    };
+
+    private DateOnly Hoy()
+    {
+        try { return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(_clock.GetUtcNow(), "America/Bogota").DateTime); }
+        catch (TimeZoneNotFoundException) { return DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime.AddHours(-5)); }
+    }
+
+    private static string? Clip(string? s, int max)
+    {
+        var t = s?.Trim();
+        if (string.IsNullOrEmpty(t)) { return null; }
+        return t.Length > max ? t[..max] : t;
+    }
+}

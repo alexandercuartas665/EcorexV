@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-26 - ECOREX.transferencia.dev: Precios de Transferencia, parametros del ano gravable (ADR-0264, rama claude/kind-jackson-ff1981)
+
+- Ola 0 del modulo: UVT, topes, plazos, festivos, jurisdicciones, tarifas de sancion y version del formato, cada bloque con
+  su fuente y fecha de consulta. Un ano en Borrador no permite calcular; metodologia edita y el socio aprueba.
+- Reapertura con motivo, autorizacion del socio, fuente del cambio y vista del impacto. Pagina `/pt-parametros` con los
+  mismos identificadores de la maqueta, para correr alli sus casos simulados.
+- **Migracion dual** `AddPreciosTransferenciaParametros`: 8 tablas nuevas `pt_*`. Solo agrega. **Sin aplicar** a la base local.
+- El menu se activa por empresa con `ECOREX_MENU_PT=<TenantId>`; no entra en el arbol canonico.
+- Corregido en pruebas: dos cambios de detalle con la misma hora no subian la version del ano.
+- **Pruebas**: Application 3061, SuperAdmin 430 y 14 de integracion en PostgreSQL (parametros y aislamiento); formato en verde.
+- **Sin verificar**: la pantalla en el navegador y los casos simulados. El impacto de una reapertura da cero encargos hasta
+  que exista el modulo de la firma.
+- **Siguiente**: aplicar la migracion y abrir el 5312 con el visto bueno de la sesion coordinadora; despues, modulo de la firma.
+
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)
 
 - Pedido del usuario. Quien abre una maqueta por su enlace puede pulsar "Sugerir un cambio", tocar lo que quiere cambiar (o

@@ -776,6 +776,14 @@ if (string.Equals(Environment.GetEnvironmentVariable("ECOREX_SEED_CRM_CONCEPTOS"
     }
 }
 
+// ADR-0264: activa el menu de Precios de Transferencia en UNA empresa (ECOREX_MENU_PT=<TenantId>). Idempotente.
+if (Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_MENU_PT"), out var ptTenantId))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<DatabaseSeeder>().EnsurePreciosTransferenciaMenuAsync(ptTenantId);
+    app.Logger.LogWarning("[menu-pt] seccion Precios de Transferencia asegurada para el tenant {TenantId}", ptTenantId);
+}
+
 // Reorg del menu de Inventarios: los 5 catalogos pasan a un solo item "Configuracion"
 // (ECOREX_MENU_INVENTARIO=true). Idempotente. Existe porque la reconciliacion completa del menu
 // no corre cuando el dev apunta a una BD real (Ecorex:SkipDemoSeed).

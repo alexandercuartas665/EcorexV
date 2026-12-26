@@ -73,6 +73,15 @@ public interface IApplicationDbContext
     DbSet<MttoProgramacion> MttoProgramaciones => throw new NotSupportedException();
     DbSet<MttoActividad> MttoActividades => throw new NotSupportedException();
     DbSet<MttoMovimiento> MttoMovimientos => throw new NotSupportedException();
+    // ADR-0264: Precios de Transferencia, parametros del regimen por ano gravable.
+    DbSet<PtMiembro> PtMiembros => throw new NotSupportedException();
+    DbSet<PtParametroAnio> PtParametrosAnio => throw new NotSupportedException();
+    DbSet<PtParametroFuente> PtParametroFuentes => throw new NotSupportedException();
+    DbSet<PtParametroFestivo> PtParametroFestivos => throw new NotSupportedException();
+    DbSet<PtParametroJnc> PtParametroJurisdicciones => throw new NotSupportedException();
+    DbSet<PtParametroTarifa> PtParametroTarifas => throw new NotSupportedException();
+    DbSet<PtParametroCambio> PtParametroCambios => throw new NotSupportedException();
+    DbSet<PtParametroReapertura> PtParametroReaperturas => throw new NotSupportedException();
 
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();

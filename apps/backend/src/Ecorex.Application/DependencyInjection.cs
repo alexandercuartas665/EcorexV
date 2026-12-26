@@ -412,6 +412,8 @@ public static class DependencyInjection
         services.AddScoped<Mantenimientos.IMttoKitService, Mantenimientos.MttoKitService>();
         services.AddScoped<Mantenimientos.IMttoDocumentosService, Mantenimientos.MttoDocumentosService>();
         services.AddScoped<Mantenimientos.IMttoProgramacionDispatcher, Mantenimientos.MttoProgramacionDispatcher>();
+        // ADR-0264: Precios de Transferencia (parametros del regimen por ano gravable).
+        services.AddScoped<PreciosTransferencia.IPtParametrosService, PreciosTransferencia.PtParametrosService>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).

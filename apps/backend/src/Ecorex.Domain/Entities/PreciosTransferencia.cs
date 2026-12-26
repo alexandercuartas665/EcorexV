@@ -1,0 +1,184 @@
+using Ecorex.Domain.Common;
+
+namespace Ecorex.Domain.Entities;
+
+// =====================================================================================================
+// Modulo de PRECIOS DE TRANSFERENCIA (ADR-0264, ola 0): parametros del regimen por ano gravable, con su fuente,
+// aprobacion con segregacion y reapertura. Todas tenant-scoped (TenantId + filtro global), migracion dual.
+// Ninguna cifra legal vive en el codigo de calculo: se lee de aqui (reglas RN-PT-01, 02 y 111).
+// =====================================================================================================
+
+/// <summary>Rol de una persona dentro de la firma de PT. No reemplaza los permisos por modulo: los complementa.</summary>
+public enum PtRol
+{
+    /// <summary>T-MET: propone los parametros del ano y mantiene la metodologia.</summary>
+    Metodologia = 1,
+    /// <summary>T-GER: gerente del encargo.</summary>
+    Gerente = 2,
+    /// <summary>T-SOC: socio; aprueba parametros y emision.</summary>
+    Socio = 3,
+    /// <summary>T-DOC: documentador.</summary>
+    Documentador = 4,
+    /// <summary>T-QA: calidad.</summary>
+    Calidad = 5
+}
+
+/// <summary>Estado de los parametros de un ano gravable. Solo un ano Aprobado permite calcular obligaciones.</summary>
+public enum PtParametroEstado
+{
+    Borrador = 1,
+    Aprobado = 2
+}
+
+/// <summary>Bloque de parametros que comparte fuente normativa y fecha de consulta (RN-PT-02).</summary>
+public enum PtBloque
+{
+    Uvt = 1,
+    Topes = 2,
+    Plazos = 3,
+    Jnc = 4,
+    Formato1125 = 5,
+    Festivos = 6,
+    Tarifas = 7
+}
+
+/// <summary>Estado de una reapertura (RN-PT-111).</summary>
+public enum PtReaperturaEstado
+{
+    Solicitada = 1,
+    Abierta = 2,
+    Cerrada = 3
+}
+
+/// <summary>Persona de la firma con su rol de PT. Una persona tiene un solo rol por empresa.</summary>
+public sealed class PtMiembro : TenantEntity
+{
+    public Guid TenantUserId { get; set; }
+    public TenantUser? TenantUser { get; set; }
+    public PtRol Rol { get; set; }
+}
+
+/// <summary>Parametros del regimen para UN ano gravable. Un ano aprobado no se edita: se reabre.</summary>
+public sealed class PtParametroAnio : TenantEntity, IVersioned
+{
+    public int AnioGravable { get; set; }
+    public PtParametroEstado Estado { get; set; } = PtParametroEstado.Borrador;
+
+    public decimal Uvt { get; set; }
+    /// <summary>UVT con la que se liquidan las sanciones (puede ser la de otro ano).</summary>
+    public decimal UvtSancion { get; set; }
+
+    /// <summary>Topes en UVT.</summary>
+    public decimal TopePatrimonio { get; set; }
+    public decimal TopeIngresos { get; set; }
+    public decimal TopeTipoOperacion { get; set; }
+    public decimal TopeJnc { get; set; }
+    /// <summary>Umbral del informe pais por pais, en UVT de ingresos consolidados.</summary>
+    public decimal TopeCbc { get; set; }
+    public decimal SancionMinima { get; set; }
+
+    /// <summary>Dia habil en que vence el digito 1 (los demas digitos siguen en orden; el 0 es el ultimo).</summary>
+    public int DiaHabilInicial { get; set; }
+    /// <summary>Mes de vencimiento de DI, informe local y maestro, en el ano siguiente al gravable.</summary>
+    public int MesVencimiento { get; set; }
+    /// <summary>Dia habil de diciembre en que vence el pais por pais.</summary>
+    public int DiaHabilCbc { get; set; }
+
+    public string Version1125 { get; set; } = string.Empty;
+
+    /// <summary>Dias antes del vencimiento en que se avisa, de mayor a menor: "7,3,1" (RN-PT-24).</summary>
+    public string Recordatorios { get; set; } = "7,3,1";
+
+    /// <summary>Dias habiles que tiene el cliente para entregar sus insumos.</summary>
+    public int PlazoInsumos { get; set; }
+    public int PlazoCorreccion { get; set; }
+    /// <summary>Dias de atraso de un pendiente del cliente que ponen el semaforo en rojo.</summary>
+    public int AtrasoRojo { get; set; }
+    /// <summary>Holgura minima en dias; por debajo, semaforo amarillo.</summary>
+    public int HolguraAmarilla { get; set; }
+
+    /// <summary>Cambio una tarifa y aun no se escribe la norma que la respalda: bloquea la aprobacion.</summary>
+    public bool TarifasSinFuente { get; set; }
+
+    /// <summary>Vuelta de edicion: sube al reabrir. La segregacion mira solo a quien edito en la vuelta actual.</summary>
+    public int Ciclo { get; set; } = 1;
+
+    public Guid? AprobadoPorUserId { get; set; }
+    public string? AprobadoPor { get; set; }
+    public DateTimeOffset? AprobadoEn { get; set; }
+
+    /// <summary>Concurrencia optimista (ADR-0013): la sube el interceptor en cada UPDATE de esta fila.</summary>
+    public long Version { get; set; }
+
+    public ICollection<PtParametroFuente> Fuentes { get; set; } = new List<PtParametroFuente>();
+    public ICollection<PtParametroFestivo> Festivos { get; set; } = new List<PtParametroFestivo>();
+    public ICollection<PtParametroJnc> Jurisdicciones { get; set; } = new List<PtParametroJnc>();
+    public ICollection<PtParametroTarifa> Tarifas { get; set; } = new List<PtParametroTarifa>();
+}
+
+/// <summary>Fuente normativa y fecha de consulta de un bloque de parametros.</summary>
+public sealed class PtParametroFuente : TenantEntity
+{
+    public Guid ParametroAnioId { get; set; }
+    public PtParametroAnio? ParametroAnio { get; set; }
+    public PtBloque Bloque { get; set; }
+    public string Fuente { get; set; } = string.Empty;
+    public DateOnly? ConsultadaEl { get; set; }
+}
+
+/// <summary>Festivo del ano en que vencen las obligaciones (ano gravable + 1).</summary>
+public sealed class PtParametroFestivo : TenantEntity
+{
+    public Guid ParametroAnioId { get; set; }
+    public PtParametroAnio? ParametroAnio { get; set; }
+    public DateOnly Fecha { get; set; }
+}
+
+/// <summary>Jurisdiccion no cooperante, de baja o nula imposicion, vigente para el ano gravable.</summary>
+public sealed class PtParametroJnc : TenantEntity
+{
+    public Guid ParametroAnioId { get; set; }
+    public PtParametroAnio? ParametroAnio { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+}
+
+/// <summary>Tarifa (en %) o tope (en UVT) de una conducta sancionable; la clave es estable (ver PtTarifas).</summary>
+public sealed class PtParametroTarifa : TenantEntity
+{
+    public Guid ParametroAnioId { get; set; }
+    public PtParametroAnio? ParametroAnio { get; set; }
+    public string Clave { get; set; } = string.Empty;
+    public decimal Valor { get; set; }
+}
+
+/// <summary>Bitacora de los parametros. Solo se agrega: no se edita ni se borra.</summary>
+public sealed class PtParametroCambio : TenantEntity
+{
+    public Guid ParametroAnioId { get; set; }
+    public PtParametroAnio? ParametroAnio { get; set; }
+    public int Ciclo { get; set; }
+    /// <summary>True si cambio un parametro (cuenta para la segregacion); false si es un paso del proceso.</summary>
+    public bool EsEdicion { get; set; }
+    public Guid UserId { get; set; }
+    public string UserNombre { get; set; } = string.Empty;
+    public DateTimeOffset Fecha { get; set; }
+    public string Texto { get; set; } = string.Empty;
+}
+
+/// <summary>Reapertura de un ano aprobado: la pide metodologia y la autoriza el socio.</summary>
+public sealed class PtParametroReapertura : TenantEntity
+{
+    public Guid ParametroAnioId { get; set; }
+    public PtParametroAnio? ParametroAnio { get; set; }
+    public PtReaperturaEstado Estado { get; set; } = PtReaperturaEstado.Solicitada;
+    public string Motivo { get; set; } = string.Empty;
+    public string? FuenteCambio { get; set; }
+    public Guid PedidaPorUserId { get; set; }
+    public string PedidaPor { get; set; } = string.Empty;
+    public DateTimeOffset PedidaEn { get; set; }
+    public string? AutorizadaPor { get; set; }
+    public DateTimeOffset? AutorizadaEn { get; set; }
+    /// <summary>Cuando se vio el impacto. Se limpia si despues cambia un parametro: hay que verlo de nuevo.</summary>
+    public DateTimeOffset? ImpactoVistoEn { get; set; }
+    public DateTimeOffset? CerradaEn { get; set; }
+}

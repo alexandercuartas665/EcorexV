@@ -3353,9 +3353,19 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Historicos", "pronosticos/historicos"),
         ], cancellationToken);
 
-    private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken)
+    /// <summary>
+    /// Seccion "Precios de Transferencia" (ADR-0264) SOLO en la empresa indicada: el modulo se activa empresa por empresa,
+    /// no viene en el arbol canonico. Idempotente.
+    /// </summary>
+    public Task EnsurePreciosTransferenciaMenuAsync(Guid tenantId, CancellationToken cancellationToken = default)
+        => EnsureMenuSectionAsync("pt-sec", "Precios de Transferencia", "briefcase",
+        [
+            ("Parametros del ano gravable", "pt-parametros"),
+        ], cancellationToken, tenantId);
+
+    private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken, Guid? soloTenant = null)
     {
-        var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
+        var views = await _db.MenuViews.IgnoreQueryFilters().Where(v => soloTenant == null || v.TenantId == soloTenant).OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
         foreach (var view in views)
         {
             var faltan = new List<(string Name, string Route)>();

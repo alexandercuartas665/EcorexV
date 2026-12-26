@@ -416,6 +416,15 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
     public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
     public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
+    // ADR-0264: Precios de Transferencia.
+    public DbSet<PtMiembro> PtMiembros => Set<PtMiembro>();
+    public DbSet<PtParametroAnio> PtParametrosAnio => Set<PtParametroAnio>();
+    public DbSet<PtParametroFuente> PtParametroFuentes => Set<PtParametroFuente>();
+    public DbSet<PtParametroFestivo> PtParametroFestivos => Set<PtParametroFestivo>();
+    public DbSet<PtParametroJnc> PtParametroJurisdicciones => Set<PtParametroJnc>();
+    public DbSet<PtParametroTarifa> PtParametroTarifas => Set<PtParametroTarifa>();
+    public DbSet<PtParametroCambio> PtParametroCambios => Set<PtParametroCambio>();
+    public DbSet<PtParametroReapertura> PtParametroReaperturas => Set<PtParametroReapertura>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4543,6 +4552,73 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.RegistradoPor).HasMaxLength(150);
             b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0264: Precios de Transferencia. Las filas de detalle viven con su ano (Cascade); el usuario no se arrastra.
+        modelBuilder.Entity<PtMiembro>(b =>
+        {
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.TenantUserId }).IsUnique();
+            b.HasOne(x => x.TenantUser).WithMany().HasForeignKey(x => x.TenantUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtParametroAnio>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Uvt).HasPrecision(18, 2);
+            b.Property(x => x.UvtSancion).HasPrecision(18, 2);
+            b.Property(x => x.TopePatrimonio).HasPrecision(18, 2);
+            b.Property(x => x.TopeIngresos).HasPrecision(18, 2);
+            b.Property(x => x.TopeTipoOperacion).HasPrecision(18, 2);
+            b.Property(x => x.TopeJnc).HasPrecision(18, 2);
+            b.Property(x => x.TopeCbc).HasPrecision(18, 2);
+            b.Property(x => x.SancionMinima).HasPrecision(18, 2);
+            b.Property(x => x.Version1125).HasMaxLength(80).IsRequired();
+            b.Property(x => x.Recordatorios).HasMaxLength(60).IsRequired();
+            b.Property(x => x.AprobadoPor).HasMaxLength(200);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.AnioGravable }).IsUnique();
+        });
+        modelBuilder.Entity<PtParametroFuente>(b =>
+        {
+            b.Property(x => x.Bloque).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Fuente).HasMaxLength(300).IsRequired();
+            b.HasIndex(x => new { x.ParametroAnioId, x.Bloque }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Fuentes).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroFestivo>(b =>
+        {
+            b.HasIndex(x => new { x.ParametroAnioId, x.Fecha }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Festivos).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroJnc>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.HasIndex(x => new { x.ParametroAnioId, x.Nombre }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Jurisdicciones).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroTarifa>(b =>
+        {
+            b.Property(x => x.Clave).HasMaxLength(30).IsRequired();
+            b.Property(x => x.Valor).HasPrecision(18, 6);
+            b.HasIndex(x => new { x.ParametroAnioId, x.Clave }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Tarifas).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroCambio>(b =>
+        {
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Texto).HasMaxLength(700).IsRequired();
+            b.HasIndex(x => new { x.ParametroAnioId, x.Fecha });
+            b.HasOne(x => x.ParametroAnio).WithMany().HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroReapertura>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.FuenteCambio).HasMaxLength(300);
+            b.Property(x => x.PedidaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.AutorizadaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.ParametroAnioId, x.Estado });
+            b.HasOne(x => x.ParametroAnio).WithMany().HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y

@@ -1,0 +1,669 @@
+@* Estudio de contenido - pestana Anuncios (ADR-0265): promociones pagadas en Meta de publicaciones ya publicadas en
+   Facebook o Instagram. "Promocionar" valida, simula (muestra las llamadas sin enviar) y crea TODO EN PAUSA; solo
+   gasta tras "Aprobar y activar" (permiso Eliminar del Estudio, el mas alto). Cifras (gasto, alcance, clics,
+   resultados) sincronizadas cada 30 min o con "Actualizar". ECOREX no maneja dinero: paga la cuenta publicitaria.
+   Solo ASCII. *@
+@using Ecorex.Application.Marketing
+@using Ecorex.Domain.Entities
+@inject IServiceScopeFactory ScopeFactory
+
+<div class="mk-filters" style="justify-content:space-between;">
+    <div class="mk-muted" style="max-width:760px;">
+        Promociona en Facebook o Instagram lo que ya publicaste. ECOREX crea la promocion <strong>en pausa</strong> y solo
+        empieza a gastar cuando alguien con permiso la aprueba. Meta cobra a la cuenta publicitaria de la empresa; ECOREX no
+        maneja dinero. Las cifras se actualizan cada 30 minutos.
+    </div>
+    <div class="mk-actions">
+        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="SincronizarAsync"><i class="fa-solid fa-rotate @(_sincronizando ? "fa-spin" : null)"></i> Actualizar</button>
+        @if (CanEdit && _cuentas.Count > 0)
+        {
+            <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="() => AbrirPromocionarAsync(null)"><i class="fa-solid fa-rectangle-ad"></i> Promocionar</button>
+        }
+    </div>
+</div>
+
+@if (_cargando)
+{
+    <div class="mk-muted">Cargando promociones...</div>
+}
+else if (_cuentas.Count == 0)
+{
+    <div class="mk-empty">
+        Aun no hay una cuenta publicitaria de Meta conectada. Conectala en la pestana <strong>Conexiones</strong>
+        &rarr; "Conectar red" &rarr; "Cuenta publicitaria de Meta".
+    </div>
+}
+else if (_campanas.Count == 0)
+{
+    <div class="mk-empty">
+        No hay promociones. Pulsa "Promocionar" o, en la pestana Publicaciones, el boton "Promocionar" de una publicacion de
+        Facebook o Instagram.
+    </div>
+}
+else
+{
+    <div class="mk-meta-grid">
+        @foreach (var c in _campanas)
+        {
+            var camp = c;
+            <div class="mk-meta-card @(camp.Estado is MarketingAdCampaignStatus.Fallida or MarketingAdCampaignStatus.Rechazada ? "paused" : null)">
+                <div class="mk-meta-head">
+                    <i class="@(camp.Canal == MarketingChannel.Instagram ? "fa-brands fa-instagram" : "fa-brands fa-facebook")" style="font-size:20px;color:@(camp.Canal == MarketingChannel.Instagram ? "#d62976" : "#1877F2");"></i>
+                    <div style="min-width:0;">
+                        <div class="mk-meta-name" title="@camp.Titulo">@camp.Titulo</div>
+                        <div class="mk-muted">@camp.CuentaNombre - @Objetivo(camp.Objetivo)</div>
+                    </div>
+                    <span class="mk-tag @ClaseEstado(camp.Estado)" style="margin-left:auto;">@EstadoTexto(camp.Estado)</span>
+                </div>
+
+                <div class="mk-ad-kpis">
+                    <div><span>Gastado</span><strong>@MetaAdsRules.Formato(camp.Gasto, camp.Moneda)</strong></div>
+                    <div><span>Alcance</span><strong>@Cifra(camp.Alcance)</strong></div>
+                    <div><span>Clics</span><strong>@Cifra(camp.Clics)</strong></div>
+                    <div><span>@ResultadoNombre(camp.Objetivo)</span><strong>@Cifra(camp.Resultados)</strong></div>
+                    <div><span>Costo por resultado</span><strong>@(camp.CostoPorResultado is decimal cr ? MetaAdsRules.Formato(Math.Round(cr, 2), camp.Moneda) : "-")</strong></div>
+                </div>
+
+                @if (camp.GastoMaximo is decimal max && max > 0)
+                {
+                    var pct = (int)Math.Clamp(camp.Gasto / max * 100m, 0m, 100m);
+                    <div class="mk-ad-bar" title="Gastado frente al maximo posible de la promocion"><span style="width:@(pct)%"></span></div>
+                }
+
+                <div class="mk-meta-rule">
+                    @(camp.PresupuestoTipo == MarketingAdBudgetType.Diario ? "Hasta " + MetaAdsRules.Formato(camp.Presupuesto, camp.Moneda) + " por dia" : MetaAdsRules.Formato(camp.Presupuesto, camp.Moneda) + " en total"),
+                    del @Local(camp.InicioUtc).ToString("dd/MM/yyyy HH:mm") @(camp.FinUtc is DateTimeOffset f ? "al " + Local(f).ToString("dd/MM/yyyy HH:mm") : "sin fecha de fin").
+                    Publico: @camp.PublicoTexto.
+                </div>
+                <div class="mk-card-meta">
+                    <span class="mk-tag">@camp.EstadoMetaTexto</span>
+                    @if (camp.Permalink is not null)
+                    {
+                        <a class="mk-tag" href="@camp.Permalink" target="_blank" rel="noopener noreferrer">Ver publicacion <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:9px;"></i></a>
+                    }
+                </div>
+                @if (camp.MotivoRechazo is not null && camp.Estado == MarketingAdCampaignStatus.Rechazada)
+                {
+                    <div class="mk-meta-paused"><i class="fa-solid fa-ban"></i> Meta la rechazo: @camp.MotivoRechazo</div>
+                }
+                @if (camp.Error is not null)
+                {
+                    <div class="mk-meta-paused"><i class="fa-solid fa-triangle-exclamation"></i> @camp.Error</div>
+                }
+                <div class="mk-muted">
+                    Creada por @(camp.CreatedByName ?? "-") el @Local(camp.CreatedAt).ToString("dd/MM/yyyy HH:mm")@(camp.AprobadaPorNombre is not null && camp.AprobadaAtUtc is DateTimeOffset ap ? $"; aprobada por {camp.AprobadaPorNombre} el {Local(ap):dd/MM/yyyy HH:mm}" : null)@(camp.CifrasAtUtc is DateTimeOffset ca ? $"; cifras de {Local(ca):dd/MM HH:mm}" : null).
+                </div>
+
+                <div class="mk-meta-actions">
+                    @if (camp.Estado is MarketingAdCampaignStatus.Borrador or MarketingAdCampaignStatus.Fallida && CanEdit)
+                    {
+                        <button class="btn btn-sm btn-outline-primary" disabled="@_busy" @onclick="() => ReintentarAsync(camp.Id)"><i class="fa-solid fa-rotate-right"></i> Reintentar</button>
+                        <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => DescartarAsync(camp.Id)">Descartar</button>
+                    }
+                    @if (camp.Estado == MarketingAdCampaignStatus.PendienteAprobacion)
+                    {
+                        @if (CanApprove)
+                        {
+                            <button class="btn btn-sm btn-success" disabled="@_busy" @onclick="() => AbrirAprobar(camp)"><i class="fa-solid fa-circle-check"></i> Aprobar y activar</button>
+                        }
+                        else
+                        {
+                            <span class="mk-muted" style="align-self:center;">Espera aprobacion (permiso Eliminar del Estudio de contenido).</span>
+                        }
+                        @if (CanEdit)
+                        {
+                            <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => DescartarAsync(camp.Id)">Descartar</button>
+                        }
+                    }
+                    @if (camp.Estado == MarketingAdCampaignStatus.Activa && CanEdit)
+                    {
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => PausarAsync(camp.Id)"><i class="fa-solid fa-pause"></i> Pausar</button>
+                    }
+                    @if (camp.Estado == MarketingAdCampaignStatus.Pausada && CanApprove)
+                    {
+                        <button class="btn btn-sm btn-outline-success" disabled="@_busy" @onclick="() => ReanudarAsync(camp.Id)"><i class="fa-solid fa-play"></i> Reanudar</button>
+                    }
+                    @if (camp.Estado is MarketingAdCampaignStatus.Activa or MarketingAdCampaignStatus.Pausada or MarketingAdCampaignStatus.Rechazada && CanEdit)
+                    {
+                        @if (_confirmarFin == camp.Id)
+                        {
+                            <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="() => FinalizarAsync(camp.Id)">Confirmar</button>
+                            <button class="btn btn-sm btn-link" @onclick="() => _confirmarFin = null">Cancelar</button>
+                        }
+                        else
+                        {
+                            <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => _confirmarFin = camp.Id"><i class="fa-solid fa-flag-checkered"></i> Finalizar</button>
+                        }
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@if (_form is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:640px;">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-rectangle-ad"></i> Promocionar publicacion</h3>
+                <button class="modal-close" @onclick="CerrarForm">&times;</button>
+            </div>
+            <div class="modal-body">
+                @if (_promocionables.Count == 0)
+                {
+                    <div class="mk-empty">No hay publicaciones de Facebook o Instagram para promocionar (de los ultimos 6 meses, del muro o reels).</div>
+                }
+                else
+                {
+                    <label class="form-label">Publicacion</label>
+                    <select class="form-control form-control-sm" value="@_form.PublicacionId" @onchange="CambiarPublicacion">
+                        <option value="">Elige una publicacion...</option>
+                        @foreach (var p in _promocionables)
+                        {
+                            <option value="@p.PublicationId">@(p.Canal == MarketingChannel.Instagram ? "Instagram" : "Facebook") - @p.Titulo (@p.Cuenta@(p.PublicadaAtUtc is DateTimeOffset pa ? ", " + Local(pa).ToString("dd/MM") : null))@(p.Promociones > 0 ? " - ya promocionada" : null)</option>
+                        }
+                    </select>
+
+                    <div class="mk-meta-form" style="margin-top:10px;">
+                        <label>Cuenta publicitaria
+                            <select class="form-control form-control-sm" @bind="_form.CuentaId" @bind:after="LimpiarSimulacion">
+                                @foreach (var a in _cuentas)
+                                {
+                                    <option value="@a.Id">@a.Nombre (@a.Moneda)@(a.Activa ? null : " - " + (a.Pausada ? "pausada" : a.EstadoTexto))</option>
+                                }
+                            </select>
+                        </label>
+                        <label>Objetivo
+                            <select class="form-control form-control-sm" @bind="_form.Objetivo" @bind:after="LimpiarSimulacion">
+                                <option value="@MarketingAdObjective.Alcance">Alcance: llegar a mas personas</option>
+                                <option value="@MarketingAdObjective.Interaccion">Interaccion: reacciones y comentarios</option>
+                                <option value="@MarketingAdObjective.Trafico" disabled="@(!PubElegida?.TieneEnlace ?? true)">Visitas al enlace@(PubElegida?.TieneEnlace == true ? null : " (la publicacion no tiene enlace)")</option>
+                            </select>
+                        </label>
+                        <label>Presupuesto
+                            <select class="form-control form-control-sm" @bind="_form.Tipo" @bind:after="LimpiarSimulacion">
+                                <option value="@MarketingAdBudgetType.Diario">Por dia</option>
+                                <option value="@MarketingAdBudgetType.Total">Total de la promocion</option>
+                            </select>
+                        </label>
+                        <label>Monto en @(CuentaElegida?.Moneda ?? "-")
+                            <input class="form-control form-control-sm" type="number" min="0" step="any" @bind="_form.Monto" @bind:after="LimpiarSimulacion" />
+                        </label>
+                        <label>Empieza
+                            <input class="form-control form-control-sm" type="datetime-local" @bind="_form.Inicio" @bind:after="LimpiarSimulacion" />
+                        </label>
+                        <label>Termina @(_form.Tipo == MarketingAdBudgetType.Diario ? "(opcional)" : null)
+                            <input class="form-control form-control-sm" type="datetime-local" @bind="_form.Fin" @bind:after="LimpiarSimulacion" />
+                        </label>
+                        <label>Edad desde
+                            <input class="form-control form-control-sm" type="number" min="18" max="65" @bind="_form.EdadMin" @bind:after="LimpiarSimulacion" />
+                        </label>
+                        <label>Hasta (65 = 65 o mas)
+                            <input class="form-control form-control-sm" type="number" min="18" max="65" @bind="_form.EdadMax" @bind:after="LimpiarSimulacion" />
+                        </label>
+                        <label>Genero
+                            <select class="form-control form-control-sm" @bind="_form.Genero" @bind:after="LimpiarSimulacion">
+                                <option value="0">Todos</option>
+                                <option value="2">Mujeres</option>
+                                <option value="1">Hombres</option>
+                            </select>
+                        </label>
+                        <label>Paises (codigos, ej. CO, EC)
+                            <input class="form-control form-control-sm" @bind="_form.Paises" @bind:after="LimpiarSimulacion" placeholder="CO" />
+                        </label>
+                    </div>
+
+                    <label class="form-label" style="margin-top:10px;">Ciudades (opcional; si eliges ciudades, el anuncio se muestra solo ahi)</label>
+                    <div style="display:flex;gap:6px;">
+                        <input class="form-control form-control-sm" @bind="_ciudadBuscar" placeholder="Ej. Cali" @onkeyup="CiudadTecla" />
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="BuscarCiudadesAsync"><i class="fa-solid fa-magnifying-glass"></i></button>
+                    </div>
+                    @if (_ciudadesHalladas.Count > 0)
+                    {
+                        <div class="mk-card-meta" style="margin-top:6px;">
+                            @foreach (var ch in _ciudadesHalladas)
+                            {
+                                var ciudad = ch;
+                                <button class="mk-tag" style="cursor:pointer;border:none;" @onclick="() => AgregarCiudad(ciudad)"><i class="fa-solid fa-plus" style="font-size:9px;"></i> @ciudad.Nombre@(ciudad.Region is null ? null : ", " + ciudad.Region)</button>
+                            }
+                        </div>
+                    }
+                    @if (_form.Ciudades.Count > 0)
+                    {
+                        <div class="mk-card-meta" style="margin-top:6px;">
+                            @foreach (var ce in _form.Ciudades.ToList())
+                            {
+                                var ciudad = ce;
+                                <span class="mk-tag sched">@ciudad.Nombre <a href="javascript:void(0)" @onclick="() => QuitarCiudad(ciudad)" style="margin-left:4px;">&times;</a></span>
+                            }
+                        </div>
+                    }
+
+                    @if (_sim is not null)
+                    {
+                        @if (_sim.Ok)
+                        {
+                            <div class="alert alert-info py-2" style="margin-top:12px;font-size:12.5px;">@_sim.Resumen</div>
+                            @if (_sim.AvisoSalud)
+                            {
+                                <div class="alert alert-warning py-2" style="font-size:12.5px;">El texto parece prometer resultados de salud. Meta suele rechazar esos anuncios: revisalo antes de aprobar.</div>
+                            }
+                            <details>
+                                <summary class="mk-muted" style="cursor:pointer;">Ver las llamadas que se harian a Meta</summary>
+                                <div class="mk-sim">@string.Join("\n\n", _sim.Llamadas)</div>
+                            </details>
+                        }
+                        else
+                        {
+                            <div class="text-danger" style="margin-top:10px;font-size:12.5px;">@_sim.Error</div>
+                        }
+                    }
+                    @if (_formError is not null)
+                    {
+                        <div class="text-danger" style="margin-top:10px;font-size:12.5px;">@_formError</div>
+                    }
+                }
+            </div>
+            <div class="modal-foot">
+                <span class="mk-muted" style="flex:1;font-size:12px;">Se crea en pausa: no gasta hasta que se apruebe.</span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="CerrarForm">Cancelar</button>
+                <button class="btn btn-sm btn-outline-primary" disabled="@(_busy || PubElegida is null)" @onclick="SimularAsync">Simular</button>
+                <button class="btn btn-sm btn-primary" disabled="@(_busy || PubElegida is null)" @onclick="CrearAsync">@(_busy ? "Creando..." : "Crear en pausa")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_aprobar is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:520px;">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-circle-check"></i> Aprobar y activar</h3>
+                <button class="modal-close" @onclick="() => _aprobar = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="font-size:13.5px;line-height:1.5;">
+                    <strong>@_aprobar.Titulo</strong> (@(_aprobar.Canal == MarketingChannel.Instagram ? "Instagram" : "Facebook")) en la cuenta
+                    <strong>@_aprobar.CuentaNombre</strong>.<br />
+                    Gastara @(_aprobar.PresupuestoTipo == MarketingAdBudgetType.Diario ? "hasta " + MetaAdsRules.Formato(_aprobar.Presupuesto, _aprobar.Moneda) + " por dia" : "hasta " + MetaAdsRules.Formato(_aprobar.Presupuesto, _aprobar.Moneda) + " en total")
+                    @(_aprobar.GastoMaximo is decimal gm ? "(maximo " + MetaAdsRules.Formato(gm, _aprobar.Moneda) + ")" : "(sin fecha de fin: gasta cada dia hasta que la pauses)"),
+                    del @Local(_aprobar.InicioUtc).ToString("dd/MM/yyyy HH:mm") @(_aprobar.FinUtc is DateTimeOffset af ? "al " + Local(af).ToString("dd/MM/yyyy HH:mm") : null).<br />
+                    Objetivo: @Objetivo(_aprobar.Objetivo). Publico: @_aprobar.PublicoTexto.
+                </div>
+                <div class="form-check" style="margin-top:12px;">
+                    <input class="form-check-input" type="checkbox" id="mkadok" @bind="_aprobarEntiendo" />
+                    <label class="form-check-label" for="mkadok">Entiendo que Meta cobrara este gasto a la cuenta publicitaria de la empresa.</label>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _aprobar = null">Cancelar</button>
+                <button class="btn btn-sm btn-success" disabled="@(_busy || !_aprobarEntiendo)" @onclick="AprobarAsync">Aprobar y activar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid TenantId { get; set; }
+    [Parameter] public Guid UserId { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    /// <summary>Aprobar gasto (activar o reanudar): permiso Eliminar del Estudio de contenido.</summary>
+    [Parameter] public bool CanApprove { get; set; }
+    [Parameter] public TimeZoneInfo Tz { get; set; } = TimeZoneInfo.Utc;
+    /// <summary>Publicacion a promocionar (boton "Promocionar" de la pestana Publicaciones): abre el formulario.</summary>
+    [Parameter] public Guid? Promocionar { get; set; }
+    [Parameter] public EventCallback OnPromocionAtendida { get; set; }
+    [Parameter] public EventCallback<(string Msg, bool Error)> OnMensaje { get; set; }
+
+    private sealed class PromoForm
+    {
+        public string PublicacionId { get; set; } = string.Empty;
+        public Guid CuentaId { get; set; }
+        public MarketingAdObjective Objetivo { get; set; } = MarketingAdObjective.Alcance;
+        public MarketingAdBudgetType Tipo { get; set; } = MarketingAdBudgetType.Diario;
+        public decimal? Monto { get; set; }
+        public DateTime? Inicio { get; set; }
+        public DateTime? Fin { get; set; }
+        public int EdadMin { get; set; } = 18;
+        public int EdadMax { get; set; } = 65;
+        public int Genero { get; set; }
+        public string? Paises { get; set; } = "CO";
+        public List<MetaAdsCiudad> Ciudades { get; } = new();
+    }
+
+    private bool _cargando = true;
+    private bool _busy;
+    private bool _sincronizando;
+    private Guid? _promoAtendida;
+    private List<MetaAdAccountDto> _cuentas = new();
+    private List<MetaAdCampaignDto> _campanas = new();
+    private List<MetaPromocionableDto> _promocionables = new();
+    private PromoForm? _form;
+    private string? _formError;
+    private SimulacionAdsDto? _sim;
+    private string? _ciudadBuscar;
+    private List<MetaCiudadDto> _ciudadesHalladas = new();
+    private MetaAdCampaignDto? _aprobar;
+    private bool _aprobarEntiendo;
+
+    private MetaPromocionableDto? PubElegida
+        => Guid.TryParse(_form?.PublicacionId, out var id) ? _promocionables.FirstOrDefault(x => x.PublicationId == id) : null;
+
+    private MetaAdAccountDto? CuentaElegida => _form is null ? null : _cuentas.FirstOrDefault(x => x.Id == _form.CuentaId);
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudieron cargar las promociones.", true);
+        }
+        _cargando = false;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Promocionar is Guid pub && pub != _promoAtendida && CanEdit)
+        {
+            _promoAtendida = pub;
+            if (_cargando)
+            {
+                try { await RecargarAsync(); } catch (Exception) { /* se reporta abajo */ }
+                _cargando = false;
+            }
+            if (_cuentas.Count == 0)
+            {
+                await Avisar("Primero conecta una cuenta publicitaria de Meta en la pestana Conexiones.", true);
+            }
+            else
+            {
+                await AbrirPromocionarAsync(pub);
+            }
+            await OnPromocionAtendida.InvokeAsync();
+        }
+    }
+
+    private async Task<T> Run<T>(Func<IMetaAdsService, Task<T>> f)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<IMetaAdsService>());
+    }
+
+    private async Task RecargarAsync()
+    {
+        _cuentas = (await Run(s => s.ListarCuentasAsync())).ToList();
+        _campanas = (await Run(s => s.ListarAsync())).ToList();
+    }
+
+    private Task Avisar(string msg, bool error = false) => OnMensaje.InvokeAsync((msg, error));
+
+    private async Task OpAsync(Func<IMetaAdsService, Task<MarketingResult>> f, string ok)
+    {
+        _busy = true;
+        try
+        {
+            var r = await Run(f);
+            if (!r.Ok) { await Avisar(r.Error ?? "No se pudo completar la operacion.", true); }
+            else { await Avisar(ok); }
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudo completar la operacion. Intenta de nuevo.", true);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task ReintentarAsync(Guid id) => OpAsync(s => s.ReintentarCreacionAsync(id), "Promocion creada en Meta en pausa. Falta aprobarla.");
+
+    private Task DescartarAsync(Guid id) => OpAsync(s => s.DescartarAsync(id), "Promocion descartada. No gasto nada.");
+
+    private Task PausarAsync(Guid id) => OpAsync(s => s.PausarAsync(id), "Promocion pausada en Meta: deja de gastar.");
+
+    private Task ReanudarAsync(Guid id) => OpAsync(s => s.ReanudarAsync(id), "Promocion reanudada: vuelve a gastar.");
+
+    private Task FinalizarAsync(Guid id)
+    {
+        _confirmarFin = null;
+        return OpAsync(s => s.FinalizarAsync(id), "Promocion finalizada: quedo detenida y archivada en Meta.");
+    }
+
+    private Guid? _confirmarFin;
+
+    private async Task SincronizarAsync()
+    {
+        _busy = true;
+        _sincronizando = true;
+        try
+        {
+            var n = await Run(s => s.SincronizarAhoraAsync());
+            await RecargarAsync();
+            await Avisar(n == 0 ? "No hay promociones corriendo que actualizar." : $"Cifras actualizadas ({n}). Meta puede tardar algunas horas en consolidarlas.");
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudieron traer las cifras de Meta. Intenta de nuevo.", true);
+        }
+        finally
+        {
+            _busy = false;
+            _sincronizando = false;
+        }
+    }
+
+    private async Task AbrirPromocionarAsync(Guid? publicacion)
+    {
+        _formError = null;
+        _sim = null;
+        _ciudadesHalladas = new();
+        _ciudadBuscar = null;
+        try
+        {
+            _promocionables = (await Run(s => s.PromocionablesAsync())).ToList();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudieron cargar las publicaciones.", true);
+            return;
+        }
+        var ahora = TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, Tz).DateTime;
+        var inicio = new DateTime(ahora.Year, ahora.Month, ahora.Day, ahora.Hour, 0, 0).AddHours(1);
+        var cuenta = _cuentas.FirstOrDefault(x => x.Activa) ?? _cuentas.FirstOrDefault();
+        _form = new PromoForm
+        {
+            PublicacionId = publicacion is Guid p && _promocionables.Any(x => x.PublicationId == p) ? p.ToString() : string.Empty,
+            CuentaId = cuenta?.Id ?? Guid.Empty,
+            Inicio = inicio,
+            Fin = inicio.AddDays(7),
+            Monto = cuenta is null ? null : MetaAdsRules.Offset(cuenta.Moneda) == 1 ? 20000m : 5m
+        };
+        if (publicacion is Guid p2 && _form.PublicacionId.Length == 0)
+        {
+            _formError = "Esa publicacion no se puede promocionar (debe estar publicada en Facebook o Instagram, en el muro o como reel).";
+        }
+    }
+
+    private void CerrarForm()
+    {
+        _form = null;
+        _sim = null;
+    }
+
+    private void CambiarPublicacion(ChangeEventArgs e)
+    {
+        if (_form is null) { return; }
+        _form.PublicacionId = e.Value?.ToString() ?? string.Empty;
+        if (_form.Objetivo == MarketingAdObjective.Trafico && PubElegida?.TieneEnlace != true) { _form.Objetivo = MarketingAdObjective.Alcance; }
+        LimpiarSimulacion();
+    }
+
+    private void LimpiarSimulacion()
+    {
+        _sim = null;
+        _formError = null;
+    }
+
+    private void CiudadTecla(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") { _ = BuscarCiudadesAsync(); }
+    }
+
+    private async Task BuscarCiudadesAsync()
+    {
+        if (_form is null || string.IsNullOrWhiteSpace(_ciudadBuscar) || _form.CuentaId == Guid.Empty) { return; }
+        var texto = _ciudadBuscar.Trim();
+        var pais = (_form.Paises ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        try
+        {
+            _ciudadesHalladas = (await Run(s => s.BuscarCiudadesAsync(_form.CuentaId, texto, pais))).ToList();
+            if (_ciudadesHalladas.Count == 0) { _formError = "Meta no encontro esa ciudad."; }
+        }
+        catch (Exception)
+        {
+            _formError = "No se pudo buscar la ciudad.";
+        }
+        StateHasChanged();
+    }
+
+    private void AgregarCiudad(MetaCiudadDto c)
+    {
+        if (_form is null || _form.Ciudades.Any(x => x.Key == c.Key)) { return; }
+        _form.Ciudades.Add(new MetaAdsCiudad(c.Key, c.Nombre, c.Region, c.Pais));
+        _ciudadesHalladas = new();
+        _ciudadBuscar = null;
+        LimpiarSimulacion();
+    }
+
+    private void QuitarCiudad(MetaAdsCiudad c)
+    {
+        _form?.Ciudades.Remove(c);
+        LimpiarSimulacion();
+    }
+
+    private PromocionarRequest? ArmarPedido()
+    {
+        if (_form is null) { return null; }
+        _formError = null;
+        if (PubElegida is not { } pub) { _formError = "Elige la publicacion."; return null; }
+        if (_form.CuentaId == Guid.Empty) { _formError = "Elige la cuenta publicitaria."; return null; }
+        if (_form.Monto is not decimal monto || monto <= 0) { _formError = "Escribe el monto."; return null; }
+        if (_form.Inicio is not DateTime ini) { _formError = "Escribe cuando empieza."; return null; }
+        var paises = (_form.Paises ?? string.Empty).Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => x.ToUpperInvariant()).Distinct().ToList();
+        var publico = new MetaAdsPublico(paises, _form.Ciudades.ToList(), _form.EdadMin, _form.EdadMax, _form.Genero);
+        return new PromocionarRequest(pub.PublicationId, _form.CuentaId, _form.Objetivo, _form.Tipo, monto, AUtc(ini),
+            _form.Fin is DateTime fin ? AUtc(fin) : null, publico);
+    }
+
+    private DateTimeOffset AUtc(DateTime local)
+    {
+        var dt = DateTime.SpecifyKind(local, DateTimeKind.Unspecified);
+        return new DateTimeOffset(dt, Tz.GetUtcOffset(dt)).ToUniversalTime();
+    }
+
+    private async Task SimularAsync()
+    {
+        var req = ArmarPedido();
+        if (req is null) { return; }
+        _busy = true;
+        try
+        {
+            _sim = await Run(s => s.SimularAsync(req));
+        }
+        catch (Exception)
+        {
+            _formError = "No se pudo simular. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task CrearAsync()
+    {
+        var req = ArmarPedido();
+        if (req is null) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Run(s => s.CrearAsync(req));
+            if (!r.Ok) { _formError = r.Error; await RecargarAsync(); return; }
+            _form = null;
+            _sim = null;
+            await RecargarAsync();
+            await Avisar("Promocion creada en Meta EN PAUSA. No gasta hasta que alguien con permiso la apruebe.");
+        }
+        catch (Exception)
+        {
+            _formError = "No se pudo crear la promocion. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void AbrirAprobar(MetaAdCampaignDto c)
+    {
+        _aprobar = c;
+        _aprobarEntiendo = false;
+    }
+
+    private async Task AprobarAsync()
+    {
+        if (_aprobar is null || !_aprobarEntiendo) { return; }
+        var c = _aprobar;
+        _aprobar = null;
+        await OpAsync(s => s.AprobarYActivarAsync(c.Id, c.Version), "Promocion aprobada y activa. Meta la revisa antes de mostrarla (suele tardar menos de 24 horas).");
+    }
+
+    private DateTimeOffset Local(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, Tz);
+
+    private static string Cifra(long n) => n.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-CO"));
+
+    private static string Objetivo(MarketingAdObjective o) => o switch
+    {
+        MarketingAdObjective.Interaccion => "Interaccion",
+        MarketingAdObjective.Trafico => "Visitas al enlace",
+        _ => "Alcance"
+    };
+
+    private static string ResultadoNombre(MarketingAdObjective o) => o switch
+    {
+        MarketingAdObjective.Interaccion => "Interacciones",
+        MarketingAdObjective.Trafico => "Visitas al enlace",
+        _ => "Personas alcanzadas"
+    };
+
+    private static string EstadoTexto(MarketingAdCampaignStatus e) => e switch
+    {
+        MarketingAdCampaignStatus.Borrador => "Sin terminar",
+        MarketingAdCampaignStatus.PendienteAprobacion => "Por aprobar",
+        MarketingAdCampaignStatus.Activa => "Activa",
+        MarketingAdCampaignStatus.Pausada => "Pausada",
+        MarketingAdCampaignStatus.Rechazada => "Rechazada",
+        MarketingAdCampaignStatus.Finalizada => "Finalizada",
+        MarketingAdCampaignStatus.Fallida => "Fallo",
+        _ => e.ToString()
+    };
+
+    private static string? ClaseEstado(MarketingAdCampaignStatus e) => e switch
+    {
+        MarketingAdCampaignStatus.Activa => "ok",
+        MarketingAdCampaignStatus.PendienteAprobacion => "warn",
+        MarketingAdCampaignStatus.Pausada or MarketingAdCampaignStatus.Borrador => "sched",
+        MarketingAdCampaignStatus.Rechazada or MarketingAdCampaignStatus.Fallida => "err",
+        _ => null
+    };
+}

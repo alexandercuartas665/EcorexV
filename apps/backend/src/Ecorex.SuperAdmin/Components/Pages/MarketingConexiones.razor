@@ -35,6 +35,16 @@
                         <button class="ab-dd-opt" @onclick="() => { _menu = false; AbrirManual(); }">
                             <span><i class="fa-solid fa-key"></i> Facebook con token</span>
                         </button>
+                        @* ADR-0265: cuenta publicitaria de Meta para promocionar publicaciones (pide permisos de anuncios). *@
+                        @if (_oauth)
+                        {
+                            <a class="ab-dd-opt" href="@Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.MetaConnectAdsPath" data-enhance-nav="false">
+                                <span><i class="fa-solid fa-rectangle-ad" style="color:#1877F2;"></i> Cuenta publicitaria de Meta</span>
+                            </a>
+                        }
+                        <button class="ab-dd-opt" @onclick="() => { _menu = false; _ads?.AbrirManual(); }">
+                            <span><i class="fa-solid fa-key"></i> Cuenta publicitaria con token</span>
+                        </button>
                         @if (_ttOauth)
                         {
                             <a class="ab-dd-opt" href="@Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.TikTokConnectPath" data-enhance-nav="false">
@@ -95,7 +105,7 @@
 else
 {
     <div class="mk-meta-grid">
-        @if (_conexiones.Count == 0 && _ttCount == 0 && _ttCargadas)
+        @if (_conexiones.Count == 0 && _ttCount == 0 && _ttCargadas && _adsCount == 0 && _adsCargadas)
         {
             <div class="mk-empty" style="grid-column:1 / -1;">
                 Aun no hay redes conectadas.
@@ -193,6 +203,8 @@ else
         }
         <MarketingConexionesTikTok TenantId="TenantId" UserId="UserId" CanEdit="CanEdit" Tz="Tz"
                                    OnMensaje="m => OnMensaje.InvokeAsync(m)" OnCargadas="TikTokCargadas" />
+        <MarketingConexionesAds @ref="_ads" TenantId="TenantId" UserId="UserId" CanEdit="CanEdit" Tz="Tz" Paginas="_conexiones"
+                                OnMensaje="m => OnMensaje.InvokeAsync(m)" OnCargadas="AdsCargadas" />
     </div>
 }
 
@@ -247,11 +259,11 @@ else
                 <button class="modal-close" @onclick="CerrarCandidatas">&times;</button>
             </div>
             <div class="modal-body">
-                @if (_candidatas.Count == 0)
+                @if (_candidatas.Count == 0 && _candidatasAds.Count == 0)
                 {
                     <div class="mk-empty">Facebook no devolvio paginas (o la seleccion vencio: tienes 10 minutos). Revisa que administras la pagina y vuelve a usar "Conectar con Facebook".</div>
                 }
-                else
+                else if (_candidatas.Count > 0)
                 {
                     <div class="mk-muted" style="margin-bottom:8px;">Marca las paginas que ECOREX podra usar para publicar. Si una ya estaba conectada, se actualiza su token.</div>
                     @foreach (var p in _candidatas)
@@ -267,11 +279,27 @@ else
                         </label>
                     }
                 }
+                @if (_candidatasAds.Count > 0)
+                {
+                    <div class="mk-muted" style="margin:12px 0 8px;"><strong>Cuentas publicitarias.</strong> Marca las que ECOREX podra usar para promocionar publicaciones. Las promociones se crean en pausa y solo gastan cuando alguien con permiso las aprueba.</div>
+                    @foreach (var a in _candidatasAds)
+                    {
+                        <label class="mk-meta-pick">
+                            <input type="checkbox" checked="@_adsElegidas.Contains(a.AdAccountId)" @onchange="e => MarcarAd(a.AdAccountId, e.Value is true)" />
+                            <span style="min-width:0;">
+                                <strong>@a.Nombre</strong>
+                                <span class="mk-muted">@a.AdAccountId - @a.Moneda</span>
+                                @if (a.EstadoCuenta != 1) { <span class="mk-tag warn">@MetaAdsRules.DescribirEstadoCuenta(a.EstadoCuenta)</span> }
+                                @if (a.YaConectada) { <span class="mk-tag">Ya conectada</span> }
+                            </span>
+                        </label>
+                    }
+                }
             </div>
             <div class="modal-foot">
                 <span style="flex:1"></span>
                 <button class="btn btn-sm btn-outline-secondary" @onclick="CerrarCandidatas">Cancelar</button>
-                <button class="btn btn-sm btn-primary" disabled="@(_busy || _elegidas.Count == 0)" @onclick="GuardarCandidatasAsync">Conectar @_elegidas.Count</button>
+                <button class="btn btn-sm btn-primary" disabled="@(_busy || _elegidas.Count + _adsElegidas.Count == 0)" @onclick="GuardarCandidatasAsync">Conectar @(_elegidas.Count + _adsElegidas.Count)</button>
             </div>
         </div>
     </div>
@@ -339,6 +367,24 @@ else
     {
         _ttCount = n;
         _ttCargadas = true;
+    }
+
+    // ADR-0265: cuentas publicitarias (tarjetas en MarketingConexionesAds; candidatas del boton de Facebook aqui).
+    private MarketingConexionesAds? _ads;
+    private bool _adsCargadas;
+    private int _adsCount;
+    private List<MetaCuentaCandidataDto> _candidatasAds = new();
+    private readonly HashSet<string> _adsElegidas = new(StringComparer.Ordinal);
+
+    private void AdsCargadas(int n)
+    {
+        _adsCount = n;
+        _adsCargadas = true;
+    }
+
+    private void MarcarAd(string id, bool on)
+    {
+        if (on) { _adsElegidas.Add(id); } else { _adsElegidas.Remove(id); }
     }
 
     private sealed class ManualForm
@@ -416,14 +462,18 @@ else
             _nonceAtendido = Elegir;
             _nonce = Elegir;
             _elegidas.Clear();
+            _adsElegidas.Clear();
             try
             {
                 _candidatas = (await Run(s => s.CandidatasAsync(Elegir))).ToList();
                 foreach (var p in _candidatas.Where(p => p.PuedePublicar && !p.YaConectada)) { _elegidas.Add(p.PageId); }
+                _candidatasAds = (await Run(s => s.CuentasCandidatasAsync(Elegir))).ToList();
+                foreach (var a in _candidatasAds.Where(a => !a.YaConectada && a.EstadoCuenta == 1)) { _adsElegidas.Add(a.AdAccountId); }
             }
             catch (Exception)
             {
                 _candidatas = new();
+                _candidatasAds = new();
             }
         }
     }
@@ -542,19 +592,31 @@ else
     private void CerrarCandidatas()
     {
         _candidatas = null;
+        _candidatasAds = new();
         _nonce = null;
         _elegidas.Clear();
+        _adsElegidas.Clear();
         Nav.NavigateTo("/marketing?tab=conexiones", replace: true);
     }
 
     private async Task GuardarCandidatasAsync()
     {
-        if (_nonce is null || _elegidas.Count == 0) { return; }
+        if (_nonce is null || _elegidas.Count + _adsElegidas.Count == 0) { return; }
         var nonce = _nonce;
         var ids = _elegidas.ToList();
-        if (await OpAsync(s => s.GuardarCandidatasAsync(nonce, ids), ids.Count == 1 ? "Pagina conectada." : $"{ids.Count} paginas conectadas."))
+        var adIds = _adsElegidas.ToList();
+        var msg = (ids.Count, adIds.Count) switch
+        {
+            (0, 1) => "Cuenta publicitaria conectada.",
+            (0, var n) => $"{n} cuentas publicitarias conectadas.",
+            (1, 0) => "Pagina conectada.",
+            (var n, 0) => $"{n} paginas conectadas.",
+            var (np, na) => $"{np} pagina(s) y {na} cuenta(s) publicitaria(s) conectadas."
+        };
+        if (await OpAsync(s => s.GuardarCandidatasAsync(nonce, ids, adIds), msg))
         {
             CerrarCandidatas();
+            if (_ads is not null) { await _ads.RecargarDesdeFueraAsync(); }
         }
     }
 

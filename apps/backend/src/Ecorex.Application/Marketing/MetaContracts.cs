@@ -52,7 +52,8 @@ public interface IMetaConnectionService
     Task<MarketingResult> ConectarManualAsync(ConectarMetaManualRequest req, CancellationToken ct = default);
 
     /// <summary>URL del dialogo de Meta para el boton. Null si la app de la plataforma no esta habilitada.</summary>
-    Task<string?> UrlAutorizacionAsync(string redirectUri, string state, CancellationToken ct = default);
+    /// <param name="incluirAnuncios">ADR-0265: pide tambien los permisos de publicidad (boton "Conectar cuenta publicitaria").</param>
+    Task<string?> UrlAutorizacionAsync(string redirectUri, string state, bool incluirAnuncios = false, CancellationToken ct = default);
 
     /// <summary>Canjea el code del callback y deja las paginas candidatas en memoria bajo un nonce (10 min).</summary>
     Task<MetaOAuthResultado> CompletarOAuthAsync(string code, string redirectUri, CancellationToken ct = default);
@@ -60,7 +61,12 @@ public interface IMetaConnectionService
     /// <summary>Paginas candidatas de un nonce (solo del mismo tenant y usuario que inicio el boton).</summary>
     Task<IReadOnlyList<MetaPaginaCandidataDto>> CandidatasAsync(string nonce, CancellationToken ct = default);
 
-    Task<MarketingResult> GuardarCandidatasAsync(string nonce, IReadOnlyList<string> pageIds, CancellationToken ct = default);
+    /// <summary>ADR-0265: cuentas publicitarias del mismo nonce (vacio si el usuario no concedio permisos de anuncios).</summary>
+    Task<IReadOnlyList<MetaCuentaCandidataDto>> CuentasCandidatasAsync(string nonce, CancellationToken ct = default);
+
+    /// <summary>Guarda las paginas y (ADR-0265) las cuentas publicitarias elegidas; al menos una de las dos.</summary>
+    Task<MarketingResult> GuardarCandidatasAsync(string nonce, IReadOnlyList<string> pageIds, IReadOnlyList<string>? adAccountIds = null,
+        CancellationToken ct = default);
 
     Task<IReadOnlyList<MetaCheckDto>> DiagnosticoAsync(Guid id, CancellationToken ct = default);
 

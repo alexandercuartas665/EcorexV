@@ -113,6 +113,10 @@ public interface IApplicationDbContext
     DbSet<MetaAppConfig> MetaAppConfigs => throw new NotSupportedException();
     DbSet<MarketingTikTokConnection> MarketingTikTokConnections => throw new NotSupportedException();
     DbSet<TikTokAppConfig> TikTokAppConfigs => throw new NotSupportedException();
+    // ADR-0265: publicidad pagada en Meta (cuentas publicitarias, promociones y sus cifras).
+    DbSet<MarketingAdAccount> MarketingAdAccounts => throw new NotSupportedException();
+    DbSet<MarketingAdCampaign> MarketingAdCampaigns => throw new NotSupportedException();
+    DbSet<MarketingAdStats> MarketingAdStats => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
     DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();

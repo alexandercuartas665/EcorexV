@@ -12936,6 +12936,408 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.ToTable("lead_notes", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingAdAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AccessTokenEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("access_token_encrypted");
+
+                    b.Property<string>("AdAccountId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("ad_account_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CreatedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("created_by_name");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<int>("EstadoCuenta")
+                        .HasColumnType("integer")
+                        .HasColumnName("estado_cuenta");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<DateTimeOffset?>("LastValidatedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_validated_at_utc");
+
+                    b.Property<Guid?>("MetaConnectionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("meta_connection_id");
+
+                    b.Property<long?>("MinimoDiarioMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("minimo_diario_minor");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("Moneda")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("moneda");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nombre");
+
+                    b.Property<string>("OwnAppId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("own_app_id");
+
+                    b.Property<string>("OwnAppSecretEncrypted")
+                        .HasColumnType("text")
+                        .HasColumnName("own_app_secret_encrypted");
+
+                    b.Property<DateTimeOffset?>("PausedAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_at_utc");
+
+                    b.Property<string>("PausedReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("paused_reason");
+
+                    b.Property<string>("Scopes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("scopes");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<bool>("TieneMedioPago")
+                        .HasColumnType("boolean")
+                        .HasColumnName("tiene_medio_pago");
+
+                    b.Property<DateTimeOffset?>("TokenExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("token_expires_at_utc");
+
+                    b.Property<decimal?>("TopeDiarioMax")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tope_diario_max");
+
+                    b.Property<decimal?>("TopeMensual")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("tope_mensual");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.Property<string>("ZonaHoraria")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("zona_horaria");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_ad_accounts");
+
+                    b.HasIndex("TenantId", "AdAccountId")
+                        .HasDatabaseName("ix_marketing_ad_accounts_tenant_id_ad_account_id");
+
+                    b.ToTable("marketing_ad_accounts", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingAdCampaign", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AdAccountRefId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ad_account_ref_id");
+
+                    b.Property<DateTimeOffset?>("AprobadaAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("aprobada_at_utc");
+
+                    b.Property<string>("AprobadaPorNombre")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("aprobada_por_nombre");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("CreatedByName")
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)")
+                        .HasColumnName("created_by_name");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("error");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("estado");
+
+                    b.Property<string>("EstadoMeta")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("estado_meta");
+
+                    b.Property<string>("ExternalAdId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("external_ad_id");
+
+                    b.Property<string>("ExternalAdSetId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("external_ad_set_id");
+
+                    b.Property<string>("ExternalCampaignId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("external_campaign_id");
+
+                    b.Property<string>("ExternalCreativeId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("external_creative_id");
+
+                    b.Property<DateTimeOffset?>("FinUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fin_utc");
+
+                    b.Property<DateTimeOffset>("InicioUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("inicio_utc");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Moneda")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("moneda");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("motivo_rechazo");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nombre");
+
+                    b.Property<string>("Objetivo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("objetivo");
+
+                    b.Property<decimal>("Presupuesto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("presupuesto");
+
+                    b.Property<string>("PresupuestoTipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("presupuesto_tipo");
+
+                    b.Property<Guid>("PublicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("publication_id");
+
+                    b.Property<string>("Publico")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("publico");
+
+                    b.Property<DateTimeOffset?>("SincronizadaAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sincronizada_at_utc");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_ad_campaigns");
+
+                    b.HasIndex("TenantId", "AdAccountRefId")
+                        .HasDatabaseName("ix_marketing_ad_campaigns_tenant_id_ad_account_ref_id");
+
+                    b.HasIndex("TenantId", "Estado")
+                        .HasDatabaseName("ix_marketing_ad_campaigns_tenant_id_estado");
+
+                    b.HasIndex("TenantId", "PublicationId")
+                        .HasDatabaseName("ix_marketing_ad_campaigns_tenant_id_publication_id");
+
+                    b.ToTable("marketing_ad_campaigns", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.MarketingAdStats", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ActualizadoAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("actualizado_at_utc");
+
+                    b.Property<Guid>("AdCampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ad_campaign_id");
+
+                    b.Property<long>("Alcance")
+                        .HasColumnType("bigint")
+                        .HasColumnName("alcance");
+
+                    b.Property<long>("Clics")
+                        .HasColumnType("bigint")
+                        .HasColumnName("clics");
+
+                    b.Property<decimal?>("CostoPorResultado")
+                        .HasPrecision(18, 4)
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("costo_por_resultado");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Error")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("error");
+
+                    b.Property<decimal>("Gasto")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("gasto");
+
+                    b.Property<decimal>("GastoMes")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("gasto_mes");
+
+                    b.Property<long>("Impresiones")
+                        .HasColumnType("bigint")
+                        .HasColumnName("impresiones");
+
+                    b.Property<DateTimeOffset>("IntentoAtUtc")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("intento_at_utc");
+
+                    b.Property<long>("Resultados")
+                        .HasColumnType("bigint")
+                        .HasColumnName("resultados");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_marketing_ad_stats");
+
+                    b.HasIndex("AdCampaignId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_marketing_ad_stats_ad_campaign_id");
+
+                    b.ToTable("marketing_ad_stats", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.MarketingAsset", b =>
                 {
                     b.Property<Guid>("Id")

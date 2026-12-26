@@ -152,6 +152,14 @@
 .mk-meta-form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--ink-2, #4b5563); }
 .mk-sim { margin-top: 8px; padding: 8px 10px; background: var(--bg-2, #f6f6f9); border: 1px solid var(--line-2, #e5e7eb); border-radius: 8px; font-size: 11.5px; white-space: pre-wrap; word-break: break-all; max-height: 220px; overflow: auto; }
 
+/* ADR-0265: promociones pagadas en Meta (pestana Anuncios). */
+.mk-ad-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.mk-ad-kpis > div { background: var(--bg-2, #f6f6f9); border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mk-ad-kpis span { font-size: 10.5px; color: var(--ink-2, #6b7280); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-ad-kpis strong { font-size: 13px; color: var(--ink, #1b1b1e); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mk-ad-bar { height: 6px; border-radius: 999px; background: var(--line-2, #eceef2); overflow: hidden; }
+.mk-ad-bar span { display: block; height: 100%; background: #1877F2; border-radius: 999px; }
+
 /* ADR-0229: opciones de TikTok en el bloque Publicar (privacidad, interacciones, divulgacion comercial). */
 .mk-tt { border: 1px solid var(--line-2, #e5e7eb); border-radius: 10px; padding: 10px 12px; margin: 6px 0 10px; font-size: 13px; }
 .mk-tt-who { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }

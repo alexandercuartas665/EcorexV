@@ -28,6 +28,9 @@ public sealed class MetaConnectionService : IMetaConnectionService
     private const string ScopesCifras = "read_insights,pages_read_user_content,instagram_manage_insights";
     private const string PageFields = "id,name,access_token,instagram_business_account{id,username}";
 
+    /// <summary>ADR-0265: permisos de publicidad. Solo se piden con el boton "Conectar cuenta publicitaria".</summary>
+    private const string ScopesAnuncios = "ads_management,ads_read,pages_manage_ads";
+
     private readonly IApplicationDbContext _db;
     private readonly ITenantContext _tenant;
     private readonly ISecretProtector _secrets;
@@ -100,7 +103,7 @@ public sealed class MetaConnectionService : IMetaConnectionService
 
     // ------------------------------------------------------------------ boton OAuth
 
-    public async Task<string?> UrlAutorizacionAsync(string redirectUri, string state, CancellationToken ct = default)
+    public async Task<string?> UrlAutorizacionAsync(string redirectUri, string state, bool incluirAnuncios = false, CancellationToken ct = default)
     {
         var app = await _app.GetCredentialsAsync(ct);
         if (app is not { IsEnabled: true }) { return null; }
@@ -118,7 +121,7 @@ public sealed class MetaConnectionService : IMetaConnectionService
         }
         else
         {
-            q.Add("scope=" + Uri.EscapeDataString(Scopes));
+            q.Add("scope=" + Uri.EscapeDataString(incluirAnuncios ? Scopes + "," + ScopesAnuncios : Scopes));
         }
         return $"https://www.facebook.com/{app.GraphVersion}/dialog/oauth?{string.Join('&', q)}";
     }
@@ -156,12 +159,19 @@ public sealed class MetaConnectionService : IMetaConnectionService
             new MetaCreds(userToken, app.AppSecret)), ct);
         if (!cuentas.Ok) { return new(false, "No se pudieron leer tus paginas: " + cuentas.Describe(), null); }
         var paginas = LeerCuentas(cuentas.Body);
-        if (paginas.Count == 0)
+
+        // ADR-0265: cuentas publicitarias (solo si el usuario concedio ads_read/ads_management; si no, lista vacia).
+        var ads = await _graph.SendAsync(new MetaRequest("GET", MetaGraph.Path(app.GraphVersion, "me/adaccounts"),
+            new Dictionary<string, string> { ["fields"] = MetaAdsRules.CamposCuenta, ["limit"] = "50" },
+            new MetaCreds(userToken, app.AppSecret)), ct);
+        var cuentasAds = ads.Ok ? MetaAdsRules.LeerCuentas(ads.Body) : Array.Empty<MetaCuentaLeida>();
+
+        if (paginas.Count == 0 && cuentasAds.Count == 0)
         {
             return new(false, "Tu usuario de Facebook no administra ninguna pagina (o no la autorizaste en la ventana de Meta).", null);
         }
         var nonce = Guid.NewGuid().ToString("N");
-        _cache.Set(CacheKey(nonce), new Pendiente(tenantId, _tenant.UserId, paginas), CandidatasTtl);
+        _cache.Set(CacheKey(nonce), new Pendiente(tenantId, _tenant.UserId, paginas, cuentasAds, cuentasAds.Count > 0 ? userToken : null), CandidatasTtl);
         return new(true, null, nonce);
     }
 
@@ -174,13 +184,25 @@ public sealed class MetaConnectionService : IMetaConnectionService
             x.Tasks.Count == 0 || x.Tasks.Contains("CREATE_CONTENT") || x.Tasks.Contains("MANAGE"), ya.Contains(x.Id))).ToList();
     }
 
-    public async Task<MarketingResult> GuardarCandidatasAsync(string nonce, IReadOnlyList<string> pageIds, CancellationToken ct = default)
+    public async Task<IReadOnlyList<MetaCuentaCandidataDto>> CuentasCandidatasAsync(string nonce, CancellationToken ct = default)
+    {
+        var p = Pendientes(nonce);
+        if (p is null || p.CuentasAds.Count == 0) { return Array.Empty<MetaCuentaCandidataDto>(); }
+        var ya = await _db.MarketingAdAccounts.AsNoTracking().Select(x => x.AdAccountId).ToListAsync(ct);
+        return p.CuentasAds.Select(x => new MetaCuentaCandidataDto(x.Id, x.Nombre, x.Moneda, x.Estado, ya.Contains(x.Id))).ToList();
+    }
+
+    public async Task<MarketingResult> GuardarCandidatasAsync(string nonce, IReadOnlyList<string> pageIds, IReadOnlyList<string>? adAccountIds = null,
+        CancellationToken ct = default)
     {
         if (_tenant.TenantId is not Guid tenantId) { return MarketingResult.Mal("No hay empresa activa."); }
         var p = Pendientes(nonce);
         if (p is null) { return MarketingResult.Mal("La autorizacion de Facebook vencio (10 min). Vuelve a pulsar Conectar con Facebook."); }
         var elegidas = p.Paginas.Where(x => pageIds.Contains(x.Id) && x.Token is not null).ToList();
-        if (elegidas.Count == 0) { return MarketingResult.Mal("Marca al menos una pagina."); }
+        var cuentasElegidas = adAccountIds is null || p.UserToken is null
+            ? new List<MetaCuentaLeida>()
+            : p.CuentasAds.Where(x => adAccountIds.Contains(x.Id)).ToList();
+        if (elegidas.Count == 0 && cuentasElegidas.Count == 0) { return MarketingResult.Mal("Marca al menos una pagina o cuenta publicitaria."); }
 
         var app = await _app.GetCredentialsAsync(ct);
         var version = app?.GraphVersion ?? MetaGraph.DefaultVersion;
@@ -192,6 +214,36 @@ public sealed class MetaConnectionService : IMetaConnectionService
             ultimo = conn.Id;
             _audit.Write(_tenant.UserId ?? Guid.Empty, "meta-connection.oauth", nameof(MarketingMetaConnection), conn.Id,
                 previousValue: null, newValue: new { conn.PageId, conn.PageName, conn.IgUsername }, tenantId: tenantId);
+        }
+
+        // ADR-0265: cuentas publicitarias con el token de usuario largo (cifrado). Pagina por defecto: la primera conectada.
+        if (cuentasElegidas.Count > 0)
+        {
+            var debugUser = app is not null ? await DebugAsync(version, p.UserToken!, app.AppId, app.AppSecret, ct) : null;
+            var paginaDefecto = ultimo ?? await _db.MarketingMetaConnections.AsNoTracking().OrderBy(x => x.CreatedAt).Select(x => (Guid?)x.Id).FirstOrDefaultAsync(ct);
+            foreach (var leida in cuentasElegidas)
+            {
+                var cuenta = await _db.MarketingAdAccounts.FirstOrDefaultAsync(x => x.AdAccountId == leida.Id, ct);
+                if (cuenta is null)
+                {
+                    cuenta = new MarketingAdAccount { TenantId = tenantId, AdAccountId = leida.Id, CreatedByName = await NombreActualAsync(ct) };
+                    _db.MarketingAdAccounts.Add(cuenta);
+                }
+                MetaAdsRules.Aplicar(cuenta, leida);
+                cuenta.Mode = MetaConnectionMode.OAuth;
+                cuenta.AccessTokenEncrypted = _secrets.Protect(p.UserToken!);
+                cuenta.OwnAppId = null;
+                cuenta.OwnAppSecretEncrypted = null;
+                cuenta.TokenExpiresAtUtc = debugUser?.ExpiresAt;
+                cuenta.Scopes = debugUser is null ? null : MarketingService.Clip(string.Join(',', debugUser.Scopes), 1000);
+                cuenta.LastValidatedAtUtc = _clock.GetUtcNow();
+                cuenta.MetaConnectionId ??= paginaDefecto;
+                cuenta.PausedAtUtc = null;
+                cuenta.PausedReason = null;
+                _audit.Write(_tenant.UserId ?? Guid.Empty, "meta-adaccount.oauth", nameof(MarketingAdAccount), cuenta.Id,
+                    previousValue: null, newValue: new { cuenta.AdAccountId, cuenta.Nombre, cuenta.Moneda }, tenantId: tenantId);
+                ultimo ??= cuenta.Id;
+            }
         }
         await _db.SaveChangesAsync(ct);
         _cache.Remove(CacheKey(nonce));
@@ -459,7 +511,9 @@ public sealed class MetaConnectionService : IMetaConnectionService
 
     internal sealed record Pagina(string Id, string Name, string? Token, string? IgId, string? IgUser, IReadOnlyList<string> Tasks);
 
-    private sealed record Pendiente(Guid TenantId, Guid? UserId, IReadOnlyList<Pagina> Paginas);
+    /// <summary>Candidatas del boton OAuth (10 min en memoria). UserToken solo si hay cuentas publicitarias que guardar.</summary>
+    private sealed record Pendiente(Guid TenantId, Guid? UserId, IReadOnlyList<Pagina> Paginas, IReadOnlyList<MetaCuentaLeida> CuentasAds,
+        string? UserToken);
 
     private sealed record DebugInfo(bool Valid, DateTimeOffset? ExpiresAt, IReadOnlyList<string> Scopes);
 

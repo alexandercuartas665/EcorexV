@@ -2,6 +2,29 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-26 - ECOREX.contenido: publicidad pagada en Meta desde el Estudio de contenido (ADR-0265, rama feat/marketing-anuncios-meta)
+
+- Pedido del usuario: promocionar con pago en Facebook e Instagram lo que ya se publico, sin salir de ECOREX.
+- **Cuenta publicitaria por empresa** en Conexiones: con el boton de Facebook (pide ademas los permisos de anuncios y lista
+  las cuentas publicitarias junto a las paginas) o con token (Usuario del sistema). Token cifrado. Diagnostico de estado,
+  moneda, medio de pago, permisos y acceso real a la Marketing API. Topes de la empresa: maximo por dia en una promocion y
+  maximo del mes.
+- **Boton "Promocionar"** en Publicaciones y pestana nueva **Anuncios**: objetivo (alcance, interaccion, visitas al enlace),
+  presupuesto por dia o total, fechas, paises o ciudades, edad y genero. "Simular" muestra las 4 llamadas; "Crear en pausa"
+  crea campana, conjunto, creativo y anuncio EN PAUSA (si falla a mitad, el reintento sigue desde ahi).
+- **Aprobar y activar** aparte, con resumen del gasto y casilla de confirmacion, auditado. Exige el permiso Eliminar del
+  Estudio (no hay acciones de modulo propias). Pausar, reanudar, finalizar (pausa + archiva, nunca borra) y descartar.
+- **Worker** cada 30 min: estado en Meta, motivo de rechazo y cifras (gasto, alcance, clics, resultados, costo por
+  resultado). Al pasar el tope del mes, o si Meta deshabilita la cuenta, pausa la cuenta y lo activo y avisa a los admins.
+- **Migracion dual** `AddMarketingAds`: 3 tablas nuevas (`marketing_ad_accounts`, `marketing_ad_campaigns`,
+  `marketing_ad_stats`). Solo agrega.
+- **Pruebas**: reglas puras (`MarketingMetaAdsRulesTests`) y servicio en PostgreSQL (`MarketingMetaAdsTests`: cuenta
+  cifrada y aislada, boton de Facebook con cuentas, creacion en pausa con reintento, aprobacion en orden, tope del mes).
+- **Lo que hace el usuario**: agregar los permisos `ads_management`, `ads_read` y `pages_manage_ads` a la app de Meta;
+  tener una cuenta publicitaria con medio de pago. Para clientes externos: App Review y "Full access".
+- **Siguiente**: prueba real con la cuenta de BITCODE creando EN PAUSA (activar solo con OK y monto acordado); entregar a
+  ECOREX.desarrollo (lleva migracion). Despues: clientes potenciales al Directorio, clic a WhatsApp, TikTok.
+
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)
 
 - Pedido del usuario. Quien abre una maqueta por su enlace puede pulsar "Sugerir un cambio", tocar lo que quiere cambiar (o

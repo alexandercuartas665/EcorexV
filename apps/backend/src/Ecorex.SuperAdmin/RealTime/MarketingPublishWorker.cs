@@ -59,6 +59,18 @@ public sealed class MarketingPublishWorker : BackgroundService
                 {
                     _logger.LogError(ex, "Fallo el refresco de cifras de marketing.");
                 }
+                try
+                {
+                    await RunAdsAsync(stoppingToken);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Fallo la sincronizacion de anuncios de Meta.");
+                }
             }
 
             try
@@ -68,6 +80,36 @@ public sealed class MarketingPublishWorker : BackgroundService
             catch (OperationCanceledException)
             {
                 break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// ADR-0265: estado y cifras de las promociones pagadas en Meta (cada 30 min por promocion) y control de topes:
+    /// si una cuenta pasa su tope del mes, se pausan sus promociones y se avisa a los administradores.
+    /// </summary>
+    private async Task RunAdsAsync(CancellationToken ct)
+    {
+        var nowUtc = _timeProvider.GetUtcNow();
+        IReadOnlyList<Guid> tenants;
+        await using (var scope = _scopeFactory.CreateAsyncScope())
+        {
+            tenants = await scope.ServiceProvider.GetRequiredService<IMetaAdsService>().FindTenantsWithDueAsync(nowUtc, ct);
+        }
+        foreach (var tenantId in tenants)
+        {
+            if (ct.IsCancellationRequested) { break; }
+            try
+            {
+                await using var scope = _scopeFactory.CreateAsyncScope();
+                using (AmbientTenantContext.Begin(tenantId))
+                {
+                    await scope.ServiceProvider.GetRequiredService<IMetaAdsService>().SyncDueForTenantAsync(nowUtc, ct);
+                }
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                _logger.LogError(ex, "Fallo la sincronizacion de anuncios de Meta del tenant {TenantId}.", tenantId);
             }
         }
     }

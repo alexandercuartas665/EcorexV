@@ -552,10 +552,11 @@ public sealed class MarketingMetaPublishTests
         public Task<IReadOnlyList<MetaConnectionDto>> ListarAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> OAuthDisponibleAsync(CancellationToken ct = default) => throw new NotSupportedException();
         public Task<MarketingResult> ConectarManualAsync(ConectarMetaManualRequest req, CancellationToken ct = default) => throw new NotSupportedException();
-        public Task<string?> UrlAutorizacionAsync(string redirectUri, string state, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<string?> UrlAutorizacionAsync(string redirectUri, string state, bool incluirAnuncios = false, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<MetaOAuthResultado> CompletarOAuthAsync(string code, string redirectUri, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<MetaPaginaCandidataDto>> CandidatasAsync(string nonce, CancellationToken ct = default) => throw new NotSupportedException();
-        public Task<MarketingResult> GuardarCandidatasAsync(string nonce, IReadOnlyList<string> pageIds, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<MetaCuentaCandidataDto>> CuentasCandidatasAsync(string nonce, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<MarketingResult> GuardarCandidatasAsync(string nonce, IReadOnlyList<string> pageIds, IReadOnlyList<string>? adAccountIds = null, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<MetaCheckDto>> DiagnosticoAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<MarketingResult> PruebaOcultaAsync(Guid id, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<MarketingResult> PausarAsync(Guid id, string? motivo, CancellationToken ct = default) => throw new NotSupportedException();

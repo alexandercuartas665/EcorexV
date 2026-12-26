@@ -1,0 +1,387 @@
+using Ecorex.Application.Admin;
+using Ecorex.Application.Common;
+using Ecorex.Application.Marketing;
+using Ecorex.Application.Storage;
+using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
+using Ecorex.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
+
+namespace Ecorex.Integration.Tests;
+
+/// <summary>
+/// ADR-0265 (publicidad pagada en Meta desde el Estudio de contenido) en matriz dual PostgreSQL / SQL Server:
+/// - Cuenta publicitaria con token manual: cifrado, aislada por tenant (otro tenant no la ve ni la pausa).
+/// - Boton de Facebook: lista tambien las cuentas publicitarias y guarda el token de usuario cifrado en modo OAuth.
+/// - Promocion: se crea TODO EN PAUSA por pasos; si un paso falla a mitad, el reintento sigue desde ahi sin repetir
+///   lo ya creado. Aprobar activa anuncio -> conjunto -> campana (la campana al final) y trae cifras.
+/// - Tope del mes: al sincronizar y pasarlo, pausa la cuenta, pausa en Meta lo activo y avisa a los administradores.
+/// </summary>
+public abstract class MarketingMetaAdsTestsBase
+{
+    private static readonly DateTimeOffset Ahora = new(2026, 12, 26, 15, 0, 0, TimeSpan.Zero);
+    private const string AdsToken = "EAAads-token-de-prueba-0123456789";
+
+    private readonly TenantIsolationDbFixture _fixture;
+
+    protected MarketingMetaAdsTestsBase(TenantIsolationDbFixture fixture) => _fixture = fixture;
+
+    private static string V(string path) => MetaGraph.Path(MetaGraph.DefaultVersion, path);
+
+    private static MetaResult Ok(string body) => new(true, 200, body, null, null, null);
+
+    private const string CuentaJson = """{"id":"act_555","name":"BITCODE Ads","currency":"COP","timezone_name":"America/Bogota","account_status":1,"funding_source":"77","min_daily_budget":4000}""";
+
+    [Fact]
+    public async Task CuentaManual_CifradaYAisladaPorTenant()
+    {
+        var tA = await SeedTenantAsync("Ads A");
+        var tB = await SeedTenantAsync("Ads B");
+        var ana = await SeedUserAsync(tA, "ana", TenantRole.Advisor);
+        var beto = await SeedUserAsync(tB, "beto", TenantRole.Advisor);
+        var graph = new FakeGraph();
+        graph.On(V("act_555"), _ => Ok(CuentaJson));
+
+        Guid id;
+        await using (var ctx = _fixture.CreateContext(tA))
+        {
+            var svc = Ads(ctx, tA, ana, graph, Ahora);
+            Assert.False((await svc.ConectarCuentaManualAsync(new ConectarCuentaAdsManualRequest("abc", AdsToken, null, null))).Ok);
+            var r = await svc.ConectarCuentaManualAsync(new ConectarCuentaAdsManualRequest("555", AdsToken, null, null));
+            Assert.True(r.Ok, r.Error);
+            var c = Assert.Single(await svc.ListarCuentasAsync());
+            id = c.Id;
+            Assert.Equal("act_555", c.AdAccountId);
+            Assert.Equal("COP", c.Moneda);
+            Assert.True(c.TieneMedioPago);
+            Assert.Equal(MetaConnectionMode.Manual, c.Mode);
+        }
+        await using (var ctx = _fixture.CreateContext(tA))
+        {
+            var e = await ctx.MarketingAdAccounts.SingleAsync(x => x.Id == id);
+            Assert.StartsWith("enc:", e.AccessTokenEncrypted);
+            Assert.DoesNotContain(AdsToken, e.AccessTokenEncrypted);
+        }
+
+        // Otro tenant: no la ve, no la diagnostica, no la pausa ni promociona con ella.
+        await using (var ctx = _fixture.CreateContext(tB))
+        {
+            var svc = Ads(ctx, tB, beto, graph, Ahora);
+            Assert.Empty(await svc.ListarCuentasAsync());
+            Assert.False((await svc.DiagnosticoCuentaAsync(id))[0].Ok);
+            Assert.False((await svc.PausarCuentaAsync(id, null)).Ok);
+            Assert.False((await svc.DesconectarCuentaAsync(id)).Ok);
+        }
+        await using (var ctx = _fixture.CreateContext(tA))
+        {
+            Assert.Null((await ctx.MarketingAdAccounts.SingleAsync(x => x.Id == id)).PausedAtUtc);
+        }
+    }
+
+    [Fact]
+    public async Task BotonFacebook_TraeCuentasPublicitarias()
+    {
+        var t = await SeedTenantAsync("Ads OAuth");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Advisor);
+        var cache = new MemoryCache(new MemoryCacheOptions());
+        var app = new FakeApp(new MetaAppCredentials("777", "secreto-plataforma", null, "v27.0", true));
+        var graph = new FakeGraph();
+        graph.On("v27.0/oauth/access_token", req => Ok(req.Fields!.ContainsKey("code")
+            ? """{"access_token":"EAAcorto-0123456789012345"}"""
+            : """{"access_token":"EAAlargo-0123456789012345","expires_in":5183944}"""));
+        graph.On("v27.0/me/accounts", _ => Ok("""{"data":[{"id":"10","name":"Clinica Uno","access_token":"EAApagina-uno-0123456789","tasks":["ADVERTISE","CREATE_CONTENT"]}]}"""));
+        graph.On("v27.0/me/adaccounts", _ => Ok("""{"data":[{"id":"act_123","name":"Clinica Ads","currency":"COP","account_status":1,"funding_source":"9"}]}"""));
+        graph.On("v27.0/debug_token", _ => Ok("""{"data":{"is_valid":true,"expires_at":0,"scopes":["ads_management","ads_read","pages_manage_ads"]}}"""));
+
+        await using var ctx = _fixture.CreateContext(t);
+        var conn = new MetaConnectionService(ctx, new TestTenantContext(t, ana.PlatformUserId), new ReversibleProtector(), graph, app, new NoFiles(),
+            cache, new NoAudit(), new FixedClock(Ahora));
+        var url = await conn.UrlAutorizacionAsync("https://app.test/marketing/meta/callback", "st4te", incluirAnuncios: true);
+        Assert.Contains("ads_management", Uri.UnescapeDataString(url));
+        var res = await conn.CompletarOAuthAsync("code-xyz", "https://app.test/marketing/meta/callback");
+        Assert.True(res.Ok, res.Error);
+        var cuentas = await conn.CuentasCandidatasAsync(res.Nonce!);
+        Assert.Equal("act_123", Assert.Single(cuentas).AdAccountId);
+
+        var r = await conn.GuardarCandidatasAsync(res.Nonce!, Array.Empty<string>(), ["act_123"]);
+        Assert.True(r.Ok, r.Error);
+        var cuenta = await ctx.MarketingAdAccounts.SingleAsync();
+        Assert.Equal(MetaConnectionMode.OAuth, cuenta.Mode);
+        Assert.Equal("EAAlargo-0123456789012345", new ReversibleProtector().Unprotect(cuenta.AccessTokenEncrypted!));
+        Assert.Contains("ads_management", cuenta.Scopes);
+        Assert.Empty(await ctx.MarketingMetaConnections.ToListAsync());
+    }
+
+    [Fact]
+    public async Task Promocion_EnPausaPorPasos_Aprobar_YTopeDelMes()
+    {
+        var t = await SeedTenantAsync("Ads Flujo");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Owner);
+        var pubId = await SeedPublicacionAsync(t);
+
+        var graph = new FakeGraph();
+        graph.On(V("act_555"), _ => Ok(CuentaJson));
+        graph.On(V("act_555/campaigns"), _ => Ok("""{"id":"c1"}"""));
+        var fallarConjunto = true;
+        graph.On(V("act_555/adsets"), _ =>
+        {
+            if (fallarConjunto) { fallarConjunto = false; return new MetaResult(false, 400, null, 80004, null, "demasiadas llamadas"); }
+            return Ok("""{"id":"s1"}""");
+        });
+        graph.On(V("act_555/adcreatives"), _ => Ok("""{"id":"cr1"}"""));
+        graph.On(V("act_555/ads"), _ => Ok("""{"id":"a1"}"""));
+        graph.On(V("a1"), req => req.Method == "GET" ? Ok("""{"effective_status":"ACTIVE"}""") : Ok("""{"success":true}"""));
+        graph.On(V("s1"), _ => Ok("""{"success":true}"""));
+        graph.On(V("c1"), _ => Ok("""{"success":true}"""));
+        graph.On(V("c1/insights"), _ => Ok("""{"data":[{"spend":"120000","impressions":"9000","reach":"7000","clicks":"80"}]}"""));
+
+        Guid cuentaId;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, Ahora);
+            Assert.True((await svc.ConectarCuentaManualAsync(new ConectarCuentaAdsManualRequest("act_555", AdsToken, null, null))).Ok);
+            var c = Assert.Single(await svc.ListarCuentasAsync());
+            cuentaId = c.Id;
+            Assert.True((await svc.GuardarTopesAsync(new GuardarTopesAdsRequest(c.Id, c.Version, 50000m, 100000m, c.MetaConnectionId))).Ok);
+            Assert.Contains(await svc.PromocionablesAsync(), p => p.PublicationId == pubId);
+        }
+
+        var pedido = new PromocionarRequest(pubId, cuentaId, MarketingAdObjective.Alcance, MarketingAdBudgetType.Diario, 20000m,
+            Ahora.AddHours(1), Ahora.AddDays(8), MetaAdsPublico.Colombia);
+
+        // Simular no llama a Meta para crear nada.
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var sim = await Ads(ctx, t, ana, graph, Ahora).SimularAsync(pedido);
+            Assert.True(sim.Ok, sim.Error);
+            Assert.Equal(4, sim.Llamadas.Count);
+            Assert.DoesNotContain(graph.Requests, r => r.Method == "POST");
+            // Por encima del tope por dia: no se crea.
+            Assert.False((await Ads(ctx, t, ana, graph, Ahora).CrearAsync(pedido with { Presupuesto = 60000m })).Ok);
+        }
+
+        // Crear: la campana sale, el conjunto falla (transitorio) -> queda sin terminar con el id de la campana.
+        Guid campId;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var r = await Ads(ctx, t, ana, graph, Ahora).CrearAsync(pedido);
+            Assert.False(r.Ok);
+            var camp = await ctx.MarketingAdCampaigns.SingleAsync();
+            campId = camp.Id;
+            Assert.Equal(MarketingAdCampaignStatus.Borrador, camp.Estado);
+            Assert.Equal("c1", camp.ExternalCampaignId);
+            Assert.Null(camp.ExternalAdSetId);
+        }
+
+        // Reintento: sigue desde el conjunto, no repite la campana; todo queda en pausa y por aprobar.
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var r = await Ads(ctx, t, ana, graph, Ahora).ReintentarCreacionAsync(campId);
+            Assert.True(r.Ok, r.Error);
+            var camp = await ctx.MarketingAdCampaigns.SingleAsync();
+            Assert.Equal(MarketingAdCampaignStatus.PendienteAprobacion, camp.Estado);
+            Assert.Equal(("c1", "s1", "cr1", "a1"), (camp.ExternalCampaignId, camp.ExternalAdSetId, camp.ExternalCreativeId, camp.ExternalAdId));
+        }
+        Assert.Single(graph.Requests, r => r.Path == V("act_555/campaigns"));
+        foreach (var p in new[] { "act_555/campaigns", "act_555/adsets", "act_555/ads" })
+        {
+            Assert.All(graph.Requests.Where(r => r.Path == V(p)), r => Assert.Equal("PAUSED", r.Fields!["status"]));
+        }
+        var adset = graph.Requests.Last(r => r.Path == V("act_555/adsets"));
+        Assert.Equal("20000", adset.Fields!["daily_budget"]);
+        Assert.Equal(AdsToken, adset.Creds!.AccessToken);
+
+        // Aprobar: version vieja no; con la vigente activa anuncio -> conjunto -> campana y trae cifras.
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, Ahora);
+            var dto = Assert.Single(await svc.ListarAsync());
+            Assert.False((await svc.AprobarYActivarAsync(campId, dto.Version - 1)).Ok);
+            var r = await svc.AprobarYActivarAsync(campId, dto.Version);
+            Assert.True(r.Ok, r.Error);
+        }
+        var activaciones = graph.Requests.Where(r => r.Method == "POST" && r.Fields!.TryGetValue("status", out var s) && s == "ACTIVE")
+            .Select(r => r.Path).ToList();
+        Assert.Equal(new[] { V("a1"), V("s1"), V("c1") }, activaciones);
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var camp = await ctx.MarketingAdCampaigns.SingleAsync();
+            Assert.Equal(MarketingAdCampaignStatus.Activa, camp.Estado);
+            Assert.Equal("ACTIVE", camp.EstadoMeta);
+            Assert.Equal("ana", camp.AprobadaPorNombre);
+            var st = await ctx.MarketingAdStats.SingleAsync();
+            Assert.Equal(120000m, st.Gasto);
+            Assert.Equal(120000m, st.GastoMes);
+            Assert.Equal(7000, st.Resultados);
+        }
+
+        // Sincronizacion del worker 31 min despues: el gasto del mes (120.000) pasa el tope (100.000).
+        var luego = Ahora.AddMinutes(31);
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, luego);
+            Assert.Contains(t, await svc.FindTenantsWithDueAsync(luego));
+            Assert.Equal(1, await svc.SyncDueForTenantAsync(luego));
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var cuenta = await ctx.MarketingAdAccounts.SingleAsync();
+            Assert.NotNull(cuenta.PausedAtUtc);
+            Assert.Contains("tope del mes", cuenta.PausedReason);
+            Assert.Equal(MarketingAdCampaignStatus.Pausada, (await ctx.MarketingAdCampaigns.SingleAsync()).Estado);
+            Assert.Contains(await ctx.Notifications.ToListAsync(), n => n.Title.Contains("Publicidad pausada"));
+            // Con la cuenta pausada no se reanuda ni se crea nada.
+            var svc = Ads(ctx, t, ana, graph, luego);
+            Assert.False((await svc.ReanudarAsync(campId)).Ok);
+            Assert.False((await svc.CrearAsync(pedido with { InicioUtc = luego.AddHours(1) })).Ok);
+        }
+        Assert.Equal("PAUSED", graph.Requests.Last(r => r.Path == V("c1") && r.Method == "POST").Fields!["status"]);
+
+        // Finalizar: pausa y archiva (nunca borra).
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var r = await Ads(ctx, t, ana, graph, luego).FinalizarAsync(campId);
+            Assert.True(r.Ok, r.Error);
+            var camp = await ctx.MarketingAdCampaigns.SingleAsync();
+            Assert.Equal(MarketingAdCampaignStatus.Finalizada, camp.Estado);
+            Assert.Equal("ARCHIVED", camp.EstadoMeta);
+        }
+    }
+
+    // ================================================================== helpers
+
+    private static MetaAdsService Ads(EcorexDbContext ctx, Guid tenantId, Usuario user, FakeGraph graph, DateTimeOffset ahora)
+        => new(ctx, new TestTenantContext(tenantId, user.PlatformUserId), new ReversibleProtector(), graph, new FakeApp(null), new NoAudit(), new FixedClock(ahora));
+
+    private async Task<Guid> SeedTenantAsync(string name)
+    {
+        var tenantId = Guid.CreateVersion7();
+        await using var ctx = _fixture.CreateContext(tenantId: null);
+        ctx.Tenants.Add(new Tenant { Id = tenantId, Name = name, TimeZoneId = "America/Bogota" });
+        await ctx.SaveChangesAsync();
+        return tenantId;
+    }
+
+    private async Task<Usuario> SeedUserAsync(Guid tenantId, string nombre, TenantRole rol)
+    {
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var p = new PlatformUser { Email = $"{nombre}-{Guid.NewGuid():N}@ads.test", DisplayName = nombre, EmailVerified = true, Status = PlatformUserStatus.Active };
+        ctx.PlatformUsers.Add(p);
+        var tu = new TenantUser { TenantId = tenantId, PlatformUserId = p.Id, Email = p.Email, TenantRole = rol, Status = PlatformUserStatus.Active };
+        ctx.TenantUsers.Add(tu);
+        await ctx.SaveChangesAsync();
+        return new Usuario(p.Id, tu.Id);
+    }
+
+    private async Task<Guid> SeedPublicacionAsync(Guid tenantId)
+    {
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var conn = new MarketingMetaConnection
+        {
+            TenantId = tenantId,
+            PageId = "111",
+            PageName = "Posso Digital",
+            Mode = MetaConnectionMode.Manual,
+            AccessTokenEncrypted = "enc:x"
+        };
+        ctx.MarketingMetaConnections.Add(conn);
+        var post = new MarketingPost { TenantId = tenantId, Titulo = "Lanzamiento", Texto = "Conoce lo nuevo", Status = MarketingPostStatus.Publicado };
+        ctx.MarketingPosts.Add(post);
+        var pub = new MarketingPublication
+        {
+            TenantId = tenantId,
+            PostId = post.Id,
+            Channel = MarketingChannel.Facebook,
+            MetaConnectionId = conn.Id,
+            Formato = MarketingPublicationFormat.Feed,
+            Status = MarketingPublicationStatus.Publicada,
+            ScheduledAtUtc = Ahora.AddDays(-1),
+            PublicadaAtUtc = Ahora.AddDays(-1),
+            ExternalIds = "111_222"
+        };
+        ctx.MarketingPublications.Add(pub);
+        await ctx.SaveChangesAsync();
+        return pub.Id;
+    }
+
+    private sealed record Usuario(Guid PlatformUserId, Guid TenantUserId);
+
+    /// <summary>Graph API falsa: respuestas por ruta exacta y registro de cada llamada.</summary>
+    private sealed class FakeGraph : IMetaGraphClient
+    {
+        private readonly Dictionary<string, Func<MetaRequest, MetaResult>> _routes = new(StringComparer.Ordinal);
+        public List<MetaRequest> Requests { get; } = new();
+
+        public void On(string path, Func<MetaRequest, MetaResult> handler) => _routes[path] = handler;
+
+        public Task<MetaResult> SendAsync(MetaRequest request, CancellationToken ct = default)
+        {
+            Requests.Add(request);
+            return Task.FromResult(_routes.TryGetValue(request.Path, out var h)
+                ? h(request)
+                : new MetaResult(false, 404, null, 803, null, "ruta no simulada: " + request.Path));
+        }
+    }
+
+    private sealed class FakeApp(MetaAppCredentials? creds) : IMetaAppConfigService
+    {
+        public Task<MetaAppConfigDto?> GetAsync(CancellationToken ct = default) => Task.FromResult<MetaAppConfigDto?>(null);
+        public Task<string?> SaveAsync(SaveMetaAppConfigRequest request, Guid actorUserId, CancellationToken ct = default) => Task.FromResult<string?>(null);
+        public Task<MetaAppCredentials?> GetCredentialsAsync(CancellationToken ct = default) => Task.FromResult(creds);
+        public Task<string> GraphVersionAsync(CancellationToken ct = default) => Task.FromResult(creds?.GraphVersion ?? MetaGraph.DefaultVersion);
+    }
+
+    private sealed class ReversibleProtector : ISecretProtector
+    {
+        public string Protect(string plaintext) => "enc:" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(plaintext));
+        public string Unprotect(string ciphertext) => System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(ciphertext["enc:".Length..]));
+    }
+
+    private sealed class NoAudit : IAuditWriter
+    {
+        public void Write(Guid actorUserId, string actionName, string entityName, Guid? entityId,
+            object? previousValue, object? newValue, Guid? tenantId = null, string? reason = null,
+            AuditActorType actorType = AuditActorType.Human)
+        {
+        }
+    }
+
+    private sealed class NoFiles : IFileStorageService
+    {
+        public Task<StoredFileDto> SaveAsync(FileStorageSaveRequest request, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<StoredFileDto>> ListAsync(string module, string? ref1 = null, string? ref2 = null, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<StoredFileDto>>(Array.Empty<StoredFileDto>());
+        public Task<StoredFileDto?> GetAsync(Guid fileId, CancellationToken ct = default) => Task.FromResult<StoredFileDto?>(null);
+        public Task<FileStorageContent?> ReadAsync(Guid fileId, CancellationToken ct = default) => Task.FromResult<FileStorageContent?>(null);
+        public Task<FileStorageContent?> ReadForTenantAsync(Guid fileId, Guid tenantId, CancellationToken ct = default) => Task.FromResult<FileStorageContent?>(null);
+        public Task<bool> DeleteAsync(Guid fileId, CancellationToken ct = default) => Task.FromResult(false);
+        public Task<StoredFileDto?> FindAsync(string module, string? ref1, string? ref2, string fileName, CancellationToken ct = default)
+            => Task.FromResult<StoredFileDto?>(null);
+        public Task<IReadOnlyCollection<string>> ListRefsWithFilesAsync(string module, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyCollection<string>>(Array.Empty<string>());
+    }
+
+    private sealed class FixedClock(DateTimeOffset now) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => now;
+    }
+
+    private sealed class TestTenantContext(Guid? tenantId, Guid? userId = null) : ITenantContext
+    {
+        public Guid? TenantId { get; } = tenantId;
+        public Guid? UserId { get; } = userId;
+    }
+}
+
+/// <summary>Matriz dual, motor PostgreSQL.</summary>
+public sealed class MarketingMetaAdsTests_Postgres : MarketingMetaAdsTestsBase, IClassFixture<PostgresTenantIsolationFixture>
+{
+    public MarketingMetaAdsTests_Postgres(PostgresTenantIsolationFixture fixture) : base(fixture) { }
+}
+
+/// <summary>Matriz dual, motor SQL Server.</summary>
+public sealed class MarketingMetaAdsTests_SqlServer : MarketingMetaAdsTestsBase, IClassFixture<SqlServerTenantIsolationFixture>
+{
+    public MarketingMetaAdsTests_SqlServer(SqlServerTenantIsolationFixture fixture) : base(fixture) { }
+}

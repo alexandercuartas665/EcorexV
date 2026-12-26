@@ -1,0 +1,394 @@
+@* Estudio de contenido - pestana Conexiones, bloque de cuentas publicitarias de Meta (ADR-0265). Solo pinta las
+   TARJETAS (el padre las pone en la misma cuadricula que las paginas y TikTok) y los modales propios: token manual,
+   topes de gasto. Diagnostico (estado, moneda, medio de pago, token, permisos), pausa y desconexion. Ningun token
+   llega a la UI. Solo ASCII. *@
+@using Ecorex.Application.Marketing
+@using Ecorex.Domain.Entities
+@inject IServiceScopeFactory ScopeFactory
+
+@if (!_cargando)
+{
+    @foreach (var c in _cuentas)
+    {
+        <div class="mk-meta-card @(c.Pausada ? "paused" : null)">
+            <div class="mk-meta-head">
+                <i class="fa-solid fa-rectangle-ad" style="color:#1877F2;font-size:20px;"></i>
+                <div style="min-width:0;">
+                    <div class="mk-meta-name" title="@c.Nombre">@c.Nombre</div>
+                    <div class="mk-muted">Cuenta publicitaria @c.AdAccountId</div>
+                </div>
+                @if (c.Pausada)
+                {
+                    <span class="mk-tag err" style="margin-left:auto;">Pausada</span>
+                }
+                else if (c.EstadoCuenta != 1)
+                {
+                    <span class="mk-tag err" style="margin-left:auto;">@c.EstadoTexto</span>
+                }
+                else
+                {
+                    <span class="mk-tag ok" style="margin-left:auto;">Activa</span>
+                }
+            </div>
+
+            <div class="mk-card-meta">
+                <span class="mk-tag">@c.Moneda</span>
+                @if (!c.TieneMedioPago)
+                {
+                    <span class="mk-tag warn" title="Sin medio de pago Meta no muestra los anuncios. Agregalo en el Administrador de anuncios.">Sin medio de pago</span>
+                }
+                <span class="mk-tag">@(c.Mode == MetaConnectionMode.OAuth ? "Boton de Facebook" : c.HasOwnApp ? "Token + app propia" : "Token manual")</span>
+                <span class="mk-tag @(VenceProntoClase(c))">@Vence(c)</span>
+            </div>
+
+            @if (c.Pausada)
+            {
+                <div class="mk-meta-paused"><i class="fa-solid fa-circle-pause"></i> @c.PausedReason</div>
+            }
+
+            <div class="mk-meta-rule">
+                Tope por dia en una promocion: @(c.TopeDiarioMax is decimal d ? MetaAdsRules.Formato(d, c.Moneda) : "sin tope").
+                Tope del mes: @(c.TopeMensual is decimal m ? MetaAdsRules.Formato(m, c.Moneda) : "sin tope").
+                Gastado este mes desde ECOREX: <strong>@MetaAdsRules.Formato(c.GastoMes, c.Moneda)</strong>.
+                @if (c.MetaConnectionId is Guid pg && Paginas.FirstOrDefault(x => x.Id == pg) is { } pagina)
+                {
+                    <span>Pagina: @pagina.PageName.</span>
+                }
+            </div>
+            <div class="mk-muted">
+                @(c.LastValidatedAtUtc is DateTimeOffset v ? "Verificada " + Local(v).ToString("dd/MM/yyyy HH:mm") : "Sin verificar")
+            </div>
+
+            @if (_diag.TryGetValue(c.Id, out var checks))
+            {
+                <div class="mk-meta-checks">
+                    @foreach (var k in checks)
+                    {
+                        <div class="mk-meta-check">
+                            <i class="fa-solid @(k.Ok ? (k.Advertencia ? "fa-triangle-exclamation w" : "fa-circle-check ok") : "fa-circle-xmark bad")"></i>
+                            <div><strong>@k.Nombre.</strong> @k.Detalle</div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (CanEdit)
+            {
+                <div class="mk-meta-actions">
+                    <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => DiagnosticoAsync(c.Id)"><i class="fa-solid fa-stethoscope"></i> Diagnostico</button>
+                    <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => AbrirTopes(c)"><i class="fa-solid fa-sack-dollar"></i> Topes</button>
+                    @if (c.Pausada)
+                    {
+                        <button class="btn btn-sm btn-outline-success" disabled="@_busy" @onclick="() => ReanudarAsync(c)"><i class="fa-solid fa-play"></i> Reanudar</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => PausarAsync(c)"><i class="fa-solid fa-pause"></i> Pausar</button>
+                    }
+                    @if (_confirmarQuitar == c.Id)
+                    {
+                        <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="() => DesconectarAsync(c)">Confirmar</button>
+                        <button class="btn btn-sm btn-link" @onclick="() => _confirmarQuitar = null">Cancelar</button>
+                    }
+                    else
+                    {
+                        <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => _confirmarQuitar = c.Id"><i class="fa-solid fa-link-slash"></i> Desconectar</button>
+                    }
+                </div>
+            }
+        </div>
+    }
+}
+
+@if (_manual is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:560px;">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-key"></i> Agregar cuenta publicitaria con token</h3>
+                <button class="modal-close" @onclick="() => _manual = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mk-muted" style="margin-bottom:10px;">
+                    Lo mas estable es un token de <strong>Usuario del sistema</strong> (Meta Business Suite &rarr; Configuracion del
+                    negocio &rarr; Usuarios del sistema) con acceso a la cuenta publicitaria y a la pagina, y los permisos
+                    ads_management, ads_read y pages_manage_ads: no vence. ECOREX lo guarda cifrado y crea las promociones en pausa.
+                </div>
+                <label class="form-label">ID de la cuenta publicitaria</label>
+                <input class="form-control form-control-sm" @bind="_manual.AdAccountId" placeholder="act_1234567890 o solo el numero" />
+                <label class="form-label" style="margin-top:10px;">Token de acceso</label>
+                <input class="form-control form-control-sm" type="password" @bind="_manual.Token" autocomplete="new-password" placeholder="EAA..." />
+                <details style="margin-top:12px;">
+                    <summary class="mk-muted" style="cursor:pointer;">Uso mi propia app de Meta (opcional)</summary>
+                    <div class="mk-muted" style="margin:6px 0;">Si el token es de una app tuya, agrega su App ID y App Secret: firman cada llamada y sirven para revisar el token.</div>
+                    <label class="form-label">App ID</label>
+                    <input class="form-control form-control-sm" @bind="_manual.AppId" inputmode="numeric" />
+                    <label class="form-label" style="margin-top:8px;">App Secret</label>
+                    <input class="form-control form-control-sm" type="password" @bind="_manual.AppSecret" autocomplete="new-password" />
+                </details>
+                @if (_manualError is not null)
+                {
+                    <div class="text-danger" style="margin-top:10px;font-size:12.5px;">@_manualError</div>
+                }
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _manual = null">Cancelar</button>
+                <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarManualAsync">@(_busy ? "Verificando..." : "Conectar")</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_topes is not null)
+{
+    <div class="modal-overlay">
+        <div class="modal-dialog" style="max-width:520px;">
+            <div class="modal-head">
+                <h3><i class="fa-solid fa-sack-dollar"></i> Topes de gasto</h3>
+                <button class="modal-close" @onclick="() => _topes = null">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="mk-muted" style="margin-bottom:10px;">
+                    @_topes.Nombre. Montos en @_topes.Moneda. Vacio = sin tope. Al llegar al tope del mes, ECOREX pausa en Meta las
+                    promociones de esta cuenta y avisa a los administradores. Meta cobra a la cuenta publicitaria; ECOREX no maneja dinero.
+                </div>
+                <div class="mk-meta-form">
+                    <label>Maximo por dia en una promocion <input class="form-control form-control-sm" type="number" min="0" step="any" @bind="_topes.Diario" /></label>
+                    <label>Maximo del mes <input class="form-control form-control-sm" type="number" min="0" step="any" @bind="_topes.Mensual" /></label>
+                </div>
+                <label class="form-label" style="margin-top:10px;">Pagina de Facebook por defecto</label>
+                <select class="form-control form-control-sm" @bind="_topes.PaginaId">
+                    <option value="">(ninguna)</option>
+                    @foreach (var p in Paginas)
+                    {
+                        <option value="@p.Id">@p.Nombre</option>
+                    }
+                </select>
+                @if (_topesError is not null)
+                {
+                    <div class="text-danger" style="margin-top:10px;font-size:12.5px;">@_topesError</div>
+                }
+            </div>
+            <div class="modal-foot">
+                <span style="flex:1"></span>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="() => _topes = null">Cancelar</button>
+                <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarTopesAsync">Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid TenantId { get; set; }
+    [Parameter] public Guid UserId { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public TimeZoneInfo Tz { get; set; } = TimeZoneInfo.Utc;
+    /// <summary>Paginas conectadas (para elegir la pagina por defecto).</summary>
+    [Parameter] public IReadOnlyList<MetaConnectionDto> Paginas { get; set; } = Array.Empty<MetaConnectionDto>();
+    [Parameter] public EventCallback<(string Msg, bool Error)> OnMensaje { get; set; }
+    /// <summary>Cuantas cuentas hay (el padre decide el estado vacio).</summary>
+    [Parameter] public EventCallback<int> OnCargadas { get; set; }
+
+    private sealed class ManualForm
+    {
+        public string? AdAccountId { get; set; }
+        public string? Token { get; set; }
+        public string? AppId { get; set; }
+        public string? AppSecret { get; set; }
+    }
+
+    private sealed class TopesForm
+    {
+        public Guid Id { get; set; }
+        public long Version { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public string Moneda { get; set; } = string.Empty;
+        public decimal? Diario { get; set; }
+        public decimal? Mensual { get; set; }
+        public string? PaginaId { get; set; }
+    }
+
+    private bool _cargando = true;
+    private bool _busy;
+    private List<MetaAdAccountDto> _cuentas = new();
+    private readonly Dictionary<Guid, IReadOnlyList<MetaCheckDto>> _diag = new();
+    private Guid? _confirmarQuitar;
+    private ManualForm? _manual;
+    private string? _manualError;
+    private TopesForm? _topes;
+    private string? _topesError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudieron cargar las cuentas publicitarias.", true);
+        }
+        _cargando = false;
+        await OnCargadas.InvokeAsync(_cuentas.Count);
+    }
+
+    /// <summary>Lo llama el padre desde el menu "Conectar red".</summary>
+    public void AbrirManual()
+    {
+        _manual = new ManualForm();
+        _manualError = null;
+        StateHasChanged();
+    }
+
+    /// <summary>Lo llama el padre tras guardar cuentas desde el boton de Facebook.</summary>
+    public async Task RecargarDesdeFueraAsync()
+    {
+        await RecargarAsync();
+        await OnCargadas.InvokeAsync(_cuentas.Count);
+        StateHasChanged();
+    }
+
+    private async Task<T> Run<T>(Func<IMetaAdsService, Task<T>> f)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<IMetaAdsService>());
+    }
+
+    private async Task RecargarAsync() => _cuentas = (await Run(s => s.ListarCuentasAsync())).ToList();
+
+    private Task Avisar(string msg, bool error = false) => OnMensaje.InvokeAsync((msg, error));
+
+    private async Task<bool> OpAsync(Func<IMetaAdsService, Task<MarketingResult>> f, string? ok)
+    {
+        _busy = true;
+        try
+        {
+            var r = await Run(f);
+            if (!r.Ok) { await Avisar(r.Error ?? "No se pudo completar la operacion.", true); return false; }
+            if (ok is not null) { await Avisar(ok); }
+            await RecargarAsync();
+            await OnCargadas.InvokeAsync(_cuentas.Count);
+            return true;
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudo completar la operacion. Intenta de nuevo.", true);
+            return false;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task DiagnosticoAsync(Guid id)
+    {
+        _busy = true;
+        try
+        {
+            _diag[id] = await Run(s => s.DiagnosticoCuentaAsync(id));
+            await RecargarAsync();
+        }
+        catch (Exception)
+        {
+            await Avisar("No se pudo completar el diagnostico.", true);
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private Task PausarAsync(MetaAdAccountDto c)
+        => OpAsync(s => s.PausarCuentaAsync(c.Id, null), c.Nombre + " pausada: no se crea ni activa ninguna promocion en ella hasta reanudarla.");
+
+    private Task ReanudarAsync(MetaAdAccountDto c)
+        => OpAsync(s => s.ReanudarCuentaAsync(c.Id), c.Nombre + " reanudada.");
+
+    private async Task DesconectarAsync(MetaAdAccountDto c)
+    {
+        _confirmarQuitar = null;
+        if (await OpAsync(s => s.DesconectarCuentaAsync(c.Id), c.Nombre + " desconectada. Su token se borro de ECOREX."))
+        {
+            _diag.Remove(c.Id);
+        }
+    }
+
+    private async Task GuardarManualAsync()
+    {
+        if (_manual is null) { return; }
+        _manualError = null;
+        if (string.IsNullOrWhiteSpace(_manual.AdAccountId) || string.IsNullOrWhiteSpace(_manual.Token))
+        {
+            _manualError = "Escribe el ID de la cuenta publicitaria y el token.";
+            return;
+        }
+        _busy = true;
+        try
+        {
+            var req = new ConectarCuentaAdsManualRequest(_manual.AdAccountId.Trim(), _manual.Token.Trim(),
+                string.IsNullOrWhiteSpace(_manual.AppId) ? null : _manual.AppId.Trim(),
+                string.IsNullOrWhiteSpace(_manual.AppSecret) ? null : _manual.AppSecret.Trim());
+            var r = await Run(s => s.ConectarCuentaManualAsync(req));
+            if (!r.Ok) { _manualError = r.Error; return; }
+            _manual = null;
+            await RecargarAsync();
+            await OnCargadas.InvokeAsync(_cuentas.Count);
+            await Avisar("Cuenta publicitaria conectada. Usa Diagnostico para revisarla y Topes para limitar el gasto.");
+        }
+        catch (Exception)
+        {
+            _manualError = "No se pudo conectar la cuenta. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void AbrirTopes(MetaAdAccountDto c)
+    {
+        _topesError = null;
+        _topes = new TopesForm
+        {
+            Id = c.Id, Version = c.Version, Nombre = c.Nombre, Moneda = c.Moneda, Diario = c.TopeDiarioMax, Mensual = c.TopeMensual,
+            PaginaId = c.MetaConnectionId?.ToString()
+        };
+    }
+
+    private async Task GuardarTopesAsync()
+    {
+        if (_topes is null) { return; }
+        var req = new GuardarTopesAdsRequest(_topes.Id, _topes.Version, _topes.Diario, _topes.Mensual,
+            Guid.TryParse(_topes.PaginaId, out var pg) ? pg : null);
+        _busy = true;
+        try
+        {
+            var r = await Run(s => s.GuardarTopesAsync(req));
+            if (!r.Ok) { _topesError = r.Error; return; }
+            _topes = null;
+            await RecargarAsync();
+            await Avisar("Topes guardados.");
+        }
+        catch (Exception)
+        {
+            _topesError = "No se pudo guardar. Intenta de nuevo.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private DateTimeOffset Local(DateTimeOffset utc) => TimeZoneInfo.ConvertTime(utc, Tz);
+
+    private string Vence(MetaAdAccountDto c)
+        => c.TokenExpiresAtUtc is DateTimeOffset v ? "Token vence " + Local(v).ToString("dd/MM/yyyy") : "Token sin vencimiento";
+
+    private static string? VenceProntoClase(MetaAdAccountDto c)
+        => c.TokenExpiresAtUtc is DateTimeOffset v
+            ? (v <= DateTimeOffset.UtcNow ? "err" : v <= DateTimeOffset.UtcNow.AddDays(7) ? "warn" : null)
+            : null;
+}

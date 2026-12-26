@@ -259,7 +259,7 @@
                 <table class="dt"><thead><tr><th>Persona</th><th>Rol</th></tr></thead><tbody>
                     @foreach (var m in _miembros)
                     {
-                        <tr><td class="ro"><b>@m.Nombre</b><div class="src-box">@m.Email</div></td><td><select class="in" aria-label="Rol de @m.Nombre" data-email="@m.Email" disabled="@_busy" value="@(m.Rol?.ToString() ?? "")" @onchange="e => AsignarAsync(m.TenantUserId, e.Value?.ToString())"><option value="">Sin rol</option>@foreach (var r in Enum.GetValues<PtRol>()) { <option value="@r">@NombreRol(r)</option> }</select></td></tr>
+                        <tr @key="m.TenantUserId"><td class="ro"><b>@m.Nombre</b><div class="src-box">@m.Email</div></td><td><select class="in" aria-label="Rol de @m.Nombre" data-email="@m.Email" disabled="@_busy" value="@(m.Rol?.ToString() ?? "")" @onchange="e => AsignarAsync(m.TenantUserId, e.Value?.ToString())"><option value="">Sin rol</option>@foreach (var r in Enum.GetValues<PtRol>()) { <option value="@r">@NombreRol(r)</option> }</select></td></tr>
                     }
                 </tbody></table>
             </div>
@@ -285,9 +285,10 @@
     private string? _aviso;
     private bool _avisoOk;
     private bool _busy;
+    private readonly SemaphoreSlim _turno = new(1, 1);
     private bool _cargado;
     private bool _canEdit;
-    /// <summary>Cambia en cada guardado: fuerza a que el campo vuelva a mostrar el valor real si se rechazo lo escrito.</summary>
+    /// <summary>Cambia cuando algo no se guardo: el campo vuelve a mostrar el valor real en vez de lo escrito.</summary>
     private int _rev;
 
     private bool EsMetodologia => _canEdit && _yo?.Rol == PtRol.Metodologia;
@@ -314,7 +315,6 @@
         _anios = await _runner!.Run(s => s.ListarAsync());
         // Por defecto los dos ultimos anos, como la maqueta; al crear uno nuevo se muestra.
         if (_anios.Count != antes) { _visibles = _anios.TakeLast(2).Select(a => a.AnioGravable).ToHashSet(); }
-        _rev++;
         _cargado = true;
     }
 
@@ -322,45 +322,54 @@
 
     private async Task<bool> Hacer(Func<IPtParametrosService, Task<PtResult>> accion)
     {
-        if (_runner is null || _busy || !_canEdit) { return false; }
+        if (_runner is null || !_canEdit) { return false; }
+        // En fila, no se descarta: si se llena otro campo mientras guarda el anterior, tambien se guarda.
+        await _turno.WaitAsync();
         _busy = true;
         try
         {
             var r = await _runner.Run(accion);
             _aviso = r.Mensaje;
             _avisoOk = r.Ok;
+            // Solo si no se guardo: rehacer los campos tras un guardado bueno borraria lo que se este escribiendo en otro.
+            if (!r.Ok || r.Mensaje == "Sin cambios") { _rev++; }
             await RecargarAsync();
             return r.Ok;
         }
-        finally { _busy = false; }
+        finally { _busy = false; _turno.Release(); }
     }
 
-    private Task Editar(PtAnioDto a, Func<IPtParametrosService, long, Task<PtResult>> accion) => Hacer(s => accion(s, a.Version));
+    private Task Editar(PtAnioDto a, Func<IPtParametrosService, long, Task<PtResult>> accion) => HacerEn(a, accion);
+
+    private Task<bool> HacerEn(PtAnioDto a, Func<IPtParametrosService, long, Task<PtResult>> accion)
+        // La version se toma al ejecutar: un guardado propio que estaba en fila ya la subio.
+        => Hacer(s => accion(s, _anios.FirstOrDefault(x => x.AnioGravable == a.AnioGravable)?.Version ?? a.Version));
 
     private async Task AgregarFestivoAsync(PtAnioDto a)
     {
         DateOnly? f = DateOnly.TryParse(_nuevoFestivo.GetValueOrDefault(a.AnioGravable), System.Globalization.CultureInfo.InvariantCulture, out var d) ? d : null;
-        if (await Hacer(s => s.AgregarFestivoAsync(a.AnioGravable, a.Version, f))) { _nuevoFestivo.Remove(a.AnioGravable); }
+        if (await HacerEn(a, (s, ver) => s.AgregarFestivoAsync(a.AnioGravable, ver, f))) { _nuevoFestivo.Remove(a.AnioGravable); }
     }
 
     private async Task AgregarJncAsync(PtAnioDto a)
     {
         var v = _nuevaJnc.GetValueOrDefault(a.AnioGravable);
-        if (await Hacer(s => s.AgregarJncAsync(a.AnioGravable, a.Version, v))) { _nuevaJnc.Remove(a.AnioGravable); }
+        if (await HacerEn(a, (s, ver) => s.AgregarJncAsync(a.AnioGravable, ver, v))) { _nuevaJnc.Remove(a.AnioGravable); }
     }
 
     private async Task PedirReaperturaAsync()
     {
         if (_reabrir is not int ag || _anios.FirstOrDefault(x => x.AnioGravable == ag) is not { } a) { return; }
-        if (await Hacer(s => s.PedirReaperturaAsync(ag, a.Version, _motivo))) { _reabrir = null; }
+        if (await HacerEn(a, (s, ver) => s.PedirReaperturaAsync(ag, ver, _motivo))) { _reabrir = null; }
     }
 
     private async Task VerImpactoAsync(int ag)
     {
-        if (_runner is null || _busy) { return; }
+        if (_runner is null) { return; }
+        await _turno.WaitAsync();
         _busy = true;
         try { _impacto = await _runner.Run(s => s.VerImpactoAsync(ag)); await RecargarAsync(); }
-        finally { _busy = false; }
+        finally { _busy = false; _turno.Release(); }
     }
 
     private async Task AbrirRolesAsync() => _miembros = await _runner!.Run(s => s.MiembrosAsync());

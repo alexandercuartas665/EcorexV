@@ -79,7 +79,7 @@ public sealed class PtParametrosService : IPtParametrosService
         var users = await _db.TenantUsers.AsNoTracking().Where(u => u.Status == PlatformUserStatus.Active)
             .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser!.DisplayName }).ToListAsync(ct);
         return users.Select(u => new PtMiembroDto(u.Id, string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre, u.Email,
-            roles.TryGetValue(u.Id, out var r) ? r : null)).OrderBy(m => m.Rol is null).ThenBy(m => m.Nombre).ToList();
+            roles.TryGetValue(u.Id, out var r) ? r : null)).OrderBy(m => m.Nombre).ThenBy(m => m.Email).ToList();
     }
 
     public async Task<PtResult> AsignarRolAsync(Guid tenantUserId, PtRol? rol, CancellationToken ct = default)

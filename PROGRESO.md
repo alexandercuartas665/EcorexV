@@ -8,13 +8,17 @@
   su fuente y fecha de consulta. Un ano en Borrador no permite calcular; metodologia edita y el socio aprueba.
 - Reapertura con motivo, autorizacion del socio, fuente del cambio y vista del impacto. Pagina `/pt-parametros` con los
   mismos identificadores de la maqueta, para correr alli sus casos simulados.
-- **Migracion dual** `AddPreciosTransferenciaParametros`: 8 tablas nuevas `pt_*`. Solo agrega. **Sin aplicar** a la base local.
+- **Migracion dual** `AddPreciosTransferenciaParametros`: 8 tablas nuevas `pt_*`. Solo agrega. Aplicada a la
+  base local el 2026-12-26 con el OK del usuario.
 - El menu se activa por empresa con `ECOREX_MENU_PT=<TenantId>`; no entra en el arbol canonico.
 - Corregido en pruebas: dos cambios de detalle con la misma hora no subian la version del ano.
 - **Pruebas**: Application 3061, SuperAdmin 430 y 14 de integracion en PostgreSQL (parametros y aislamiento); formato en verde.
-- **Sin verificar**: la pantalla en el navegador y los casos simulados. El impacto de una reapertura da cero encargos hasta
+- **Navegador** (5312, Empresa de demostracion, dos usuarios ficticios): edicion, aprobacion, reapertura completa, roles,
+  celular y modo oscuro. Corregido ahi: la ventana de roles mostraba el rol en otra persona, una accion hecha mientras se
+  guardaba otra se perdia, y cada guardado borraba lo que se escribia en otro campo.
+- **Sin verificar**: los casos simulados de la maqueta y la migracion en SQL Server. El impacto de una reapertura da cero encargos hasta
   que exista el modulo de la firma.
-- **Siguiente**: aplicar la migracion y abrir el 5312 con el visto bueno de la sesion coordinadora; despues, modulo de la firma.
+- **Siguiente**: que la sesion coordinadora corra las simulaciones; despues, modulo de la firma.
 
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)
 

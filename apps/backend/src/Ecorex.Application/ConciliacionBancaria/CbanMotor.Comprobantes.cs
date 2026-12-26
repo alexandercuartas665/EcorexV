@@ -66,9 +66,12 @@ public sealed partial class CbanMotor
         }
 
         var nuevos = new List<CbanComprobante>();
-        foreach (var g in rs.GroupBy(r => Gastos.Contains(r.ClaseCodigo!) ? GastosDelMes : Clase(r.ClaseCodigo)!.Nombre))
+        // El datafono va en un comprobante por cada abono del banco, aunque el abono cubra ventas de varios dias.
+        var abonos = rs.Count(r => r.ClaseCodigo == CbanClases.Datafono);
+        foreach (var g in rs.GroupBy(r => (Concepto: Gastos.Contains(r.ClaseCodigo!) ? GastosDelMes : Clase(r.ClaseCodigo)!.Nombre, Abono: r.ClaseCodigo == CbanClases.Datafono ? r.Id : Guid.Empty)))
         {
-            var a = Nuevo(siguienteCodigo(), g.Key, Asiento(g.ToList()));
+            var concepto = g.Key.Abono != Guid.Empty && abonos > 1 ? $"{g.Key.Concepto} del {Dia(Principal(g.First()).Fecha)}" : g.Key.Concepto;
+            var a = Nuevo(siguienteCodigo(), concepto, Asiento(g.ToList()));
             foreach (var r in g) { r.ComprobanteId = a.Id; r.Estado = CbanEstadoRenglon.EnAjuste; }
             nuevos.Add(a);
         }

@@ -128,6 +128,35 @@ public sealed class CbanMotorTests
     }
 
     [Fact]
+    public void Datafono_UnAbonoDeVariosDias_VaEnUnSoloComprobantePorAbono()
+    {
+        var k = Cuenta(); var c = Conc(k); var m = Motor(c, k);
+        Cargar(m, c, CbanLado.Banco, 0, Mov(CbanLado.Banco, "2025-02-10", "ABONO DATAFONO", 5820000), Mov(CbanLado.Banco, "2025-02-12", "ABONO DATAFONO", 970000));
+        Cargar(m, c, CbanLado.Libros, 0,
+            Mov(CbanLado.Libros, "2025-02-07", "VENTAS DEL DIA", 2000000, "1", "VENTAS CON TARJETA"), Mov(CbanLado.Libros, "2025-02-08", "VENTAS DEL DIA", 2500000, "2", "VENTAS CON TARJETA"),
+            Mov(CbanLado.Libros, "2025-02-09", "VENTAS DEL DIA", 1500000, "3", "VENTAS CON TARJETA"), Mov(CbanLado.Libros, "2025-02-09", "ABONO FACTURA", 1900000, "4", "OTRO CLIENTE"),
+            Mov(CbanLado.Libros, "2025-02-11", "VENTAS DEL DIA", 1000000, "5", "VENTAS CON TARJETA"));
+        var ps = m.Proponer().Where(p => p.ClaseCodigo == CbanClases.Datafono).ToList();
+        Assert.Equal([2, 4], ps.Select(p => p.Renglones.Count).Order());
+        Assert.All(ps, p => Assert.True(p.Segura));
+        Assert.True(m.Confirmar(ps).Ok);
+        Assert.True(m.Repartir(m.Repartibles().ToDictionary(r => r.Id, _ => (IReadOnlyDictionary<string, decimal?>)new Dictionary<string, decimal?> { ["iva"] = 0, ["rf"] = 0, ["ri"] = 0, ["rc"] = 0 })).Ok);
+        Assert.True(m.ProponerAjustes(Seq()).Ok);
+        Assert.Equal([30000m, 180000m], c.Comprobantes.Select(CbanMotor.Valor).Order());
+        Assert.Contains(c.Comprobantes, a => a.Concepto.EndsWith("10/02/2025", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Datafono_SiCabenVariosTramos_LaPropuestaSaleSinMarcar()
+    {
+        var k = Cuenta(); var c = Conc(k); var m = Motor(c, k);
+        Cargar(m, c, CbanLado.Banco, 0, Mov(CbanLado.Banco, "2025-02-10", "ABONO DATAFONO", 1950000));
+        Cargar(m, c, CbanLado.Libros, 0, Mov(CbanLado.Libros, "2025-02-07", "VENTAS", 1000000, "1", "V"), Mov(CbanLado.Libros, "2025-02-08", "VENTAS", 1000000, "2", "V"), Mov(CbanLado.Libros, "2025-02-09", "VENTAS", 1000000, "3", "V"));
+        var p = m.Proponer().Single();
+        Assert.False(p.Segura); Assert.Equal(3, p.Renglones.Count);
+    }
+
+    [Fact]
     public void Centavos_ExigenComprobante_YGmfEnDosCuentasNoPierdeCentavos()
     {
         var k = Cuenta(); var c = Conc(k); var m = Motor(c, k, ajustes: new CbanAjustes { TenantId = CbanPrueba.Tenant, Gmf50 = true });

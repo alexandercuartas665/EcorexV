@@ -72,7 +72,29 @@ public sealed partial class CbanMotor
             {
                 var mb = Uno(b);
                 var y = L(CbanLado.Libros).FirstOrDefault(l => Uno(l) is var m && m.Valor > mb.Valor && m.Valor * (1 - Lim("b-datafono") / 100) <= mb.Valor && Dias(m.Fecha, mb.Fecha) <= 3);
-                if (y is not null) { var v = Uno(y).Valor; Add("b-datafono", [b, y], true, $"La venta fue {P(v)} y el banco abon\u00f3 {P(mb.Valor)}. Faltan {P(v - mb.Valor)}, el {Math.Round((1 - mb.Valor / v) * 100, 1).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("es-CO"))} %.", CbanClases.Datafono); }
+                if (y is not null) { var v = Uno(y).Valor; Add("b-datafono", [b, y], true, $"La venta fue {P(v)} y el banco abon\u00f3 {P(mb.Valor)}. Faltan {P(v - mb.Valor)}, el {Math.Round((1 - mb.Valor / v) * 100, 1).ToString("0.0", System.Globalization.CultureInfo.GetCultureInfo("es-CO"))} %.", CbanClases.Datafono); continue; }
+
+                // Un abono puede cubrir las ventas de varios dias seguidos (fin de semana o puente) del mismo tercero.
+                var tramos = new List<List<CbanRenglon>>();
+                foreach (var g in L(CbanLado.Libros).Where(l => Uno(l).Valor > 0 && mb.Fecha.DayNumber - Uno(l).Fecha.DayNumber is >= 0 and <= 5).GroupBy(l => Norm(Vacio(Uno(l).Tercero) ?? Uno(l).Descripcion)))
+                {
+                    var dias = g.Select(l => Uno(l).Fecha).Distinct().Order().ToList();
+                    for (var i = 0; i < dias.Count; i++)
+                    {
+                        for (var j = i + 1; j < dias.Count; j++)
+                        {
+                            var t = g.Where(l => Uno(l).Fecha >= dias[i] && Uno(l).Fecha <= dias[j]).OrderBy(l => Uno(l).Fecha).ToList();
+                            var s = t.Sum(l => Uno(l).Valor);
+                            if (s > mb.Valor && s * (1 - Lim("b-datafono") / 100) <= mb.Valor) { tramos.Add(t); }
+                        }
+                    }
+                }
+                if (tramos.Count == 0) { continue; }
+                var mejor = tramos.MinBy(t => t.Sum(l => Uno(l).Valor))!;
+                var ventas = mejor.Sum(l => Uno(l).Valor);
+                // Si hay mas de un tramo posible, la persona decide: la propuesta sale sin marcar.
+                Add("b-datafono", [b, .. mejor], tramos.Count == 1, $"Las ventas del {Dia(Uno(mejor[0]).Fecha)} al {Dia(Uno(mejor[^1]).Fecha)} suman {P(ventas)} y el banco abon\u00f3 {P(mb.Valor)}. Faltan {P(ventas - mb.Valor)}."
+                    + (tramos.Count > 1 ? " Hay otros d\u00edas que tambi\u00e9n podr\u00edan ser: conf\u00edrmelo con el soporte del dat\u00e1fono." : ""), CbanClases.Datafono);
             }
         }
         if (Activa("b-gemelos") is not null)

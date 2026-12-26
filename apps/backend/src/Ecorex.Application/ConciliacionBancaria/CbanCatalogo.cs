@@ -49,7 +49,7 @@ public static partial class CbanCatalogo
         new("b-gemelos", "Pagos gemelos", "Varios pagos del mismo valor el mismo d\u00eda. Propone la pareja y pide confirmar el tercero.", true, false, false, 0, 0, null, null),
         new("b-nomina", "N\u00f3mina que no suma igual", "El pago de n\u00f3mina se acerca a la suma de los comprobantes del d\u00eda.", true, false, false, 0, 0, 5, "%"),
         new("b-devol", "Devoluci\u00f3n o reverso", "El banco devuelve o reversa un movimiento suyo, con la misma referencia.", true, false, false, 0, 0, null, null),
-        new("b-datafono", "Dat\u00e1fono con descuentos", "El abono del dat\u00e1fono es menor que la venta, dentro del l\u00edmite.", true, false, false, 0, 0, 8, "%"),
+        new("b-datafono", "Dat\u00e1fono con descuentos", "El abono del dat\u00e1fono es menor que la venta de un d\u00eda, o de varios d\u00edas seguidos, dentro del l\u00edmite.", true, false, false, 0, 0, 8, "%"),
         new("b-repetido", "Cobro repetido del banco", "El banco cobra dos veces lo mismo en d\u00edas seguidos, con la misma referencia.", true, false, false, 0, 0, null, null),
     ];
 

@@ -16,6 +16,8 @@
   digitado, cerrar, reabrir y volver a cerrar. Marzo nacio con los saldos y las 4 partidas de febrero. Ancho de 375 px bien.
 - **Cuentas contables**: las 11 que estaban fijas en el codigo (reparto, centavos, diferencia en cambio y consignaciones
   decididas) se cambian por empresa en Configuracion, "Clases y cuentas" (migracion dual `CbanCuentasDeAsiento`, una columna).
+- **Datafono**: un comprobante por cada abono del banco; la busqueda tambien une un abono con las ventas de varios dias
+  seguidos. Decision del usuario; tambien dejo 135515 (fiducia), 138095 (error en libros) y las cuentas de ejemplo.
 - **Sin hacer**: extractos en PDF con IA, tareas en el tablero, plan de cuotas de la tarjeta y unidades de la fiducia.
 - **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Rama subida, sin integrar y sin desplegar.
 

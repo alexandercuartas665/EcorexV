@@ -44,7 +44,9 @@ Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agreg
 
 - Ola 3: leer extractos en PDF con IA y confirmacion humana; tareas en el tablero al enviar, devolver y vencer plazos;
   plan de cuotas de la tarjeta; unidades de la fiducia.
-- Preguntas para el contador: cuenta de la retencion en fiducia (135515), cuenta puente de errores en libros (138095)
-  y datafono de varios dias en un solo abono. Todas las cuentas se cambian en Configuracion: las de clase en la clase, y las
+- Decidido por el usuario el 2026-12-25: la retencion de la fiducia va a 135515; el error en libros, a la cuenta puente
+  138095; el datafono lleva un comprobante por cada abono del banco, aunque cubra ventas de varios dias; las demas
+  cuentas de ejemplo se quedan y cada empresa las cambia. El contador todavia no las ha validado.
+- Todas las cuentas se cambian en Configuracion: las de clase en la clase, y las
   otras 11 (reparto, centavos, diferencia en cambio y consignaciones decididas) en `cban_ajustes.cuentas_json`, que
   solo guarda las que la empresa cambio (migracion `CbanCuentasDeAsiento`).

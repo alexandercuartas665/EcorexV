@@ -144,6 +144,24 @@ public sealed class CbanMotorTests
     }
 
     [Fact]
+    public void CuentasDeLaEmpresa_ReemplazanLasDeEjemplo_YLasDemasSiguenIgual()
+    {
+        var aj = new CbanAjustes { TenantId = CbanPrueba.Tenant };
+        Assert.Equal(11, CbanCatalogo.CuentasDeAsiento.Count);
+        Assert.Equal(11, CbanCatalogo.CuentasDeAsiento.Select(d => d.Clave).Distinct().Count());
+        aj.CuentasJson = "{\"centavos_contra\":{\"Cuenta\":\"531595\",\"Nombre\":\"Redondeos\"},\"descuento_datafono.iva\":{\"Cuenta\":\"240899\",\"Nombre\":\"IVA propio\"}}";
+        var k = Cuenta(); var c = Conc(k); var m = Motor(c, k, ajustes: aj);
+        Cargar(m, c, CbanLado.Banco, 0, Mov(CbanLado.Banco, "2025-02-05", "PAGO", -100.40m));
+        Cargar(m, c, CbanLado.Libros, 0, Mov(CbanLado.Libros, "2025-02-05", "PAGO", -100, "7"));
+        m.AplicarReglas();
+        Assert.True(m.ProponerAjustes(Seq()).Ok);
+        var l = c.Comprobantes.Single().Lineas.Single(z => z.Debito > 0);
+        Assert.Equal(("531595", "Redondeos", 0.40m), (l.CuentaContable, l.NombreCuenta, l.Debito));
+        Assert.Equal("240899", CbanCatalogo.CuentaDe(aj, CbanCatalogo.ClaveParte(CbanClases.Datafono, "iva")).Cuenta);
+        Assert.Equal("429581", CbanCatalogo.CuentaDe(aj, CbanCatalogo.CentavosAFavor).Cuenta);
+    }
+
+    [Fact]
     public void Dolares_UsaLaTasaDeCadaDia_YCalculaLaDiferenciaEnCambio()
     {
         var k = Cuenta(tipo: CbanTipoCuenta.Dolares); var c = Conc(k); var m = Motor(c, k);

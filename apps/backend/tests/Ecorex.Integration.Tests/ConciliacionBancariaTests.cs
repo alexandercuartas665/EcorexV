@@ -90,6 +90,27 @@ public sealed class ConciliacionBancariaTests(PostgresTenantIsolationFixture fix
     }
 
     [Fact]
+    public async Task CuentasDeAsiento_SeGuardanPorEmpresa_YVuelvenALaDeEjemplo()
+    {
+        var (t, otro) = (await TenantAsync("Cban Cuentas"), await TenantAsync("Cban Cuentas Otro"));
+        var (u, con) = (await UsuarioAsync(t, "aux"), await UsuarioAsync(t, "con"));
+        await CuentaAsync(t, u, con, u);
+        const string clave = CbanCatalogo.CentavosAFavor;
+        Assert.Contains("n\u00fameros", (await Cfg(t, s => s.GuardarCuentaDeAsientoAsync(clave, "42-95", null))).Error);
+        Assert.Contains("de un banco", (await Cfg(t, s => s.GuardarCuentaDeAsientoAsync(clave, "11100501", null))).Error);
+        Assert.False((await Cfg(t, s => s.GuardarCuentaDeAsientoAsync("no_existe", "429500", null))).Ok);
+        Assert.True((await Cfg(t, s => s.GuardarCuentaDeAsientoAsync(clave, " 429500 ", "Redondeos"))).Ok);
+
+        var c = (await Cfg(t, s => s.CargarAsync())).CuentasDeAsiento;
+        Assert.Equal(new CbanCuentaAsientoDto(clave, "Centavos a favor", "429500", "Redondeos", true), c.Single(k => k.Clave == clave));
+        Assert.Single(c, k => k.Propia);
+        Assert.DoesNotContain((await Cfg(otro, s => s.CargarAsync())).CuentasDeAsiento, k => k.Propia);
+
+        Assert.True((await Cfg(t, s => s.GuardarCuentaDeAsientoAsync(clave, null, null))).Ok);
+        Assert.Equal("429581", (await Cfg(t, s => s.CargarAsync())).CuentasDeAsiento.Single(k => k.Clave == clave).Cuenta);
+    }
+
+    [Fact]
     public async Task VersionVieja_NoSobrescribe_YOtroTenantNoVeNada()
     {
         var t = await TenantAsync("Cban A"); var otro = await TenantAsync("Cban B");
@@ -129,6 +150,12 @@ public sealed class ConciliacionBancariaTests(PostgresTenantIsolationFixture fix
     private async Task<CbanResult> Op(Guid t, Usuario u, Guid id, Func<IConciliacionBancariaService, long, Task<CbanResult>> f) { var v = (await Abrir(t, u, id)).Version; return await Con(t, u, s => f(s, v)); }
     private async Task<CbanResult> BienOp(Guid t, Usuario u, Guid id, Func<IConciliacionBancariaService, long, Task<CbanResult>> f) { var r = await Op(t, u, id, f); Assert.True(r.Ok, r.Error); return r; }
     private async Task<CbanResult> Bien(Guid t, Usuario u, Func<IConciliacionBancariaService, Task<CbanResult>> f) { var r = await Con(t, u, f); Assert.True(r.Ok, r.Error); return r; }
+
+    private async Task<T> Cfg<T>(Guid t, Func<ICbanConfigService, Task<T>> f)
+    {
+        await using var ctx = fixture.CreateContext(t);
+        return await f(new CbanConfigService(ctx, new Quien(t, Guid.Empty), new Reloj()));
+    }
 
     private async Task<Guid> CuentaAsync(Guid t, Usuario aux, Usuario con, Usuario rep)
     {

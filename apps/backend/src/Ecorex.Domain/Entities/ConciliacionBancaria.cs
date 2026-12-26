@@ -100,6 +100,8 @@ public sealed class CbanAjustes : TenantEntity
     /// <summary>El 4x1000 sale mitad deducible y mitad no deducible, en dos cuentas.</summary>
     public bool Gmf50 { get; set; }
     public string CuentaGmfNoDeducible { get; set; } = "531520";
+    /// <summary>Cuentas de los asientos que no salen de una clase, por clave. Solo guarda las que la empresa cambio.</summary>
+    public string? CuentasJson { get; set; }
     public int Consecutivo { get; set; }
     public int ConsecutivoComprobante { get; set; }
 }

@@ -20,6 +20,8 @@ public interface ICbanConfigService
     Task<CbanResult> GuardarCampoAsync(CbanCampoDto campo, CancellationToken ct = default);
     Task<CbanResult> EliminarCampoAsync(Guid id, CancellationToken ct = default);
     Task<CbanResult> GuardarAjustesAsync(CbanAjustesDto ajustes, CancellationToken ct = default);
+    /// <summary>Cambia la cuenta de un asiento que no sale de una clase. Sin cuenta, vuelve a la de ejemplo.</summary>
+    Task<CbanResult> GuardarCuentaDeAsientoAsync(string clave, string? cuenta, string? nombre, CancellationToken ct = default);
 }
 
 public sealed partial class CbanConfigService(IApplicationDbContext db, ITenantContext tenant, TimeProvider clock) : ICbanConfigService
@@ -38,6 +40,7 @@ public sealed partial class CbanConfigService(IApplicationDbContext db, ITenantC
             CbanCatalogo.Reglas.Where(d => reglas.ContainsKey(d.Codigo)).Select(d => { var r = reglas[d.Codigo]; return new CbanReglaDto(d.Codigo, d.Nombre, d.Descripcion, d.EsBusqueda, r.Activa, d.UsaDias, d.UsaTolerancia, r.Dias, r.Tolerancia, r.Limite, d.Unidad); }).ToList(),
             (await db.CbanCampos.AsNoTracking().OrderBy(c => c.Orden).ToListAsync(ct)).Select(c => new CbanCampoDto(c.Id, c.FieldKey, c.Label, c.Type, Opciones(c.OptionsJson))).ToList(),
             new(ajustes.DiasChequeVencido, ajustes.DiasConsignacionSinDueno, ajustes.Gmf50, ajustes.CuentaGmfNoDeducible),
+            CbanCatalogo.CuentasDeAsiento.Select(d => { var c = CbanCatalogo.CuentaDe(ajustes, d.Clave); return new CbanCuentaAsientoDto(d.Clave, d.Concepto, c.Cuenta, c.Nombre, c != new CbanCta(d.Cuenta, d.NombreCuenta)); }).ToList(),
             await PersonasAsync(db, ct));
     }
 
@@ -207,6 +210,26 @@ public sealed partial class CbanConfigService(IApplicationDbContext db, ITenantC
         e.DiasChequeVencido = d.DiasChequeVencido; e.DiasConsignacionSinDueno = d.DiasConsignacionSinDueno; e.Gmf50 = d.Gmf50; e.CuentaGmfNoDeducible = d.CuentaGmfNoDeducible.Trim();
         await db.SaveChangesAsync(ct);
         return CbanResult.Bien("Ajustes guardados.");
+    }
+
+    public async Task<CbanResult> GuardarCuentaDeAsientoAsync(string clave, string? cuenta, string? nombre, CancellationToken ct = default)
+    {
+        if (CbanCatalogo.CuentasDeAsiento.FirstOrDefault(d => d.Clave == clave) is not { } def) { return CbanResult.Mal("Esa cuenta no existe."); }
+        await SembrarAsync(db, tenant, ct);
+        var e = await db.CbanAjustes.FirstAsync(ct);
+        var propias = CbanCatalogo.CuentasPropias(e);
+        if (string.IsNullOrWhiteSpace(cuenta)) { propias.Remove(clave); }
+        else
+        {
+            var n = cuenta.Trim();
+            if (!Cuenta().IsMatch(n)) { return CbanResult.Mal("La cuenta contable son solo n\u00fameros, entre 4 y 20."); }
+            // Contra la misma cuenta del banco el asiento se anularia solo y el mes no cuadraria.
+            if (await db.CbanCuentas.AnyAsync(c => c.CuentaContable == n, ct)) { return CbanResult.Mal("Esa es la cuenta contable de un banco. Escriba la cuenta del gasto, el ingreso o el tercero."); }
+            propias[clave] = new(n, V(nombre, 120) ?? def.NombreCuenta);
+        }
+        e.CuentasJson = propias.Count == 0 ? null : JsonSerializer.Serialize(propias);
+        await db.SaveChangesAsync(ct);
+        return CbanResult.Bien("Cuenta guardada. Se usa en los pr\u00f3ximos comprobantes.");
     }
 
     internal static async Task<Guid?> YoAsync(IApplicationDbContext db, ITenantContext tenant, CancellationToken ct)

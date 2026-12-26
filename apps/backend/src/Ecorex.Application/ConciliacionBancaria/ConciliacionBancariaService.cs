@@ -435,7 +435,7 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
         }
         var linea = original.Lineas.FirstOrDefault(l => l.CuentaContable == clase.CuentaContable) ?? original.Lineas.First(l => l.CuentaContable != cuenta.CuentaContable);
         var aj = await db.CbanAjustes.FirstAsync(ct);
-        var (cta, nombre) = decision == "cliente" ? ("130505", "Clientes") : ("429595", "Otros ingresos");
+        var (cta, nombre) = CbanCatalogo.CuentaDe(aj, decision == "cliente" ? CbanCatalogo.IdentificadaCliente : CbanCatalogo.IdentificadaIngreso);
         var a = new CbanComprobante { TenantId = origen.TenantId, ConciliacionId = abierta.Id, Codigo = $"AJ-{++aj.ConsecutivoComprobante:0000}", Concepto = "Consignaci\u00f3n identificada", Fecha = abierta.Periodo.AddMonths(1).AddDays(-1), Motivo = motivo.Trim(), DecideRenglonId = r.Id };
         CbanComprobanteLinea L(int o, string c, string n, string? t, string? ni, decimal d, decimal k) => new() { TenantId = origen.TenantId, ComprobanteId = a.Id, Orden = o, CuentaContable = c, NombreCuenta = n, Tercero = t, Nit = ni, Debito = d, Credito = k };
         a.Lineas.Add(L(1, linea.CuentaContable, linea.NombreCuenta, linea.Tercero, linea.Nit, v, 0));

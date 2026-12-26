@@ -3774,6 +3774,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(20)")
                         .HasColumnName("cuenta_gmf_no_deducible");
 
+                    b.Property<string>("CuentasJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("cuentas_json");
+
                     b.Property<int>("DiasChequeVencido")
                         .HasColumnType("int")
                         .HasColumnName("dias_cheque_vencido");

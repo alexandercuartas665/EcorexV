@@ -49,8 +49,11 @@ public sealed record CbanCampoDto(Guid Id, string Clave, string Nombre, string T
 
 public sealed record CbanAjustesDto(int DiasChequeVencido, int DiasConsignacionSinDueno, bool Gmf50, string CuentaGmfNoDeducible);
 
+/// <summary>Cuenta de un asiento que no sale de una clase. Propia = la empresa cambio la de ejemplo.</summary>
+public sealed record CbanCuentaAsientoDto(string Clave, string Concepto, string Cuenta, string NombreCuenta, bool Propia);
+
 public sealed record CbanConfigDto(IReadOnlyList<CbanCuentaDto> Cuentas, IReadOnlyList<CbanPlantillaDto> Plantillas, IReadOnlyList<CbanClaseDto> Clases, IReadOnlyList<CbanReglaDto> Reglas,
-    IReadOnlyList<CbanCampoDto> Campos, CbanAjustesDto Ajustes, IReadOnlyList<CbanOpcion> Personas);
+    IReadOnlyList<CbanCampoDto> Campos, CbanAjustesDto Ajustes, IReadOnlyList<CbanCuentaAsientoDto> CuentasDeAsiento, IReadOnlyList<CbanOpcion> Personas);
 
 /// <summary>Lo que se le muestra a la persona antes de cargar un archivo.</summary>
 public sealed record CbanRevisionDto(IReadOnlyList<string> Encabezado, IReadOnlyDictionary<string, string> Columnas, string Decimal, bool InvertirSigno, IReadOnlyList<CbanMensaje> Mensajes,

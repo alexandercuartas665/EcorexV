@@ -3774,6 +3774,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("cuenta_gmf_no_deducible");
 
+                    b.Property<string>("CuentasJson")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("cuentas_json");
+
                     b.Property<int>("DiasChequeVencido")
                         .HasColumnType("integer")
                         .HasColumnName("dias_cheque_vencido");

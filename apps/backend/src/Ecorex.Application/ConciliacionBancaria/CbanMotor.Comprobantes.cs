@@ -78,8 +78,8 @@ public sealed partial class CbanMotor
             var difs = cs.Select(r => Pesos(Dif(r) * tasa)).ToList();
             decimal pos = difs.Where(d => d > 0).Sum(), neg = -difs.Where(d => d < 0).Sum();
             var ls = new List<CbanComprobanteLinea>();
-            if (neg > 0) { ls.Add(Linea("539581", AjusteAlPeso, x.Cuenta.Banco, x.Cuenta.Nit, neg)); }
-            if (pos > 0) { ls.Add(Linea("429581", AjusteAlPeso, x.Cuenta.Banco, x.Cuenta.Nit, -pos)); }
+            if (neg > 0) { ls.Add(Linea(Cta(CentavosEnContra), x.Cuenta.Banco, x.Cuenta.Nit, neg)); }
+            if (pos > 0) { ls.Add(Linea(Cta(CentavosAFavor), x.Cuenta.Banco, x.Cuenta.Nit, -pos)); }
             if (pos != neg) { ls.Add(LineaBanco(pos - neg)); }
             var a = Nuevo(siguienteCodigo(), AjusteAlPeso, ls);
             foreach (var r in cs) { r.ComprobanteId = a.Id; }
@@ -89,7 +89,7 @@ public sealed partial class CbanMotor
         {
             var d = Cambio();
             nuevos.Add(Nuevo(siguienteCodigo(), DiferenciaEnCambio,
-                [Linea(d < 0 ? "530525" : "421020", DiferenciaEnCambio, x.Cuenta.Banco, x.Cuenta.Nit, -d), LineaBanco(d)]));
+                [Linea(Cta(d < 0 ? CambioPerdida : CambioGanancia), x.Cuenta.Banco, x.Cuenta.Nit, -d), LineaBanco(d)]));
         }
         Anotar($"Propuso {nuevos.Count} comprobantes de ajuste: {string.Join(", ", nuevos.Select(a => a.Codigo))}");
         return CbanResult.Bien(nuevos.Count == 1 ? "1 comprobante propuesto." : $"{nuevos.Count} comprobantes propuestos.");
@@ -131,7 +131,8 @@ public sealed partial class CbanMotor
                 {
                     var v = Pesos(partes.GetValueOrDefault(p.Clave) * tasa * signo);
                     resto -= v;
-                    Pone(p.Cuenta, p.NombreCuenta, v, null, x.Cuenta.Nit);
+                    var ct = Cta(ClaveParte(k.Codigo, p.Clave));
+                    Pone(ct.Cuenta, ct.Nombre, v, null, x.Cuenta.Nit);
                 }
                 Pone(k.CuentaContable!, k.NombreCuenta, resto, null, x.Cuenta.Nit);
             }
@@ -141,6 +142,10 @@ public sealed partial class CbanMotor
         if (banco != 0) { ls.Add(LineaBanco(banco)); }
         return ls;
     }
+
+    private CbanCta Cta(string clave) => CuentaDe(x.Ajustes, clave);
+
+    private CbanComprobanteLinea Linea(CbanCta c, string? tercero, string? nit, decimal v) => Linea(c.Cuenta, c.Nombre, tercero, nit, v);
 
     private CbanComprobanteLinea Linea(string cuenta, string nombre, string? tercero, string? nit, decimal v)
         => new() { TenantId = _c.TenantId, CuentaContable = cuenta, NombreCuenta = nombre, Tercero = tercero, Nit = nit, Debito = v > 0 ? v : 0, Credito = v < 0 ? -v : 0 };

@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Ecorex.Domain.Entities;
 
@@ -24,6 +25,12 @@ public sealed record CbanReglaDef(string Codigo, string Nombre, string Descripci
 public sealed record CbanParteDef(string Clave, string Nombre, string Cuenta, string NombreCuenta);
 
 public sealed record CbanRepartoDef(string Titulo, string Resto, IReadOnlyList<CbanParteDef> Partes);
+
+/// <summary>Cuenta contable con su nombre.</summary>
+public sealed record CbanCta(string Cuenta, string Nombre);
+
+/// <summary>Cuenta de un asiento que no sale de una clase. Trae la de ejemplo; la empresa la cambia en Configuracion.</summary>
+public sealed record CbanCuentaAsientoDef(string Clave, string Concepto, string Cuenta, string NombreCuenta);
 
 /// <summary>Catalogos fijos del modulo: reglas, busquedas, clases sembradas y reparto. Es la especificacion del manual simulado.</summary>
 public static partial class CbanCatalogo
@@ -89,6 +96,35 @@ public static partial class CbanCatalogo
             new("rc", "Retenci\u00f3n de ICA", "135518", "Retenci\u00f3n de ICA a favor"),
         ]),
     };
+
+    public const string CentavosEnContra = "centavos_contra", CentavosAFavor = "centavos_favor", CambioPerdida = "cambio_perdida", CambioGanancia = "cambio_ganancia",
+        IdentificadaCliente = "identificada_cliente", IdentificadaIngreso = "identificada_ingreso";
+
+    /// <summary>Clave de la cuenta de una parte del reparto.</summary>
+    public static string ClaveParte(string clase, string parte) => clase + "." + parte;
+
+    /// <summary>Todas las cuentas de asientos que no salen de una clase.</summary>
+    public static readonly IReadOnlyList<CbanCuentaAsientoDef> CuentasDeAsiento =
+    [
+        .. Repartos.SelectMany(r => r.Value.Partes.Select(p => new CbanCuentaAsientoDef(ClaveParte(r.Key, p.Clave), $"{r.Value.Titulo}: {p.Nombre}", p.Cuenta, p.NombreCuenta))),
+        new(CentavosEnContra, "Centavos en contra", "539581", "Ajuste al peso"),
+        new(CentavosAFavor, "Centavos a favor", "429581", "Ajuste al peso"),
+        new(CambioPerdida, "P\u00e9rdida por diferencia en cambio", "530525", "Diferencia en cambio"),
+        new(CambioGanancia, "Ganancia por diferencia en cambio", "421020", "Diferencia en cambio"),
+        new(IdentificadaCliente, "Consignaci\u00f3n pendiente: ya se sabe de qui\u00e9n es", "130505", "Clientes"),
+        new(IdentificadaIngreso, "Consignaci\u00f3n pendiente: va a otros ingresos", "429595", "Otros ingresos"),
+    ];
+
+    internal static Dictionary<string, CbanCta> CuentasPropias(CbanAjustes a)
+        => string.IsNullOrEmpty(a.CuentasJson) ? new(StringComparer.Ordinal) : JsonSerializer.Deserialize<Dictionary<string, CbanCta>>(a.CuentasJson) ?? new(StringComparer.Ordinal);
+
+    /// <summary>La cuenta que escribio la empresa o, si no la ha cambiado, la de ejemplo.</summary>
+    public static CbanCta CuentaDe(CbanAjustes a, string clave)
+    {
+        if (CuentasPropias(a).TryGetValue(clave, out var propia)) { return propia; }
+        var d = CuentasDeAsiento.First(d => d.Clave == clave);
+        return new(d.Cuenta, d.NombreCuenta);
+    }
 
     private static readonly (Regex Patron, string Clase)[] Palabras =
     [

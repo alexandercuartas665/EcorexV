@@ -4598,6 +4598,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         modelBuilder.Entity<CbanAjustes>(b =>
         {
             b.Property(x => x.CuentaGmfNoDeducible).HasMaxLength(20).IsRequired();
+            b.Property(x => x.CuentasJson).HasColumnType(jsonColumnType);
             b.HasIndex(x => x.TenantId).IsUnique();
         });
         modelBuilder.Entity<CbanCampo>(b =>

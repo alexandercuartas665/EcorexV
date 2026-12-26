@@ -45,4 +45,6 @@ Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agreg
 - Ola 3: leer extractos en PDF con IA y confirmacion humana; tareas en el tablero al enviar, devolver y vencer plazos;
   plan de cuotas de la tarjeta; unidades de la fiducia.
 - Preguntas para el contador: cuenta de la retencion en fiducia (135515), cuenta puente de errores en libros (138095)
-  y datafono de varios dias en un solo abono. Las cuentas se cambian en Configuracion; las del reparto son fijas.
+  y datafono de varios dias en un solo abono. Todas las cuentas se cambian en Configuracion: las de clase en la clase, y las
+  otras 11 (reparto, centavos, diferencia en cambio y consignaciones decididas) en `cban_ajustes.cuentas_json`, que
+  solo guarda las que la empresa cambio (migracion `CbanCuentasDeAsiento`).

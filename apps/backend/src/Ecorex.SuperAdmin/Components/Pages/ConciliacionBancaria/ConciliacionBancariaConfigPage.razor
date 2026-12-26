@@ -65,6 +65,11 @@
             <div class="dt-wrap"><table class="dt"><thead><tr><th>Clase</th><th>Qu&#233; pasa</th><th>Cuenta contable</th><th>Nombre de la cuenta</th><th></th></tr></thead><tbody>
                 @foreach (var k in _cfg.Clases) { var kk = k; <tr><td>@kk.Nombre</td><td>@(kk.Tipo == CbanTipoClase.Esperar ? "Espera al banco" : "Se registra en libros")</td><td class="code">@kk.CuentaContable</td><td>@kk.NombreCuenta</td><td>@if (_canEdit) { <button class="cd-link" @onclick="() => Clase(kk)">Editar</button> }</td></tr> }
             </tbody></table></div>
+            <h3 style="margin:22px 0 4px;">Otras cuentas de los comprobantes</h3>
+            <p class="muted">Las usa el sistema al repartir un cobro, ajustar centavos, calcular la diferencia en cambio o decidir una consignaci&#243;n. Un cambio vale para los comprobantes nuevos.</p>
+            <div class="dt-wrap"><table class="dt cban-otras"><thead><tr><th>Para qu&#233;</th><th>Cuenta contable</th><th>Nombre de la cuenta</th><th>Origen</th><th></th></tr></thead><tbody>
+                @foreach (var k in _cfg.CuentasDeAsiento) { var kk = k; <tr><td>@kk.Concepto</td><td class="code">@kk.Cuenta</td><td>@kk.NombreCuenta</td><td>@(kk.Propia ? "De la empresa" : "De ejemplo")</td><td>@if (_canEdit) { <button class="cd-link" @onclick="() => Asiento(kk)">Editar</button> }</td></tr> }
+            </tbody></table></div>
         }
         else if (_tab == 5)
         {
@@ -119,6 +124,13 @@
                     @if (_tClase == CbanTipoClase.Ajuste) { <div class="fld w6"><label>Cuenta contable</label><input class="mt-in" @bind="_puc" /></div><div class="fld w6"><label>Nombre de la cuenta</label><input class="mt-in" @bind="_nombreCta" /></div> }</div>
             </Dialogo>
         }
+        else if (_dlg == "asiento")
+        {
+            <Dialogo Titulo="@_nombre" Error="@_error" OnClose="Cerrar" OnOk="@(() => GuardarAsync(s => s.GuardarCuentaDeAsientoAsync(_clave, _puc, _nombreCta)))">
+                <div class="fgrid"><div class="fld w6"><label>Cuenta contable</label><input class="mt-in cban-a-puc" @bind="_puc" /></div><div class="fld w6"><label>Nombre de la cuenta</label><input class="mt-in cban-a-nom" @bind="_nombreCta" /></div></div>
+                @if (_propia) { <button class="cd-link" @onclick="@(() => GuardarAsync(s => s.GuardarCuentaDeAsientoAsync(_clave, null, null)))">Volver a la cuenta de ejemplo</button> }
+            </Dialogo>
+        }
         else if (_dlg == "campo")
         {
             <Dialogo Titulo="@(_id == Guid.Empty ? "Nuevo campo" : "Editar campo")" Error="@_error" OnClose="Cerrar" OnOk="@(() => GuardarAsync(s => s.GuardarCampoAsync(new(_id, "", _nombre, _tCampo, _ops.Split(',')))))">
@@ -134,15 +146,15 @@
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private static readonly string[] Tabs = ["Cuentas", "Plantillas", "Reglas", "B\u00fasquedas avanzadas", "Clases", "Campos propios", "Plazos y 4x1000"];
+    private static readonly string[] Tabs = ["Cuentas", "Plantillas", "Reglas", "B\u00fasquedas avanzadas", "Clases y cuentas", "Campos propios", "Plazos y 4x1000"];
 
     private CbanRunner? _run;
     private CbanConfigDto? _cfg;
-    private bool _canEdit, _firma, _activa, _inv;
+    private bool _canEdit, _propia, _firma, _activa, _inv;
     private int _tab, _toastN;
     private string? _error, _toast, _dlg;
     private Guid _id;
-    private string _banco = "", _numero = "", _puc = "", _cc = "", _nit = "", _pl = "", _resp = "", _rev = "", _apr = "", _nombre = "", _nombreCta = "", _dec = ",", _tCampo = "Text", _ops = "", _cheque = "", _consig = "", _gmf = "una", _gmfCta = "";
+    private string _banco = "", _numero = "", _puc = "", _cc = "", _nit = "", _pl = "", _resp = "", _rev = "", _apr = "", _nombre = "", _nombreCta = "", _clave = "", _dec = ",", _tCampo = "Text", _ops = "", _cheque = "", _consig = "", _gmf = "una", _gmfCta = "";
     private CbanTipoCuenta _tipo;
     private CbanTipoClase _tClase;
     private Dictionary<string, string> _cols = new();
@@ -185,6 +197,7 @@
 
     private void Plantilla(CbanPlantillaDto? p) { Abrir("plantilla", p?.Id ?? Guid.Empty); _nombre = p?.Nombre ?? ""; _dec = p?.SeparadorDecimal ?? ","; _inv = p?.InvertirSigno ?? false; _cols = p is null ? new() : new(p.Columnas); }
     private void Clase(CbanClaseDto? k) { Abrir("clase", k?.Id ?? Guid.Empty); _nombre = k?.Nombre ?? ""; _tClase = k?.Tipo ?? CbanTipoClase.Ajuste; _puc = k?.CuentaContable ?? ""; _nombreCta = k?.NombreCuenta ?? ""; }
+    private void Asiento(CbanCuentaAsientoDto k) { Abrir("asiento", Guid.Empty); (_clave, _nombre, _puc, _nombreCta, _propia) = (k.Clave, k.Concepto, k.Cuenta, k.NombreCuenta, k.Propia); }
     private void Campo(CbanCampoDto? f) { Abrir("campo", f?.Id ?? Guid.Empty); _nombre = f?.Nombre ?? ""; _tCampo = f?.Tipo ?? "Text"; _ops = string.Join(", ", f?.Opciones ?? []); }
 
     private async Task GuardarAsync(Func<ICbanConfigService, Task<CbanResult>> f)

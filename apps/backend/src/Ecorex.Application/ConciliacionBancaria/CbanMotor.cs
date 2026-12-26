@@ -142,7 +142,7 @@ public sealed partial class CbanMotor(CbanContexto x)
         archivo.Movimientos = movs.Count;
         Recalcular();
         if (_c.Estado == CbanEstado.SinArchivos && _c.SaldoFinalBanco is not null && _c.SaldoFinalLibros is not null) { _c.Estado = CbanEstado.EnProceso; }
-        Anotar($"Carg\u00f3 {archivo.Nombre} con {movs.Count} movimientos");
+        Anotar($"Carg\u00f3 {archivo.Nombre} con {Cuantos(movs.Count, "movimiento", "movimientos")}");
     }
 
     public void Recalcular()
@@ -244,7 +244,7 @@ public sealed partial class CbanMotor(CbanContexto x)
                 b.ClaseCodigo = k; b.Metodo = CbanMetodo.ClasePorDescripcion; b.Regla = Def("r-texto").Nombre; clases++;
             }
         }
-        Anotar($"Aplic\u00f3 las reglas: {cruces} cruces y {clases} renglones clasificados");
+        Anotar($"Aplic\u00f3 las reglas: {Cuantos(cruces, "cruce", "cruces")} y {Cuantos(clases, "rengl\u00f3n clasificado", "renglones clasificados")}");
         return new(cruces, clases, dudas);
     }
 
@@ -347,7 +347,7 @@ public sealed partial class CbanMotor(CbanContexto x)
         {
             r.PartesJson = JsonSerializer.Serialize(Repartos[r.ClaseCodigo!].Partes.ToDictionary(p => p.Clave, p => Math.Round(valores[r.Id][p.Clave]!.Value, 2)));
         }
-        Anotar($"Reparti\u00f3 el valor de {rs.Count} renglones: {string.Join(", ", rs.Select(r => r.Numero))}");
+        Anotar($"Reparti\u00f3 el valor de {Cuantos(rs.Count, "rengl\u00f3n", "renglones")}: {string.Join(", ", rs.Select(r => r.Numero))}");
         return CbanResult.Bien(rs.Count == 1 ? "1 rengl\u00f3n repartido." : $"{rs.Count} renglones repartidos.");
     }
 

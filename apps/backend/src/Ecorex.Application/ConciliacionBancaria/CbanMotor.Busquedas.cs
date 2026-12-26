@@ -140,6 +140,6 @@ public sealed partial class CbanMotor
             else { r = Cruzar(p.Renglones, p.ClaseCodigo, p.Razon, CbanMetodo.BusquedaAvanzada, p.Regla); }
             if (r.Ok) { n++; } else { error ??= r.Error; }
         }
-        return n == 0 && error is not null ? CbanResult.Mal(error) : CbanResult.Bien($"{n} propuestas confirmadas." + (error is null ? "" : " " + error));
+        return n == 0 && error is not null ? CbanResult.Mal(error) : CbanResult.Bien($"{Cuantos(n, "propuesta confirmada", "propuestas confirmadas")}." + (error is null ? "" : " " + error));
     }
 }

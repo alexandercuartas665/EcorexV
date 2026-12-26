@@ -189,7 +189,10 @@ public sealed class CbanTareasService(IApplicationDbContext db, ITenantContext t
             // Sin encargado o en pausa no pasa directo a terminada.
             if (i.Status is TaskItemStatus.Pending or TaskItemStatus.Suspended) { await tareas.ChangeStatusAsync(i.Id, TaskItemStatus.InProgress, null, Actor, yo, ct); }
             var col = i.BoardId is Guid b ? await db.TaskBoardColumns.AsNoTracking().Where(k => k.BoardId == b && k.IsDone).OrderBy(k => k.SortOrder).Select(k => (Guid?)k.Id).FirstOrDefaultAsync(ct) : null;
-            var movida = col is Guid k2 && (await tableros.MoveTaskAsync(i.Id, k2, 0, Actor, yo, cancellationToken: ct)).IsOk;
+            // Un tablero con conceptos de cierre no deja llegar a la columna final sin uno (ADR-0123).
+            var conceptos = ActivityBoardService.ParseCloseReasons(await db.TaskBoards.AsNoTracking().Where(b2 => b2.Id == i.BoardId).Select(b2 => b2.CloseReasonsJson).FirstOrDefaultAsync(ct));
+            var concepto = conceptos.FirstOrDefault(x => string.Equals(x, "Resuelto", StringComparison.OrdinalIgnoreCase)) ?? conceptos.FirstOrDefault();
+            var movida = col is Guid k2 && (await tableros.MoveTaskAsync(i.Id, k2, 0, Actor, yo, concepto, cancellationToken: ct)).IsOk;
             if (!movida) { await tareas.ChangeStatusAsync(i.Id, TaskItemStatus.Done, null, Actor, yo, ct); }
         }
         t.CerradaEl = clock.GetUtcNow();

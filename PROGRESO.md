@@ -12,8 +12,13 @@
 - **Pruebas**: Application 3057, SuperAdmin 430, y en PostgreSQL las 7 del modulo y las de aislamiento. Los 65 casos: 60 iguales al
   manual (eran 53), 3 solo de pantalla, 1 distinto a proposito y 1 que no aplica; ahi la IA es simulada. En el navegador:
   configurar, preguntar por un renglon, responder en el tablero y ver la respuesta; y Gemini leyo bien los 17 renglones de un
-  PDF ficticio y limpio. **No visto en pantalla**: confirmar y cargar el PDF, el boton de rechazar y las tareas del flujo
-  (probados en el servicio). No se probo un PDF escaneado.
+  PDF ficticio y limpio.
+- **Visto despues en pantalla, completo** (CB-0003, tres usuarios): un PDF con un valor borroso (la IA lo leyo mal, el saldo no
+  cuadro, no dejo cargar; corregido a mano, cargo), 4 comprobantes, enviar, rechazar uno, devolver, corregir, aprobar y firmar.
+- **Arreglado con esa prueba**: si el tablero exige concepto de cierre (ADR-0123), la tarea quedaba terminada pero su tarjeta
+  no pasaba a la columna final; ahora usa "Resuelto" o el primero de la lista. La prueba no lo veia porque su tablero no tenia
+  conceptos: ya los tiene. Tambien los plurales ("Quedan 1 renglones"), el aviso del PDF que no cuadra y la marca amarilla,
+  que se quita al corregir el renglon. **Sin probar**: un PDF escaneado y la migracion en un motor SQL Server.
 - **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Sin integrar y sin desplegar.
 
 ## 2026-12-25 - ECOREX.conciliacion: modulo de Conciliacion bancaria (ADR-0263, rama feat/conciliacion-bancaria)

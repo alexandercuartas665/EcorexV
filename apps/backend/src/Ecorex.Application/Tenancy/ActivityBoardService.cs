@@ -833,7 +833,7 @@ public sealed class ActivityBoardService : IActivityBoardService
     }
 
     /// <summary>Deserializa los motivos de cierre del tablero (arreglo JSON de textos); vacio si null/invalido.</summary>
-    private static IReadOnlyList<string> ParseCloseReasons(string? json)
+    internal static IReadOnlyList<string> ParseCloseReasons(string? json)
     {
         if (string.IsNullOrWhiteSpace(json)) { return Array.Empty<string>(); }
         try { return System.Text.Json.JsonSerializer.Deserialize<List<string>>(json) ?? new(); }

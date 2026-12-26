@@ -220,7 +220,7 @@ public sealed class ConciliacionBancariaTests(PostgresTenantIsolationFixture fix
         var d = await Abrir(t, con, id); var malo = d.Comprobantes.Single(k => k.Valor == 50).Id;
         Assert.Contains("contador", (await Op(t, aux, id, (s, v) => s.RechazarComprobanteAsync(id, v, malo, "x"))).Error);
         await BienOp(t, con, id, (s, v) => s.RechazarComprobanteAsync(id, v, malo, "Es pago de un cliente"));
-        Assert.Contains("Quedan 1", (await Op(t, con, id, (s, v) => s.AprobarAsync(id, v))).Error);
+        Assert.Contains("Queda 1", (await Op(t, con, id, (s, v) => s.AprobarAsync(id, v))).Error);
         await BienOp(t, con, id, (s, v) => s.DevolverAsync(id, v, "Cambie la clase"));
         d = await Abrir(t, aux, id);
         await BienOp(t, aux, id, (s, v) => s.ClasificarAsync(id, v, [d.Renglones.Single(r => r.DelBanco?.Valor == 50).Id], CbanClases.RecaudoCliente, null, "EL ROBLE", null));

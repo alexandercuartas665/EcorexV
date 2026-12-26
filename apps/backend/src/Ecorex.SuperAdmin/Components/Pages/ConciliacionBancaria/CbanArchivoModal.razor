@@ -20,7 +20,7 @@
                         @foreach (var f in _pdf)
                         {
                             var ff = f;
-                            <tr @key="ff" class="@(ff.Dudoso ? "cban-m-amarillo" : null)">
+                            <tr @key="ff" class="@(ff.Dudoso && !ff.Corregida ? "cban-m-amarillo" : null)">
                                 <td><input class="mt-in" type="date" value="@(ff.Fecha.ToString("yyyy-MM-dd"))" @onchange="e => FechaAsync(ff, e)" /></td>
                                 <td><input class="mt-in" value="@ff.Descripcion" @onchange="e => FilaAsync(ff, () => ff.Descripcion = e.Value?.ToString() ?? string.Empty)" /></td>
                                 <td><input class="mt-in" value="@ff.Referencia" @onchange="e => FilaAsync(ff, () => ff.Referencia = e.Value?.ToString())" /></td>

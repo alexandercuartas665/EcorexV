@@ -47,7 +47,8 @@ Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agreg
 - **Tareas en el tablero** (`cban_tareas`, `CbanTareasService`): son tareas normales del concepto que se elija en
   Configuracion (con tablero y sin flujo; sin concepto no se crean). Salen al preguntar algo de un renglon, al enviar, al
   devolver, al pasar a firma y cuando una consignacion sin dueno cumple su plazo (barrido cada hora, avisa una vez). El
-  modulo cierra las suyas al avanzar el paso. La conciliacion guarda primero y despues crea la tarea: si el tablero falla,
+  modulo cierra las suyas al avanzar el paso y las pasa a la columna final; si el tablero exige concepto de cierre
+  (ADR-0123), usa "Resuelto" o, si no lo tiene, el primero de su lista. La conciliacion guarda primero y despues crea la tarea: si el tablero falla,
   el paso queda hecho y el aviso lo dice. No van en una sola transaccion a proposito.
 - **Extracto en PDF** (`CbanPdfService`): lo lee el agente que se elija (Gemini o Claude reciben el PDF; los demas,
   imagenes de hasta 12 paginas) y el consumo queda en `AiUsageLog`. El PDF sale hacia el proveedor de ese agente. La IA

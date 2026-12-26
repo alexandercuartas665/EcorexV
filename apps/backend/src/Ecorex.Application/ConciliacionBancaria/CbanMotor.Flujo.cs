@@ -110,7 +110,7 @@ public sealed partial class CbanMotor
             r.Estado = CbanEstadoRenglon.EnEsperaDelBanco; r.DeMesAnterior = true; r.Metodo = CbanMetodo.PartidaInicial; r.ClaseCodigo = ClaseDeEspera(m);
             _c.Movimientos.Add(m);
         }
-        Anotar($"Carg\u00f3 los saldos iniciales y {partidas.Count} partidas" + (archivo is null ? "" : " de " + archivo));
+        Anotar($"Carg\u00f3 los saldos iniciales y {Cuantos(partidas.Count, "partida", "partidas")}" + (archivo is null ? "" : " de " + archivo));
         return CbanResult.Bien("Saldos iniciales guardados.");
     }
 
@@ -130,7 +130,7 @@ public sealed partial class CbanMotor
         if (_c.Estado is not (CbanEstado.EnProceso or CbanEstado.Devuelta)) { return CbanResult.Mal($"Est\u00e1 en estado {Estado(_c.Estado)} y no se puede enviar."); }
         if (_c.SaldoFinalBanco is null || _c.SaldoFinalLibros is null) { return CbanResult.Mal("Faltan archivos: cargue el extracto y el auxiliar."); }
         var e = EstadoCuenta();
-        if (e.Abiertos > 0) { return CbanResult.Mal($"Faltan {e.Abiertos} renglones por resolver y {P(e.PorExplicar)} por explicar. Resu\u00e9lvalos antes de enviar a revisi\u00f3n."); }
+        if (e.Abiertos > 0) { return CbanResult.Mal($"{(e.Abiertos == 1 ? "Falta" : "Faltan")} {Cuantos(e.Abiertos, "rengl\u00f3n", "renglones")} por resolver y {P(e.PorExplicar)} por explicar. Resu\u00e9lvalos antes de enviar a revisi\u00f3n."); }
         if (e.RenglonesConCentavos > 0) { return CbanResult.Mal($"Hay {P(e.CentavosSinComprobante)} de centavos en {e.RenglonesConCentavos} renglones conciliados. Pulse \"Proponer ajustes\" para crear el comprobante de ajuste al peso."); }
         if (e.PorExplicar != 0) { return CbanResult.Mal($"Todav\u00eda hay {P(e.PorExplicar)} por explicar."); }
         if (EnDolares && (Tasa(FinDeMes) is null || _c.SaldoLibrosPesos is null || Math.Abs(Cambio()) > ToleranciaCambio)) { return CbanResult.Mal("Falta la diferencia en cambio. Escriba la tasa del cierre y pulse \"Proponer ajustes\"."); }
@@ -153,7 +153,7 @@ public sealed partial class CbanMotor
         {
             if (Manos.Contains(yo)) { return CbanResult.Mal("Usted trabaj\u00f3 en esta conciliaci\u00f3n y no puede aprobar su propio trabajo."); }
             if (_c.RevisorTenantUserId != yo) { return CbanResult.Mal("La revisi\u00f3n la tiene otra persona."); }
-            if (EstadoCuenta().Abiertos is var ab and > 0) { return CbanResult.Mal($"Quedan {ab} renglones por resolver. Devu\u00e9lvala al auxiliar para que los corrija."); }
+            if (EstadoCuenta().Abiertos is var ab and > 0) { return CbanResult.Mal((ab == 1 ? "Queda 1 rengl\u00f3n" : $"Quedan {ab} renglones") + " por resolver. Devu\u00e9lvala al auxiliar para que lo corrija."); }
             foreach (var a in _c.Comprobantes.Where(a => a.Estado == CbanEstadoComprobante.Propuesto)) { a.Estado = CbanEstadoComprobante.Aprobado; }
             _c.RevisadaPorTenantUserId = yo;
             if (yo == x.Cuenta.AprobadorTenantUserId || !x.Cuenta.PideAprobacion)
@@ -205,8 +205,8 @@ public sealed partial class CbanMotor
         if (falta.Count > 0) { return CbanResult.Mal($"Falta comprobar {string.Join(", ", falta.Select(a => a.Codigo))} en el ERP. En la pesta\u00f1a Ajustes, pulse \"Comprobar con el auxiliar\"."); }
         var e = EstadoCuenta();
         _c.SaldoLibrosAjustado = e.LibrosConciliado; _c.Estado = CbanEstado.Cerrada; _c.CerradaEl = x.Ahora; _c.Motivo = null;
-        Anotar($"Cerr\u00f3 {Mes(_c.Periodo)}, versi\u00f3n {_c.Revision}. Pasan {e.EnEspera.Count} renglones al mes siguiente");
-        return CbanResult.Bien($"Mes cerrado. {e.EnEspera.Count} renglones pasan al mes siguiente.");
+        Anotar($"Cerr\u00f3 {Mes(_c.Periodo)}, versi\u00f3n {_c.Revision}. Renglones que pasan al mes siguiente: {e.EnEspera.Count}");
+        return CbanResult.Bien($"Mes cerrado. Renglones que pasan al mes siguiente: {e.EnEspera.Count}.");
     }
 
     public CbanResult Reabrir(string motivo, CbanMotor? siguiente)

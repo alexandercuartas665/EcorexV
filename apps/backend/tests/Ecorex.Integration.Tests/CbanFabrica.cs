@@ -27,7 +27,7 @@ internal static class CbanFabrica
     public static async Task ConfigurarAsync(PostgresTenantIsolationFixture fx, Guid t, ITenantContext quien, TimeProvider reloj)
     {
         await using var ctx = fx.CreateContext(t);
-        var b = new TaskBoard { TenantId = t, Name = "Contabilidad", Kind = TaskBoardKind.Activities };
+        var b = new TaskBoard { TenantId = t, Name = "Contabilidad", Kind = TaskBoardKind.Activities, CloseReasonsJson = "[\"No aplica\",\"Resuelto\"]" };
         var k = new ActividadCategoria { TenantId = t, Codigo = "CTB", Nombre = "Contabilidad" };
         var s = new ActividadSubcategoria { TenantId = t, CategoriaId = k.Id, Codigo = "CTB-1", Nombre = "Conciliacion", TaskBoardId = b.Id };
         var a = new AiAgent { TenantId = t, Name = "Lector", Provider = AiProvider.Claude, IsActive = true };

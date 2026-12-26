@@ -39,7 +39,7 @@ public sealed class CbanMotorTests
     public void Flujo_NadieRevisaLoSuyo_YElMesSiguienteAbreConElCierre()
     {
         var (m, c, k) = Mes();
-        Assert.Contains("Faltan 1 renglones", m.Enviar().Error);
+        Assert.Contains("Falta 1 rengl\u00f3n", m.Enviar().Error);
         Assert.True(m.ProponerAjustes(Seq()).Ok);
         Assert.Equal(0, m.EstadoCuenta().PorExplicar);
         Assert.True(m.Enviar().Ok);

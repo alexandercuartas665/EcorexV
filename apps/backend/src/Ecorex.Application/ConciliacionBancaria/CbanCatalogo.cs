@@ -175,6 +175,9 @@ public static partial class CbanCatalogo
     public static string Plata(decimal n, string moneda = "$")
         => (n < 0 ? "-" : "") + moneda + " " + Math.Abs(n).ToString(n == Math.Truncate(n) ? "#,##0" : "#,##0.00", Co);
 
+    /// <summary>"1 renglon" o "3 renglones".</summary>
+    public static string Cuantos(int n, string uno, string varios) => n == 1 ? "1 " + uno : $"{n} {varios}";
+
     public static string Dia(DateOnly d) => d.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
 
     public static string Mes(DateOnly d) => d.ToString("MMMM 'de' yyyy", Co);

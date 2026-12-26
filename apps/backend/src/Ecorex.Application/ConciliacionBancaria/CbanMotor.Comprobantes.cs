@@ -94,7 +94,7 @@ public sealed partial class CbanMotor
             nuevos.Add(Nuevo(siguienteCodigo(), DiferenciaEnCambio,
                 [Linea(Cta(d < 0 ? CambioPerdida : CambioGanancia), x.Cuenta.Banco, x.Cuenta.Nit, -d), LineaBanco(d)]));
         }
-        Anotar($"Propuso {nuevos.Count} comprobantes de ajuste: {string.Join(", ", nuevos.Select(a => a.Codigo))}");
+        Anotar($"Propuso {Cuantos(nuevos.Count, "comprobante", "comprobantes")} de ajuste: {string.Join(", ", nuevos.Select(a => a.Codigo))}");
         return CbanResult.Bien(nuevos.Count == 1 ? "1 comprobante propuesto." : $"{nuevos.Count} comprobantes propuestos.");
     }
 

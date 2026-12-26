@@ -256,7 +256,7 @@ public static partial class CbanLector
         var fuera = movs.Where(m => m.Fecha.Year != c.Periodo.Year || m.Fecha.Month != c.Periodo.Month).ToList();
         if (fuera.Count == movs.Count) { E($"El archivo es de {Mes(movs[0].Fecha)} y esta conciliaci\u00f3n es de {Mes(c.Periodo)}. Elija el archivo del mes correcto."); return Fin(); }
         if (fuera.Count > 0) { E($"{fuera.Count} movimientos no son de {Mes(c.Periodo)}, por ejemplo el del {Dia(fuera[0].Fecha)}. Descargue el archivo solo de ese mes."); return Fin(); }
-        O($"{movs.Count} movimientos le\u00eddos, del {Dia(movs.Min(m => m.Fecha))} al {Dia(movs.Max(m => m.Fecha))}.");
+        O($"{Cuantos(movs.Count, "movimiento le\u00eddo", "movimientos le\u00eddos")}, del {Dia(movs.Min(m => m.Fecha))} al {Dia(movs.Max(m => m.Fecha))}.");
         if (cero > 0) { W(cero == 1 ? "1 rengl\u00f3n con valor cero: no se carga." : $"{cero} renglones con valor cero: no se cargan."); }
 
         // Saldos: los que escribe la persona mandan; si no, los del archivo cuando la columna Saldo va corriendo renglon por renglon.
@@ -277,7 +277,7 @@ public static partial class CbanLector
             W($"El auxiliar no trae un saldo que se pueda comprobar. Con estos movimientos termina en {P(calc)}: comp\u00e1relo con el programa contable.");
             fin = calc;
         }
-        else if (calc != fin) { E($"El {quien} no cuadra: saldo inicial {P(ini.Value)} m\u00e1s movimientos da {P(calc)}, pero el saldo final dice {P(fin.Value)}. Diferencia: {P(calc - fin.Value)}. Falta o sobra un rengl\u00f3n."); }
+        else if (calc != fin) { E($"El {quien} no cuadra: saldo inicial {P(ini.Value)} m\u00e1s movimientos da {P(calc)}, pero el saldo final dice {P(fin.Value)}. Diferencia: {P(calc - fin.Value)}. Falta o sobra un rengl\u00f3n{(l.Pdf is null ? "" : ", o la IA ley\u00f3 mal un valor: comp\u00e1relo con el PDF")}."); }
         else { O($"Saldo inicial {P(ini.Value)} m\u00e1s movimientos da el saldo final {P(fin.Value)}."); }
         if (continua) { O("Empieza donde termin\u00f3 el archivo anterior."); }
         else if (abre is decimal a0 && a0 != ini)

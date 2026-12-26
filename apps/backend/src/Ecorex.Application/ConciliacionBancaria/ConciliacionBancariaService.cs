@@ -230,7 +230,7 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
                 var n = pdf.Filas.Count(f => f.Corregida) + pdf.Quitadas;
                 a.Motor.Anotar("La IA ley\u00f3 el PDF. Esta persona compar\u00f3 los saldos con el PDF y confirm\u00f3 la lectura" + (n == 0 ? "" : n == 1 ? ", con 1 rengl\u00f3n corregido a mano" : $", con {n} renglones corregidos a mano"));
             }
-            return CbanResult.Bien($"{r.Movimientos.Count} movimientos cargados.");
+            return CbanResult.Bien($"{CbanCatalogo.Cuantos(r.Movimientos.Count, "movimiento cargado", "movimientos cargados")}.");
         }, ct);
     }
 
@@ -240,7 +240,7 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
     {
         if (a.Conc.Movimientos.Count == 0) { return CbanResult.Mal("Cargue primero el extracto y el auxiliar."); }
         var r = desdeCero ? a.Motor.Reaplicar() : a.Motor.AplicarReglas();
-        return CbanResult.Bien($"{r.Cruces} cruces y {r.Clasificados} renglones clasificados." + (r.Dudas > 0 ? $" {r.Dudas} tienen varias parejas posibles: decida usted." : ""));
+        return CbanResult.Bien($"{CbanCatalogo.Cuantos(r.Cruces, "cruce", "cruces")} y {CbanCatalogo.Cuantos(r.Clasificados, "rengl\u00f3n clasificado", "renglones clasificados")}." + (r.Dudas > 0 ? $" {CbanCatalogo.Cuantos(r.Dudas, "tiene", "tienen")} varias parejas posibles: decida usted." : ""));
     }, ct);
 
     public async Task<IReadOnlyList<CbanPropuesta>> ProponerAsync(Guid id, CancellationToken ct = default) => (await CargarAsync(id, ct))?.Motor.Proponer() ?? [];

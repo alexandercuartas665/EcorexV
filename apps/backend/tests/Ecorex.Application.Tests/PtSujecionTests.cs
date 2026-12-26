@@ -1,0 +1,142 @@
+using Ecorex.Application.PreciosTransferencia;
+
+namespace Ecorex.Application.Tests;
+
+/// <summary>Sujecion de Precios de Transferencia, con las cifras de los casos del manual (AG 2025, UVT 49.799).</summary>
+public sealed class PtSujecionTests
+{
+    private const decimal MM = 1_000_000m;
+    private static readonly PtTopes Ag2025 = new(49_799, 100_000, 61_000, 45_000, 10_000, 81_000_000,
+        new HashSet<string> { "Bahamas", "Qatar" });
+
+    private static PtSujecionResultado Calc(decimal patrimonio, decimal ingresos, PtOperacionCalculo[] ops, bool grupo = false,
+        PtRolCbc rol = PtRolCbc.Notifica, decimal consolidados = 0)
+        => PtSujecion.Calcular(new PtCifras(patrimonio * MM, ingresos * MM, grupo, rol, consolidados * MM, ops), Ag2025);
+
+    // EMPRESA DEMO de la maqueta; el principal del prestamo cambia por caso.
+    private static PtSujecionResultado EmpresaDemo(decimal? principal, string paisServicios = "Espa\u00f1a", params PtOperacionCalculo[] mas)
+        => Calc(9000, 4700,
+        [
+            new("30", "Bahamas", 2600 * MM), new("33", paisServicios, 380 * MM), new("01", "M\u00e9xico", 2450 * MM),
+            new("42", "Panam\u00e1", 95 * MM, principal * MM), new("55", "Panam\u00e1", 120 * MM), .. mas
+        ], grupo: true, consolidados: 900_000);
+
+    private static PtTipoResultado Tipo(PtSujecionResultado r, string t) => Assert.Single(r.Tipos, x => x.Tipo == t);
+
+    [Fact]
+    public void Catalogo_Tiene63TiposUnicos()
+    {
+        Assert.Equal(63, PtSujecion.Tipos.Select(t => t.Codigo).Distinct().Count());
+        Assert.Equal(["13", "42"], PtSujecion.Tipos.Where(t => t.EsPrestamo).Select(t => t.Codigo));
+    }
+
+    [Fact]
+    public void A01_ClienteNuevoDeGrupo_TieneLasCuatroObligaciones()
+    {
+        var r = Calc(6000, 4000, [new("30", "Estados Unidos", 2500 * MM)], grupo: true);
+        Assert.True(r.Declaracion.Aplica && r.InformeLocal.Aplica && r.InformeMaestro.Aplica && r.PaisPorPais.Aplica);
+        Assert.False(r.PresentaPaisPorPais);
+    }
+
+    [Fact]
+    public void B01_EmpresaPequena_SoloDeclaraSiOperaConJnc()
+    {
+        var sin = Calc(1000, 1000, [new("36", "Chile", 100 * MM)]);
+        Assert.False(sin.Declaracion.Aplica);
+        var con = Calc(1000, 1000, [new("36", "Bahamas", 100 * MM)]);
+        Assert.True(con.Declaracion.Aplica);
+        Assert.Contains("no cooperante", con.Declaracion.Motivo);
+        Assert.False(con.InformeLocal.Aplica);
+    }
+
+    [Theory]
+    [InlineData(1800, 36_145, false)]
+    [InlineData(2500, 50_202, true)]
+    public void B02_ElPrestamoSeMidePorElPrincipal(int principal, int uvt, bool documenta)
+    {
+        var t = Tipo(EmpresaDemo(principal), "42");
+        Assert.Equal(uvt, Math.Round(t.Uvt));
+        Assert.Equal(documenta, t.Documenta);
+    }
+
+    [Fact]
+    public void NR07_PrestamoSinPrincipal_QuedaIncompleto()
+    {
+        var r = EmpresaDemo(null);
+        Assert.True(Tipo(r, "42").Incompleta);
+        Assert.Equal(["42"], r.Incompletos);
+        var con = Tipo(EmpresaDemo(4400), "42");
+        Assert.True(con.Documenta);
+        Assert.False(con.Incompleta);
+        Assert.Equal(88_355, Math.Round(con.Uvt));
+    }
+
+    [Theory]
+    [InlineData(PtRolCbc.MatrizResidente, 4_400_000, true)]
+    [InlineData(PtRolCbc.SustitutaDesignada, 4_400_000, true)]
+    [InlineData(PtRolCbc.Notifica, 4_400_000, false)]
+    [InlineData(PtRolCbc.MatrizResidente, 900_000, false)]
+    public void B04_PresentaElPaisPorPais_SoloConPapelYUmbral(PtRolCbc rol, int consolidados, bool presenta)
+    {
+        var r = Calc(12000, 9000, [new("30", "Suiza", 5000 * MM)], grupo: true, rol: rol, consolidados: consolidados);
+        Assert.Equal(presenta, r.PresentaPaisPorPais);
+        Assert.True(r.PaisPorPais.Aplica);
+    }
+
+    [Fact]
+    public void S03_Tipo61_NoCuentaParaLaSujecion()
+    {
+        var r = EmpresaDemo(1800, mas: new PtOperacionCalculo("61", "Panam\u00e1", 500 * MM));
+        Assert.DoesNotContain(r.Tipos, t => t.Tipo == "61");
+        Assert.Equal(EmpresaDemo(1800).InformeLocal, r.InformeLocal);
+    }
+
+    [Fact]
+    public void EgresoNoDeducible_SeDeclaraPeroNoSeDocumenta()
+    {
+        var r = Calc(9000, 4700, [new("36", "Chile", 5000 * MM, Deducible: false)]);
+        Assert.True(r.Declaracion.Aplica);
+        Assert.False(r.InformeLocal.Aplica);
+        Assert.Contains("no deducible", Tipo(r, "36").Motivo);
+        Assert.True(Calc(9000, 4700, [new("36", "Chile", 5000 * MM)]).InformeLocal.Aplica);
+    }
+
+    [Fact]
+    public void S04_CadaObligacionGuardaReglaYCifra()
+    {
+        var r = EmpresaDemo(1800);
+        Assert.Equal(["RN-PT-10", "RN-PT-11 y RN-PT-12", "RN-PT-14", "RN-PT-15"],
+            new[] { r.Declaracion, r.InformeLocal, r.InformeMaestro, r.PaisPorPais }.Select(o => o.Regla));
+        Assert.Contains("180.727 UVT frente a 100.000", r.Declaracion.Cifra);
+        Assert.Contains("tipo 30: 52.210 UVT (JNC 52.210)", r.InformeLocal.Cifra);
+    }
+
+    [Fact]
+    public void S06_ParteJnc_SeMidePorTipo()
+    {
+        var t = Tipo(EmpresaDemo(1800, "Qatar"), "33");
+        Assert.Equal(7_631, Math.Round(t.JncUvt));
+        Assert.False(t.Documenta);
+        Assert.True(Tipo(Calc(9000, 4700, [new("33", "Qatar", 500 * MM)]), "33").Documenta);
+    }
+
+    [Fact]
+    public void Topes_PatrimonioIgualObliga_TipoIgualNoDocumenta()
+    {
+        var uvt = Ag2025.Uvt;
+        var r = PtSujecion.Calcular(new PtCifras(100_000 * uvt, 0, false, PtRolCbc.Notifica, 0, [new("30", "Chile", 45_000 * uvt)]), Ag2025);
+        Assert.True(r.Declaracion.Aplica);
+        Assert.False(r.InformeLocal.Aplica);
+    }
+
+    [Fact]
+    public void SinOperaciones_NoHayObligacionesPorTamano()
+    {
+        var r = Calc(9000, 9000, []);
+        Assert.False(r.Declaracion.Aplica);
+        Assert.False(r.InformeLocal.Aplica);
+    }
+
+    [Fact]
+    public void TipoDesconocido_SeRechaza() => Assert.Throws<ArgumentException>(() => Calc(1, 1, [new("99", "Chile", 1)]));
+}

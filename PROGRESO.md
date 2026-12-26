@@ -18,7 +18,11 @@
   guardaba otra se perdia, y cada guardado borraba lo que se escribia en otro campo.
 - **Sin verificar**: los casos simulados de la maqueta y la migracion en SQL Server. El impacto de una reapertura da cero encargos hasta
   que exista el modulo de la firma.
-- **Siguiente**: que la sesion coordinadora corra las simulaciones; despues, modulo de la firma.
+- **Modulo de la firma, adelanto**: calculo de sujecion (`PtSujecion`), puro y con las cifras de los casos A01, B01, B02, B04,
+  S03, S04, S06 y NR07 del manual. Sin tablas ni pantalla todavia. Plan por entregas enviado a la sesion coordinadora.
+- **Por decidir** (vault y maqueta difieren; hoy sigue a la maqueta): si una entidad obligada solo por jurisdiccion documenta
+  un tipo que pasa el tope general, y si un tipo 61 a 63 con esas jurisdicciones obliga a declarar.
+- **Siguiente**: simulaciones de Parametros en la sesion coordinadora y respuesta al plan de la firma.
 
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)
 

@@ -102,6 +102,10 @@ public sealed class CbanAjustes : TenantEntity
     public string CuentaGmfNoDeducible { get; set; } = "531520";
     /// <summary>Cuentas de los asientos que no salen de una clase, por clave. Solo guarda las que la empresa cambio.</summary>
     public string? CuentasJson { get; set; }
+    /// <summary>Concepto de las tareas que crea el modulo: define el tablero donde caen. Sin concepto no crea tareas.</summary>
+    public Guid? SubcategoriaTareasId { get; set; }
+    /// <summary>Agente de IA que lee los extractos en PDF. Sin agente, solo se cargan Excel y CSV.</summary>
+    public Guid? AgentePdfId { get; set; }
     public int Consecutivo { get; set; }
     public int ConsecutivoComprobante { get; set; }
 }
@@ -263,6 +267,22 @@ public sealed class CbanTasa : TenantEntity
     public Guid ConciliacionId { get; set; }
     public DateOnly Fecha { get; set; }
     public decimal Valor { get; set; }
+}
+
+public enum CbanTipoTarea { Pregunta = 1, Revisar = 2, Aprobar = 3, Corregir = 4, Decidir = 5 }
+
+/// <summary>Tarea del tablero que nacio de la conciliacion. El estado y los comentarios viven en la tarea, no aqui.</summary>
+public sealed class CbanTarea : TenantEntity
+{
+    public Guid ConciliacionId { get; set; }
+    public Guid? RenglonId { get; set; }
+    public CbanTipoTarea Tipo { get; set; }
+    /// <summary>A quien se le pidio.</summary>
+    public Guid TenantUserId { get; set; }
+    public Guid? TaskItemId { get; set; }
+    public string? TaskNumber { get; set; }
+    /// <summary>Ya no hace falta: la conciliacion paso a otro estado o la consignacion se decidio.</summary>
+    public DateTimeOffset? CerradaEl { get; set; }
 }
 
 /// <summary>Bitacora inmutable: quien hizo que y por que.</summary>

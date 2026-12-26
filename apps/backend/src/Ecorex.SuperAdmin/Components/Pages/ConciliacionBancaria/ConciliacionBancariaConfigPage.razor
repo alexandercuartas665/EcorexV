@@ -80,6 +80,15 @@
                 @if (_cfg.Campos.Count == 0) { <tr><td colspan="4" class="muted">No hay campos propios.</td></tr> }
             </tbody></table></div>
         }
+        else if (_tab == 7)
+        {
+            <div class="form-sec" style="max-width:720px;"><div class="fgrid">
+                <div class="fld w6"><label>Concepto de las tareas</label><select class="mt-in cban-concepto" @bind="_concepto" disabled="@(!_canEdit)"><option value="">No crear tareas</option>@foreach (var k in _cfg.Conceptos) { <option value="@k.Id">@k.Nombre</option> }</select>
+                    <p class="muted" style="margin:4px 0 0;">El tablero de ese concepto recibe la tarea de revisar, aprobar, corregir, contestar una pregunta o decidir una consignaci&#243;n sin due&#241;o. Solo salen conceptos con tablero y sin flujo.</p></div>
+                <div class="fld w6"><label>Agente de IA que lee los extractos en PDF</label><select class="mt-in cban-agente" @bind="_agente" disabled="@(!_canEdit)"><option value="">No leer PDF</option>@foreach (var k in _cfg.Agentes) { <option value="@k.Id">@k.Nombre</option> }</select>
+                    <p class="muted" style="margin:4px 0 0;">El PDF se env&#237;a al proveedor de ese agente. Lo que lee siempre lo confirma una persona antes de cargarlo.</p></div>
+            </div>@if (_canEdit) { <button class="mt-btn mt-btn-primary cban-guardar-tareas" style="margin-top:12px;" @onclick="AjustesAsync">Guardar</button> }</div>
+        }
         else
         {
             <div class="form-sec" style="max-width:720px;"><div class="fgrid">
@@ -146,7 +155,7 @@
 
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
-    private static readonly string[] Tabs = ["Cuentas", "Plantillas", "Reglas", "B\u00fasquedas avanzadas", "Clases y cuentas", "Campos propios", "Plazos y 4x1000"];
+    private static readonly string[] Tabs = ["Cuentas", "Plantillas", "Reglas", "B\u00fasquedas avanzadas", "Clases y cuentas", "Campos propios", "Plazos y 4x1000", "Tareas y PDF"];
 
     private CbanRunner? _run;
     private CbanConfigDto? _cfg;
@@ -154,7 +163,7 @@
     private int _tab, _toastN;
     private string? _error, _toast, _dlg;
     private Guid _id;
-    private string _banco = "", _numero = "", _puc = "", _cc = "", _nit = "", _pl = "", _resp = "", _rev = "", _apr = "", _nombre = "", _nombreCta = "", _clave = "", _dec = ",", _tCampo = "Text", _ops = "", _cheque = "", _consig = "", _gmf = "una", _gmfCta = "";
+    private string _concepto = "", _agente = "", _banco = "", _numero = "", _puc = "", _cc = "", _nit = "", _pl = "", _resp = "", _rev = "", _apr = "", _nombre = "", _nombreCta = "", _clave = "", _dec = ",", _tCampo = "Text", _ops = "", _cheque = "", _consig = "", _gmf = "una", _gmfCta = "";
     private CbanTipoCuenta _tipo;
     private CbanTipoClase _tClase;
     private Dictionary<string, string> _cols = new();
@@ -183,6 +192,7 @@
         _cfg = await _run!.Cfg(s => s.CargarAsync());
         var a = _cfg.Ajustes;
         _cheque = a.DiasChequeVencido.ToString(); _consig = a.DiasConsignacionSinDueno.ToString(); _gmf = a.Gmf50 ? "dos" : "una"; _gmfCta = a.CuentaGmfNoDeducible;
+        _concepto = a.ConceptoTareasId?.ToString() ?? ""; _agente = a.AgentePdfId?.ToString() ?? "";
     }
 
     private void Abrir(string dlg, Guid id) { _dlg = dlg; _id = id; _error = null; }
@@ -216,6 +226,6 @@
     {
         _error = null;
         if (!int.TryParse(_cheque, out var a) || !int.TryParse(_consig, out var b)) { _error = "Los plazos son n\u00fameros de d\u00edas."; return Task.CompletedTask; }
-        return GuardarAsync(s => s.GuardarAjustesAsync(new(a, b, _gmf == "dos", _gmfCta)));
+        return GuardarAsync(s => s.GuardarAjustesAsync(new(a, b, _gmf == "dos", _gmfCta, G(_concepto), G(_agente))));
     }
 }

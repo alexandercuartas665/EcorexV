@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-26 - ECOREX.conciliacion: rechazo del contador, tareas y extractos en PDF (ADR-0263, ola 3)
+
+- Pedido del usuario, despues de correr los 65 casos del manual contra el servicio real.
+- **Rechazo**: el contador rechaza un solo comprobante en revision, sin quedar como autor.
+- **Tareas**: preguntar por un renglon, revisar, corregir, firmar y decidir una consignacion vencida crean su tarea en el
+  tablero del concepto elegido; las del flujo se cierran solas. **PDF**: la IA lee, la persona corrige y confirma, el saldo manda.
+- **Migracion dual** `CbanTareas` (solo agrega), aplicada en la BD local. La de SQL Server no se ejecuto en un motor.
+- **Pruebas**: Application 3057, SuperAdmin 430, y en PostgreSQL las 7 del modulo y las de aislamiento. Los 65 casos: 60 iguales al
+  manual (eran 53), 3 solo de pantalla, 1 distinto a proposito y 1 que no aplica; ahi la IA es simulada. En el navegador:
+  configurar, preguntar por un renglon, responder en el tablero y ver la respuesta; y Gemini leyo bien los 17 renglones de un
+  PDF ficticio y limpio. **No visto en pantalla**: confirmar y cargar el PDF, el boton de rechazar y las tareas del flujo
+  (probados en el servicio). No se probo un PDF escaneado.
+- **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Sin integrar y sin desplegar.
+
 ## 2026-12-25 - ECOREX.conciliacion: modulo de Conciliacion bancaria (ADR-0263, rama feat/conciliacion-bancaria)
 
 - Pedido del usuario, despues de auditar el manual simulado (65 casos). Rama aparte, puerto 5295 y la misma BD local.
@@ -18,7 +32,7 @@
   decididas) se cambian por empresa en Configuracion, "Clases y cuentas" (migracion dual `CbanCuentasDeAsiento`, una columna).
 - **Datafono**: un comprobante por cada abono del banco; la busqueda tambien une un abono con las ventas de varios dias
   seguidos. Decision del usuario; tambien dejo 135515 (fiducia), 138095 (error en libros) y las cuentas de ejemplo.
-- **Sin hacer**: extractos en PDF con IA, tareas en el tablero, plan de cuotas de la tarjeta y unidades de la fiducia.
+- **Sin hacer**: plan de cuotas de la tarjeta y unidades de la fiducia.
 - **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Rama subida, sin integrar y sin desplegar.
 
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)

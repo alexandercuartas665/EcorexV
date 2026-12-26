@@ -21,7 +21,7 @@ public sealed record CbanRevision(IReadOnlyList<CbanMovimiento> Movimientos, IRe
 }
 
 /// <summary>Como leer el archivo: que columna es cada dato, el separador decimal y los saldos que la persona escribe.</summary>
-public sealed record CbanLectura(IReadOnlyDictionary<string, string> Columnas, string Decimal, bool InvertirSigno, decimal? SaldoInicial, decimal? SaldoFinal);
+public sealed record CbanLectura(IReadOnlyDictionary<string, string> Columnas, string Decimal, bool InvertirSigno, decimal? SaldoInicial, decimal? SaldoFinal, CbanPdfConfirmado? Pdf = null);
 
 /// <summary>Lee extractos y auxiliares en Excel o CSV y los revisa antes de cargarlos. No toca la base de datos.</summary>
 public static partial class CbanLector
@@ -80,6 +80,24 @@ public static partial class CbanLector
         if (datos.Count == 0) { return (null, "El archivo est\u00e1 vac\u00edo: no trae movimientos. Desc\u00e1rguelo de nuevo."); }
         var pre = string.Join(" ", filas.Take(h).SelectMany(f => f).Select(Texto).Where(t => t.Length > 0));
         return (new(nombre, Convert.ToHexString(SHA256.HashData(contenido)).ToLowerInvariant(), pre, hdr, datos), null);
+    }
+
+    public static bool EsPdf(string nombre) => Path.GetExtension(nombre).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// Extracto en PDF: las filas son las que reviso la persona y la huella es la del PDF. De aqui en adelante pasa por
+    /// las mismas revisiones que un Excel.
+    /// </summary>
+    public static (CbanTabla? Tabla, CbanLectura? Lectura, string? Error) DesdePdf(byte[] contenido, string nombre, CbanLado lado, CbanLectura? l)
+    {
+        if (lado != CbanLado.Banco) { return (null, null, "El auxiliar se carga en Excel (.xlsx) o texto (.csv). En PDF solo se lee el extracto del banco."); }
+        if (l?.Pdf is not { } pdf) { return (null, null, "El PDF todav\u00eda no se ha le\u00eddo."); }
+        if (pdf.Filas.Count is 0 or > MaxFilas) { return (null, null, "En el PDF no se encontraron movimientos. Pida el extracto en Excel."); }
+        List<string> hdr = ["Fecha", "Descripci\u00f3n", "Referencia", "Valor", "Saldo"];
+        var t = new CbanTabla(nombre, Convert.ToHexString(SHA256.HashData(contenido)).ToLowerInvariant(), pdf.NumeroCuenta ?? "", hdr,
+            pdf.Filas.Select(f => new object?[] { f.Fecha, f.Descripcion, f.Referencia, f.Valor, f.Saldo }).ToList());
+        decimal? S(decimal? s) => l.InvertirSigno ? -s : s;
+        return (t, l with { Columnas = Mapa(hdr, lado), Decimal = ",", SaldoInicial = S(pdf.SaldoInicial), SaldoFinal = S(pdf.SaldoFinal) }, null);
     }
 
     private static List<object?[]> Excel(byte[] contenido)

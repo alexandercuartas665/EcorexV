@@ -308,6 +308,8 @@ if (!disableWorkers)
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ScheduledJobWorker>();
     // ADR-0225 ola 2: programaciones de mantenimiento -> actividades del concepto (flujo + tablero).
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.MttoProgramacionWorker>();
+    // ADR-0263: consignaciones sin dueno que cumplieron su plazo -> tarea del contador.
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.CbanVencidasWorker>();
     // Importaciones programadas (contenedor de datos): dispara los refrescos vencidos via agente y cierra
     // las peticiones colgadas. Mismo motivo para vivir aqui que el worker de arriba.
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ImportSchedulerWorker>();

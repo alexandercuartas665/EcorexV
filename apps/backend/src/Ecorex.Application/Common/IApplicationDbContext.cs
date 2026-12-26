@@ -88,6 +88,7 @@ public interface IApplicationDbContext
     DbSet<CbanComprobanteLinea> CbanComprobanteLineas => throw new NotSupportedException();
     DbSet<CbanTasa> CbanTasas => throw new NotSupportedException();
     DbSet<CbanBitacora> CbanBitacoras => throw new NotSupportedException();
+    DbSet<CbanTarea> CbanTareas => throw new NotSupportedException();
 
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();

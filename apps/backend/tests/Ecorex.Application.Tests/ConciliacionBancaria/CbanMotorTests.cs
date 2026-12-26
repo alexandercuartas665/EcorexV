@@ -85,6 +85,24 @@ public sealed class CbanMotorTests
     }
 
     [Fact]
+    public void Pdf_DudaDondeElSaldoImpresoNoSale_YLaTarjetaCambiaDeSigno()
+    {
+        static CbanFilaPdf F(decimal v, decimal? s) => new(new(2025, 2, 3), "X", null, v, s);
+        bool[] D(decimal? ini, params CbanFilaPdf[] fs) => CbanPdfService.MarcarDudas(fs, ini).Select(f => f.Dudoso).ToArray();
+        Assert.Equal([false, true, false], D(100, F(-10, 90), F(-25, 70), F(5, 75)));
+        Assert.Equal([false, false, false], D(100, F(5, 75), F(-20, 70), F(-10, 90)));   // del mas nuevo al mas viejo
+        Assert.Equal([false, false], D(100, F(-10, null), F(-25, 70)));                 // sin saldo en todos no hay prueba
+        Assert.Equal([false, false, false], D(0, F(1, 500), F(2, 500), F(3, 500)));      // un saldo por dia no es corrido
+
+        var l = new CbanLectura(new Dictionary<string, string>(), ",", true, null, null, new("4111", 100, 120, [F(20, 120)], true));
+        var (t, l2, e) = CbanLector.DesdePdf([1], "t.PDF", CbanLado.Banco, l);
+        Assert.Null(e); Assert.Equal((-100m, -120m), (l2!.SaldoInicial, l2.SaldoFinal));
+        var k = Cuenta(tipo: CbanTipoCuenta.TarjetaCredito); var c = Conc(k); c.TieneSaldosIniciales = true;
+        var r = CbanLector.Revisar(c, k, [], t!, CbanLado.Banco, l2);
+        Assert.False(r.HayError, r.PrimerError); Assert.Equal(-20, Assert.Single(r.Movimientos).Valor);
+    }
+
+    [Fact]
     public void ChequeConOtroNumero_NoSeCruzaAunqueElValorSeaIgual()
     {
         var k = Cuenta(); var c = Conc(k); var m = Motor(c, k);

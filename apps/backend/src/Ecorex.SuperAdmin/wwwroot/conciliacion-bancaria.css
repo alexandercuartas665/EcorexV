@@ -25,3 +25,7 @@ html.dark .cban .cban-m-amarillo td { background: #4a3f10; } html.dark .cban .cb
 .mt.cban { min-width: 0; }
 .cban .mod-tabs { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
 .cban .mod-tab { flex: none; white-space: nowrap; }
+.cban .cban-pdf-t { max-height: 300px; overflow: auto; } .cban .cban-pdf-t td { padding: 4px 6px; } .cban .cban-pdf-t .mt-in { min-width: 110px; } .cban .cban-pdf-v { text-align: right; }
+.cban .cban-tarea { display: grid; gap: 6px; font-size: 13px; margin-bottom: 10px; }
+.cban .cban-pdf-t th:nth-child(1) { width: 150px; } .cban .cban-pdf-t th:nth-child(2) { width: 40%; }
+.cban .cban-err { position: sticky; top: 0; z-index: 3; }

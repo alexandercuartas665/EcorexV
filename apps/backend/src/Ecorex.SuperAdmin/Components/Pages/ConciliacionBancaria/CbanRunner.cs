@@ -21,6 +21,20 @@ public sealed class CbanRunner(IServiceScopeFactory scopes, Guid tenantId, Guid 
         await using var scope = scopes.CreateAsyncScope();
         return await f(scope.ServiceProvider.GetRequiredService<ICbanConfigService>());
     }
+
+    public async Task<T> Tareas<T>(Func<ICbanTareasService, Task<T>> f)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<ICbanTareasService>());
+    }
+
+    public async Task<T> Pdf<T>(Func<ICbanPdfService, Task<T>> f)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<ICbanPdfService>());
+    }
 }
 
 /// <summary>Textos y formatos de pantalla (es-CO).</summary>
@@ -58,8 +72,16 @@ public static class CbanFmt
         _ => "t-slate"
     };
 
+    public static (string Texto, string Tono) Tarea(CbanTareaDto t) => t.Archivada ? ("Archivada", "t-rose") : t.Estado switch
+    {
+        Domain.Enums.TaskItemStatus.Done or Domain.Enums.TaskItemStatus.Closed => ("Terminada", "t-green"),
+        Domain.Enums.TaskItemStatus.InProgress => ("En curso", "t-blue"),
+        Domain.Enums.TaskItemStatus.Suspended => ("En pausa", "t-slate"),
+        _ => ("Por hacer", "t-amber")
+    };
+
     public static decimal? Num(string? s) => CbanLector.Numero(s, ",");
-    public static string Txt(decimal? n) => n is decimal d ? d.ToString("0.##", CultureInfo.GetCultureInfo("es-CO")) : "";
+    public static string Txt(decimal? n) => n is decimal d ? d.ToString("#,##0.##", CultureInfo.GetCultureInfo("es-CO")) : "";
     public static string Mes(DateOnly d) => CbanCatalogo.Mes(d) is var m ? char.ToUpper(m[0], CultureInfo.InvariantCulture) + m[1..] : "";
 
     public static async Task<(byte[]? Bytes, string? Error)> LeerAsync(Microsoft.AspNetCore.Components.Forms.IBrowserFile f)

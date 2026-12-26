@@ -40,10 +40,25 @@ Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agreg
 - El recaudo de un cliente pide el nombre: sin tercero, cartera no cuadra.
 - En la comprobacion con el programa contable, solo se avisa "otro valor" si difiere hasta el 20 %.
 
+## Ola 3 (2026-12-26)
+
+- **Rechazar un comprobante en revision**: lo hace el contador con motivo. Su renglon vuelve a quedar por resolver, no se
+  puede aprobar y hay que devolver. Rechazar es revisar: no convierte al contador en autor.
+- **Tareas en el tablero** (`cban_tareas`, `CbanTareasService`): son tareas normales del concepto que se elija en
+  Configuracion (con tablero y sin flujo; sin concepto no se crean). Salen al preguntar algo de un renglon, al enviar, al
+  devolver, al pasar a firma y cuando una consignacion sin dueno cumple su plazo (barrido cada hora, avisa una vez). El
+  modulo cierra las suyas al avanzar el paso. La conciliacion guarda primero y despues crea la tarea: si el tablero falla,
+  el paso queda hecho y el aviso lo dice. No van en una sola transaccion a proposito.
+- **Extracto en PDF** (`CbanPdfService`): lo lee el agente que se elija (Gemini o Claude reciben el PDF; los demas,
+  imagenes de hasta 12 paginas) y el consumo queda en `AiUsageLog`. El PDF sale hacia el proveedor de ese agente. La IA
+  solo transcribe: el sistema marca los renglones cuyo valor no sale con el saldo impreso, la persona corrige y confirma, y
+  no se carga si no cuadra saldo inicial + movimientos = saldo final. La bitacora dice quien confirmo y cuanto corrigio.
+  El auxiliar contable sigue solo en Excel o CSV.
+- Migracion dual `CbanTareas`: una tabla y dos columnas en `cban_ajustes`. Solo agrega.
+
 ## Pendiente
 
-- Ola 3: leer extractos en PDF con IA y confirmacion humana; tareas en el tablero al enviar, devolver y vencer plazos;
-  plan de cuotas de la tarjeta; unidades de la fiducia.
+- Plan de cuotas de la tarjeta; unidades de la fiducia.
 - Decidido por el usuario el 2026-12-25: la retencion de la fiducia va a 135515; el error en libros, a la cuenta puente
   138095; el datafono lleva un comprobante por cada abono del banco, aunque cubra ventas de varios dias; las demas
   cuentas de ejemplo se quedan y cada empresa las cambia. El contador todavia no las ha validado.

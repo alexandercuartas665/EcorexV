@@ -1,6 +1,7 @@
 using System.Text;
 using Ecorex.Application.Common;
 using Ecorex.Application.ConciliacionBancaria;
+using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Ecorex.Infrastructure.Persistence;
@@ -132,6 +133,144 @@ public sealed class ConciliacionBancariaTests(PostgresTenantIsolationFixture fix
         Assert.False(r.Ok);
     }
 
+    [Fact]
+    public async Task Tareas_SiguenElFlujo_YLaPreguntaVuelveAlRenglon()
+    {
+        var t = await TenantAsync("Cban Tareas"); var otro = await TenantAsync("Cban Tareas Otro");
+        var (aux, con, rep, car) = (await UsuarioAsync(t, "aux"), await UsuarioAsync(t, "con"), await UsuarioAsync(t, "rep"), await UsuarioAsync(t, "cartera"));
+        var intruso = await UsuarioAsync(otro, "intruso");
+        var cuenta = await CuentaAsync(t, aux, con, rep);
+        var id = await CargadaAsync(t, aux, cuenta);
+        var ren = (await Abrir(t, aux, id)).Renglones.Single(r => r.DelBanco?.Valor == 50).Id;
+
+        // Sin concepto no hay tareas, y el error dice donde se elige.
+        Assert.Contains("Configuraci\u00f3n", (await Tar(t, aux, s => s.PedirInformacionAsync(id, ren, car.Id, "De quien es?"))).Error);
+        await CbanFabrica.ConfigurarAsync(fixture, t, new Quien(t, aux.Platform), new Reloj());
+
+        Assert.Contains("otra persona", (await Tar(t, aux, s => s.PedirInformacionAsync(id, ren, aux.Id, "De quien es?"))).Error);
+        Assert.False((await Tar(t, aux, s => s.PedirInformacionAsync(id, ren, intruso.Id, "De quien es?"))).Ok);
+        Assert.False((await Tar(otro, intruso, s => s.PedirInformacionAsync(id, ren, intruso.Id, "De quien es?"))).Ok);
+        Assert.True((await Tar(t, aux, s => s.PedirInformacionAsync(id, ren, car.Id, "De quien es?"))).Ok);
+        Assert.Contains("sin responder", (await Tar(t, aux, s => s.PedirInformacionAsync(id, ren, car.Id, "Otra vez"))).Error);
+        var q = Assert.Single((await Abrir(t, aux, id)).Tareas);
+        Assert.Equal((CbanTipoTarea.Pregunta, "cartera", false, (Guid?)ren), (q.Tipo, q.Persona, q.Archivada, q.RenglonId));
+
+        // Alguien la archiva: el renglon lo dice y se puede reactivar. Despues la contestan.
+        var item = await Tarea(t, q.Numero);
+        await Item(t, car, s => s.ArchiveAsync(item, car.Platform, "cartera"));
+        Assert.True(Assert.Single((await Abrir(t, aux, id)).Tareas).Archivada);
+        Assert.True((await Tar(t, aux, s => s.ReactivarAsync(q.Id))).Ok);
+        await Item(t, car, s => s.AddCommentAsync(item, "Es de El Roble, factura 322", car.Platform, "cartera"));
+        await Item(t, car, s => s.ChangeStatusAsync(item, TaskItemStatus.Done, null, car.Platform, "cartera"));
+        q = Assert.Single((await Abrir(t, aux, id)).Tareas);
+        Assert.True(q.Terminada); Assert.False(q.Archivada); Assert.Equal("Es de El Roble, factura 322", q.Comentario);
+
+        await ResolverAsync(t, aux, id);
+        await BienOp(t, aux, id, (s, v) => s.EnviarAsync(id, v));
+        await PasoAsync(t, aux, id, CbanTipoTarea.Revisar, "con", 1);
+        await BienOp(t, con, id, (s, v) => s.DevolverAsync(id, v, "Falta un soporte"));
+        await PasoAsync(t, aux, id, CbanTipoTarea.Corregir, "aux", 2);
+        await BienOp(t, aux, id, (s, v) => s.EnviarAsync(id, v));
+        await BienOp(t, con, id, (s, v) => s.AprobarAsync(id, v));
+        await PasoAsync(t, aux, id, CbanTipoTarea.Aprobar, "rep", 4);
+        await BienOp(t, rep, id, (s, v) => s.AprobarAsync(id, v));
+        Assert.All((await Abrir(t, aux, id)).Tareas, z => Assert.True(z.Terminada));
+
+        // Lo que el sistema cierra pasa a la columna final del tablero.
+        await using var ctx = fixture.CreateContext(t);
+        Assert.Equal([await ctx.TaskBoardColumns.Where(k => k.IsDone).Select(k => (Guid?)k.Id).SingleAsync()], await ctx.TaskItems.Where(i => i.Number != q.Numero && i.Status == TaskItemStatus.Done).Select(i => i.ColumnId).Distinct().ToListAsync());
+        Assert.Contains(t, await Tar(t, con, s => s.TenantsConTareasAsync())); Assert.DoesNotContain(otro, await Tar(t, con, s => s.TenantsConTareasAsync()));
+    }
+
+    [Fact]
+    public async Task ConsignacionVencida_AvisaUnaVez_YSeCierraAlDecidir()
+    {
+        var t = await TenantAsync("Cban Vencida");
+        var (aux, con, rep) = (await UsuarioAsync(t, "aux"), await UsuarioAsync(t, "con"), await UsuarioAsync(t, "rep"));
+        var cuenta = await CuentaAsync(t, aux, con, rep);
+        await CbanFabrica.ConfigurarAsync(fixture, t, new Quien(t, aux.Platform), new Reloj());
+        var id = await CargadaAsync(t, aux, cuenta);
+        await ResolverAsync(t, aux, id);
+        await BienOp(t, aux, id, (s, v) => s.EnviarAsync(id, v)); await BienOp(t, con, id, (s, v) => s.AprobarAsync(id, v)); await BienOp(t, rep, id, (s, v) => s.AprobarAsync(id, v));
+        var (rx, _) = await Con(t, con, async s => await s.ExportarComprobantesAsync(id, (await s.AbrirAsync(id))!.Version));
+        Assert.True(rx.Ok, rx.Error);
+        var erp = Csv(Encoding.UTF8.GetString(Auxiliar), "28/02/2025;CD;70;;BANCO;GASTOS;0,00;10,00", "28/02/2025;CD;71;;BANCO;CONSIG;50,00;0,00");
+        await BienOp(t, con, id, (s, v) => s.ComprobarErpAsync(id, v, erp, "erp.csv", ","));
+        await BienOp(t, con, id, (s, v) => s.CerrarAsync(id, v));
+
+        Assert.Equal(1, await Con(t, con, s => s.AvisarVencidasAsync()));
+        Assert.Equal(0, await Con(t, con, s => s.AvisarVencidasAsync()));
+        var sd = Assert.Single(await Con(t, con, s => s.SinDuenoAsync()));
+        var d = (await Abrir(t, con, id)).Tareas.Single(z => z.Tipo == CbanTipoTarea.Decidir);
+        Assert.Equal(("con", false), (d.Persona, d.Terminada));
+        await Bien(t, con, s => s.DecidirSinDuenoAsync(sd.RenglonId, "ingreso", null, null, "Acta 12"));
+        d = (await Abrir(t, con, id)).Tareas.Single(z => z.Tipo == CbanTipoTarea.Decidir);
+        Assert.True(d.Terminada); Assert.Contains("Acta 12", d.Comentario);
+        Assert.Equal(0, await Con(t, con, s => s.AvisarVencidasAsync()));
+    }
+
+    [Fact]
+    public async Task ElContadorRechazaUnComprobante_SinQuedarComoAutor()
+    {
+        var t = await TenantAsync("Cban Rechazo");
+        var (aux, con, rep) = (await UsuarioAsync(t, "aux"), await UsuarioAsync(t, "con"), await UsuarioAsync(t, "rep"));
+        var id = await CargadaAsync(t, aux, await CuentaAsync(t, aux, con, rep));
+        await ResolverAsync(t, aux, id);
+        await BienOp(t, aux, id, (s, v) => s.EnviarAsync(id, v));
+        var d = await Abrir(t, con, id); var malo = d.Comprobantes.Single(k => k.Valor == 50).Id;
+        Assert.Contains("contador", (await Op(t, aux, id, (s, v) => s.RechazarComprobanteAsync(id, v, malo, "x"))).Error);
+        await BienOp(t, con, id, (s, v) => s.RechazarComprobanteAsync(id, v, malo, "Es pago de un cliente"));
+        Assert.Contains("Quedan 1", (await Op(t, con, id, (s, v) => s.AprobarAsync(id, v))).Error);
+        await BienOp(t, con, id, (s, v) => s.DevolverAsync(id, v, "Cambie la clase"));
+        d = await Abrir(t, aux, id);
+        await BienOp(t, aux, id, (s, v) => s.ClasificarAsync(id, v, [d.Renglones.Single(r => r.DelBanco?.Valor == 50).Id], CbanClases.RecaudoCliente, null, "EL ROBLE", null));
+        await BienOp(t, aux, id, (s, v) => s.ProponerAjustesAsync(id, v));
+        await BienOp(t, aux, id, (s, v) => s.EnviarAsync(id, v));
+        await BienOp(t, con, id, (s, v) => s.AprobarAsync(id, v)); // sigue pudiendo revisar: rechazar no fue trabajarla
+        d = await Abrir(t, con, id);
+        Assert.Equal((CbanEstado.PorAprobar, 2, 1), (d.Estado, d.Comprobantes.Count(k => k.Estado == CbanEstadoComprobante.Aprobado), d.Comprobantes.Count(k => k.Estado == CbanEstadoComprobante.Rechazado)));
+    }
+
+    [Fact]
+    public async Task ExtractoEnPdf_LaIaLee_LaPersonaCorrige_YElSaldoManda()
+    {
+        await CbanFabrica.ProveedorAsync(fixture);
+        var t = await TenantAsync("Cban Pdf");
+        var (aux, con, rep) = (await UsuarioAsync(t, "aux"), await UsuarioAsync(t, "con"), await UsuarioAsync(t, "rep"));
+        var cuenta = await CuentaAsync(t, aux, con, rep);
+        var id = (await Bien(t, aux, s => s.CrearAsync(cuenta, new(2025, 2, 1)))).Id!.Value;
+        await BienOp(t, aux, id, (s, v) => s.SaldosInicialesAsync(id, v, 1000, 1000, null, null, ",", true));
+        var pdf = "%PDF-1.7 prueba"u8.ToArray(); var uso = new CbanFabrica.Uso();
+        Assert.Contains("Falta elegir el agente", (await Pdf(t, aux, id, pdf, new(), uso)).Error);
+        await CbanFabrica.ConfigurarAsync(fixture, t, new Quien(t, aux.Platform), new Reloj());
+
+        // Caida, archivo que no es PDF y lectura que nunca termina: nada se carga.
+        Assert.Equal(CbanPdfService.NoRespondio, (await Pdf(t, aux, id, pdf, new(), uso)).Error);
+        Assert.Contains("no es un PDF", (await Pdf(t, aux, id, "hola"u8.ToArray(), new(), uso)).Error);
+        Assert.Contains("no alcanz\u00f3", (await Pdf(t, aux, id, pdf, new([CbanFabrica.Movimientos(M("2025-02-03", "PAGO", -300, 700))]), uso)).Error);
+        Assert.Equal([("cban-extracto-pdf", false), ("cban-extracto-pdf", true)], uso.Registros);
+
+        // Lee 250 donde dice 300. Una llamada danada se rechaza completa y la IA la repite.
+        var ia = new CbanFabrica.Ia([CbanFabrica.Movimientos(M("sin fecha", "PAGO", -1, null))], [new("c", "agregar_movimientos", "{\"movimientos\":[{")],
+            [CbanFabrica.Movimientos(M("2025-02-03", "PAGO PROVEEDOR", -250, 700), M("2025-02-10", "COMISION TRANSFERENCIA", -10, 690))], [CbanFabrica.Movimientos(M("2025-02-12", "CONSIGNACION EFECTIVO", 50, 740)), CbanFabrica.Terminar("0456-2203", 1000, 740)]);
+        var (l, e) = await Pdf(t, aux, id, pdf, ia, uso);
+        Assert.Null(e); Assert.Contains("Error", ia.Recibidos[1]); Assert.Contains("cortado", ia.Recibidos[2]);
+        Assert.Equal([true, false, false], l!.Filas.Select(f => f.Dudoso));
+
+        CbanLectura Lec(IReadOnlyList<CbanFilaPdf> fs, bool conf) => new(new Dictionary<string, string>(), ",", l.InvertirSigno, null, null, new(l.NumeroCuenta, l.SaldoInicial, l.SaldoFinal, fs, conf));
+        var (rev, _) = await Con(t, aux, s => s.RevisarArchivoAsync(id, CbanLado.Banco, pdf, "e.pdf", Lec(l.Filas, true)));
+        Assert.True(rev!.HayError); Assert.Contains(rev.Mensajes, m => m.Texto.Contains("Diferencia: $ 50"));
+        Assert.Contains("no cuadra", (await Op(t, aux, id, (s, v) => s.CargarArchivoAsync(id, v, CbanLado.Banco, pdf, "e.pdf", Lec(l.Filas, true), null))).Error);
+        var bien = l.Filas.Select((f, i) => i == 0 ? f with { Valor = -300, Corregida = true } : f).ToList();
+        Assert.Contains("Compare los saldos", (await Op(t, aux, id, (s, v) => s.CargarArchivoAsync(id, v, CbanLado.Banco, pdf, "e.pdf", Lec(bien, false), null))).Error);
+        Assert.Contains("auxiliar se carga en Excel", (await Op(t, aux, id, (s, v) => s.CargarArchivoAsync(id, v, CbanLado.Libros, pdf, "e.pdf", Lec(bien, true), null))).Error);
+        await BienOp(t, aux, id, (s, v) => s.CargarArchivoAsync(id, v, CbanLado.Banco, pdf, "e.pdf", Lec(bien, true), null));
+        var d = await Abrir(t, aux, id);
+        Assert.Equal((740m, 3), (d.Estados.SaldoBanco, d.Renglones.Count));
+        Assert.Contains(d.Bitacora, b => b.Quien == "aux" && b.Texto.Contains("confirm\u00f3 la lectura, con 1 rengl\u00f3n corregido"));
+        Assert.Contains("ya se carg\u00f3", (await Op(t, aux, id, (s, v) => s.CargarArchivoAsync(id, v, CbanLado.Banco, pdf, "otro.pdf", Lec(bien, true), null))).Error);
+    }
+
     // ------------------------------------------ Ayudas ------------------------------------------
 
     private sealed record Usuario(Guid Platform, Guid Id);
@@ -143,7 +282,59 @@ public sealed class ConciliacionBancariaTests(PostgresTenantIsolationFixture fix
     private async Task<T> Con<T>(Guid t, Usuario u, Func<IConciliacionBancariaService, Task<T>> f)
     {
         await using var ctx = fixture.CreateContext(t);
-        return await f(new ConciliacionBancariaService(ctx, new Quien(t, u.Platform), new Reloj()));
+        var q = new Quien(t, u.Platform); var r = new Reloj();
+        return await f(new ConciliacionBancariaService(ctx, q, r, CbanFabrica.Tareas(fixture, ctx, q, r).Cban));
+    }
+
+    private static object M(string fecha, string d, decimal v, decimal? s) => new { fecha, descripcion = d, valor = v, saldo = s };
+
+    private async Task<(CbanLecturaPdf? L, string? Error)> Pdf(Guid t, Usuario u, Guid id, byte[] pdf, CbanFabrica.Ia ia, CbanFabrica.Uso uso)
+    {
+        await using var ctx = fixture.CreateContext(t);
+        return await new CbanPdfService(ctx, ia, new CbanFabrica.Secreto(), uso).LeerAsync(id, pdf);
+    }
+
+    private async Task<T> Tar<T>(Guid t, Usuario u, Func<ICbanTareasService, Task<T>> f)
+    {
+        await using var ctx = fixture.CreateContext(t);
+        return await f(CbanFabrica.Tareas(fixture, ctx, new Quien(t, u.Platform), new Reloj()).Cban);
+    }
+
+    private async Task Item<T>(Guid t, Usuario u, Func<ITaskItemService, Task<TaskCoreResult<T>>> f)
+    {
+        await using var ctx = fixture.CreateContext(t);
+        var r = await f(CbanFabrica.Tareas(fixture, ctx, new Quien(t, u.Platform), new Reloj()).Tareas);
+        Assert.True(r.IsOk, r.Error);
+    }
+
+    private async Task<Guid> Tarea(Guid t, string numero) { await using var ctx = fixture.CreateContext(t); return await ctx.TaskItems.Where(i => i.Number == numero).Select(i => i.Id).SingleAsync(); }
+
+    /// <summary>La tarea del paso es la unica abierta y es de quien toca; las anteriores quedaron terminadas.</summary>
+    private async Task PasoAsync(Guid t, Usuario u, Guid id, CbanTipoTarea tipo, string persona, int deFlujo)
+    {
+        var ts = (await Abrir(t, u, id)).Tareas.Where(z => z.Tipo != CbanTipoTarea.Pregunta).ToList();
+        Assert.Equal(deFlujo, ts.Count);
+        var a = Assert.Single(ts, z => !z.Terminada);
+        Assert.Equal((tipo, persona), (a.Tipo, a.Persona));
+    }
+
+    /// <summary>Febrero con extracto y auxiliar cargados y las reglas aplicadas.</summary>
+    private async Task<Guid> CargadaAsync(Guid t, Usuario aux, Guid cuenta)
+    {
+        var id = (await Bien(t, aux, s => s.CrearAsync(cuenta, new(2025, 2, 1)))).Id!.Value;
+        await BienOp(t, aux, id, (s, v) => s.SaldosInicialesAsync(id, v, 1000, 1000, null, null, ",", true));
+        await BienOp(t, aux, id, (s, v) => s.CargarArchivoAsync(id, v, CbanLado.Banco, Extracto, "e.csv", Lectura(Extracto, CbanLado.Banco), null));
+        await BienOp(t, aux, id, (s, v) => s.CargarArchivoAsync(id, v, CbanLado.Libros, Auxiliar, "a.csv", Lectura(Auxiliar, CbanLado.Libros), null));
+        await BienOp(t, aux, id, (s, v) => s.AplicarReglasAsync(id, v, false));
+        return id;
+    }
+
+    private async Task ResolverAsync(Guid t, Usuario aux, Guid id)
+    {
+        var d = await Abrir(t, aux, id);
+        await BienOp(t, aux, id, (s, v) => s.ClasificarAsync(id, v, [d.Renglones.Single(r => r.DeLibros?.Descripcion == "CHEQUE 5512").Id], CbanClases.ChequeGirado, null, null, null));
+        await BienOp(t, aux, id, (s, v) => s.ClasificarAsync(id, v, [d.Renglones.Single(r => r.DelBanco?.Valor == 50).Id], CbanClases.SinIdentificar, "sin dato", null, null));
+        await BienOp(t, aux, id, (s, v) => s.ProponerAjustesAsync(id, v));
     }
 
     private async Task<CbanDetalleDto> Abrir(Guid t, Usuario u, Guid id) => (await Con(t, u, s => s.AbrirAsync(id)))!;

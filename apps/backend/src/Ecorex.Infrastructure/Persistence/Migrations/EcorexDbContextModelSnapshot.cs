@@ -3752,6 +3752,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AgentePdfId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("agente_pdf_id");
+
                     b.Property<int>("Consecutivo")
                         .HasColumnType("integer")
                         .HasColumnName("consecutivo");
@@ -3789,6 +3793,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<bool>("Gmf50")
                         .HasColumnType("boolean")
                         .HasColumnName("gmf50");
+
+                    b.Property<Guid?>("SubcategoriaTareasId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subcategoria_tareas_id");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -4849,6 +4857,74 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_cban_renglones_tenant_id_conciliacion_id_numero");
 
                     b.ToTable("cban_renglones", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.CbanTarea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CerradaEl")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cerrada_el");
+
+                    b.Property<Guid>("ConciliacionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("conciliacion_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("RenglonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("renglon_id");
+
+                    b.Property<Guid?>("TaskItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<string>("TaskNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("task_number");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TenantUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_user_id");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("integer")
+                        .HasColumnName("tipo");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cban_tareas");
+
+                    b.HasIndex("ConciliacionId")
+                        .HasDatabaseName("ix_cban_tareas_conciliacion_id");
+
+                    b.HasIndex("TenantId", "ConciliacionId")
+                        .HasDatabaseName("ix_cban_tareas_tenant_id_conciliacion_id");
+
+                    b.ToTable("cban_tareas", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.CbanTasa", b =>
@@ -28531,6 +28607,16 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_cban_renglones_cban_conciliaciones_conciliacion_id");
 
                     b.Navigation("Conciliacion");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.CbanTarea", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.CbanConciliacion", null)
+                        .WithMany()
+                        .HasForeignKey("ConciliacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cban_tareas_cban_conciliaciones_conciliacion_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.CbanTasa", b =>

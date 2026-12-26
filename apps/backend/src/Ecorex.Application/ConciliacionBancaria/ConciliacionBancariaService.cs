@@ -55,9 +55,11 @@ public interface IConciliacionBancariaService
     Task<IReadOnlyList<CbanSinDuenoDto>> SinDuenoAsync(CancellationToken ct = default);
     /// <summary>cliente, ingreso o esperar. Las dos primeras proponen un comprobante en el mes abierto de la cuenta.</summary>
     Task<CbanResult> DecidirSinDuenoAsync(Guid renglon, string decision, string? tercero, string? nit, string motivo, CancellationToken ct = default);
+    /// <summary>Crea la tarea del contador por cada consignacion que cumplio su plazo. La llama el barrido. Devuelve cuantas creo.</summary>
+    Task<int> AvisarVencidasAsync(CancellationToken ct = default);
 }
 
-public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenantContext tenant, TimeProvider clock) : IConciliacionBancariaService
+public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenantContext tenant, TimeProvider clock, ICbanTareasService? tareas = null) : IConciliacionBancariaService
 {
     private const string CambioOtro = "Otra persona cambi\u00f3 esta conciliaci\u00f3n mientras usted trabajaba. Se recarg\u00f3: revise y repita la acci\u00f3n.";
 
@@ -126,7 +128,8 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
                 z.Lineas.OrderBy(l => l.Orden).Select(l => new CbanLineaDto(l.CuentaContable, l.NombreCuenta, l.Tercero, l.Nit, l.Debito, l.Credito)).ToList())).ToList(),
             c.Archivos.OrderBy(z => z.CreatedAt).Select(z => new CbanArchivoDto(z.Lado, z.Nombre, z.Movimientos, z.CreatedAt, N(z.TenantUserId))).ToList(),
             cuenta.Tipo == CbanTipoCuenta.Dolares ? motor.FechasDeTasa().ToDictionary(f => f, f => c.Tasas.FirstOrDefault(t => t.Fecha == f)?.Valor) : new Dictionary<DateOnly, decimal?>(),
-            bit.Select(b => new CbanBitacoraDto(b.Fecha, N(b.TenantUserId) ?? "Sistema", b.Texto, b.Motivo, b.RenglonId)).ToList());
+            bit.Select(b => new CbanBitacoraDto(b.Fecha, N(b.TenantUserId) ?? "Sistema", b.Texto, b.Motivo, b.RenglonId)).ToList(),
+            tareas is null ? [] : await tareas.DeAsync(id, ct));
     }
 
     // ------------------------------------------ Nacimiento ------------------------------------------
@@ -182,8 +185,9 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
     {
         var a = await CargarAsync(id, ct);
         if (a is null) { return (null, "La conciliaci\u00f3n ya no existe."); }
-        var (t, e) = CbanLector.Leer(contenido, nombre, lado);
+        var (t, lec, e) = Leer(contenido, nombre, lado, lectura);
         if (t is null) { return (null, e); }
+        lectura = lec;
         if (lectura is null)
         {
             var pl = lado == CbanLado.Banco && a.Cuenta.PlantillaId is Guid p ? await db.CbanPlantillas.AsNoTracking().FirstOrDefaultAsync(z => z.Id == p, ct) : null;
@@ -194,15 +198,24 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
             r.Movimientos.Take(5).Select(m => new CbanMovDto(m.Lado, m.Fecha, m.Descripcion, m.Referencia, $"{m.TipoComprobante} {m.Comprobante}".Trim(), m.Tercero, m.Nit, m.Valor, false)).ToList()), null);
     }
 
+    private static (CbanTabla? Tabla, CbanLectura? Lectura, string? Error) Leer(byte[] contenido, string nombre, CbanLado lado, CbanLectura? lectura)
+    {
+        if (CbanLector.EsPdf(nombre)) { return CbanLector.DesdePdf(contenido, nombre, lado, lectura); }
+        var (t, e) = CbanLector.Leer(contenido, nombre, lado);
+        return (t, lectura, e);
+    }
+
     public async Task<CbanResult> CargarArchivoAsync(Guid id, long version, CbanLado lado, byte[] contenido, string nombre, CbanLectura lectura, decimal? saldoLibrosPesos, CancellationToken ct = default)
     {
         var otras = await db.CbanCuentas.AsNoTracking().ToListAsync(ct);
         return await OperarAsync(id, version, true, a =>
         {
-            var (t, e) = CbanLector.Leer(contenido, nombre, lado);
+            var (t, lec, e) = Leer(contenido, nombre, lado, lectura);
             if (t is null) { return CbanResult.Mal(e!); }
+            var pdf = CbanLector.EsPdf(nombre) ? lec!.Pdf : null;
+            if (pdf is { Confirmada: false }) { return CbanResult.Mal("Compare los saldos con el PDF y m\u00e1rquelo antes de cargar."); }
             // El archivo se revisa otra vez aqui: lo que se guarda no depende de lo que mostro la pantalla.
-            var r = CbanLector.Revisar(a.Conc, a.Cuenta, otras, t, lado, lectura);
+            var r = CbanLector.Revisar(a.Conc, a.Cuenta, otras, t, lado, lec!);
             if (r.HayError) { return CbanResult.Mal(r.PrimerError!); }
             if (r.Movimientos.Count == 0) { return CbanResult.Mal("Todos los movimientos de ese archivo ya estaban cargados."); }
             if (lado == CbanLado.Libros && a.Cuenta.Tipo == CbanTipoCuenta.Dolares)
@@ -212,6 +225,11 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
             }
             if (lado == CbanLado.Banco) { a.Conc.SaldoInicialBanco ??= r.SaldoInicial; } else { a.Conc.SaldoInicialLibros ??= r.SaldoInicial; }
             a.Motor.Cargar(new() { TenantId = a.Conc.TenantId, ConciliacionId = a.Conc.Id, Lado = lado, Nombre = nombre.Length > 260 ? nombre[^260..] : nombre, Huella = t.Huella, TenantUserId = a.Yo }, r.Movimientos);
+            if (pdf is not null)
+            {
+                var n = pdf.Filas.Count(f => f.Corregida) + pdf.Quitadas;
+                a.Motor.Anotar("La IA ley\u00f3 el PDF. Esta persona compar\u00f3 los saldos con el PDF y confirm\u00f3 la lectura" + (n == 0 ? "" : n == 1 ? ", con 1 rengl\u00f3n corregido a mano" : $", con {n} renglones corregidos a mano"));
+            }
             return CbanResult.Bien($"{r.Movimientos.Count} movimientos cargados.");
         }, ct);
     }
@@ -279,10 +297,10 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
         => OperarAsync(id, version, true, a => a.Motor.ProponerAjustes(a.Codigo), ct);
 
     public Task<CbanResult> RechazarComprobanteAsync(Guid id, long version, Guid comprobante, string motivo, CancellationToken ct = default)
-        => OperarAsync(id, version, true, a => a.Motor.Rechazar(comprobante, motivo), ct);
+        => OperarAsync(id, version, false, a => a.Motor.Rechazar(comprobante, motivo), ct); // el motor valida quien y en que estado
 
     public Task<CbanResult> ReversarComprobanteAsync(Guid id, long version, Guid comprobante, string motivo, CancellationToken ct = default)
-        => OperarAsync(id, version, false, a => a.Motor.Reversar(comprobante, motivo, a.Codigo), ct);
+        => ConTareaAsync(id, OperarAsync(id, version, false, a => a.Motor.Reversar(comprobante, motivo, a.Codigo), ct), ct);
 
     public async Task<(CbanResult Resultado, CbanArchivoSalida? Archivo)> ExportarComprobantesAsync(Guid id, long version, CancellationToken ct = default)
     {
@@ -341,17 +359,17 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
 
     // ------------------------------------------ Transiciones ------------------------------------------
 
-    public Task<CbanResult> EnviarAsync(Guid id, long version, CancellationToken ct = default) => OperarAsync(id, version, false, a => a.Motor.Enviar(), ct);
-    public Task<CbanResult> AprobarAsync(Guid id, long version, CancellationToken ct = default) => OperarAsync(id, version, false, a => a.Motor.Aprobar(), ct);
-    public Task<CbanResult> DevolverAsync(Guid id, long version, string motivo, CancellationToken ct = default) => OperarAsync(id, version, false, a => a.Motor.Devolver(motivo), ct);
+    public Task<CbanResult> EnviarAsync(Guid id, long version, CancellationToken ct = default) => ConTareaAsync(id, OperarAsync(id, version, false, a => a.Motor.Enviar(), ct), ct);
+    public Task<CbanResult> AprobarAsync(Guid id, long version, CancellationToken ct = default) => ConTareaAsync(id, OperarAsync(id, version, false, a => a.Motor.Aprobar(), ct), ct);
+    public Task<CbanResult> DevolverAsync(Guid id, long version, string motivo, CancellationToken ct = default) => ConTareaAsync(id, OperarAsync(id, version, false, a => a.Motor.Devolver(motivo), ct), ct);
     public Task<CbanResult> SuspenderAsync(Guid id, long version, string motivo, CancellationToken ct = default) => OperarAsync(id, version, false, a => a.Motor.Suspender(motivo), ct);
     public Task<CbanResult> ReanudarAsync(Guid id, long version, CancellationToken ct = default) => OperarAsync(id, version, false, a => a.Motor.Reanudar(), ct);
-    public Task<CbanResult> AnularAsync(Guid id, long version, string motivo, CancellationToken ct = default) => OperarAsync(id, version, false, a => a.Motor.Anular(motivo), ct);
+    public Task<CbanResult> AnularAsync(Guid id, long version, string motivo, CancellationToken ct = default) => ConTareaAsync(id, OperarAsync(id, version, false, a => a.Motor.Anular(motivo), ct), ct);
 
     public async Task<CbanResult> ReasignarAsync(Guid id, long version, Guid persona, string motivo, CancellationToken ct = default)
     {
         var p = (await CbanConfigService.PersonasAsync(db, ct)).FirstOrDefault(u => u.Id == persona);
-        return p is null ? CbanResult.Mal("Elija una persona activa.") : await OperarAsync(id, version, false, a => a.Motor.Reasignar(persona, p.Nombre, motivo), ct);
+        return p is null ? CbanResult.Mal("Elija una persona activa.") : await ConTareaAsync(id, OperarAsync(id, version, false, a => a.Motor.Reasignar(persona, p.Nombre, motivo), ct), ct);
     }
 
     public Task<CbanResult> CerrarAsync(Guid id, long version, CancellationToken ct = default) => OperarAsync(id, version, false, async a =>
@@ -370,12 +388,19 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
         return s.Ok ? CbanResult.Bien($"{r.Mensaje} {sig.Conc.Codigo} se actualiz\u00f3.", sig.Conc.Id) : s;
     }, ct);
 
-    public Task<CbanResult> ReabrirAsync(Guid id, long version, string motivo, CancellationToken ct = default) => OperarAsync(id, version, false, async a =>
+    public Task<CbanResult> ReabrirAsync(Guid id, long version, string motivo, CancellationToken ct = default) => ConTareaAsync(id, OperarAsync(id, version, false, async a =>
     {
         var sig = await SiguienteAsync(a, ct);
         if (sig is not null) { sig.Conc.UpdatedAt = clock.GetUtcNow(); }
         return a.Motor.Reabrir(motivo, sig?.Motor);
-    }, ct);
+    }, ct), ct);
+
+    /// <summary>Con el cambio ya guardado, el tablero refleja el estado nuevo. Va aparte porque la tarea tiene su propia transaccion.</summary>
+    private async Task<CbanResult> ConTareaAsync(Guid id, Task<CbanResult> op, CancellationToken ct)
+    {
+        var r = await op;
+        return r.Ok && tareas is not null && await tareas.SincronizarAsync(id, ct) is string aviso ? r with { Mensaje = $"{r.Mensaje} {aviso}".Trim() } : r;
+    }
 
     private async Task<Abierta?> SiguienteAsync(Abierta a, CancellationToken ct)
     {
@@ -402,7 +427,22 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
         }).OrderByDescending(r => r.Dias).ToList();
     }
 
+    public async Task<int> AvisarVencidasAsync(CancellationToken ct = default)
+    {
+        if (tareas is null) { return 0; }
+        var n = 0;
+        foreach (var r in (await SinDuenoAsync(ct)).Where(r => r.Vencida)) { if (await tareas.PedirDecisionAsync(r, ct)) { n++; } }
+        return n;
+    }
+
     public async Task<CbanResult> DecidirSinDuenoAsync(Guid renglon, string decision, string? tercero, string? nit, string motivo, CancellationToken ct = default)
+    {
+        var r = await DecidirAsync(renglon, decision, tercero, nit, motivo, ct);
+        if (r.Ok && tareas is not null) { await tareas.CerrarDecisionAsync(renglon, motivo, ct); }
+        return r;
+    }
+
+    private async Task<CbanResult> DecidirAsync(Guid renglon, string decision, string? tercero, string? nit, string motivo, CancellationToken ct)
     {
         if (decision is not ("cliente" or "ingreso" or "esperar")) { return CbanResult.Mal("Elija qu\u00e9 se hace."); }
         if (string.IsNullOrWhiteSpace(motivo)) { return CbanResult.Mal("Escriba el motivo."); }

@@ -158,7 +158,7 @@ else
         {
             var aa = a;
             <div class="sec cban-comp"><div class="sec-h"><span class="code">@aa.Codigo</span><h5>@aa.Concepto</h5><span class="mt-pill @CbanFmt.Tono(aa.Estado)"><i class="d"></i>@CbanCatalogo.Estado(aa.Estado)</span>@if (aa.NumeroErp is not null) { <span class="muted">En el programa contable: @aa.NumeroErp</span> }<span class="cd-spacer"></span>
-                @if (Editar && aa.Estado == CbanEstadoComprobante.Propuesto) { <button class="cd-link" @onclick="@(() => Pedir("Rechazar " + aa.Codigo, "Sus renglones vuelven a quedar abiertos.", "Rechazar", m => (s, v) => s.RechazarComprobanteAsync(Id, v, aa.Id, m)))">Rechazar</button> }
+                @if ((Editar || (_canEdit && _c.PuedeDecidir && _c.Estado == CbanEstado.EnRevision)) && aa.Estado == CbanEstadoComprobante.Propuesto) { <button class="cd-link cban-rechazar" @onclick="@(() => Pedir("Rechazar " + aa.Codigo, _c.Estado == CbanEstado.EnRevision ? "Sus renglones vuelven a quedar abiertos. Despu\u00e9s hay que devolver la conciliaci\u00f3n para que los corrijan." : "Sus renglones vuelven a quedar abiertos.", "Rechazar", m => (s, v) => s.RechazarComprobanteAsync(Id, v, aa.Id, m)))">Rechazar</button> }
                 @if (_canEdit && _c.Estado != CbanEstado.Cerrada && aa.Estado is CbanEstadoComprobante.Exportado or CbanEstadoComprobante.Registrado or CbanEstadoComprobante.DistintoEnErp) { <button class="cd-link" @onclick="@(() => Pedir("Reversar " + aa.Codigo, "Se crea un comprobante contrario y sus renglones vuelven a quedar abiertos.", "Reversar", m => (s, v) => s.ReversarComprobanteAsync(Id, v, aa.Id, m)))">Reversar</button> }</div>
                 @if (aa.Motivo is not null) { <div class="muted" style="margin-bottom:6px;">@aa.Motivo</div> }
                 <div class="dt-wrap"><table class="dt"><thead><tr><th>Cuenta</th><th>Nombre</th><th>Tercero</th><th>NIT</th><th class="cban-n">D&#233;bito</th><th class="cban-n">Cr&#233;dito</th></tr></thead><tbody>
@@ -175,6 +175,12 @@ else
     }
     else
     {
+        @if (_c.Tareas.Count > 0)
+        {
+            <div class="dt-wrap cban-tareas" style="margin-bottom:14px;"><table class="dt"><thead><tr><th>Tarea</th><th>Para</th><th>Qu&#233; se pidi&#243;</th><th>Estado</th><th>&#218;ltimo comentario</th></tr></thead><tbody>
+                @foreach (var t in _c.Tareas) { var (tx, tono) = CbanFmt.Tarea(t); <tr><td class="code">@t.Numero</td><td>@t.Persona</td><td>@t.Titulo</td><td><span class="mt-pill @tono"><i class="d"></i>@tx</span></td><td>@t.Comentario</td></tr> }
+            </tbody></table></div>
+        }
         <div class="dt-wrap"><table class="dt"><thead><tr><th>Cu&#225;ndo</th><th>Qui&#233;n</th><th>Qu&#233; hizo</th><th>Motivo</th></tr></thead><tbody>
             @foreach (var b in _c.Bitacora) { <tr><td style="white-space:nowrap;">@MttoFmt.FechaHora(b.Fecha)</td><td>@b.Quien</td><td>@b.Texto</td><td>@b.Motivo</td></tr> }
         </tbody></table></div>
@@ -186,7 +192,7 @@ else
 
     @if (_abierto is Guid ab && _c.Renglones.FirstOrDefault(r => r.Id == ab) is { } ren)
     {
-        <CbanRenglonModal @key="@(ren.Id + ":" + _c.Version)" R="ren" C="_c" Cfg="_cfg!" Editable="Editar" Error="@_error" OnClose="() => { _abierto = null; _error = null; }" Hacer="f => HacerAsync(f)" OnDeshacer="@(() => Pedir("Deshacer el cruce", "Los movimientos vuelven a quedar separados.", "Deshacer", m => (s, v) => s.DeshacerAsync(Id, v, ren.Id, m)))" />
+        <CbanRenglonModal @key="@(ren.Id + ":" + _c.Version + ":" + _c.Tareas.Count)" R="ren" C="_c" Cfg="_cfg!" Editable="Editar" Error="@_error" PuedePedir="@(_canEdit && _c.Estado is not (CbanEstado.Cerrada or CbanEstado.Anulada))" OnPedir="p => TareaAsync(s => s.PedirInformacionAsync(Id, ren.Id, p.Persona, p.Pregunta))" OnReactivar="t => TareaAsync(s => s.ReactivarAsync(t))" OnClose="() => { _abierto = null; _error = null; }" Hacer="f => HacerAsync(f)" OnDeshacer="@(() => Pedir("Deshacer el cruce", "Los movimientos vuelven a quedar separados.", "Deshacer", m => (s, v) => s.DeshacerAsync(Id, v, ren.Id, m)))" />
     }
 
     @if (_pide is not null)
@@ -340,6 +346,17 @@ else
         finally { _busy = false; }
         if (r.Ok) { _ = AvisarAsync(r.Mensaje); } else { _error = r.Error; }
         return r.Ok;
+    }
+
+    /// <summary>Las tareas viven en el tablero: no cambian la conciliacion ni su version.</summary>
+    private async Task TareaAsync(Func<ICbanTareasService, Task<CbanResult>> f)
+    {
+        if (_busy) { return; }
+        _busy = true; _error = null;
+        CbanResult r;
+        try { r = await _run!.Tareas(f); await RecargarAsync(); }
+        finally { _busy = false; }
+        if (r.Ok) { _ = AvisarAsync(r.Mensaje); } else { _error = r.Error; }
     }
 
     private async Task AvisarAsync(string? m)

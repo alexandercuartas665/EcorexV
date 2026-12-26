@@ -36,6 +36,26 @@
                         else { <input class="mt-in" type="@(f.Tipo == "Date" ? "date" : "text")" value="@_campos.GetValueOrDefault(k)" @onchange="e => _campos[k] = e.Value?.ToString() ?? string.Empty" /> }</div>
                 }
             </div></fieldset></div>
+        @if (Tareas.Count > 0 || PuedePedir)
+        {
+            <div class="form-sec cban-r-tareas" style="margin-top:12px;"><div class="form-sec-h"><h5>Preguntas a otras personas</h5></div>
+                @foreach (var t in Tareas)
+                {
+                    var tt = t; var (texto, tono) = CbanFmt.Tarea(tt);
+                    <div class="cban-tarea"><div><b>@tt.Numero</b> para @tt.Persona <span class="mt-pill @tono"><i class="d"></i>@texto</span></div>
+                        @if (tt.Comentario is not null) { <div>@tt.ComentarioDe: @tt.Comentario</div> }
+                        @if (tt.Archivada && !tt.Terminada) { <div class="note">@MttoSvg.I("alert")<span>La tarea est&#225; archivada en el tablero y nadie la est&#225; viendo.</span>@if (PuedePedir) { <button class="cd-link cban-r-reactivar" @onclick="() => OnReactivar.InvokeAsync(tt.Id)">Reactivar tarea</button> }</div> }</div>
+                }
+                @if (PuedePedir && Tareas.All(t => t.Terminada))
+                {
+                    <div class="fgrid">
+                        <div class="fld w3"><label>Preguntar a</label><select class="mt-in cban-r-persona" @bind="_persona"><option value="@Guid.Empty">Elija...</option>@foreach (var p in Cfg.Personas) { <option value="@p.Id">@p.Nombre</option> }</select></div>
+                        <div class="fld w6"><label>Pregunta</label><input class="mt-in cban-r-pregunta" maxlength="1000" @bind="_pregunta" /></div>
+                        <div class="fld w3"><label>&nbsp;</label><button class="mt-btn cban-r-pedir" @onclick="() => OnPedir.InvokeAsync((_persona, _pregunta))">Pedir informaci&#243;n</button></div>
+                    </div>
+                }
+            </div>
+        }
         @if (C.Bitacora.Any(b => b.RenglonId == R.Id))
         {
             <div class="muted" style="margin-top:12px;font-size:12px;">@foreach (var b in C.Bitacora.Where(b => b.RenglonId == R.Id)) { <div>@MttoFmt.FechaHora(b.Fecha), @b.Quien: @b.Texto @b.Motivo</div> }</div>
@@ -56,10 +76,16 @@
     [Parameter] public string? Error { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public EventCallback OnDeshacer { get; set; }
+    [Parameter] public bool PuedePedir { get; set; }
+    [Parameter] public EventCallback<(Guid Persona, string Pregunta)> OnPedir { get; set; }
+    [Parameter] public EventCallback<Guid> OnReactivar { get; set; }
     [Parameter] public EventCallback<Func<IConciliacionBancariaService, long, Task<CbanResult>>> Hacer { get; set; }
 
     private string _clase = "", _obs = "", _color = "", _ter = "", _nit = "";
     private Dictionary<string, string> _campos = new();
+    private Guid _persona;
+    private string _pregunta = "";
+    private List<CbanTareaDto> Tareas => C.Tareas.Where(t => t.RenglonId == R.Id).ToList();
 
     protected override void OnInitialized()
     {

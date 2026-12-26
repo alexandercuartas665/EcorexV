@@ -39,9 +39,13 @@ public sealed partial class CbanConfigService(IApplicationDbContext db, ITenantC
             await db.CbanClases.AsNoTracking().OrderBy(c => c.Orden).Select(c => new CbanClaseDto(c.Id, c.Codigo, c.Nombre, c.Tipo, c.CuentaContable, c.NombreCuenta)).ToListAsync(ct),
             CbanCatalogo.Reglas.Where(d => reglas.ContainsKey(d.Codigo)).Select(d => { var r = reglas[d.Codigo]; return new CbanReglaDto(d.Codigo, d.Nombre, d.Descripcion, d.EsBusqueda, r.Activa, d.UsaDias, d.UsaTolerancia, r.Dias, r.Tolerancia, r.Limite, d.Unidad); }).ToList(),
             (await db.CbanCampos.AsNoTracking().OrderBy(c => c.Orden).ToListAsync(ct)).Select(c => new CbanCampoDto(c.Id, c.FieldKey, c.Label, c.Type, Opciones(c.OptionsJson))).ToList(),
-            new(ajustes.DiasChequeVencido, ajustes.DiasConsignacionSinDueno, ajustes.Gmf50, ajustes.CuentaGmfNoDeducible),
+            new(ajustes.DiasChequeVencido, ajustes.DiasConsignacionSinDueno, ajustes.Gmf50, ajustes.CuentaGmfNoDeducible, ajustes.SubcategoriaTareasId, ajustes.AgentePdfId),
             CbanCatalogo.CuentasDeAsiento.Select(d => { var c = CbanCatalogo.CuentaDe(ajustes, d.Clave); return new CbanCuentaAsientoDto(d.Clave, d.Concepto, c.Cuenta, c.Nombre, c != new CbanCta(d.Cuenta, d.NombreCuenta)); }).ToList(),
-            await PersonasAsync(db, ct));
+            await PersonasAsync(db, ct),
+            // Un concepto con flujo arrancaria su propio proceso: aqui se necesita una tarea sencilla que caiga en un tablero.
+            (await db.ActividadSubcategorias.AsNoTracking().Where(s => !s.IsArchived && s.TaskBoardId != null && s.WorkflowDefinitionId == null)
+                .Select(s => new { s.Id, s.Nombre, Tablero = s.TaskBoard!.Name }).ToListAsync(ct)).Select(s => new CbanOpcion(s.Id, $"{s.Nombre} (tablero {s.Tablero})")).OrderBy(s => s.Nombre).ToList(),
+            (await db.AiAgents.AsNoTracking().Select(a => new { a.Id, a.Name }).ToListAsync(ct)).Select(a => new CbanOpcion(a.Id, a.Name)).OrderBy(a => a.Nombre).ToList());
     }
 
     /// <summary>Siembra clases, reglas y ajustes la primera vez, y agrega los que traiga una version nueva. Idempotente.</summary>
@@ -205,8 +209,11 @@ public sealed partial class CbanConfigService(IApplicationDbContext db, ITenantC
     {
         if (d.DiasChequeVencido is < 1 or > 1000 || d.DiasConsignacionSinDueno is < 1 or > 1000) { return CbanResult.Mal("Los plazos van de 1 a 1.000 d\u00edas."); }
         if (!Cuenta().IsMatch(d.CuentaGmfNoDeducible.Trim())) { return CbanResult.Mal("La cuenta contable son solo n\u00fameros, entre 4 y 20."); }
+        if (d.ConceptoTareasId is Guid k && !await db.ActividadSubcategorias.AnyAsync(s => s.Id == k && !s.IsArchived && s.TaskBoardId != null && s.WorkflowDefinitionId == null, ct)) { return CbanResult.Mal("Elija un concepto activo, con tablero y sin flujo."); }
+        if (d.AgentePdfId is Guid ag && !await db.AiAgents.AnyAsync(z => z.Id == ag, ct)) { return CbanResult.Mal("Ese agente de IA ya no existe. Elija otro."); }
         await SembrarAsync(db, tenant, ct);
         var e = await db.CbanAjustes.FirstAsync(ct);
+        e.SubcategoriaTareasId = d.ConceptoTareasId; e.AgentePdfId = d.AgentePdfId;
         e.DiasChequeVencido = d.DiasChequeVencido; e.DiasConsignacionSinDueno = d.DiasConsignacionSinDueno; e.Gmf50 = d.Gmf50; e.CuentaGmfNoDeducible = d.CuentaGmfNoDeducible.Trim();
         await db.SaveChangesAsync(ct);
         return CbanResult.Bien("Ajustes guardados.");

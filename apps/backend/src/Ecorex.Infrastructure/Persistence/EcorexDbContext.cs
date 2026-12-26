@@ -431,6 +431,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<CbanComprobanteLinea> CbanComprobanteLineas => Set<CbanComprobanteLinea>();
     public DbSet<CbanTasa> CbanTasas => Set<CbanTasa>();
     public DbSet<CbanBitacora> CbanBitacoras => Set<CbanBitacora>();
+    public DbSet<CbanTarea> CbanTareas => Set<CbanTarea>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4697,6 +4698,12 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Valor).HasPrecision(18, 6);
             b.HasIndex(x => new { x.TenantId, x.ConciliacionId, x.Fecha }).IsUnique();
             b.HasOne<CbanConciliacion>().WithMany(c => c.Tasas).HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<CbanTarea>(b =>
+        {
+            b.Property(x => x.TaskNumber).HasMaxLength(40);
+            b.HasIndex(x => new { x.TenantId, x.ConciliacionId });
+            b.HasOne<CbanConciliacion>().WithMany().HasForeignKey(x => x.ConciliacionId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<CbanBitacora>(b =>
         {

@@ -3752,6 +3752,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("AgentePdfId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("agente_pdf_id");
+
                     b.Property<int>("Consecutivo")
                         .HasColumnType("int")
                         .HasColumnName("consecutivo");
@@ -3789,6 +3793,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<bool>("Gmf50")
                         .HasColumnType("bit")
                         .HasColumnName("gmf50");
+
+                    b.Property<Guid?>("SubcategoriaTareasId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("subcategoria_tareas_id");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
@@ -4849,6 +4857,74 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasDatabaseName("ix_cban_renglones_tenant_id_conciliacion_id_numero");
 
                     b.ToTable("cban_renglones", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.CbanTarea", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("CerradaEl")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("cerrada_el");
+
+                    b.Property<Guid>("ConciliacionId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("conciliacion_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid?>("RenglonId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("renglon_id");
+
+                    b.Property<Guid?>("TaskItemId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<string>("TaskNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("task_number");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TenantUserId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_user_id");
+
+                    b.Property<int>("Tipo")
+                        .HasColumnType("int")
+                        .HasColumnName("tipo");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cban_tareas");
+
+                    b.HasIndex("ConciliacionId")
+                        .HasDatabaseName("ix_cban_tareas_conciliacion_id");
+
+                    b.HasIndex("TenantId", "ConciliacionId")
+                        .HasDatabaseName("ix_cban_tareas_tenant_id_conciliacion_id");
+
+                    b.ToTable("cban_tareas", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.CbanTasa", b =>
@@ -28536,6 +28612,16 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_cban_renglones_cban_conciliaciones_conciliacion_id");
 
                     b.Navigation("Conciliacion");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.CbanTarea", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.CbanConciliacion", null)
+                        .WithMany()
+                        .HasForeignKey("ConciliacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cban_tareas_cban_conciliaciones_conciliacion_id");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.CbanTasa", b =>

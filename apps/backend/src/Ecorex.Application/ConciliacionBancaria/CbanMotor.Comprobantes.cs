@@ -177,15 +177,23 @@ public sealed partial class CbanMotor
         }
     }
 
+    /// <summary>
+    /// Lo rechaza quien la trabaja o, durante la revision, quien la revisa: sus renglones quedan abiertos y ya no se puede
+    /// aprobar, solo devolver. Rechazar en revision no cuenta como trabajar la conciliacion.
+    /// </summary>
     public CbanResult Rechazar(Guid id, string motivo)
     {
+        var enRevision = _c.Estado == CbanEstado.EnRevision;
+        if (enRevision && !Decide(x.Usuario)) { return CbanResult.Mal("Durante la revisi\u00f3n lo rechaza el contador o el representante de la cuenta."); }
+        if (!enRevision && !EsEditable) { return CbanResult.Mal($"Est\u00e1 en estado {Estado(_c.Estado)} y no se puede cambiar."); }
         var a = _c.Comprobantes.FirstOrDefault(z => z.Id == id);
         if (a is null || a.Estado != CbanEstadoComprobante.Propuesto) { return CbanResult.Mal("Solo se rechaza un comprobante propuesto."); }
         if (Vacio(motivo) is null) { return CbanResult.Mal("Escriba el motivo."); }
         a.Estado = CbanEstadoComprobante.Rechazado; a.Motivo = motivo;
+        if (!enRevision) { RegistrarMano(x.Usuario); }
         SoltarRenglones(a);
         Anotar($"Rechaz\u00f3 el comprobante {a.Codigo}", motivo, null, a.Id);
-        return CbanResult.Bien($"{a.Codigo} rechazado. Sus renglones vuelven a quedar abiertos.");
+        return CbanResult.Bien($"{a.Codigo} rechazado. Sus renglones vuelven a quedar abiertos." + (enRevision ? " Devuelva la conciliaci\u00f3n para que los corrijan." : ""));
     }
 
     public CbanResult MarcarExportados(IReadOnlyCollection<Guid> ids)

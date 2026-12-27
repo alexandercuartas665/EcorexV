@@ -75,7 +75,7 @@ else
             @Publicaciones()
             break;
         case Tab.Conexiones:
-            <MarketingConexiones TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" Tz="_tz"
+            <MarketingConexiones TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" CanApprove="_canDelete" Tz="_tz"
                                  Elegir="@ElegirQ" MetaError="@MetaErrorQ" TikTokConectada="@(TikTokQ == "ok")"
                                  OnMensaje="m => Mostrar(m.Msg, m.Error)" />
             break;

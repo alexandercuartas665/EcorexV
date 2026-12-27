@@ -71,5 +71,8 @@ Hechos de la Marketing API de Meta (documentacion v27.0, verificados 2026-12-26)
   ECOREX hay que publicar la app de Meta (modo Live). ECOREX ahora lo explica con ese texto.
 - Paginas publicas sin login `/privacidad` y `/eliminacion-de-datos` (contacto soporte@bitcode.com.co): Meta las exige
   para publicar la app (URL de politica de privacidad e instrucciones de eliminacion de datos); sirven tambien a TikTok.
+- Decisiones del usuario (2026-12-27): (a) poner o quitar topes y reanudar una cuenta publicitaria pausada piden el
+  mismo permiso que aprobar gasto (`marketing:Delete`); (b) sin los dos topes (por dia y del mes) no se simula, crea,
+  aprueba ni reanuda ninguna promocion; el Diagnostico y la tarjeta de la cuenta lo avisan.
 - Pendiente: repetir el creativo de Instagram con la app publicada; clientes potenciales (`leads_retrieval`), clic a
   WhatsApp y TikTok Spark Ads quedan para ADRs siguientes.

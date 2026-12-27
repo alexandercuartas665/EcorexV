@@ -46,6 +46,10 @@
                 <div class="mk-meta-paused"><i class="fa-solid fa-circle-pause"></i> @c.PausedReason</div>
             }
 
+            @if (c.TopeDiarioMax is null || c.TopeMensual is null)
+            {
+                <div class="mk-meta-paused"><i class="fa-solid fa-triangle-exclamation"></i> @MetaAdsRules.SinTopes</div>
+            }
             <div class="mk-meta-rule">
                 Tope por dia en una promocion: @(c.TopeDiarioMax is decimal d ? MetaAdsRules.Formato(d, c.Moneda) : "sin tope").
                 Tope del mes: @(c.TopeMensual is decimal m ? MetaAdsRules.Formato(m, c.Moneda) : "sin tope").
@@ -76,12 +80,16 @@
             {
                 <div class="mk-meta-actions">
                     <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => DiagnosticoAsync(c.Id)"><i class="fa-solid fa-stethoscope"></i> Diagnostico</button>
-                    <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => AbrirTopes(c)"><i class="fa-solid fa-sack-dollar"></i> Topes</button>
-                    @if (c.Pausada)
+                    @* Decision del usuario (2026-12-27): topes y reanudar la cuenta piden el mismo permiso que aprobar gasto. *@
+                    @if (CanApprove)
+                    {
+                        <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => AbrirTopes(c)"><i class="fa-solid fa-sack-dollar"></i> Topes</button>
+                    }
+                    @if (c.Pausada && CanApprove)
                     {
                         <button class="btn btn-sm btn-outline-success" disabled="@_busy" @onclick="() => ReanudarAsync(c)"><i class="fa-solid fa-play"></i> Reanudar</button>
                     }
-                    else
+                    else if (!c.Pausada)
                     {
                         <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="() => PausarAsync(c)"><i class="fa-solid fa-pause"></i> Pausar</button>
                     }
@@ -183,6 +191,8 @@
     [Parameter] public Guid TenantId { get; set; }
     [Parameter] public Guid UserId { get; set; }
     [Parameter] public bool CanEdit { get; set; }
+    /// <summary>Permiso de aprobar gasto (marketing:Delete): cambiar topes y reanudar la cuenta.</summary>
+    [Parameter] public bool CanApprove { get; set; }
     [Parameter] public TimeZoneInfo Tz { get; set; } = TimeZoneInfo.Utc;
     /// <summary>Paginas conectadas (para elegir la pagina por defecto).</summary>
     [Parameter] public IReadOnlyList<MetaConnectionDto> Paginas { get; set; } = Array.Empty<MetaConnectionDto>();
@@ -336,7 +346,7 @@
             _manual = null;
             await RecargarAsync();
             await OnCargadas.InvokeAsync(_cuentas.Count);
-            await Avisar("Cuenta publicitaria conectada. Usa Diagnostico para revisarla y Topes para limitar el gasto.");
+            await Avisar("Cuenta publicitaria conectada. Ponle los topes de gasto (boton Topes) para poder promocionar.");
         }
         catch (Exception)
         {

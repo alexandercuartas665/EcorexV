@@ -15,8 +15,9 @@ public sealed class MarketingMetaAdsRulesTests
     private static MetaAdsPieza PiezaFb(string? id = "111_222", bool enlace = false)
         => new(MarketingChannel.Facebook, MarketingPublicationFormat.Feed, MarketingPublicationStatus.Publicada, id, "111", "1784", "Hola", enlace);
 
-    private static MetaAdsCuenta Cuenta(string moneda = "COP", int estado = 1, bool pago = true, long? minimo = null, decimal? topeDia = null,
-        decimal? topeMes = null, bool pausada = false)
+    // Por defecto la cuenta trae topes amplios: sin topes no se puede promocionar (decision del usuario 2026-12-27).
+    private static MetaAdsCuenta Cuenta(string moneda = "COP", int estado = 1, bool pago = true, long? minimo = null, decimal? topeDia = 1_000_000m,
+        decimal? topeMes = 100_000_000m, bool pausada = false)
         => new("act_99", moneda, estado, pago, minimo, topeDia, topeMes, pausada);
 
     private static MetaAdsPedido Pedido(MarketingAdObjective o = MarketingAdObjective.Alcance, MarketingAdBudgetType t = MarketingAdBudgetType.Diario,
@@ -60,6 +61,15 @@ public sealed class MarketingMetaAdsRulesTests
         Assert.Null(MetaAdsRules.Validar(PiezaFb(), Cuenta(pago: false), Pedido(), Ahora));
         Assert.NotNull(MetaAdsRules.AvisoCuenta(Cuenta(pago: false)));
         Assert.Null(MetaAdsRules.AvisoCuenta(Cuenta()));
+    }
+
+    [Fact]
+    public void Sin_los_dos_topes_no_se_promociona()
+    {
+        Assert.Equal(MetaAdsRules.SinTopes, MetaAdsRules.Validar(PiezaFb(), Cuenta(topeDia: null), Pedido(), Ahora));
+        Assert.Equal(MetaAdsRules.SinTopes, MetaAdsRules.Validar(PiezaFb(), Cuenta(topeMes: null), Pedido(), Ahora));
+        Assert.Equal(MetaAdsRules.SinTopes, MetaAdsRules.ValidarCuenta(Cuenta(topeDia: null, topeMes: null)));
+        Assert.Null(MetaAdsRules.ValidarCuenta(Cuenta()));
     }
 
     [Fact]

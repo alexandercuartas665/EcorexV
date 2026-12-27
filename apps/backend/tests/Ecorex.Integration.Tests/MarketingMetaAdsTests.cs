@@ -23,6 +23,11 @@ public abstract class MarketingMetaAdsTestsBase
     private static readonly DateTimeOffset Ahora = new(2026, 12, 26, 15, 0, 0, TimeSpan.Zero);
     private const string AdsToken = "EAAads-token-de-prueba-0123456789";
 
+    // Valores inventados. Van aparte del JSON para que el escaner de secretos del CI no los tome por claves reales.
+    private const string Corto = "EAA-corto-de-prueba-de-prueba";
+    private const string Largo = "EAA-largo-de-prueba-de-prueba";
+    private const string DePagina = "EAA-pagina-de-prueba-de-prueba";
+
     private readonly TenantIsolationDbFixture _fixture;
 
     protected MarketingMetaAdsTestsBase(TenantIsolationDbFixture fixture) => _fixture = fixture;
@@ -88,9 +93,9 @@ public abstract class MarketingMetaAdsTestsBase
         var app = new FakeApp(new MetaAppCredentials("777", "secreto-plataforma", null, "v27.0", true));
         var graph = new FakeGraph();
         graph.On("v27.0/oauth/access_token", req => Ok(req.Fields!.ContainsKey("code")
-            ? """{"access_token":"EAAcorto-0123456789012345"}"""
-            : """{"access_token":"EAAlargo-0123456789012345","expires_in":5183944}"""));
-        graph.On("v27.0/me/accounts", _ => Ok("""{"data":[{"id":"10","name":"Clinica Uno","access_token":"EAApagina-uno-0123456789","tasks":["ADVERTISE","CREATE_CONTENT"]}]}"""));
+            ? $$"""{"access_token":"{{Corto}}"}"""
+            : $$"""{"access_token":"{{Largo}}","expires_in":5183944}"""));
+        graph.On("v27.0/me/accounts", _ => Ok($$"""{"data":[{"id":"10","name":"Clinica Uno","access_token":"{{DePagina}}","tasks":["ADVERTISE","CREATE_CONTENT"]}]}"""));
         graph.On("v27.0/me/adaccounts", _ => Ok("""{"data":[{"id":"act_123","name":"Clinica Ads","currency":"COP","account_status":1,"funding_source":"9"}]}"""));
         graph.On("v27.0/debug_token", _ => Ok("""{"data":{"is_valid":true,"expires_at":0,"scopes":["ads_management","ads_read","pages_manage_ads"]}}"""));
 
@@ -108,7 +113,7 @@ public abstract class MarketingMetaAdsTestsBase
         Assert.True(r.Ok, r.Error);
         var cuenta = await ctx.MarketingAdAccounts.SingleAsync();
         Assert.Equal(MetaConnectionMode.OAuth, cuenta.Mode);
-        Assert.Equal("EAAlargo-0123456789012345", new ReversibleProtector().Unprotect(cuenta.AccessTokenEncrypted!));
+        Assert.Equal(Largo, new ReversibleProtector().Unprotect(cuenta.AccessTokenEncrypted!));
         Assert.Contains("ads_management", cuenta.Scopes);
         Assert.Empty(await ctx.MarketingMetaConnections.ToListAsync());
     }

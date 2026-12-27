@@ -71,13 +71,17 @@ Llamada minima (solo obligatorios):
 
 **Tipo:** Lectura
 
-> Ultimos mensajes de un chat (mas reciente al final), con su mensaje_id (para reaccionar, citar, editar, borrar o descargar media). 'chat' = id de conversacion, numero o jid. fuente='sistema' (por defecto) o 'whatsapp' (historial que guarda WhatsApp/Evolution: grupos o mensajes que el sistema no tiene).
+> Mensajes de un chat (mas reciente al final), con su mensaje_id (para reaccionar, citar, editar, borrar o descargar media). 'chat' = id de conversacion, numero o jid. fuente='sistema' (conversaciones guardadas en ECOREX) o 'whatsapp' (historial que guarda WhatsApp/Evolution: grupos, mensajes que el sistema no tiene y los de contactos que WhatsApp paso a id privado @lid, que se encuentran igual por su numero). Sin fuente: sistema, salvo que el cliente nunca haya escrito por el sistema (entonces whatsapp). Trae una PAGINA (hasta 'limite'): para leer mas atras repite con antes_de = 'antes_de_siguiente' de la respuesta mientras 'hay_mas' sea true. 'desde'/'hasta' acotan por fecha (yyyy-MM-dd o 'yyyy-MM-dd HH:mm', hora de la empresa; 'hasta' con solo fecha incluye todo ese dia). En fuente='whatsapp' se pagina con 'pagina' (1 = la mas reciente). 'chat_info' dice cuantos mensajes guarda el sistema del chat y el mas viejo y el mas reciente.
 
 | Parametro | Tipo | Oblig. | Detalle |
 |---|---|---|---|
 | `chat` | string | SI |  |
 | `fuente` | string (sistema / whatsapp) |  |  |
 | `limite` | integer >=1 <=100 |  |  |
+| `antes_de` | string |  | 'antes_de_siguiente' de la respuesta anterior, o una fecha: trae los mensajes ANTERIORES a ese punto |
+| `desde` | string |  | yyyy-MM-dd o yyyy-MM-dd HH:mm (hora de la empresa) |
+| `hasta` | string |  | yyyy-MM-dd o yyyy-MM-dd HH:mm (hora de la empresa) |
+| `pagina` | integer >=1 |  | Solo fuente='whatsapp' |
 
 Llamada minima (solo obligatorios):
 

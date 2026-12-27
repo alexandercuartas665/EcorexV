@@ -136,9 +136,10 @@ public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext t
         string? Nombre(Guid? u) => u is Guid g ? personas.GetValueOrDefault(g, "Usuario inactivo") : null;
 
         var obligaciones = Obligaciones(e.Obligaciones);
+        var hoy = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.Topes);
         return new PtEncargoFichaDto(e.Id, e.Version, e.Codigo, e.Cliente!.Tercero!.Nombre, e.Cliente.Nit, e.Cliente.Tercero.Ciudad, e.AnioGravable, e.Estado,
             e.Patrimonio, e.Ingresos, e.GrupoMultinacional, e.RolCbc, e.IngresosConsolidados, e.Matriz, reglas, obligaciones,
-            PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.Topes).Tipos,
+            hoy.Tipos,
             e.Vinculados.Select(v => new PtVinculadoDto(v.Id, v.Nombre, v.Pais, v.TipoVinculacion, v.TaxId, v.Ciudad, reglas.EsJnc(v.Pais),
                 dirs[v.Id].Select(d => new PtDireccionDto(d.Direccion, d.Fuente)).Prepend(new PtDireccionDto(DireccionFicha(v), "Ficha del vinculado")).ToList(),
                 ClaveTaxId(v.TaxId) is string k ? e.Vinculados.TakeWhile(x => x.Id != v.Id).FirstOrDefault(x => ClaveTaxId(x.TaxId) == k)?.Id : null)).ToList(),
@@ -150,7 +151,27 @@ public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext t
                 new(PtRol.Gerente, e.GerenteId, Nombre(e.GerenteId)), new(PtRol.Socio, e.SocioId, Nombre(e.SocioId)),
                 new(PtRol.Documentador, e.DocumentadorId, Nombre(e.DocumentadorId)), new(PtRol.Calidad, e.CalidadId, Nombre(e.CalidadId)),
             ],
-            bit.Select(b => new PtBitacoraDto(b.Texto, b.UserNombre, b.Rol, b.Fecha)).ToList());
+            bit.Select(b => new PtBitacoraDto(b.Texto, b.UserNombre, b.Rol, b.Fecha)).ToList())
+        {
+            CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e.Obligaciones, hoy, reglas, e.Cliente.Nit) : [],
+        };
+    }
+
+    /// <summary>Un encargo cerrado conserva lo que se calculo al entregarlo. Aqui se dice que daria distinto con los parametros vigentes.</summary>
+    private static List<string> Cambios(IEnumerable<PtEncargoObligacion> guardadas, PtSujecionResultado hoy, PtReglas reglas, string nit)
+    {
+        var r = new List<string>();
+        foreach (var o in guardadas.OrderBy(o => o.Obligacion))
+        {
+            var nombre = PtObligaciones.Nombre(o.Obligacion);
+            var exigida = hoy.De(o.Obligacion).Aplica;
+            var presenta = o.Obligacion == PtObligacion.CBC && hoy.PresentaPaisPorPais;
+            if (exigida != o.Exigida) { r.Add($"{nombre}: {(exigida ? "hoy la exigir\u00eda la ley" : "hoy la ley no la exigir\u00eda")}"); }
+            else if (presenta != o.Presenta) { r.Add($"{nombre}: {(presenta ? "hoy presentar\u00eda el informe, no solo notificar\u00eda" : "hoy solo notificar\u00eda")}"); }
+            var vence = reglas.Vence(o.Obligacion, nit, presenta);
+            if ((o.Aplica || exigida) && vence != o.Vence) { r.Add($"{nombre}: el vencimiento ser\u00eda {vence:dd/MM/yyyy}, no {o.Vence:dd/MM/yyyy}"); }
+        }
+        return r;
     }
 
     private static List<PtObligacionDto> Obligaciones(IEnumerable<PtEncargoObligacion> xs) => xs.OrderBy(o => o.Obligacion)

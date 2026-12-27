@@ -37,7 +37,8 @@ public sealed record PtCifras(decimal Patrimonio, decimal Ingresos, bool GrupoMu
 public sealed record PtConclusion(bool Aplica, string Regla, string Motivo, string Cifra, string Fuente);
 
 /// <summary>Resultado por tipo de operacion. <paramref name="Incompleta"/>: falta un dato y no se puede concluir.</summary>
-public sealed record PtTipoResultado(string Tipo, decimal Total, decimal Uvt, decimal JncUvt, bool Documenta, bool Incompleta, string Motivo);
+/// <summary>Resultado por tipo. <paramref name="Declara"/> es false si la entidad no esta obligada a declarar.</summary>
+public sealed record PtTipoResultado(string Tipo, decimal Total, decimal Uvt, decimal JncUvt, bool Documenta, bool Incompleta, string Motivo, bool Declara = true);
 
 public sealed record PtSujecionResultado(PtConclusion Declaracion, PtConclusion InformeLocal, PtConclusion InformeMaestro, PtConclusion PaisPorPais,
     bool PresentaPaisPorPais, IReadOnlyList<PtTipoResultado> Tipos)
@@ -182,7 +183,11 @@ public static class PtSujecion
             c.GrupoMultinacional ? $"ingresos consolidados {N(consUvt)} UVT frente a {N(p.Cbc)}" : "sin grupo multinacional",
             "Res. 227 de 2025 art. 1.6.4.5");
 
-        return new PtSujecionResultado(declaracion, local, maestro, cbc, presenta, tipos);
+        // Los tipos 61 a 63 se muestran aparte: se declaran, no se documentan y no cuentan para ningun tope.
+        var aparte = c.Operaciones.Where(o => Tipo(o.Tipo)!.Naturaleza == PtNaturaleza.NoReflejada).GroupBy(o => o.Tipo).OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => new PtTipoResultado(g.Key, g.Sum(o => o.Monto), 0, 0, false, false, di ? "Ni ingreso ni egreso: no cuenta para los topes" : "No est\u00e1 obligado a declarar", di));
+
+        return new PtSujecionResultado(declaracion, local, maestro, cbc, presenta, [.. tipos, .. aparte]);
 
         bool EsJnc(PtOperacionCalculo o) => o.Pais is not null && p.Jurisdicciones.Contains(o.Pais); // RN-PT-18
 
@@ -204,7 +209,7 @@ public static class PtSujecion
                 : uvt > p.TipoOperacion ? $"Acumulado {N(uvt)} UVT > {N(p.TipoOperacion)}"
                 : jnc > p.Jnc ? $"Parte JNC {N(jnc)} UVT > {N(p.Jnc)}"
                 : "Bajo topes: se declara sin documentar";
-            return new PtTipoResultado(t.Codigo, total, uvt, jnc, doc, incompleta, motivo);
+            return new PtTipoResultado(t.Codigo, total, uvt, jnc, doc, incompleta, motivo, di);
         }
     }
 

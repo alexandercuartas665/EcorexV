@@ -141,15 +141,28 @@ public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, 
                 Tasa = o.Tasa,
             }));
             PtRecalculo.Aplicar(db, e, x.Nit, reglas[x.Ag], ahora);
-            if (x.Estado == PtEncargoEstado.Entregado)
-            {
-                foreach (var o in e.Obligaciones.Where(o => o.Aplica)) { o.Estado = o.Obligacion == PtObligacion.CBC && !o.Presenta ? PtObligacionEstado.Notificada : PtObligacionEstado.Presentada; }
-            }
+            if (x.Estado == PtEncargoEstado.Entregado) { Presentar(e); }
             PtRecalculo.Anotar(db, e, yo, ahora, "Encargo de ejemplo con datos ficticios");
             n++;
         }
+        // Un ejemplo entregado no se recalcula en pantalla: si se cargo con otros parametros, se pone al dia aqui.
+        var codigos = Encargos.Where(x => x.Estado == PtEncargoEstado.Entregado).Select(x => x.Codigo).ToList();
+        var alDia = 0;
+        foreach (var e in await PtRecalculo.CargarAsync(db, db.PtEncargos.Where(e => codigos.Contains(e.Codigo) && e.Estado == PtEncargoEstado.Entregado), ct))
+        {
+            if (Encargos.First(x => x.Codigo == e.Codigo).Nit != e.Cliente!.Nit) { continue; }
+            if (PtRecalculo.Aplicar(db, e, e.Cliente.Nit, reglas[e.AnioGravable], ahora).Count == 0) { continue; }
+            Presentar(e);
+            PtRecalculo.Anotar(db, e, yo, ahora, "Ejemplo entregado puesto al d\u00eda con los par\u00e1metros vigentes");
+            alDia++;
+        }
         await db.SaveChangesAsync(ct);
         if (tx is not null) { await tx.CommitAsync(ct); }
-        return PtResult.Bien($"{n} encargo(s) de ejemplo cargados");
+        return PtResult.Bien($"{n} encargo(s) de ejemplo cargados, {alDia} entregado(s) puesto(s) al d\u00eda");
+    }
+
+    private static void Presentar(PtEncargo e)
+    {
+        foreach (var o in e.Obligaciones.Where(o => o.Aplica)) { o.Estado = o.Obligacion == PtObligacion.CBC && !o.Presenta ? PtObligacionEstado.Notificada : PtObligacionEstado.Presentada; }
     }
 }

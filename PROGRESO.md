@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.transferencia.dev: correcciones de la validacion de clientes y encargos (ADR-0266)
+
+- Entrega 1 validada por la sesion coordinadora con dos correcciones: B04 (encargo entregado con cifras de una UVT ya
+  corregida: ahora la ficha lo avisa y la recarga de ejemplos lo pone al dia) y S03 (tipos 61 a 63 visibles aparte).
+- Tambien: "No se declara" si la entidad no esta obligada, y confirmacion al quitar filas y al salir del asistente.
+- Siguiente: entrega 2 (activar encargos, flujos y tareas); antes de su migracion, enviar la lista de tablas.
+
 ## 2026-12-27 - ECOREX.transferencia.dev: Precios de Transferencia, clientes y encargos (ADR-0266, rama claude/kind-jackson-ff1981)
 
 - Entrega 1 del plan de la firma, aprobado por el usuario: paginas `/pt-encargos` y `/pt-clientes`, asistente de 6 pasos con

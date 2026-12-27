@@ -88,8 +88,19 @@ public sealed class PtSujecionTests
     public void S03_Tipo61_NoCuentaParaLaSujecion()
     {
         var r = EmpresaDemo(1800, mas: new PtOperacionCalculo("61", "Panam\u00e1", 500 * MM));
-        Assert.DoesNotContain(r.Tipos, t => t.Tipo == "61");
+        var t = Tipo(r, "61");
+        Assert.True(t is { Total: 500 * MM, Declara: true, Documenta: false, Incompleta: false });
         Assert.Equal(EmpresaDemo(1800).InformeLocal, r.InformeLocal);
+        Assert.Equal(EmpresaDemo(1800).Declaracion, r.Declaracion);
+    }
+
+    [Fact]
+    public void SinObligacionDeDeclarar_NingunTipoDiceQueSeDeclara()
+    {
+        var r = Calc(100, 100, [new("01", "Chile", 50 * MM), new("61", "Chile", 50 * MM)]);
+        Assert.False(r.Declaracion.Aplica);
+        Assert.Equal(2, r.Tipos.Count);
+        Assert.All(r.Tipos, t => Assert.False(t.Declara));
     }
 
     [Fact]

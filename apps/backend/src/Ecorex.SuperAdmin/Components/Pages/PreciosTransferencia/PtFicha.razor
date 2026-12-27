@@ -26,7 +26,14 @@
                             <div class="obl-row" data-obl="@o.Obligacion"><span class="k">@PtObligaciones.Corto(o.Obligacion)</span>@if (o.Aplica) { <span>@PtFmt.Fecha(o.Vence)</span> @if (o.Obligacion == PtObligacion.CBC && !o.Presenta) { <span class="src" id="cbc-como">@(Declara ? "va en el F120" : "por correo")</span> } <span class="sp"></span><span class="pill @(o.Estado == PtObligacionEstado.Pendiente ? "t-amber" : "t-green")">@o.Estado</span> } else { <span class="muted">No aplica</span> }</div>
                         }
                     </div>
+                    @if (f.CambiosTrasCierre.Count > 0)
+                    {
+                        <div class="note amber" id="f-cierre">@MttoSvg.I("alert")<div><b>Los par&aacute;metros del AG cambiaron despu&eacute;s del cierre.</b> Las obligaciones y fechas son las que se usaron al entregar; las cifras en UVT y la tabla por tipo usan los vigentes. Hoy ser&iacute;a distinto:@foreach (var c in f.CambiosTrasCierre) { <div>@c</div> }</div></div>
+                    }
+                    else
+                    {
                     <div class="src-box">Vence el <b>@(f.Reglas.Ordinal(f.Nit)).&ordm; d&iacute;a h&aacute;bil</b> de septiembre de @(f.AnioGravable + 1) por d&iacute;gito @PtCalendario.UltimoDigito(f.Nit) del NIT &middot; D. 2229/2023 art. 1.6.1.13.2.28.</div>
+                    }
                     <h6>Equipo</h6>
                     @foreach (var p in f.Equipo)
                     {
@@ -98,7 +105,7 @@
                                                     <span class="pill t-amber" data-dup="@v.Id">Mismo Tax ID que @otro.Nombre</span>
                                                     @if (Captura) { <button class="btn btn-sm" id="v-unir-@v.Id" disabled="@_busy" @onclick="() => Hacer((s, ver) => s.UnirVinculadosAsync(Id, ver, q, v.Id))">Unir</button> }
                                                 }</td>
-                                            <td>@if (Captura) { <button class="pt-rm" title="Quitar" @onclick="() => Hacer((s, ver) => s.QuitarVinculadoAsync(Id, ver, v.Id))">&times;</button> }</td></tr>
+                                            <td>@if (Captura) { <button class="pt-rm" title="Quitar" @onclick="@(() => Confirmar("Quitar vinculado", $"Se quita {v.Nombre} de este encargo.", () => Hacer((s, ver) => s.QuitarVinculadoAsync(Id, ver, v.Id))))">&times;</button> }</td></tr>
                                     }
                                 </tbody></table>
                                 <div class="note" style="margin-top:10px">@MttoSvg.I("alert")<div>Al elegir un pa&iacute;s de la lista de <b>jurisdicciones no cooperantes</b> (DUR 1.2.2.5.1) el vinculado se marca JNC: sus operaciones cuentan contra el tope de @PtFmt.Num(f.Reglas.Topes.Jnc) UVT y obligan a declarar aunque no se superen los topes de tama&ntilde;o (ET 260-7).</div></div>
@@ -129,7 +136,7 @@
                                             <td><select class="in" data-f="metodo" aria-label="@("M\u00e9todo")" value="@(o.Metodo ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "metodo", e))"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Metodos) { <option value="@m.Key" title="@m.Value">@m.Key</option> }</select></td>
                                             <td><select class="in" data-f="pli" aria-label="Indicador" value="@(o.Pli ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "pli", e))"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Indicadores) { <option value="@m.Key" title="@m.Value">@m.Key</option> }</select></td>
                                             <td>@if (tipo?.Naturaleza == PtNaturaleza.Egreso) { <select class="in" data-f="ded" aria-label="@("Costo o deducci\u00f3n")" value="@(o.Deducible switch { true => "SI", false => "NO", _ => "" })" disabled="@(!Captura)" @onchange="@(e => Op(o, "deducible", e))"><option value="">&mdash;</option><option value="SI">S&iacute;</option><option value="NO">No</option></select> } else { <span class="muted">&mdash;</span> }</td>
-                                            <td>@if (Captura) { <button class="pt-rm" title="Quitar" @onclick="() => Hacer((s, v) => s.QuitarOperacionAsync(Id, v, o.Id))">&times;</button> }</td></tr>
+                                            <td>@if (Captura) { <button class="pt-rm" title="Quitar" @onclick="@(() => Confirmar("Quitar operaci\u00f3n", $"Se quita la operaci\u00f3n {PtEncargoTextos.Tipo(o.Tipo)} por {PtFmt.Pesos(o.Monto)}. Las obligaciones se recalculan.", () => Hacer((s, v) => s.QuitarOperacionAsync(Id, v, o.Id))))">&times;</button> }</td></tr>
                                     }
                                 </tbody></table>
                                 <PtTipos Tipos="f.Tipos" />
@@ -170,6 +177,10 @@
             </div>
         }
     </div>
+    @if (_confirma is { } cf)
+    {
+        <PtConfirmar Titulo="@cf.Titulo" Texto="@cf.Texto" No="() => _confirma = null" Si="ConfirmadoAsync" />
+    }
     @if (_dirDe is { } dv)
     {
         <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Direcci\u00f3n de otra fuente")">
@@ -203,6 +214,7 @@
     private int _rev;
     private PtVinculadoDto? _dirDe;
     private string? _dir, _dirFuente;
+    private (string Titulo, string Texto, Func<Task> Accion)? _confirma;
 
     private bool Gestiona => CanEdit && _f is { SoloLectura: false } && Yo?.Rol is PtRol.Gerente or PtRol.Socio;
     private bool Cifras => Gestiona && _f!.Reglas.Aprobado;
@@ -236,6 +248,15 @@
             return r.Ok;
         }
         finally { _busy = false; _turno.Release(); }
+    }
+
+    private void Confirmar(string titulo, string texto, Func<Task> accion) => _confirma = (titulo, texto, accion);
+
+    private async Task ConfirmadoAsync()
+    {
+        var accion = _confirma?.Accion;
+        _confirma = null;
+        if (accion is not null) { await accion(); }
     }
 
     private Task Vinc(PtVinculadoDto v, string campo, ChangeEventArgs e) => Hacer((s, ver) => s.GuardarVinculadoAsync(Id, ver, v.Id, campo, (string?)e.Value));

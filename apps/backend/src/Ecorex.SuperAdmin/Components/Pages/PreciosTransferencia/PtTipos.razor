@@ -5,8 +5,8 @@
     @foreach (var t in Tipos)
     {
         var otra = PtSujecion.Tipo(t.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada;
-        <tr data-tipo="@t.Tipo" class="@(otra ? "rg-13" : null)"><td class="ro">@PtEncargoTextos.Tipo(t.Tipo)@if (PtSujecion.Tipo(t.Tipo)?.EsPrestamo == true) { <span class="src" title="@("Los pr\u00e9stamos se miden por el principal (DUR 1.2.2.1.2)")"> principal</span> }</td><td class="ro num">@PtFmt.Pesos(t.Total)</td><td class="ro num">@PtFmt.Num(t.Uvt)</td><td class="ro num">@PtFmt.Num(t.JncUvt)</td>
-            <td class="ro"><span class="pill @(t.Documenta ? "t-blue" : t.Incompleta ? "t-amber" : "t-slate")">@(t.Documenta ? "Documenta en IL" : t.Incompleta ? "Incompleta" : "Solo se declara")</span> <span class="muted">@t.Motivo</span></td></tr>
+        <tr data-tipo="@t.Tipo" class="@(otra ? "rg-13" : null)"><td class="ro">@PtEncargoTextos.Tipo(t.Tipo)@if (PtSujecion.Tipo(t.Tipo)?.EsPrestamo == true) { <span class="src" title="@("Los pr\u00e9stamos se miden por el principal (DUR 1.2.2.1.2)")"> principal</span> }</td><td class="ro num">@PtFmt.Pesos(t.Total)</td><td class="ro num">@(otra ? "\u2014" : PtFmt.Num(t.Uvt))</td><td class="ro num">@(otra ? "\u2014" : PtFmt.Num(t.JncUvt))</td>
+            <td class="ro"><span class="pill @(t.Documenta ? "t-blue" : t.Incompleta ? "t-amber" : "t-slate")">@(t.Documenta ? "Documenta en IL" : t.Incompleta ? "Incompleta" : !t.Declara ? "No se declara" : otra ? "Se declara, no se documenta" : "Solo se declara")</span> <span class="muted">@t.Motivo</span></td></tr>
     }
 </tbody></table>
 @code {

@@ -252,7 +252,10 @@ public sealed class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsola
         var f = await e.Ficha(id);
         Assert.False(f.Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida);
         Assert.Contains(f.Bitacora, b => b.Texto.Contains("deja(n) de documentarse el tipo 30"));
-        Assert.True((await e.Ficha(entregado)).Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida); // lo entregado no se mueve
+        var cerrado = await e.Ficha(entregado);
+        Assert.True(cerrado.Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida); // lo entregado no se mueve
+        Assert.Contains(cerrado.CambiosTrasCierre, c => c.StartsWith("Informe local", StringComparison.Ordinal)); // pero la ficha lo avisa
+        Assert.Empty(f.CambiosTrasCierre);
     }
 
     [Fact]
@@ -308,6 +311,19 @@ public sealed class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsola
         // FARMA es matriz colombiana y supera el tope: presenta el pais por pais.
         Assert.True(filas.Single(x => x.Codigo == "ENC-25-008").Obligaciones.Single(o => o.Obligacion == PtObligacion.CBC).Presenta);
         Assert.Equal("ENC-25-014", (await e.Como(e.Gerente, s => s.CrearAsync(Nuevo()))).Codigo);
+
+        // B04: con otra UVT el ejemplo entregado queda con las cifras de su cierre y la ficha avisa; al corregirla y recargar vuelve a cuadrar.
+        var farma = filas.Single(x => x.Codigo == "ENC-25-008").Id;
+        Assert.Empty((await e.Ficha(farma)).CambiosTrasCierre);
+        await e.CambiarUvtAsync("55.000");
+        Assert.Contains((await e.Ficha(farma)).CambiosTrasCierre, c => c.Contains("solo notificar"));
+        Assert.EndsWith("1 entregado(s) puesto(s) al d\u00eda", (await e.Ejemplos()).Mensaje);
+        Assert.False((await e.Ficha(farma)).Obligaciones.Single(o => o.Obligacion == PtObligacion.CBC).Presenta);
+        await e.CambiarUvtAsync("49.799");
+        await e.Ejemplos();
+        var listo = await e.Ficha(farma);
+        Assert.Empty(listo.CambiosTrasCierre);
+        Assert.True(listo.Obligaciones.Single(o => o.Obligacion == PtObligacion.CBC) is { Presenta: true, Estado: PtObligacionEstado.Presentada });
     }
 
     // ============================================== Apoyo ==============================================
@@ -327,6 +343,18 @@ public sealed class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsola
         public required Usuario Admin { get; init; }
         public required Usuario Laura { get; init; }
         public required Usuario Sofia { get; init; }
+
+        public async Task CambiarUvtAsync(string uvt)
+        {
+            Assert.True((await Par(Laura, (s, v) => s.PedirReaperturaAsync(2025, v, "Prueba de UVT"))).Ok);
+            Assert.True((await Par(Sofia, (s, v) => s.AutorizarReaperturaAsync(2025, v))).Ok);
+            Assert.True((await Par(Laura, (s, v) => s.GuardarCifraAsync(2025, v, "uvt", uvt))).Ok);
+            Assert.True((await Par(Sofia, (s, v) => s.GuardarFuenteReaperturaAsync(2025, v, "Res. simulada"))).Ok);
+            await Parametros(Sofia, s => s.VerImpactoAsync(2025));
+            var r = await Par(Sofia, (s, v) => s.AprobarAsync(2025, v));
+            Assert.True(r.Ok, r.Mensaje);
+        }
+
         public required Usuario Gerente { get; init; }
         public required Usuario Diego { get; init; }
 

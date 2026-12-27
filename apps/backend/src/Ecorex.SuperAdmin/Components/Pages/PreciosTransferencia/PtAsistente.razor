@@ -6,7 +6,7 @@
    vuelve a validar todo en el servidor. Solo ASCII. *@
 <div class="pt-modal-bg">
     <div class="pt-modal pt-wide" role="dialog" aria-modal="true" aria-label="Nuevo encargo">
-        <div class="pt-mh"><div><h3>Nuevo encargo de precios de transferencia</h3><p>El asistente calcula las obligaciones con los par&aacute;metros aprobados del a&ntilde;o y deja programados los flujos.</p></div><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+        <div class="pt-mh"><div><h3>Nuevo encargo de precios de transferencia</h3><p>El asistente calcula las obligaciones con los par&aacute;metros aprobados del a&ntilde;o y deja programados los flujos.</p></div><button class="pt-x" title="Cerrar" id="wz-x" @onclick="PedirCierreAsync">&times;</button></div>
         @if (!_listo)
         {
             <div class="pt-mb muted">Cargando&hellip;</div>
@@ -155,6 +155,10 @@
             </div>
         }
     </div>
+    @if (_saliendo)
+    {
+        <PtConfirmar Titulo="Salir del asistente" Texto="@("El encargo no se ha creado: se pierde lo que digit\u00f3.")" Boton="Salir sin crear" No="() => _saliendo = false" Si="Cerrar" />
+    }
 </div>
 
 @code {
@@ -177,7 +181,7 @@
     private IReadOnlyList<PtClienteRowDto> _clientes = [];
     private IReadOnlyList<PtMiembroDto> _equipo = [];
     private DateOnly _hoy;
-    private bool _listo, _busy;
+    private bool _listo, _busy, _saliendo;
     private int _paso;
     private string? _error;
     private readonly Dictionary<string, string> _errs = [];
@@ -206,6 +210,11 @@
         if (_anios.Count > 0) { _ag = (_anios.LastOrDefault(a => a.AnioGravable == _hoy.Year - 1) ?? _anios[^1]).AnioGravable; }
         if (ClienteId is Guid id) { Elegir(id); }
         _listo = true;
+    }
+
+    private async Task PedirCierreAsync()
+    {
+        if (_paso > 0 || _nombre.Length + _nit.Length > 0 && ClienteId is null || _vincs.Count > 0) { _saliendo = true; } else { await Cerrar.InvokeAsync(); }
     }
 
     private void ElegirCliente(ChangeEventArgs e) => Elegir(Guid.TryParse((string?)e.Value, out var id) ? id : null);

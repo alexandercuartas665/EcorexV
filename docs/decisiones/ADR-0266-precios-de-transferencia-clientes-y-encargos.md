@@ -28,6 +28,9 @@ gravable, y saber que obligaciones tiene, por que y cuando vencen.
    encargos ficticios de la maqueta, solo en la Empresa de demostracion. Se compilan solo en Debug y ademas exigen
    Development: el binario Release no las contiene, asi que ninguna configuracion las prende en produccion.
 10. **Una tarea y un flujo por obligacion**, y las programaciones viven en el modulo, no en "Programar actividad" (000889).
+11. **Lo entregado conserva el calculo de su cierre, y se avisa si ya no coincide.** Si los parametros del ano cambian
+    despues, la ficha dice que seria distinto hoy (obligacion, presenta o notifica, vencimiento) sin tocar lo guardado.
+12. **Los tipos 61 a 63 salen en la tabla de sujecion** como "Se declara, no se documenta" y no cuentan para ningun tope.
 
 ## Por validar con la firma
 

@@ -47,6 +47,9 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
     IReadOnlyList<PtProgramacionDto> Programaciones, IReadOnlyList<PtPersonaDto> Equipo, IReadOnlyList<PtBitacoraDto> Bitacora)
 {
     public bool SoloLectura => PtEncargoTextos.SoloLectura(Estado);
+
+    /// <summary>Encargo cerrado cuyo calculo guardado ya no coincide con los parametros vigentes: que seria distinto hoy.</summary>
+    public IReadOnlyList<string> CambiosTrasCierre { get; init; } = [];
     public IReadOnlyList<string> Incompletos => Tipos.Where(t => t.Incompleta).Select(t => t.Tipo).ToList();
 }
 

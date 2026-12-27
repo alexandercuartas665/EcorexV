@@ -1,0 +1,13 @@
+@* Confirmacion corta antes de una accion que pierde datos. Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal" role="alertdialog" aria-modal="true" aria-label="@Titulo" style="width:min(440px,100%)">
+    <div class="pt-mh"><h3>@Titulo</h3><button class="pt-x" title="Cerrar" @onclick="No">&times;</button></div>
+    <div class="pt-mb">@Texto</div>
+    <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" id="cf-no" @onclick="No">Volver</button><button class="btn btn-sm btn-primary" id="cf-si" @onclick="Si">@Boton</button></div>
+</div></div>
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string Texto { get; set; } = "";
+    [Parameter] public string Boton { get; set; } = "Quitar";
+    [Parameter] public EventCallback Si { get; set; }
+    [Parameter] public EventCallback No { get; set; }
+}

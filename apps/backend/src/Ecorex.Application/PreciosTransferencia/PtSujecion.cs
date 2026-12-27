@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ecorex.Domain.Entities;
 
 namespace Ecorex.Application.PreciosTransferencia;
 
@@ -11,16 +12,6 @@ public enum PtNaturaleza
     Aporte,
     /// <summary>No reflejada en resultados (61 a 63): se declara y no se documenta (RN-PT-13).</summary>
     NoReflejada
-}
-
-/// <summary>Papel de la entidad frente al informe pais por pais.</summary>
-public enum PtRolCbc
-{
-    /// <summary>Otra entidad del grupo presenta; esta solo notifica quien.</summary>
-    Notifica,
-    MatrizResidente,
-    SustitutaDesignada,
-    FallaSistemica
 }
 
 public sealed record PtTipoOperacion(string Codigo, string Nombre, PtNaturaleza Naturaleza)

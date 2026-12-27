@@ -1,4 +1,5 @@
 using Ecorex.Application.PreciosTransferencia;
+using Ecorex.Domain.Entities;
 
 namespace Ecorex.Application.Tests;
 

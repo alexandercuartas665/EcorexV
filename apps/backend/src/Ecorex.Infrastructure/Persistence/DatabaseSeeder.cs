@@ -3360,6 +3360,8 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     public Task EnsurePreciosTransferenciaMenuAsync(Guid tenantId, CancellationToken cancellationToken = default)
         => EnsureMenuSectionAsync("pt-sec", "Precios de Transferencia", "briefcase",
         [
+            ("Encargos", "pt-encargos"),
+            ("Clientes de precios de transferencia", "pt-clientes"),
             ("Parametros del ano gravable", "pt-parametros"),
         ], cancellationToken, tenantId);
 

@@ -82,6 +82,14 @@ public interface IApplicationDbContext
     DbSet<PtParametroTarifa> PtParametroTarifas => throw new NotSupportedException();
     DbSet<PtParametroCambio> PtParametroCambios => throw new NotSupportedException();
     DbSet<PtParametroReapertura> PtParametroReaperturas => throw new NotSupportedException();
+    DbSet<PtCliente> PtClientes => throw new NotSupportedException();
+    DbSet<PtEncargo> PtEncargos => throw new NotSupportedException();
+    DbSet<PtEncargoObligacion> PtEncargoObligaciones => throw new NotSupportedException();
+    DbSet<PtEncargoVinculado> PtEncargoVinculados => throw new NotSupportedException();
+    DbSet<PtVinculadoDireccion> PtVinculadoDirecciones => throw new NotSupportedException();
+    DbSet<PtEncargoOperacion> PtEncargoOperaciones => throw new NotSupportedException();
+    DbSet<PtEncargoProgramacion> PtEncargoProgramaciones => throw new NotSupportedException();
+    DbSet<PtEncargoBitacora> PtEncargoBitacora => throw new NotSupportedException();
 
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();

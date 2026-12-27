@@ -425,6 +425,12 @@ builder.Services.AddRateLimiter(o =>
     });
 });
 
+// ADR-0266: fecha simulada del modulo de Precios de Transferencia, solo en desarrollo (ECOREX_PT_FECHA=2026-07-15).
+if (builder.Environment.IsDevelopment() && DateOnly.TryParseExact(Environment.GetEnvironmentVariable("ECOREX_PT_FECHA"), "yyyy-MM-dd", out var ptFecha))
+{
+    builder.Services.AddSingleton(new Ecorex.Application.PreciosTransferencia.PtFechaSimulada(ptFecha));
+}
+
 var app = builder.Build();
 
 // Detras del proxy de Railway (TLS en el borde, HTTP al contenedor): leer
@@ -782,6 +788,15 @@ if (Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_MENU_PT"), out var 
     using var scope = app.Services.CreateScope();
     await scope.ServiceProvider.GetRequiredService<DatabaseSeeder>().EnsurePreciosTransferenciaMenuAsync(ptTenantId);
     app.Logger.LogWarning("[menu-pt] seccion Precios de Transferencia asegurada para el tenant {TenantId}", ptTenantId);
+}
+
+// ADR-0266: encargos ficticios de la maqueta en UNA empresa, solo en desarrollo (ECOREX_PT_EJEMPLOS=<TenantId>). Idempotente.
+if (app.Environment.IsDevelopment() && Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_PT_EJEMPLOS"), out var ptEjemplosTenant))
+{
+    using var ambient = AmbientTenantContext.Begin(ptEjemplosTenant, Guid.Empty);
+    using var scope = app.Services.CreateScope();
+    var r = await scope.ServiceProvider.GetRequiredService<Ecorex.Application.PreciosTransferencia.PtEjemplos>().CargarAsync();
+    app.Logger.LogWarning("[pt-ejemplos] {Mensaje}", r.Mensaje);
 }
 
 // Reorg del menu de Inventarios: los 5 catalogos pasan a un solo item "Configuracion"

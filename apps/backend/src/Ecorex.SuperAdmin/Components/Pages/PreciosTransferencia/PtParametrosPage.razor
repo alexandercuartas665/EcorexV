@@ -99,7 +99,7 @@
                     </div>
                     @if (ed)
                     {
-                        <div class="pt-add"><input class="in" type="date" aria-label="Festivo a agregar" id="par-fest-new-@ag" style="width:160px" value="@_nuevoFestivo.GetValueOrDefault(ag)" @onchange="e => _nuevoFestivo[ag] = e.Value?.ToString()" /><button class="btn btn-sm" id="par-fest-add-@ag" disabled="@_busy" @onclick="() => AgregarFestivoAsync(a)">@MttoSvg.I("plus")Agregar festivo</button></div>
+                        <div class="pt-add"><input class="in" type="date" aria-label="Festivo a agregar" id="par-fest-new-@ag" style="width:160px" value="@(_nuevoFestivo.GetValueOrDefault(ag) ?? "")" @onchange="e => _nuevoFestivo[ag] = e.Value?.ToString()" /><button class="btn btn-sm" id="par-fest-add-@ag" disabled="@_busy" @onclick="() => AgregarFestivoAsync(a)">@MttoSvg.I("plus")Agregar festivo</button></div>
                     }
                     <div class="src-box">@FuenteDe(a, PtBloque.Festivos)</div>
 
@@ -112,7 +112,7 @@
                     </div>
                     @if (ed)
                     {
-                        <div class="pt-add"><input class="in" id="par-jnc-new-@ag" aria-label="Jurisdicci&oacute;n a agregar" placeholder="Jurisdicci&oacute;n a agregar" maxlength="120" style="width:220px" value="@_nuevaJnc.GetValueOrDefault(ag)" @onchange="e => _nuevaJnc[ag] = e.Value?.ToString()" /><button class="btn btn-sm" id="par-jnc-add-@ag" disabled="@_busy" @onclick="() => AgregarJncAsync(a)">@MttoSvg.I("plus")Agregar a la lista</button></div>
+                        <div class="pt-add"><input class="in" id="par-jnc-new-@ag" aria-label="@("Jurisdicci\u00f3n a agregar")" placeholder="@("Jurisdicci\u00f3n a agregar")" maxlength="120" style="width:220px" value="@(_nuevaJnc.GetValueOrDefault(ag) ?? "")" @onchange="e => _nuevaJnc[ag] = e.Value?.ToString()" /><button class="btn btn-sm" id="par-jnc-add-@ag" disabled="@_busy" @onclick="() => AgregarJncAsync(a)">@MttoSvg.I("plus")Agregar a la lista</button></div>
                     }
                     <div class="src-box">@FuenteDe(a, PtBloque.Jnc)</div>
 
@@ -173,7 +173,7 @@
                     </table>
                     <div class="sec-h" style="margin-top:10px"><h5>Recordatorios antes del vencimiento, en d&iacute;as (RN-PT-24)</h5></div>
                     <div style="display:flex;gap:8px;align-items:center">
-                        @if (ed) { <input class="in" id="rg-24-@ag" aria-label="Recordatorios en d&iacute;as" value="@a.Recordatorios.Replace(",", ", ")" style="width:140px" @key="@($"rc{_rev}")" @onchange="e => Editar(a, (s, v) => s.GuardarRecordatoriosAsync(ag, v, e.Value?.ToString()))" /> }
+                        @if (ed) { <input class="in" id="rg-24-@ag" aria-label="@("Recordatorios en d\u00edas")" value="@a.Recordatorios.Replace(",", ", ")" style="width:140px" @key="@($"rc{_rev}")" @onchange="e => Editar(a, (s, v) => s.GuardarRecordatoriosAsync(ag, v, e.Value?.ToString()))" /> }
                         else { <b>@a.Recordatorios.Replace(",", ", ")</b> }
                         <span class="muted" style="font-size:11.5px">D&iacute;as antes de cada vencimiento en que se avisa al equipo y al cliente (RF-NOT).</span>
                     </div>
@@ -232,7 +232,7 @@
 
     @if (_reabrir is int rag)
     {
-        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Reabrir los par&aacute;metros">
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Reabrir los par\u00e1metros")">
             <div class="pt-mh"><h3>Reabrir los par&aacute;metros del AG @rag</h3><button class="pt-x" title="Cerrar" @onclick="() => _reabrir = null">&times;</button></div>
             <div class="pt-mb">
                 <p style="margin:0 0 10px;font-size:12.5px">El a&ntilde;o vuelve a Borrador para corregirlo. El socio aprueba la reapertura y despu&eacute;s el cambio; antes de aprobar se ve qu&eacute; encargos cambian. Lo presentado no se toca.</p>
@@ -243,10 +243,25 @@
     }
     @if (_impacto is not null)
     {
-        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Impacto de los par&aacute;metros">
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Impacto de los par\u00e1metros")">
             <div class="pt-mh"><h3>Impacto de los par&aacute;metros del AG @_impacto.AnioGravable</h3><button class="pt-x" title="Cerrar" @onclick="() => _impacto = null">&times;</button></div>
             <div class="pt-mb">
-                <div class="src-box" id="nv-imp-res" style="font-size:12.5px">@(_impacto.Encargos.Count == 0 ? $"No hay encargos del AG {_impacto.AnioGravable}: el cambio no afecta a ninguno." : $"{_impacto.Encargos.Count} encargo(s) del AG.")</div>
+                <div class="src-box" id="nv-imp-res" style="font-size:12.5px">@(_impacto.Encargos.Count == 0 ? $"No hay encargos del AG {_impacto.AnioGravable}: el cambio no afecta a ninguno." : $"{_impacto.Encargos.Count} encargo(s) del AG; {_impacto.Encargos.Count(Cambia)} cambian.")</div>
+                @if (_impacto.Encargos.Count > 0)
+                {
+                    <table class="dt" id="nv-imp" style="margin-top:10px"><thead><tr><th>Encargo</th><th>Qu&eacute; cambia</th></tr></thead><tbody>
+                        @foreach (var i in _impacto.Encargos)
+                        {
+                            <tr @key="i.Encargo"><td class="ro">@i.Encargo</td><td class="ro"><span style="display:flex;flex-wrap:wrap;gap:4px">
+                                @if (i.Presentado) { <span class="pill t-slate">Presentado: solo alerta</span> }
+                                @if (i.Gana.Count > 0) { <span class="pill t-green">Gana @string.Join(", ", i.Gana)</span> }
+                                @if (i.Pierde.Count > 0) { <span class="pill t-rose">Pierde @string.Join(", ", i.Pierde)</span> }
+                                @if (i.VenceAntes != i.VenceDespues) { <span class="pill t-amber">Vence @PtFmt.Fecha(i.VenceAntes) &rarr; @PtFmt.Fecha(i.VenceDespues)</span> }
+                                @if (!Cambia(i)) { <span class="muted">Sin cambio</span> }
+                            </span></td></tr>
+                        }
+                    </tbody></table>
+                }
             </div>
             <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" id="nv-imp-volver" @onclick="() => _impacto = null">Volver</button></div>
         </div></div>
@@ -280,6 +295,7 @@
     private readonly Dictionary<int, string?> _nuevaJnc = [];
     private IReadOnlyList<PtMiembroDto>? _miembros;
     private PtImpactoDto? _impacto;
+    private static bool Cambia(PtImpactoItemDto i) => i.Gana.Count > 0 || i.Pierde.Count > 0 || i.VenceAntes != i.VenceDespues;
     private int? _reabrir;
     private string? _motivo;
     private string? _aviso;

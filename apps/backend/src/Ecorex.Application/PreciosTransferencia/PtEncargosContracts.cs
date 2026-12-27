@@ -1,0 +1,139 @@
+using Ecorex.Domain.Entities;
+
+namespace Ecorex.Application.PreciosTransferencia;
+
+public sealed record PtObligacionDto(PtObligacion Obligacion, bool Exigida, bool Contratada, bool Presenta, PtObligacionEstado Estado,
+    string Regla, string Motivo, string Cifra, string Fuente, DateOnly? Vence)
+{
+    public bool Aplica => Exigida || Contratada;
+    /// <summary>RN-PT-17: se contrato sin que la ley lo exija.</summary>
+    public bool SoloContratada => Contratada && !Exigida;
+}
+
+/// <summary>Fila de la grilla de encargos.</summary>
+public sealed record PtEncargoRowDto(Guid Id, string Codigo, Guid ClienteId, string Cliente, string Nit, int AnioGravable, PtEncargoEstado Estado,
+    IReadOnlyList<PtObligacionDto> Obligaciones, DateOnly? Vence, int? Ordinal, decimal Operaciones, int Vinculados, bool TieneJnc,
+    decimal PatrimonioUvt, decimal IngresosUvt, string? Gerente, string? Socio)
+{
+    public bool Terminado => Estado is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado;
+}
+
+public sealed record PtClienteRowDto(Guid Id, string Nombre, string Nit, string? Actividad, string? Ciudad, string? Contacto,
+    IReadOnlyList<PtClienteEncargoDto> Encargos);
+
+public sealed record PtClienteEncargoDto(Guid Id, string Codigo, int AnioGravable, PtEncargoEstado Estado, DateOnly? Vence, IReadOnlyList<PtObligacionDto> Obligaciones);
+
+public sealed record PtDireccionDto(string Direccion, string Fuente);
+
+public sealed record PtVinculadoDto(Guid Id, string Nombre, string Pais, int TipoVinculacion, string? TaxId, string? Ciudad, bool EsJnc,
+    IReadOnlyList<PtDireccionDto> Direcciones, Guid? MismoTaxIdQue)
+{
+    /// <summary>RN-PT-32: cuantas direcciones distintas hay entre todas las fuentes.</summary>
+    public int DireccionesDistintas => Direcciones.Select(d => d.Direccion.Trim().ToLowerInvariant()).Distinct().Count();
+}
+
+public sealed record PtOperacionDto(Guid Id, string Tipo, Guid VinculadoId, decimal Monto, decimal? Principal, decimal? Tasa, string? Metodo, string? Pli, bool? Deducible);
+
+public sealed record PtProgramacionDto(PtObligacion Obligacion, int DiasAntes, Guid? ResponsableId, string? Responsable, bool Activa, DateOnly? Dispara);
+
+public sealed record PtBitacoraDto(string Texto, string Por, PtRol? Rol, DateTimeOffset Fecha);
+
+public sealed record PtPersonaDto(PtRol Rol, Guid? TenantUserId, string? Nombre);
+
+public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, string Cliente, string Nit, string? Ciudad, int AnioGravable, PtEncargoEstado Estado,
+    decimal Patrimonio, decimal Ingresos, bool GrupoMultinacional, PtRolCbc RolCbc, decimal IngresosConsolidados, string? Matriz,
+    PtReglas Reglas, IReadOnlyList<PtObligacionDto> Obligaciones, IReadOnlyList<PtTipoResultado> Tipos,
+    IReadOnlyList<PtVinculadoDto> Vinculados, IReadOnlyList<PtOperacionDto> Operaciones,
+    IReadOnlyList<PtProgramacionDto> Programaciones, IReadOnlyList<PtPersonaDto> Equipo, IReadOnlyList<PtBitacoraDto> Bitacora)
+{
+    public bool SoloLectura => PtEncargoTextos.SoloLectura(Estado);
+    public IReadOnlyList<string> Incompletos => Tipos.Where(t => t.Incompleta).Select(t => t.Tipo).ToList();
+}
+
+public sealed record PtNuevoVinculado(string Nombre, string Pais, int TipoVinculacion, string? TaxId, string? Ciudad = null);
+
+/// <summary>Operacion del asistente; <paramref name="Vinculado"/> es la posicion en la lista de vinculados.</summary>
+public sealed record PtNuevaOperacion(string Tipo, int Vinculado, decimal Monto, decimal? Principal = null, string? Metodo = null, string? Pli = null);
+
+public sealed record PtNuevaProgramacion(PtObligacion Obligacion, int DiasAntes, Guid? ResponsableId, bool Activa);
+
+public sealed record PtNuevoEncargo(Guid? ClienteId, string Nombre, string Nit, string Dv, string? Actividad, string? Ciudad, string? AdminNombre, string? AdminCorreo,
+    int AnioGravable, bool GrupoMultinacional, PtRolCbc RolCbc, decimal IngresosConsolidados, string? Matriz, decimal Patrimonio, decimal Ingresos,
+    IReadOnlyList<PtNuevoVinculado> Vinculados, IReadOnlyList<PtNuevaOperacion> Operaciones, IReadOnlyList<PtObligacion> Contratadas,
+    IReadOnlyList<PtNuevaProgramacion> Programaciones);
+
+public sealed record PtCrearResult(bool Ok, string Mensaje, Guid? EncargoId = null, string? Codigo = null);
+
+/// <summary>Textos y listas del encargo que comparten servicio y pantalla.</summary>
+public static class PtEncargoTextos
+{
+    public static readonly IReadOnlyDictionary<int, string> Vinculaciones = new Dictionary<int, string>
+    {
+        [1] = "Subordinada (filial)",
+        [2] = "Sucursal",
+        [3] = "Agencia",
+        [4] = "Establecimiento permanente",
+        [5] = "Otra vinculaci\u00f3n econ\u00f3mica",
+        [6] = "Vinculado en zona franca",
+        [7] = "Operaci\u00f3n con JNC (sin vinculaci\u00f3n)",
+        [8] = "R\u00e9gimen tributario preferencial",
+    };
+
+    /// <summary>Paises de uso frecuente; la pantalla agrega los de la lista JNC del ano y los que ya tenga el encargo.</summary>
+    public static readonly IReadOnlyList<string> Paises =
+    [
+        "Alemania", "Brasil", "Canad\u00e1", "Chile", "China", "Colombia (zona franca)", "Costa Rica", "Ecuador", "Espa\u00f1a", "Estados Unidos",
+        "Francia", "Hong Kong", "India", "Irlanda", "Italia", "Jap\u00f3n", "Luxemburgo", "Mauricio", "M\u00e9xico", "Pa\u00edses Bajos",
+        "Panam\u00e1", "Per\u00fa", "Portugal", "Reino Unido", "Singapur", "Suecia", "Suiza", "Uruguay",
+    ];
+
+    public static readonly IReadOnlyDictionary<string, string> Metodos = new Dictionary<string, string>
+    {
+        ["PC"] = "Precio comparable no controlado",
+        ["PR"] = "Precio de reventa",
+        ["CA"] = "Costo adicionado",
+        ["PU"] = "Partici\u00f3n de utilidades",
+        ["TU"] = "M\u00e1rgenes transaccionales de utilidad de operaci\u00f3n",
+    };
+
+    public static readonly IReadOnlyDictionary<string, string> Indicadores = new Dictionary<string, string>
+    {
+        ["MB"] = "Margen bruto sobre ventas",
+        ["MB2"] = "Margen bruto sobre costo de ventas",
+        ["MO"] = "Margen operacional",
+        ["MCG"] = "Margen sobre costos y gastos totales",
+        ["ROA"] = "Rendimiento sobre activos",
+        ["Otros"] = "Otro indicador",
+    };
+
+    public static string Estado(PtEncargoEstado e) => e switch
+    {
+        PtEncargoEstado.EnRecoleccion => "En recolecci\u00f3n",
+        PtEncargoEstado.EnValidacion => "En validaci\u00f3n",
+        PtEncargoEstado.ArranqueAprobado => "Arranque aprobado",
+        PtEncargoEstado.EnElaboracion => "En elaboraci\u00f3n",
+        PtEncargoEstado.EnRevisionCalidad => "En revisi\u00f3n de calidad",
+        PtEncargoEstado.EmisionAprobada => "Emisi\u00f3n aprobada",
+        _ => e.ToString(),
+    };
+
+    public static string RolCbc(PtRolCbc r) => r switch
+    {
+        PtRolCbc.MatrizResidente => "Matriz \u00faltima residente en Colombia (num. 1)",
+        PtRolCbc.SustitutaDesignada => "Designada como sustituta por la matriz extranjera (num. 2)",
+        PtRolCbc.FallaSistemica => "Matriz extranjera no obligada, sin intercambio o con incumplimiento sist\u00e9mico (num. 3)",
+        _ => "Integrante del grupo: otra entidad presenta, esta notifica",
+    };
+
+    public static string Tipo(string codigo) => $"{codigo} {PtSujecion.Tipo(codigo)?.Nombre}".Trim();
+
+    public static string NitConDv(string nit)
+    {
+        var s = nit;
+        for (var i = s.Length - 3; i > 0; i -= 3) { s = s.Insert(i, "."); }
+        return $"{s}-{PtCalendario.DigitoVerificacion(nit)}";
+    }
+
+    public static bool SoloLectura(PtEncargoEstado e) => e is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado
+        or PtEncargoEstado.Suspendido or PtEncargoEstado.Cancelado;
+}

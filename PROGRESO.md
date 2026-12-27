@@ -2,6 +2,22 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.transferencia.dev: Precios de Transferencia, clientes y encargos (ADR-0266, rama claude/kind-jackson-ff1981)
+
+- Entrega 1 del plan de la firma, aprobado por el usuario: paginas `/pt-encargos` y `/pt-clientes`, asistente de 6 pasos con
+  las obligaciones calculadas, y ficha con resumen, vinculados, matriz, pais por pais, programacion y bitacora.
+- El impacto de una reapertura de parametros ya lista los encargos, y al aprobar se recalculan los abiertos.
+- **Migracion dual** `AddPreciosTransferenciaEncargos`: 8 tablas nuevas `pt_*`. Solo agrega.
+- **Pruebas**: Application 3078, SuperAdmin 430, 23 de integracion del modulo y 19 de aislamiento, todas en PostgreSQL; formato en verde.
+- **Navegador** (5312, Empresa de demostracion, fecha simulada 15/07/2026): A01, NR02, NR07, S05, union por Tax ID y NV-E01
+  completo con recalculo; solo lectura para metodologia; celular y modo oscuro. Corregido ahi: la ventana de impacto no
+  mostraba el detalle por encargo, la ficha era inservible en celular, y en Parametros habia tildes mal escritas en dos
+  campos y campos que no se limpiaban al agregar.
+- Migracion aplicada a la base local; 12 encargos ficticios cargados en la Empresa de demostracion.
+- **Sin verificar**: la migracion corriendo en SQL Server y la comparacion punto por punto con la maqueta.
+- **Dudas de norma abiertas** (hoy sigue la maqueta): tope de una entidad obligada solo por JNC y tipos 61-63 con JNC.
+- **Siguiente**: entrega 2 (activar el encargo, flujos y tareas).
+
 ## 2026-12-26 - ECOREX.transferencia.dev: Precios de Transferencia, parametros del ano gravable (ADR-0264, rama claude/kind-jackson-ff1981)
 
 - Ola 0 del modulo: UVT, topes, plazos, festivos, jurisdicciones, tarifas de sancion y version del formato, cada bloque con

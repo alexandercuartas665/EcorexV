@@ -323,6 +323,7 @@ public sealed class PtParametrosService : IPtParametrosService
         p.AprobadoPorUserId = yo.UserId;
         p.AprobadoEn = _clock.GetUtcNow();
         if (reap is not null) { reap.Estado = PtReaperturaEstado.Cerrada; reap.CerradaEn = p.AprobadoEn; }
+        await RecalcularEncargosAsync(p, yo, ct);
         Anotar(p, yo, reap is null ? "Par\u00e1metros aprobados" : $"Aprobado tras reapertura ({reap.FuenteCambio})", edicion: false);
         return await GuardarAsync($"Par\u00e1metros AG {ag} aprobados: ya se pueden calcular obligaciones", ct);
     }
@@ -398,9 +399,40 @@ public sealed class PtParametrosService : IPtParametrosService
             reap.ImpactoVistoEn = _clock.GetUtcNow();
             await _db.SaveChangesAsync(ct);
         }
-        // Los encargos llegan con el modulo de la firma: hasta entonces ningun encargo depende de estos parametros.
-        return new PtImpactoDto(ag, []);
+        return new PtImpactoDto(ag, await ImpactoAsync(ag, ct));
     }
+
+    /// <summary>Que cambia en cada encargo del ano con los parametros actuales. Lo ya entregado se lista, pero no se mueve.</summary>
+    private async Task<List<PtImpactoItemDto>> ImpactoAsync(int ag, CancellationToken ct)
+    {
+        var reglas = PtReglas.De((await CompletosAsync(_db.PtParametrosAnio.Where(x => x.AnioGravable == ag), ct)).Single());
+        var encargos = await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(e => e.AnioGravable == ag).OrderBy(e => e.Codigo), ct);
+        var clientes = encargos.Select(e => e.ClienteId).Distinct().ToList();
+        var nombres = await _db.PtClientes.AsNoTracking().Where(c => clientes.Contains(c.Id)).Select(c => new { c.Id, c.Tercero!.Nombre }).ToDictionaryAsync(c => c.Id, c => c.Nombre, ct);
+        return encargos.Select(e =>
+        {
+            var r = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.Topes);
+            var hoy = e.Obligaciones.Where(o => o.Exigida).Select(o => o.Obligacion).ToHashSet();
+            var luego = PtObligaciones.Todas.Where(o => r.De(o).Aplica).ToHashSet();
+            return new PtImpactoItemDto($"{e.Codigo} \u00b7 {nombres[e.ClienteId]}", Terminado(e),
+                luego.Except(hoy).Order().Select(PtObligaciones.Corto).ToList(), hoy.Except(luego).Order().Select(PtObligaciones.Corto).ToList(),
+                e.Obligaciones.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, reglas.Vence(PtObligacion.DI, e.Cliente!.Nit, false));
+        }).ToList();
+    }
+
+    /// <summary>Al aprobar el ano, los encargos abiertos toman las cifras nuevas en el mismo guardado.</summary>
+    private async Task RecalcularEncargosAsync(PtParametroAnio p, PtYoDto yo, CancellationToken ct)
+    {
+        var reglas = PtReglas.De(p);
+        var ahora = _clock.GetUtcNow();
+        foreach (var e in await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(x => x.AnioGravable == p.AnioGravable), ct))
+        {
+            if (Terminado(e)) { continue; }
+            foreach (var t in PtRecalculo.Aplicar(_db, e, e.Cliente!.Nit, reglas, ahora)) { PtRecalculo.Anotar(_db, e, yo, ahora, $"Par\u00e1metros del AG {p.AnioGravable} aprobados. {t}"); }
+        }
+    }
+
+    private static bool Terminado(PtEncargo e) => e.Estado is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado;
 
     // ============================================== Apoyo ==============================================
 

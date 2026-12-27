@@ -1,0 +1,212 @@
+using Ecorex.Domain.Common;
+
+namespace Ecorex.Domain.Entities;
+
+// =====================================================================================================
+// PRECIOS DE TRANSFERENCIA, modulo de la firma (ADR-0266): clientes, encargos (un cliente y un ano gravable),
+// vinculados, operaciones, obligaciones calculadas, programaciones y bitacora. Todas tenant-scoped.
+// =====================================================================================================
+
+/// <summary>Obligacion del regimen. El valor es el orden en que se muestran.</summary>
+public enum PtObligacion
+{
+    /// <summary>Declaracion informativa (Formulario 120).</summary>
+    DI = 1,
+    /// <summary>Informe local.</summary>
+    IL = 2,
+    /// <summary>Informe maestro.</summary>
+    IM = 3,
+    /// <summary>Informe pais por pais: se presenta o solo se notifica.</summary>
+    CBC = 4
+}
+
+/// <summary>Papel de la entidad frente al informe pais por pais.</summary>
+public enum PtRolCbc
+{
+    /// <summary>Otra entidad del grupo presenta; esta solo notifica quien.</summary>
+    Notifica = 1,
+    MatrizResidente = 2,
+    SustitutaDesignada = 3,
+    FallaSistemica = 4
+}
+
+public enum PtEncargoEstado
+{
+    Borrador = 1,
+    Activo = 2,
+    EnRecoleccion = 3,
+    EnValidacion = 4,
+    ArranqueAprobado = 5,
+    EnElaboracion = 6,
+    EnRevisionCalidad = 7,
+    EmisionAprobada = 8,
+    Entregado = 9,
+    Cerrado = 10,
+    Archivado = 11,
+    Suspendido = 12,
+    Cancelado = 13
+}
+
+public enum PtObligacionEstado
+{
+    NoAplica = 1,
+    Pendiente = 2,
+    Presentada = 3,
+    Notificada = 4
+}
+
+/// <summary>Cliente de la firma: extiende al tercero del Directorio con lo propio de PT.</summary>
+public sealed class PtCliente : TenantEntity
+{
+    public Guid TerceroId { get; set; }
+    public Tercero? Tercero { get; set; }
+    /// <summary>NIT sin puntos ni digito de verificacion (el DV se calcula, RN-PT-30).</summary>
+    public string Nit { get; set; } = string.Empty;
+    public string? Actividad { get; set; }
+    /// <summary>Quien recibira la invitacion al portal del cliente.</summary>
+    public string? AdminNombre { get; set; }
+    public string? AdminCorreo { get; set; }
+}
+
+/// <summary>Encargo: el trabajo de PT de un cliente para un ano gravable.</summary>
+public sealed class PtEncargo : TenantEntity, IVersioned
+{
+    public string Codigo { get; set; } = string.Empty;
+    public Guid ClienteId { get; set; }
+    public PtCliente? Cliente { get; set; }
+    public int AnioGravable { get; set; }
+    /// <summary>0 = encargo original. Permite varias correcciones del mismo cliente y ano.</summary>
+    public int NumeroCorreccion { get; set; }
+    public PtEncargoEstado Estado { get; set; } = PtEncargoEstado.Borrador;
+
+    /// <summary>Cifras en pesos: patrimonio bruto a 31 de diciembre e ingresos brutos del ano.</summary>
+    public decimal Patrimonio { get; set; }
+    public decimal Ingresos { get; set; }
+    public bool GrupoMultinacional { get; set; }
+    public PtRolCbc RolCbc { get; set; } = PtRolCbc.Notifica;
+    /// <summary>Ingresos consolidados del grupo en el ano anterior al gravable, en pesos.</summary>
+    public decimal IngresosConsolidados { get; set; }
+    public string? Matriz { get; set; }
+
+    /// <summary>Tipos de operacion que se documentan segun el ultimo calculo ("30,42"): permite avisar si cambian.</summary>
+    public string TiposDocumentados { get; set; } = string.Empty;
+    public DateTimeOffset? CalculadoEn { get; set; }
+
+    public Guid? GerenteId { get; set; }
+    public TenantUser? Gerente { get; set; }
+    public Guid? SocioId { get; set; }
+    public TenantUser? Socio { get; set; }
+    public Guid? DocumentadorId { get; set; }
+    public TenantUser? Documentador { get; set; }
+    public Guid? CalidadId { get; set; }
+    public TenantUser? Calidad { get; set; }
+
+    /// <summary>Concurrencia optimista (ADR-0013): sube con cada cambio del encargo o de su detalle.</summary>
+    public long Version { get; set; }
+
+    public ICollection<PtEncargoObligacion> Obligaciones { get; set; } = new List<PtEncargoObligacion>();
+    public ICollection<PtEncargoVinculado> Vinculados { get; set; } = new List<PtEncargoVinculado>();
+    public ICollection<PtEncargoOperacion> Operaciones { get; set; } = new List<PtEncargoOperacion>();
+    public ICollection<PtEncargoProgramacion> Programaciones { get; set; } = new List<PtEncargoProgramacion>();
+}
+
+/// <summary>Obligacion del encargo con la regla y la cifra que la activo (RN-PT-16).</summary>
+public sealed class PtEncargoObligacion : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public PtObligacion Obligacion { get; set; }
+    /// <summary>La exige la ley segun el calculo de sujecion.</summary>
+    public bool Exigida { get; set; }
+    /// <summary>El cliente la contrato aunque la ley no la exija (RN-PT-17).</summary>
+    public bool Contratada { get; set; }
+    /// <summary>Solo pais por pais: presenta el informe; si no, notifica.</summary>
+    public bool Presenta { get; set; }
+    public PtObligacionEstado Estado { get; set; } = PtObligacionEstado.NoAplica;
+    public string Regla { get; set; } = string.Empty;
+    public string Motivo { get; set; } = string.Empty;
+    public string Cifra { get; set; } = string.Empty;
+    public string Fuente { get; set; } = string.Empty;
+    public DateOnly? Vence { get; set; }
+
+    public bool Aplica => Exigida || Contratada;
+}
+
+/// <summary>Vinculado economico del encargo. Al unir duplicados el registro sobrante se conserva borrado.</summary>
+public sealed class PtEncargoVinculado : TenantEntity, ISoftDeletable
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public int Orden { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+    public string Pais { get; set; } = string.Empty;
+    /// <summary>Tipo de vinculacion del formato 1125 (casilla 60), 1 a 8.</summary>
+    public int TipoVinculacion { get; set; }
+    public string? TaxId { get; set; }
+    public string? Ciudad { get; set; }
+    /// <summary>Si se unio a otro por tener el mismo Tax ID, el que quedo.</summary>
+    public Guid? UnidoAId { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
+
+    public ICollection<PtVinculadoDireccion> Direcciones { get; set; } = new List<PtVinculadoDireccion>();
+}
+
+/// <summary>Direccion de un vinculado segun otra fuente (contrato, matriz...), RN-PT-32.</summary>
+public sealed class PtVinculadoDireccion : TenantEntity
+{
+    public Guid VinculadoId { get; set; }
+    public PtEncargoVinculado? Vinculado { get; set; }
+    public string Direccion { get; set; } = string.Empty;
+    public string Fuente { get; set; } = string.Empty;
+}
+
+/// <summary>Fila de la matriz de operaciones: fuente del formato 1125.</summary>
+public sealed class PtEncargoOperacion : TenantEntity, ISoftDeletable
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public Guid VinculadoId { get; set; }
+    public PtEncargoVinculado? Vinculado { get; set; }
+    public int Orden { get; set; }
+    /// <summary>Tipo de operacion del formato 1125 (casilla 61), "01" a "63".</summary>
+    public string Tipo { get; set; } = string.Empty;
+    public decimal Monto { get; set; }
+    /// <summary>Solo prestamos (13 y 42): con el se mide el tope (RN-PT-12).</summary>
+    public decimal? Principal { get; set; }
+    public decimal? Tasa { get; set; }
+    public string? Metodo { get; set; }
+    public string? Pli { get; set; }
+    /// <summary>Casilla 66, solo egresos: se pide como costo o deduccion.</summary>
+    public bool? Deducible { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
+}
+
+/// <summary>Cuando se dispara el flujo de una obligacion y quien responde. La fecha sale del vencimiento.</summary>
+public sealed class PtEncargoProgramacion : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public PtObligacion Obligacion { get; set; }
+    public int DiasAntes { get; set; }
+    public Guid? ResponsableId { get; set; }
+    public TenantUser? Responsable { get; set; }
+    public bool Activa { get; set; } = true;
+}
+
+/// <summary>Bitacora del encargo. Solo se agrega: no se edita ni se borra.</summary>
+public sealed class PtEncargoBitacora : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public Guid UserId { get; set; }
+    public string UserNombre { get; set; } = string.Empty;
+    public PtRol? Rol { get; set; }
+    public DateTimeOffset Fecha { get; set; }
+    public string Texto { get; set; } = string.Empty;
+}

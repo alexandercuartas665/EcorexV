@@ -492,6 +492,152 @@ public abstract class WorkflowInboxTestsBase
         Assert.False((await design.ResumeInstanceAsync(instanceId, seed.PlatformUserId, "Tester")).IsOk); // ya en marcha
     }
 
+    // Guarda de prueba: responde lo que diga Check y anota lo que le preguntaron.
+    private sealed class FakeGuard : ITaskAdvanceGuard
+    {
+        public Func<TaskAdvanceRequest, TaskAdvanceVerdict> Check { get; set; } = _ => TaskAdvanceVerdict.Allow;
+        public List<TaskAdvanceRequest> Seen { get; } = [];
+
+        public Task<TaskAdvanceVerdict> CheckAsync(TaskAdvanceRequest request, CancellationToken cancellationToken)
+        {
+            Seen.Add(request);
+            return Task.FromResult(Check(request));
+        }
+    }
+
+    /// <summary>
+    /// ADR-0267: un modulo puede impedir el avance o exigir motivo. Con el "no", nada cambia: ni el paso, ni los
+    /// borradores del formulario, ni la tarjeta, ni el estado de la tarea. "Devuelto" exige motivo y reinicia.
+    /// </summary>
+    [Fact]
+    public async Task AdvanceGuard_BlocksEveryDoor_AndReturnRequiresReason()
+    {
+        var seed = await SeedTenantAsync("Inbox Guarda");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var tenantCtx = new TestTenantContext(seed.TenantId, seed.PlatformUserId);
+        var guard = new FakeGuard();
+        var gate = new TaskAdvanceGate([guard], Microsoft.Extensions.Logging.Abstractions.NullLogger<TaskAdvanceGate>.Instance);
+        var engine = new WorkflowEngine(ctx, tenantCtx, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster(), advanceGate: gate);
+        var design = new WorkflowDesignService(ctx, engine);
+        var definitions = new FormDefinitionService(ctx, tenantCtx,
+            new Ecorex.Application.MenuConfig.MenuConfigService(ctx, tenantCtx), new SequenceService(ctx, tenantCtx));
+        var form = (await definitions.CreateAsync(new CreateFormDefinitionRequest("GUA-T", "Informe"))).Value!;
+        Assert.True((await definitions.AddQuestionAsync(form.Id, new SaveFormQuestionRequest(null, "material", "Material", FormControlType.Text))).IsOk);
+        Assert.True((await definitions.ActivateAsync(form.Id)).IsOk);
+
+        var flow = (await engine.ImportBpmnAsync(new ImportBpmnRequest("GUA-01", "Con guarda", RequisicionXml))).Value!;
+        Guid NodeId(string bpmnId) => flow.Nodes.Single(n => n.BpmnElementId == bpmnId).Id;
+        var (sol, gw, re) = (NodeId("Task_Sol"), NodeId("Gw_Ap"), NodeId("Task_Re"));
+        Assert.True((await engine.SetRestartTargetAsync(re, sol)).IsOk);
+        Assert.True((await design.SetNodeAssigneeAsync(sol, WorkflowAssigneeSource.InheritStart, null)).IsOk);
+        Assert.True((await design.SetNodeAssigneeAsync(gw, WorkflowAssigneeSource.InheritStart, null)).IsOk);
+        (await ctx.WorkflowNodes.SingleAsync(n => n.Id == gw)).AllowsAssignment = true;
+        ctx.WorkflowNodeForms.Add(new WorkflowNodeForm { TenantId = seed.TenantId, NodeId = sol, DefinitionId = form.Id });
+        (await ctx.ActivityTypes.SingleAsync(t => t.Id == seed.ActivityTypeId)).WorkflowDefinitionId = flow.Id;
+        var board = new TaskBoard { TenantId = seed.TenantId, Name = "Encargos", Kind = TaskBoardKind.Activities };
+        var otro = new TaskBoard { TenantId = seed.TenantId, Name = "Otro", Kind = TaskBoardKind.Activities };
+        var columnas = new[] { "Insumos", "Revision" }.Select((n, i) => new TaskBoardColumn { TenantId = seed.TenantId, BoardId = board.Id, Name = n, SortOrder = i }).ToList();
+        ctx.AddRange(board, otro, new TaskBoardColumn { TenantId = seed.TenantId, BoardId = otro.Id, Name = "Entrada", SortOrder = 0 });
+        ctx.AddRange(columnas);
+        await ctx.SaveChangesAsync();
+        Assert.True((await engine.PublishAsync(flow.Id)).IsOk);
+
+        var tasks = new TaskItemService(ctx, tenantCtx, new SequenceService(ctx, tenantCtx), engine, new NoOpEmailSender(),
+            new NodeAssigneeResolver(ctx), advanceGate: gate);
+        var boards = new ActivityBoardService(ctx, tenantCtx, new SequenceService(ctx, tenantCtx), tasks, new AuditWriter(ctx),
+            new NodeAssigneeResolver(ctx), _fixture.CreateFactory(seed.TenantId), gate);
+        var inbox = new WorkflowInboxService(ctx, tenantCtx, new NodeAssigneeResolver(ctx), engine, design, new NoOpAgentStepRunner(), gate);
+        var forms = new FormResponseService(ctx, engine, new SequenceService(ctx, tenantCtx), tenantCtx, new NoOpFormRecordBroadcaster(),
+            new Ecorex.Application.Forms.Lookups.FormLookupService(Array.Empty<Ecorex.Application.Forms.Lookups.IFormLookupSource>()),
+            new Ecorex.Application.Rules.RulesEngine(ctx, tenantCtx, new ServiceCollection().BuildServiceProvider()));
+
+        var created = await tasks.CreateAsync(new CreateTaskItemRequest("Encargo", seed.ActivityTypeId), seed.PlatformUserId, "Tester");
+        Assert.True(created.IsOk, created.Error);
+        var taskId = created.Value!.Item.Id;
+        var card = await ctx.TaskItems.SingleAsync(t => t.Id == taskId);
+        (card.BoardId, card.ColumnId) = (board.Id, columnas[1].Id);
+        await ctx.SaveChangesAsync();
+        var instanceId = card.WorkflowInstanceId!.Value;
+        var stepForm = Assert.Single(await forms.GetTaskStepFormsAsync(taskId));
+        Assert.True((await forms.SaveAsync(stepForm.ResponseId,
+            new Dictionary<string, FormFieldValue> { ["material"] = new("Tubo", "Text") }, submit: false, seed.TenantUserId)).IsOk);
+        ctx.ChangeTracker.Clear();
+        Assert.Empty(guard.Seen); // crear la tarea y arrancar el flujo no es avanzar
+
+        // --- Con el modulo negando, ninguna puerta cambia nada ---
+        guard.Check = _ => TaskAdvanceVerdict.Deny("Falta la firma del socio.");
+        var step = await CurrentPendingStepAsync(ctx, instanceId);
+        var errores = new List<string?>
+        {
+            (await inbox.CompletePendingStepAsync(step.Id, seed.TenantUserId, null, null)).Error,
+            (await engine.CompleteStepAsync(instanceId, step.Id, seed.TenantUserId)).Error,
+            (await engine.RestartInstanceAsync(instanceId, null, null, seed.TenantUserId, "otra vez")).Error,
+            (await boards.MoveTaskAsync(taskId, columnas[0].Id, 0, seed.PlatformUserId, "Tester")).Error,
+            (await boards.RemoveFromBoardAsync(taskId, seed.PlatformUserId, "Tester")).Error,
+            (await tasks.ArchiveAsync(taskId, seed.PlatformUserId, "Tester")).Error,
+            (await tasks.ChangeStatusAsync(taskId, TaskItemStatus.Done, null, seed.PlatformUserId, "Tester")).Error,
+        };
+        // Quien mueve de tablero debe poder ver el destino; el sembrado de la prueba no es Owner: el tablero es abierto.
+        errores.Add((await boards.MoveTaskToBoardAsync(taskId, otro.Id, null, seed.PlatformUserId, "Tester")).Error);
+        Assert.All(errores, e => Assert.Equal("Falta la firma del socio.", e));
+        Assert.Equal(new[] { TaskAdvanceKind.CompleteStep, TaskAdvanceKind.CompleteStep, TaskAdvanceKind.RestartFlow, TaskAdvanceKind.MoveColumn,
+            TaskAdvanceKind.RemoveFromBoard, TaskAdvanceKind.Archive, TaskAdvanceKind.ChangeStatus, TaskAdvanceKind.TransferBoard }, guard.Seen.Select(r => r.Kind));
+        Assert.All(guard.Seen, r => Assert.Equal((seed.TenantId, taskId, instanceId, seed.TenantUserId),
+            (r.TenantId, r.TaskItemId, r.InstanceId!.Value, r.ActorTenantUserId!.Value))); // siempre el usuario de la empresa, tambien desde el tablero
+        var move = guard.Seen.Single(r => r.Kind == TaskAdvanceKind.MoveColumn);
+        Assert.Equal((1, 0, false), (move.FromColumnOrder, move.ToColumnOrder, move.ToColumnIsDone));
+        await ctx.SaveChangesAsync(); // si algo hubiera quedado modificado en memoria, aqui se guardaria
+        ctx.ChangeTracker.Clear();
+        Assert.Equal(step.Id, (await CurrentPendingStepAsync(ctx, instanceId)).Id);
+        Assert.Equal(FormResponseStatus.Draft, (await ctx.FormResponses.AsNoTracking().SingleAsync(r => r.Id == stepForm.ResponseId)).Status);
+        var igual = await ctx.TaskItems.AsNoTracking().SingleAsync(t => t.Id == taskId);
+        Assert.Equal((board.Id, columnas[1].Id, false), (igual.BoardId!.Value, igual.ColumnId!.Value, igual.IsArchived));
+        Assert.NotEqual(TaskItemStatus.Done, igual.Status);
+
+        // --- Permitido: el paso cierra y envia su borrador ---
+        guard.Check = r => r.Kind == TaskAdvanceKind.ChooseRoute && r.TargetBpmnElementId == "Task_Re"
+            ? TaskAdvanceVerdict.RequireReason("Por que devuelves?") : TaskAdvanceVerdict.Allow;
+        var cerrado = await inbox.CompletePendingStepAsync(step.Id, seed.TenantUserId, null, null);
+        Assert.True(cerrado.IsOk, cerrado.Error);
+        ctx.ChangeTracker.Clear();
+        Assert.Equal(FormResponseStatus.Submitted, (await ctx.FormResponses.AsNoTracking().SingleAsync(r => r.Id == stepForm.ResponseId)).Status);
+        var gwStep = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal(gw, gwStep.NodeId);
+
+        // --- Devolver pide motivo; con el, reinicia y el motivo queda en el paso ---
+        guard.Seen.Clear();
+        var sinMotivo = await inbox.CompleteGatewayChoiceAsync(gwStep.Id, re, seed.TenantUserId, " ");
+        Assert.Equal((WorkflowEngineStatus.ReasonRequired, "Por que devuelves?"), (sinMotivo.Status, sinMotivo.Error));
+        ctx.ChangeTracker.Clear();
+        Assert.Equal(gwStep.Id, (await CurrentPendingStepAsync(ctx, instanceId)).Id);
+        var devuelto = await inbox.CompleteGatewayChoiceAsync(gwStep.Id, re, seed.TenantUserId, "corregir el margen");
+        Assert.True(devuelto.IsOk, devuelto.Error);
+        Assert.Equal("corregir el margen", guard.Seen[^1].Reason);
+        ctx.ChangeTracker.Clear();
+        Assert.Equal("corregir el margen", (await ctx.WorkflowStepHistories.AsNoTracking().SingleAsync(s => s.Id == gwStep.Id)).ApprovalComment);
+        var otraVuelta = await CurrentPendingStepAsync(ctx, instanceId);
+        Assert.Equal((sol, 1), (otraVuelta.NodeId, otraVuelta.CycleIndex));
+
+        // --- Agente y enlace de cliente llegan sin persona identificada: el modulo puede negarlos ---
+        guard.Check = r => r.ActorTenantUserId is null ? TaskAdvanceVerdict.Deny("Lo decide una persona.") : TaskAdvanceVerdict.Allow;
+        Assert.Equal("Lo decide una persona.", (await engine.CompleteStepAsync(instanceId, otraVuelta.Id, null, executedByAiAgentId: Guid.NewGuid())).Error);
+        Assert.NotNull(guard.Seen[^1].ActorAiAgentId);
+
+        // --- Reabrir un paso y mover con motivo ---
+        ctx.ChangeTracker.Clear();
+        Assert.True((await inbox.CompletePendingStepAsync(otraVuelta.Id, seed.TenantUserId, null, null)).IsOk);
+        guard.Check = r => r.Kind == TaskAdvanceKind.ReopenStep ? TaskAdvanceVerdict.Deny("No se reabre.") : TaskAdvanceVerdict.RequireReason("Motivo?");
+        ctx.ChangeTracker.Clear();
+        Assert.Equal("No se reabre.", (await inbox.ReopenStepAsync(otraVuelta.Id, seed.TenantUserId)).Error);
+        Assert.Equal(TaskCoreStatus.ReasonRequired, (await boards.MoveTaskAsync(taskId, columnas[0].Id, 0, seed.PlatformUserId, "Tester")).Status);
+        Assert.True((await boards.MoveTaskAsync(taskId, columnas[0].Id, 0, seed.PlatformUserId, "Tester", moveNote: "faltan soportes")).IsOk);
+        var vistos = guard.Seen.Count;
+        Assert.True((await boards.MoveTaskAsync(taskId, columnas[0].Id, 0, seed.PlatformUserId, "Tester")).IsOk); // reordenar no consulta
+        Assert.Equal(vistos, guard.Seen.Count);
+        Assert.Contains(await ctx.TaskItemActivities.AsNoTracking().Where(a => a.TaskItemId == taskId).Select(a => a.Text).ToListAsync(),
+            t => t.Contains("Motivo: faltan soportes", StringComparison.Ordinal));
+    }
+
     private static Task<WorkflowStepHistory> CurrentPendingStepAsync(EcorexDbContext ctx, Guid instanceId)
         => ctx.WorkflowStepHistories.AsNoTracking()
             .SingleAsync(s => s.InstanceId == instanceId && s.IsCurrent && s.Status == WorkflowStepStatus.Pending);

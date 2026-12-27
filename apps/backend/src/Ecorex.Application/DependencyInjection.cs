@@ -142,6 +142,8 @@ public static class DependencyInjection
         // Motor de flujos BPMN (FASE 4, ADR-0014). El hook de reglas es el REAL del
         // RulesEngine (FASE 4 ola 3, ADR-0016): ejecuta las reglas autonomas del nodo.
         services.AddScoped<Workflows.IWorkflowEngine, Workflows.WorkflowEngine>();
+        // ADR-0267: los modulos registran sus ITaskAdvanceGuard; sin ninguno, la puerta deja pasar todo.
+        services.AddScoped<Workflows.ITaskAdvanceGate, Workflows.TaskAdvanceGate>();
         services.AddScoped<Workflows.IWorkflowPostCommitQueue, Workflows.WorkflowPostCommitQueue>();  // trabajo de reglas tras el commit del flujo
         services.AddScoped<Workflows.IWorkflowRuleHook, Rules.WorkflowRuleHook>();
         // Salto de flujo -> tarea hija (ADR-0076): el motor lo resuelve perezosamente al alcanzar un fin con

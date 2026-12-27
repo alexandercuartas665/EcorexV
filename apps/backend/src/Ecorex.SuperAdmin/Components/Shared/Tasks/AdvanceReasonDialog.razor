@@ -1,0 +1,23 @@
+@* Pide el motivo que un modulo exige para avanzar o devolver una tarea (ADR-0267). Quien lo usa reintenta la
+   MISMA accion con el texto; el motivo queda en el paso del flujo o en la bitacora de la tarea. *@
+<div class="tk-closeask-overlay" @onclick="OnCancel" @onclick:stopPropagation="true">
+    <div class="tk-closeask" role="dialog" aria-label="Motivo" @onclick:stopPropagation="true">
+        <div class="tk-closeask-h">Motivo <span>(obligatorio)</span></div>
+        <p class="tk-closeask-sub">@Message</p>
+        <textarea rows="3" maxlength="500" placeholder="Escribe el motivo" aria-label="Motivo" @bind="_text" @bind:event="oninput" disabled="@Busy"
+                  style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border,var(--line-2));border-radius:9px;font:inherit;font-size:13px;resize:vertical;background:var(--card,var(--surface));color:var(--foreground,var(--ink));"></textarea>
+        <div class="tk-closeask-foot">
+            <button class="btn btn-sm btn-outline-secondary" @onclick="OnCancel" disabled="@Busy">Cancelar</button>
+            <button class="btn btn-sm btn-primary" @onclick="@(() => OnConfirm.InvokeAsync(_text.Trim()))" disabled="@(Busy || string.IsNullOrWhiteSpace(_text))">Continuar</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private string _text = "";
+
+    [Parameter, EditorRequired] public string Message { get; set; } = "";
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<string> OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+}

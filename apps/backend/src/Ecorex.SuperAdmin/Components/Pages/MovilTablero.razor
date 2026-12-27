@@ -390,6 +390,12 @@
     </div>
 }
 
+@* ---- Motivo exigido por un modulo (ADR-0267) ---- *@
+@if (_reasonAsk is { } ask)
+{
+    <AdvanceReasonDialog @key="ask" Message="@ask.Message" Busy="_busy" OnConfirm="ConfirmReasonAsync" OnCancel="@(() => _reasonAsk = null)" />
+}
+
 @* ---- Hoja de escaneo ---- *@
 @if (_scanOpen)
 {
@@ -675,16 +681,31 @@
         if (card is not null && target is not null) { await ExecMoveAsync(card, target, from, concept); }
     }
 
-    private async Task ExecMoveAsync(ActivityCardDto card, ActivityBoardColumnDto target, string? fromName, string? concept)
+    // Motivo exigido por un modulo (ADR-0267): se guarda la accion pendiente y se repite con el texto.
+    private sealed record ReasonAsk(string Message, Func<string, Task> Retry);
+    private ReasonAsk? _reasonAsk;
+
+    private async Task ConfirmReasonAsync(string reason)
+    {
+        if (_reasonAsk is not { } ask) { return; }
+        _reasonAsk = null;
+        await ask.Retry(reason);
+    }
+
+    private async Task ExecMoveAsync(ActivityCardDto card, ActivityBoardColumnDto target, string? fromName, string? concept, string? moveNote = null)
     {
         _busy = true;
         try
         {
-            var res = await BoardsSvc.MoveTaskAsync(card.Id, target.Id, 0, _actorId, _actorName, concept);
+            var res = await BoardsSvc.MoveTaskAsync(card.Id, target.Id, 0, _actorId, _actorName, concept, moveNote);
             if (res.IsOk)
             {
                 ShowToast(fromName is null ? $"{card.Number} -> {target.Name}" : $"{card.Number}: {fromName} -> {target.Name}", true);
                 await ReloadAsync();
+            }
+            else if (res.Status == TaskCoreStatus.ReasonRequired)
+            {
+                _reasonAsk = new(res.Error!, m => ExecMoveAsync(card, target, fromName, concept, m));
             }
             else { ShowToast(res.Error ?? "No se pudo mover.", false); }
         }

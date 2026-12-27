@@ -17,7 +17,9 @@ public enum TaskCoreStatus
     /// <summary>Transicion de estado no permitida por TaskItemStateMachine.</summary>
     InvalidTransition,
     /// <summary>El actor no tiene acceso (ACL de proyecto).</summary>
-    Forbidden
+    Forbidden,
+    /// <summary>Un modulo exige escribir el motivo para esta accion (ADR-0267): pedirlo y reintentar.</summary>
+    ReasonRequired
 }
 
 public sealed record TaskCoreResult<T>(TaskCoreStatus Status, T? Value, string? Error)
@@ -30,6 +32,7 @@ public sealed record TaskCoreResult<T>(TaskCoreStatus Status, T? Value, string? 
     public static TaskCoreResult<T> Conflict(string error) => new(TaskCoreStatus.Conflict, default, error);
     public static TaskCoreResult<T> InvalidTransition(string error) => new(TaskCoreStatus.InvalidTransition, default, error);
     public static TaskCoreResult<T> Forbidden(string error) => new(TaskCoreStatus.Forbidden, default, error);
+    public static TaskCoreResult<T> ReasonRequired(string error) => new(TaskCoreStatus.ReasonRequired, default, error);
 }
 
 /// <summary>Pagina de resultados para listados con paginacion.</summary>

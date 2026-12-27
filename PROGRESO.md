@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.desarrollo: guarda de avance de tareas para los modulos (ADR-0267, sin desplegar)
+
+- Pedido de Precios de Transferencia (C1/C2). `ITaskAdvanceGuard`: un modulo puede impedir que avance una tarea suya o
+  exigir motivo, en el motor, la bandeja, el tablero y la tarea. Sin guardas registrados nada cambia. Sin migracion.
+- Tablero, detalle y tablero movil piden el motivo (`AdvanceReasonDialog`) y repiten la accion.
+- Siguiente: el modulo registra su guarda en su entrega 4.
+
 ## 2026-12-27 - ECOREX.desarrollo: v0.16.533, integra los topes de gasto obligatorios en anuncios (ADR-0265)
 
 - Integrada `feat/marketing-anuncios-topes` (a7b4f0ad) sobre v0.16.532. Sin migracion.

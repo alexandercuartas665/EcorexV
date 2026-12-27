@@ -16,7 +16,9 @@ public enum WorkflowEngineStatus
     /// <summary>Conflicto de concurrencia optimista sobre la instancia.</summary>
     Conflict,
     /// <summary>El avance alcanzo el tope de 50 iteraciones: la instancia quedo Stuck.</summary>
-    StuckDetected
+    StuckDetected,
+    /// <summary>Un modulo exige escribir el motivo para esta accion (ADR-0267): pedirlo y reintentar.</summary>
+    ReasonRequired
 }
 
 public sealed record WorkflowResult<T>(WorkflowEngineStatus Status, T? Value, string? Error)
@@ -27,6 +29,7 @@ public sealed record WorkflowResult<T>(WorkflowEngineStatus Status, T? Value, st
     public static WorkflowResult<T> NotFound(string? error = null) => new(WorkflowEngineStatus.NotFound, default, error ?? "No encontrado.");
     public static WorkflowResult<T> Invalid(string error) => new(WorkflowEngineStatus.Invalid, default, error);
     public static WorkflowResult<T> Conflict(string error) => new(WorkflowEngineStatus.Conflict, default, error);
+    public static WorkflowResult<T> ReasonRequired(string error) => new(WorkflowEngineStatus.ReasonRequired, default, error);
     /// <summary>Stuck lleva Value: el llamador necesita ver la instancia atascada.</summary>
     public static WorkflowResult<T> Stuck(T value, string error) => new(WorkflowEngineStatus.StuckDetected, value, error);
 }

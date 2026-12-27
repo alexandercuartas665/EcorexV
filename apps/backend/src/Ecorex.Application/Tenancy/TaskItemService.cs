@@ -35,6 +35,7 @@ public sealed class TaskItemService : ITaskItemService
     private readonly ITenantContext _tenantContext;
     private readonly ISequenceService _sequences;
     private readonly IWorkflowEngine _workflowEngine;
+    private readonly Workflows.ITaskAdvanceGate? _advanceGate;
     private readonly IEmailSender _emailSender;
     private readonly INotificationBroadcaster? _notificationBroadcaster;
     // Ola A3: expande el cargo del nodo -> usuarios candidatos. Con esto el primer paso del flujo
@@ -49,8 +50,9 @@ public sealed class TaskItemService : ITaskItemService
     public TaskItemService(IApplicationDbContext db, ITenantContext tenantContext, ISequenceService sequences,
         IWorkflowEngine workflowEngine, IEmailSender emailSender, INodeAssigneeResolver nodeAssignees,
         INotificationBroadcaster? notificationBroadcaster = null, IServiceScopeFactory? scopeFactory = null,
-        IApplicationDbContextFactory? dbFactory = null)
+        IApplicationDbContextFactory? dbFactory = null, Workflows.ITaskAdvanceGate? advanceGate = null)
     {
+        _advanceGate = advanceGate;
         _nodeAssignees = nodeAssignees;
         _db = db;
         _tenantContext = tenantContext;
@@ -647,6 +649,13 @@ public sealed class TaskItemService : ITaskItemService
                 $"Transicion invalida: {task.Status} -> {newStatus}.");
         }
 
+        // Terminar la tarea por estado cancela su flujo: los modulos pueden impedirlo (ADR-0267).
+        if (newStatus is TaskItemStatus.Closed or TaskItemStatus.Done
+            && await CheckAdvanceAsync(Workflows.TaskAdvanceKind.ChangeStatus, task, newStatus.ToString(), reason, actorUserId, cancellationToken) is { } blocked)
+        {
+            return blocked;
+        }
+
         var previous = task.Status;
         task.Status = newStatus;
         task.ClosedAt = newStatus == TaskItemStatus.Closed ? DateTimeOffset.UtcNow : null;
@@ -991,6 +1000,27 @@ public sealed class TaskItemService : ITaskItemService
         return steps.FirstOrDefault(s => !agentNodeIds.Contains(s.NodeId)) ?? steps[0];
     }
 
+    /// <summary>Pregunta a los guardas de los modulos (ADR-0267) antes de modificar nada. Null = puede seguir.</summary>
+    private async Task<TaskCoreResult<TaskItemSummaryDto>?> CheckAdvanceAsync(
+        Workflows.TaskAdvanceKind kind, TaskItem task, string? decision, string? reason, Guid actorUserId, CancellationToken cancellationToken)
+    {
+        if (_advanceGate is not { HasGuards: true })
+        {
+            return null;
+        }
+        var actor = await _db.TenantUsers.AsNoTracking()
+            .Where(u => u.PlatformUserId == actorUserId).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(cancellationToken);
+        var verdict = await _advanceGate.CheckAsync(new Workflows.TaskAdvanceRequest(
+            task.TenantId, task.Id, kind, InstanceId: task.WorkflowInstanceId, Decision: decision, FromColumnId: task.ColumnId,
+            ActorTenantUserId: actor, Reason: string.IsNullOrWhiteSpace(reason) ? null : reason.Trim()), cancellationToken);
+        return verdict.Outcome switch
+        {
+            Workflows.TaskAdvanceOutcome.Allow => null,
+            Workflows.TaskAdvanceOutcome.RequireReason => TaskCoreResult<TaskItemSummaryDto>.ReasonRequired(verdict.Message!),
+            _ => TaskCoreResult<TaskItemSummaryDto>.Invalid(verdict.Message!)
+        };
+    }
+
     public async Task<TaskCoreResult<TaskItemSummaryDto>> ArchiveAsync(Guid taskId, Guid actorUserId, string actorName, CancellationToken cancellationToken = default)
     {
         // Archivado = visibilidad (IsArchived), NO transicion de estado: no pasa por
@@ -1004,6 +1034,10 @@ public sealed class TaskItemService : ITaskItemService
         if (task.IsArchived)
         {
             return TaskCoreResult<TaskItemSummaryDto>.Invalid("La tarea ya esta archivada.");
+        }
+        if (await CheckAdvanceAsync(Workflows.TaskAdvanceKind.Archive, task, null, null, actorUserId, cancellationToken) is { } blocked)
+        {
+            return blocked;
         }
 
         task.IsArchived = true;

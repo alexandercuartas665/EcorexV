@@ -195,6 +195,12 @@
                 </div>
             }
 
+            @* Motivo exigido por un modulo para avanzar o devolver (ADR-0267). *@
+            @if (_reasonAsk is { } ask)
+            {
+                <AdvanceReasonDialog @key="ask" Message="@ask.Message" Busy="_busy" OnConfirm="ConfirmReasonAsync" OnCancel="@(() => _reasonAsk = null)" />
+            }
+
             @* Mover la tarea a OTRO tablero (desde la tuerca). *@
             @if (_moveBoard is not null)
             {
@@ -2463,6 +2469,17 @@
         await DoMoveAsync(col, sort, reason);
     }
 
+    // Motivo exigido por un modulo (ADR-0267): se guarda la accion pendiente y se repite con el texto.
+    private sealed record ReasonAsk(string Message, Func<string, Task> Retry);
+    private ReasonAsk? _reasonAsk;
+
+    private async Task ConfirmReasonAsync(string reason)
+    {
+        if (_reasonAsk is not { } ask) { return; }
+        _reasonAsk = null;
+        await ask.Retry(reason);
+    }
+
     private async Task DoMoveAsync(ActivityBoardColumnDto target, int sortOrder, string? closeReason, string? moveNote = null)
     {
         if (_detail is null) { return; }
@@ -2472,6 +2489,11 @@
         {
             var taskId = _detail.Item.Id;
             var result = await BoardsSvc.MoveTaskAsync(taskId, target.Id, sortOrder, await ActorAsync(), await ActorNameAsync(), closeReason, moveNote);
+            if (result.Status == TaskCoreStatus.ReasonRequired)
+            {
+                _reasonAsk = new(result.Error!, m => DoMoveAsync(target, sortOrder, closeReason, m));
+                return;
+            }
             if (!result.IsOk)
             {
                 _actionError = result.Error;
@@ -2729,7 +2751,7 @@
         finally { _busy = false; }
     }
 
-    private async Task CompleteFlowStepAsync(PendingStepDto step, string? approvalResult)
+    private async Task CompleteFlowStepAsync(PendingStepDto step, string? approvalResult, string? note = null)
     {
         if (_detail is null || _actorTenantUserId is not Guid me) { return; }
         _busy = true;
@@ -2737,7 +2759,12 @@
         try
         {
             var taskId = _detail.Item.Id;
-            var result = await InboxSvc.CompletePendingStepAsync(step.StepId, me, approvalResult, null);
+            var result = await InboxSvc.CompletePendingStepAsync(step.StepId, me, approvalResult, note);
+            if (result.Status == WorkflowEngineStatus.ReasonRequired)
+            {
+                _reasonAsk = new(result.Error!, m => CompleteFlowStepAsync(step, approvalResult, m));
+                return;
+            }
             if (!result.IsOk && result.Status != WorkflowEngineStatus.StuckDetected)
             {
                 _actionError = result.Error;
@@ -3083,6 +3110,11 @@
             var taskId = _detail.Item.Id;
             var comment = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
             var result = await InboxSvc.CompletePendingStepAsync(stepId, me, approvalResult, comment);
+            if (result.Status == WorkflowEngineStatus.ReasonRequired)
+            {
+                _reasonAsk = new(result.Error!, m => CompleteFlowNodeAsync(stepId, approvalResult, m));
+                return;
+            }
             if (!result.IsOk && result.Status != WorkflowEngineStatus.StuckDetected)
             {
                 _actionError = result.Error;
@@ -3109,6 +3141,11 @@
             var taskId = _detail.Item.Id;
             var comment = string.IsNullOrWhiteSpace(note) ? null : note.Trim();
             var result = await InboxSvc.CompleteGatewayChoiceAsync(stepId, targetNodeId, me, comment);
+            if (result.Status == WorkflowEngineStatus.ReasonRequired)
+            {
+                _reasonAsk = new(result.Error!, m => ChooseGatewayRouteAsync(stepId, targetNodeId, m));
+                return;
+            }
             if (!result.IsOk && result.Status != WorkflowEngineStatus.StuckDetected)
             {
                 _actionError = result.Error;

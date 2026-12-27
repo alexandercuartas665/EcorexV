@@ -96,6 +96,121 @@ public abstract class McpWhatsAppTestsBase
     }
 
     [Fact]
+    public async Task ReadMessages_PagesBackThroughTheWholeChat_AndFiltersByDate()
+    {
+        var seed = await SeedAsync("Wa Paginas");
+        var now = DateTimeOffset.UtcNow;
+        await using (var seedCtx = _fixture.CreateContext(seed.TenantId))
+        {
+            // 70 mensajes mas, uno por hora hacia atras (desde hace 1 h), y 3 que comparten EXACTAMENTE la misma hora
+            // (desempate: ninguno puede perderse ni repetirse entre paginas).
+            for (var i = 1; i <= 70; i++)
+            {
+                seedCtx.Messages.Add(new Message
+                {
+                    TenantId = seed.TenantId,
+                    ConversationId = seed.ConversationId,
+                    Direction = MessageDirection.Inbound,
+                    Body = $"h{i}",
+                    MessageType = "text",
+                    ExternalId = $"H-{i}",
+                    SentAt = now.AddHours(-i)
+                });
+            }
+            var tie = now.AddHours(-30).AddMinutes(-30);
+            for (var i = 1; i <= 3; i++)
+            {
+                seedCtx.Messages.Add(new Message
+                {
+                    TenantId = seed.TenantId,
+                    ConversationId = seed.ConversationId,
+                    Direction = MessageDirection.Outbound,
+                    Body = $"t{i}",
+                    MessageType = "text",
+                    ExternalId = $"T-{i}",
+                    SentAt = tie
+                });
+            }
+            await seedCtx.SaveChangesAsync();
+        }
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var (toolset, _, _) = Build(ctx, seed);
+        var me = Owner(seed);
+
+        // Pagina a pagina hasta el principio: salen los 74 mensajes, cada uno una sola vez y en orden.
+        var seen = new List<string>();
+        string? cursor = null;
+        var pages = 0;
+        while (true)
+        {
+            var page = Payload(await toolset.ExecuteAsync("leer_mensajes",
+                Args(cursor is null ? new { chat = ClientePhone, limite = 20 } : (object)new { chat = ClientePhone, limite = 20, antes_de = cursor }), me));
+            pages++;
+            var ids = page.GetProperty("mensajes").EnumerateArray().Select(m => m.GetProperty("mensaje_id").GetString()!).ToList();
+            seen.InsertRange(0, ids);
+            Assert.Equal(74, page.GetProperty("chat_info").GetProperty("mensajes").GetInt32());
+            if (!page.GetProperty("hay_mas").GetBoolean())
+            {
+                // Los nulos no se serializan: sin pagina siguiente no hay cursor.
+                Assert.False(page.TryGetProperty("antes_de_siguiente", out var c) && c.ValueKind != JsonValueKind.Null);
+                break;
+            }
+            cursor = page.GetProperty("antes_de_siguiente").GetString();
+            Assert.True(pages < 10, "la paginacion no termina");
+        }
+        Assert.Equal(74, seen.Count);
+        Assert.Equal(74, seen.Distinct().Count());
+        Assert.Equal("H-70", seen[0]);
+        Assert.Equal("IN-1", seen[^1]);
+
+        // Rango de fechas en hora de la empresa: 'hasta' con solo fecha incluye todo ese dia.
+        var zona = Ecorex.Application.Scheduling.ScheduledJobRecurrence.ResolveTimeZone(null);
+        var dia = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now.AddHours(-48), zona).DateTime);
+        var ranged = Payload(await toolset.ExecuteAsync("leer_mensajes",
+            Args(new { chat = ClientePhone, desde = dia.ToString("yyyy-MM-dd"), hasta = dia.ToString("yyyy-MM-dd"), limite = 100 }), me));
+        var fechas = ranged.GetProperty("mensajes").EnumerateArray().Select(m => m.GetProperty("fecha_local").GetString()!).ToList();
+        Assert.NotEmpty(fechas);
+        Assert.All(fechas, f => Assert.StartsWith(dia.ToString("yyyy-MM-dd"), f));
+        Assert.False(ranged.GetProperty("hay_mas").GetBoolean());
+
+        Assert.True((await toolset.ExecuteAsync("leer_mensajes", Args(new { chat = ClientePhone, desde = "19/12/2026" }), me)).IsError);
+
+        // Fuente whatsapp: pagina con 'pagina' sobre el historial de Evolution.
+        var evo1 = Payload(await toolset.ExecuteAsync("leer_mensajes", Args(new { chat = ClientePhone, fuente = "whatsapp", limite = 2 }), me));
+        Assert.True(evo1.GetProperty("hay_mas").GetBoolean());
+        Assert.Equal(2, evo1.GetProperty("pagina_siguiente").GetInt32());
+        Assert.Equal("EVO-0", evo1.GetProperty("mensajes")[1].GetProperty("mensaje_id").GetString());
+        var evo3 = Payload(await toolset.ExecuteAsync("leer_mensajes", Args(new { chat = ClientePhone, fuente = "whatsapp", limite = 2, pagina = 3 }), me));
+        Assert.False(evo3.GetProperty("hay_mas").GetBoolean());
+        Assert.Equal("EVO-4", Assert.Single(evo3.GetProperty("mensajes").EnumerateArray()).GetProperty("mensaje_id").GetString());
+    }
+
+    [Fact]
+    public void FindMessagesBody_BuscaPorNumeroTambienEnElIdPrivado_YFechasEnRango()
+    {
+        // Evolution 2.3.x guarda los mensajes de un contacto que WhatsApp paso a id privado (@lid) con key.remoteJid = @lid
+        // y el numero en key.remoteJidAlt; su filtro es OR(remoteJid, remoteJidAlt): hay que mandar los dos.
+        const string jid = "573001112233@s.whatsapp.net";
+        using var plain = JsonDocument.Parse(JsonSerializer.Serialize(WhatsAppMcpToolset.FindMessagesBody(jid, null, null, 2, 30)));
+        var key = plain.RootElement.GetProperty("where").GetProperty("key");
+        Assert.Equal(jid, key.GetProperty("remoteJid").GetString());
+        Assert.Equal(jid, key.GetProperty("remoteJidAlt").GetString());
+        Assert.False(plain.RootElement.GetProperty("where").TryGetProperty("messageTimestamp", out _));
+        Assert.Equal(2, plain.RootElement.GetProperty("page").GetInt32());
+        Assert.Equal(30, plain.RootElement.GetProperty("offset").GetInt32());
+
+        // Evolution solo aplica el rango si llegan gte Y lte; 'hasta' es exclusivo y lte inclusivo (un segundo antes).
+        var desde = new DateTimeOffset(2026, 12, 19, 5, 0, 0, TimeSpan.Zero);
+        var hasta = new DateTimeOffset(2026, 12, 20, 5, 0, 0, TimeSpan.Zero);
+        using var ranged = JsonDocument.Parse(JsonSerializer.Serialize(WhatsAppMcpToolset.FindMessagesBody(jid, desde, hasta, 1, 50)));
+        var ts = ranged.RootElement.GetProperty("where").GetProperty("messageTimestamp");
+        Assert.Equal("2026-12-19T05:00:00Z", ts.GetProperty("gte").GetString());
+        Assert.Equal("2026-12-20T04:59:59Z", ts.GetProperty("lte").GetString());
+        using var onlyFrom = JsonDocument.Parse(JsonSerializer.Serialize(WhatsAppMcpToolset.FindMessagesBody(jid, desde, null, 1, 50)));
+        Assert.True(onlyFrom.RootElement.GetProperty("where").GetProperty("messageTimestamp").TryGetProperty("lte", out _));
+    }
+
+    [Fact]
     public async Task FirstContact_RequiresConfirmation_ThenCreatesConversationOnTheLine()
     {
         var seed = await SeedAsync("Wa Primer Contacto");
@@ -435,6 +550,29 @@ public abstract class McpWhatsAppTestsBase
         public Task<EvolutionMediaResult> GetBase64FromMediaMessageAsync(string baseUrl, string apiKey, string instanceName, string messageKeyId, CancellationToken cancellationToken = default)
             => Task.FromResult(new EvolutionMediaResult(true, "iVBORw0KGgo=", "image/png", null));
 
+        /// <summary>Historial falso de Evolution: 5 mensajes (el mas reciente primero, como Evolution), paginados por
+        /// page/offset como /chat/findMessages.</summary>
+        private static string FindMessagesPage(object? body)
+        {
+            using var doc = JsonDocument.Parse(JsonSerializer.Serialize(body));
+            var page = doc.RootElement.GetProperty("page").GetInt32();
+            var size = doc.RootElement.GetProperty("offset").GetInt32();
+            const int total = 5;
+            var newest = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var records = Enumerable.Range((page - 1) * size, size).Where(i => i < total).Select(i => new
+            {
+                key = new { id = $"EVO-{i}", fromMe = false, remoteJid = "573001112233@s.whatsapp.net" },
+                pushName = "Ana",
+                messageType = "conversation",
+                message = new { conversation = $"msg {i}" },
+                messageTimestamp = newest - (i * 3600)
+            });
+            return JsonSerializer.Serialize(new
+            {
+                messages = new { total, pages = (total + size - 1) / size, currentPage = page, records }
+            });
+        }
+
         public Task<EvolutionRawResult> CallAsync(string baseUrl, string apiKey, string method, string path, object? body, CancellationToken cancellationToken = default)
         {
             var instance = path.Split('/', StringSplitOptions.RemoveEmptyEntries).ElementAtOrDefault(2)?.Split('?')[0] ?? string.Empty;
@@ -448,6 +586,7 @@ public abstract class McpWhatsAppTestsBase
                 _ when path.StartsWith("/chat/findChats/", StringComparison.Ordinal) => """[{"remoteJid":"573001112233@s.whatsapp.net","pushName":"Ana"}]""",
                 _ when path.StartsWith("/chat/findContacts/", StringComparison.Ordinal) => """[{"remoteJid":"573001112233@s.whatsapp.net","pushName":"Ana"}]""",
                 _ when path.StartsWith("/group/fetchAllGroups/", StringComparison.Ordinal) => """[]""",
+                _ when path.StartsWith("/chat/findMessages/", StringComparison.Ordinal) => FindMessagesPage(body),
                 _ => "{}"
             };
             string? id = null;

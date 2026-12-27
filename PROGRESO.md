@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.mcp: leer_mensajes del MCP de WhatsApp pagina y filtra por fecha (ADR-0164 addendum, rama feat/mcp-terminar-tarea)
+
+- Pedido del usuario: su IA no podia leer completo el chat de un numero. Causa en el codigo: `leer_mensajes` solo traia
+  los ultimos mensajes (tope 100), sin forma de pedir los anteriores.
+- Ahora pagina hacia atras (`antes_de` + `hay_mas` / `antes_de_siguiente`), filtra por `desde` / `hasta` en la hora de la
+  empresa, informa cuantos mensajes guarda el sistema del chat y sus fechas extremas (`chat_info`) y, en
+  `fuente='whatsapp'`, pagina el historial de Evolution con `pagina`. Parametros opcionales: lo anterior sigue igual.
+- Sin migracion. Solo lectura.
+- **Causa de que no viera nada despues del dia 19** (codigo de Evolution 2.3.7): cuando WhatsApp pasa un contacto a id
+  privado (@lid), Evolution guarda sus mensajes con remoteJid = @lid y el numero en remoteJidAlt; el MCP buscaba solo por
+  remoteJid = numero. Ahora manda los dos (y las fechas como messageTimestamp gte/lte). Mismo arreglo en marcar_leido y en
+  la accion sobre el ultimo mensaje. En prod (solo lectura): ECOREX no tiene ningun mensaje entrante de ese numero; la linea
+  si recibe de otros contactos.
+- Sin 'fuente', un chat cuyo cliente nunca escribio por el sistema se lee de WhatsApp.
+- **Siguiente**: integrar y desplegar (ECOREX.desarrollo, con OK del usuario); despues regenerar la referencia W01 y
+  publicar la guia.
+
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)
 
 - Pedido del usuario. Quien abre una maqueta por su enlace puede pulsar "Sugerir un cambio", tocar lo que quiere cambiar (o

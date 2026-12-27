@@ -32,7 +32,7 @@ else
             {
                 @if (_c.Editable && _c.Estado != CbanEstado.SinArchivos) { <button class="mt-btn mt-btn-primary cban-enviar" disabled="@_busy" @onclick="() => HacerAsync((s, v) => s.EnviarAsync(Id, v))">@MttoSvg.I("send")Enviar a revisi&#243;n</button> }
                 @if (_c.PuedeAprobar) { <button class="mt-btn mt-btn-primary cban-aprobar" disabled="@_busy" @onclick="() => HacerAsync((s, v) => s.AprobarAsync(Id, v))">@MttoSvg.I("check")Aprobar</button> }
-                @if (_c.PuedeDecidir && _c.Estado is CbanEstado.EnRevision or CbanEstado.PorAprobar) { <button class="mt-btn" @onclick="@(() => Pedir("Devolver la conciliaci&#243;n", "El auxiliar lee este motivo.", "Devolver", m => (s, v) => s.DevolverAsync(Id, v, m)))">Devolver</button> }
+                @if (_c.PuedeDecidir && _c.Estado is CbanEstado.EnRevision or CbanEstado.PorAprobar) { <button class="mt-btn" @onclick="@(() => Pedir("Devolver la conciliaci\u00f3n", "El auxiliar lee este motivo.", "Devolver", m => (s, v) => s.DevolverAsync(Id, v, m)))">Devolver</button> }
                 @if (_c.PuedeDecidir && _c.Estado == CbanEstado.Aprobada) { <button class="mt-btn mt-btn-primary cban-cerrar" disabled="@_busy" @onclick="() => HacerAsync((s, v) => s.CerrarAsync(Id, v))">@MttoSvg.I("lock")Cerrar el mes</button> }
                 @if (_c.PuedeDecidir && _c.Estado == CbanEstado.Cerrada) { <button class="mt-btn" @onclick="@(() => Pedir("Reabrir el mes", "El mes siguiente se conserva y se actualiza cuando este se cierre otra vez.", "Reabrir", m => (s, v) => s.ReabrirAsync(Id, v, m)))">Reabrir</button> }
                 @if (_c.Estado == CbanEstado.Suspendida) { <button class="mt-btn mt-btn-primary" @onclick="() => HacerAsync((s, v) => s.ReanudarAsync(Id, v))">Reanudar</button> }
@@ -45,7 +45,7 @@ else
                         <div class="dd-panel right" style="min-width:220px;">
                             <button class="dd-item" @onclick="AbrirReasignar">@MttoSvg.I("user")Pasar a otra persona</button>
                             @if (_c.Estado != CbanEstado.Suspendida) { <button class="dd-item" @onclick="@(() => Pedir("Suspender", "Queda en pausa hasta que la reanuden.", "Suspender", m => (s, v) => s.SuspenderAsync(Id, v, m)))">@MttoSvg.I("pause")Suspender</button> }
-                            <button class="dd-item" @onclick="@(() => Pedir("Anular la conciliaci&#243;n", "No se borra, pero ya no se puede trabajar. Podr&#225; crear otra del mismo mes.", "Anular", m => (s, v) => s.AnularAsync(Id, v, m)))">@MttoSvg.I("trash")Anular</button>
+                            <button class="dd-item" @onclick="@(() => Pedir("Anular la conciliaci\u00f3n", "No se borra, pero ya no se puede trabajar. Podr\u00e1 crear otra del mismo mes.", "Anular", m => (s, v) => s.AnularAsync(Id, v, m)))">@MttoSvg.I("trash")Anular</button>
                         </div>
                     }
                     </div>
@@ -153,6 +153,7 @@ else
                 <label class="cd-tbtn" style="cursor:pointer;" title="@("Descargue otra vez el auxiliar del mes. El sistema busca cada comprobante por su fecha y su valor.")">@MttoSvg.I("checkc")Comprobar con el auxiliar<InputFile class="cban-erp" OnChange="ComprobarAsync" accept=".xlsx,.csv" style="display:none" /></label>
             }
         </div>
+        @if (CbanCatalogo.AvisoNitBanco(_c.Cuenta, _c.Editable, _c.Comprobantes) is { } avisoNit) { <div class="note cban-aviso-nit" style="margin-bottom:10px;">@MttoSvg.I("alert")<span>@avisoNit</span></div> }
         @if (_c.Comprobantes.Count == 0) { <p class="muted">Todav&#237;a no hay comprobantes. Clasifique los renglones que faltan en libros y pulse "Proponer ajustes".</p> }
         @foreach (var a in _c.Comprobantes)
         {

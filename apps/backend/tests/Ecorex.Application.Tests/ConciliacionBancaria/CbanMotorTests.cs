@@ -57,6 +57,28 @@ public sealed class CbanMotorTests
     }
 
     [Fact]
+    public void AvisoDelNitDelBanco_NombraLosComprobantesQueSalieronSinEl()
+    {
+        var (m, c, k) = Mes(); k.Nit = null;
+        string? Aviso(bool editable = true) => CbanCatalogo.AvisoNitBanco(CbanConfigService.Dto(k), editable, c.Comprobantes.Select(a => new CbanComprobanteDto(a.Id, a.Codigo, a.Concepto, a.Fecha, a.Estado, a.Motivo, a.NumeroErp, CbanMotor.Valor(a),
+            a.Lineas.Select(l => new CbanLineaDto(l.CuentaContable, l.NombreCuenta, l.Tercero, l.Nit, l.Debito, l.Credito)).ToList())).ToList());
+        Assert.Contains("antes de proponer ajustes", Aviso()); // antes de proponer: ahorra rehacerlos
+        Assert.Null(Aviso(editable: false));
+        var seq = Seq();
+        Assert.True(m.ProponerAjustes(seq).Ok);
+        var a1 = Assert.Single(c.Comprobantes);
+        Assert.StartsWith($"Sale sin el NIT del banco: {a1.Codigo}. Escr\u00edbalo", Aviso());
+        Assert.StartsWith($"Sale sin el NIT del banco: {a1.Codigo}.", Aviso(editable: false)); // el contador tambien lo ve en revision
+
+        k.Nit = "860999111"; // escribirlo en la cuenta no cambia el comprobante que ya salio
+        Assert.Contains("La cuenta ya lo tiene", Aviso());
+        Assert.True(m.Rechazar(a1.Id, "Falta el NIT").Ok);
+        Assert.True(m.ProponerAjustes(seq).Ok);
+        Assert.Equal(2, c.Comprobantes.Count);
+        Assert.Null(Aviso());
+    }
+
+    [Fact]
     public void ChequeDevuelto_NoSirveParaDineroQueEntra_NiAlConciliarSinCliente()
     {
         var k = Cuenta(); var c = Conc(k); var m = Motor(c, k);

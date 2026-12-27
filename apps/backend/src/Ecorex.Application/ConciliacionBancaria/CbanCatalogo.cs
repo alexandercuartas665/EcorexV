@@ -82,6 +82,24 @@ public static partial class CbanCatalogo
     /// <summary>Clases que mueven la cartera de un cliente: hay que decir quien es, o el comprobante sale a nombre del banco.</summary>
     public static bool PideCliente(string? clase) => clase is CbanClases.RecaudoCliente or CbanClases.ChequeDevuelto;
 
+    /// <summary>
+    /// Aviso (no bloquea) de comprobantes propuestos a nombre del banco sin su NIT: el contador no puede soportar con ellos
+    /// las retenciones ni el IVA. La linea de la cuenta del banco no cuenta: el tercero ahi es solo informativo.
+    /// </summary>
+    public static string? AvisoNitBanco(CbanCuentaDto cuenta, bool editable, IReadOnlyList<CbanComprobanteDto> comprobantes)
+    {
+        var sinNit = string.IsNullOrWhiteSpace(cuenta.Nit);
+        var xs = comprobantes.Where(a => a.Estado == CbanEstadoComprobante.Propuesto
+            && a.Lineas.Any(l => l.Cuenta != cuenta.CuentaContable && l.Tercero == cuenta.Banco && string.IsNullOrWhiteSpace(l.Nit))).Select(a => a.Codigo).ToList();
+        if (xs.Count > 0)
+        {
+            return $"{(xs.Count == 1 ? "Sale" : "Salen")} sin el NIT del banco: {string.Join(", ", xs)}. "
+                + (sinNit ? "Escr\u00edbalo en Configuraci\u00f3n, rechace" : "La cuenta ya lo tiene: rechace")
+                + (xs.Count == 1 ? " ese comprobante" : " esos comprobantes") + " y pulse \"Proponer ajustes\" otra vez.";
+        }
+        return sinNit && editable ? "La cuenta no tiene el NIT del banco y los comprobantes saldr\u00edan sin \u00e9l. Escr\u00edbalo en Configuraci\u00f3n antes de proponer ajustes." : null;
+    }
+
     /// <summary>Clases que van juntas en el comprobante "Gastos bancarios del mes".</summary>
     public static readonly IReadOnlySet<string> Gastos = new HashSet<string>(StringComparer.Ordinal)
     {

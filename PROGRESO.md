@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.conciliacion: ciclo completo con contador y representante, y aviso del NIT del banco (ADR-0263)
+
+- **Ciclo completo simulado en pantalla** con los tres usuarios de prueba (CB-0004): envio, rechazo de dos comprobantes y
+  devolucion del contador (salieron sin el NIT del banco), correccion del auxiliar, revision, firma del representante,
+  exportacion, comprobacion contra un auxiliar ficticio (6 iguales) y cierre. Abril (CB-0005) abrio con $ 21.764.662,61 en
+  banco, $ 20.819.662,61 en libros y el cheque pendiente. Los controles se negaron cuando debian: aprobar con renglones
+  abiertos y cerrar sin comprobar en el ERP. Lo hizo el agente: **no reemplaza la validacion del contador**.
+- **Aviso del NIT del banco** en Ajustes (decision del usuario: solo avisar, no bloquea).
+- **Arreglado**: los dialogos de devolver y anular mostraban el codigo de la tilde en vez de la letra.
+- **Pruebas**: Application 3057 (una nueva) y SuperAdmin 430. Las 3 fotos locales del manual y la grabacion de los 65 casos
+  se borraron con la carpeta temporal: para repetirlas hay que grabarlas otra vez de la maqueta. El motor no cambio.
+- **Siguiente**: prueba del usuario y validacion de las cuentas por el contador. Sin integrar y sin desplegar.
+
 ## 2026-12-26 - ECOREX.conciliacion: PDF escaneado y cheque devuelto de un cliente (ADR-0263)
 
 - **PDF escaneado** (ficticio, solo imagen, torcido y con ruido): Gemini leyo bien los 21 movimientos y los dos saldos.

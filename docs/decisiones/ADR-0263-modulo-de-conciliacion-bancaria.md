@@ -67,6 +67,13 @@ Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agreg
   ahi tambien es obligatorio el cliente.
 - El caso no esta entre los 65 del manual: salio de la prueba con un PDF escaneado.
 
+## NIT del banco (2026-12-27)
+
+- Decidido por el usuario: **solo avisar**. La pestana Ajustes dice que la cuenta no tiene el NIT antes de proponer, y
+  despues nombra los comprobantes propuestos que salieron a nombre del banco sin NIT. Deja enviar; el contador decide.
+- Escribir el NIT en la cuenta no cambia los comprobantes que ya salieron: hay que rechazarlos y proponerlos otra vez.
+  Los renglones conservan su clasificacion, asi que no se repite ese trabajo.
+
 ## Pendiente
 
 - Plan de cuotas de la tarjeta; unidades de la fiducia.

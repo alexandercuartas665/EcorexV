@@ -92,8 +92,11 @@ public sealed class MetaAdsService : IMetaAdsService
         cuenta.OwnAppId = ownAppId;
         cuenta.OwnAppSecretEncrypted = ownSecret is null ? null : _secrets.Protect(ownSecret);
         cuenta.LastValidatedAtUtc = _clock.GetUtcNow();
-        cuenta.PausedAtUtc = null;
-        cuenta.PausedReason = null;
+        if (MetaAdsRules.ReconectarQuitaPausa(cuenta.PausedReason))
+        {
+            cuenta.PausedAtUtc = null;
+            cuenta.PausedReason = null;
+        }
         if (cuenta.MetaConnectionId is null)
         {
             cuenta.MetaConnectionId = await _db.MarketingMetaConnections.AsNoTracking().OrderBy(x => x.CreatedAt).Select(x => (Guid?)x.Id).FirstOrDefaultAsync(ct);
@@ -872,7 +875,8 @@ public sealed class MetaAdsService : IMetaAdsService
     {
         if (r.Ok || cuenta.PausedAtUtc is not null) { return; }
         if (MetaAdsRules.ClasificarError(r.ErrorCode, r.ErrorSubcode, r.HttpStatus) != PublishErrorKind.Bloqueante) { return; }
-        await PausarCuentaPorSistemaAsync(cuenta, MetaAdsRules.ExplicarError(r), detenerCampanas: false, ct);
+        var motivo = (MetaAdsRules.EsErrorDeAcceso(r.ErrorCode) ? MetaAdsRules.MarcaPausaAcceso : string.Empty) + MetaAdsRules.ExplicarError(r);
+        await PausarCuentaPorSistemaAsync(cuenta, motivo, detenerCampanas: false, ct);
     }
 
     private async Task<Dictionary<Guid, decimal>> GastoMesPorCuentaAsync(CancellationToken ct)

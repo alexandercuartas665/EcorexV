@@ -74,5 +74,11 @@ Hechos de la Marketing API de Meta (documentacion v27.0, verificados 2026-12-26)
 - Decisiones del usuario (2026-12-27): (a) poner o quitar topes y reanudar una cuenta publicitaria pausada piden el
   mismo permiso que aprobar gasto (`marketing:Delete`); (b) sin los dos topes (por dia y del mes) no se simula, crea,
   aprueba ni reanuda ninguna promocion; el Diagnostico y la tarjeta de la cuenta lo avisan.
-- Pendiente: repetir el creativo de Instagram con la app publicada; clientes potenciales (`leads_retrieval`), clic a
+- Decision del usuario (2026-12-27, hueco visto por ECOREX.desarrollo): volver a conectar una cuenta publicitaria
+  (token o boton de Facebook, permiso Editar) conserva la pausa; solo la quita si la causa fue el acceso (token o
+  permisos, marca `MetaAdsRules.MarcaPausaAcceso` en el motivo). Las demas pausas se levantan con Reanudar (aprobar).
+- App de Meta publicada (Live) el 2026-12-27 con /privacidad y /eliminacion-de-datos de app2.bitcode.com.co. Prueba
+  real de Instagram repetida: campana, conjunto, creativo y anuncio creados EN PAUSA (luego descartados, sin gasto).
+  El token de Graph Explorer dura horas: para uso continuo, token de Usuario del sistema o boton de Facebook.
+- Pendiente: clientes potenciales (`leads_retrieval`), clic a
   WhatsApp y TikTok Spark Ads quedan para ADRs siguientes.

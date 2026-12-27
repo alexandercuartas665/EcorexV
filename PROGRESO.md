@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.contenido: reconectar conserva la pausa + Instagram promocionado con la app en Live (ADR-0265)
+
+- Rama feat/marketing-anuncios-reconectar (desde main v0.16.533): reconectar una cuenta publicitaria solo quita la pausa
+  si fue por acceso (token/permisos); pausa manual, por cuenta deshabilitada o por tope del mes se conserva. Sin migracion.
+- App de Meta ECOREX Publicaciones publicada (Live) con las URLs de privacidad y eliminacion de datos de produccion.
+- Prueba real en la copia local: la promocion de Instagram ya se crea en Meta EN PAUSA (antes fallaba por app en
+  desarrollo, subcodigo 1885183); descartada sin gasto. El token de Graph Explorer vencio en horas y pauso la cuenta.
+
 ## 2026-12-27 - ECOREX.desarrollo: v0.16.533, integra los topes de gasto obligatorios en anuncios (ADR-0265)
 
 - Integrada `feat/marketing-anuncios-topes` (a7b4f0ad) sobre v0.16.532. Sin migracion.

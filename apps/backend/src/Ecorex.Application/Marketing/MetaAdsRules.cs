@@ -551,6 +551,19 @@ public static class MetaAdsRules
     public static PublishErrorKind ClasificarError(int? code, int? subcode, int httpStatus)
         => code == 270 ? PublishErrorKind.Bloqueante : MetaErrorPolicy.Clasificar(code, subcode, httpStatus);
 
+    /// <summary>Marca en el motivo de pausa cuando la causa fue el acceso (token o permisos): reconectar la resuelve.</summary>
+    public const string MarcaPausaAcceso = "Falla de acceso a Meta (token o permisos): ";
+
+    /// <summary>Errores que se arreglan reconectando la cuenta: token vencido o revocado, sesion, permisos.</summary>
+    public static bool EsErrorDeAcceso(int? code) => code is 190 or 102 or 10 || code is >= 200 and <= 299;
+
+    /// <summary>
+    /// Decision del usuario (2026-12-27): reconectar una cuenta solo quita la pausa si la causa fue el acceso. Una pausa
+    /// manual, por cuenta deshabilitada o por tope del mes se conserva: reanudarla pide el permiso de aprobar.
+    /// </summary>
+    public static bool ReconectarQuitaPausa(string? motivoPausa)
+        => motivoPausa is not null && motivoPausa.Contains(MarcaPausaAcceso, StringComparison.Ordinal);
+
     /// <summary>Subcodigo de Meta: la publicacion se creo con una app en modo desarrollo y no se puede promocionar.</summary>
     public const int AppEnDesarrolloSubcode = 1885183;
 

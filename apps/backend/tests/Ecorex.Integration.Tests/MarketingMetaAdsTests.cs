@@ -260,6 +260,41 @@ public abstract class MarketingMetaAdsTestsBase
     }
 
     [Fact]
+    public async Task Reconectar_SoloQuitaLaPausaSiFueElAcceso()
+    {
+        var t = await SeedTenantAsync("Ads reconectar");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Advisor);
+        var graph = new FakeGraph();
+        graph.On(V("act_555"), _ => Ok(CuentaJson));
+        var conectar = new ConectarCuentaAdsManualRequest("act_555", AdsToken, null, null);
+
+        Guid id;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, Ahora);
+            Assert.True((await svc.ConectarCuentaManualAsync(conectar)).Ok);
+            id = Assert.Single(await svc.ListarCuentasAsync()).Id;
+            Assert.True((await svc.PausarCuentaAsync(id, null)).Ok);
+            // Pausa a mano: reconectar (solo pide Editar) no la quita; reanudar pide el permiso de aprobar.
+            Assert.True((await svc.ConectarCuentaManualAsync(conectar)).Ok);
+            Assert.True(Assert.Single(await svc.ListarCuentasAsync()).Pausada);
+        }
+
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var e = await ctx.MarketingAdAccounts.SingleAsync(x => x.Id == id);
+            e.PausedReason = "Pausada automaticamente el 2026-12-27 10:00. " + MetaAdsRules.MarcaPausaAcceso + "token vencido";
+            await ctx.SaveChangesAsync();
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, Ahora);
+            Assert.True((await svc.ConectarCuentaManualAsync(conectar)).Ok);
+            Assert.False(Assert.Single(await svc.ListarCuentasAsync()).Pausada);
+        }
+    }
+
+    [Fact]
     public async Task GastoDelMes_NoArrastraElMesAnterior()
     {
         var t = await SeedTenantAsync("Ads Mes");

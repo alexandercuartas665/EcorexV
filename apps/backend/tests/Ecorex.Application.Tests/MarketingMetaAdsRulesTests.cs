@@ -64,6 +64,19 @@ public sealed class MarketingMetaAdsRulesTests
     }
 
     [Fact]
+    public void Reconectar_solo_quita_la_pausa_por_acceso()
+    {
+        Assert.True(MetaAdsRules.EsErrorDeAcceso(190));
+        Assert.True(MetaAdsRules.EsErrorDeAcceso(270));
+        Assert.False(MetaAdsRules.EsErrorDeAcceso(17));
+        Assert.False(MetaAdsRules.EsErrorDeAcceso(null));
+        Assert.True(MetaAdsRules.ReconectarQuitaPausa("Pausada automaticamente el 2026-12-27 10:00. " + MetaAdsRules.MarcaPausaAcceso + "x"));
+        Assert.False(MetaAdsRules.ReconectarQuitaPausa("Pausada a mano por Ana."));
+        Assert.False(MetaAdsRules.ReconectarQuitaPausa("Pausada automaticamente el 2026-12-27 10:00. Se alcanzo el tope del mes."));
+        Assert.False(MetaAdsRules.ReconectarQuitaPausa(null));
+    }
+
+    [Fact]
     public void Sin_los_dos_topes_no_se_promociona()
     {
         Assert.Equal(MetaAdsRules.SinTopes, MetaAdsRules.Validar(PiezaFb(), Cuenta(topeDia: null), Pedido(), Ahora));

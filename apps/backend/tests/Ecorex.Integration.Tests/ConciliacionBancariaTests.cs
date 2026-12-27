@@ -232,6 +232,25 @@ public sealed class ConciliacionBancariaTests(PostgresTenantIsolationFixture fix
     }
 
     [Fact]
+    public async Task ChequeDevuelto_LaEmpresaQueYaUsabaElModuloRecibeLaClase_YElClienteQuedaEnElComprobante()
+    {
+        var t = await TenantAsync("Cban Cheque");
+        var (aux, con, rep) = (await UsuarioAsync(t, "aux"), await UsuarioAsync(t, "con"), await UsuarioAsync(t, "rep"));
+        var cuenta = await CuentaAsync(t, aux, con, rep);
+        await using (var db = fixture.CreateContext(t))
+        {
+            await db.CbanClases.Where(k => k.Codigo == CbanClases.ChequeDevuelto).ExecuteDeleteAsync(); // como quedo una empresa sembrada antes
+        }
+        var id = await CargadaAsync(t, aux, cuenta);
+        var d = await Abrir(t, aux, id);
+        var salida = d.Renglones.First(r => r.DeLibros is null && r.DelBanco?.Valor < 0).Id;
+        Assert.Contains("Escriba el cliente", (await Op(t, aux, id, (s, v) => s.ClasificarAsync(id, v, [salida], CbanClases.ChequeDevuelto, null, null, null))).Error);
+        await BienOp(t, aux, id, (s, v) => s.ClasificarAsync(id, v, [salida], CbanClases.ChequeDevuelto, null, "EL ROBLE", "900123"));
+        var r = (await Abrir(t, aux, id)).Renglones.Single(z => z.Id == salida);
+        Assert.Equal((CbanClases.ChequeDevuelto, "EL ROBLE", "900123"), (r.ClaseCodigo, r.Tercero, r.Nit));
+    }
+
+    [Fact]
     public async Task ExtractoEnPdf_LaIaLee_LaPersonaCorrige_YElSaldoManda()
     {
         await CbanFabrica.ProveedorAsync(fixture);

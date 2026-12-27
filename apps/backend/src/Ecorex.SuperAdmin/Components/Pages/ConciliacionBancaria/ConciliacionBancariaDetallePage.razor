@@ -217,7 +217,7 @@ else
                 {
                     <div class="fld w6"><label>@(cruzar ? "Clase de la diferencia" : "Clase")</label><select class="mt-in cban-clase" @bind="_claseSel"><option value="">Elija...</option>@foreach (var g in _cfg!.Clases.Where(k => !cruzar || k.Tipo == CbanTipoClase.Ajuste).GroupBy(k => k.Tipo)) { <optgroup label="@(g.Key == CbanTipoClase.Esperar ? "Esperar al banco" : "Registrar en libros")">@foreach (var k in g) { <option value="@k.Codigo">@k.Nombre</option> }</optgroup> }</select></div>
                 }
-                @if (_claseSel == CbanClases.RecaudoCliente) { <div class="fld w3"><label>Cliente</label><input class="mt-in" @bind="_ter" /></div><div class="fld w3"><label>NIT</label><input class="mt-in" @bind="_nit" /></div> }
+                @if (CbanCatalogo.PideCliente(_claseSel)) { <div class="fld w3"><label>Cliente</label><input class="mt-in" @bind="_ter" /></div><div class="fld w3"><label>NIT</label><input class="mt-in" @bind="_nit" /></div> }
                 <div class="fld w6"><label>Observaci&#243;n</label><input class="mt-in" @bind="_motivo" /></div>
             </div>
         </Dialogo>
@@ -375,7 +375,7 @@ else
     private async Task ClaseOkAsync()
     {
         var ids = _c!.Renglones.Where(r => _sel.Contains(r.Id)).Select(r => r.Id).ToList();
-        if (await HacerAsync((s, v) => _clase == true ? s.CruzarAsync(Id, v, ids, _claseSel, _motivo) : s.ClasificarAsync(Id, v, ids, _claseSel, _motivo, _ter, _nit))) { _clase = null; _sel.Clear(); }
+        if (await HacerAsync((s, v) => _clase == true ? s.CruzarAsync(Id, v, ids, _claseSel, _motivo, _ter, _nit) : s.ClasificarAsync(Id, v, ids, _claseSel, _motivo, _ter, _nit))) { _clase = null; _sel.Clear(); }
     }
 
     private async Task BuscarAsync()

@@ -57,6 +57,16 @@ Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agreg
   El auxiliar contable sigue solo en Excel o CSV.
 - Migracion dual `CbanTareas`: una tabla y dos columnas en `cban_ajustes`. Solo agrega.
 
+## Cheque devuelto de un cliente (2026-12-26)
+
+- Clase sembrada `cheque_devuelto`: solo para dinero que el banco saco y no esta en libros. Vuelve a cargar la cartera
+  (130505, se cambia en Configuracion) a nombre del cliente. Sin nombre del cliente no se puede usar; el NIT se pide pero
+  puede ir vacio, igual que en el recaudo. Las empresas que ya usaban el modulo la reciben sola, sin migracion.
+- No se clasifica sola por la descripcion: el extracto no dice quien giro el cheque.
+- Al conciliar varios renglones con una diferencia, la pantalla pedia cliente y NIT pero no los guardaba. Ya se guardan, y
+  ahi tambien es obligatorio el cliente.
+- El caso no esta entre los 65 del manual: salio de la prueba con un PDF escaneado.
+
 ## Pendiente
 
 - Plan de cuotas de la tarjeta; unidades de la fiducia.

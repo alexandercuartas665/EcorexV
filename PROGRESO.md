@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-26 - ECOREX.conciliacion: PDF escaneado y cheque devuelto de un cliente (ADR-0263)
+
+- **PDF escaneado** (ficticio, solo imagen, torcido y con ruido): Gemini leyo bien los 21 movimientos y los dos saldos.
+  Conciliado completo en pantalla (CB-0004). Falta probar uno salido de un escaner real.
+- **Clase nueva "Cheque devuelto de cliente"**, elegida por el usuario: faltaba, y ningun caso del manual lo cubria. Exige el
+  cliente y pide el NIT; el comprobante vuelve a cargar su cartera a su nombre. Las empresas ya sembradas la reciben sola. Sin migracion.
+- **Arreglado de paso**: al conciliar renglones con una diferencia, el cliente y el NIT que pedia la pantalla se perdian.
+- **Pruebas**: Application 3056 (y aparte las 3 fotos locales del manual), SuperAdmin 430 y, en PostgreSQL,
+  las 8 del modulo (una nueva) y las 3 de `TenantIsolationTests`. En el navegador: sin cliente no deja; con cliente, el
+  comprobante sale a su nombre y queda en $ 0. **Sin repetir**, por el equipo saturado (tope de tiempo): los 65 casos y
+  otras 4 de aislamiento de otros modulos. Ningun caso concilia con las clases de cartera, que es lo que cambio.
+- **Siguiente**: que el usuario lo pruebe y el contador valide la cuenta. Sin integrar y sin desplegar.
+
 ## 2026-12-26 - ECOREX.conciliacion: rechazo del contador, tareas y extractos en PDF (ADR-0263, ola 3)
 
 - Pedido del usuario, despues de correr los 65 casos del manual contra el servicio real.

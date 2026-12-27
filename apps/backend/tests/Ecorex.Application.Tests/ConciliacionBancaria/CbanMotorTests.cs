@@ -36,6 +36,43 @@ public sealed class CbanMotorTests
     }
 
     [Fact]
+    public void ChequeDevuelto_PideElCliente_YElComprobanteSaleASuNombre()
+    {
+        var k = Cuenta(); var c = Conc(k); var m = Motor(c, k);
+        Cargar(m, c, CbanLado.Banco, 0, Mov(CbanLado.Banco, "2025-02-05", "CONSIGNACION CHEQUE", 500), Mov(CbanLado.Banco, "2025-02-07", "CHEQUE DEVUELTO FONDOS INSUFICIENTES", -500, "88"),
+            Mov(CbanLado.Banco, "2025-02-08", "CHEQUE DEVUELTO FONDOS INSUFICIENTES", -70, "89"));
+        Cargar(m, c, CbanLado.Libros, 0, Mov(CbanLado.Libros, "2025-02-05", "RECIBO DE CAJA", 500, "9", "CLIENTE UNO"));
+        m.AplicarReglas();
+        Guid Id(decimal v) => c.Renglones.Single(r => r.Movimientos.Count == 1 && CbanMotor.Dif(r) == v).Id;
+        Assert.All(c.Renglones.Where(r => r.Movimientos.Count == 1), r => Assert.Null(r.ClaseCodigo)); // la descripcion no dice quien lo giro
+        Assert.Contains("Escriba el cliente", m.Clasificar(Id(-500), CbanClases.ChequeDevuelto, null).Error);
+        Assert.True(m.Clasificar(Id(-500), CbanClases.ChequeDevuelto, null, "CLIENTE UNO", "900111").Ok);
+        Assert.True(m.Clasificar(Id(-70), CbanClases.ChequeDevuelto, null, "CLIENTE DOS", "900222").Ok);
+        Assert.True(m.ProponerAjustes(Seq()).Ok);
+        var a = Assert.Single(c.Comprobantes);
+        Assert.Equal([("CLIENTE DOS", "900222", 70m), ("CLIENTE UNO", "900111", 500m)],
+            a.Lineas.Where(l => l.CuentaContable == "130505").Select(l => (l.Tercero!, l.Nit!, l.Debito)).OrderBy(l => l.Item1, StringComparer.Ordinal));
+        Assert.Equal(570, a.Lineas.Single(l => l.CuentaContable == k.CuentaContable).Credito);
+        Assert.Equal(0, m.EstadoCuenta().PorExplicar);
+    }
+
+    [Fact]
+    public void ChequeDevuelto_NoSirveParaDineroQueEntra_NiAlConciliarSinCliente()
+    {
+        var k = Cuenta(); var c = Conc(k); var m = Motor(c, k);
+        Cargar(m, c, CbanLado.Banco, 0, Mov(CbanLado.Banco, "2025-02-05", "ABONO", 300), Mov(CbanLado.Banco, "2025-02-07", "CHEQUE DEVUELTO", -500));
+        Cargar(m, c, CbanLado.Libros, 0, Mov(CbanLado.Libros, "2025-02-05", "NOTA", 300 - 1, "9"));
+        Guid Id(string d) => c.Renglones.Single(r => r.Movimientos.Any(z => z.Descripcion == d)).Id;
+        Assert.Contains("sac\u00f3", m.Clasificar(Id("ABONO"), CbanClases.ChequeDevuelto, null, "CLIENTE").Error);
+        Guid[] ids = [Id("ABONO"), Id("CHEQUE DEVUELTO")];
+        Assert.Contains("Escriba el cliente", m.Cruzar(ids, CbanClases.ChequeDevuelto, null).Error);
+        Assert.True(m.Cruzar(ids, CbanClases.ChequeDevuelto, null, tercero: "CLIENTE", nit: "900").Ok);
+        Assert.True(m.ProponerAjustes(Seq()).Ok);
+        var l = c.Comprobantes.Single().Lineas.Single(z => z.CuentaContable == "130505");
+        Assert.Equal(("CLIENTE", "900", 200m), (l.Tercero, l.Nit, l.Debito));
+    }
+
+    [Fact]
     public void Flujo_NadieRevisaLoSuyo_YElMesSiguienteAbreConElCierre()
     {
         var (m, c, k) = Mes();

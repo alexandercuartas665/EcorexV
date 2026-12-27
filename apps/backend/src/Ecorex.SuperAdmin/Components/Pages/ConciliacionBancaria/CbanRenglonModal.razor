@@ -17,7 +17,7 @@
             <div class="form-sec" style="margin-top:12px;"><div class="form-sec-h"><h5>Clase</h5></div>
                 <div class="fgrid">
                     <div class="fld w6"><select class="mt-in cban-r-clase" @bind="_clase"><option value="">Elija...</option>@foreach (var g in Cfg.Clases.GroupBy(k => k.Tipo)) { <optgroup label="@(g.Key == CbanTipoClase.Esperar ? "Esperar al banco" : "Registrar en libros")">@foreach (var k in g) { <option value="@k.Codigo">@k.Nombre</option> }</optgroup> }</select></div>
-                    @if (_clase == CbanClases.RecaudoCliente) { <div class="fld w3"><input class="mt-in" placeholder="Cliente" @bind="_ter" /></div><div class="fld w3"><input class="mt-in" placeholder="NIT" @bind="_nit" /></div> }
+                    @if (CbanCatalogo.PideCliente(_clase)) { <div class="fld w3"><input class="mt-in" placeholder="Cliente" @bind="_ter" /></div><div class="fld w3"><input class="mt-in" placeholder="NIT" @bind="_nit" /></div> }
                     <div class="fld w3"><button class="mt-btn mt-btn-primary cban-r-clasificar" @onclick="() => Hacer.InvokeAsync((s, v) => s.ClasificarAsync(C.Id, v, [R.Id], _clase, _obs, _ter, _nit))">Clasificar</button></div>
                 </div></div>
         }

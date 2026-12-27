@@ -261,7 +261,7 @@ public sealed partial class CbanMotor(CbanContexto x)
 
     // ------------------------------------------ Trabajo de una persona ------------------------------------------
 
-    public CbanResult Cruzar(IReadOnlyList<Guid> ids, string? clase, string? observacion, CbanMetodo metodo = CbanMetodo.Persona, string? regla = null)
+    public CbanResult Cruzar(IReadOnlyList<Guid> ids, string? clase, string? observacion, CbanMetodo metodo = CbanMetodo.Persona, string? regla = null, string? tercero = null, string? nit = null)
     {
         var rs = ids.Distinct().Select(Renglon).OfType<CbanRenglon>().ToList();
         if (rs.Count < 2) { return CbanResult.Mal("Marque por lo menos dos renglones para conciliar."); }
@@ -270,8 +270,10 @@ public sealed partial class CbanMotor(CbanContexto x)
         var dif = rs.Sum(Dif);
         if (dif != 0 && Clase(clase) is null) { return CbanResult.Mal($"Los valores no son iguales: queda una diferencia de {P(dif)}. Elija la clase de la diferencia para poder unirlos."); }
         if (dif != 0 && Clase(clase)!.Tipo != CbanTipoClase.Ajuste) { return CbanResult.Mal("La clase de una diferencia debe ser de las que se registran en libros."); }
+        if (dif != 0 && FaltaCliente(Clase(clase)!, dif, rs.SelectMany(z => z.Movimientos), tercero) is { } falta) { return CbanResult.Mal(falta); }
         var r = Unir(rs, dif != 0 ? CbanEstadoRenglon.ConDiferencia : CbanEstadoRenglon.Conciliado, metodo, regla);
         r.ClaseCodigo = dif != 0 ? clase : null;
+        if (dif != 0 && PideCliente(clase)) { r.Tercero = Vacio(tercero); r.Nit = Vacio(nit); }
         r.Observacion = Vacio(observacion) ?? r.Observacion;
         Anotar($"Concili\u00f3 el rengl\u00f3n {r.Numero}" + (metodo == CbanMetodo.BusquedaAvanzada ? " con una b\u00fasqueda avanzada" : ""), observacion, r.Id);
         return CbanResult.Bien("Rengl\u00f3n conciliado.", r.Id);
@@ -304,7 +306,7 @@ public sealed partial class CbanMotor(CbanContexto x)
         if (k.Codigo == CbanClases.ChequeGirado && l > 0) { return CbanResult.Mal("Un cheque girado es una salida de dinero y este rengl\u00f3n es una entrada."); }
         if (k.Codigo == CbanClases.ConsignacionTransito && l < 0) { return CbanResult.Mal("Una consignaci\u00f3n en tr\u00e1nsito es una entrada de dinero y este rengl\u00f3n es una salida."); }
         if (k.Codigo is CbanClases.SinIdentificar or CbanClases.RecaudoCliente && Dif(r) <= 0) { return CbanResult.Mal($"La clase {k.Nombre} es para dinero que entr\u00f3 al banco y no est\u00e1 en libros."); }
-        if (k.Codigo == CbanClases.RecaudoCliente && Vacio(tercero) is null && !r.Movimientos.Any(m => Vacio(m.Tercero) is not null)) { return CbanResult.Mal("Escriba el cliente: el comprobante lo necesita en cartera."); }
+        if (FaltaCliente(k, Dif(r), r.Movimientos, tercero) is { } falta) { return CbanResult.Mal(falta); }
         if (r.ClaseCodigo != k.Codigo) { r.PartesJson = null; }
         r.ClaseCodigo = k.Codigo;
         r.Observacion = Vacio(observacion) ?? r.Observacion;
@@ -314,6 +316,11 @@ public sealed partial class CbanMotor(CbanContexto x)
         Anotar($"Clasific\u00f3 el rengl\u00f3n {r.Numero} como {k.Nombre}", observacion, r.Id);
         return CbanResult.Bien("Rengl\u00f3n clasificado.", r.Id);
     }
+
+    /// <summary>Lo que impide usar una clase de cartera: el signo del cheque devuelto o no saber quien es el cliente.</summary>
+    private static string? FaltaCliente(CbanClase k, decimal dif, IEnumerable<CbanMovimiento> ms, string? tercero)
+        => k.Codigo == CbanClases.ChequeDevuelto && dif >= 0 ? $"La clase {k.Nombre} es para dinero que el banco sac\u00f3 y no est\u00e1 en libros."
+        : PideCliente(k.Codigo) && Vacio(tercero) is null && !ms.Any(m => Vacio(m.Tercero) is not null) ? "Escriba el cliente: el comprobante lo necesita en cartera." : null;
 
     // ------------------------------------------ Reparto en varias cuentas ------------------------------------------
 

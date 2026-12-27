@@ -27,7 +27,7 @@ public interface IConciliacionBancariaService
     Task<CbanResult> AplicarReglasAsync(Guid id, long version, bool desdeCero, CancellationToken ct = default);
     Task<IReadOnlyList<CbanPropuesta>> ProponerAsync(Guid id, CancellationToken ct = default);
     Task<CbanResult> ConfirmarAsync(Guid id, long version, IReadOnlyList<CbanPropuesta> marcadas, CancellationToken ct = default);
-    Task<CbanResult> CruzarAsync(Guid id, long version, IReadOnlyList<Guid> renglones, string? clase, string? observacion, CancellationToken ct = default);
+    Task<CbanResult> CruzarAsync(Guid id, long version, IReadOnlyList<Guid> renglones, string? clase, string? observacion, string? tercero = null, string? nit = null, CancellationToken ct = default);
     Task<CbanResult> DeshacerAsync(Guid id, long version, Guid renglon, string motivo, CancellationToken ct = default);
     Task<CbanResult> ClasificarAsync(Guid id, long version, IReadOnlyList<Guid> renglones, string? clase, string? observacion, string? tercero, string? nit, CancellationToken ct = default);
     Task<CbanResult> RepartirAsync(Guid id, long version, IReadOnlyDictionary<Guid, IReadOnlyDictionary<string, decimal?>> valores, CancellationToken ct = default);
@@ -254,8 +254,8 @@ public sealed class ConciliacionBancariaService(IApplicationDbContext db, ITenan
         return ps.Count == 0 ? CbanResult.Mal("Esas propuestas ya no aplican. Busque de nuevo.") : a.Motor.Confirmar(ps);
     }, ct);
 
-    public Task<CbanResult> CruzarAsync(Guid id, long version, IReadOnlyList<Guid> renglones, string? clase, string? observacion, CancellationToken ct = default)
-        => OperarAsync(id, version, true, a => a.Motor.Cruzar(renglones, clase, observacion), ct);
+    public Task<CbanResult> CruzarAsync(Guid id, long version, IReadOnlyList<Guid> renglones, string? clase, string? observacion, string? tercero = null, string? nit = null, CancellationToken ct = default)
+        => OperarAsync(id, version, true, a => a.Motor.Cruzar(renglones, clase, observacion, tercero: tercero, nit: nit), ct);
 
     public Task<CbanResult> DeshacerAsync(Guid id, long version, Guid renglon, string motivo, CancellationToken ct = default)
         => OperarAsync(id, version, true, a => a.Motor.Deshacer(renglon, motivo), ct);

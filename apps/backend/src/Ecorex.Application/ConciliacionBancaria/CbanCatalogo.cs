@@ -14,7 +14,7 @@ public static class CbanClases
         PagoCredito = "pago_credito", Seguro = "seguro", SinIdentificar = "consignacion_sin_identificar", RecaudoCliente = "recaudo_cliente",
         ErrorLibros = "error_libros", ChequeVencido = "cheque_vencido", Datafono = "descuento_datafono", CompraTransito = "compra_transito",
         GiroCamino = "giro_camino", InteresesTarjeta = "intereses_tarjeta", CompraLegalizar = "compra_legalizar",
-        Rendimiento = "rendimiento", RetencionFuente = "retencion_fuente";
+        Rendimiento = "rendimiento", RetencionFuente = "retencion_fuente", ChequeDevuelto = "cheque_devuelto";
 }
 
 /// <summary>Definicion fija de una regla de cruce o de una busqueda avanzada (lo ajustable vive en CbanRegla).</summary>
@@ -76,7 +76,11 @@ public static partial class CbanCatalogo
         (CbanClases.CompraLegalizar, "Compra por legalizar", CbanTipoClase.Ajuste, "133095", "Anticipos por legalizar"),
         (CbanClases.Rendimiento, "Rendimiento de inversi\u00f3n", CbanTipoClase.Ajuste, "421005", "Rendimientos financieros"),
         (CbanClases.RetencionFuente, "Retenci\u00f3n en la fuente", CbanTipoClase.Ajuste, "135515", "Retenci\u00f3n en la fuente a favor"),
+        (CbanClases.ChequeDevuelto, "Cheque devuelto de cliente", CbanTipoClase.Ajuste, "130505", "Clientes"),
     ];
+
+    /// <summary>Clases que mueven la cartera de un cliente: hay que decir quien es, o el comprobante sale a nombre del banco.</summary>
+    public static bool PideCliente(string? clase) => clase is CbanClases.RecaudoCliente or CbanClases.ChequeDevuelto;
 
     /// <summary>Clases que van juntas en el comprobante "Gastos bancarios del mes".</summary>
     public static readonly IReadOnlySet<string> Gastos = new HashSet<string>(StringComparer.Ordinal)

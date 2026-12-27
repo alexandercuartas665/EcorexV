@@ -8,10 +8,14 @@ namespace Ecorex.Application.PreciosTransferencia;
 
 /// <summary>
 /// Encargos ficticios de la maqueta para recorrer los casos del manual. Solo se carga en desarrollo (ECOREX_PT_EJEMPLOS) y
-/// necesita los parametros de 2024 y 2025 aprobados. Idempotente por NIT y codigo. La correccion ENC-24-012 llega con su entrega.
+/// necesita los parametros de 2024 y 2025 aprobados. Idempotente por NIT y codigo. Se reconocen para borrarlos por los NIT
+/// 999000001 a 999000012, el correo contacto@NIT.test y la nota "Encargo de ejemplo con datos ficticios". La correccion ENC-24-012 llega con su entrega.
 /// </summary>
 public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, ITerceroService terceros, IPtEncargosService encargos, IPtReloj reloj)
 {
+    /// <summary>Unica empresa donde el arranque carga los ejemplos.</summary>
+    public static readonly Guid EmpresaDemostracion = new("01900000-0000-7000-a000-000000000001");
+
     private const decimal MM = 1_000_000m;
 
     private sealed record V(string Nombre, string Pais, int Tipo, string? TaxId, string Ciudad);

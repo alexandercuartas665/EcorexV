@@ -129,7 +129,8 @@ public static class PtSujecion
     {
         if (p.Uvt <= 0) { throw new ArgumentOutOfRangeException(nameof(p), "La UVT del ano debe ser mayor que cero."); }
 
-        // RN-PT-13: los tipos 61 a 63 no entran al calculo.
+        // RN-PT-13: los tipos 61 a 63 no entran al calculo. Por validar con la firma si con JNC obligan a declarar (ADR-0266);
+        // este filtro es el unico sitio que lo decide.
         var ops = c.Operaciones
             .Select(o => (Op: o, Tipo: Tipo(o.Tipo) ?? throw new ArgumentException($"Tipo de operacion desconocido: {o.Tipo}.", nameof(c))))
             .Where(x => x.Tipo.Naturaleza != PtNaturaleza.NoReflejada)
@@ -194,6 +195,7 @@ public static class PtSujecion
             var uvt = total / p.Uvt;
             var jnc = lista.Where(EsJnc).Sum(Base) / p.Uvt;
             var sinPrincipal = t.EsPrestamo ? lista.Count(o => o.Principal is not > 0) : 0;
+            // Por validar con la firma: que tope usa quien solo declara por JNC (ADR-0266). Las cifras salen de los parametros.
             var doc = di && (uvt > p.TipoOperacion || jnc > p.Jnc);
             var incompleta = !doc && sinPrincipal > 0;
             var motivo = incompleta ? $"Falta el principal de {sinPrincipal} pr\u00e9stamo(s): con ese dato en blanco no se puede concluir"

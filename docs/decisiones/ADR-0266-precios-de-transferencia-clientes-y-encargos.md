@@ -25,7 +25,18 @@ gravable, y saber que obligaciones tiene, por que y cuando vencen.
    queda y el otro se conserva con la referencia. Nunca se propone unir por nombre.
 8. **Concurrencia**: todo cambio del encargo o de su detalle sube su version y anota la bitacora, que solo se agrega.
 9. **Ayudas solo de desarrollo**: `ECOREX_PT_FECHA` simula la fecha del modulo y `ECOREX_PT_EJEMPLOS=<TenantId>` carga los
-   encargos ficticios de la maqueta. Fuera de Development se ignoran.
+   encargos ficticios de la maqueta, solo en la Empresa de demostracion. Se compilan solo en Debug y ademas exigen
+   Development: el binario Release no las contiene, asi que ninguna configuracion las prende en produccion.
+10. **Una tarea y un flujo por obligacion**, y las programaciones viven en el modulo, no en "Programar actividad" (000889).
+
+## Por validar con la firma
+
+El usuario decidio seguir la maqueta mientras la firma confirma estas dos diferencias con el requerimiento:
+
+- **Tope de quien declara solo por jurisdicciones no cooperantes.** Requerimiento: solo 10.000 UVT. Maqueta: tambien 45.000.
+- **Tipos 61 a 63 con una jurisdiccion no cooperante.** Requerimiento: obligan a declarar. Maqueta: no entran al calculo.
+
+Los topes salen de los parametros del ano y cada regla se decide en un solo punto de `PtSujecion`.
 
 ## Consecuencias
 

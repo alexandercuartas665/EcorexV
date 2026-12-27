@@ -425,11 +425,14 @@ builder.Services.AddRateLimiter(o =>
     });
 });
 
-// ADR-0266: fecha simulada del modulo de Precios de Transferencia, solo en desarrollo (ECOREX_PT_FECHA=2026-07-15).
+#if DEBUG
+// ADR-0266: fecha simulada del modulo de Precios de Transferencia, solo en desarrollo
+// (ECOREX_PT_FECHA=2026-07-15). No existe en Release: ninguna configuracion la prende en produccion.
 if (builder.Environment.IsDevelopment() && DateOnly.TryParseExact(Environment.GetEnvironmentVariable("ECOREX_PT_FECHA"), "yyyy-MM-dd", out var ptFecha))
 {
     builder.Services.AddSingleton(new Ecorex.Application.PreciosTransferencia.PtFechaSimulada(ptFecha));
 }
+#endif
 
 var app = builder.Build();
 
@@ -790,14 +793,18 @@ if (Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_MENU_PT"), out var 
     app.Logger.LogWarning("[menu-pt] seccion Precios de Transferencia asegurada para el tenant {TenantId}", ptTenantId);
 }
 
-// ADR-0266: encargos ficticios de la maqueta en UNA empresa, solo en desarrollo (ECOREX_PT_EJEMPLOS=<TenantId>). Idempotente.
-if (app.Environment.IsDevelopment() && Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_PT_EJEMPLOS"), out var ptEjemplosTenant))
+#if DEBUG
+// ADR-0266: encargos ficticios de la maqueta solo en la Empresa de demostracion y solo en desarrollo
+// (ECOREX_PT_EJEMPLOS=<TenantId>). No existe en Release. Idempotente.
+if (app.Environment.IsDevelopment() && Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_PT_EJEMPLOS"), out var ptEjemplosTenant)
+    && ptEjemplosTenant == Ecorex.Application.PreciosTransferencia.PtEjemplos.EmpresaDemostracion)
 {
     using var ambient = AmbientTenantContext.Begin(ptEjemplosTenant, Guid.Empty);
     using var scope = app.Services.CreateScope();
     var r = await scope.ServiceProvider.GetRequiredService<Ecorex.Application.PreciosTransferencia.PtEjemplos>().CargarAsync();
     app.Logger.LogWarning("[pt-ejemplos] {Mensaje}", r.Mensaje);
 }
+#endif
 
 // Reorg del menu de Inventarios: los 5 catalogos pasan a un solo item "Configuracion"
 // (ECOREX_MENU_INVENTARIO=true). Idempotente. Existe porque la reconciliacion completa del menu

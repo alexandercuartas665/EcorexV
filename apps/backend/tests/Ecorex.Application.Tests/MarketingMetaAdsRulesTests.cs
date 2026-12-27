@@ -249,5 +249,7 @@ public sealed class MarketingMetaAdsRulesTests
         Assert.Equal(PublishErrorKind.Transitorio, MetaAdsRules.ClasificarError(80004, null, 400));
         Assert.Equal(PublishErrorKind.Contenido, MetaAdsRules.ClasificarError(100, 1487390, 400));
         Assert.Contains("ads_management", MetaAdsRules.ExplicarError(new MetaResult(false, 400, null, 270, null, "no access")));
+        // Visto en la prueba real: publicacion de Instagram hecha con la app en modo desarrollo.
+        Assert.Contains("modo Live", MetaAdsRules.ExplicarError(new MetaResult(false, 400, null, 100, MetaAdsRules.AppEnDesarrolloSubcode, "dev mode")));
     }
 }

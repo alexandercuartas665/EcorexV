@@ -546,6 +546,9 @@ public static class MetaAdsRules
     public static PublishErrorKind ClasificarError(int? code, int? subcode, int httpStatus)
         => code == 270 ? PublishErrorKind.Bloqueante : MetaErrorPolicy.Clasificar(code, subcode, httpStatus);
 
+    /// <summary>Subcodigo de Meta: la publicacion se creo con una app en modo desarrollo y no se puede promocionar.</summary>
+    public const int AppEnDesarrolloSubcode = 1885183;
+
     /// <summary>Mensaje para el usuario ante un error de Meta en anuncios.</summary>
     public static string ExplicarError(MetaResult r)
     {
@@ -554,6 +557,8 @@ public static class MetaAdsRules
         {
             270 => "La app de Meta aun no tiene acceso a anuncios para esta cuenta (permiso ads_management o revision de Meta pendiente). ",
             190 => "El acceso a la cuenta publicitaria vencio o se revoco: reconectala. ",
+            // Publicacion hecha con una app de Meta en modo desarrollo (visto con Instagram en la prueba real de BITCODE).
+            _ when r.ErrorSubcode == AppEnDesarrolloSubcode => "Meta no deja promocionar una publicacion hecha con una app en modo desarrollo: hay que publicar la app de Meta (modo Live). ",
             _ when kind == PublishErrorKind.Transitorio => "Meta no respondio o pidio bajar el ritmo; intenta de nuevo en unos minutos. ",
             _ => string.Empty
         };

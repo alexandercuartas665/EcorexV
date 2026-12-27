@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.contenido: prueba real de publicidad en Meta con BITCODE (ADR-0265)
+
+- En Meta: caso de uso de anuncios agregado a la app ECOREX Publicaciones (ads_management, ads_read, pages_manage_ads
+  listos para prueba) y los mismos permisos sumados a la configuracion de Facebook Login for Business.
+- Cuenta publicitaria nueva "BITCODE Ads" en el portafolio de la app (el de la pagina solo da acceso parcial). Meta la
+  reporta en USD. El usuario puso el medio de pago y genero el token; se conecto en la BD copia `ecorex_anuncios`.
+- Resultado: diagnostico correcto; promocion de Facebook creada en Meta en pausa por los 4 pasos y luego descartada.
+  Instagram fallo: Meta no promociona publicaciones hechas con una app en modo desarrollo (subcodigo 1885183); hay que
+  publicar la app. Se agrego ese mensaje y se corrigio el boton que decia "Creando..." mientras simulaba.
+- Paginas publicas nuevas `/privacidad` y `/eliminacion-de-datos` (sin login): Meta las pide para publicar la app en Live.
+  Al desplegar: ponerlas en la configuracion basica de la app de Meta y publicarla.
+- Siguiente: entregar la rama a ECOREX.desarrollo (lleva migracion AddMarketingAds). Nada se activo ni gasto dinero.
+
 ## 2026-12-26 - ECOREX.contenido: publicidad pagada en Meta desde el Estudio de contenido (ADR-0265, rama feat/marketing-anuncios-meta)
 
 - Pedido del usuario: promocionar con pago en Facebook e Instagram lo que ya se publico, sin salir de ECOREX.

@@ -61,5 +61,12 @@ Hechos de la Marketing API de Meta (documentacion v27.0, verificados 2026-12-26)
   usa Facebook Login for Business). Para clientes externos: App Review + Full access.
 - Las pruebas E2E crean todo en pausa. Activar una campana real (gasta dinero) requiere el OK explicito del usuario
   y un monto acordado.
-- Pendiente: probar el creativo de Instagram con una cuenta real; clientes potenciales (`leads_retrieval`), clic a
+- Prueba real con BITCODE (2026-12-27, cuenta publicitaria nueva "BITCODE Ads", USD): diagnostico correcto (cuenta activa,
+  medio de pago, acceso a la Marketing API) y la promocion de **Facebook** se creo en Meta por los 4 pasos, todo en
+  pausa; luego se descarto (archivada). La de **Instagram** fallo en el creativo con el subcodigo 1885183: Meta no deja
+  promocionar una publicacion hecha con una app en **modo desarrollo**. Para promocionar en Instagram lo publicado desde
+  ECOREX hay que publicar la app de Meta (modo Live). ECOREX ahora lo explica con ese texto.
+- Paginas publicas sin login `/privacidad` y `/eliminacion-de-datos` (contacto soporte@bitcode.com.co): Meta las exige
+  para publicar la app (URL de politica de privacidad e instrucciones de eliminacion de datos); sirven tambien a TikTok.
+- Pendiente: repetir el creativo de Instagram con la app publicada; clientes potenciales (`leads_retrieval`), clic a
   WhatsApp y TikTok Spark Ads quedan para ADRs siguientes.

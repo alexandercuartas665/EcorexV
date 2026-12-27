@@ -269,7 +269,7 @@ else
                 <span class="mk-muted" style="flex:1;font-size:12px;">Se crea en pausa: no gasta hasta que se apruebe.</span>
                 <button class="btn btn-sm btn-outline-secondary" @onclick="CerrarForm">Cancelar</button>
                 <button class="btn btn-sm btn-outline-primary" disabled="@(_busy || PubElegida is null)" @onclick="SimularAsync">Simular</button>
-                <button class="btn btn-sm btn-primary" disabled="@(_busy || PubElegida is null)" @onclick="CrearAsync">@(_busy ? "Creando..." : "Crear en pausa")</button>
+                <button class="btn btn-sm btn-primary" disabled="@(_busy || PubElegida is null)" @onclick="CrearAsync">@(_creando ? "Creando..." : "Crear en pausa")</button>
             </div>
         </div>
     </div>
@@ -336,6 +336,7 @@ else
 
     private bool _cargando = true;
     private bool _busy;
+    private bool _creando;
     private bool _sincronizando;
     private Guid? _promoAtendida;
     private List<MetaAdAccountDto> _cuentas = new();
@@ -595,6 +596,7 @@ else
         var req = ArmarPedido();
         if (req is null) { return; }
         _busy = true;
+        _creando = true;
         try
         {
             var r = await Run(s => s.CrearAsync(req));
@@ -611,6 +613,7 @@ else
         finally
         {
             _busy = false;
+            _creando = false;
         }
     }
 

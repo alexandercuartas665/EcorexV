@@ -204,8 +204,13 @@ public static class MetaAdsRules
     {
         if (cuenta.Pausada) { return "La cuenta publicitaria esta pausada en ECOREX. Reanudala primero."; }
         if (cuenta.EstadoCuenta != 1) { return "Meta dice que la cuenta publicitaria no esta activa: " + DescribirEstadoCuenta(cuenta.EstadoCuenta) + "."; }
+        // Decision del usuario (2026-12-27): sin los dos topes de la empresa no se crea ni se activa nada.
+        if (cuenta.TopeDiarioMax is null || cuenta.TopeMensual is null) { return SinTopes; }
         return null;
     }
+
+    /// <summary>Mensaje cuando la cuenta aun no tiene los topes de gasto (por dia y del mes).</summary>
+    public const string SinTopes = "Esta cuenta publicitaria aun no tiene topes de gasto. Quien aprueba promociones debe ponerlos en Conexiones -> Topes (maximo por dia y maximo del mes).";
 
     /// <summary>
     /// Aviso (no bloquea): Meta no reporto medio de pago. Puede ser un pago del negocio que la API no expone; si de

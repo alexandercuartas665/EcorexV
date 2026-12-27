@@ -203,7 +203,7 @@ else
         }
         <MarketingConexionesTikTok TenantId="TenantId" UserId="UserId" CanEdit="CanEdit" Tz="Tz"
                                    OnMensaje="m => OnMensaje.InvokeAsync(m)" OnCargadas="TikTokCargadas" />
-        <MarketingConexionesAds @ref="_ads" TenantId="TenantId" UserId="UserId" CanEdit="CanEdit" Tz="Tz" Paginas="_conexiones"
+        <MarketingConexionesAds @ref="_ads" TenantId="TenantId" UserId="UserId" CanEdit="CanEdit" CanApprove="CanApprove" Tz="Tz" Paginas="_conexiones"
                                 OnMensaje="m => OnMensaje.InvokeAsync(m)" OnCargadas="AdsCargadas" />
     </div>
 }
@@ -346,6 +346,7 @@ else
     [Parameter] public Guid TenantId { get; set; }
     [Parameter] public Guid UserId { get; set; }
     [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public bool CanApprove { get; set; }
     [Parameter] public TimeZoneInfo Tz { get; set; } = TimeZoneInfo.Utc;
     /// <summary>Nonce del boton OAuth (query ?elegir=): abre la seleccion de paginas.</summary>
     [Parameter] public string? Elegir { get; set; }

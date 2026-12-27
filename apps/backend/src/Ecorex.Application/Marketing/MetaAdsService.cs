@@ -153,6 +153,9 @@ public sealed class MetaAdsService : IMetaAdsService
             ? new("Acceso a anuncios", true, "La app puede leer y crear campanas en esta cuenta.")
             : new("Acceso a anuncios", false, MetaAdsRules.ExplicarError(lectura)));
 
+        var conTopes = c.TopeDiarioMax is not null && c.TopeMensual is not null;
+        checks.Add(new("Topes de gasto", true, conTopes ? "Puestos: se puede promocionar." : MetaAdsRules.SinTopes, Advertencia: !conTopes));
+
         c.LastValidatedAtUtc = _clock.GetUtcNow();
         try { await _db.SaveChangesAsync(ct); }
         catch (DbUpdateConcurrencyException) { /* el diagnostico no pisa un cambio simultaneo */ }

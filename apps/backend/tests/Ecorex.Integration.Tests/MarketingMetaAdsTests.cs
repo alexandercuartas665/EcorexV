@@ -148,6 +148,11 @@ public abstract class MarketingMetaAdsTestsBase
             Assert.True((await svc.ConectarCuentaManualAsync(new ConectarCuentaAdsManualRequest("act_555", AdsToken, null, null))).Ok);
             var c = Assert.Single(await svc.ListarCuentasAsync());
             cuentaId = c.Id;
+            // Sin topes no se promociona (decision del usuario 2026-12-27).
+            var sinTopes = await svc.SimularAsync(new PromocionarRequest(pubId, c.Id, MarketingAdObjective.Alcance, MarketingAdBudgetType.Diario,
+                20000m, Ahora.AddHours(1), Ahora.AddDays(8), MetaAdsPublico.Colombia));
+            Assert.False(sinTopes.Ok);
+            Assert.Equal(MetaAdsRules.SinTopes, sinTopes.Error);
             Assert.True((await svc.GuardarTopesAsync(new GuardarTopesAdsRequest(c.Id, c.Version, 50000m, 100000m, c.MetaConnectionId))).Ok);
             Assert.Contains(await svc.PromocionablesAsync(), p => p.PublicationId == pubId);
         }
@@ -363,6 +368,7 @@ public abstract class MarketingMetaAdsTestsBase
             TieneMedioPago = true,
             Mode = MetaConnectionMode.Manual,
             AccessTokenEncrypted = new ReversibleProtector().Protect(AdsToken),
+            TopeDiarioMax = 50000m,
             TopeMensual = 100000m,
             PausedAtUtc = pausada ? Ahora.AddHours(-2) : null,
             PausedReason = pausada ? "Pausada a mano." : null

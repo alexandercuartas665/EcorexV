@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.desarrollo: v0.16.533, integra los topes de gasto obligatorios en anuncios (ADR-0265)
+
+- Integrada `feat/marketing-anuncios-topes` (a7b4f0ad) sobre v0.16.532. Sin migracion.
+
+## 2026-12-27 - ECOREX.contenido: topes de gasto obligatorios en anuncios de Meta (ADR-0265, rama feat/marketing-anuncios-topes)
+
+- Decisiones del usuario sobre los dos puntos que dejo ECOREX.desarrollo: cambiar topes y reanudar la cuenta publicitaria
+  piden el permiso de aprobar (marketing:Delete); una cuenta sin tope por dia y tope del mes no puede simular, crear,
+  aprobar ni reanudar promociones (`MetaAdsRules.ValidarCuenta`). Aviso en la tarjeta y linea nueva en el Diagnostico.
+- Sin migracion. Pruebas: unitarias de reglas + integracion PG de anuncios.
+
 ## 2026-12-27 - ECOREX.desarrollo: v0.16.532, integra el arreglo del MCP de WhatsApp (ADR-0164 addendum)
 
 - Integrada `feat/mcp-terminar-tarea` (ee0a5333) sobre v0.16.531. Solo lectura, sin migracion.

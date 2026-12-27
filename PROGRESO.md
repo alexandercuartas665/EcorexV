@@ -2,6 +2,17 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.conciliacion: abril completo en pantalla y correccion del reparto (ADR-0263)
+
+- **Abril simulado de punta a punta** (CB-0005, archivos ficticios 9, 10 y 11): partida de marzo que se cobra, nomina en un
+  solo debito, datafono de tres dias, cuota de credito, pago registrado dos veces, giro devuelto y repetido, cobro repetido
+  del banco y recaudo sin registrar. 7 comprobantes, 7 iguales en el auxiliar ficticio y mes cerrado. Mayo (CB-0006) abrio
+  con $ 20.544.695,84 en banco, $ 21.784.695,84 en libros y 3 partidas, y cuadra. No reemplaza la validacion del contador.
+- **Error encontrado y arreglado**: con el reparto ya guardado desaparecia el boton, y si el contador rechazaba el comprobante
+  por un reparto malo no habia como cambiarlo. Ahora sale "Corregir reparto" con los valores guardados.
+- **Pruebas**: Application 3057 (una ampliada con el caso) y SuperAdmin 430. Integracion no se repitio: el motor no cambio.
+- **Siguiente**: prueba del usuario y validacion de las cuentas por el contador. Sin integrar y sin desplegar.
+
 ## 2026-12-27 - ECOREX.conciliacion: ciclo completo con contador y representante, y aviso del NIT del banco (ADR-0263)
 
 - **Ciclo completo simulado en pantalla** con los tres usuarios de prueba (CB-0004): envio, rechazo de dos comprobantes y

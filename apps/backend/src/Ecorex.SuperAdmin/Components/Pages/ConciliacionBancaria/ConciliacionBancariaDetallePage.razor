@@ -103,7 +103,7 @@ else
                 <button class="cd-tbtn cban-b-reglas" disabled="@(_busy || _c.Renglones.Count == 0)" @onclick="() => HacerAsync((s, v) => s.AplicarReglasAsync(Id, v, false))">@MttoSvg.I("bolt")Aplicar reglas</button>
                 <button class="cd-tbtn" disabled="@(_busy || _c.Renglones.Count == 0)" title="@("Deshace los cruces hechos por reglas y los vuelve a calcular. Lo que hizo una persona no cambia.")" @onclick="() => HacerAsync((s, v) => s.AplicarReglasAsync(Id, v, true))">@MttoSvg.I("repeat")Recalcular</button>
                 <button class="cd-tbtn cban-b-buscar" disabled="@(_busy || _c.Renglones.Count == 0)" @onclick="BuscarAsync">@MttoSvg.I("search")B&#250;squedas avanzadas</button>
-                @if (PorRepartir.Count > 0) { <button class="cd-tbtn cban-b-repartir" @onclick="AbrirRepartir">@MttoSvg.I("layers")Repartir valores (@PorRepartir.Count)</button> }
+                @if (Repartibles.Count > 0) { <button class="cd-tbtn cban-b-repartir" @onclick="AbrirRepartir">@MttoSvg.I("layers")@(PorRepartir.Count > 0 ? $"Repartir valores ({PorRepartir.Count})" : "Corregir reparto")</button> }
                 @if (_c.Cuenta.Tipo == CbanTipoCuenta.Dolares) { <button class="cd-tbtn" @onclick="AbrirTasas">@MttoSvg.I("dollar")Tasa de cambio</button> }
                 <span class="cd-spacer"></span>
                 @if (_sel.Count > 0)

@@ -74,6 +74,12 @@ Modelo: 14 tablas `cban_*` (migracion dual `AddConciliacionBancaria`, solo agreg
 - Escribir el NIT en la cuenta no cambia los comprobantes que ya salieron: hay que rechazarlos y proponerlos otra vez.
   Los renglones conservan su clasificacion, asi que no se repite ese trabajo.
 
+## Corregir un reparto (2026-12-27)
+
+- Los valores repartidos (cuota de credito y datafono) se pueden cambiar mientras el renglon no tenga comprobante. Si se
+  rechaza el comprobante, el renglon vuelve con lo que se habia escrito y se corrige con "Corregir reparto".
+- Un 0 en intereses se acepta: el sistema no sabe si la cuota los trae. Lo ve el contador al revisar.
+
 ## Pendiente
 
 - Plan de cuotas de la tarjeta; unidades de la fiducia.

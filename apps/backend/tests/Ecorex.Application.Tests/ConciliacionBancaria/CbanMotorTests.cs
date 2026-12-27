@@ -202,6 +202,14 @@ public sealed class CbanMotorTests
         Assert.Equal(50000, ls.Single(l => l.CuentaContable == k.CuentaContable).Credito);
         Assert.Equal(ls.Sum(l => l.Debito), ls.Sum(l => l.Credito));
         Assert.Equal(0, m.EstadoCuenta().PorExplicar);
+
+        // Si el comprobante se rechaza por un reparto malo, el renglon vuelve con sus valores y se pueden corregir.
+        Assert.True(m.Rechazar(c.Comprobantes.Single().Id, "La retencion no es esa").Ok);
+        Assert.Equal(15000, CbanMotor.Partes(m.Repartibles().Single())["rf"]);
+        Assert.True(m.Repartir(V(4000, 14000, 5000, 3000)).Ok);
+        Assert.True(m.ProponerAjustes(Seq()).Ok);
+        ls = c.Comprobantes.Single(a => a.Estado == CbanEstadoComprobante.Propuesto).Lineas;
+        Assert.Equal(24000, ls.Single(l => l.CuentaContable == "530515").Debito);
     }
 
     [Fact]

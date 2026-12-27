@@ -2,6 +2,20 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.desarrollo: v0.16.531, integra la publicidad pagada en Meta (ADR-0265)
+
+- Integrada `feat/marketing-anuncios-meta` (a57fc584, 01b315a7) sobre v0.16.530. Lleva la migracion dual `AddMarketingAds`
+  (solo agrega 3 tablas): respaldo de la BD antes de desplegar.
+- La revision encontro huecos en el **tope de gasto del mes** y se corrigieron en `MetaAdsService`:
+  1. El gasto de una promocion terminada se seguia sumando el mes siguiente (deja de sincronizarse y su `GastoMes` queda
+     congelado). Ahora solo cuentan cifras leidas en el mes en curso, en la zona de la empresa.
+  2. Con la cuenta pausada en ECOREX ya no se vigilaba el tope, aunque lo activo sigue gastando en Meta. Ahora se vigila
+     igual y se reintenta frenar lo que no se pudo pausar.
+  3. Si Meta activaba la campana pero la respuesta se perdia, quedaba "por aprobar" y gastando sin control. Ahora se manda
+     a pausar de nuevo, y no se descarta una promocion si Meta no confirma el archivado.
+- Pruebas nuevas en `MarketingMetaAdsTests`: cambio de mes, tope con cuenta pausada y activacion sin respuesta.
+- Siguiente: desplegar solo con OK del usuario. Despues, en la app de Meta, poner `/privacidad` y `/eliminacion-de-datos`.
+
 ## 2026-12-27 - ECOREX.contenido: prueba real de publicidad en Meta con BITCODE (ADR-0265)
 
 - En Meta: caso de uso de anuncios agregado a la app ECOREX Publicaciones (ads_management, ads_read, pages_manage_ads

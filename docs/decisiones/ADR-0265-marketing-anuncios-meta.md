@@ -36,6 +36,9 @@ Hechos de la Marketing API de Meta (documentacion v27.0, verificados 2026-12-26)
 2. **Controles de gasto de la empresa** por cuenta: maximo por dia en una promocion y maximo del mes. Si el gasto del
    mes (cifras de Meta) llega al tope, el worker pausa la cuenta en ECOREX, pausa en Meta las promociones activas y
    avisa a los administradores. Lo mismo si Meta deshabilita la cuenta o un error bloqueante (token, permisos).
+   El tope solo suma cifras leidas en el mes en curso (zona de la empresa) y se vigila **aunque la cuenta este pausada en
+   ECOREX**, porque esa pausa no detiene lo que ya corre en Meta. Si la activacion queda sin respuesta, se vuelve a
+   mandar la pausa.
    Sin medio de pago es solo **aviso** (la API no siempre expone el medio de pago del negocio).
 3. **Promocion = todo en pausa primero.** "Promocionar" valida (publicacion de FB/IG publicada, no historia; trafico
    solo si hay enlace; fechas; minimo de Meta; topes; publico), permite **Simular** (muestra las 4 llamadas sin

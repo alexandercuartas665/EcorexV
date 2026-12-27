@@ -249,10 +249,155 @@ public abstract class MarketingMetaAdsTestsBase
         }
     }
 
+    [Fact]
+    public async Task GastoDelMes_NoArrastraElMesAnterior()
+    {
+        var t = await SeedTenantAsync("Ads Mes");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Owner);
+        // Ultima lectura: 31 de diciembre 22:00 en Bogota (ya es enero en UTC).
+        var (cuentaId, _) = await SeedPromocionAsync(t, MarketingAdCampaignStatus.Finalizada, gastoMes: 120000m,
+            leidaUtc: new DateTimeOffset(2027, 1, 1, 3, 0, 0, TimeSpan.Zero));
+
+        await using var ctx = _fixture.CreateContext(t);
+        var graph = new FakeGraph();
+        var diciembre = await Ads(ctx, t, ana, graph, new DateTimeOffset(2027, 1, 1, 4, 0, 0, TimeSpan.Zero)).ListarCuentasAsync();
+        Assert.Equal(120000m, diciembre.Single(c => c.Id == cuentaId).GastoMes);
+        var enero = await Ads(ctx, t, ana, graph, new DateTimeOffset(2027, 1, 5, 15, 0, 0, TimeSpan.Zero)).ListarCuentasAsync();
+        Assert.Equal(0m, enero.Single(c => c.Id == cuentaId).GastoMes);
+    }
+
+    [Fact]
+    public async Task CuentaPausada_ElTopeDelMesSigueFrenandoLoActivo()
+    {
+        var t = await SeedTenantAsync("Ads Pausada");
+        await SeedUserAsync(t, "ana", TenantRole.Owner);
+        var (cuentaId, campId) = await SeedPromocionAsync(t, MarketingAdCampaignStatus.Activa, gastoMes: 10000m, leidaUtc: Ahora.AddHours(-1), pausada: true);
+        var graph = new FakeGraph();
+        graph.On(V("a1"), _ => Ok("""{"effective_status":"ACTIVE"}"""));
+        graph.On(V("c1"), _ => Ok("""{"success":true}"""));
+        var gasto = "50000";
+        graph.On(V("c1/insights"), _ => Ok($$"""{"data":[{"spend":"{{gasto}}","impressions":"9000","reach":"7000","clicks":"80"}]}"""));
+
+        // Sin pasar el tope, la promocion sigue: pausar la cuenta no toca lo que ya corre.
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            Assert.Equal(1, await AdsWorker(ctx, t, graph, Ahora).SyncDueForTenantAsync(Ahora));
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            Assert.Equal(MarketingAdCampaignStatus.Activa, (await ctx.MarketingAdCampaigns.SingleAsync(x => x.Id == campId)).Estado);
+        }
+
+        gasto = "120000";
+        var luego = Ahora.AddMinutes(31);
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            Assert.Equal(1, await AdsWorker(ctx, t, graph, luego).SyncDueForTenantAsync(luego));
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            Assert.Equal(MarketingAdCampaignStatus.Pausada, (await ctx.MarketingAdCampaigns.SingleAsync(x => x.Id == campId)).Estado);
+            Assert.Equal("Pausada a mano.", (await ctx.MarketingAdAccounts.SingleAsync(x => x.Id == cuentaId)).PausedReason);
+            Assert.Contains(await ctx.Notifications.ToListAsync(), n => n.Title.Contains("Tope de publicidad"));
+        }
+        Assert.Equal("PAUSED", Assert.Single(graph.Requests, r => r.Method == "POST").Fields!["status"]);
+    }
+
+    [Fact]
+    public async Task ActivacionSinRespuesta_VuelveAPausarYNoSeDescartaSinConfirmar()
+    {
+        var t = await SeedTenantAsync("Ads Corte");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Owner);
+        var (_, campId) = await SeedPromocionAsync(t, MarketingAdCampaignStatus.PendienteAprobacion, gastoMes: 0m, leidaUtc: null);
+        var graph = new FakeGraph();
+        graph.On(V("a1"), _ => Ok("""{"success":true}"""));
+        graph.On(V("s1"), _ => Ok("""{"success":true}"""));
+        // La activacion y el archivado de la campana se quedan sin respuesta (red); la pausa si responde.
+        graph.On(V("c1"), r => r.Fields!["status"] == "PAUSED" ? Ok("""{"success":true}""") : new MetaResult(false, 0, null, null, null, "sin respuesta"));
+
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, Ahora);
+            var version = (await ctx.MarketingAdCampaigns.AsNoTracking().SingleAsync(x => x.Id == campId)).Version;
+            Assert.False((await svc.AprobarYActivarAsync(campId, version)).Ok);
+        }
+        Assert.Equal(new[] { "ACTIVE", "PAUSED" }, graph.Requests.Where(r => r.Path == V("c1")).Select(r => r.Fields!["status"]));
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            Assert.False((await Ads(ctx, t, ana, graph, Ahora).DescartarAsync(campId)).Ok);
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var camp = await ctx.MarketingAdCampaigns.SingleAsync(x => x.Id == campId);
+            Assert.Equal(MarketingAdCampaignStatus.PendienteAprobacion, camp.Estado);
+        }
+    }
+
     // ================================================================== helpers
 
     private static MetaAdsService Ads(EcorexDbContext ctx, Guid tenantId, Usuario user, FakeGraph graph, DateTimeOffset ahora)
         => new(ctx, new TestTenantContext(tenantId, user.PlatformUserId), new ReversibleProtector(), graph, new FakeApp(null), new NoAudit(), new FixedClock(ahora));
+
+    /// <summary>Como el worker: con empresa y sin usuario.</summary>
+    private static MetaAdsService AdsWorker(EcorexDbContext ctx, Guid tenantId, FakeGraph graph, DateTimeOffset ahora)
+        => new(ctx, new TestTenantContext(tenantId), new ReversibleProtector(), graph, new FakeApp(null), new NoAudit(), new FixedClock(ahora));
+
+    /// <summary>Cuenta act_555 con tope del mes de 100.000 y una promocion completa en Meta (c1/s1/cr1/a1).</summary>
+    private async Task<(Guid CuentaId, Guid CampId)> SeedPromocionAsync(Guid tenantId, MarketingAdCampaignStatus estado, decimal gastoMes,
+        DateTimeOffset? leidaUtc, bool pausada = false)
+    {
+        var pubId = await SeedPublicacionAsync(tenantId);
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var cuenta = new MarketingAdAccount
+        {
+            TenantId = tenantId,
+            AdAccountId = "act_555",
+            Nombre = "Cuenta de prueba",
+            Moneda = "COP",
+            EstadoCuenta = 1,
+            TieneMedioPago = true,
+            Mode = MetaConnectionMode.Manual,
+            AccessTokenEncrypted = new ReversibleProtector().Protect(AdsToken),
+            TopeMensual = 100000m,
+            PausedAtUtc = pausada ? Ahora.AddHours(-2) : null,
+            PausedReason = pausada ? "Pausada a mano." : null
+        };
+        ctx.MarketingAdAccounts.Add(cuenta);
+        var camp = new MarketingAdCampaign
+        {
+            TenantId = tenantId,
+            PublicationId = pubId,
+            AdAccountRefId = cuenta.Id,
+            Nombre = "Promocion de prueba",
+            Objetivo = MarketingAdObjective.Alcance,
+            PresupuestoTipo = MarketingAdBudgetType.Diario,
+            Presupuesto = 20000m,
+            Moneda = "COP",
+            InicioUtc = Ahora.AddDays(-2),
+            FinUtc = Ahora.AddDays(20),
+            Publico = MetaAdsRules.PublicoAJson(MetaAdsPublico.Colombia),
+            Estado = estado,
+            ExternalCampaignId = "c1",
+            ExternalAdSetId = "s1",
+            ExternalCreativeId = "cr1",
+            ExternalAdId = "a1"
+        };
+        ctx.MarketingAdCampaigns.Add(camp);
+        if (leidaUtc is not null)
+        {
+            ctx.MarketingAdStats.Add(new MarketingAdStats
+            {
+                TenantId = tenantId,
+                AdCampaignId = camp.Id,
+                Gasto = gastoMes,
+                GastoMes = gastoMes,
+                ActualizadoAtUtc = leidaUtc,
+                IntentoAtUtc = leidaUtc.Value
+            });
+        }
+        await ctx.SaveChangesAsync();
+        return (cuenta.Id, camp.Id);
+    }
 
     private async Task<Guid> SeedTenantAsync(string name)
     {

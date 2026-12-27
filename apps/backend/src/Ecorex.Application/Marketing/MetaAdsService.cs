@@ -359,7 +359,15 @@ public sealed class MetaAdsService : IMetaAdsService
             var r = await EstadoEnMetaAsync(canal, extId, "ACTIVE", ct);
             if (!r.Ok)
             {
-                camp.Error = MarketingService.Clip($"No se pudo activar el {nombre}: {MetaAdsRules.ExplicarError(r)}", 1000);
+                var aviso = string.Empty;
+                if (extId == camp.ExternalCampaignId)
+                {
+                    // Un corte de red puede ocultar una activacion que Meta SI hizo: sigue "por aprobar" y nadie vigilaria
+                    // ese gasto. Se vuelve a pausar la campana.
+                    var freno = await EstadoEnMetaAsync(canal, extId, "PAUSED", ct);
+                    if (!freno.Ok) { aviso = " Tampoco se pudo confirmar que siga en pausa: revisala en el Administrador de anuncios de Meta."; }
+                }
+                camp.Error = MarketingService.Clip($"No se pudo activar el {nombre}: {MetaAdsRules.ExplicarError(r)}{aviso}", 1000);
                 await ManejarBloqueanteAsync(canal.Cuenta, r, ct);
                 await GuardarCampanaAsync(camp, ct);
                 return MarketingResult.Mal(camp.Error!);
@@ -373,7 +381,13 @@ public sealed class MetaAdsService : IMetaAdsService
         _audit.Write(_tenant.UserId ?? Guid.Empty, "meta-ad.approve", nameof(MarketingAdCampaign), camp.Id, previousValue: null,
             newValue: new { camp.Presupuesto, camp.PresupuestoTipo, camp.Moneda, camp.InicioUtc, camp.FinUtc, camp.ExternalCampaignId }, tenantId: camp.TenantId);
         var guardado = await GuardarCampanaAsync(camp, ct);
-        if (!guardado.Ok) { return guardado; }
+        if (!guardado.Ok)
+        {
+            // No quedo registrada como activa. Si otra persona la aprobo a la vez, ya esta vigilada; si no, se frena en Meta.
+            var activa = await _db.MarketingAdCampaigns.AsNoTracking().AnyAsync(x => x.Id == id && x.Estado == MarketingAdCampaignStatus.Activa, ct);
+            if (!activa) { await EstadoEnMetaAsync(canal, camp.ExternalCampaignId!, "PAUSED", ct); }
+            return guardado;
+        }
         await SincronizarUnaAsync(camp, canal, ct);
         return MarketingResult.Bien(camp.Id);
     }
@@ -451,8 +465,13 @@ public sealed class MetaAdsService : IMetaAdsService
             var (canal, _) = await ResolverCuentaAsync(camp.AdAccountRefId, ct);
             if (canal is not null)
             {
-                // Best-effort: la campana ya esta en pausa (no gasta); archivarla la saca de la vista en Meta.
-                await EstadoEnMetaAsync(canal, camp.ExternalCampaignId, "ARCHIVED", ct);
+                // La campana ya esta en pausa; archivarla la saca de la vista en Meta. Si Meta no respondio, no se descarta:
+                // al borrarla de ECOREX ya nadie la vigilaria.
+                var r = await EstadoEnMetaAsync(canal, camp.ExternalCampaignId, "ARCHIVED", ct);
+                if (!r.Ok && MetaAdsRules.ClasificarError(r.ErrorCode, r.ErrorSubcode, r.HttpStatus) == PublishErrorKind.Transitorio)
+                {
+                    return MarketingResult.Mal("Meta no archivo la promocion: " + MetaAdsRules.ExplicarError(r));
+                }
             }
         }
         camp.IsDeleted = true;
@@ -589,6 +608,7 @@ public sealed class MetaAdsService : IMetaAdsService
             _db.MarketingAdStats.Add(stats);
         }
         stats.IntentoAtUtc = ahora;
+        var esDeOtroMes = stats.ActualizadoAtUtc is null || stats.ActualizadoAtUtc < await InicioMesUtcAsync(ct);
         var total = await InsightsAsync(canal, camp.ExternalCampaignId!, "maximum", ct);
         var mes = await InsightsAsync(canal, camp.ExternalCampaignId!, "this_month", ct);
         if (total.Cifras is MetaAdsCifras t)
@@ -607,6 +627,7 @@ public sealed class MetaAdsService : IMetaAdsService
             stats.Error = MarketingService.Clip(total.Error, 500);
         }
         if (mes.Cifras is MetaAdsCifras m) { stats.GastoMes = m.Gasto; }
+        else if (esDeOtroMes) { stats.GastoMes = 0; } // el gasto guardado es de un mes anterior: el proximo ciclo trae el de este
 
         if (guardar)
         {
@@ -631,7 +652,21 @@ public sealed class MetaAdsService : IMetaAdsService
     private async Task RevisarCuentaAsync(MetaAdsCanal canal, CancellationToken ct)
     {
         var cuenta = canal.Cuenta;
-        if (cuenta.PausedAtUtc is not null) { return; }
+        if (cuenta.PausedAtUtc is not null)
+        {
+            // Pausar la cuenta en ECOREX no detiene lo que ya corre en Meta: el tope del mes se sigue vigilando, y tambien
+            // se reintenta frenar lo que no se pudo pausar cuando se alcanzo.
+            if (cuenta.TopeMensual is decimal limite && await GastoMesDeAsync(cuenta.Id, ct) is var gastado && gastado >= limite)
+            {
+                var frenadas = await DetenerActivasAsync(cuenta, canal, ct);
+                if (frenadas > 0)
+                {
+                    await AvisarAdminsAsync(cuenta.TenantId, $"Tope de publicidad alcanzado: {cuenta.Nombre}",
+                        $"Se alcanzo el tope del mes: {MetaAdsRules.Formato(gastado, cuenta.Moneda)} de {MetaAdsRules.Formato(limite, cuenta.Moneda)}. Se pausaron {frenadas} promocion(es) en Meta.", ct);
+                }
+            }
+            return;
+        }
 
         var info = await _graph.SendAsync(new MetaRequest("GET", MetaGraph.Path(canal.Version, cuenta.AdAccountId),
             new Dictionary<string, string> { ["fields"] = MetaAdsRules.CamposCuenta }, canal.Creds), ct);
@@ -648,7 +683,7 @@ public sealed class MetaAdsService : IMetaAdsService
         if (cuenta.TopeMensual is decimal tope)
         {
             // Las cifras de este ciclo ya se guardaron: se suma lo de la BD.
-            var gastoMes = (await GastoMesPorCuentaAsync(ct)).TryGetValue(cuenta.Id, out var g) ? g : 0m;
+            var gastoMes = await GastoMesDeAsync(cuenta.Id, ct);
             if (gastoMes >= tope)
             {
                 await PausarCuentaPorSistemaAsync(cuenta,
@@ -663,29 +698,37 @@ public sealed class MetaAdsService : IMetaAdsService
         var tz = await ZonaAsync(cuenta.TenantId, ct);
         cuenta.PausedAtUtc = ahora;
         cuenta.PausedReason = MarketingService.Clip($"Pausada automaticamente el {TimeZoneInfo.ConvertTime(ahora, tz):yyyy-MM-dd HH:mm}. {motivo}", 1000);
-        var detenidas = 0;
-        if (detenerCampanas && canal is not null)
-        {
-            var activas = await _db.MarketingAdCampaigns.Where(x => x.AdAccountRefId == cuenta.Id && x.Estado == MarketingAdCampaignStatus.Activa).ToListAsync(ct);
-            foreach (var c in activas.Where(c => c.ExternalCampaignId is not null))
-            {
-                var r = await EstadoEnMetaAsync(canal, c.ExternalCampaignId!, "PAUSED", ct);
-                if (r.Ok)
-                {
-                    c.Estado = MarketingAdCampaignStatus.Pausada;
-                    c.EstadoMeta = "CAMPAIGN_PAUSED";
-                    detenidas++;
-                }
-                else
-                {
-                    c.Error = MarketingService.Clip("No se pudo pausar por el tope: " + r.Describe(), 1000);
-                }
-            }
-        }
+        var detenidas = detenerCampanas && canal is not null ? await DetenerActivasAsync(cuenta, canal, ct) : 0;
         await AvisarAdminsAsync(cuenta.TenantId, $"Publicidad pausada: {cuenta.Nombre}",
             motivo + (detenerCampanas ? $" Se pausaron {detenidas} promocion(es) en Meta." : string.Empty)
+            + (detenerCampanas ? string.Empty : " Lo que ya estaba activo en Meta no se detuvo desde ECOREX: revisalo en el Administrador de anuncios.")
             + " No se crea ni activa nada en esta cuenta hasta reanudarla en Estudio de contenido > Conexiones.", ct);
     }
+
+    /// <summary>Pausa en Meta las promociones activas de la cuenta. Devuelve cuantas quedaron en pausa. No guarda.</summary>
+    private async Task<int> DetenerActivasAsync(MarketingAdAccount cuenta, MetaAdsCanal canal, CancellationToken ct)
+    {
+        var detenidas = 0;
+        var activas = await _db.MarketingAdCampaigns.Where(x => x.AdAccountRefId == cuenta.Id && x.Estado == MarketingAdCampaignStatus.Activa).ToListAsync(ct);
+        foreach (var c in activas.Where(c => c.ExternalCampaignId is not null))
+        {
+            var r = await EstadoEnMetaAsync(canal, c.ExternalCampaignId!, "PAUSED", ct);
+            if (r.Ok)
+            {
+                c.Estado = MarketingAdCampaignStatus.Pausada;
+                c.EstadoMeta = "CAMPAIGN_PAUSED";
+                detenidas++;
+            }
+            else
+            {
+                c.Error = MarketingService.Clip("No se pudo pausar por el tope: " + r.Describe(), 1000);
+            }
+        }
+        return detenidas;
+    }
+
+    private async Task<decimal> GastoMesDeAsync(Guid cuentaId, CancellationToken ct)
+        => (await GastoMesPorCuentaAsync(ct)).TryGetValue(cuentaId, out var g) ? g : 0m;
 
     // ================================================================== creacion por pasos
 
@@ -831,12 +874,25 @@ public sealed class MetaAdsService : IMetaAdsService
 
     private async Task<Dictionary<Guid, decimal>> GastoMesPorCuentaAsync(CancellationToken ct)
     {
+        // Solo cifras leidas en el mes en curso: una promocion terminada deja de sincronizarse y su GastoMes queda con lo
+        // de su ultimo mes; sumarla despues bloquearia la cuenta sin razon.
+        var inicioMes = await InicioMesUtcAsync(ct);
         var filas = await _db.MarketingAdStats.AsNoTracking()
+            .Where(s => s.ActualizadoAtUtc != null && s.ActualizadoAtUtc >= inicioMes)
             // Filtro global de tenant (y soft-delete: lo descartado nunca se activo, no gasto).
             .Join(_db.MarketingAdCampaigns, s => s.AdCampaignId, c => c.Id,
                 (s, c) => new { c.AdAccountRefId, s.GastoMes })
             .ToListAsync(ct);
         return filas.GroupBy(x => x.AdAccountRefId).ToDictionary(g => g.Key, g => g.Sum(x => x.GastoMes));
+    }
+
+    /// <summary>Primer instante (UTC) del mes en curso en la zona de la empresa.</summary>
+    private async Task<DateTimeOffset> InicioMesUtcAsync(CancellationToken ct)
+    {
+        var tz = _tenant.TenantId is Guid t ? await ZonaAsync(t, ct) : TimeZoneInfo.Utc;
+        var local = TimeZoneInfo.ConvertTime(_clock.GetUtcNow(), tz);
+        var inicio = new DateTime(local.Year, local.Month, 1, 0, 0, 0, DateTimeKind.Unspecified);
+        return new DateTimeOffset(inicio, tz.GetUtcOffset(inicio)).ToUniversalTime();
     }
 
     private async Task<string> ResumenAsync(MetaAdsPedido p, MarketingAdAccount cuenta, CancellationToken ct)

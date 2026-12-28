@@ -183,7 +183,8 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
                 ins.Formularios.Where(f => !f.Aplica).Select(f => $"{f.Clave} ({f.MotivoNoAplica ?? "sin motivo"})").ToList(),
                 ins.Arr.Select(v => new PtDecisionDto(v.Accion, v.UserNombre, v.Fecha, v.Nota)).ToList(), await FlujosEnMarchaAsync(e.Id, ct));
         return new PtInsumosDto(e.Id, e.Codigo, ins.Contexto.Cliente, e.AnioGravable, e.Version, e.Estado, quien, e.LimiteInsumos,
-            ins.Formularios.Where(f => q.Ve(e.Id, f.Clave)).Select(f => Item(e, f, q, r)).ToList(), arr) { Expediente = await ExpedienteAsync(e, ins, q, ct) };
+            ins.Formularios.Where(f => q.Ve(e.Id, f.Clave)).Select(f => Item(e, f, q, r)).ToList(), arr)
+        { Expediente = await ExpedienteAsync(e, ins, q, ct) };
     }
 
     /// <summary>Tareas de DI e IL que se devuelven si se revierte C-ARR.</summary>

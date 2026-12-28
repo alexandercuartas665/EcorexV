@@ -380,6 +380,47 @@ public abstract class MockupBrainTestsBase
         Assert.Equal(TaskCoreStatus.NotFound, (await other.CreateFolderAsync(slug, "Intruso", Actor(otherTenant, "Eva", admin: true))).Status);
     }
 
+    /// <summary>Notas importadas antes de que hubiera carpetas (v0.16.450): se ubican segun la ruta que traian del vault.</summary>
+    [Fact]
+    public async Task ImportadasSueltas_SeOrganizanEnSuCarpeta_UnaVez()
+    {
+        var tenantId = await SeedTenantAsync("Cerebro importado suelto");
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var slug = await CreateProjectAsync(ctx, tenantId);
+        var brain = new MockupBrainService(ctx, new AuditWriter(ctx), new BrainFiles());
+        var ana = Actor(tenantId, "Ana", admin: false);
+        Assert.True((await brain.ImportVaultAsync(slug, Zip(("V/Inicio.md", "a"), ("V/Docs/Vision.md", "b"), ("V/Docs/Capa 1/Login.md", "c")), false, ana)).IsOk);
+        Assert.True((await brain.SaveNoteAsync(slug, null, "Escrita aqui", "d", null, ana)).IsOk);
+        Assert.Equal(0, await brain.CountLooseImportsAsync(slug)); // ya usa carpetas
+
+        // Estado de antes de v0.16.450: la ruta quedo guardada pero ni la nota ni el cerebro tienen carpeta.
+        foreach (var n in await ctx.MockupNotes.ToListAsync()) { n.Folder = null; }
+        ctx.BrainFolders.RemoveRange(await ctx.BrainFolders.ToListAsync());
+        await ctx.SaveChangesAsync();
+        Assert.Equal(2, await brain.CountLooseImportsAsync(slug));
+
+        // Otra empresa no la alcanza.
+        var otherTenant = await SeedTenantAsync("Cerebro importado suelto B");
+        await using (var otherCtx = _fixture.CreateContext(otherTenant))
+        {
+            var other = new MockupBrainService(otherCtx, new AuditWriter(otherCtx), new BrainFiles());
+            Assert.Equal(0, await other.CountLooseImportsAsync(slug));
+            Assert.Equal(TaskCoreStatus.NotFound, (await other.OrganizeLooseImportsAsync(slug, Actor(otherTenant, "Eva", admin: true))).Status);
+        }
+
+        var res = await brain.OrganizeLooseImportsAsync(slug, ana);
+        Assert.True(res.IsOk, res.Error);
+        Assert.Equal(2, res.Value);
+        Assert.Equal(new[] { ("Docs", 1), ("Docs/Capa 1", 1) }, (await brain.ListFoldersAsync(slug)).Select(f => (f.Path, f.Notes)));
+        Assert.Null((await brain.GetNoteAsync(slug, null, "Inicio"))!.Folder);
+        Assert.Null((await brain.GetNoteAsync(slug, null, "Escrita aqui"))!.Folder);
+        Assert.Equal("c", (await brain.GetNoteAsync(slug, null, "Login"))!.Body);
+
+        // Desde aqui mandan las carpetas del usuario: no se vuelve a ofrecer ni a mover.
+        Assert.Equal(0, await brain.CountLooseImportsAsync(slug));
+        Assert.Equal(TaskCoreStatus.Conflict, (await brain.OrganizeLooseImportsAsync(slug, ana)).Status);
+    }
+
     /// <summary>Gestor de archivos en memoria que SI filtra por modulo y Ref1 (los adjuntos del cerebro se listan asi).</summary>
     private sealed class BrainFiles : IFileStorageService
     {

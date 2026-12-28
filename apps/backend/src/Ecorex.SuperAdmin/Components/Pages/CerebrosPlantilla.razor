@@ -2,6 +2,7 @@
 @attribute [Authorize(Policy = "PlatformOperator")]
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @using Ecorex.Application.Integraciones.Cerebro
+@using Ecorex.Application.Integraciones.Maqueta
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Cerebros
 @using Microsoft.AspNetCore.Components.Authorization
@@ -189,9 +190,25 @@ else
                     Importar vault (.zip)
                     <InputFile OnChange="ImportAsync" accept=".zip,application/zip" hidden />
                 </label>
-                @foreach (var n in _notesOf.Notes)
+                @foreach (var r in NoteRows())
                 {
-                    <button class="bt-note @(n.Id == _noteId ? "on" : null)" @onclick="() => EditNote(n)">@n.Title</button>
+                    if (r.Note is { } n)
+                    {
+                        <button class="bt-note @(n.Id == _noteId ? "on" : null)" style="--d:@r.Depth" title="@n.Title" @onclick="() => EditNote(n)">
+                            <i class="fa-regular fa-file-lines"></i> <span>@n.Title</span>
+                        </button>
+                    }
+                    else
+                    {
+                        var path = r.Path!;
+                        var open = _openFolders.Contains(BrainFolderPaths.Key(path));
+                        <button class="bt-folder" style="--d:@r.Depth" title="@path" aria-expanded="@(open ? "true" : "false")" @onclick="() => ToggleFolder(path)">
+                            <i class="fa-solid @(open ? "fa-chevron-down" : "fa-chevron-right")"></i>
+                            <i class="@(open ? "fa-regular fa-folder-open" : "fa-regular fa-folder")"></i>
+                            <span>@BrainFolderPaths.Name(path)</span>
+                            <small>@r.Total</small>
+                        </button>
+                    }
                 }
                 @if (_notesOf.Notes.Count == 0)
                 {
@@ -200,6 +217,14 @@ else
             </aside>
             <section class="bt-notes-edit">
                 <input class="form-control form-control-sm" placeholder="Titulo de la nota" maxlength="200" @bind="_noteTitle" />
+                <input class="form-control form-control-sm" placeholder="Carpeta (vacia = raiz). Ej.: Recetas/Flujos" maxlength="@BrainFolderPaths.MaxPathLength"
+                       list="bt-folders" @bind="_noteFolder" />
+                <datalist id="bt-folders">
+                    @foreach (var f in FolderPaths())
+                    {
+                        <option value="@f"></option>
+                    }
+                </datalist>
                 <textarea class="form-control form-control-sm bt-body" placeholder="Markdown. [[Otra nota]] enlaza; #etiqueta agrupa." @bind="_noteBody"></textarea>
                 @if (_noteError is not null)
                 {
@@ -253,6 +278,8 @@ else
     private Guid? _noteId;
     private string _noteTitle = string.Empty;
     private string _noteBody = string.Empty;
+    private string? _noteFolder;
+    private HashSet<string> _openFolders = new(StringComparer.Ordinal);
     private string? _noteError;
 
     protected override async Task OnInitializedAsync()
@@ -411,6 +438,8 @@ else
     {
         await using var scope = ScopeFactory.CreateAsyncScope();
         _notesOf = await scope.ServiceProvider.GetRequiredService<IBrainTemplateService>().GetAsync(t.Id);
+        _openFolders.Clear();
+        _noteFolder = null;
         NewNote();
     }
 
@@ -433,7 +462,45 @@ else
         _noteId = n.Id;
         _noteTitle = n.Title;
         _noteBody = n.Body;
+        _noteFolder = n.Folder;
         _noteError = null;
+    }
+
+    /// <summary>Fila del arbol: carpeta (Path) o nota (Note).</summary>
+    private sealed record NoteRow(int Depth, string? Path, int Total, BrainTemplateNoteDto? Note);
+
+    /// <summary>Todas las carpetas (con sus ancestros) que usan las notas de la plantilla.</summary>
+    private List<string> FolderPaths()
+        => (_notesOf?.Notes ?? Array.Empty<BrainTemplateNoteDto>())
+            .SelectMany(n => BrainFolderPaths.WithAncestors(n.Folder))
+            .DistinctBy(BrainFolderPaths.Key)
+            .OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    /// <summary>Filas visibles: primero las carpetas y luego las notas de cada nivel, respetando lo plegado.</summary>
+    private List<NoteRow> NoteRows()
+    {
+        var rows = new List<NoteRow>();
+        if (_notesOf is null) { return rows; }
+        var children = FolderPaths().ToLookup(p => BrainFolderPaths.Key(BrainFolderPaths.Parent(p)));
+        var notes = _notesOf.Notes.ToLookup(n => BrainFolderPaths.Key(n.Folder));
+        void Walk(string key, int depth)
+        {
+            foreach (var path in children[key])
+            {
+                rows.Add(new NoteRow(depth, path, _notesOf.Notes.Count(n => BrainFolderPaths.IsSameOrUnder(n.Folder, path)), null));
+                if (_openFolders.Contains(BrainFolderPaths.Key(path))) { Walk(BrainFolderPaths.Key(path), depth + 1); }
+            }
+            rows.AddRange(notes[key].OrderBy(n => n.Title, StringComparer.OrdinalIgnoreCase).Select(n => new NoteRow(depth, null, 0, n)));
+        }
+        Walk(string.Empty, 0);
+        return rows;
+    }
+
+    private void ToggleFolder(string path)
+    {
+        var key = BrainFolderPaths.Key(path);
+        if (!_openFolders.Remove(key)) { _openFolders.Add(key); }
     }
 
     private async Task RefreshNotesAsync()
@@ -452,7 +519,7 @@ else
         {
             await using var scope = ScopeFactory.CreateAsyncScope();
             var res = await scope.ServiceProvider.GetRequiredService<IBrainTemplateService>()
-                .SaveNoteAsync(_notesOf.Template.Id, _noteId, _noteTitle, _noteBody, _userId);
+                .SaveNoteAsync(_notesOf.Template.Id, _noteId, _noteTitle, _noteBody, _userId, default, _noteFolder ?? string.Empty);
             if (!res.IsOk)
             {
                 _noteError = res.Error;
@@ -460,6 +527,8 @@ else
             }
             _noteId = res.Value;
             await RefreshNotesAsync();
+            _noteFolder = _notesOf?.Notes.FirstOrDefault(n => n.Id == _noteId)?.Folder;
+            foreach (var p in BrainFolderPaths.WithAncestors(_noteFolder)) { _openFolders.Add(BrainFolderPaths.Key(p)); }
         }
         finally
         {
@@ -545,6 +614,6 @@ else
 
     private static class MockupBrainServiceLimits
     {
-        public const long MaxVaultZipBytes = Ecorex.Application.Integraciones.Maqueta.MockupBrainService.MaxVaultZipBytes;
+        public const long MaxVaultZipBytes = MockupBrainService.MaxVaultZipBytes;
     }
 }

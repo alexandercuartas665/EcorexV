@@ -154,3 +154,15 @@ adjuntos con el mismo nombre en carpetas distintas se omitian y la exportacion s
   adopta la version nueva si solo cambio la carpeta, para no dar falsos conflictos al guardar.
 - Prueba: `BrainFolderTests` (reglas puras, vault y exportacion ida y vuelta) y `MockupBrainTests.Carpetas_*` (dual,
   incluye aislamiento entre tenants).
+
+## Actualizacion 2026-12-28: carpetas en las plantillas y en lo importado antes
+
+Los cerebros sembrados por la plataforma se veian con todas las notas sueltas: la plantilla no guardaba la carpeta.
+
+- `BrainTemplateNote.Folder` (migracion dual `AddBrainTemplateNoteFolder`, solo agrega una columna): importar un vault la
+  llena, la siembra crea las carpetas en el cerebro de la empresa y, si esta bloqueado, quita las que ya no usa ninguna
+  nota. "Notas" de la plantilla muestra el arbol y deja editar la carpeta.
+- Las plantillas existentes no tienen de donde deducir la carpeta: hay que REIMPORTAR su vault y volver a publicar.
+- Cerebros propios importados antes de v0.16.450: las notas conservan la ruta en `ImportedFrom`. Si el cerebro no usa
+  carpetas, el arbol ofrece "Organizar en carpetas", que las ubica en una transaccion auditada
+  (`maqueta.carpeta.organizar`). No es automatico: si ya hay carpetas, una nota en la raiz es decision del usuario.

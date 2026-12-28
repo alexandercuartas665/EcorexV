@@ -1269,6 +1269,18 @@ a.mb-icon {
     color: var(--ink-3, #a2a2ac);
 }
 
+.mb-tree-organize {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 6px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--t-violet-bg, #eee8fd);
+    font-size: 12px;
+}
+
 .mb-tree-folder {
     font-weight: 600;
 }

@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.maquetas: zips de maqueta de hasta 250 MB y carpetas en los cerebros
+
+- La API rechazaba con 413 la version 30 de la maqueta de TRONOX (109.570.346 bytes; tope 100 MB). Topes nuevos: 250 MB de
+  ZIP, 1 GB descomprimido y 25.000 archivos. `ZipBodyReader` es el lector unico de las dos rutas de subida; el 413 dice
+  cuanto pesa el ZIP y cual es el maximo. Formacion sigue en 100 MB (ADR-0179).
+- Los cerebros que siembra la plataforma se veian sin carpetas porque la plantilla no las guardaba:
+  `BrainTemplateNote.Folder`, siembra con carpetas y arbol en "Notas" de la plantilla (ADR-0200). Migracion dual
+  `AddBrainTemplateNoteFolder` (solo agrega una columna).
+- Cerebros propios importados antes de v0.16.450: boton "Organizar en carpetas" segun la ruta que traian del vault.
+- Siguiente: tras desplegar, reimportar el vault de cada cerebro plantilla y publicarlo para que las empresas vean carpetas.
+- Integrado al tronco como v0.16.537 (ECOREX.desarrollo), sin desplegar.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.536, la sesion iniciada se revalida cada minuto
 
 - Suspender o eliminar a un usuario le cierra la sesion en un par de minutos, tambien en las paginas que tenga abiertas

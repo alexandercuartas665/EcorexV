@@ -26,7 +26,7 @@ public sealed record BrainTemplateSnapshot(
     Guid Id, string Name, string? Description, string? CategoryName, string? CategoryColor, bool IsLocked, int Version,
     IReadOnlyList<BrainTemplateSnapshotNote> Notes);
 
-public sealed record BrainTemplateSnapshotNote(string Title, string Body);
+public sealed record BrainTemplateSnapshotNote(string Title, string Body, string? Folder = null);
 
 /// <summary>Que paso al aplicar una plantilla en un tenant: created | synced | skipped (copia libre o archivada).</summary>
 public sealed record BrainTemplateApplyResult(string Outcome, string? BrainSlug, int NotesCreated, int NotesUpdated, int NotesArchived);
@@ -553,17 +553,22 @@ public sealed partial class BrainService : IBrainService
         var byKey = existing.GroupBy(n => n.TitleKey).ToDictionary(g => g.Key, g => g.First());
         var wanted = new HashSet<string>(StringComparer.Ordinal);
         int created = 0, updated = 0, archived = 0;
+        var folders = await MockupBrainService.LoadFoldersAsync(_db, brain.Id, ct);
+        var usedFolders = new HashSet<string>(StringComparer.Ordinal);
         foreach (var tn in template.Notes)
         {
             var (title, titleError) = MockupBrainLinks.CleanTitle(tn.Title);
             if (titleError is not null || title is null) { continue; }
             var key = MockupBrainLinks.NormalizeTitle(title);
             if (!wanted.Add(key)) { continue; }
+            var folder = MockupBrainService.EnsureFolder(_db, folders, brain.Id, tenantId, BrainFolderPaths.Sanitize(tn.Folder));
+            foreach (var p in BrainFolderPaths.WithAncestors(folder)) { usedFolders.Add(BrainFolderPaths.Key(p)); }
             if (byKey.TryGetValue(key, out var note))
             {
-                if (note.Title == title && note.Body == tn.Body) { continue; }
+                if (note.Title == title && note.Body == tn.Body && note.Folder == folder) { continue; }
                 note.Title = title;
                 note.Body = tn.Body;
+                note.Folder = folder;
                 note.UpdatedByName = "Plataforma";
                 await RemoveLinksAsync(note.Id, ct);
                 AddLinks(note);
@@ -578,6 +583,7 @@ public sealed partial class BrainService : IBrainService
                     Title = title,
                     TitleKey = key,
                     Body = tn.Body,
+                    Folder = folder,
                     AuthorName = "Plataforma",
                     UpdatedByName = "Plataforma",
                     ImportedFrom = "plantilla"
@@ -594,6 +600,11 @@ public sealed partial class BrainService : IBrainService
             stale.UpdatedByName = "Plataforma";
             await RemoveLinksAsync(stale.Id, ct);
             archived++;
+        }
+        // Cerebro bloqueado: sus carpetas son las de la plantilla; las que ya no usa ninguna nota se quitan.
+        if (brain.IsLocked)
+        {
+            _db.BrainFolders.RemoveRange(folders.Values.Where(f => !usedFolders.Contains(f.PathKey)));
         }
 
         _audit.Write(platformUserId, "cerebro.plantilla.aplicar", nameof(Brain), brain.Id, previousValue: null,

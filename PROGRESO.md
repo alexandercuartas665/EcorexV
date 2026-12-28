@@ -2,6 +2,47 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 (45) - Precios de Transferencia: coordinacion del desarrollo (parametros, encargos y activacion)
+
+- **Pedido:** arrancar el desarrollo del modulo coordinandolo desde esta sesion (no se programa aqui): rama
+  aparte, la misma base local, puerto propio, primero parametros y el modulo de la firma y luego el cliente.
+  Flujos, formularios y tablero ya existen: lo que haya que cambiar ahi se le pide a la sesion del tronco.
+- **Agentes:** Claude Fable 5.2 (esta sesion, coordina y valida); el desarrollo lo hace la sesion
+  ECOREX.transferencia.dev en la rama `claude/kind-jackson-ff1981` (puerto 5312, Empresa de demostracion, datos
+  ficticios); los cambios al nucleo los hace ECOREX.desarrollo.
+- **Hecho en la rama de desarrollo (sin integrar al tronco, sin desplegar):**
+  - Parametros del regimen (ADR-0264).
+  - Entrega 1, clientes y encargos (ADR-0266, commits `e7530659` a `bc80660f`): asistente, ficha y sujecion.
+  - Entrega 2, activar el encargo, flujos y tareas por obligacion (ADR-0268, commit `fd4f64b8`): fecha limite de
+    insumos con historial, programador, calendario, copia a otro ano; tablero, 4 flujos, conceptos y cargos
+    instalados como configuracion normal.
+- **Hecho en el tronco por ECOREX.desarrollo:** guarda de avance (ADR-0267, `a306442b`) para que un modulo impida
+  avanzar o cerrar una tarea, o exija motivo. Sin desplegar.
+- **Validado por esta sesion en el sistema real (como gerente, fecha simulada 15/07/2026):** parametros (IN-09,
+  A09, S01, A03) y entrega 1 (A01 parcial, A02, B01, B02, B04, NR01, NR07, NR10, S02 a S06, S09). B04 y S03
+  fallaron en la primera pasada y cumplen tras la correccion. **Sin validar aun por esta sesion:** la entrega 2
+  (solo el reporte del desarrollador), NR02, NV-C08, la migracion en SQL Server y la comparacion visual punto
+  por punto con la maqueta.
+- **Decisiones del usuario (2026-12-27 y 28):** una tarea y un flujo por obligacion; las programaciones viven
+  dentro del modulo; con el flujo en marcha la tarjeta no se arrastra y devolver es una salida del flujo con
+  motivo; orden: entrega 2, luego revision de la firma (formularios y C-ARR), matriz por Excel y pantallas del
+  cliente; adjuntos hasta 250 MB por archivo; cuentas ficticias de cliente solo en la base local; avisos por
+  correo al cliente con el portal.
+- **Hallazgo:** el menu reducido no aisla a un usuario externo (un usuario sin rol entra a todo, y hay archivos
+  que se abren con solo tener la direccion). El usuario decidio pedir el cierre a ECOREX.desarrollo; ningun
+  cliente real entra al portal hasta que exista. Pedidos pasados: usuario externo cerrado por defecto,
+  invitacion por correo con vigencia, guardado de respuestas con version y cancelar flujo pasando por la guarda.
+- **Diferencia declarada del manual:** el caso NV-B08 todavia muestra la devolucion arrastrando la tarjeta. Se
+  ajusta al validar la entrega 4 (decision del usuario), cuando el sistema real tenga la devolucion por el flujo.
+  Los otros tres casos que arrastran tarjetas (F03, NV-A01, NV-D05) ya muestran que el tablero no deja.
+- **Bloqueo para ese ajuste:** el capturador del manual (herramienta local, fuera del repo) se perdio con la
+  limpieza de temporales; hay que reconstruirlo antes de recapturar.
+- **Por validar con la firma:** tope de quien declara solo por jurisdicciones no cooperantes, tipos 61 a 63 con
+  esas jurisdicciones y los 40 dias de reserva de elaboracion. Nota de una pagina entregada al usuario (fuera
+  del repo).
+- **Siguiente:** validar en pantalla la entrega 2; revisar el plan de ECOREX.desarrollo para el usuario externo;
+  validar el bloque de revision de la firma cuando llegue.
+
 ## 2026-12-23 (44) - Precios de Transferencia: presentaciones y marcas del manual en su sitio
 
 - **Pedido:** dos presentaciones en HTML (una para la firma y otra para el cliente) con capturas como las del

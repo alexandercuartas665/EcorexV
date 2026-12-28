@@ -62,7 +62,7 @@ public sealed class TaskAdvanceGateTests
         var services = new ServiceCollection();
         services.AddApplication();
         Assert.Contains(services, d => d.ServiceType == typeof(ITaskAdvanceGate));
-        Assert.DoesNotContain(services, d => d.ServiceType == typeof(ITaskAdvanceGuard));
+        Assert.Equal([typeof(Ecorex.Application.PreciosTransferencia.PtAdvanceGuard)], services.Where(d => d.ServiceType == typeof(ITaskAdvanceGuard)).Select(d => d.ImplementationType));
         // El parametro es opcional por las pruebas: si alguien lo quita de un constructor, esa accion quedaria sin control.
         foreach (var type in new[] { typeof(WorkflowEngine), typeof(WorkflowInboxService), typeof(WorkflowDesignService),
             typeof(Ecorex.Application.Tenancy.ActivityBoardService), typeof(Ecorex.Application.Tenancy.TaskItemService) })

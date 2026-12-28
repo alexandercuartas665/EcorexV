@@ -39,6 +39,7 @@ public static class DependencyInjection
         // ADR-0229: app de TikTok de la plataforma (boton "Conectar con TikTok").
         services.AddScoped<ITikTokAppConfigService, TikTokAppConfigService>();
         services.AddScoped<Tenancy.ITenantUserService, Tenancy.TenantUserService>();
+        services.AddScoped<Auth.ISessionAccessService, Auth.SessionAccessService>();
         services.AddScoped<Tenancy.IAdvisorService, Tenancy.AdvisorService>();
         services.AddScoped<Tenancy.IEvolutionConfigService, Tenancy.EvolutionConfigService>();
         services.AddScoped<Tenancy.IWhatsAppLineService, Tenancy.WhatsAppLineService>();

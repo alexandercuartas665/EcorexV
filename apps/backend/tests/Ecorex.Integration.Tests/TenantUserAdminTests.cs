@@ -1,3 +1,4 @@
+using Ecorex.Application.Auth;
 using Ecorex.Application.Common;
 using Ecorex.Application.MenuConfig;
 using Ecorex.Application.Tenancy;
@@ -193,6 +194,42 @@ public abstract class TenantUserAdminTestsBase
         Assert.NotNull(opEnB);
         await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(b, s => s.ResetPasswordAsync(opEnB!.Id, "Cambiada1", adminB)));
         await AssertPasswordAsync(emailOp, "Original1");
+    }
+
+    /// <summary>Una sesion ya iniciada sigue valiendo solo mientras la cuenta y su vinculo con la empresa esten activos.</summary>
+    [Fact]
+    public async Task SesionIniciada_ValeSoloMientrasElUsuarioSigaActivo()
+    {
+        var a = await NewTenantAsync("Sesion vigente");
+        var b = await NewTenantAsync("Sesion en otra empresa");
+        var admin = await NewMemberAsync(a, TenantRole.Owner);
+        var persona = await NewMemberAsync(a, TenantRole.Advisor);
+        await using (var ctx = _fixture.CreateContext(b))
+        {
+            ctx.TenantUsers.Add(new TenantUser { TenantId = b, PlatformUserId = persona, Email = "x@empresa.local", TenantRole = TenantRole.Supervisor, Status = PlatformUserStatus.Active });
+            await ctx.SaveChangesAsync();
+        }
+        async Task<SessionAccess?> Acceso(Guid? tenantId)
+        {
+            await using var ctx = _fixture.CreateContext(tenantId: null); // como en la cookie: aun no hay usuario en el contexto
+            return await new SessionAccessService(ctx).GetAsync(persona, tenantId);
+        }
+
+        Assert.Equal(new SessionAccess(null, TenantRole.Advisor), await Acceso(a));
+        Assert.Null(await Acceso(null)); // sin empresa solo entra un operador de plataforma
+        Assert.Null(await Acceso(Guid.CreateVersion7()));
+
+        var enA = (await RunAsync(a, s => s.ListAsync())).Single(u => u.PlatformUserId == persona).Id;
+        await RunAsync(a, s => s.SetStatusAsync(enA, PlatformUserStatus.Suspended, admin));
+        Assert.Null(await Acceso(a));
+        Assert.Equal(new SessionAccess(null, TenantRole.Supervisor), await Acceso(b)); // la otra empresa no se afecta
+
+        await using (var ctx = _fixture.CreateContext(tenantId: null))
+        {
+            (await ctx.PlatformUsers.SingleAsync(p => p.Id == persona)).Status = PlatformUserStatus.Blocked;
+            await ctx.SaveChangesAsync();
+        }
+        Assert.Null(await Acceso(b));
     }
 
     [Fact]

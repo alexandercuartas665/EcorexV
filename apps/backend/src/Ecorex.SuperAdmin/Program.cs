@@ -99,7 +99,11 @@ builder.Services
         options.SlidingExpiration = true;
         // Nombre namespaced por instancia en dev; default identico al de hoy en prod (ver arriba).
         options.Cookie.Name = authCookieName;
+        // Usuario suspendido o eliminado: pierde la sesion en un minuto, no al vencer la cookie.
+        options.Events.OnValidatePrincipal = SessionRevalidator.ValidateCookieAsync;
     });
+builder.Services.AddSingleton<SessionRevalidator>();
+builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, SessionCircuitHandler>();
 
 // Antiforgery con el MISMO sufijo para que tampoco cruce entre instancias dev. Solo se fija cuando hay
 // sufijo: sin el, se respeta el nombre DEFAULT que Blazor asigna (prod intacto).

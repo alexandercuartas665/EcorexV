@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: v0.16.536, la sesion iniciada se revalida cada minuto
+
+- Suspender o eliminar a un usuario le cierra la sesion en un par de minutos, tambien en las paginas que tenga abiertas
+  (`SessionRevalidator` en la cookie y `SessionCircuitHandler` en el circuito). Los cambios de administrador se aplican al
+  pasar de pagina. Si la base no responde, la sesion se conserva.
+- Sin migracion. Pruebas en `SessionRevalidationTests` y `TenantUserAdminTests`.
+
 ## 2026-12-28 - ECOREX.desarrollo: cancelar un flujo tambien consulta la guarda de avance (ADR-0267)
 
 - `CancelInstanceAsync` (pantalla Flujos y regla que devuelve al conciliador) pregunta con la accion nueva `CancelFlow`.

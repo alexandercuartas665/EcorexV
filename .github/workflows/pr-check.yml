@@ -95,14 +95,15 @@ jobs:
           fi
           echo "Revisando $(echo "$files" | wc -l) archivo(s) cambiado(s) desde ${base:0:8}:"
           echo "$files"
-          # Migraciones de EF (codigo que genera la herramienta): solo espacios y sangrias. Estilo y analizadores
-          # obligan a analizar los cientos de *.Designer.cs de su proyecto y pasaban de 45 min (ADR-0250, adenda).
-          migraciones=$(grep -E '^src/[^/]+/(Persistence/)?Migrations/[^/]+\.cs$' <<< "$files" || true)
-          resto=$(grep -vE '^src/[^/]+/(Persistence/)?Migrations/[^/]+\.cs$' <<< "$files" || true)
-          if [ -n "$migraciones" ]; then
-            echo "Migraciones (solo espacios): $(echo "$migraciones" | wc -l)"
+          # Proyectos de Infrastructure (los que guardan las migraciones de EF): solo espacios y sangrias. Estilo y
+          # analizadores obligan a analizar sus cientos de *.Designer.cs, aunque el archivo cambiado sea otro, y
+          # pasaban de 45 min (ADR-0250, adendas).
+          infra=$(grep -E '^src/Ecorex\.Infrastructure(\.[^/]+)?/' <<< "$files" || true)
+          resto=$(grep -vE '^src/Ecorex\.Infrastructure(\.[^/]+)?/' <<< "$files" || true)
+          if [ -n "$infra" ]; then
+            echo "Infrastructure (solo espacios): $(echo "$infra" | wc -l)"
             # shellcheck disable=SC2086
-            dotnet format whitespace Ecorex.sln --verify-no-changes --no-restore --include $migraciones
+            dotnet format whitespace Ecorex.sln --verify-no-changes --no-restore --include $infra
           fi
           if [ -n "$resto" ]; then
             echo "Resto (revision completa): $(echo "$resto" | wc -l)"

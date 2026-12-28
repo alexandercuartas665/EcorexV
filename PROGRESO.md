@@ -2,6 +2,11 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: el control de formato del CI ya no se corta con cambios de Infrastructure (ADR-0250)
+
+- Los archivos de Infrastructure se revisan solo en espacios; con `EcorexDbContext.cs` cambiado el job pasaba de 45 min.
+  No cambia el producto ni la version.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.538, descarte en el puntaje de los formularios (ADR-0216)
 
 - Pedido de ECOREX.formularios_sol para el formulario de Leads: la clave opcional `score.discard` deja la calificacion en

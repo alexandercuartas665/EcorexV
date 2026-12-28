@@ -126,7 +126,8 @@ public sealed class AdvisorService : IAdvisorService
         {
             var tenantConflict = await _db.TenantUsers.AnyAsync(tu => tu.Id != tenantUser.Id && tu.Email == newEmail, cancellationToken);
             var platformConflict = await _db.PlatformUsers.AnyAsync(p => p.Id != tenantUser.PlatformUserId && p.Email == newEmail, cancellationToken);
-            if (tenantConflict || platformConflict)
+            if (tenantConflict || platformConflict
+                || await SharedIdentity.IsSharedAsync(_db, tenantUser.PlatformUserId, tenantUser.TenantId, cancellationToken))
             {
                 return null; // correo en uso -> la UI muestra el error
             }
@@ -233,16 +234,20 @@ public sealed class AdvisorService : IAdvisorService
             return null;
         }
 
-        platformUser.PasswordHash = _passwordHasher.Hash(request.Password);
-        platformUser.Status = PlatformUserStatus.Active;
-        platformUser.EmailVerified = true;
-        if (!string.IsNullOrWhiteSpace(request.DisplayName))
+        // Una cuenta que ya existe fuera de esta empresa solo gana el vinculo: conserva su clave y sus datos.
+        if (!await SharedIdentity.IsSharedAsync(_db, platformUser.Id, tenantUser.TenantId, cancellationToken))
         {
-            platformUser.DisplayName = request.DisplayName.Trim();
-        }
-        if (!string.IsNullOrWhiteSpace(request.AvatarUrl))
-        {
-            platformUser.AvatarUrl = request.AvatarUrl;
+            platformUser.PasswordHash = _passwordHasher.Hash(request.Password);
+            platformUser.Status = PlatformUserStatus.Active;
+            platformUser.EmailVerified = true;
+            if (!string.IsNullOrWhiteSpace(request.DisplayName))
+            {
+                platformUser.DisplayName = request.DisplayName.Trim();
+            }
+            if (!string.IsNullOrWhiteSpace(request.AvatarUrl))
+            {
+                platformUser.AvatarUrl = request.AvatarUrl;
+            }
         }
 
         tenantUser.Status = PlatformUserStatus.Active;

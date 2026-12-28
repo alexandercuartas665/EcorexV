@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: v0.16.535, permisos en la administracion de usuarios
+
+- La clave de una cuenta que no es solo de la empresa la cambia su duena ("Mi cuenta" o "Recuperar contrasena"); aceptar una
+  invitacion con una cuenta que ya existe solo agrega el vinculo.
+- Nombrar o quitar administradores, y cambiar su clave o su estado, exige ser administrador (candado en el servidor).
+- Sin migracion. Pruebas de integracion nuevas en `TenantUserAdminTests`.
+
 ## 2026-12-27 - ECOREX.desarrollo: v0.16.534, integra la pausa que se conserva al reconectar anuncios (ADR-0265)
 
 - Integrada `feat/marketing-anuncios-reconectar` (9fe41994) sobre a306442b; la version lleva tambien la guarda de avance

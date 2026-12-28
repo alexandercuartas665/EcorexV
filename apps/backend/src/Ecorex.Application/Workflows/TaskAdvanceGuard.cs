@@ -36,7 +36,9 @@ public enum TaskAdvanceKind
     RemoveFromBoard,
     TransferBoard,
     ReopenStep,
-    RestartFlow
+    RestartFlow,
+    /// <summary>Cancelar el flujo en marcha sin cerrar la tarea (pantalla Flujos). No hay donde escribir el motivo.</summary>
+    CancelFlow
 }
 
 /// <param name="ActorTenantUserId">Persona que actua; null = nadie identificado (enlace de cliente, agente autonomo).</param>

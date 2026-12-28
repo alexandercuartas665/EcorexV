@@ -2,6 +2,11 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: cancelar un flujo tambien consulta la guarda de avance (ADR-0267)
+
+- `CancelInstanceAsync` (pantalla Flujos y regla que devuelve al conciliador) pregunta con la accion nueva `CancelFlow`.
+  Sin guardas registradas nada cambia. Sin migracion.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.535, permisos en la administracion de usuarios
 
 - La clave de una cuenta que no es solo de la empresa la cambia su duena ("Mi cuenta" o "Recuperar contrasena"); aceptar una

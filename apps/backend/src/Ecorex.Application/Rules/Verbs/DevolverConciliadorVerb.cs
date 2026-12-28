@@ -151,7 +151,7 @@ public sealed class DevolverConciliadorVerb : IRuleVerb
                 .FirstOrDefaultAsync(cancellationToken);
             if (instanceId is Guid iid)
             {
-                await _design.CancelInstanceAsync(iid, cancellationToken);
+                await _design.CancelInstanceAsync(iid, context.ActorUserId, cancellationToken);
             }
             await _tasks.ArchiveAsync(tid, context.ActorUserId ?? Guid.Empty, context.ActorName, cancellationToken);
         }

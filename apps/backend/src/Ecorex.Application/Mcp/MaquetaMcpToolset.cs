@@ -29,6 +29,8 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
 
     private const int MaxList = 200;
 
+    private static readonly string MaxZipMb = (MockupService.MaxZipBytes / (1024 * 1024)).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
     private static readonly JsonSerializerOptions JsonOut = new()
     {
         Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
@@ -360,13 +362,13 @@ public sealed class MaquetaMcpToolset : IMaquetaMcpToolset
             siguiente_version = await NextNumberAsync(project.Id, ct),
             puede_publicar = actor.IsOwnerOrAdmin,
             aviso = actor.IsOwnerOrAdmin ? null : "Tu usuario no es Owner/Admin: la subida respondera 403. Pide a un administrador que publique.",
-            requisitos = "ZIP de la carpeta de la maqueta: HTML puro (index.html + pantallas, css, js, imagenes), max 100 MB. " +
+            requisitos = "ZIP de la carpeta de la maqueta: HTML puro (index.html + pantallas, css, js, imagenes), max " + MaxZipMb + " MB. " +
                          "No hace falta el kit anotador/: el editor es del sistema. Se ignoran .git, .env y ocultos.",
             token = "Usa el MISMO token con el que configuraste este servidor MCP (variable de entorno ECOREX_MAQUETA_TOKEN). " +
                     "Nunca lo escribas en archivos de la maqueta ni en el chat.",
             powershell,
             bash = curl,
-            respuesta = "201 {proyecto, version, archivos, entrada, url, editor}; 400 ZIP invalido; 403 no es Owner/Admin; 413 > 100 MB.",
+            respuesta = "201 {proyecto, version, archivos, entrada, url, editor}; 400 ZIP invalido; 403 no es Owner/Admin; 413 > " + MaxZipMb + " MB.",
             confirmar = "Pide confirmacion al usuario antes de publicar: la version nueva queda como ACTUAL para toda la empresa."
         });
     }

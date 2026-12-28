@@ -14,7 +14,7 @@ public sealed record BrainTemplateSummaryDto(
     string TargetMode, IReadOnlyList<Guid> TargetIds, int PublishedVersion, DateTimeOffset? PublishedAt, int Notes,
     bool IsMcpGuide = false, string? McpGuideTopic = null);
 
-public sealed record BrainTemplateNoteDto(Guid Id, string Title, string Body);
+public sealed record BrainTemplateNoteDto(Guid Id, string Title, string Body, string? Folder = null);
 
 public sealed record BrainTemplateDetailDto(BrainTemplateSummaryDto Template, IReadOnlyList<BrainTemplateNoteDto> Notes);
 
@@ -46,8 +46,9 @@ public interface IBrainTemplateService
     /// <summary>Archiva la plantilla: deja de publicarse; los cerebros ya sembrados quedan como estan.</summary>
     Task<TaskCoreResult<bool>> ArchiveAsync(Guid id, Guid platformUserId, CancellationToken ct = default);
 
+    /// <summary>Crea o edita una nota. <paramref name="folder"/>: null = no la cambia; vacio = raiz; si no, su carpeta ("A/B").</summary>
     Task<TaskCoreResult<Guid>> SaveNoteAsync(Guid templateId, Guid? noteId, string title, string body, Guid platformUserId,
-        CancellationToken ct = default);
+        CancellationToken ct = default, string? folder = null);
 
     Task<TaskCoreResult<bool>> DeleteNoteAsync(Guid templateId, Guid noteId, Guid platformUserId, CancellationToken ct = default);
 
@@ -112,7 +113,7 @@ public sealed partial class BrainTemplateService : IBrainTemplateService
         var notes = await _db.BrainTemplateNotes.AsNoTracking()
             .Where(n => n.TemplateId == id)
             .OrderBy(n => n.Title)
-            .Select(n => new BrainTemplateNoteDto(n.Id, n.Title, n.Body))
+            .Select(n => new BrainTemplateNoteDto(n.Id, n.Title, n.Body, n.Folder))
             .ToListAsync(ct);
         return new BrainTemplateDetailDto(ToSummary(t, notes.Count), notes);
     }
@@ -175,11 +176,13 @@ public sealed partial class BrainTemplateService : IBrainTemplateService
     }
 
     public async Task<TaskCoreResult<Guid>> SaveNoteAsync(Guid templateId, Guid? noteId, string title, string body, Guid platformUserId,
-        CancellationToken ct = default)
+        CancellationToken ct = default, string? folder = null)
     {
         if (!await _db.BrainTemplates.AnyAsync(t => t.Id == templateId && !t.IsArchived, ct)) { return TaskCoreResult<Guid>.NotFound("La plantilla no existe."); }
         var (cleanTitle, titleError) = MockupBrainLinks.CleanTitle(title);
         if (titleError is not null) { return TaskCoreResult<Guid>.Invalid(titleError); }
+        var (cleanFolder, folderError) = BrainFolderPaths.Normalize(folder);
+        if (folderError is not null) { return TaskCoreResult<Guid>.Invalid(folderError); }
         var cleanBody = (body ?? string.Empty).Replace("\r\n", "\n");
         if (cleanBody.Length > MockupBrainService.MaxBodyLength) { return TaskCoreResult<Guid>.Invalid($"La nota supera {MockupBrainService.MaxBodyLength:N0} caracteres."); }
         var key = MockupBrainLinks.NormalizeTitle(cleanTitle);
@@ -203,6 +206,7 @@ public sealed partial class BrainTemplateService : IBrainTemplateService
         note.Title = cleanTitle!;
         note.TitleKey = key;
         note.Body = cleanBody;
+        if (folder is not null) { note.Folder = cleanFolder; }
         _audit.Write(platformUserId, "cerebro.plantilla.nota", nameof(BrainTemplate), templateId, previousValue: null,
             newValue: new { note.Title, caracteres = cleanBody.Length }, reason: AuditReason);
         await _db.SaveChangesAsync(ct);
@@ -240,6 +244,8 @@ public sealed partial class BrainTemplateService : IBrainTemplateService
             }
             note.Title = v.Title;
             note.Body = v.Body;
+            // El vault manda: la nota queda en la carpeta que trae (asi reimportar ordena las plantillas viejas).
+            note.Folder = v.Folder;
             count++;
         }
         _audit.Write(platformUserId, "cerebro.plantilla.importar", nameof(BrainTemplate), templateId, previousValue: null,
@@ -262,7 +268,7 @@ public sealed partial class BrainTemplateService : IBrainTemplateService
         var template = await _db.BrainTemplates.FirstOrDefaultAsync(t => t.Id == id && !t.IsArchived, ct);
         if (template is null) { return TaskCoreResult<BrainTemplatePublishPlan>.NotFound("La plantilla no existe."); }
         var notes = await _db.BrainTemplateNotes.AsNoTracking().Where(n => n.TemplateId == id).OrderBy(n => n.Title)
-            .Select(n => new BrainTemplateSnapshotNote(n.Title, n.Body)).ToListAsync(ct);
+            .Select(n => new BrainTemplateSnapshotNote(n.Title, n.Body, n.Folder)).ToListAsync(ct);
         var ids = ParseIds(template.TargetIdsJson);
         var tenants = _db.Tenants.AsNoTracking().Where(t => SeedableStatuses.Contains(t.Status));
         tenants = template.TargetMode switch

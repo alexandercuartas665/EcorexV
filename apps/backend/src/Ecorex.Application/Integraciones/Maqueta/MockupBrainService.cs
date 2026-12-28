@@ -118,6 +118,17 @@ public interface IMockupBrainService
     /// <summary>Carpetas del cerebro (todas, incluidas las vacias) con cuantas notas activas tiene cada una.</summary>
     Task<IReadOnlyList<BrainFolderDto>> ListFoldersAsync(string slug, CancellationToken ct = default);
 
+    /// <summary>
+    /// Cuantas notas quedaron SUELTAS por haberse importado antes de que el cerebro tuviera carpetas (v0.16.450): conservan
+    /// la ruta del vault en ImportedFrom. 0 si el cerebro ya usa carpetas (una nota en la raiz es entonces decision del usuario).
+    /// </summary>
+    Task<int> CountLooseImportsAsync(string slug, CancellationToken ct = default);
+
+    /// <summary>
+    /// Ubica esas notas en la carpeta que tenian en el vault (contenido intacto). Devuelve cuantas movio. Auditado.
+    /// </summary>
+    Task<TaskCoreResult<int>> OrganizeLooseImportsAsync(string slug, McpActor actor, CancellationToken ct = default);
+
     /// <summary>Crea la carpeta y sus ancestros (idempotente: si ya existe la devuelve).</summary>
     Task<TaskCoreResult<BrainFolderDto>> CreateFolderAsync(string slug, string path, McpActor actor, CancellationToken ct = default);
 
@@ -316,8 +327,8 @@ public sealed class MockupBrainService : IMockupBrainService
             if (total >= MaxNotesPerProject) { return TaskCoreResult<MockupNoteDto>.Invalid($"El cerebro ya tiene {MaxNotesPerProject:N0} notas (tope)."); }
             var (cleanFolder, folderError) = BrainFolderPaths.Normalize(folder);
             if (folderError is not null) { return TaskCoreResult<MockupNoteDto>.Invalid(folderError); }
-            var folders = await LoadFoldersAsync(brain.Id, ct);
-            var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, cleanFolder);
+            var folders = await LoadFoldersAsync(_db, brain.Id, ct);
+            var canonical = EnsureFolder(_db, folders, brain.Id, actor.TenantId, cleanFolder);
             if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupNoteDto>.Invalid(TooManyFolders); }
             note = new MockupNote
             {
@@ -433,15 +444,15 @@ public sealed class MockupBrainService : IMockupBrainService
         }
 
         // v0.16.450: las carpetas del vault se conservan (antes se perdian y todo quedaba suelto en la raiz).
-        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var folders = await LoadFoldersAsync(_db, brain.Id, ct);
         var foldersBefore = folders.Count;
-        foreach (var dir in read.Folders ?? Array.Empty<string>()) { EnsureFolder(folders, brain.Id, actor.TenantId, dir); }
+        foreach (var dir in read.Folders ?? Array.Empty<string>()) { EnsureFolder(_db, folders, brain.Id, actor.TenantId, dir); }
 
         int created = 0, updated = 0, skipped = 0, relocated = 0, links = 0;
         foreach (var v in read.Notes)
         {
             var key = MockupBrainLinks.NormalizeTitle(v.Title);
-            var folder = EnsureFolder(folders, brain.Id, actor.TenantId, v.Folder);
+            var folder = EnsureFolder(_db, folders, brain.Id, actor.TenantId, v.Folder);
             MockupNote note;
             if (byKey.TryGetValue(key, out var current))
             {
@@ -491,7 +502,7 @@ public sealed class MockupBrainService : IMockupBrainService
         }
 
         // Carpeta (canonica) de cada adjunto: se crea en la MISMA transaccion que las notas.
-        var assetFolders = read.Assets.Select(a => EnsureFolder(folders, brain.Id, actor.TenantId, a.Folder)).ToList();
+        var assetFolders = read.Assets.Select(a => EnsureFolder(_db, folders, brain.Id, actor.TenantId, a.Folder)).ToList();
         if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupBrainImportResult>.Invalid(TooManyFolders); }
         var foldersCreated = folders.Count - foldersBefore;
 
@@ -642,8 +653,8 @@ public sealed class MockupBrainService : IMockupBrainService
         var (cleanFolder, folderError) = BrainFolderPaths.Normalize(folder);
         if (folderError is not null) { return TaskCoreResult<MockupBrainAssetDto>.Invalid(folderError); }
         // La carpeta (y sus ancestros) se confirma ANTES de subir el binario: el adjunto la referencia por Id.
-        var folders = await LoadFoldersAsync(brain.Id, ct);
-        var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, cleanFolder);
+        var folders = await LoadFoldersAsync(_db, brain.Id, ct);
+        var canonical = EnsureFolder(_db, folders, brain.Id, actor.TenantId, cleanFolder);
         if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupBrainAssetDto>.Invalid(TooManyFolders); }
         await _db.SaveChangesAsync(ct);
         var folderRef = FolderRef(folders, canonical);
@@ -758,7 +769,7 @@ public sealed class MockupBrainService : IMockupBrainService
         // Su carpeta pudo borrarse mientras estaba archivada (solo se borran vacias de notas activas): se recrea.
         if (note.Folder is not null)
         {
-            note.Folder = EnsureFolder(await LoadFoldersAsync(brain.Id, ct), brain.Id, actor.TenantId, note.Folder);
+            note.Folder = EnsureFolder(_db, await LoadFoldersAsync(_db, brain.Id, ct), brain.Id, actor.TenantId, note.Folder);
         }
         // Los enlaces salientes se borraron al archivar: se derivan de nuevo del cuerpo. Los entrantes vuelven solos
         // (se resuelven por titulo); con titulo nuevo, los [[Titulo]] de las demas notas siguen apuntando a la activa.
@@ -828,6 +839,66 @@ public sealed class MockupBrainService : IMockupBrainService
             .ToList();
     }
 
+    public async Task<int> CountLooseImportsAsync(string slug, CancellationToken ct = default)
+    {
+        var brain = await FindBrainAsync(slug, ct);
+        if (brain is null || brain.IsLocked || await UsesFoldersAsync(brain.Id, ct)) { return 0; }
+        var paths = await _db.MockupNotes.AsNoTracking().Where(n => n.BrainId == brain.Id && n.ImportedFrom != null)
+            .Select(n => new { n.Id, n.ImportedFrom }).ToListAsync(ct);
+        return ImportFolders(paths.Select(p => (p.Id, p.ImportedFrom!))).Count;
+    }
+
+    public async Task<TaskCoreResult<int>> OrganizeLooseImportsAsync(string slug, McpActor actor, CancellationToken ct = default)
+    {
+        var brain = await FindBrainAsync(slug, ct);
+        if (brain is null) { return TaskCoreResult<int>.NotFound($"No existe el cerebro '{slug}'."); }
+        if (brain.IsLocked) { return TaskCoreResult<int>.Forbidden(LockedMessage); }
+        if (await UsesFoldersAsync(brain.Id, ct)) { return TaskCoreResult<int>.Conflict("Este cerebro ya tiene carpetas; mueve las notas sueltas a mano."); }
+
+        var notes = await _db.MockupNotes.Where(n => n.BrainId == brain.Id && n.ImportedFrom != null).ToListAsync(ct);
+        var target = ImportFolders(notes.Select(n => (n.Id, n.ImportedFrom!)));
+        if (target.Count == 0) { return TaskCoreResult<int>.Ok(0); }
+        var folders = await LoadFoldersAsync(_db, brain.Id, ct);
+        foreach (var note in notes)
+        {
+            if (target.TryGetValue(note.Id, out var folder)) { note.Folder = EnsureFolder(_db, folders, brain.Id, actor.TenantId, folder); }
+        }
+        if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<int>.Invalid(TooManyFolders); }
+        _audit.Write(actor.PlatformUserId, "maqueta.carpeta.organizar", nameof(Brain), brain.Id,
+            previousValue: null, newValue: new { cerebro = brain.Slug, notas = target.Count, carpetas = folders.Count },
+            tenantId: actor.TenantId, reason: AuditReason);
+        try
+        {
+            // Un solo SaveChanges = una transaccion: todas las notas quedan ubicadas o ninguna.
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException)
+        {
+            return TaskCoreResult<int>.Conflict("Otra persona cambio las notas o las carpetas al mismo tiempo; recarga e intenta de nuevo.");
+        }
+        return TaskCoreResult<int>.Ok(target.Count);
+    }
+
+    private async Task<bool> UsesFoldersAsync(Guid brainId, CancellationToken ct)
+        => await _db.BrainFolders.AsNoTracking().AnyAsync(f => f.BrainId == brainId, ct)
+           || await _db.MockupNotes.AsNoTracking().AnyAsync(n => n.BrainId == brainId && n.Folder != null, ct);
+
+    /// <summary>
+    /// Carpeta de cada nota segun su ruta en el vault (PURO). Solo cuenta rutas .md ("plantilla" y similares no lo son); la
+    /// raiz comun se quita igual que al importar. Las que estaban en la raiz del vault no salen.
+    /// </summary>
+    public static IReadOnlyDictionary<Guid, string> ImportFolders(IEnumerable<(Guid Id, string Path)> imported)
+    {
+        var rows = imported.Where(n => n.Path.EndsWith(".md", StringComparison.OrdinalIgnoreCase)).ToList();
+        var root = BrainFolderPaths.CommonRoot(rows.Select(n => n.Path));
+        var result = new Dictionary<Guid, string>();
+        foreach (var (id, path) in rows)
+        {
+            if (BrainFolderPaths.FolderOf(path, root) is { } folder) { result[id] = folder; }
+        }
+        return result;
+    }
+
     public async Task<TaskCoreResult<BrainFolderDto>> CreateFolderAsync(string slug, string path, McpActor actor, CancellationToken ct = default)
     {
         var brain = await FindBrainAsync(slug, ct);
@@ -837,9 +908,9 @@ public sealed class MockupBrainService : IMockupBrainService
         if (error is not null) { return TaskCoreResult<BrainFolderDto>.Invalid(error); }
         if (clean is null) { return TaskCoreResult<BrainFolderDto>.Invalid("Escribe el nombre de la carpeta."); }
 
-        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var folders = await LoadFoldersAsync(_db, brain.Id, ct);
         var before = folders.Count;
-        var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, clean)!;
+        var canonical = EnsureFolder(_db, folders, brain.Id, actor.TenantId, clean)!;
         if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<BrainFolderDto>.Invalid(TooManyFolders); }
         if (folders.Count > before)
         {
@@ -863,8 +934,8 @@ public sealed class MockupBrainService : IMockupBrainService
         var note = await _db.MockupNotes.FirstOrDefaultAsync(n => n.Id == id && n.BrainId == brain.Id, ct);
         if (note is null) { return TaskCoreResult<MockupNoteDto>.NotFound("La nota no existe o fue archivada."); }
 
-        var folders = await LoadFoldersAsync(brain.Id, ct);
-        var canonical = EnsureFolder(folders, brain.Id, actor.TenantId, clean);
+        var folders = await LoadFoldersAsync(_db, brain.Id, ct);
+        var canonical = EnsureFolder(_db, folders, brain.Id, actor.TenantId, clean);
         if (folders.Count > BrainFolderPaths.MaxFoldersPerBrain) { return TaskCoreResult<MockupNoteDto>.Invalid(TooManyFolders); }
         if (string.Equals(note.Folder, canonical, StringComparison.Ordinal))
         {
@@ -899,7 +970,7 @@ public sealed class MockupBrainService : IMockupBrainService
         if (toError is not null) { return TaskCoreResult<string>.Invalid(toError); }
         if (to is null) { return TaskCoreResult<string>.Invalid("Indica el nombre o la ruta nueva de la carpeta."); }
 
-        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var folders = await LoadFoldersAsync(_db, brain.Id, ct);
         if (!folders.TryGetValue(BrainFolderPaths.Key(from), out var source)) { return TaskCoreResult<string>.NotFound($"No existe la carpeta '{from}'."); }
         from = source.Path;
         var sameKey = BrainFolderPaths.Key(to) == BrainFolderPaths.Key(from);
@@ -909,7 +980,7 @@ public sealed class MockupBrainService : IMockupBrainService
 
         // El destino se acomoda a las mayusculas de su carpeta padre si ya existe ("docs/x" bajo "Docs").
         var parent = BrainFolderPaths.Parent(to);
-        var canonicalParent = parent is null ? null : EnsureFolder(folders, brain.Id, actor.TenantId, parent);
+        var canonicalParent = parent is null ? null : EnsureFolder(_db, folders, brain.Id, actor.TenantId, parent);
         var target = canonicalParent is null ? BrainFolderPaths.Name(to) : canonicalParent + "/" + BrainFolderPaths.Name(to);
         if (target == from) { return TaskCoreResult<string>.Ok(from); }
 
@@ -961,7 +1032,7 @@ public sealed class MockupBrainService : IMockupBrainService
         if (brain.IsLocked) { return TaskCoreResult<bool>.Forbidden(LockedMessage); }
         var (clean, error) = BrainFolderPaths.Normalize(path);
         if (error is not null || clean is null) { return TaskCoreResult<bool>.Invalid(error ?? "Indica la carpeta a borrar."); }
-        var folders = await LoadFoldersAsync(brain.Id, ct);
+        var folders = await LoadFoldersAsync(_db, brain.Id, ct);
         if (!folders.TryGetValue(BrainFolderPaths.Key(clean), out var source)) { return TaskCoreResult<bool>.NotFound($"No existe la carpeta '{clean}'."); }
 
         var inside = folders.Values.Where(f => BrainFolderPaths.IsSameOrUnder(f.Path, source.Path)).ToList();
@@ -1122,8 +1193,8 @@ public sealed class MockupBrainService : IMockupBrainService
     private const string TooManyFolders = "El cerebro llego al tope de carpetas; agrupa o borra las vacias.";
 
     /// <summary>Carpetas del cerebro (rastreadas, para crear/mover) por <see cref="BrainFolder.PathKey"/>.</summary>
-    private async Task<Dictionary<string, BrainFolder>> LoadFoldersAsync(Guid brainId, CancellationToken ct)
-        => (await _db.BrainFolders.Where(f => f.BrainId == brainId).ToListAsync(ct))
+    internal static async Task<Dictionary<string, BrainFolder>> LoadFoldersAsync(IApplicationDbContext db, Guid brainId, CancellationToken ct)
+        => (await db.BrainFolders.Where(f => f.BrainId == brainId).ToListAsync(ct))
             .GroupBy(f => f.PathKey, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First(), StringComparer.Ordinal);
 
@@ -1131,7 +1202,7 @@ public sealed class MockupBrainService : IMockupBrainService
     /// Asegura la carpeta y sus ancestros (en el change tracker; se guardan con la operacion). Devuelve la ruta CANONICA:
     /// cada segmento toma las mayusculas de la carpeta que ya existia ("docs/x" bajo "Docs" queda "Docs/x"). Null = raiz.
     /// </summary>
-    private string? EnsureFolder(Dictionary<string, BrainFolder> folders, Guid brainId, Guid tenantId, string? path)
+    internal static string? EnsureFolder(IApplicationDbContext db, Dictionary<string, BrainFolder> folders, Guid brainId, Guid tenantId, string? path)
     {
         if (string.IsNullOrEmpty(path)) { return null; }
         string? canonical = null;
@@ -1145,7 +1216,7 @@ public sealed class MockupBrainService : IMockupBrainService
                 continue;
             }
             var row = new BrainFolder { TenantId = tenantId, BrainId = brainId, Path = candidate, PathKey = key };
-            _db.BrainFolders.Add(row);
+            db.BrainFolders.Add(row);
             folders[key] = row;
             canonical = candidate;
         }

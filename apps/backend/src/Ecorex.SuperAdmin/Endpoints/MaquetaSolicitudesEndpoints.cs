@@ -89,38 +89,11 @@ public static class MaquetaSolicitudesEndpoints
         }
         if (actor is null) { return Unauthorized(http, "token invalido, revocado, de otra integracion o de usuario inactivo"); }
 
-        var sizeFeature = http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
-        if (sizeFeature is { IsReadOnly: false }) { sizeFeature.MaxRequestBodySize = MockupService.MaxZipBytes + (1024 * 1024); }
-        if (http.Request.ContentLength is > MockupService.MaxZipBytes + (1024 * 1024))
-        {
-            return Error("El ZIP es demasiado grande.", StatusCodes.Status413PayloadTooLarge);
-        }
-
-        byte[] zip;
+        var body = await ZipBodyReader.ReadAsync(http, MockupService.MaxZipBytes, ct);
+        if (body.Error is not null) { return Error(body.Error, body.Status); }
+        var zip = body.Zip!;
         string? notes = http.Request.Query["notas"].ToString();
-        try
-        {
-            if (http.Request.HasFormContentType)
-            {
-                var form = await http.Request.ReadFormAsync(ct);
-                var file = form.Files.FirstOrDefault();
-                if (file is null) { return Error("Falta el archivo ZIP.", StatusCodes.Status400BadRequest); }
-                if (form.TryGetValue("notas", out var n) && !string.IsNullOrWhiteSpace(n)) { notes = n.ToString(); }
-                using var ms = new MemoryStream();
-                await file.CopyToAsync(ms, ct);
-                zip = ms.ToArray();
-            }
-            else
-            {
-                using var ms = new MemoryStream();
-                await http.Request.Body.CopyToAsync(ms, ct);
-                zip = ms.ToArray();
-            }
-        }
-        catch (Microsoft.AspNetCore.Http.BadHttpRequestException)
-        {
-            return Error("El ZIP es demasiado grande.", StatusCodes.Status413PayloadTooLarge);
-        }
+        if (body.Form is not null && body.Form.TryGetValue("notas", out var n) && !string.IsNullOrWhiteSpace(n)) { notes = n.ToString(); }
 
         using var ambient = AmbientTenantContext.Begin(actor.TenantId, actor.PlatformUserId);
         await using var reqScope = scopes.CreateAsyncScope();

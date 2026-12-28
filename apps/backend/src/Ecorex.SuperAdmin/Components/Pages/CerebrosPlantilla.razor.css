@@ -266,9 +266,51 @@
     cursor: pointer;
 }
 
+.bt-note,
+.bt-folder {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: none;
+    min-width: 0;
+}
+
+.bt-note span,
+.bt-folder span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.bt-folder {
+    padding: 6px 8px 6px calc(8px + var(--d, 0) * 16px);
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: left;
+    color: var(--ink, #1b1b1e);
+}
+
+.bt-folder:hover {
+    background: #f5f0ff;
+}
+
+.bt-folder .fa-solid {
+    width: 10px;
+    font-size: 9px;
+}
+
+.bt-folder small {
+    margin-left: auto;
+    font-weight: 500;
+}
+
 .bt-note {
     text-align: left;
-    padding: 6px 8px;
+    padding: 6px 8px 6px calc(8px + var(--d, 0) * 16px);
     border: 0;
     border-radius: 8px;
     background: transparent;

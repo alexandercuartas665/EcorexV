@@ -61,7 +61,7 @@ public sealed partial class FormacionService : IFormacionService
     public const long MaxVideoBytes = 1024L * 1024 * 1024;
     public const long MaxDocBytes = 100L * 1024 * 1024;
     public const long MaxImagenBytes = 20L * 1024 * 1024;
-    public const long MaxWizardBytes = MockupService.MaxZipBytes;
+    public const long MaxWizardBytes = 100L * 1024 * 1024;
 
     private static readonly string[] VideoExt = [".mp4", ".webm", ".m4v", ".mov", ".ogg"];
     private static readonly string[] ImagenExt = [".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"];

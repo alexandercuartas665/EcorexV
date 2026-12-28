@@ -335,12 +335,14 @@ public sealed partial class PtEncargosTests_Postgres
     {
         var (e, id) = await ActivoAsync("PTG Cancelar");
         var tarea = Prog(await e.Ficha(id), PtObligacion.IL).TareaId!.Value;
+        Assert.Equal(TaskAdvanceOutcome.Deny, (await e.VeredictoAsync(tarea, TaskAdvanceKind.CancelFlow, e.Gerente)).Outcome);
         Assert.False(await Cancelar(marcar: false, confirmar: true)); // sin cancelar el encargo, la tarea no se archiva
         Assert.True(await Cancelar(marcar: true, confirmar: false));
         Assert.Equal((PtEncargoEstado.EnRecoleccion, false), await Estado()); // se deshizo todo
         Assert.True(await Cancelar(marcar: true, confirmar: true)); // el guarda ve el estado sin confirmar de la misma transaccion
         Assert.Equal((PtEncargoEstado.Cancelado, true), await Estado());
         Assert.Equal(TaskAdvanceOutcome.Deny, (await e.VeredictoAsync(tarea, TaskAdvanceKind.CompleteStep, e.Gerente)).Outcome);
+        Assert.Equal(TaskAdvanceOutcome.Allow, (await e.VeredictoAsync(tarea, TaskAdvanceKind.CancelFlow, e.Gerente)).Outcome);
 
         async Task<bool> Cancelar(bool marcar, bool confirmar)
         {

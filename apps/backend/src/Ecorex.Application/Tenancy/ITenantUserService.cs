@@ -27,7 +27,8 @@ public interface ITenantUserService
     /// </summary>
     Task<IReadOnlyList<TenantUserDto>> ListAsync(bool includeRemoved, CancellationToken cancellationToken = default);
 
-    /// <summary>Devuelve null si no hay tenant activo o si el usuario ya es miembro del tenant.</summary>
+    /// <summary>Devuelve null si no hay tenant activo o si el usuario ya es miembro del tenant. Dar, quitar o tocar
+    /// un administrador exige serlo: si no, esta accion y las tres siguientes lanzan <see cref="TenantUserDeniedException"/>.</summary>
     Task<TenantUserDto?> InviteAsync(InviteTenantUserRequest request, Guid actorUserId, CancellationToken cancellationToken = default);
 
     Task<TenantUserDto?> ChangeRoleAsync(Guid tenantUserId, TenantRole role, Guid actorUserId, CancellationToken cancellationToken = default);
@@ -38,7 +39,8 @@ public interface ITenantUserService
     /// El admin del tenant fija una clave nueva para un usuario del tenant (hashea con PBKDF2,
     /// actualiza PlatformUser.PasswordHash y, si estaba Invited, lo pasa a Active). Audita.
     /// Devuelve null si el usuario no existe en el tenant; lanza ArgumentException si la clave
-    /// es vacia o tiene menos de 6 caracteres. NUNCA registra la clave en claro.
+    /// es vacia o tiene menos de 6 caracteres. NUNCA registra la clave en claro. Lanza
+    /// <see cref="TenantUserDeniedException"/> si la cuenta es de plataforma o tambien esta en otra empresa.
     /// </summary>
     Task<TenantUserDto?> ResetPasswordAsync(Guid tenantUserId, string newPassword, Guid actorUserId, CancellationToken cancellationToken = default);
 

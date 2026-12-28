@@ -22,11 +22,13 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
 
     private readonly IApplicationDbContext _db;
     private readonly IWorkflowEngine _engine;
+    private readonly ITaskAdvanceGate? _advanceGate;
 
-    public WorkflowDesignService(IApplicationDbContext db, IWorkflowEngine engine)
+    public WorkflowDesignService(IApplicationDbContext db, IWorkflowEngine engine, ITaskAdvanceGate? advanceGate = null)
     {
         _db = db;
         _engine = engine;
+        _advanceGate = advanceGate;
     }
 
     // ---- Indice ----
@@ -723,7 +725,7 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
         return WorkflowResult<IReadOnlyList<FlowRunningInstanceDto>>.Ok(list);
     }
 
-    public async Task<WorkflowResult<bool>> CancelInstanceAsync(Guid instanceId, CancellationToken cancellationToken = default)
+    public async Task<WorkflowResult<bool>> CancelInstanceAsync(Guid instanceId, Guid? actorUserId, CancellationToken cancellationToken = default)
     {
         var instance = await _db.WorkflowInstances.FirstOrDefaultAsync(i => i.Id == instanceId, cancellationToken);
         if (instance is null) { return WorkflowResult<bool>.NotFound("La instancia no existe."); }
@@ -731,6 +733,14 @@ public sealed class WorkflowDesignService : IWorkflowDesignService
         {
             // Ya no esta en marcha: idempotente, nada que hacer.
             return WorkflowResult<bool>.Ok(true);
+        }
+        if (_advanceGate is { HasGuards: true } && instance.TaskItemId is Guid guardedTaskId)
+        {
+            var actor = actorUserId is null ? null : await _db.TenantUsers.AsNoTracking()
+                .Where(u => u.PlatformUserId == actorUserId).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(cancellationToken);
+            var verdict = await _advanceGate.CheckAsync(new TaskAdvanceRequest(
+                instance.TenantId, guardedTaskId, TaskAdvanceKind.CancelFlow, instance.Id, ActorTenantUserId: actor), cancellationToken);
+            if (verdict.Outcome != TaskAdvanceOutcome.Allow) { return WorkflowResult<bool>.Invalid(verdict.Message!); }
         }
         instance.Status = WorkflowInstanceStatus.Cancelled;
         instance.CompletedAt = DateTimeOffset.UtcNow;

@@ -565,6 +565,7 @@ else
                 ShowToast(res.Error ?? "No se pudo asignar.", false);
             }
         }
+        catch (TenantUserDeniedException ex) { ShowToast(ex.Message, false); }
         finally { _busy = false; }
     }
 

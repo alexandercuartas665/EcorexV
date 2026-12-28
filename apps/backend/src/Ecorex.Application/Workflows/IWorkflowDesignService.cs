@@ -83,8 +83,9 @@ public interface IWorkflowDesignService
     Task<WorkflowResult<IReadOnlyList<FlowRunningInstanceDto>>> ListRunningInstancesAsync(Guid definitionId, CancellationToken cancellationToken = default);
 
     /// <summary>Cancela UNA instancia en marcha (Status -> Cancelled). Solo actua si sigue Running (idempotente).
-    /// Al quedar 0 instancias en marcha, el flujo ya se puede eliminar. No borra la tarea ni su historial.</summary>
-    Task<WorkflowResult<bool>> CancelInstanceAsync(Guid instanceId, CancellationToken cancellationToken = default);
+    /// Al quedar 0 instancias en marcha, el flujo ya se puede eliminar. No borra la tarea ni su historial. El modulo
+    /// dueno de la tarea puede impedirlo (ADR-0267); <paramref name="actorUserId"/> es el PlatformUser que cancela.</summary>
+    Task<WorkflowResult<bool>> CancelInstanceAsync(Guid instanceId, Guid? actorUserId, CancellationToken cancellationToken = default);
 
     /// <summary>Reanuda una instancia CANCELADA (p.ej. al archivar la tarea, ADR-0150) desde el punto en que
     /// quedo: los pasos que estaban vigentes al cancelarse vuelven a Pending + IsCurrent y la instancia a Running.

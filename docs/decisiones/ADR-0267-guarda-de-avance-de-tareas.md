@@ -20,11 +20,14 @@ cliente ni el lector movil, que llaman directo al motor.
   - motor: cerrar paso, elegir salida de compuerta, rechazar, reabrir y reiniciar;
   - bandeja: antes de enviar los borradores del paso (luego el motor vuelve a preguntar);
   - tablero: mover a otra columna, sacar del tablero y pasar a otro tablero (tambien por cada subtarea que viaja);
-  - tarea: pasar a Hecha o Cerrada por estado, y archivar.
+  - tarea: pasar a Hecha o Cerrada por estado, y archivar;
+  - flujo: cancelar la instancia desde la pantalla Flujos (`CancelFlow`, agregado el 2026-12-28).
 - `RequireReason` se da por cumplido si la solicitud trae motivo. Tablero, detalle y tablero movil lo piden y reintentan
   la misma accion; queda en el paso del flujo o en la bitacora. Por MCP y por el lector movil llega como mensaje de error.
 - Si un guarda lanza una excepcion, el avance se bloquea con un mensaje generico y el detalle queda en el log.
 - Los guardas reciben siempre el usuario de la empresa (`TenantUserId`); null = nadie identificado (enlace o agente).
+- La consulta corre en el mismo DbContext y la misma transaccion de quien llama: si el modulo cancela lo suyo y guarda
+  antes de cerrar la tarea, su guarda ya lo ve. No hay una marca de "lo inicio el modulo": seria un permiso para saltarla.
 
 ## Lo que no cubre
 
@@ -37,6 +40,6 @@ cliente ni el lector movil, que llaman directo al motor.
 ## Consecuencias
 
 - Sin migracion. El parametro del constructor es opcional para no romper las pruebas que arman los servicios a mano; una
-  prueba comprueba que los cuatro servicios lo reciben.
+  prueba comprueba que los cinco servicios lo reciben.
 - El guarda corre en las tareas de todas las empresas: debe ser una sola consulta por indice y responder `Allow` si la
   tarea no es suya o no conoce la accion.

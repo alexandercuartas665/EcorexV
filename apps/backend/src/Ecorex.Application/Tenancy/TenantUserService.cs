@@ -72,6 +72,8 @@ public sealed class TenantUserService : ITenantUserService
             return null;
         }
 
+        await RequireAdminForAsync(request.Role, request.Role, actorUserId, cancellationToken);
+
         var email = request.Email.Trim().ToLowerInvariant();
 
         var platformUser = await _db.PlatformUsers.FirstOrDefaultAsync(u => u.Email == email, cancellationToken);
@@ -127,6 +129,7 @@ public sealed class TenantUserService : ITenantUserService
         var previous = tenantUser.TenantRole;
         if (previous != role)
         {
+            await RequireAdminForAsync(previous, role, actorUserId, cancellationToken);
             tenantUser.TenantRole = role;
             _audit.Write(actorUserId, "tenant-user.change-role", nameof(TenantUser), tenantUser.Id,
                 previousValue: new { Role = previous },
@@ -149,6 +152,7 @@ public sealed class TenantUserService : ITenantUserService
         var previous = tenantUser.Status;
         if (previous != status)
         {
+            await RequireAdminForAsync(tenantUser.TenantRole, tenantUser.TenantRole, actorUserId, cancellationToken);
             tenantUser.Status = status;
             _audit.Write(actorUserId, "tenant-user.set-status", nameof(TenantUser), tenantUser.Id,
                 previousValue: new { Status = previous },
@@ -178,6 +182,13 @@ public sealed class TenantUserService : ITenantUserService
         if (platformUser is null)
         {
             return null;
+        }
+
+        await RequireAdminForAsync(tenantUser.TenantRole, tenantUser.TenantRole, actorUserId, cancellationToken);
+        if (await SharedIdentity.IsSharedAsync(_db, platformUser.Id, tenantUser.TenantId, cancellationToken))
+        {
+            throw new TenantUserDeniedException(
+                "Esta cuenta no es solo de tu empresa. La persona debe cambiar su clave con \"Recuperar contrasena\" en el inicio de sesion.");
         }
 
         platformUser.PasswordHash = _passwordHasher.Hash(newPassword);
@@ -337,6 +348,27 @@ public sealed class TenantUserService : ITenantUserService
         }
 
         return (actor, null);
+    }
+
+    /// <summary>
+    /// Candado en el SERVIDOR: dar o quitar el rol de administrador, y tocar la clave o el estado de un
+    /// administrador, exige que quien opera sea Owner/Admin de la empresa u operador de plataforma.
+    /// </summary>
+    private async Task RequireAdminForAsync(TenantRole current, TenantRole next, Guid actorUserId, CancellationToken cancellationToken)
+    {
+        if (!TenantRoleKind.IsAdmin(current) && !TenantRoleKind.IsAdmin(next)) { return; }
+
+        var platformUserId = _tenantContext.UserId ?? actorUserId;
+        var allowed = platformUserId != Guid.Empty
+            && (await _db.TenantUsers.AsNoTracking().AnyAsync(tu => tu.PlatformUserId == platformUserId
+                    && tu.Status == PlatformUserStatus.Active
+                    && (tu.TenantRole == TenantRole.Owner || tu.TenantRole == TenantRole.Admin), cancellationToken)
+                || await _db.PlatformUsers.AsNoTracking().AnyAsync(p => p.Id == platformUserId
+                    && p.Status == PlatformUserStatus.Active && p.PlatformRole != null, cancellationToken));
+        if (!allowed)
+        {
+            throw new TenantUserDeniedException("Solo un administrador de la empresa puede hacer este cambio.");
+        }
     }
 
     private static TenantUserDto Map(TenantUser u, string? displayName = null) =>

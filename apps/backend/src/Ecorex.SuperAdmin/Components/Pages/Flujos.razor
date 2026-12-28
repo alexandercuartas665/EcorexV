@@ -566,7 +566,9 @@
         _deleteError = null;
         await _gate.WaitAsync();
         bool ok; string? err = null;
-        try { var res = await DesignSvc.CancelInstanceAsync(instanceId); ok = res.IsOk; err = res.Error; }
+        Guid? actor = AuthState is not null
+            && Guid.TryParse((await AuthState).User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var uid) ? uid : null;
+        try { var res = await DesignSvc.CancelInstanceAsync(instanceId, actor); ok = res.IsOk; err = res.Error; }
         finally { _gate.Release(); }
         _busy = false;
         if (!ok) { _deleteError = err ?? "No se pudo cancelar la instancia."; return; }

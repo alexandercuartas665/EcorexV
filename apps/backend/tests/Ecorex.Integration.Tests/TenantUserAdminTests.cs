@@ -1,3 +1,4 @@
+using Ecorex.Application.Auth;
 using Ecorex.Application.Common;
 using Ecorex.Application.MenuConfig;
 using Ecorex.Application.Tenancy;
@@ -142,8 +143,8 @@ public abstract class TenantUserAdminTestsBase
         var b = await NewTenantAsync("Tenant B");
 
         var emailA = $"a-{Guid.NewGuid():N}@empresa.local";
-        var userA = await RunAsync(a, s =>
-            s.InviteAsync(new InviteTenantUserRequest(emailA, TenantRole.Admin, "Clave123"), Guid.CreateVersion7()));
+        var userA = await RunAsync(a, async s =>
+            await s.InviteAsync(new InviteTenantUserRequest(emailA, TenantRole.Admin, "Clave123"), await NewMemberAsync(a, TenantRole.Owner)));
 
         // B no ve al usuario de A.
         var bList = await RunAsync(b, s => s.ListAsync());
@@ -160,7 +161,136 @@ public abstract class TenantUserAdminTestsBase
         Assert.Equal(PlatformUserStatus.Active, row.Status);
     }
 
+    [Fact]
+    public async Task ResetPassword_CuentaDeOtraEmpresaODePlataforma_SeNiega()
+    {
+        var a = await NewTenantAsync("Duena de la cuenta");
+        var b = await NewTenantAsync("Otra empresa");
+        var adminB = await NewMemberAsync(b, TenantRole.Owner);
+
+        // Persona que ya es de la empresa A y la empresa B la agrega por su correo.
+        var emailA = $"persona-{Guid.NewGuid():N}@empresa.local";
+        Assert.NotNull(await RunAsync(a, s =>
+            s.InviteAsync(new InviteTenantUserRequest(emailA, TenantRole.Advisor, "Original1"), Guid.CreateVersion7())));
+        var enB = await RunAsync(b, s => s.InviteAsync(new InviteTenantUserRequest(emailA, TenantRole.Advisor, "Otra12345"), adminB));
+        Assert.NotNull(enB);
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(b, s => s.ResetPasswordAsync(enB!.Id, "Cambiada1", adminB)));
+        await AssertPasswordAsync(emailA, "Original1");
+
+        // Operador de plataforma sin empresa.
+        var emailOp = $"operador-{Guid.NewGuid():N}@empresa.local";
+        await using (var ctx = _fixture.CreateContext(tenantId: null))
+        {
+            ctx.PlatformUsers.Add(new PlatformUser
+            {
+                Email = emailOp,
+                Status = PlatformUserStatus.Active,
+                PlatformRole = PlatformRole.SuperAdmin,
+                PasswordHash = Hasher.Hash("Original1")
+            });
+            await ctx.SaveChangesAsync();
+        }
+        var opEnB = await RunAsync(b, s => s.InviteAsync(new InviteTenantUserRequest(emailOp, TenantRole.Advisor), adminB));
+        Assert.NotNull(opEnB);
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(b, s => s.ResetPasswordAsync(opEnB!.Id, "Cambiada1", adminB)));
+        await AssertPasswordAsync(emailOp, "Original1");
+    }
+
+    /// <summary>Una sesion ya iniciada sigue valiendo solo mientras la cuenta y su vinculo con la empresa esten activos.</summary>
+    [Fact]
+    public async Task SesionIniciada_ValeSoloMientrasElUsuarioSigaActivo()
+    {
+        var a = await NewTenantAsync("Sesion vigente");
+        var b = await NewTenantAsync("Sesion en otra empresa");
+        var admin = await NewMemberAsync(a, TenantRole.Owner);
+        var persona = await NewMemberAsync(a, TenantRole.Advisor);
+        await using (var ctx = _fixture.CreateContext(b))
+        {
+            ctx.TenantUsers.Add(new TenantUser { TenantId = b, PlatformUserId = persona, Email = "x@empresa.local", TenantRole = TenantRole.Supervisor, Status = PlatformUserStatus.Active });
+            await ctx.SaveChangesAsync();
+        }
+        async Task<SessionAccess?> Acceso(Guid? tenantId)
+        {
+            await using var ctx = _fixture.CreateContext(tenantId: null); // como en la cookie: aun no hay usuario en el contexto
+            return await new SessionAccessService(ctx).GetAsync(persona, tenantId);
+        }
+
+        Assert.Equal(new SessionAccess(null, TenantRole.Advisor), await Acceso(a));
+        Assert.Null(await Acceso(null)); // sin empresa solo entra un operador de plataforma
+        Assert.Null(await Acceso(Guid.CreateVersion7()));
+
+        var enA = (await RunAsync(a, s => s.ListAsync())).Single(u => u.PlatformUserId == persona).Id;
+        await RunAsync(a, s => s.SetStatusAsync(enA, PlatformUserStatus.Suspended, admin));
+        Assert.Null(await Acceso(a));
+        Assert.Equal(new SessionAccess(null, TenantRole.Supervisor), await Acceso(b)); // la otra empresa no se afecta
+
+        await using (var ctx = _fixture.CreateContext(tenantId: null))
+        {
+            (await ctx.PlatformUsers.SingleAsync(p => p.Id == persona)).Status = PlatformUserStatus.Blocked;
+            await ctx.SaveChangesAsync();
+        }
+        Assert.Null(await Acceso(b));
+    }
+
+    [Fact]
+    public async Task SoloUnAdministrador_NombraOTocaAdministradores()
+    {
+        var t = await NewTenantAsync("Candado admin");
+        var admin = await NewMemberAsync(t, TenantRole.Owner);
+        var asesor = await NewMemberAsync(t, TenantRole.Advisor);
+        Guid IdDe(IReadOnlyList<TenantUserDto> l, Guid pu) => l.Single(u => u.PlatformUserId == pu).Id;
+        var lista = await RunAsync(t, s => s.ListAsync());
+        var adminId = IdDe(lista, admin);
+        var asesorId = IdDe(lista, asesor);
+
+        var nuevoAdmin = new InviteTenantUserRequest($"n-{Guid.NewGuid():N}@empresa.local", TenantRole.Admin, "Clave123");
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(t, s => s.InviteAsync(nuevoAdmin, asesor)));
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(t, s => s.ChangeRoleAsync(asesorId, TenantRole.Admin, asesor)));
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(t, s => s.ResetPasswordAsync(adminId, "Cambiada1", asesor)));
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(t, s => s.SetStatusAsync(adminId, PlatformUserStatus.Suspended, asesor)));
+
+        // El administrador si puede.
+        Assert.NotNull(await RunAsync(t, s => s.ResetPasswordAsync(asesorId, "Cambiada1", admin)));
+        Assert.Equal(TenantRole.Admin, (await RunAsync(t, s => s.ChangeRoleAsync(asesorId, TenantRole.Admin, admin)))!.TenantRole);
+    }
+
+    [Fact]
+    public async Task AceptarInvitacion_NoCambiaLaClaveDeUnaCuentaQueYaExisteFuera()
+    {
+        var a = await NewTenantAsync("Cuenta existente");
+        var b = await NewTenantAsync("Invita");
+        var email = $"doble-{Guid.NewGuid():N}@empresa.local";
+        await RunAsync(a, s => s.InviteAsync(new InviteTenantUserRequest(email, TenantRole.Advisor, "Original1"), Guid.CreateVersion7()));
+        var enB = await RunAsync(b, s => s.InviteAsync(new InviteTenantUserRequest(email, TenantRole.Advisor), Guid.CreateVersion7()));
+
+        await using (var ctx = _fixture.CreateContext(b))
+        {
+            var advisors = new AdvisorService(ctx, new TestTenantContext(b), Hasher, TimeProvider.System, new AuditWriter(ctx));
+            var invitacion = await advisors.ResendInviteAsync(enB!.Id, Guid.CreateVersion7());
+            Assert.Equal(email, await advisors.AcceptInvitationAsync(new AcceptInvitationRequest(invitacion!.InvitationToken!, "Cambiada1", "Otro nombre", null)));
+        }
+        await AssertPasswordAsync(email, "Original1");
+    }
+
     // ---- Helpers ----
+
+    /// <summary>Crea un miembro activo y devuelve su PlatformUserId (el que se pasa como actor).</summary>
+    private async Task<Guid> NewMemberAsync(Guid tenantId, TenantRole role)
+    {
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var pu = new PlatformUser { Email = $"m-{Guid.NewGuid():N}@empresa.local", Status = PlatformUserStatus.Active, PasswordHash = Hasher.Hash("Clave123") };
+        ctx.PlatformUsers.Add(pu);
+        ctx.TenantUsers.Add(new TenantUser { TenantId = tenantId, PlatformUserId = pu.Id, Email = pu.Email, TenantRole = role, Status = PlatformUserStatus.Active });
+        await ctx.SaveChangesAsync();
+        return pu.Id;
+    }
+
+    private async Task AssertPasswordAsync(string email, string password)
+    {
+        await using var ctx = _fixture.CreateContext(tenantId: null);
+        var pu = await ctx.PlatformUsers.IgnoreQueryFilters().AsNoTracking().FirstAsync(p => p.Email == email);
+        Assert.True(Hasher.Verify(pu.PasswordHash!, password));
+    }
 
     private async Task<Guid> NewTenantAsync(string name)
     {

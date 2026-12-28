@@ -518,7 +518,7 @@ public abstract class WorkflowInboxTestsBase
         var guard = new FakeGuard();
         var gate = new TaskAdvanceGate([guard], Microsoft.Extensions.Logging.Abstractions.NullLogger<TaskAdvanceGate>.Instance);
         var engine = new WorkflowEngine(ctx, tenantCtx, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster(), advanceGate: gate);
-        var design = new WorkflowDesignService(ctx, engine);
+        var design = new WorkflowDesignService(ctx, engine, gate);
         var definitions = new FormDefinitionService(ctx, tenantCtx,
             new Ecorex.Application.MenuConfig.MenuConfigService(ctx, tenantCtx), new SequenceService(ctx, tenantCtx));
         var form = (await definitions.CreateAsync(new CreateFormDefinitionRequest("GUA-T", "Informe"))).Value!;
@@ -576,12 +576,13 @@ public abstract class WorkflowInboxTestsBase
             (await boards.RemoveFromBoardAsync(taskId, seed.PlatformUserId, "Tester")).Error,
             (await tasks.ArchiveAsync(taskId, seed.PlatformUserId, "Tester")).Error,
             (await tasks.ChangeStatusAsync(taskId, TaskItemStatus.Done, null, seed.PlatformUserId, "Tester")).Error,
+            (await design.CancelInstanceAsync(instanceId, seed.PlatformUserId)).Error,
         };
         // Quien mueve de tablero debe poder ver el destino; el sembrado de la prueba no es Owner: el tablero es abierto.
         errores.Add((await boards.MoveTaskToBoardAsync(taskId, otro.Id, null, seed.PlatformUserId, "Tester")).Error);
         Assert.All(errores, e => Assert.Equal("Falta la firma del socio.", e));
         Assert.Equal(new[] { TaskAdvanceKind.CompleteStep, TaskAdvanceKind.CompleteStep, TaskAdvanceKind.RestartFlow, TaskAdvanceKind.MoveColumn,
-            TaskAdvanceKind.RemoveFromBoard, TaskAdvanceKind.Archive, TaskAdvanceKind.ChangeStatus, TaskAdvanceKind.TransferBoard }, guard.Seen.Select(r => r.Kind));
+            TaskAdvanceKind.RemoveFromBoard, TaskAdvanceKind.Archive, TaskAdvanceKind.ChangeStatus, TaskAdvanceKind.CancelFlow, TaskAdvanceKind.TransferBoard }, guard.Seen.Select(r => r.Kind));
         Assert.All(guard.Seen, r => Assert.Equal((seed.TenantId, taskId, instanceId, seed.TenantUserId),
             (r.TenantId, r.TaskItemId, r.InstanceId!.Value, r.ActorTenantUserId!.Value))); // siempre el usuario de la empresa, tambien desde el tablero
         var move = guard.Seen.Single(r => r.Kind == TaskAdvanceKind.MoveColumn);
@@ -636,6 +637,12 @@ public abstract class WorkflowInboxTestsBase
         Assert.Equal(vistos, guard.Seen.Count);
         Assert.Contains(await ctx.TaskItemActivities.AsNoTracking().Where(a => a.TaskItemId == taskId).Select(a => a.Text).ToListAsync(),
             t => t.Contains("Motivo: faltan soportes", StringComparison.Ordinal));
+
+        // --- Con permiso del modulo, cancelar el flujo si lo detiene ---
+        guard.Check = _ => TaskAdvanceVerdict.Allow;
+        Assert.True((await design.CancelInstanceAsync(instanceId, seed.PlatformUserId)).IsOk);
+        ctx.ChangeTracker.Clear();
+        Assert.Equal(WorkflowInstanceStatus.Cancelled, (await ctx.WorkflowInstances.AsNoTracking().SingleAsync(i => i.Id == instanceId)).Status);
     }
 
     private static Task<WorkflowStepHistory> CurrentPendingStepAsync(EcorexDbContext ctx, Guid instanceId)

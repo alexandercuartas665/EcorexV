@@ -57,14 +57,14 @@ public sealed class TaskAdvanceGateTests
     }
 
     [Fact]
-    public void La_puerta_queda_registrada_y_cuatro_servicios_la_reciben()
+    public void La_puerta_queda_registrada_y_cinco_servicios_la_reciben()
     {
         var services = new ServiceCollection();
         services.AddApplication();
         Assert.Contains(services, d => d.ServiceType == typeof(ITaskAdvanceGate));
         Assert.DoesNotContain(services, d => d.ServiceType == typeof(ITaskAdvanceGuard));
         // El parametro es opcional por las pruebas: si alguien lo quita de un constructor, esa accion quedaria sin control.
-        foreach (var type in new[] { typeof(WorkflowEngine), typeof(WorkflowInboxService),
+        foreach (var type in new[] { typeof(WorkflowEngine), typeof(WorkflowInboxService), typeof(WorkflowDesignService),
             typeof(Ecorex.Application.Tenancy.ActivityBoardService), typeof(Ecorex.Application.Tenancy.TaskItemService) })
         {
             Assert.Contains(type.GetConstructors().Single().GetParameters(), p => p.ParameterType == typeof(ITaskAdvanceGate));

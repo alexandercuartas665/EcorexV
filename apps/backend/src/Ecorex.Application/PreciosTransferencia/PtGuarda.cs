@@ -34,6 +34,10 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
                 return cancelada || !await EnMarchaAsync(r.TaskItemId, cancellationToken) ? TaskAdvanceVerdict.Allow
                     : TaskAdvanceVerdict.Deny("La tarea sigue un flujo de Precios de Transferencia: se cierra cuando el flujo termina o cuando se cancela el encargo");
 
+            case TaskAdvanceKind.CancelFlow: // el cierre del encargo cancela los suyos; suelto dejaria la obligacion sin quien la mueva
+                return cancelada ? TaskAdvanceVerdict.Allow
+                    : await NegarAsync(t, r, $"cancelar el flujo de {t.Numero}", "Este flujo lleva una obligaci\u00f3n de Precios de Transferencia: solo se cancela cuando se cancela el encargo o la obligaci\u00f3n deja de aplicar", cancellationToken);
+
             case TaskAdvanceKind.MoveColumn:
                 if (cancelada || !await EnMarchaAsync(r.TaskItemId, cancellationToken)) { return TaskAdvanceVerdict.Allow; }
                 var motivo = r.ToColumnOrder > r.FromColumnOrder && t.Obligacion != PtObligacion.CBC ? ParaColumna(await InsumosAsync(t, cancellationToken), r.ToColumnOrder.Value) : null;

@@ -2,12 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.desarrollo: v0.16.534, integra la pausa que se conserva al reconectar anuncios (ADR-0265)
+
+- Integrada `feat/marketing-anuncios-reconectar` (9fe41994) sobre a306442b; la version lleva tambien la guarda de avance
+  (ADR-0267). Sin migracion.
+
 ## 2026-12-27 - ECOREX.desarrollo: guarda de avance de tareas para los modulos (ADR-0267, sin desplegar)
 
 - Pedido de Precios de Transferencia (C1/C2). `ITaskAdvanceGuard`: un modulo puede impedir que avance una tarea suya o
   exigir motivo, en el motor, la bandeja, el tablero y la tarea. Sin guardas registrados nada cambia. Sin migracion.
 - Tablero, detalle y tablero movil piden el motivo (`AdvanceReasonDialog`) y repiten la accion.
 - Siguiente: el modulo registra su guarda en su entrega 4.
+
+## 2026-12-27 - ECOREX.contenido: reconectar conserva la pausa + Instagram promocionado con la app en Live (ADR-0265)
+
+- Rama feat/marketing-anuncios-reconectar (desde main v0.16.533): reconectar una cuenta publicitaria solo quita la pausa
+  si fue por acceso (token/permisos); pausa manual, por cuenta deshabilitada o por tope del mes se conserva. Sin migracion.
+- App de Meta ECOREX Publicaciones publicada (Live) con las URLs de privacidad y eliminacion de datos de produccion.
+- Prueba real en la copia local: la promocion de Instagram ya se crea en Meta EN PAUSA (antes fallaba por app en
+  desarrollo, subcodigo 1885183); descartada sin gasto. El token de Graph Explorer vencio en horas y pauso la cuenta.
 
 ## 2026-12-27 - ECOREX.desarrollo: v0.16.533, integra los topes de gasto obligatorios en anuncios (ADR-0265)
 

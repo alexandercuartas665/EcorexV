@@ -238,8 +238,11 @@ public sealed class MetaConnectionService : IMetaConnectionService
                 cuenta.Scopes = debugUser is null ? null : MarketingService.Clip(string.Join(',', debugUser.Scopes), 1000);
                 cuenta.LastValidatedAtUtc = _clock.GetUtcNow();
                 cuenta.MetaConnectionId ??= paginaDefecto;
-                cuenta.PausedAtUtc = null;
-                cuenta.PausedReason = null;
+                if (MetaAdsRules.ReconectarQuitaPausa(cuenta.PausedReason))
+                {
+                    cuenta.PausedAtUtc = null;
+                    cuenta.PausedReason = null;
+                }
                 _audit.Write(_tenant.UserId ?? Guid.Empty, "meta-adaccount.oauth", nameof(MarketingAdAccount), cuenta.Id,
                     previousValue: null, newValue: new { cuenta.AdAccountId, cuenta.Nombre, cuenta.Moneda }, tenantId: tenantId);
                 ultimo ??= cuenta.Id;

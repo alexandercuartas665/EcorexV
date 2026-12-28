@@ -868,8 +868,12 @@ public abstract class DynamicFormsTestsBase
 
         const string scoreCfg = """
         {"score":{"fields":["bant_budget","bant_need"],"target":"estado_lead",
-          "bands":[{"min":40,"label":"Lead Caliente","tone":"hot"},{"min":25,"label":"Lead Tibio","tone":"warm"},{"min":0,"label":"Lead Frio","tone":"cold"}]}}
+          "bands":[{"min":40,"label":"Lead Caliente","tone":"hot"},{"min":25,"label":"Lead Tibio","tone":"warm"},{"min":0,"label":"Lead Frio","tone":"cold"}],
+          "discard":{"field":"estado_contacto","anyOf":["No responde","Fuera de alcance"],"label":"Lead descartado","tone":"cold"}}}
         """;
+        Assert.True((await definitions.AddQuestionAsync(defId, new SaveFormQuestionRequest(
+            null, "estado_contacto", "Estado del contacto", FormControlType.MultiCheck,
+            OptionsJson: """[{"id":"No responde","label":"No responde"},{"id":"Fuera de alcance","label":"Fuera de alcance"}]"""))).IsOk);
         Assert.True((await definitions.AddQuestionAsync(defId, new SaveFormQuestionRequest(
             null, "sec_bant", "Calificacion BANT", FormControlType.Heading, OptionsJson: scoreCfg))).IsOk);
         const string opts = """[{"id":"Alto","label":"Alto","desc":"25 puntos"},{"id":"Medio","label":"Medio","desc":"15 puntos"},{"id":"Nada","label":"Nada","desc":"0 puntos"}]""";
@@ -900,12 +904,23 @@ public abstract class DynamicFormsTestsBase
         var read = await responses.GetAsync(draftId);
         Assert.True(!read!.Data.TryGetValue("estado_lead", out var el0) || string.IsNullOrEmpty(el0.Value));
 
-        // Completo (25 + 15 = 40 -> Caliente) y ENVIO: gana el puntaje sobre el escalon.
+        // Descarte: con los criterios completos, una sola de sus opciones deja "Lead descartado" en el borrador.
+        var descartado = await responses.SaveAsync(draftId, new Dictionary<string, FormFieldValue>
+        {
+            ["bant_budget"] = new("Alto", "Radio"),
+            ["bant_need"] = new("Alto", "Radio"),
+            ["estado_contacto"] = new("[\"Fuera de alcance\"]", "MultiCheck"),
+        }, submit: false, seed.TenantUserId);
+        Assert.True(descartado.IsOk, descartado.Error);
+        Assert.Equal("Lead descartado", (await responses.GetAsync(draftId))!.Data["estado_lead"].Value);
+
+        // Completo (25 + 15 = 40 -> Caliente), sin descarte y ENVIO: gana el puntaje sobre el escalon.
         const string rows = """[{"descripcion":"Electrodos","actividad":"[{\"id\":\"reunion\",\"n\":9,\"label\":\"Reunion presencial\",\"objetivo\":\"Cerrar\",\"fecha\":\"2026-12-05\",\"asignacion\":\"Ana\",\"asignacionId\":\"u-1\",\"campos\":{\"prioridad\":{\"v\":\"a\",\"t\":\"Alta\"}}}]"}]""";
         var full = await responses.SaveAsync(draftId, new Dictionary<string, FormFieldValue>
         {
             ["bant_budget"] = new("Alto", "Radio"),
             ["bant_need"] = new("Medio", "Radio"),
+            ["estado_contacto"] = new("[]", "MultiCheck"),
             ["estado_lead"] = new("Lead Frio", "Text"),
             ["detalle"] = new(rows, "GridDetail"),
         }, submit: true, seed.TenantUserId);

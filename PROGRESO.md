@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: v0.16.538, descarte en el puntaje de los formularios (ADR-0216)
+
+- Pedido de ECOREX.formularios_sol para el formulario de Leads: la clave opcional `score.discard` deja la calificacion en
+  "Lead descartado" con puntaje 0 al marcar una opcion, en vivo y al guardar. Sin la clave nada cambia. Sin migracion.
+- Siguiente: tras desplegar, ECOREX.formularios_sol agrega la clave al formulario.
+
 ## 2026-12-28 - ECOREX.maquetas: zips de maqueta de hasta 250 MB y carpetas en los cerebros
 
 - La API rechazaba con 413 la version 30 de la maqueta de TRONOX (109.570.346 bytes; tope 100 MB). Topes nuevos: 250 MB de
@@ -12,7 +18,7 @@
   `AddBrainTemplateNoteFolder` (solo agrega una columna).
 - Cerebros propios importados antes de v0.16.450: boton "Organizar en carpetas" segun la ruta que traian del vault.
 - Siguiente: tras desplegar, reimportar el vault de cada cerebro plantilla y publicarlo para que las empresas vean carpetas.
-- Integrado al tronco como v0.16.537 (ECOREX.desarrollo), sin desplegar.
+- Integrado al tronco como v0.16.537 (ECOREX.desarrollo) y en produccion el mismo dia.
 
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.536, la sesion iniciada se revalida cada minuto
 

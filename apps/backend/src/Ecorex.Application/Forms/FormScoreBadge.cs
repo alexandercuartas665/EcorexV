@@ -8,6 +8,10 @@ namespace Ecorex.Application.Forms;
 /// <see cref="Tone"/> es solo presentacion (hot | warm | cold | ok | neutral).</summary>
 public sealed record FormScoreBand(int Min, string Label, string? Tone);
 
+/// <summary>Descarte: si <see cref="Field"/> trae CUALQUIERA de <see cref="AnyOf"/>, la calificacion es
+/// <see cref="Band"/> con puntaje 0, sin mirar los criterios.</summary>
+public sealed record FormScoreDiscard(string Field, IReadOnlyList<string> AnyOf, FormScoreBand Band);
+
 /// <summary>Configuracion del puntaje (vive en el OptionsJson de un Heading como objeto <c>{"score":{...}}</c>).</summary>
 public sealed record FormScoreConfig(
     IReadOnlyList<string> Fields,
@@ -15,12 +19,14 @@ public sealed record FormScoreConfig(
     string? Target,
     string? ScoreField,
     int? Max,
-    IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Points);
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, int>> Points,
+    FormScoreDiscard? Discard = null);
 
-/// <summary>Resultado: criterios respondidos de cuantos, puntaje y franja (null mientras no esten todos).</summary>
-public sealed record FormScoreResult(int Answered, int Total, int Score, int Max, FormScoreBand? Band)
+/// <summary>Resultado: criterios respondidos de cuantos, puntaje y franja (null mientras no esten todos).
+/// <see cref="Discarded"/> = aplico el descarte: 0 criterios, 0 puntos y su propia franja.</summary>
+public sealed record FormScoreResult(int Answered, int Total, int Score, int Max, FormScoreBand? Band, bool Discarded = false)
 {
-    public bool Complete => Total > 0 && Answered == Total;
+    public bool Complete => !Discarded && Total > 0 && Answered == Total;
 }
 
 /// <summary>
@@ -36,7 +42,10 @@ public sealed record FormScoreResult(int Answered, int Total, int Score, int Max
 /// Los puntos de cada opcion salen, en orden: del mapa opcional <c>"points":{"campo":{"opcion":25}}</c>; del
 /// primer entero del <c>desc</c> de la opcion ("25 puntos"); si no, 0. Con TODOS los criterios respondidos la
 /// franja se escribe en <c>target</c> (y el numero en <c>scoreField</c>, opcional); si falta alguno, se
-/// limpian. El renderer lo pinta como badge junto al titulo del Heading y el servidor lo recalcula al guardar.
+/// limpian. Opcional, <c>"discard":{"field":"estado_contacto","anyOf":["No responde"],"label":"Lead descartado",
+/// "tone":"cold"}</c>: con una de esas opciones marcada, el resultado es esa franja con puntaje 0 aunque los
+/// criterios sumen mas; al desmarcarla vuelve el puntaje normal.
+/// El renderer lo pinta como badge junto al titulo del Heading y el servidor lo recalcula al guardar.
 /// </summary>
 public static class FormScoreBadge
 {
@@ -99,9 +108,27 @@ public static class FormScoreBadge
                 string.IsNullOrWhiteSpace(target) ? null : target.Trim(),
                 string.IsNullOrWhiteSpace(scoreField) ? null : scoreField.Trim(),
                 max,
-                points);
+                points,
+                ParseDiscard(s));
         }
         catch (JsonException) { return null; }
+    }
+
+    /// <summary>Descarte de la config. Null si falta o le falta el campo, las opciones o el nombre (no descarta).</summary>
+    private static FormScoreDiscard? ParseDiscard(JsonElement score)
+    {
+        if (!score.TryGetProperty("discard", out var d) || d.ValueKind != JsonValueKind.Object) { return null; }
+        var field = Text(d, "field");
+        var label = Text(d, "label");
+        var anyOf = d.TryGetProperty("anyOf", out var pa) && pa.ValueKind == JsonValueKind.Array
+            ? pa.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!.Trim()).Where(x => x.Length > 0).ToList()
+            : [];
+        return field is null || label is null || anyOf.Count == 0
+            ? null : new FormScoreDiscard(field, anyOf, new FormScoreBand(0, label, Text(d, "tone")?.ToLowerInvariant()));
+
+        static string? Text(JsonElement e, string name)
+            => e.TryGetProperty(name, out var p) && p.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(p.GetString())
+                ? p.GetString()!.Trim() : null;
     }
 
     /// <summary>Puntos de una opcion respondida del campo <paramref name="field"/>.</summary>
@@ -136,6 +163,10 @@ public static class FormScoreBadge
             score += PointsOf(cfg, field, v!, options);
         }
         var max = cfg.Max ?? (maxAuto > 0 ? maxAuto : 100);
+        if (cfg.Discard is { } discard && discard.AnyOf.Any(o => FormVisibilityEvaluator.Test(discard.Field, "includes", o, getValue)))
+        {
+            return new FormScoreResult(0, cfg.Fields.Count, 0, max, discard.Band, Discarded: true);
+        }
         var complete = answered == cfg.Fields.Count;
         var band = complete ? cfg.Bands.FirstOrDefault(b => score >= b.Min) : null;
         return new FormScoreResult(answered, cfg.Fields.Count, score, max, band);
@@ -147,7 +178,7 @@ public static class FormScoreBadge
         if (cfg.Target is { } t) { yield return (t, r.Band?.Label); }
         if (cfg.ScoreField is { } sf)
         {
-            yield return (sf, r.Complete ? r.Score.ToString(CultureInfo.InvariantCulture) : null);
+            yield return (sf, r.Complete || r.Discarded ? r.Score.ToString(CultureInfo.InvariantCulture) : null);
         }
     }
 

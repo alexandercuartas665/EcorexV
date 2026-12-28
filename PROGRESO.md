@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: v0.16.540, usuarios externos limitados a un portal (ADR-0270, etapa P1)
+
+- Pedido de Precios de Transferencia. Un usuario marcado como externo en una empresa solo consulta el portal que registra un
+  modulo (`AddExternalPortal`); lo demas esta cerrado para esa sesion. Marca y ultimo dia de acceso en Usuarios.
+- Quien esta en varias empresas elige a cual entrar (antes entraba siempre a la mas antigua).
+- Migracion `AddExternalAccess` (dos columnas opcionales en `tenant_users`). Sin portales registrados, la opcion no aparece.
+- Sigue: P2 invitacion y codigo por correo; P3 respuesta de formulario con su version.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.539, elegir una actividad durante el guardado abre su formulario (ADR-0258)
 
 - Reportado en el formulario de Leads: al elegir una actividad salia el control viejo, bloqueado, en vez del formulario hijo.

@@ -707,7 +707,7 @@ public sealed class MarketingService : IMarketingService
     public async Task<IReadOnlyList<MarketingUserOptionDto>> UsuariosAsync(CancellationToken ct = default)
     {
         var usuarios = await _db.TenantUsers.AsNoTracking()
-            .Where(u => u.Status == PlatformUserStatus.Active)
+            .Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
             .ToListAsync(ct);
         return usuarios.Select(u => new MarketingUserOptionDto(u.Id, string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre!))

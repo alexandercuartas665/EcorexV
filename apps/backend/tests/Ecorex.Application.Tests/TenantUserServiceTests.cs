@@ -1,3 +1,4 @@
+using Ecorex.Application.Auth;
 using Ecorex.Application.Common;
 using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
@@ -336,7 +337,7 @@ public class TenantUserServiceTests
         inner.TenantUsers.Add(tu);
         inner.SaveChanges();
 
-        var svc = new TenantUserService(new FakeAppDb(inner), new NullTenantContext(tenantId), new FakeHasher(), new AuditWriter(new FakeAppDb(inner)));
+        var svc = new TenantUserService(new FakeAppDb(inner), new NullTenantContext(tenantId), new FakeHasher(), new AuditWriter(new FakeAppDb(inner)), ExternalPortalRegistry.Empty);
         return (svc, inner, tu, pu);
     }
 

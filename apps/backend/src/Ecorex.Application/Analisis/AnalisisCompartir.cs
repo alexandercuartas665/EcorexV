@@ -112,7 +112,7 @@ public sealed class AnalisisCompartirService : IAnalisisCompartirService
     {
         await using var db = _factory.Create();
         var usuarios = await db.TenantUsers.AsNoTracking()
-            .Where(u => u.Status == PlatformUserStatus.Active)
+            .Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.PlatformUserId, u.Email, Nombre = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
             .ToListAsync(ct);
 

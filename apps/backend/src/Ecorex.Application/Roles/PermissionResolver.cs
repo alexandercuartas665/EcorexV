@@ -65,6 +65,10 @@ public sealed class EffectivePermissions
     public static EffectivePermissions UnrestrictedAccess() =>
         new(false, true, null, EmptyMap);
 
+    /// <summary>Usuario externo (ADR-0270): ningun modulo.</summary>
+    public static EffectivePermissions NoAccess() =>
+        new(false, false, null, EmptyMap);
+
     /// <summary>Usuario con rol: resuelve el set desde sus filas de permiso (queda sujeto a la matriz).</summary>
     public static EffectivePermissions FromPermissions(Guid rolId, IEnumerable<ModulePermissionDto> permisos)
     {

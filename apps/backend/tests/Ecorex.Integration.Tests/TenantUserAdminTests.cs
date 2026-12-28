@@ -1,6 +1,8 @@
 using Ecorex.Application.Auth;
 using Ecorex.Application.Common;
+using Ecorex.Application.Mcp;
 using Ecorex.Application.MenuConfig;
+using Ecorex.Application.Roles;
 using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
@@ -20,6 +22,7 @@ public abstract class TenantUserAdminTestsBase
 {
     private readonly TenantIsolationDbFixture _fixture;
     private static readonly Pbkdf2PasswordHasher Hasher = new();
+    private static readonly ExternalPortalRegistry Portales = new([new ExternalPortal("prueba", "/prueba-portal", "Mi portal")]);
 
     protected TenantUserAdminTestsBase(TenantIsolationDbFixture fixture) => _fixture = fixture;
 
@@ -212,7 +215,7 @@ public abstract class TenantUserAdminTestsBase
         async Task<SessionAccess?> Acceso(Guid? tenantId)
         {
             await using var ctx = _fixture.CreateContext(tenantId: null); // como en la cookie: aun no hay usuario en el contexto
-            return await new SessionAccessService(ctx).GetAsync(persona, tenantId);
+            return await new SessionAccessService(ctx, Portales).GetAsync(persona, tenantId);
         }
 
         Assert.Equal(new SessionAccess(null, TenantRole.Advisor), await Acceso(a));
@@ -230,6 +233,71 @@ public abstract class TenantUserAdminTestsBase
             await ctx.SaveChangesAsync();
         }
         Assert.Null(await Acceso(b));
+    }
+
+    /// <summary>ADR-0270: externo en una empresa e interno en otra, con el mismo correo.</summary>
+    [Fact]
+    public async Task UsuarioExterno_SoloSuPortal_YSeCortaAlVencerOSiElPortalNoExiste()
+    {
+        var firma = await NewTenantAsync("Firma con portal");
+        var propia = await NewTenantAsync("Empresa propia");
+        var admin = await NewMemberAsync(firma, TenantRole.Owner);
+        var persona = await NewMemberAsync(propia, TenantRole.Supervisor);
+        string correo;
+        await using (var ctx = _fixture.CreateContext(propia)) { correo = (await ctx.PlatformUsers.SingleAsync(p => p.Id == persona)).Email; }
+        var hoy = DateOnly.FromDateTime(DateTime.UtcNow);
+
+        // Nace externo; solo un administrador lo puede crear asi, y solo con un portal que exista.
+        var pedido = new InviteTenantUserRequest(correo, TenantRole.Advisor, ExternalPortal: "prueba", AccessLastDay: hoy.AddDays(30));
+        var asesor = await NewMemberAsync(firma, TenantRole.Advisor);
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(firma, s => s.InviteAsync(pedido, asesor)));
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(firma, s => s.InviteAsync(pedido with { ExternalPortal = "otro" }, admin)));
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(firma, s => s.InviteAsync(pedido with { Role = TenantRole.Admin }, admin)));
+        var externo = (await RunAsync(firma, s => s.InviteAsync(pedido, admin)))!;
+        Assert.Equal(("prueba", hoy.AddDays(30)), (externo.ExternalPortal, externo.AccessLastDay!.Value));
+
+        async Task<SessionAccess?> Acceso(Guid tenantId, ExternalPortalRegistry? portales = null)
+        {
+            await using var ctx = _fixture.CreateContext(tenantId: null);
+            return await new SessionAccessService(ctx, portales ?? Portales).GetAsync(persona, tenantId);
+        }
+        async Task<IReadOnlyList<SignInMembership>> Empresas()
+        {
+            await using var ctx = _fixture.CreateContext(tenantId: null);
+            return await new SignInMembershipService(ctx, Portales).ListAsync(persona);
+        }
+
+        Assert.Equal(new SessionAccess(null, null, "prueba"), await Acceso(firma));
+        Assert.Equal(new SessionAccess(null, TenantRole.Supervisor), await Acceso(propia));
+        Assert.Null(await Acceso(firma, ExternalPortalRegistry.Empty)); // el modulo dejo de registrar el portal
+        Assert.Equal([propia, firma], (await Empresas()).Select(e => e.TenantId));
+        Assert.Equal("/prueba-portal", (await Empresas())[1].Portal?.RoutePrefix);
+
+        // Sin modulos, sin conector de IA y fuera de los selectores de responsable.
+        await using (var ctx = _fixture.CreateContext(firma))
+        {
+            Assert.False((await new RolService(ctx, new TestTenantContext(firma), new AuditWriter(ctx)).ResolveEffectivePermissionsAsync(persona)).Can("actividades", PermissionAction.View));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => new PersonalAccessTokenService(ctx, new AuditWriter(ctx)).IssueAsync(externo.Id, persona, "x"));
+        }
+        Assert.DoesNotContain(await RunAsync(firma, s => s.ListAsync()), u => u.Id == externo.Id);
+        Assert.Contains(await RunAsync(firma, s => s.ListAsync(includeRemoved: false)), u => u.Id == externo.Id);
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(firma, s => s.ChangeRoleAsync(externo.Id, TenantRole.Admin, admin)));
+
+        // Vencido: no entra a la firma y conserva su empresa.
+        await RunAsync(firma, s => s.SetExternalAccessAsync(externo.Id, "prueba", hoy.AddDays(-2), admin));
+        Assert.Null(await Acceso(firma));
+        Assert.Equal([propia], (await Empresas()).Select(e => e.TenantId));
+
+        // De vuelta a interno, solo por un administrador; se borra el vencimiento.
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(firma, s => s.SetExternalAccessAsync(externo.Id, null, null, asesor)));
+        var interno = (await RunAsync(firma, s => s.SetExternalAccessAsync(externo.Id, null, null, admin)))!;
+        Assert.Null(interno.ExternalPortal);
+        Assert.Null(interno.AccessLastDay);
+        Assert.Equal(new SessionAccess(null, TenantRole.Advisor), await Acceso(firma));
+
+        // Un administrador no puede quedar como externo.
+        var adminId = (await RunAsync(firma, s => s.ListAsync())).Single(u => u.PlatformUserId == admin).Id;
+        await Assert.ThrowsAsync<TenantUserDeniedException>(() => RunAsync(firma, s => s.SetExternalAccessAsync(adminId, "prueba", null, admin)));
     }
 
     [Fact]
@@ -305,7 +373,7 @@ public abstract class TenantUserAdminTestsBase
     {
         await using var ctx = _fixture.CreateContext(tenantId);
         var tenantCtx = new TestTenantContext(tenantId);
-        var service = new TenantUserService(ctx, tenantCtx, Hasher, new AuditWriter(ctx));
+        var service = new TenantUserService(ctx, tenantCtx, Hasher, new AuditWriter(ctx), Portales);
         return await action(service);
     }
 

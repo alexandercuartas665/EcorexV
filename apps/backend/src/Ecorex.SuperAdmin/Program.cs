@@ -103,6 +103,7 @@ builder.Services
         options.Events.OnValidatePrincipal = SessionRevalidator.ValidateCookieAsync;
     });
 builder.Services.AddSingleton<SessionRevalidator>();
+builder.Services.AddScoped<SignInFlow>();
 builder.Services.AddScoped<Microsoft.AspNetCore.Components.Server.Circuits.CircuitHandler, SessionCircuitHandler>();
 
 // Antiforgery con el MISMO sufijo para que tampoco cruce entre instancias dev. Solo se fija cuando hay
@@ -1059,6 +1060,8 @@ app.UseStaticFiles(new Microsoft.AspNetCore.Builder.StaticFileOptions
 // Resto de wwwroot (css/js/assets estaticos de la app).
 app.UseStaticFiles();
 app.UseAuthentication();
+// Usuarios externos (ADR-0270): solo su portal. Antes de todo lo demas, para que ningun modulo los atienda.
+app.UseExternalAccess();
 app.UseAuthorization();
 // Hub de maquetas (ADR-0178): /maqueta/{id}/... sirve la carpeta de cada maqueta detras del login. No-op si inactivo.
 app.UseMaquetaHub();
@@ -1131,7 +1134,8 @@ app.MapPost("/auth/login", async (
     [FromForm] string password,
     [FromForm] string? remember,
     IApplicationDbContext db,
-    IPasswordHasher hasher) =>
+    IPasswordHasher hasher,
+    SignInFlow flow) =>
 {
     var normalized = (email ?? string.Empty).Trim().ToLowerInvariant();
     var user = await db.PlatformUsers.FirstOrDefaultAsync(u => u.Email == normalized);
@@ -1152,58 +1156,18 @@ app.MapPost("/auth/login", async (
         return Results.Redirect("/login?error=1");
     }
 
-    var claims = new List<Claim>
-    {
-        new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        new(ClaimTypes.Name, user.DisplayName ?? user.Email),
-        new(ClaimTypes.Email, user.Email)
-    };
-
-    string redirect;
-    var isOperator = user.PlatformRole is PlatformRole platformRole;
-    if (isOperator)
-    {
-        claims.Add(new Claim("platform_role", user.PlatformRole!.Value.ToString()));
-    }
-
-    // Membresia de agencia: la resolvemos para TODOS los usuarios (operador o no). Un operador
-    // de plataforma que ademas sea miembro de un tenant (ej. el Super Admin como Owner del tenant
-    // interno "Plataforma ECOREX") recibe los dos claims y puede usar tanto la consola de gobierno
-    // como los modulos comerciales tenant-scoped (Pipeline, Conversaciones, etc.).
-    var membership = await db.TenantUsers
-        .IgnoreQueryFilters()
-        .Where(tu => tu.PlatformUserId == user.Id && tu.Status == PlatformUserStatus.Active)
-        .OrderBy(tu => tu.CreatedAt)
-        .FirstOrDefaultAsync();
-
-    if (!isOperator && membership is null)
-    {
-        // Identidad valida pero sin rol de plataforma ni membresia activa: sin acceso.
-        return Results.Redirect("/login?error=1");
-    }
-
-    if (membership is not null)
-    {
-        claims.Add(new Claim("tenant_id", membership.TenantId.ToString()));
-        claims.Add(new Claim("tenant_role", membership.TenantRole.ToString()));
-    }
-
-    // Operador de plataforma -> Dashboard; usuario de tenant -> Inicio del workspace (prototipo final).
-    redirect = isOperator ? "/" : "/inicio";
-
-    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-    // "Recordar sesion": checkbox marcado -> cookie PERSISTENTE (sobrevive al cierre del navegador,
-    // 30 dias deslizantes). Sin marcar -> cookie de sesion (muere al cerrar), con la expiracion de 8h.
+    // "Recordar sesion": checkbox marcado -> cookie persistente de 30 dias; sin marcar, muere al cerrar el navegador.
     var rememberMe = string.Equals(remember, "true", StringComparison.OrdinalIgnoreCase)
         || string.Equals(remember, "on", StringComparison.OrdinalIgnoreCase);
-    var authProps = new Microsoft.AspNetCore.Authentication.AuthenticationProperties
-    {
-        IsPersistent = rememberMe,
-        ExpiresUtc = rememberMe ? DateTimeOffset.UtcNow.AddDays(30) : null
-    };
-    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity), authProps);
-    return Results.Redirect(redirect);
+    // Identidad valida pero sin rol de plataforma ni empresa con acceso vigente: no entra.
+    return Results.Redirect(await flow.CompleteAsync(http, user, rememberMe) ?? "/login?error=1");
 }).DisableAntiforgery();
+
+// Segundo paso cuando el correo esta en varias empresas (ADR-0270). La identidad sale del comprobante cifrado del
+// ingreso, no de lo que envie el navegador.
+app.MapPost("/auth/empresa", async (HttpContext http, [FromForm] Guid tenantId, IApplicationDbContext db, SignInFlow flow) =>
+    Results.Redirect(await flow.ChooseAsync(http, tenantId, id => db.PlatformUsers.FirstOrDefaultAsync(u => u.Id == id)) ?? "/login"))
+    .DisableAntiforgery();
 
 // Atajo de DEPURACION solo para Development: si el entorno es Development Y la variable
 // ECOREX_DEV_LOGIN trae un correo, GET /dev/login inicia sesion como ese usuario SIN clave. NUNCA
@@ -1239,7 +1203,7 @@ if (app.Environment.IsDevelopment())
     var devLoginEmail = Environment.GetEnvironmentVariable("ECOREX_DEV_LOGIN");
     if (!string.IsNullOrWhiteSpace(devLoginEmail))
     {
-        app.MapGet("/dev/login", async (HttpContext http, IApplicationDbContext db) =>
+        app.MapGet("/dev/login", async (HttpContext http, IApplicationDbContext db, Ecorex.Application.Auth.ISignInMembershipService memberships) =>
         {
             var normalized = devLoginEmail.Trim().ToLowerInvariant();
             var user = await db.PlatformUsers.FirstOrDefaultAsync(u => u.Email == normalized);
@@ -1247,24 +1211,9 @@ if (app.Environment.IsDevelopment())
             {
                 return Results.Redirect("/login?error=1");
             }
-            var claims = new List<Claim>
-            {
-                new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new(ClaimTypes.Name, user.DisplayName ?? user.Email),
-                new(ClaimTypes.Email, user.Email)
-            };
-            var isOperator = user.PlatformRole is PlatformRole;
-            if (isOperator) { claims.Add(new Claim("platform_role", user.PlatformRole!.Value.ToString())); }
-            var membership = await db.TenantUsers
-                .IgnoreQueryFilters()
-                .Where(tu => tu.PlatformUserId == user.Id && tu.Status == PlatformUserStatus.Active)
-                .OrderBy(tu => tu.CreatedAt)
-                .FirstOrDefaultAsync();
-            if (membership is not null)
-            {
-                claims.Add(new Claim("tenant_id", membership.TenantId.ToString()));
-                claims.Add(new Claim("tenant_role", membership.TenantRole.ToString()));
-            }
+            var isOperator = user.PlatformRole is not null;
+            var company = (await memberships.ListAsync(user.Id)).FirstOrDefault(m => !isOperator || m.Portal is null);
+            var claims = SignInFlow.ClaimsFor(user, company);
             var devIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(devIdentity),
                 new Microsoft.AspNetCore.Authentication.AuthenticationProperties { IsPersistent = true, ExpiresUtc = DateTimeOffset.UtcNow.AddDays(30) });
@@ -1435,7 +1384,9 @@ app.MapPost("/auth/activate", async (
     HttpContext http,
     [FromForm] string email,
     [FromForm] string code,
-    Ecorex.Application.Auth.IAccountActivationService activation) =>
+    Ecorex.Application.Auth.IAccountActivationService activation,
+    IApplicationDbContext db,
+    SignInFlow flow) =>
 {
     var result = await activation.ActivateAsync(email, code);
     if (!result.Ok || result.PlatformUserId is null)
@@ -1444,21 +1395,10 @@ app.MapPost("/auth/activate", async (
         return Results.Redirect($"/activar?email={Uri.EscapeDataString(email ?? string.Empty)}&error={msg}");
     }
 
-    var claims = new List<Claim>
-    {
-        new(ClaimTypes.NameIdentifier, result.PlatformUserId.Value.ToString()),
-        new(ClaimTypes.Name, result.Email ?? string.Empty),
-        new(ClaimTypes.Email, result.Email ?? string.Empty)
-    };
-    if (result.TenantId is { } tid)
-    {
-        claims.Add(new Claim("tenant_id", tid.ToString()));
-        claims.Add(new Claim("tenant_role", TenantRole.Owner.ToString()));
-    }
-
-    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-    return Results.Redirect("/mi-cuenta");
+    var user = await db.PlatformUsers.FirstOrDefaultAsync(u => u.Id == result.PlatformUserId);
+    var next = user is null ? null : await flow.CompleteAsync(http, user, remember: false);
+    // Cuenta recien creada: primero completa sus datos.
+    return Results.Redirect(next == "/inicio" ? "/mi-cuenta" : next ?? "/login");
 }).DisableAntiforgery();
 
 // Reenvio del codigo de activacion: invalida los codigos previos y emite uno nuevo. La respuesta
@@ -1559,7 +1499,8 @@ app.MapGet("/signin-google", async (
     [FromQuery] string? state,
     [FromQuery] string? error,
     Ecorex.Application.Auth.IGoogleSignInService google,
-    EcorexDbContext db) =>
+    EcorexDbContext db,
+    SignInFlow flow) =>
 {
     if (!string.IsNullOrEmpty(error) || string.IsNullOrEmpty(code))
     {
@@ -1590,47 +1531,9 @@ app.MapGet("/signin-google", async (
         return Results.Redirect("/login?gerror=" + Uri.EscapeDataString(result.Error ?? "No se pudo iniciar sesion con Google."));
     }
 
-    var claims = new List<Claim>
-    {
-        new(ClaimTypes.NameIdentifier, result.UserId.ToString()),
-        new(ClaimTypes.Name, result.DisplayName ?? result.Email ?? string.Empty),
-        new(ClaimTypes.Email, result.Email ?? string.Empty)
-    };
-
-    string redirect;
-    var isOperator = result.PlatformRole is not null;
-    if (isOperator)
-    {
-        claims.Add(new Claim("platform_role", result.PlatformRole!));
-    }
-
-    // Si el resultado de Google ya trae tenant_id (login de tenant), lo usamos; si no, miramos si
-    // el usuario es miembro de algun tenant (caso Super Admin con tenant interno "Plataforma ECOREX").
-    if (result.TenantId is { } resultTenantId)
-    {
-        claims.Add(new Claim("tenant_id", resultTenantId.ToString()));
-        claims.Add(new Claim("tenant_role", result.TenantRole ?? TenantRole.Owner.ToString()));
-    }
-    else if (isOperator)
-    {
-        var membership = await db.TenantUsers
-            .IgnoreQueryFilters()
-            .Where(tu => tu.PlatformUserId == result.UserId && tu.Status == PlatformUserStatus.Active)
-            .OrderBy(tu => tu.CreatedAt)
-            .FirstOrDefaultAsync();
-        if (membership is not null)
-        {
-            claims.Add(new Claim("tenant_id", membership.TenantId.ToString()));
-            claims.Add(new Claim("tenant_role", membership.TenantRole.ToString()));
-        }
-    }
-
-    // Operador de plataforma -> Dashboard; usuario de tenant -> Inicio del workspace (prototipo final).
-    redirect = isOperator ? "/" : "/inicio";
-
-    var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
-    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-    return Results.Redirect(redirect);
+    var user = await db.PlatformUsers.FirstOrDefaultAsync(u => u.Id == result.UserId);
+    var next = user is null ? null : await flow.CompleteAsync(http, user, remember: false);
+    return Results.Redirect(next ?? "/login?gerror=" + Uri.EscapeDataString("Tu usuario no tiene acceso vigente a ninguna empresa."));
 }).AllowAnonymous();
 
 app.MapPost("/auth/logout", async (HttpContext http) =>

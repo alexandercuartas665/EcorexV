@@ -307,6 +307,12 @@ public sealed class RolService : IRolService
             return EffectivePermissions.UnrestrictedAccess();
         }
 
+        if (tu.ExternalPortal is not null)
+        {
+            // Externo (ADR-0270): ningun modulo, aunque la fila conserve un rol de cuando era interno.
+            return EffectivePermissions.NoAccess();
+        }
+
         var isOwnerOrAdmin = tu.TenantRole is TenantRole.Owner or TenantRole.Admin;
         if (isOwnerOrAdmin)
         {

@@ -119,11 +119,14 @@ public sealed class AuthService : IAuthService
 
     private async Task<List<Membership>> GetMembershipsAsync(Guid userId, CancellationToken cancellationToken)
     {
+        var now = DateTimeOffset.UtcNow;
         // IgnoreQueryFilters: resolver las agencias del usuario es una operacion cross-tenant legitima
         // que ocurre antes de fijar el tenant activo.
         return await _db.TenantUsers
             .IgnoreQueryFilters()
-            .Where(tu => tu.PlatformUserId == userId && tu.Status == PlatformUserStatus.Active)
+            .Where(tu => tu.PlatformUserId == userId && tu.Status == PlatformUserStatus.Active
+                // La API es para usuarios internos: un externo (ADR-0270) solo entra a su portal en la consola.
+                && tu.ExternalPortal == null && (tu.AccessExpiresAt == null || tu.AccessExpiresAt > now))
             .Join(
                 _db.Tenants.Where(t => OperableStatuses.Contains(t.Status)),
                 tu => tu.TenantId,

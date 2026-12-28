@@ -36,7 +36,7 @@ public static class AgentAssigneePicker
                         var idx = (start + i) % ids.Count;
                         var candidate = ids[idx];
                         var name = await db.TenantUsers.AsNoTracking()
-                            .Where(u => u.Id == candidate && u.Status == PlatformUserStatus.Active)
+                            .Where(u => u.Id == candidate && u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
                             .Select(u => u.Email)
                             .FirstOrDefaultAsync(ct);
                         if (name is not null)

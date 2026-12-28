@@ -1,6 +1,6 @@
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
-        <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+        <AuthorizeRouteView RouteData="routeData" DefaultLayout="_layout">
             <NotAuthorized>
                 <RedirectToLogin />
             </NotAuthorized>
@@ -8,3 +8,18 @@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
 </Router>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private Type _layout = typeof(Layout.MainLayout);
+
+    // Un usuario externo (ADR-0270) ve solo su portal, sin el menu ni las herramientas de la empresa.
+    protected override async Task OnInitializedAsync()
+    {
+        if (AuthState is not null && (await AuthState).User.HasClaim(c => c.Type == Ecorex.Application.Auth.ExternalAccessRules.ClaimType))
+        {
+            _layout = typeof(Layout.ExternalLayout);
+        }
+    }
+}

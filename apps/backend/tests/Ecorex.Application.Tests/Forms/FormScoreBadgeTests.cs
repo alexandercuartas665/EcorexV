@@ -84,6 +84,56 @@ public class FormScoreBadgeTests
         Assert.Equal("Alto", r.Band!.Label);
     }
 
+    private static FormScoreConfig ConDescarte(string discard) => FormScoreBadge.Parse(
+        Cfg.Replace("\"target\":\"estado_lead\",", $"\"target\":\"estado_lead\",\"scoreField\":\"puntos\",\"discard\":{discard},", StringComparison.Ordinal))!;
+
+    private const string Descarte = """{"field":"estado_contacto","anyOf":["No responde","Fuera de alcance"],"label":"Lead descartado","tone":"cold"}""";
+
+    // Los 4 criterios en 100: basta UNA de las dos opciones para descartar; sin ninguna, el puntaje normal.
+    [Theory]
+    [InlineData("[\"No responde\"]", true)]
+    [InlineData("[\"Fuera de alcance\"]", true)]
+    [InlineData("[\"No responde\",\"Fuera de alcance\"]", true)]
+    [InlineData("Fuera de alcance", true)]
+    [InlineData("[\"Contactado\"]", false)]
+    [InlineData("[]", false)]
+    [InlineData(null, false)]
+    public void Descarte_anula_el_puntaje_con_cualquiera_de_sus_opciones(string? estado, bool descarta)
+    {
+        var cfg = ConDescarte(Descarte);
+        var vals = new Dictionary<string, string?>
+        {
+            ["bant_budget"] = "Aprobado",
+            ["bant_authority"] = "Comprador",
+            ["bant_need"] = "Urgente",
+            ["bant_timing"] = "C.P. 0 - 1 mes",
+            ["estado_contacto"] = estado,
+        };
+        var r = FormScoreBadge.Compute(cfg, k => vals.GetValueOrDefault(k), k => Options.GetValueOrDefault(k) ?? []);
+        Assert.Equal(descarta ? (0, 0, "Lead descartado", "cold") : (4, 100, "Lead Caliente", "hot"), (r.Answered, r.Score, r.Band!.Label, r.Band.Tone));
+        Assert.Equal((descarta, !descarta), (r.Discarded, r.Complete));
+        Assert.Equal(new[] { ("estado_lead", r.Band.Label), ("puntos", descarta ? "0" : "100") }, FormScoreBadge.Outputs(cfg, r).Select(o => (o.Field, o.Value!)));
+    }
+
+    [Fact]
+    public void Descarte_aplica_aunque_falten_criterios()
+    {
+        var r = FormScoreBadge.Compute(ConDescarte(Descarte), k => k == "estado_contacto" ? "[\"No responde\"]" : null, k => Options.GetValueOrDefault(k) ?? []);
+        Assert.Equal("Lead descartado - 0/100", FormScoreBadge.BadgeText(r));
+    }
+
+    [Theory]
+    [InlineData("true")]
+    [InlineData("""{"field":"estado_contacto","anyOf":[],"label":"X"}""")]
+    [InlineData("""{"field":"estado_contacto","anyOf":["No responde"]}""")]
+    [InlineData("""{"anyOf":["No responde"],"label":"X"}""")]
+    public void Descarte_incompleto_se_ignora_y_el_puntaje_sigue(string discard)
+    {
+        var cfg = ConDescarte(discard);
+        Assert.Null(cfg.Discard);
+        Assert.Equal(4, cfg.Fields.Count);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

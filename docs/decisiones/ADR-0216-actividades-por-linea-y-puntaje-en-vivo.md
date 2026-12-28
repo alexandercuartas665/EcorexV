@@ -84,6 +84,10 @@ El OptionsJson de un **Heading** (que no usaba OptionsJson) puede declarar:
   fuente de verdad. Se ejecuta **despues** del escalon de estados (`StatusLadderJson`): si ambos apuntan al
   mismo campo, gana el puntaje, que es la config mas especifica. Hoy FRM-CRM-LEAD tiene en prod un escalon
   viejo sobre `estado_lead`, con condiciones de Toggle "true", que al enviar escribiria "Inicial".
+- **Descarte** (opcional, 2026-12-28). Dentro de `score`:
+  `"discard":{"field":"estado_contacto","anyOf":["No responde","Fuera de alcance"],"label":"Lead descartado","tone":"cold"}`.
+  Con una de esas opciones marcada, el resultado es "Lead descartado" con 0 criterios y 0 puntos, sin mirar la suma. Las
+  respuestas de los criterios no se borran: al desmarcarla vuelve el puntaje. Sin la clave, o incompleta, no hay descarte.
 - **Logica pura** en `FormScoreBadge`.
 
 ## Options Considered

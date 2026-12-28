@@ -71,27 +71,15 @@ public sealed class AccountActivationService : IAccountActivationService
         }
 
         var user = await _db.PlatformUsers.FirstOrDefaultAsync(u => u.Email == normalized, cancellationToken);
-        if (user is null) { return new ActivateAccountResult(false, null, null, null, "Codigo o correo invalido."); }
-        if (user.Status == PlatformUserStatus.Active)
-        {
-            // Cuenta ya activada: caso idempotente. Resolvemos el tenant y dejamos pasar.
-            var tid = await ResolveTenantAsync(user.Id, cancellationToken);
-            return new ActivateAccountResult(true, user.Id, tid, user.Email, null);
-        }
-        if (user.Status != PlatformUserStatus.PendingActivation)
-        {
-            return new ActivateAccountResult(false, null, null, null, "La cuenta no esta disponible.");
-        }
+        // Solo una cuenta pendiente se activa aqui. La respuesta es la misma en todos los rechazos.
+        if (user is null || user.Status != PlatformUserStatus.PendingActivation) { return Rejected(); }
 
         var hash = Hash(clean);
         var now = _timeProvider.GetUtcNow();
         var token = await _db.AccountActivationCodes
             .Where(c => c.PlatformUserId == user.Id && c.CodeHash == hash && c.UsedAt == null && c.ExpiresAt > now)
             .FirstOrDefaultAsync(cancellationToken);
-        if (token is null)
-        {
-            return new ActivateAccountResult(false, null, null, null, "Codigo invalido o expirado.");
-        }
+        if (token is null) { return Rejected(); }
 
         token.UsedAt = now;
         user.Status = PlatformUserStatus.Active;
@@ -121,6 +109,9 @@ public sealed class AccountActivationService : IAccountActivationService
 
         return await IssueCodeAsync(user.Id, cancellationToken);
     }
+
+    private static ActivateAccountResult Rejected() =>
+        new(false, null, null, null, "Codigo o correo invalido, o codigo vencido. Si ya activaste tu cuenta, inicia sesion.");
 
     private async Task<Guid?> ResolveTenantAsync(Guid platformUserId, CancellationToken ct)
     {

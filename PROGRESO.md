@@ -2,6 +2,11 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: v0.16.541, activar una cuenta exige una cuenta pendiente y su codigo vigente
+
+- `AccountActivationService.ActivateAsync` responde igual en todos los rechazos y el codigo sirve una sola vez. Tope de
+  30 intentos por minuto por IP en la activacion. Prueba de integracion nueva. Sin migracion.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.540, usuarios externos limitados a un portal (ADR-0270, etapa P1)
 
 - Pedido de Precios de Transferencia. Un usuario marcado como externo en una empresa solo consulta el portal que registra un

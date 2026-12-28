@@ -416,6 +416,8 @@ builder.Services.AddRateLimiter(o =>
             : ctx.Request.Path.StartsWithSegments("/subir-contactos") || ctx.Request.Path.StartsWithSegments("/api/contactos/carga") ? "c:"
             // Solo los intentos de clave: una maqueta pide decenas de archivos por pantalla.
             : MockupShareSite.IsUnlockAttempt(ctx) ? "mq:"
+            // El codigo de activacion tiene 6 digitos: sin tope se podria tantear.
+            : ctx.Request.Path.StartsWithSegments("/auth/activate") ? "act:"
             : null;
         return prefix is not null
             ? System.Threading.RateLimiting.RateLimitPartition.GetFixedWindowLimiter(

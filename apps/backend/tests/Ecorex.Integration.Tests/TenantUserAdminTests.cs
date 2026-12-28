@@ -360,6 +360,38 @@ public abstract class TenantUserAdminTestsBase
         Assert.True(Hasher.Verify(pu.PasswordHash!, password));
     }
 
+    /// <summary>Activar solo sirve para una cuenta pendiente y con su codigo vigente; nunca da paso a una cuenta activa.</summary>
+    [Fact]
+    public async Task ActivarCuenta_ExigeCuentaPendienteYCodigoVigente()
+    {
+        var tenantId = await NewTenantAsync("Activacion");
+        var email = $"activa-{Guid.NewGuid():N}@empresa.local";
+        await RunAsync(tenantId, s =>
+            s.InviteAsync(new InviteTenantUserRequest(email, TenantRole.Advisor, "Clave123"), Guid.CreateVersion7()));
+
+        await using var ctx = _fixture.CreateContext(tenantId: null);
+        var activation = new AccountActivationService(ctx, TimeProvider.System);
+
+        var conCuentaActiva = await activation.ActivateAsync(email, "000000");
+        Assert.False(conCuentaActiva.Ok);
+        Assert.Null(conCuentaActiva.PlatformUserId);
+        // Misma respuesta que un correo desconocido: no revela que la cuenta existe.
+        Assert.Equal((await activation.ActivateAsync($"nadie-{Guid.NewGuid():N}@empresa.local", "000000")).Error, conCuentaActiva.Error);
+
+        var user = await ctx.PlatformUsers.FirstAsync(u => u.Email == email);
+        user.Status = PlatformUserStatus.PendingActivation;
+        await ctx.SaveChangesAsync();
+        var code = (await activation.IssueCodeAsync(user.Id)).Code!;
+        var otro = code == "123456" ? "654321" : "123456";
+        Assert.False((await activation.ActivateAsync(email, otro)).Ok);
+
+        var ok = await activation.ActivateAsync(email, code);
+        Assert.True(ok.Ok);
+        Assert.Equal(user.Id, ok.PlatformUserId);
+        // Un solo uso: repetir el mismo codigo ya no da paso.
+        Assert.False((await activation.ActivateAsync(email, code)).Ok);
+    }
+
     private async Task<Guid> NewTenantAsync(string name)
     {
         var tenantId = Guid.CreateVersion7();

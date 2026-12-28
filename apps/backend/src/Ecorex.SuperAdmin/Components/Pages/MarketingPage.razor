@@ -47,6 +47,7 @@
     <button class="mk-tab @(_tab == Tab.Calendario ? "on" : null)" @onclick="() => CambiarTab(Tab.Calendario)"><i class="fa-regular fa-calendar"></i> Calendario</button>
     <button class="mk-tab @(_tab == Tab.Campanas ? "on" : null)" @onclick="() => CambiarTab(Tab.Campanas)"><i class="fa-solid fa-bullhorn"></i> Campanas <span class="n">@_campanas.Count</span></button>
     <button class="mk-tab @(_tab == Tab.Publicaciones ? "on" : null)" @onclick="() => CambiarTab(Tab.Publicaciones)"><i class="fa-solid fa-paper-plane"></i> Publicaciones</button>
+    <button class="mk-tab @(_tab == Tab.Anuncios ? "on" : null)" @onclick="() => CambiarTab(Tab.Anuncios)"><i class="fa-solid fa-rectangle-ad"></i> Anuncios</button>
     <button class="mk-tab @(_tab == Tab.Conexiones ? "on" : null)" @onclick="() => CambiarTab(Tab.Conexiones)"><i class="fa-solid fa-plug"></i> Conexiones</button>
 </div>
 
@@ -74,9 +75,15 @@ else
             @Publicaciones()
             break;
         case Tab.Conexiones:
-            <MarketingConexiones TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" Tz="_tz"
+            <MarketingConexiones TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" CanApprove="_canDelete" Tz="_tz"
                                  Elegir="@ElegirQ" MetaError="@MetaErrorQ" TikTokConectada="@(TikTokQ == "ok")"
                                  OnMensaje="m => Mostrar(m.Msg, m.Error)" />
+            break;
+        case Tab.Anuncios:
+            @* ADR-0265: promociones pagadas en Meta. Aprobar gasto = permiso Eliminar del Estudio (el mas alto). *@
+            <MarketingAnuncios TenantId="_tenantId" UserId="_userId" CanEdit="_canEdit" CanApprove="_canDelete" Tz="_tz"
+                               Promocionar="_promocionar" OnPromocionAtendida="() => _promocionar = null"
+                               OnMensaje="m => Mostrar(m.Msg, m.Error)" />
             break;
     }
 }
@@ -233,7 +240,10 @@ else
 @code {
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
-    private enum Tab { Piezas, Biblioteca, Calendario, Campanas, Publicaciones, Conexiones }
+    private enum Tab { Piezas, Biblioteca, Calendario, Campanas, Publicaciones, Anuncios, Conexiones }
+
+    /// <summary>ADR-0265: publicacion elegida con "Promocionar" (abre el formulario en la pestana Anuncios).</summary>
+    private Guid? _promocionar;
 
     // ADR-0227: el callback de "Conectar con Facebook" vuelve a /marketing?tab=conexiones&elegir={nonce} (o &metaerror=).
     [SupplyParameterFromQuery(Name = "tab")] private string? TabQ { get; set; }
@@ -281,6 +291,7 @@ else
             _canDelete = (await Authz.AuthorizeAsync(user, Ecorex.SuperAdmin.Endpoints.MarketingEndpoints.DeletePolicy)).Succeeded;
         }
         if (string.Equals(TabQ, "conexiones", StringComparison.OrdinalIgnoreCase)) { _tab = Tab.Conexiones; }
+        if (string.Equals(TabQ, "anuncios", StringComparison.OrdinalIgnoreCase)) { _tab = Tab.Anuncios; }
         try
         {
             _tz = await Run(s => s.ZonaAsync());
@@ -1011,7 +1022,19 @@ else
         {
             <button class="btn btn-sm btn-outline-danger" disabled="@_busy" @onclick="() => CancelarPubAsync(p.Id)">Cancelar</button>
         }
+        // ADR-0265: promocionar con publicidad pagada lo ya publicado en Facebook o Instagram (muro o reel).
+        if (p.Status == MarketingPublicationStatus.Publicada && p.MetaConnectionId is not null
+            && p.Channel is MarketingChannel.Facebook or MarketingChannel.Instagram && p.Formato != MarketingPublicationFormat.Historia)
+        {
+            <button class="btn btn-sm btn-outline-primary" title="Publicidad pagada en Meta: se crea en pausa y gasta solo si alguien la aprueba." @onclick="() => Promocionar(p.Id)"><i class="fa-solid fa-rectangle-ad"></i> Promocionar</button>
+        }
     };
+
+    private void Promocionar(Guid publicationId)
+    {
+        _promocionar = publicationId;
+        _tab = Tab.Anuncios;
+    }
 
     private Task AprobarPubAsync(Guid id)
         => AccionPubAsync(s => s.AprobarRevisionAsync(id), "Revision aprobada: la publicacion vuelve a la cola.");

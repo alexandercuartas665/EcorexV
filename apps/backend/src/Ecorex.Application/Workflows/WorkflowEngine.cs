@@ -37,19 +37,23 @@ public sealed class WorkflowEngine : IWorkflowEngine
     // Opcional/nullable: DI inyecta el proveedor real; los tests que construyen el motor a mano pasan null
     // (no ejercen saltos de flujo) y el salto simplemente se omite.
     private readonly IServiceProvider? _serviceProvider;
+    // Guardas de avance de los modulos (ADR-0267). Null solo en pruebas que arman el motor a mano.
+    private readonly ITaskAdvanceGate? _advanceGate;
 
     public WorkflowEngine(
         IApplicationDbContext db,
         ITenantContext tenantContext,
         IWorkflowRuleHook ruleHook,
         ITaskBroadcaster broadcaster,
-        IServiceProvider? serviceProvider = null)
+        IServiceProvider? serviceProvider = null,
+        ITaskAdvanceGate? advanceGate = null)
     {
         _db = db;
         _tenantContext = tenantContext;
         _ruleHook = ruleHook;
         _broadcaster = broadcaster;
         _serviceProvider = serviceProvider;
+        _advanceGate = advanceGate;
     }
 
     // ---- Importacion y publicacion ----
@@ -383,6 +387,12 @@ public sealed class WorkflowEngine : IWorkflowEngine
             return WorkflowResult<WorkflowInstanceDto>.Invalid("El paso no esta vigente (solo se completan pasos current y Pending).");
         }
 
+        if (await CheckAdvanceAsync(TaskAdvanceKind.CompleteStep, instance, task, step, graph.NodesById[step.NodeId], null,
+            Normalize(approvalResult), executedByTenantUserId, executedByAiAgentId, approvalComment, cancellationToken) is { } blocked)
+        {
+            return blocked;
+        }
+
         await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
 
         step.Status = WorkflowStepStatus.Completed;
@@ -460,6 +470,12 @@ public sealed class WorkflowEngine : IWorkflowEngine
             return WorkflowResult<WorkflowInstanceDto>.Invalid("No hay paso anterior reactivable.");
         }
 
+        if (await CheckAdvanceAsync(TaskAdvanceKind.RejectStep, instance, task, step, graph.NodesById[step.NodeId], graph.NodesById[previous.NodeId],
+            null, tenantUserId, null, reason, cancellationToken) is { } blocked)
+        {
+            return blocked;
+        }
+
         await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
 
         // Append-only: el rechazo se conserva y la reactivacion es una fila NUEVA.
@@ -531,6 +547,12 @@ public sealed class WorkflowEngine : IWorkflowEngine
         if (chosen is null)
         {
             return WorkflowResult<WorkflowInstanceDto>.Invalid("La ruta elegida no es una salida de esta compuerta.");
+        }
+
+        if (await CheckAdvanceAsync(TaskAdvanceKind.ChooseRoute, instance, task, step, node, graph.NodesById[targetNodeId],
+            Normalize(chosen.Name), tenantUserId, executedByAiAgentId, note, cancellationToken) is { } blocked)
+        {
+            return blocked;
         }
 
         await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
@@ -714,6 +736,12 @@ public sealed class WorkflowEngine : IWorkflowEngine
             }
         }
 
+        if (await CheckAdvanceAsync(TaskAdvanceKind.ReopenStep, instance, task, step, node, null,
+            null, tenantUserId, null, null, cancellationToken) is { } blocked)
+        {
+            return blocked;
+        }
+
         await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
 
         // Deshacer lo que el cierre activo aguas abajo: los pasos VIGENTES de nodos posteriores se
@@ -818,6 +846,12 @@ public sealed class WorkflowEngine : IWorkflowEngine
             return WorkflowResult<WorkflowInstanceDto>.Invalid("Se alcanzo el tope de reinicios del flujo (50).");
         }
 
+        if (await CheckAdvanceAsync(TaskAdvanceKind.RestartFlow, instance, task, null, null, target,
+            null, executedByTenantUserId, null, note, cancellationToken) is { } blocked)
+        {
+            return blocked;
+        }
+
         await using var transaction = await BeginTransactionIfNoneAsync(cancellationToken);
 
         // Cierra todos los pasos vigentes (Skipped). El historial es append-only: no se borran.
@@ -881,6 +915,29 @@ public sealed class WorkflowEngine : IWorkflowEngine
         return stuck
             ? WorkflowResult<WorkflowInstanceDto>.Stuck(dto, StuckMessage())
             : WorkflowResult<WorkflowInstanceDto>.Ok(dto);
+    }
+
+    /// <summary>Pregunta a los guardas de los modulos (ADR-0267) DESPUES de las validaciones propias y ANTES de
+    /// modificar nada. Null = puede seguir. Un flujo sin tarea no tiene modulo dueno: no se consulta.</summary>
+    private async Task<WorkflowResult<WorkflowInstanceDto>?> CheckAdvanceAsync(
+        TaskAdvanceKind kind, WorkflowInstance instance, TaskItem? task, WorkflowStepHistory? step, WorkflowNode? node,
+        WorkflowNode? target, string? decision, Guid? actorTenantUserId, Guid? actorAiAgentId, string? reason,
+        CancellationToken cancellationToken)
+    {
+        if (task is null || _advanceGate is not { HasGuards: true })
+        {
+            return null;
+        }
+        var verdict = await _advanceGate.CheckAsync(new TaskAdvanceRequest(
+            task.TenantId, task.Id, kind, instance.Id, step?.Id, node?.Id, node?.BpmnElementId, node?.Name,
+            target?.Id, target?.BpmnElementId, decision,
+            ActorTenantUserId: actorTenantUserId, ActorAiAgentId: actorAiAgentId, Reason: Normalize(reason)), cancellationToken);
+        return verdict.Outcome switch
+        {
+            TaskAdvanceOutcome.Allow => null,
+            TaskAdvanceOutcome.RequireReason => WorkflowResult<WorkflowInstanceDto>.ReasonRequired(verdict.Message!),
+            _ => WorkflowResult<WorkflowInstanceDto>.Invalid(verdict.Message!)
+        };
     }
 
     // ---- Avance interno (port de SiguienteEstado) ----

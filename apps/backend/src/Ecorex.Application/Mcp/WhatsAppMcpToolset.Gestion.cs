@@ -128,7 +128,7 @@ public sealed partial class WhatsAppMcpToolset
         else
         {
             var (node, raw) = await EvoAsync("POST", "/chat/findMessages/{instance}",
-                new { where = new { key = new { remoteJid = t.RemoteJid, fromMe = false } }, page = 1, offset = count }, ct);
+                new { where = new { key = new { remoteJid = t.RemoteJid, remoteJidAlt = t.RemoteJid, fromMe = false } }, page = 1, offset = count }, ct);
             if (!raw.Ok) { return EvoErr(raw, "No se pudieron leer los mensajes"); }
             var records = node?["messages"]?["records"] as JsonArray ?? node as JsonArray ?? new JsonArray();
             ids = records.Select(r => S(r?["key"]?["id"])).Where(x => x is not null).Select(x => x!).ToList();
@@ -168,8 +168,7 @@ public sealed partial class WhatsAppMcpToolset
         }
         if (lastKey is null)
         {
-            var (node, raw) = await EvoAsync("POST", "/chat/findMessages/{instance}",
-                new { where = new { key = new { remoteJid = t.RemoteJid } }, page = 1, offset = 1 }, ct);
+            var (node, raw) = await EvoAsync("POST", "/chat/findMessages/{instance}", FindMessagesBody(t.RemoteJid, null, null, 1, 1), ct);
             var rec = raw.Ok ? (node?["messages"]?["records"] as JsonArray ?? node as JsonArray)?.FirstOrDefault() : null;
             if (rec is not null)
             {

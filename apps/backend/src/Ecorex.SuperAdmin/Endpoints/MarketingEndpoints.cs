@@ -71,7 +71,8 @@ public static class MarketingEndpoints
             }
             var nonce = Guid.NewGuid().ToString("N");
             var state = Protector(dp).Protect($"{tenantId:N}.{userId:N}.{nonce}", MetaStateLifetime);
-            var url = await svc.UrlAutorizacionAsync(MetaRedirectUri(http), state, ct);
+            // ADR-0265: ?anuncios=1 pide tambien los permisos de publicidad (boton "Conectar cuenta publicitaria").
+            var url = await svc.UrlAutorizacionAsync(MetaRedirectUri(http), state, http.Request.Query["anuncios"] == "1", ct);
             if (url is null)
             {
                 return Results.Redirect(ConexionesUrl(error: "La conexion con Facebook no esta habilitada en la plataforma. Usa \"Agregar con token\"."));
@@ -171,6 +172,9 @@ public static class MarketingEndpoints
     public static string TikTokRedirectUri(HttpContext http) => $"{http.Request.Scheme}://{http.Request.Host}{TikTokCallbackPath}";
 
     public const string MetaConnectPath = "/marketing/meta/conectar";
+
+    /// <summary>ADR-0265: mismo boton de Meta pidiendo tambien los permisos de publicidad.</summary>
+    public const string MetaConnectAdsPath = MetaConnectPath + "?anuncios=1";
     public const string MetaCallbackPath = "/marketing/meta/callback";
     private const string MetaNonceCookie = "mk_meta_nonce";
     private static readonly TimeSpan MetaStateLifetime = TimeSpan.FromMinutes(10);

@@ -1171,6 +1171,12 @@
     </div>
 }
 
+@* ---- Motivo exigido por un modulo para mover la tarjeta (ADR-0267) ---- *@
+@if (_reasonAsk is { } ask)
+{
+    <AdvanceReasonDialog @key="ask" Message="@ask.Message" Busy="_busy" OnConfirm="ConfirmReasonAsync" OnCancel="@(() => _reasonAsk = null)" />
+}
+
 @* ---- Modal renombrar columna ---- *@
 @if (_rcOpen)
 {
@@ -2197,9 +2203,26 @@
         }
     }
 
+    // Motivo exigido por un modulo (ADR-0267): se guarda la accion pendiente y se repite con el texto.
+    private sealed record ReasonAsk(string Message, Func<string, Task> Retry);
+    private ReasonAsk? _reasonAsk;
+
+    private async Task ConfirmReasonAsync(string reason)
+    {
+        if (_reasonAsk is not { } ask) { return; }
+        _reasonAsk = null;
+        await ask.Retry(reason);
+    }
+
     private async Task DoMoveAsync(Guid taskId, Guid columnId, int sortOrder, string? closeReason, string? moveNote = null)
     {
         var result = await BoardsSvc.MoveTaskAsync(taskId, columnId, sortOrder, await ActorAsync(), await ActorNameAsync(), closeReason, moveNote);
+        if (result.Status == TaskCoreStatus.ReasonRequired)
+        {
+            _reasonAsk = new(result.Error!, m => DoMoveAsync(taskId, columnId, sortOrder, closeReason, m));
+            StateHasChanged();
+            return;
+        }
         if (!result.IsOk)
         {
             _toasts?.Error(result.Error ?? "No se pudo mover la tarea.");

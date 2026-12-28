@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ecorex.Application.Admin;
@@ -374,8 +375,11 @@ public sealed partial class WhatsAppMcpToolset : IWhatsAppMcpToolset
             "Chats de la linea, el mas reciente primero. fuente='sistema' (por defecto: conversaciones guardadas en ECOREX, solo chats 1:1) o 'whatsapp' (lo que tiene WhatsApp, incluye grupos). Devuelve el id de conversacion o jid para usar en 'chat'.",
             """{"type":"object","properties":{"fuente":{"type":"string","enum":["sistema","whatsapp"]},"texto":{"type":"string","description":"Filtra por nombre o numero"},"incluir_archivados":{"type":"boolean"},"limite":{"type":"integer","minimum":1,"maximum":60}},"additionalProperties":false}"""),
         new("leer_mensajes",
-            "Ultimos mensajes de un chat (mas reciente al final), con su mensaje_id (para reaccionar, citar, editar, borrar o descargar media). 'chat' = id de conversacion, numero o jid. fuente='sistema' (por defecto) o 'whatsapp' (historial que guarda WhatsApp/Evolution: grupos o mensajes que el sistema no tiene).",
-            """{"type":"object","properties":{"chat":{"type":"string"},"fuente":{"type":"string","enum":["sistema","whatsapp"]},"limite":{"type":"integer","minimum":1,"maximum":100}},"required":["chat"],"additionalProperties":false}"""),
+            "Mensajes de un chat (mas reciente al final), con su mensaje_id (para reaccionar, citar, editar, borrar o descargar media). 'chat' = id de conversacion, numero o jid. fuente='sistema' (conversaciones guardadas en ECOREX) o 'whatsapp' (historial que guarda WhatsApp/Evolution: grupos, mensajes que el sistema no tiene y los de contactos que WhatsApp paso a id privado @lid, que se encuentran igual por su numero). Sin fuente: sistema, salvo que el cliente nunca haya escrito por el sistema (entonces whatsapp). " +
+            "Trae una PAGINA (hasta 'limite'): para leer mas atras repite con antes_de = 'antes_de_siguiente' de la respuesta mientras 'hay_mas' sea true. " +
+            "'desde'/'hasta' acotan por fecha (yyyy-MM-dd o 'yyyy-MM-dd HH:mm', hora de la empresa; 'hasta' con solo fecha incluye todo ese dia). " +
+            "En fuente='whatsapp' se pagina con 'pagina' (1 = la mas reciente). 'chat_info' dice cuantos mensajes guarda el sistema del chat y el mas viejo y el mas reciente.",
+            """{"type":"object","properties":{"chat":{"type":"string"},"fuente":{"type":"string","enum":["sistema","whatsapp"]},"limite":{"type":"integer","minimum":1,"maximum":100},"antes_de":{"type":"string","description":"'antes_de_siguiente' de la respuesta anterior, o una fecha: trae los mensajes ANTERIORES a ese punto"},"desde":{"type":"string","description":"yyyy-MM-dd o yyyy-MM-dd HH:mm (hora de la empresa)"},"hasta":{"type":"string","description":"yyyy-MM-dd o yyyy-MM-dd HH:mm (hora de la empresa)"},"pagina":{"type":"integer","minimum":1,"description":"Solo fuente='whatsapp'"}},"required":["chat"],"additionalProperties":false}"""),
         new("buscar_contactos",
             "Contactos que conoce la linea en WhatsApp (nombre visible y jid). 'texto' filtra por nombre o numero.",
             """{"type":"object","properties":{"texto":{"type":"string"},"limite":{"type":"integer","minimum":1,"maximum":60}},"additionalProperties":false}"""),
@@ -485,56 +489,117 @@ public sealed partial class WhatsAppMcpToolset : IWhatsAppMcpToolset
         var (t, error) = await ResolveTargetAsync(Str(args, "chat"), ct);
         if (t is null) { return Err(error!); }
         var limit = Math.Clamp(Int(args, "limite") ?? 30, 1, 100);
+        var zona = await ZonaAsync(ct);
+        var (desde, errDesde) = ParseLocal(Str(args, "desde"), zona, endOfDay: false);
+        if (errDesde is not null) { return Err("desde: " + errDesde); }
+        var (hasta, errHasta) = ParseLocal(Str(args, "hasta"), zona, endOfDay: true);
+        if (errHasta is not null) { return Err("hasta: " + errHasta); }
+        if (desde is not null && hasta is not null && desde >= hasta) { return Err("'desde' debe ser anterior a 'hasta'."); }
 
-        if (Str(args, "fuente") == "whatsapp" || t.IsGroup || t.ConversationId is null)
+        // Sin 'fuente', un chat cuyo cliente nunca escribio por el sistema (sus mensajes solo estan en Evolution) se lee de
+        // WhatsApp: el sistema solo tendria lo que enviamos nosotros.
+        var fuente = Str(args, "fuente");
+        if (fuente == "whatsapp" || t.IsGroup || t.ConversationId is null || (fuente is null && !t.HasInbound))
         {
-            var (node, raw) = await EvoAsync("POST", "/chat/findMessages/{instance}",
-                new { where = new { key = new { remoteJid = t.RemoteJid } }, page = 1, offset = limit }, ct);
+            var page = Math.Max(1, Int(args, "pagina") ?? 1);
+            var (node, raw) = await EvoAsync("POST", "/chat/findMessages/{instance}", FindMessagesBody(t.RemoteJid, desde, hasta, page, limit), ct);
             if (!raw.Ok) { return EvoErr(raw, "No se pudo leer el historial de WhatsApp"); }
-            var records = node?["messages"]?["records"] as JsonArray ?? node as JsonArray ?? new JsonArray();
-            var msgs = records.Select(m => new
+            var info = node?["messages"];
+            var records = info?["records"] as JsonArray ?? node as JsonArray ?? new JsonArray();
+            var pages = I(info?["pages"]);
+            var msgs = records.Select(m =>
             {
-                mensaje_id = S(m?["key"]?["id"]),
-                de_nosotros = B(m?["key"]?["fromMe"]),
-                autor = S(m?["pushName"]),
-                participante = S(m?["key"]?["participant"]),
-                tipo = S(m?["messageType"]),
-                texto = ExtractText(m?["message"]),
-                fecha = m?["messageTimestamp"]?.ToString()
-            }).Take(limit).Reverse().ToList();
+                long? secs = long.TryParse(m?["messageTimestamp"]?.ToString(), out var s) ? s : null;
+                return new
+                {
+                    mensaje_id = S(m?["key"]?["id"]),
+                    de_nosotros = B(m?["key"]?["fromMe"]),
+                    chat_jid = S(m?["key"]?["remoteJid"]),
+                    autor = S(m?["pushName"]),
+                    participante = S(m?["key"]?["participant"]),
+                    tipo = S(m?["messageType"]),
+                    texto = ExtractText(m?["message"]),
+                    fecha = m?["messageTimestamp"]?.ToString(),
+                    fecha_local = secs is long x ? Local(DateTimeOffset.FromUnixTimeSeconds(x), zona) : null,
+                    Instant = secs is long y ? DateTimeOffset.FromUnixTimeSeconds(y) : (DateTimeOffset?)null
+                };
+            }).Take(limit).ToList();
+            var visibles = msgs.Where(m => m.Instant is null
+                    || ((desde is null || m.Instant >= desde) && (hasta is null || m.Instant < hasta)))
+                .Reverse()
+                .Select(m => new { m.mensaje_id, m.de_nosotros, m.chat_jid, m.autor, m.participante, m.tipo, m.texto, m.fecha, m.fecha_local })
+                .ToList();
+            var masPaginas = pages is int p ? page < p : records.Count >= limit;
             return Ok(new
             {
                 fuente = "whatsapp",
                 chat = t.RemoteJid,
-                total = msgs.Count,
-                mensajes = msgs,
-                aviso = msgs.Count == 0 ? "Sin historial en Evolution (puede que el servidor no guarde mensajes)." : null
+                total = visibles.Count,
+                pagina = page,
+                paginas = pages,
+                total_en_whatsapp = I(info?["total"]),
+                hay_mas = masPaginas,
+                pagina_siguiente = masPaginas ? page + 1 : (int?)null,
+                mensajes = visibles,
+                aviso = records.Count == 0
+                    ? (page > 1 ? "No hay mas mensajes en el historial de Evolution." : "Sin historial en Evolution (puede que el servidor no guarde mensajes).")
+                    : null
             });
         }
 
-        var rows = await _db.Messages.AsNoTracking().Where(m => m.ConversationId == t.ConversationId)
-            .OrderByDescending(m => m.SentAt).Take(limit)
-            .Select(m => new
-            {
-                m.ExternalId,
-                m.Direction,
-                m.Body,
-                m.MessageType,
-                m.MediaType,
-                m.MediaFileName,
-                m.SentAt,
-                m.SentByName,
-                m.DeliveryStatus,
-                m.Reaction
-            })
+        var convId = t.ConversationId.Value;
+        var q = _db.Messages.AsNoTracking().Where(m => m.ConversationId == convId);
+        if (desde is DateTimeOffset d0) { q = q.Where(m => m.SentAt >= d0); }
+        if (hasta is DateTimeOffset h0) { q = q.Where(m => m.SentAt < h0); }
+        if (Str(args, "antes_de") is { } antesTxt)
+        {
+            var (antes, errAntes) = ParseCursor(antesTxt, zona);
+            if (errAntes is not null) { return Err("antes_de: " + errAntes); }
+            q = q.Where(m => m.SentAt < antes!.Value);
+        }
+
+        // Una fila de mas para saber si hay pagina siguiente. El corte es por fecha (SentAt): los mensajes con la MISMA
+        // fecha que el mas viejo de la pagina se traen todos aqui, asi la siguiente pagina (SentAt < corte) no salta ninguno.
+        var rows = await q.OrderByDescending(m => m.SentAt).ThenByDescending(m => m.Id).Take(limit + 1)
+            .Select(m => new MessageRow(m.Id, m.ExternalId, m.Direction, m.Body, m.MessageType, m.MediaType, m.MediaFileName,
+                m.SentAt, m.SentByName, m.DeliveryStatus, m.Reaction))
             .ToListAsync(ct);
+        var hayMas = rows.Count > limit;
+        if (hayMas)
+        {
+            rows.RemoveAt(rows.Count - 1);
+            var corte = rows[^1].SentAt;
+            var ids = rows.Where(r => r.SentAt == corte).Select(r => r.Id).ToList();
+            rows.AddRange(await q.Where(m => m.SentAt == corte && !ids.Contains(m.Id))
+                .Select(m => new MessageRow(m.Id, m.ExternalId, m.Direction, m.Body, m.MessageType, m.MediaType, m.MediaFileName,
+                    m.SentAt, m.SentByName, m.DeliveryStatus, m.Reaction))
+                .ToListAsync(ct));
+            hayMas = await q.AnyAsync(m => m.SentAt < corte, ct);
+        }
         rows.Reverse();
+
+        var stats = await _db.Messages.AsNoTracking().Where(m => m.ConversationId == convId)
+            .GroupBy(m => 1)
+            .Select(g => new { Total = g.Count(), Min = g.Min(m => m.SentAt), Max = g.Max(m => m.SentAt) })
+            .FirstOrDefaultAsync(ct);
         return Ok(new
         {
             fuente = "sistema",
             conversacion_id = t.ConversationId,
             numero = t.Phone,
             total = rows.Count,
+            hay_mas = hayMas,
+            antes_de_siguiente = hayMas && rows.Count > 0 ? rows[0].SentAt.ToUniversalTime().ToString("o", CultureInfo.InvariantCulture) : null,
+            zona = zona.Id,
+            chat_info = stats is null ? null : new
+            {
+                mensajes = stats.Total,
+                mas_viejo = Local(stats.Min, zona),
+                mas_reciente = Local(stats.Max, zona)
+            },
+            aviso = !hayMas && stats is not null
+                ? "No hay mensajes mas viejos en el sistema para este chat. Si esperabas mas, prueba fuente='whatsapp' (historial de Evolution)."
+                : null,
             mensajes = rows.Select(m => new
             {
                 mensaje_id = m.ExternalId,
@@ -544,10 +609,81 @@ public sealed partial class WhatsAppMcpToolset : IWhatsAppMcpToolset
                 media = m.MediaType == MessageMediaType.None ? null : m.MediaType.ToString().ToLowerInvariant(),
                 archivo = m.MediaFileName,
                 fecha = m.SentAt,
+                fecha_local = Local(m.SentAt, zona),
                 entrega = m.DeliveryStatus,
                 reaccion = m.Reaction
             })
         });
+    }
+
+    /// <summary>
+    /// Cuerpo de POST /chat/findMessages (Evolution 2.3.x, servicio Baileys). Dos detalles de esa API:
+    /// (1) cuando WhatsApp pasa un contacto a id privado (@lid), Evolution GUARDA sus mensajes con key.remoteJid = el @lid
+    /// y el numero solo en key.remoteJidAlt; el filtro es OR(remoteJid, remoteJidAlt), asi que se mandan LOS DOS con el
+    /// mismo jid para traer el chat completo (antes y despues del cambio). Mandar solo remoteJid deja el otro brazo del
+    /// OR vacio ({}), que no filtra nada. (2) El rango de fechas solo se aplica si llegan gte Y lte (ISO); ordena del mas
+    /// reciente al mas viejo y pagina con page/offset (offset = tamano de pagina).
+    /// </summary>
+    internal static object FindMessagesBody(string jid, DateTimeOffset? desde, DateTimeOffset? hasta, int page, int size)
+    {
+        var where = new Dictionary<string, object> { ["key"] = new { remoteJid = jid, remoteJidAlt = jid } };
+        if (desde is not null || hasta is not null)
+        {
+            var gte = desde ?? DateTimeOffset.FromUnixTimeSeconds(0);
+            var lte = (hasta ?? DateTimeOffset.UtcNow.AddDays(1)).AddSeconds(-1);
+            where["messageTimestamp"] = new
+            {
+                gte = gte.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+                lte = lte.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture)
+            };
+        }
+        return new { where, page, offset = size };
+    }
+
+    /// <summary>Fila de mensaje para leer_mensajes (proyeccion compartida por la pagina y su desempate por fecha).</summary>
+    private sealed record MessageRow(Guid Id, string? ExternalId, MessageDirection Direction, string? Body, string? MessageType,
+        MessageMediaType MediaType, string? MediaFileName, DateTimeOffset SentAt, string? SentByName, string? DeliveryStatus, string? Reaction);
+
+    /// <summary>Zona horaria de la empresa duena de la linea (para leer y mostrar fechas en su hora).</summary>
+    private async Task<TimeZoneInfo> ZonaAsync(CancellationToken ct)
+    {
+        var tzId = await _db.WhatsAppLines.AsNoTracking().Where(l => l.Id == _lineId)
+            .Join(_db.Tenants.AsNoTracking(), l => l.TenantId, t => t.Id, (l, t) => t.TimeZoneId)
+            .FirstOrDefaultAsync(ct);
+        return Scheduling.ScheduledJobRecurrence.ResolveTimeZone(tzId);
+    }
+
+    private static string Local(DateTimeOffset utc, TimeZoneInfo zona)
+        => TimeZoneInfo.ConvertTime(utc, zona).ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Fecha "yyyy-MM-dd" o "yyyy-MM-dd HH:mm" en hora de la empresa -> instante UTC. Con solo fecha y endOfDay=true
+    /// devuelve el inicio del dia SIGUIENTE (limite exclusivo: incluye todo ese dia).
+    /// </summary>
+    private static (DateTimeOffset? Value, string? Error) ParseLocal(string? text, TimeZoneInfo zona, bool endOfDay)
+    {
+        if (text is null) { return (null, null); }
+        string[] withTime = { "yyyy-MM-dd HH:mm", "yyyy-MM-dd HH:mm:ss", "yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss" };
+        if (DateTime.TryParseExact(text, withTime, CultureInfo.InvariantCulture, DateTimeStyles.None, out var dt))
+        {
+            return (new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(dt, DateTimeKind.Unspecified), zona), TimeSpan.Zero), null);
+        }
+        if (DateOnly.TryParseExact(text, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d))
+        {
+            var day = endOfDay ? d.AddDays(1) : d;
+            return (new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(day.ToDateTime(TimeOnly.MinValue), zona), TimeSpan.Zero), null);
+        }
+        return (null, $"'{text}' no es una fecha valida (usa yyyy-MM-dd o yyyy-MM-dd HH:mm).");
+    }
+
+    /// <summary>antes_de: el cursor que devolvio la pagina anterior (instante ISO con zona) o una fecha en hora de la empresa.</summary>
+    private static (DateTimeOffset? Value, string? Error) ParseCursor(string text, TimeZoneInfo zona)
+    {
+        if (DateTimeOffset.TryParseExact(text, "o", CultureInfo.InvariantCulture, DateTimeStyles.None, out var exact))
+        {
+            return (exact.ToUniversalTime(), null);
+        }
+        return ParseLocal(text, zona, endOfDay: false);
     }
 
     private async Task<McpToolResult> SearchContactsAsync(JsonElement args, CancellationToken ct)

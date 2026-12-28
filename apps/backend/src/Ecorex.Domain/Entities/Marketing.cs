@@ -466,3 +466,219 @@ public sealed class MarketingTikTokConnection : TenantEntity, ISoftDeletable, IV
     public DateTimeOffset? DeletedAt { get; set; }
     public Guid? DeletedByTenantUserId { get; set; }
 }
+
+// ===========================================================================
+// ADR-0265: publicidad pagada en Meta ("Promocionar publicacion"). La empresa conecta su cuenta publicitaria
+// de Meta; ECOREX crea la campana EN PAUSA a partir de una publicacion ya publicada en Facebook o Instagram y
+// alguien con permiso la aprueba para que empiece a gastar. ECOREX nunca maneja dinero: paga la cuenta
+// publicitaria de la empresa en Meta. Topes por campana y por mes como defensa adicional.
+// ===========================================================================
+
+/// <summary>Objetivo de una promocion (se traduce a objetivo + optimizacion de Meta).</summary>
+public enum MarketingAdObjective
+{
+    /// <summary>Llegar a mas personas (OUTCOME_AWARENESS / REACH).</summary>
+    Alcance = 1,
+
+    /// <summary>Mas reacciones, comentarios y compartidos (OUTCOME_ENGAGEMENT / POST_ENGAGEMENT).</summary>
+    Interaccion = 2,
+
+    /// <summary>Clics al enlace de la publicacion (OUTCOME_TRAFFIC / LINK_CLICKS).</summary>
+    Trafico = 3
+}
+
+/// <summary>Presupuesto por dia o total de la campana.</summary>
+public enum MarketingAdBudgetType
+{
+    Diario = 1,
+    Total = 2
+}
+
+/// <summary>Estado de una promocion en ECOREX (el de Meta se guarda aparte en EstadoMeta).</summary>
+public enum MarketingAdCampaignStatus
+{
+    /// <summary>Guardada; aun no esta completa en Meta (creacion interrumpida: se reintenta desde el ultimo paso).</summary>
+    Borrador = 1,
+
+    /// <summary>Creada en Meta EN PAUSA; espera que alguien con permiso la apruebe. No gasta.</summary>
+    PendienteAprobacion = 2,
+
+    /// <summary>Aprobada y activa en Meta (puede estar en revision de Meta).</summary>
+    Activa = 3,
+
+    /// <summary>Pausada desde ECOREX o por un tope.</summary>
+    Pausada = 4,
+
+    /// <summary>Meta rechazo el anuncio (ver MotivoRechazo).</summary>
+    Rechazada = 5,
+
+    /// <summary>Terminada (paso la fecha fin o alguien la finalizo). Queda archivada en Meta.</summary>
+    Finalizada = 6,
+
+    /// <summary>No se pudo crear en Meta (ver Error).</summary>
+    Fallida = 7
+}
+
+/// <summary>
+/// Cuenta publicitaria de Meta (act_...) conectada por una empresa (ADR-0265). El token (de usuario largo del boton
+/// de Facebook, o de Usuario del sistema) se guarda CIFRADO y nunca se expone. Lleva los topes de gasto que ECOREX
+/// hace cumplir y la pausa: ante token invalido, cuenta deshabilitada o sin medio de pago, ECOREX no crea ni activa
+/// campanas hasta reanudar. TENANT-SCOPED, borrado logico, concurrencia optimista.
+/// </summary>
+public sealed class MarketingAdAccount : TenantEntity, ISoftDeletable, IVersioned
+{
+    /// <summary>Id de Meta con prefijo, ej. "act_1234567890".</summary>
+    public string AdAccountId { get; set; } = string.Empty;
+
+    public string Nombre { get; set; } = string.Empty;
+
+    /// <summary>Moneda de la cuenta (ISO 4217, ej. COP). Los presupuestos se guardan en esta moneda.</summary>
+    public string Moneda { get; set; } = "USD";
+
+    /// <summary>Zona horaria de la cuenta segun Meta (ej. America/Bogota).</summary>
+    public string? ZonaHoraria { get; set; }
+
+    /// <summary>account_status de Meta: 1 activa, 2 deshabilitada, 3 sin pagar, 7/8/9 revision o gracia, 100/101 cierre.</summary>
+    public int EstadoCuenta { get; set; } = 1;
+
+    /// <summary>Si Meta reporta un medio de pago (funding_source). Sin el, los anuncios no se entregan.</summary>
+    public bool TieneMedioPago { get; set; }
+
+    /// <summary>Presupuesto diario minimo que exige Meta, en unidades menores de la moneda (min_daily_budget), si lo dio.</summary>
+    public long? MinimoDiarioMinor { get; set; }
+
+    public MetaConnectionMode Mode { get; set; } = MetaConnectionMode.OAuth;
+
+    /// <summary>Token de acceso (usuario largo o Usuario del sistema), cifrado en reposo.</summary>
+    public string? AccessTokenEncrypted { get; set; }
+
+    /// <summary>App ID propia del cliente (modo manual, para debug_token). No es secreto.</summary>
+    public string? OwnAppId { get; set; }
+
+    /// <summary>App Secret propio del cliente (modo manual), cifrado. Null = se usa el de la app de la plataforma.</summary>
+    public string? OwnAppSecretEncrypted { get; set; }
+
+    public DateTimeOffset? TokenExpiresAtUtc { get; set; }
+
+    public string? Scopes { get; set; }
+
+    public DateTimeOffset? LastValidatedAtUtc { get; set; }
+
+    /// <summary>Pagina por defecto para promocionar (la de las publicaciones); opcional.</summary>
+    public Guid? MetaConnectionId { get; set; }
+
+    // ---- Controles de gasto (en unidades enteras de la moneda de la cuenta) ----
+
+    /// <summary>Presupuesto diario maximo que se permite poner en una campana. Null = sin tope propio.</summary>
+    public decimal? TopeDiarioMax { get; set; }
+
+    /// <summary>Gasto maximo del mes (zona de la empresa) en campanas creadas desde ECOREX. Al pasarlo se pausan todas.</summary>
+    public decimal? TopeMensual { get; set; }
+
+    /// <summary>Si la pausa vino de un tope, de Meta o a mano; mientras tenga valor no se crea ni activa nada.</summary>
+    public DateTimeOffset? PausedAtUtc { get; set; }
+
+    public string? PausedReason { get; set; }
+
+    public string? CreatedByName { get; set; }
+
+    public long Version { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
+}
+
+/// <summary>
+/// Promocion pagada de una publicacion ya publicada en Facebook o Instagram (ADR-0265). Se crea en Meta por pasos
+/// (campana, conjunto, creativo, anuncio), todo EN PAUSA; cada id se guarda apenas Meta lo entrega para reintentar
+/// desde el ultimo paso sin duplicar. Solo gasta despues de "Aprobar y activar". TENANT-SCOPED, borrado logico,
+/// concurrencia optimista.
+/// </summary>
+public sealed class MarketingAdCampaign : TenantEntity, ISoftDeletable, IVersioned
+{
+    public Guid PublicationId { get; set; }
+
+    /// <summary>Cuenta publicitaria (Id de <see cref="MarketingAdAccount"/>).</summary>
+    public Guid AdAccountRefId { get; set; }
+
+    public string Nombre { get; set; } = string.Empty;
+
+    public MarketingAdObjective Objetivo { get; set; } = MarketingAdObjective.Alcance;
+
+    public MarketingAdBudgetType PresupuestoTipo { get; set; } = MarketingAdBudgetType.Diario;
+
+    /// <summary>Presupuesto en unidades enteras de la moneda de la cuenta (ej. 20000 COP).</summary>
+    public decimal Presupuesto { get; set; }
+
+    public string Moneda { get; set; } = "USD";
+
+    public DateTimeOffset InicioUtc { get; set; }
+
+    /// <summary>Fin de la campana; obligatorio con presupuesto total.</summary>
+    public DateTimeOffset? FinUtc { get; set; }
+
+    /// <summary>Publico en JSON (paises, ciudades con su clave de Meta, edad, genero). Ver MetaAdsRules.</summary>
+    public string Publico { get; set; } = "{}";
+
+    public MarketingAdCampaignStatus Estado { get; set; } = MarketingAdCampaignStatus.Borrador;
+
+    public string? ExternalCampaignId { get; set; }
+    public string? ExternalAdSetId { get; set; }
+    public string? ExternalCreativeId { get; set; }
+    public string? ExternalAdId { get; set; }
+
+    /// <summary>effective_status del anuncio en Meta (PENDING_REVIEW, ACTIVE, DISAPPROVED...).</summary>
+    public string? EstadoMeta { get; set; }
+
+    public string? MotivoRechazo { get; set; }
+
+    public string? AprobadaPorNombre { get; set; }
+    public DateTimeOffset? AprobadaAtUtc { get; set; }
+
+    /// <summary>Ultimo error de Meta al crear, activar o sincronizar.</summary>
+    public string? Error { get; set; }
+
+    /// <summary>Ultima sincronizacion de estado y cifras con Meta (con o sin exito).</summary>
+    public DateTimeOffset? SincronizadaAtUtc { get; set; }
+
+    public string? CreatedByName { get; set; }
+
+    public long Version { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
+}
+
+/// <summary>
+/// Cifras de una promocion segun Meta (ADR-0265): una fila por campana, se actualiza en cada sincronizacion. Va
+/// aparte de <see cref="MarketingAdCampaign"/> para no chocar con su control de concurrencia.
+/// </summary>
+public sealed class MarketingAdStats : TenantEntity
+{
+    public Guid AdCampaignId { get; set; }
+
+    /// <summary>Gasto total de la campana, en unidades de la moneda.</summary>
+    public decimal Gasto { get; set; }
+
+    /// <summary>Gasto del mes en curso (zona de la cuenta), para el tope mensual.</summary>
+    public decimal GastoMes { get; set; }
+
+    public long Impresiones { get; set; }
+
+    public long Alcance { get; set; }
+
+    public long Clics { get; set; }
+
+    /// <summary>Resultados segun el objetivo (alcance, interacciones o clics al enlace).</summary>
+    public long Resultados { get; set; }
+
+    public decimal? CostoPorResultado { get; set; }
+
+    public DateTimeOffset? ActualizadoAtUtc { get; set; }
+
+    public DateTimeOffset IntentoAtUtc { get; set; }
+
+    public string? Error { get; set; }
+}

@@ -30,6 +30,7 @@ public sealed class ActivityBoardService : IActivityBoardService
     private readonly ISequenceService _sequences;
     private readonly ITaskItemService _taskItems;
     private readonly IAuditWriter _audit;
+    private readonly Workflows.ITaskAdvanceGate? _advanceGate;
     private readonly INodeAssigneeResolver _nodeAssignees;
     // ADR-0157 Ola 1: las LECTURAS del indice/detalle (pantalla con broadcaster SignalR) usan un contexto
     // EFIMERO propio (ADR-0138) para no solapar con otra consulta en vuelo sobre el _db scoped del circuito.
@@ -43,9 +44,11 @@ public sealed class ActivityBoardService : IActivityBoardService
         ITaskItemService taskItems,
         IAuditWriter audit,
         INodeAssigneeResolver nodeAssignees,
-        IApplicationDbContextFactory dbFactory)
+        IApplicationDbContextFactory dbFactory,
+        Workflows.ITaskAdvanceGate? advanceGate = null)
     {
         _db = db;
+        _advanceGate = advanceGate;
         _dbFactory = dbFactory;
         _tenantContext = tenantContext;
         _sequences = sequences;
@@ -895,6 +898,13 @@ public sealed class ActivityBoardService : IActivityBoardService
             }
         }
 
+        // Reordenar dentro de la misma columna no es avanzar: no se consulta a los guardas (ADR-0267).
+        if (task.ColumnId != targetColumnId
+            && await CheckAdvanceAsync<MoveTaskResultDto>(Workflows.TaskAdvanceKind.MoveColumn, task, column, closeReason, moveNote, actorUserId, cancellationToken) is { } blocked)
+        {
+            return blocked;
+        }
+
         // Reorden estable (ola 3): sortOrder es el INDICE DE DROP dentro de la columna
         // destino. Se re-secuencia toda la columna en memoria (insercion en el indice,
         // clampada) para que BoardSortOrder quede denso y el orden sea deterministico,
@@ -1073,6 +1083,10 @@ public sealed class ActivityBoardService : IActivityBoardService
         {
             return TaskCoreResult<bool>.Invalid("La tarea no esta en un tablero.");
         }
+        if (await CheckAdvanceAsync<bool>(Workflows.TaskAdvanceKind.RemoveFromBoard, task, null, null, null, actorUserId, cancellationToken) is { } blocked)
+        {
+            return blocked;
+        }
         var boardName = await _db.TaskBoards.AsNoTracking()
             .Where(b => b.Id == task.BoardId)
             .Select(b => b.Name)
@@ -1226,6 +1240,14 @@ public sealed class ActivityBoardService : IActivityBoardService
             .OrderBy(t => t.BoardSortOrder).ThenBy(t => t.CreatedAt)
             .ToListAsync(cancellationToken);
         moving.Insert(0, task);
+        // Las subtareas viajan con la principal: si un modulo no deja salir a una de ellas, no se mueve ninguna.
+        foreach (var t in moving)
+        {
+            if (await CheckAdvanceAsync<bool>(Workflows.TaskAdvanceKind.TransferBoard, t, column, null, null, actorUserId, cancellationToken) is { } blocked)
+            {
+                return t.Id == task.Id ? blocked : TaskCoreResult<bool>.Invalid($"La subtarea {t.Number} no se puede mover: {blocked.Error}");
+            }
+        }
         var doneColumn = columns.FirstOrDefault(c => c.IsDone) ?? column;
         var now = DateTimeOffset.UtcNow;
         foreach (var group in moving.GroupBy(t =>
@@ -1264,6 +1286,34 @@ public sealed class ActivityBoardService : IActivityBoardService
             return TaskCoreResult<bool>.Conflict(ConflictMessage);
         }
         return TaskCoreResult<bool>.Ok(true);
+    }
+
+    /// <summary>Pregunta a los guardas de los modulos (ADR-0267) antes de modificar nada. Null = puede seguir.</summary>
+    private async Task<TaskCoreResult<T>?> CheckAdvanceAsync<T>(
+        Workflows.TaskAdvanceKind kind, TaskItem task, TaskBoardColumn? toColumn, string? decision, string? reason,
+        Guid actorUserId, CancellationToken cancellationToken)
+    {
+        if (_advanceGate is not { HasGuards: true })
+        {
+            return null;
+        }
+        var fromOrder = task.ColumnId is null ? null : await _db.TaskBoardColumns.AsNoTracking()
+            .Where(c => c.Id == task.ColumnId).Select(c => (int?)c.SortOrder).FirstOrDefaultAsync(cancellationToken);
+        // El tablero conoce al PlatformUser; los guardas reciben siempre el usuario de la empresa.
+        var actor = await _db.TenantUsers.AsNoTracking()
+            .Where(u => u.PlatformUserId == actorUserId).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(cancellationToken);
+        var verdict = await _advanceGate.CheckAsync(new Workflows.TaskAdvanceRequest(
+            task.TenantId, task.Id, kind, InstanceId: task.WorkflowInstanceId,
+            Decision: string.IsNullOrWhiteSpace(decision) ? null : decision.Trim(),
+            FromColumnId: task.ColumnId, FromColumnOrder: fromOrder,
+            ToColumnId: toColumn?.Id, ToColumnOrder: toColumn?.SortOrder, ToColumnIsDone: toColumn?.IsDone ?? false,
+            ActorTenantUserId: actor, Reason: string.IsNullOrWhiteSpace(reason) ? null : reason.Trim()), cancellationToken);
+        return verdict.Outcome switch
+        {
+            Workflows.TaskAdvanceOutcome.Allow => null,
+            Workflows.TaskAdvanceOutcome.RequireReason => TaskCoreResult<T>.ReasonRequired(verdict.Message!),
+            _ => TaskCoreResult<T>.Invalid(verdict.Message!)
+        };
     }
 
     /// <summary>Usuario que mueve: su TenantUserId y si ve todos los tableros (Owner/Admin).</summary>

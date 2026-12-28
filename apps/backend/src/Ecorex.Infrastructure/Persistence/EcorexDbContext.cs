@@ -470,6 +470,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MetaAppConfig> MetaAppConfigs => Set<MetaAppConfig>();
     public DbSet<MarketingTikTokConnection> MarketingTikTokConnections => Set<MarketingTikTokConnection>();
     public DbSet<TikTokAppConfig> TikTokAppConfigs => Set<TikTokAppConfig>();
+    public DbSet<MarketingAdAccount> MarketingAdAccounts => Set<MarketingAdAccount>();
+    public DbSet<MarketingAdCampaign> MarketingAdCampaigns => Set<MarketingAdCampaign>();
+    public DbSet<MarketingAdStats> MarketingAdStats => Set<MarketingAdStats>();
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
@@ -5035,6 +5038,54 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.PropiedadUrl).HasMaxLength(500);
             b.Property(x => x.PropiedadArchivo).HasMaxLength(120);
             b.Property(x => x.PropiedadFirma).HasMaxLength(1000);
+        });
+        // ADR-0265: publicidad pagada en Meta. Montos en decimal(18,2) en la moneda de la cuenta.
+        modelBuilder.Entity<MarketingAdAccount>(b =>
+        {
+            b.Property(x => x.AdAccountId).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Moneda).HasMaxLength(3).IsRequired();
+            b.Property(x => x.ZonaHoraria).HasMaxLength(64);
+            b.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.OwnAppId).HasMaxLength(64);
+            b.Property(x => x.Scopes).HasMaxLength(1000);
+            b.Property(x => x.TopeDiarioMax).HasPrecision(18, 2);
+            b.Property(x => x.TopeMensual).HasPrecision(18, 2);
+            b.Property(x => x.PausedReason).HasMaxLength(1000);
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.AdAccountId });
+        });
+        modelBuilder.Entity<MarketingAdCampaign>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Objetivo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.PresupuestoTipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Presupuesto).HasPrecision(18, 2);
+            b.Property(x => x.Moneda).HasMaxLength(3).IsRequired();
+            b.Property(x => x.Publico).HasMaxLength(4000).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.ExternalCampaignId).HasMaxLength(64);
+            b.Property(x => x.ExternalAdSetId).HasMaxLength(64);
+            b.Property(x => x.ExternalCreativeId).HasMaxLength(64);
+            b.Property(x => x.ExternalAdId).HasMaxLength(64);
+            b.Property(x => x.EstadoMeta).HasMaxLength(40);
+            b.Property(x => x.MotivoRechazo).HasMaxLength(1000);
+            b.Property(x => x.AprobadaPorNombre).HasMaxLength(150);
+            b.Property(x => x.Error).HasMaxLength(1000);
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.Estado });
+            b.HasIndex(x => new { x.TenantId, x.PublicationId });
+            b.HasIndex(x => new { x.TenantId, x.AdAccountRefId });
+        });
+        modelBuilder.Entity<MarketingAdStats>(b =>
+        {
+            b.Property(x => x.Gasto).HasPrecision(18, 2);
+            b.Property(x => x.GastoMes).HasPrecision(18, 2);
+            b.Property(x => x.CostoPorResultado).HasPrecision(18, 4);
+            b.Property(x => x.Error).HasMaxLength(500);
+            b.HasIndex(x => x.AdCampaignId).IsUnique();
         });
 
         modelBuilder.Entity<ImportProcess>(b =>

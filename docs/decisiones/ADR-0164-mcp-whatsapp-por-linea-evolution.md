@@ -84,3 +84,35 @@ Hallazgos del mapeo del codigo:
 - OAuth para ChatGPT/claude.ai web (igual que ADR-0159).
 - Ingerir grupos, `fromMe` y acuses de entrega (`messages.update`) en el webhook.
 - Interruptor por linea para habilitar/deshabilitar el MCP (hoy lo gobiernan el permiso y el token).
+
+## Addendum (2026-12-27): leer_mensajes pagina y filtra por fecha
+
+**Problema.** `leer_mensajes` solo traia los ultimos mensajes del chat (tope 100) y no dejaba pedir los anteriores: una
+IA no podia leer un chat largo completo ni ir a una fecha concreta.
+
+**Decision.** Mismos nombres, parametros nuevos opcionales (compatible con lo que ya llama la herramienta):
+
+- `fuente='sistema'`: pagina por fecha hacia atras. La respuesta trae `hay_mas` y `antes_de_siguiente` (instante ISO del
+  mensaje mas viejo de la pagina); se repite con `antes_de` = ese valor. Los mensajes con la MISMA fecha que el corte se
+  traen completos en la pagina, asi la siguiente (`SentAt < corte`) no salta ni repite ninguno. `antes_de` tambien
+  acepta una fecha.
+- `desde` / `hasta`: `yyyy-MM-dd` o `yyyy-MM-dd HH:mm` en la zona horaria de la empresa (regla 9: se convierte a UTC);
+  `hasta` con solo fecha incluye todo ese dia.
+- `chat_info` (cuantos mensajes guarda el sistema del chat, el mas viejo y el mas reciente) y `fecha_local` por mensaje,
+  para que la IA distinga "no pagine" de "el sistema no tiene mas".
+- `fuente='whatsapp'`: `pagina` (1 = la mas reciente) sobre `/chat/findMessages` de Evolution, con `paginas`,
+  `total_en_whatsapp`, `hay_mas` y `pagina_siguiente`. Las fechas se aplican sobre la pagina leida.
+
+**Contactos con id privado (@lid) en Evolution (causa del reporte).** Leido en el codigo de Evolution 2.3.7
+(`BaileysStartupService.fetchMessages` y `messages.upsert`): cuando WhatsApp pasa un contacto a id privado, Evolution guarda
+sus mensajes con `key.remoteJid` = el `@lid` y el numero solo en `key.remoteJidAlt`; el filtro de `/chat/findMessages` es
+`OR(remoteJid, remoteJidAlt)`. Buscar solo por `remoteJid` = numero dejaba fuera todo lo posterior al cambio (y el otro brazo
+del OR quedaba vacio). Ahora toda llamada a `findMessages` manda los dos campos con el mismo jid (`FindMessagesBody`, tambien
+en `marcar_leido` y en la accion sobre el ultimo mensaje), y las fechas viajan como `messageTimestamp {gte, lte}` (Evolution
+solo las aplica si llegan las dos). Cada mensaje trae `chat_jid` para ver si llego por el @lid.
+
+**Fuente por defecto.** Sin `fuente`, un chat cuyo cliente nunca escribio por el sistema se lee de WhatsApp (el sistema solo
+tendria lo que enviamos nosotros).
+
+Solo lectura, sin migracion. Pruebas nuevas en `McpWhatsAppTests`: recorre 74 mensajes con empates de fecha, rango por dia,
+paginas de Evolution y el cuerpo de `findMessages` (remoteJid + remoteJidAlt, rango gte/lte).

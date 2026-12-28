@@ -120,6 +120,11 @@ public sealed class TaskStageService : ITaskStageService
         var res = gatewayTarget is Guid targetNodeId
             ? await _engine.ChooseGatewayRouteAsync(instanceId, stepId, targetNodeId, actorTenantUserId, cancellationToken: cancellationToken)
             : await _engine.CompleteStepAsync(instanceId, stepId, actorTenantUserId, wanted, cancellationToken: cancellationToken);
+        if (res.Status == WorkflowEngineStatus.ReasonRequired)
+        {
+            // El lector no tiene donde escribir el motivo (ADR-0267).
+            return TaskCoreResult<TaskStageAdvanceDto>.Invalid($"{res.Error} Hazlo desde el detalle de la tarea.");
+        }
         // StuckDetected: el paso SI se cerro (lo que topo el limite fue la cascada de adelante).
         if (res.Status is not (WorkflowEngineStatus.Ok or WorkflowEngineStatus.StuckDetected))
         {

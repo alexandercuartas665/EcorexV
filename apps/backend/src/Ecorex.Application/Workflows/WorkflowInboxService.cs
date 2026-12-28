@@ -30,6 +30,7 @@ public sealed class WorkflowInboxService : IWorkflowInboxService
     private readonly IWorkflowEngine _engine;
     private readonly IWorkflowDesignService _design;
     private readonly IWorkflowAgentStepRunner _agentRunner;
+    private readonly ITaskAdvanceGate? _advanceGate;
 
     public WorkflowInboxService(
         IApplicationDbContext db,
@@ -37,7 +38,8 @@ public sealed class WorkflowInboxService : IWorkflowInboxService
         INodeAssigneeResolver resolver,
         IWorkflowEngine engine,
         IWorkflowDesignService design,
-        IWorkflowAgentStepRunner agentRunner)
+        IWorkflowAgentStepRunner agentRunner,
+        ITaskAdvanceGate? advanceGate = null)
     {
         _db = db;
         _tenantContext = tenantContext;
@@ -45,6 +47,7 @@ public sealed class WorkflowInboxService : IWorkflowInboxService
         _engine = engine;
         _design = design;
         _agentRunner = agentRunner;
+        _advanceGate = advanceGate;
     }
 
     public async Task<TaskFlowDiagramDto?> GetTaskFlowDiagramAsync(
@@ -651,6 +654,24 @@ public sealed class WorkflowInboxService : IWorkflowInboxService
         {
             return WorkflowResult<WorkflowInstanceDto>.Invalid(
                 $"Este paso requiere el formulario '{missingForm}'. Diligencialo antes de cerrar (al cerrar se envia solo; no hace falta pulsar Enviar).");
+        }
+
+        // Guardas de los modulos (ADR-0267): se consultan tambien AQUI, antes del auto-envio, para que un "no" no
+        // deje enviados los borradores del paso. El motor vuelve a preguntar al cerrarlo.
+        if (_advanceGate is { HasGuards: true }
+            && await _db.WorkflowInstances.AsNoTracking().Where(i => i.Id == step.InstanceId)
+                .Select(i => i.TaskItemId).FirstOrDefaultAsync(cancellationToken) is Guid guardedTaskId)
+        {
+            var verdict = await _advanceGate.CheckAsync(new TaskAdvanceRequest(
+                step.TenantId, guardedTaskId, TaskAdvanceKind.CompleteStep, step.InstanceId, step.Id,
+                node.Id, node.BpmnElementId, node.Name, Decision: string.IsNullOrWhiteSpace(approvalResult) ? null : approvalResult.Trim(),
+                ActorTenantUserId: tenantUserId, Reason: string.IsNullOrWhiteSpace(approvalComment) ? null : approvalComment.Trim()), cancellationToken);
+            if (verdict.Outcome != TaskAdvanceOutcome.Allow)
+            {
+                return verdict.Outcome == TaskAdvanceOutcome.RequireReason
+                    ? WorkflowResult<WorkflowInstanceDto>.ReasonRequired(verdict.Message!)
+                    : WorkflowResult<WorkflowInstanceDto>.Invalid(verdict.Message!);
+            }
         }
 
         // Auto-envio al cerrar (fix del "gotcha"): si el paso tiene formularios DILIGENCIADOS pero aun en

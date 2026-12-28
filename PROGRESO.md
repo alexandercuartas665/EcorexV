@@ -46,6 +46,111 @@
 - **Por decidir** (vault y maqueta difieren; hoy sigue a la maqueta): si una entidad obligada solo por jurisdiccion documenta
   un tipo que pasa el tope general, y si un tipo 61 a 63 con esas jurisdicciones obliga a declarar.
 - **Siguiente**: simulaciones de Parametros en la sesion coordinadora y respuesta al plan de la firma.
+## 2026-12-27 - ECOREX.desarrollo: v0.16.534, integra la pausa que se conserva al reconectar anuncios (ADR-0265)
+
+- Integrada `feat/marketing-anuncios-reconectar` (9fe41994) sobre a306442b; la version lleva tambien la guarda de avance
+  (ADR-0267). Sin migracion.
+
+## 2026-12-27 - ECOREX.desarrollo: guarda de avance de tareas para los modulos (ADR-0267, sin desplegar)
+
+- Pedido de Precios de Transferencia (C1/C2). `ITaskAdvanceGuard`: un modulo puede impedir que avance una tarea suya o
+  exigir motivo, en el motor, la bandeja, el tablero y la tarea. Sin guardas registrados nada cambia. Sin migracion.
+- Tablero, detalle y tablero movil piden el motivo (`AdvanceReasonDialog`) y repiten la accion.
+- Siguiente: el modulo registra su guarda en su entrega 4.
+
+## 2026-12-27 - ECOREX.contenido: reconectar conserva la pausa + Instagram promocionado con la app en Live (ADR-0265)
+
+- Rama feat/marketing-anuncios-reconectar (desde main v0.16.533): reconectar una cuenta publicitaria solo quita la pausa
+  si fue por acceso (token/permisos); pausa manual, por cuenta deshabilitada o por tope del mes se conserva. Sin migracion.
+- App de Meta ECOREX Publicaciones publicada (Live) con las URLs de privacidad y eliminacion de datos de produccion.
+- Prueba real en la copia local: la promocion de Instagram ya se crea en Meta EN PAUSA (antes fallaba por app en
+  desarrollo, subcodigo 1885183); descartada sin gasto. El token de Graph Explorer vencio en horas y pauso la cuenta.
+
+## 2026-12-27 - ECOREX.desarrollo: v0.16.533, integra los topes de gasto obligatorios en anuncios (ADR-0265)
+
+- Integrada `feat/marketing-anuncios-topes` (a7b4f0ad) sobre v0.16.532. Sin migracion.
+
+## 2026-12-27 - ECOREX.contenido: topes de gasto obligatorios en anuncios de Meta (ADR-0265, rama feat/marketing-anuncios-topes)
+
+- Decisiones del usuario sobre los dos puntos que dejo ECOREX.desarrollo: cambiar topes y reanudar la cuenta publicitaria
+  piden el permiso de aprobar (marketing:Delete); una cuenta sin tope por dia y tope del mes no puede simular, crear,
+  aprobar ni reanudar promociones (`MetaAdsRules.ValidarCuenta`). Aviso en la tarjeta y linea nueva en el Diagnostico.
+- Sin migracion. Pruebas: unitarias de reglas + integracion PG de anuncios.
+
+## 2026-12-27 - ECOREX.desarrollo: v0.16.532, integra el arreglo del MCP de WhatsApp (ADR-0164 addendum)
+
+- Integrada `feat/mcp-terminar-tarea` (ee0a5333) sobre v0.16.531. Solo lectura, sin migracion.
+- El CI de la v0.16.531 se detuvo en el escaner de secretos por 3 tokens inventados de `MarketingMetaAdsTests` (falsa
+  alarma, no eran claves reales). Se reescribieron; las dos versiones salen juntas a produccion.
+- Pendiente tras desplegar: probar `leer_mensajes` con un contacto de id privado (@lid) contra el Evolution real, que en
+  produccion es 2.3.8 (el arreglo se dedujo del codigo de 2.3.7).
+
+## 2026-12-27 - ECOREX.mcp: leer_mensajes del MCP de WhatsApp pagina y filtra por fecha (ADR-0164 addendum, rama feat/mcp-terminar-tarea)
+
+- Pedido del usuario: su IA no podia leer completo el chat de un numero. Causa en el codigo: `leer_mensajes` solo traia
+  los ultimos mensajes (tope 100), sin forma de pedir los anteriores.
+- Ahora pagina hacia atras (`antes_de` + `hay_mas` / `antes_de_siguiente`), filtra por `desde` / `hasta` en la hora de la
+  empresa, informa cuantos mensajes guarda el sistema del chat y sus fechas extremas (`chat_info`) y, en
+  `fuente='whatsapp'`, pagina el historial de Evolution con `pagina`. Parametros opcionales: lo anterior sigue igual.
+- Sin migracion. Solo lectura.
+- **Causa de que no viera nada despues del dia 19** (codigo de Evolution 2.3.7): cuando WhatsApp pasa un contacto a id
+  privado (@lid), Evolution guarda sus mensajes con remoteJid = @lid y el numero en remoteJidAlt; el MCP buscaba solo por
+  remoteJid = numero. Ahora manda los dos (y las fechas como messageTimestamp gte/lte). Mismo arreglo en marcar_leido y en
+  la accion sobre el ultimo mensaje. En prod (solo lectura): ECOREX no tiene ningun mensaje entrante de ese numero; la linea
+  si recibe de otros contactos.
+- Sin 'fuente', un chat cuyo cliente nunca escribio por el sistema se lee de WhatsApp.
+- **Siguiente**: integrar y desplegar (ECOREX.desarrollo, con OK del usuario); despues regenerar la referencia W01 y
+  publicar la guia.
+
+## 2026-12-27 - ECOREX.desarrollo: v0.16.531, integra la publicidad pagada en Meta (ADR-0265)
+
+- Integrada `feat/marketing-anuncios-meta` (a57fc584, 01b315a7) sobre v0.16.530. Lleva la migracion dual `AddMarketingAds`
+  (solo agrega 3 tablas): respaldo de la BD antes de desplegar.
+- La revision encontro huecos en el **tope de gasto del mes** y se corrigieron en `MetaAdsService`:
+  1. El gasto de una promocion terminada se seguia sumando el mes siguiente (deja de sincronizarse y su `GastoMes` queda
+     congelado). Ahora solo cuentan cifras leidas en el mes en curso, en la zona de la empresa.
+  2. Con la cuenta pausada en ECOREX ya no se vigilaba el tope, aunque lo activo sigue gastando en Meta. Ahora se vigila
+     igual y se reintenta frenar lo que no se pudo pausar.
+  3. Si Meta activaba la campana pero la respuesta se perdia, quedaba "por aprobar" y gastando sin control. Ahora se manda
+     a pausar de nuevo, y no se descarta una promocion si Meta no confirma el archivado.
+- Pruebas nuevas en `MarketingMetaAdsTests`: cambio de mes, tope con cuenta pausada y activacion sin respuesta.
+- Siguiente: desplegar solo con OK del usuario. Despues, en la app de Meta, poner `/privacidad` y `/eliminacion-de-datos`.
+
+## 2026-12-27 - ECOREX.contenido: prueba real de publicidad en Meta con BITCODE (ADR-0265)
+
+- En Meta: caso de uso de anuncios agregado a la app ECOREX Publicaciones (ads_management, ads_read, pages_manage_ads
+  listos para prueba) y los mismos permisos sumados a la configuracion de Facebook Login for Business.
+- Cuenta publicitaria nueva "BITCODE Ads" en el portafolio de la app (el de la pagina solo da acceso parcial). Meta la
+  reporta en USD. El usuario puso el medio de pago y genero el token; se conecto en la BD copia `ecorex_anuncios`.
+- Resultado: diagnostico correcto; promocion de Facebook creada en Meta en pausa por los 4 pasos y luego descartada.
+  Instagram fallo: Meta no promociona publicaciones hechas con una app en modo desarrollo (subcodigo 1885183); hay que
+  publicar la app. Se agrego ese mensaje y se corrigio el boton que decia "Creando..." mientras simulaba.
+- Paginas publicas nuevas `/privacidad` y `/eliminacion-de-datos` (sin login): Meta las pide para publicar la app en Live.
+  Al desplegar: ponerlas en la configuracion basica de la app de Meta y publicarla.
+- Siguiente: entregar la rama a ECOREX.desarrollo (lleva migracion AddMarketingAds). Nada se activo ni gasto dinero.
+
+## 2026-12-26 - ECOREX.contenido: publicidad pagada en Meta desde el Estudio de contenido (ADR-0265, rama feat/marketing-anuncios-meta)
+
+- Pedido del usuario: promocionar con pago en Facebook e Instagram lo que ya se publico, sin salir de ECOREX.
+- **Cuenta publicitaria por empresa** en Conexiones: con el boton de Facebook (pide ademas los permisos de anuncios y lista
+  las cuentas publicitarias junto a las paginas) o con token (Usuario del sistema). Token cifrado. Diagnostico de estado,
+  moneda, medio de pago, permisos y acceso real a la Marketing API. Topes de la empresa: maximo por dia en una promocion y
+  maximo del mes.
+- **Boton "Promocionar"** en Publicaciones y pestana nueva **Anuncios**: objetivo (alcance, interaccion, visitas al enlace),
+  presupuesto por dia o total, fechas, paises o ciudades, edad y genero. "Simular" muestra las 4 llamadas; "Crear en pausa"
+  crea campana, conjunto, creativo y anuncio EN PAUSA (si falla a mitad, el reintento sigue desde ahi).
+- **Aprobar y activar** aparte, con resumen del gasto y casilla de confirmacion, auditado. Exige el permiso Eliminar del
+  Estudio (no hay acciones de modulo propias). Pausar, reanudar, finalizar (pausa + archiva, nunca borra) y descartar.
+- **Worker** cada 30 min: estado en Meta, motivo de rechazo y cifras (gasto, alcance, clics, resultados, costo por
+  resultado). Al pasar el tope del mes, o si Meta deshabilita la cuenta, pausa la cuenta y lo activo y avisa a los admins.
+- **Migracion dual** `AddMarketingAds`: 3 tablas nuevas (`marketing_ad_accounts`, `marketing_ad_campaigns`,
+  `marketing_ad_stats`). Solo agrega.
+- **Pruebas**: reglas puras (`MarketingMetaAdsRulesTests`) y servicio en PostgreSQL (`MarketingMetaAdsTests`: cuenta
+  cifrada y aislada, boton de Facebook con cuentas, creacion en pausa con reintento, aprobacion en orden, tope del mes).
+- **Lo que hace el usuario**: agregar los permisos `ads_management`, `ads_read` y `pages_manage_ads` a la app de Meta;
+  tener una cuenta publicitaria con medio de pago. Para clientes externos: App Review y "Full access".
+- **Siguiente**: prueba real con la cuenta de BITCODE creando EN PAUSA (activar solo con OK y monto acordado); entregar a
+  ECOREX.desarrollo (lleva migracion). Despues: clientes potenciales al Directorio, clic a WhatsApp, TikTok.
 
 ## 2026-12-25 - ECOREX.maquetas: sugerencias de los visitantes en el enlace compartido (ADR-0262, rama claude/ecorex-maquetas-8bf541)
 

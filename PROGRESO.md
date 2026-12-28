@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.desarrollo: v0.16.539, elegir una actividad durante el guardado abre su formulario (ADR-0258)
+
+- Reportado en el formulario de Leads: al elegir una actividad salia el control viejo, bloqueado, en vez del formulario hijo.
+  Pasaba si coincidia con un guardado (boton o autoguardado de 30 s): "guardando" contaba como solo lectura. Sin migracion.
+- La superficie anidada (formulario padre, pildora, fila, actividad) funcionaba; se reprodujo y se probo en local.
+
 ## 2026-12-28 - ECOREX.desarrollo: el control de formato del CI ya no se corta con cambios de Infrastructure (ADR-0250)
 
 - Los archivos de Infrastructure se revisan solo en espacios; con `EcorexDbContext.cs` cambiado el job pasaba de 45 min.
@@ -11,7 +17,7 @@
 
 - Pedido de ECOREX.formularios_sol para el formulario de Leads: la clave opcional `score.discard` deja la calificacion en
   "Lead descartado" con puntaje 0 al marcar una opcion, en vivo y al guardar. Sin la clave nada cambia. Sin migracion.
-- Siguiente: tras desplegar, ECOREX.formularios_sol agrega la clave al formulario.
+- En produccion el mismo dia; ECOREX.formularios_sol agrego la clave al formulario.
 
 ## 2026-12-28 - ECOREX.maquetas: zips de maqueta de hasta 250 MB y carpetas en los cerebros
 

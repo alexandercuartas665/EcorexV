@@ -691,6 +691,9 @@ else
     // Editable en Fill (llenado real) y en Sandbox (vista previa interactiva de borrador, sin persistir).
     private bool IsEditableMode => Mode is FormRenderMode.Fill or FormRenderMode.Sandbox || _mobileSectionsMode;
     private bool IsDisabled => _busy || !IsEditableMode || IsLocked;
+    // Actividades de linea: un guardado en curso (_busy) no es solo lectura. Si contara, elegir una actividad durante el
+    // autoguardado abria el mini formulario bloqueado en vez de su formulario hijo, o perdia la eleccion.
+    private bool CanEditActivities => IsEditableMode && !IsLocked;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -4291,7 +4294,7 @@ else
         var assigned = FormGridActivities.Parse(cell);
         var available = FormGridActivities.Available(col, cell);
         <div class="dfr-acts">
-            @if (!IsDisabled)
+            @if (CanEditActivities)
             {
                 @if (available.Count > 0)
                 {
@@ -4436,6 +4439,8 @@ else
 
     private async Task OpenActivityAsync(FormQuestionDto q, int rowIndex, FormGridColumn col, string optionId)
     {
+        // Con un guardado en curso se espera a que termine: si era el envio, el formulario ya quedo bloqueado.
+        if (_busy) { await _dbGate.WaitAsync(); _dbGate.Release(); }
         var rows = GridRowsOf(q);
         if (rowIndex < 0 || rowIndex >= rows.Count) { return; }
         var catalog = FormGridActivities.CatalogOf(col);
@@ -4453,7 +4458,7 @@ else
         var linked = col.ActivityDefCode is not null || existing?.Reg is not null;
         var useRecord = linked && _currentTenantUserId is not null && _response is not null
             && Mode is FormRenderMode.Fill or FormRenderMode.ReadOnly;
-        var fields = useRecord && !IsDisabled && col.ActivityDefCode is not null ? FormGridActivities.DefaultFields : FormGridActivities.FieldsOf(col);
+        var fields = useRecord && CanEditActivities && col.ActivityDefCode is not null ? FormGridActivities.DefaultFields : FormGridActivities.FieldsOf(col);
         if (fields.Any(f => f.IsUser)) { await EnsureActivityUsersAsync(); }
 
         _actRecord = null;
@@ -4466,7 +4471,7 @@ else
         _actN = idx >= 0 ? idx + 1 : existing!.N;
         _actExisting = existing is not null;
         // Con registro propio, lo que se ve en el mini formulario es una foto: no se edita por fuera de su formulario.
-        _actReadOnly = IsDisabled || (existing?.Reg is not null && !useRecord);
+        _actReadOnly = !CanEditActivities || (existing?.Reg is not null && !useRecord);
         // Sin lista de usuarios (enlace publico o fallo al cargarla) los campos de usuario se capturan como texto.
         _actFields = _actUsers is null
             ? fields.Select(f => f.IsUser ? f with { Kind = FormGridActivityField.Text } : f).ToList()

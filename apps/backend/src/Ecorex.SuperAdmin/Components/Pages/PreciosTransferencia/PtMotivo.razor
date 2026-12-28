@@ -1,0 +1,14 @@
+@* Pide el motivo de una accion que queda en la bitacora. Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@Titulo" style="width:min(480px,100%)">
+    <div class="pt-mh"><h3>@Titulo</h3><button class="pt-x" title="Cerrar" @onclick="No">&times;</button></div>
+    <div class="pt-mb"><p style="margin:0 0 12px">@Texto</p><div class="fld"><label for="mt-motivo">Motivo <span class="req">*</span></label><input class="in" id="mt-motivo" maxlength="500" @bind="_motivo" @bind:event="oninput" /></div></div>
+    <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="No">Volver</button><button class="btn btn-sm btn-primary" id="mt-ok" disabled="@string.IsNullOrWhiteSpace(_motivo)" @onclick="() => Si.InvokeAsync(_motivo!)">@Boton</button></div>
+</div></div>
+@code {
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter] public string Texto { get; set; } = "";
+    [Parameter] public string Boton { get; set; } = "Guardar";
+    [Parameter] public EventCallback<string> Si { get; set; }
+    [Parameter] public EventCallback No { get; set; }
+    private string? _motivo;
+}

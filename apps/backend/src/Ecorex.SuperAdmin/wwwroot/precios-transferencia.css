@@ -203,3 +203,36 @@
     .pt .wz-main { max-height: none; padding: 16px; }
     .pt .fx .fld, .pt .fx .fld.w3, .pt .fx .fld.w4 { grid-column: span 6; }
 }
+
+/* ADR-0268: pasos del flujo, ventana de programacion y calendario */
+.pt .step-chain { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.pt .step-chain span { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px; background: var(--surface-3); color: var(--ink-3); }
+.pt .step-chain span.done { background: var(--t-green-bg); color: var(--t-green); }
+.pt .step-chain span.cur { background: var(--ink); color: var(--surface); }
+.pt .step-chain i { color: var(--ink-3); font-style: normal; font-size: 11px; }
+.pt .pt-modal.pt-prog { width: min(720px, 100%); }
+.pt .kv { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 16px; }
+.pt .kv .k { font-size: 11px; font-weight: 700; color: var(--ink-3); }
+.pt .kv .v { font-size: 13px; font-weight: 600; }
+.pt .pt-sub { margin: 16px 0 8px; font-size: 13px; font-weight: 800; }
+.pt .pt-correo { border: 1px solid var(--line-2); border-radius: 10px; padding: 10px; font-size: 12.5px; background: var(--surface-3); }
+.pt .pt-flujo > .muted { font-size: 12.5px; }
+.pt .pt-flujo { border: 1px solid var(--line-2); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+.pt .pt-flujo-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12.5px; }
+.pt .cal-wrap { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; align-items: start; }
+.pt .cal { border: 1px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--surface); }
+.pt .cal-h { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pt .cal-h b { font-size: 15px; font-weight: 800; }
+.pt .cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.pt .cal-dw { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.pt .cal-d { min-height: 104px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pt .cal-d:nth-child(7n) { border-right: 0; }
+.pt .cal-d .dn { font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+.pt .cal-d.out { background: var(--surface-2); }
+.pt .cal-d.out .dn { color: var(--ink-3); }
+.pt .cal-d.fest { background: var(--t-rose-bg); }
+.pt .cal-d.today .dn { background: var(--ink); color: var(--surface); border-radius: 6px; padding: 0 6px; align-self: flex-start; }
+.pt a.cal-ev { display: block; font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; border-left: 3px solid currentColor; }
+.pt .cal-more { font-size: 10.5px; color: var(--ink-3); font-weight: 700; padding: 0 4px; border: 0; background: none; text-align: left; cursor: pointer; }
+@media (max-width: 1100px) { .pt .cal-wrap { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .pt .cal-d { min-height: 64px; padding: 3px; } .pt a.cal-ev { font-size: 9.5px; padding: 1px 3px; } }

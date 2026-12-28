@@ -1,0 +1,14 @@
+@using Ecorex.Application.PreciosTransferencia
+@* Cadena de pasos de un flujo: el rombo marca los que decide una persona. *@
+<div class="step-chain" id="@Id">
+    @for (var i = 0; i < Pasos.Count; i++)
+    {
+        var p = Pasos[i];
+        if (i > 0) { <i>&rsaquo;</i> }
+        <span class="@(p.Actual ? "cur" : p.Hecho ? "done" : null)" aria-current="@(p.Actual ? "step" : null)">@(p.Compuerta ? "\u25c6 " : null)@p.Nombre</span>
+    }
+</div>
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PtPasoDto> Pasos { get; set; } = [];
+    [Parameter] public string? Id { get; set; }
+}

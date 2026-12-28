@@ -92,6 +92,11 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public string TiposDocumentados { get; set; } = string.Empty;
     public DateTimeOffset? CalculadoEn { get; set; }
 
+    /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
+    public DateOnly? LimiteInsumos { get; set; }
+    public DateTimeOffset? ActivadoEn { get; set; }
+    public string? ActivadoPor { get; set; }
+
     public Guid? GerenteId { get; set; }
     public TenantUser? Gerente { get; set; }
     public Guid? SocioId { get; set; }
@@ -197,6 +202,71 @@ public sealed class PtEncargoProgramacion : TenantEntity
     public Guid? ResponsableId { get; set; }
     public TenantUser? Responsable { get; set; }
     public bool Activa { get; set; } = true;
+
+    /// <summary>Marca de quien esta creando la tarea: impide que dos procesos disparen lo mismo.</summary>
+    public DateTimeOffset? ReservadaEn { get; set; }
+    public DateTimeOffset? DisparadaEn { get; set; }
+    /// <summary>Solo si salio tarde: la fecha en que le tocaba.</summary>
+    public DateOnly? LeTocaba { get; set; }
+    public Guid? TaskItemId { get; set; }
+    public string? TaskNumber { get; set; }
+    /// <summary>Quedo atrasada y el encargo ya paso su primera etapa: una persona decide si la omite o la dispara.</summary>
+    public DateTimeOffset? PorRevisarEn { get; set; }
+    public DateTimeOffset? OmitidaEn { get; set; }
+    public string? OmitidaPor { get; set; }
+    public string? MotivoOmision { get; set; }
+}
+
+public enum PtAvisoTipo
+{
+    /// <summary>Dias antes del vencimiento (RN-PT-24).</summary>
+    Recordatorio = 1,
+    /// <summary>Verificar RUT e IFE del representante, tres dias habiles antes de vencer (RN-PT-23).</summary>
+    RutIfe = 2,
+    /// <summary>Vencio la fecha limite de insumos del cliente.</summary>
+    LimiteInsumos = 3
+}
+
+/// <summary>Aviso ya enviado. El indice unico (encargo, tipo, fecha de referencia, dias) impide repetirlo.</summary>
+public sealed class PtEncargoAviso : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public PtAvisoTipo Tipo { get; set; }
+    /// <summary>Vencimiento o fecha limite a la que se refiere: si cambia, el aviso vuelve a salir.</summary>
+    public DateOnly Referencia { get; set; }
+    public int Dias { get; set; }
+    public DateTimeOffset EnviadoEn { get; set; }
+    public Guid? TaskItemId { get; set; }
+    public string? TaskNumber { get; set; }
+}
+
+/// <summary>Cambio de la fecha limite de insumos. Solo se agrega.</summary>
+public sealed class PtEncargoLimite : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public DateOnly? Anterior { get; set; }
+    public DateOnly Nueva { get; set; }
+    public string Motivo { get; set; } = string.Empty;
+    public string UserNombre { get; set; } = string.Empty;
+    public DateTimeOffset Fecha { get; set; }
+}
+
+/// <summary>Concepto de actividad que usa cada obligacion (DI, IL, IM, CBC) y la verificacion de RUT e IFE (RUT).</summary>
+public sealed class PtConcepto : TenantEntity
+{
+    public string Clave { get; set; } = string.Empty;
+    public Guid SubcategoriaId { get; set; }
+    public ActividadSubcategoria? Subcategoria { get; set; }
+}
+
+/// <summary>Cargo del organigrama que atiende los pasos de cada rol de PT.</summary>
+public sealed class PtCargo : TenantEntity
+{
+    public PtRol Rol { get; set; }
+    public Guid OrgUnitId { get; set; }
+    public OrgUnit? OrgUnit { get; set; }
 }
 
 /// <summary>Bitacora del encargo. Solo se agrega: no se edita ni se borra.</summary>

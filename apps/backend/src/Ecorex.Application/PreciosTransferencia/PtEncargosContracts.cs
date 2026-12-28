@@ -34,7 +34,30 @@ public sealed record PtVinculadoDto(Guid Id, string Nombre, string Pais, int Tip
 
 public sealed record PtOperacionDto(Guid Id, string Tipo, Guid VinculadoId, decimal Monto, decimal? Principal, decimal? Tasa, string? Metodo, string? Pli, bool? Deducible);
 
-public sealed record PtProgramacionDto(PtObligacion Obligacion, int DiasAntes, Guid? ResponsableId, string? Responsable, bool Activa, DateOnly? Dispara);
+public enum PtProgramaEstado { Programada, Pausada, Disparada, Cumplida, PorRevisar, Omitida }
+
+/// <summary>Paso del flujo de una tarea. <paramref name="Compuerta"/>: decide una persona.</summary>
+public sealed record PtPasoDto(string Nombre, bool Compuerta, bool Actual, bool Hecho);
+
+public sealed record PtProgramacionDto(Guid Id, PtObligacion Obligacion, int DiasAntes, Guid? ResponsableId, string? Responsable, bool Activa, DateOnly? Dispara,
+    PtProgramaEstado Estado, Guid? TareaId, string? Tarea, DateOnly? LeTocaba, string? MotivoOmision, IReadOnlyList<PtPasoDto> Pasos);
+
+/// <summary>Fila del Programador.</summary>
+public sealed record PtProgramaRowDto(Guid EncargoId, long Version, string Codigo, string Cliente, string Nit, PtEncargoEstado EstadoEncargo, PtProgramacionDto Programacion, DateOnly? Vence);
+
+public enum PtEventoTipo { Vencimiento, Cbc, Disparo, Aviso }
+
+/// <summary>Evento del calendario. <paramref name="Listo"/>: ya se cumplio. <paramref name="Tarde"/>: paso su fecha sin cumplirse.</summary>
+public sealed record PtEventoDto(DateOnly Fecha, PtEventoTipo Tipo, string Texto, Guid EncargoId, bool Listo, bool Tarde);
+
+public enum PtAvisoEstado { Pendiente, Enviado, FechaPasada }
+
+public sealed record PtAvisoDto(PtAvisoTipo Tipo, int Dias, string Nombre, DateOnly Fecha, PtAvisoEstado Estado, DateTimeOffset? EnviadoEn, Guid? TareaId, string? Tarea);
+
+public sealed record PtLimiteDto(DateOnly? Anterior, DateOnly Nueva, string Motivo, string Por, DateTimeOffset Fecha);
+
+/// <summary>Lo que muestra la ventana de activar.</summary>
+public sealed record PtActivacionDto(string Codigo, int AnioGravable, string? Contacto, DateOnly? Vence, DateOnly Hoy, DateOnly Limite, string Porque, IReadOnlyList<string> Flujos);
 
 public sealed record PtBitacoraDto(string Texto, string Por, PtRol? Rol, DateTimeOffset Fecha);
 
@@ -47,6 +70,13 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
     IReadOnlyList<PtProgramacionDto> Programaciones, IReadOnlyList<PtPersonaDto> Equipo, IReadOnlyList<PtBitacoraDto> Bitacora)
 {
     public bool SoloLectura => PtEncargoTextos.SoloLectura(Estado);
+
+    public DateOnly? LimiteInsumos { get; init; }
+    public DateTimeOffset? ActivadoEn { get; init; }
+    public string? ActivadoPor { get; init; }
+    /// <summary>Cambios de la fecha limite, del mas nuevo al mas viejo.</summary>
+    public IReadOnlyList<PtLimiteDto> Limites { get; init; } = [];
+    public IReadOnlyList<PtAvisoDto> Avisos { get; init; } = [];
 
     /// <summary>Encargo cerrado cuyo calculo guardado ya no coincide con los parametros vigentes: que seria distinto hoy.</summary>
     public IReadOnlyList<string> CambiosTrasCierre { get; init; } = [];

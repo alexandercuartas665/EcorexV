@@ -418,6 +418,10 @@ public static class DependencyInjection
         services.AddScoped<PreciosTransferencia.IPtParametrosService, PreciosTransferencia.PtParametrosService>();
         services.AddScoped<PreciosTransferencia.IPtEncargosService, PreciosTransferencia.PtEncargosService>();
         services.AddSingleton<PreciosTransferencia.IPtReloj, PreciosTransferencia.PtReloj>();
+        services.AddScoped<PreciosTransferencia.PtKitService>();
+        services.AddScoped<PreciosTransferencia.IPtKitService>(sp => sp.GetRequiredService<PreciosTransferencia.PtKitService>());
+        services.AddScoped<PreciosTransferencia.IPtDisparador, PreciosTransferencia.PtDisparador>();
+        services.AddScoped<PreciosTransferencia.IPtEmpresas, PreciosTransferencia.PtEmpresas>();
         services.AddScoped<PreciosTransferencia.PtEjemplos>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();

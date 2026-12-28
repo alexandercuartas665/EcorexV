@@ -3,10 +3,14 @@ using Ecorex.Application.DataContainers;
 using Ecorex.Application.DataLookups;
 using Ecorex.Application.Directorio;
 using Ecorex.Application.PreciosTransferencia;
+using Ecorex.Application.Organization;
 using Ecorex.Application.Tenancy;
+using Ecorex.Application.Workflows;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
+using Ecorex.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Ecorex.Integration.Tests;
 
@@ -14,7 +18,7 @@ namespace Ecorex.Integration.Tests;
 /// ADR-0266 (Precios de Transferencia, clientes y encargos) en PostgreSQL. Los nombres citan los casos simulados del manual
 /// que cubren: A01, A02, NR02, NR07, S02, S09, NV-C08 y NV-E01. Ademas: roles, concurrencia y aislamiento entre empresas.
 /// </summary>
-public sealed class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsolationFixture>
+public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsolationFixture>
 {
     private const decimal MM = 1_000_000m;
     private readonly PostgresTenantIsolationFixture _fixture;
@@ -355,6 +359,7 @@ public sealed class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsola
             Assert.True(r.Ok, r.Mensaje);
         }
 
+        public DateOnly Hoy { get; set; } = new(2026, 7, 15);
         public required Usuario Gerente { get; init; }
         public required Usuario Diego { get; init; }
 
@@ -364,14 +369,53 @@ public sealed class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsola
             var t = new Ctx(tenant, u.PlatformUserId);
             var lookup = new DataLookupService(ctx, new DataContainerService(ctx, t));
             var terceros = new TerceroService(ctx, fixture.CreateFactory(tenant), t, new DirectoryVariantService(ctx, t), lookup, new TerceroDefaultsService(ctx, lookup));
-            var reloj = new PtReloj(new Reloj(), []);
-            var par = new PtParametrosService(ctx, t, new Reloj());
-            var enc = new PtEncargosService(ctx, t, par, terceros, reloj);
-            return await f(par, enc, new PtEjemplos(ctx, t, terceros, enc, reloj));
+            var reloj = new PtReloj(new Reloj(Hoy), []);
+            var par = new PtParametrosService(ctx, t, new Reloj(Hoy));
+            var enc = new PtEncargosService(ctx, t, par, terceros, reloj, Disparador(ctx, t, reloj));
+            return await f(par, enc, new PtEjemplos(ctx, t, terceros, enc, reloj, new PtKitService(ctx, t, par)));
         }
 
         public Task<T> Como<T>(Usuario u, Func<IPtEncargosService, Task<T>> f) => Con(u, (_, s, _) => f(s));
         public Task<T> Parametros<T>(Usuario u, Func<IPtParametrosService, Task<T>> f) => Con(u, (s, _, _) => f(s));
+        private static PtDisparador Disparador(EcorexDbContext ctx, ITenantContext t, IPtReloj reloj)
+        {
+            var motor = new WorkflowEngine(ctx, t, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
+            var tareas = new TaskItemService(ctx, t, new SequenceService(ctx, t), motor, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
+            return new PtDisparador(ctx, t, tareas, new WorkflowStartService(ctx, new NodeAssigneeResolver(ctx)), reloj, NullLogger<PtDisparador>.Instance);
+        }
+
+        public async Task<PtResult> InstalarAsync(Usuario u)
+        {
+            await using var ctx = fixture.CreateContext(tenant);
+            var t = new Ctx(tenant, u.PlatformUserId);
+            return await new PtKitService(ctx, t, new PtParametrosService(ctx, t, new Reloj(Hoy))).InstalarAsync();
+        }
+
+        /// <summary>Lo que corre el proceso automatico: sin usuario.</summary>
+        public async Task<PtRevision> ProcesoAsync()
+        {
+            await using var ctx = fixture.CreateContext(tenant);
+            return await Disparador(ctx, new Ctx(tenant, null), new PtReloj(new Reloj(Hoy), [])).RevisarAsync();
+        }
+
+        /// <summary>Completa el paso vigente de la tarea; con ruta, la compuerta la elige.</summary>
+        public async Task PasoAsync(string tarea, Usuario u, string? ruta = null)
+        {
+            await using var ctx = fixture.CreateContext(tenant);
+            var motor = new WorkflowEngine(ctx, new Ctx(tenant, u.PlatformUserId), new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
+            var id = await ctx.TaskItems.Where(x => x.Number == tarea).Select(x => x.Id).SingleAsync();
+            var paso = await ctx.WorkflowStepHistories.Include(s => s.Node).SingleAsync(s => s.IsCurrent && s.Status == WorkflowStepStatus.Pending && s.Instance!.TaskItemId == id);
+            if (ruta is null)
+            {
+                var r = await motor.CompleteStepAsync(paso.InstanceId, paso.Id, u.TenantUserId);
+                Assert.True(r.IsOk, r.Error);
+                return;
+            }
+            var destino = await ctx.WorkflowEdges.Where(x => x.SourceNodeId == paso.NodeId && x.Name == ruta).Select(x => x.TargetNodeId).SingleAsync();
+            var c = await motor.ChooseGatewayRouteAsync(paso.InstanceId, paso.Id, destino, u.TenantUserId);
+            Assert.True(c.IsOk, c.Error);
+        }
+
         public Task<PtResult> Ejemplos() => Con(Admin, (_, _, x) => x.CargarAsync());
 
         public async Task<PtEncargoFichaDto> Ficha(Guid id) => (await Como(Gerente, s => s.FichaAsync(id)))!;
@@ -434,9 +478,9 @@ public sealed class PtEncargosTests_Postgres : IClassFixture<PostgresTenantIsola
         return new Usuario(p.Id, tu.Id);
     }
 
-    private sealed class Reloj : TimeProvider
+    private sealed class Reloj(DateOnly hoy) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => new(2026, 7, 15, 15, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => new(hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.Zero);
     }
 
     private sealed class Ctx(Guid? tenantId, Guid? userId) : ITenantContext

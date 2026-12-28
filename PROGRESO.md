@@ -2,6 +2,18 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-27 - ECOREX.transferencia.dev: activar encargos, flujos y tareas (ADR-0268, rama claude/kind-jackson-ff1981)
+
+- Entrega 2: activar el encargo con su fecha limite de insumos, instalador de tablero, flujos, conceptos y cargos, disparo
+  diario sin duplicados, recordatorios, tarea de RUT e IFE, paginas `/pt-programador` y `/pt-calendario`, cadena de estados y
+  pestana "Flujos y tareas" en la ficha, y copia de la configuracion a otro ano.
+- **Migracion dual** `AddPtActivacion`: 4 tablas nuevas y columnas anulables. Solo agrega. Aplicada a la base local.
+- **Pruebas**: Domain 35, Application 3115, SuperAdmin 430 y 77 de integracion en PostgreSQL (modulo, aislamiento, bandeja de flujos y mantenimientos); formato en verde.
+- **Navegador** (5312, Empresa de demostracion, 15/07/2026): IN-01, IN-06, F04, NV-G01, bloqueo de S25 sin parametros, tarea y tablero.
+- **Provisional**: los pasos del cliente los cierra el gerente; el aviso al cliente no se envia; el estado llega a "En recoleccion".
+- **Sin verificar**: la migracion corriendo en SQL Server; el proceso automatico dentro de la app (local corre sin motores).
+- **Siguiente**: portal del cliente junto con la entrega 4 (formularios y compuertas).
+
 ## 2026-12-27 - ECOREX.transferencia.dev: correcciones de la validacion de clientes y encargos (ADR-0266)
 
 - Entrega 1 validada por la sesion coordinadora con dos correcciones: B04 (encargo entregado con cifras de una UVT ya

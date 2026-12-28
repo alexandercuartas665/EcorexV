@@ -11,7 +11,7 @@ namespace Ecorex.Application.PreciosTransferencia;
 /// necesita los parametros de 2024 y 2025 aprobados. Idempotente por NIT y codigo. Se reconocen para borrarlos por los NIT
 /// 999000001 a 999000012, el correo contacto@NIT.test y la nota "Encargo de ejemplo con datos ficticios". La correccion ENC-24-012 llega con su entrega.
 /// </summary>
-public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, ITerceroService terceros, IPtEncargosService encargos, IPtReloj reloj)
+public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, ITerceroService terceros, IPtEncargosService encargos, IPtReloj reloj, PtKitService kit)
 {
     /// <summary>Unica empresa donde el arranque carga los ejemplos.</summary>
     public static readonly Guid EmpresaDemostracion = new("01900000-0000-7000-a000-000000000001");
@@ -84,6 +84,7 @@ public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, 
         {
             return PtResult.Mal($"Apruebe primero los par\u00e1metros de {string.Join(" y ", faltan.Order())}");
         }
+        if (await kit.InstalarAsync(tenantId, ct) is { Ok: false } sinFlujos) { return sinFlujos; }
         var equipo = await encargos.EquipoAsync(ct);
         Guid? De(PtRol r) => equipo.FirstOrDefault(m => m.Rol == r)?.TenantUserId;
         var yo = new PtYoDto(Guid.Empty, "Carga de ejemplos", null, false);
@@ -155,6 +156,15 @@ public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, 
             Presentar(e);
             PtRecalculo.Anotar(db, e, yo, ahora, "Ejemplo entregado puesto al d\u00eda con los par\u00e1metros vigentes");
             alDia++;
+        }
+        // Los ejemplos en curso no pasaron por la ventana de activar: reciben aqui su fecha limite de insumos. EMPRESA DEMO, la del caso IN-06.
+        var ejemplos = Encargos.Select(x => x.Codigo).ToList();
+        var nuevos = db.PtEncargos.Local.Where(e => e.LimiteInsumos is null && ejemplos.Contains(e.Codigo)).ToList();
+        foreach (var e in nuevos.Concat(await PtRecalculo.CargarAsync(db, db.PtEncargos.Where(e => e.LimiteInsumos == null && ejemplos.Contains(e.Codigo)), ct)).DistinctBy(e => e.Id))
+        {
+            if (!PtDisparador.EnCurso.Contains(e.Estado) || !reglas.TryGetValue(e.AnioGravable, out var r)) { continue; }
+            e.LimiteInsumos = e.Codigo == "ENC-25-001" ? new DateOnly(2026, 7, 28)
+                : PtLimite.Proponer(reloj.Hoy(), e.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence), [], r).Fecha;
         }
         await db.SaveChangesAsync(ct);
         if (tx is not null) { await tx.CommitAsync(ct); }

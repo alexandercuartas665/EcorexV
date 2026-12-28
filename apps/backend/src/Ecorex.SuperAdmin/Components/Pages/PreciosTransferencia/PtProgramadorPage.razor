@@ -1,0 +1,110 @@
+@page "/pt-programador"
+@attribute [Authorize(Policy = "Perm:pt-programador:View")]
+@* PROGRAMADOR de Precios de Transferencia (ADR-0268): cuando sale el flujo de cada obligacion. Mismos id que la maqueta. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Ecorex.SuperAdmin.Components.Shared.Grid
+
+<PageTitle>Programador - Precios de Transferencia</PageTitle>
+
+<div class="pt" id="tab-prog">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("repeat")</div><span>Precios de Transferencia</span></div>
+            <h1 class="page-title">Programador de flujos</h1>
+            <p class="page-sub" style="margin-bottom:0;">Cu&aacute;ntos d&iacute;as antes del vencimiento sale el flujo de cada obligaci&oacute;n. Cada d&iacute;a el sistema crea las tareas que llegaron a su fecha.</p>
+        </div>
+        <div class="head-actions">
+            @if (_instalado && Gestiona) { <button class="btn btn-sm" id="p-worker" disabled="@_busy" @onclick="RevisarAsync">@MttoSvg.I("play")Revisar vencidas ahora</button> }
+        </div>
+    </div>
+
+    <PtAviso Texto="@Aviso" Ok="AvisoOk" Cerrar="() => Aviso = null" />
+
+    @if (_cargado)
+    {
+        @if (!_instalado)
+        {
+            <div class="note amber" id="p-instalar">@MttoSvg.I("alert")<div style="flex:1"><b>Faltan los flujos.</b> Para activar encargos la empresa necesita el tablero, los cuatro flujos, sus conceptos y los cargos. Se crean una vez y despu&eacute;s se ajustan en sus propias pantallas.</div>
+                @if (Instala) { <button class="btn btn-sm btn-primary" id="p-instalar-ok" disabled="@_busy" @onclick="InstalarAsync">Instalar los flujos</button> } else { <span class="muted">Los instala un administrador o el socio.</span> }</div>
+        }
+        <div class="kpis" id="p-kpis">
+            @foreach (var k in _kpis)
+            {
+                <button class="kpi @(_kpi == k.Clave ? "on" : null)" data-k="@k.Clave" aria-pressed="@(_kpi == k.Clave ? "true" : "false")" @onclick="() => _kpi = _kpi == k.Clave ? null : k.Clave"><span class="l">@if (k.Punto is not null) { <i class="dot" style="background:@k.Punto"></i> }@k.Nombre</span><span class="v">@_filas.Count(k.Filtro)</span></button>
+            }
+        </div>
+        <EcxGrid TItem="PtProgramaRowDto" Items="Visibles" Columns="_cols" TableKey="pt-programador" FilterModule="PtProgramador" RowKey="r => r.Programacion.Id" OnRowClick="r => _abierta = r"
+                 ExportName="Programador precios de transferencia" EmptyText="@(_filas.Count == 0 ? "A\u00fan no hay programaciones: se crean con cada encargo." : "Ninguna programaci\u00f3n coincide con los filtros.")" DefaultPageSize="50" />
+    }
+    @if (_abierta is { } f)
+    {
+        <PtPrograma @key="f.Programacion.Id" Runner="Runner" Fila="f" Equipo="_equipo" Edita="@(Gestiona && !PtEncargoTextos.SoloLectura(f.EstadoEncargo))" Cerrar="() => _abierta = null" Hecho="HechoAsync" />
+    }
+</div>
+
+@code {
+    private sealed record Kpi(string Clave, string Nombre, string? Punto, Func<PtProgramaRowDto, bool> Filtro);
+
+    private IReadOnlyList<PtProgramaRowDto> _filas = [];
+    private IReadOnlyList<Kpi> _kpis = [];
+    private IReadOnlyList<PtMiembroDto> _equipo = [];
+    private IReadOnlyList<GridColumn<PtProgramaRowDto>> _cols = [];
+    private PtProgramaRowDto? _abierta;
+    private string? _kpi;
+    private bool _cargado, _instalado, _busy;
+
+    protected override string Ruta => "pt-programador";
+    private bool Gestiona => CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio;
+    private bool Instala => CanEdit && (Yo?.PuedeAsignarRoles == true || Yo?.Rol == PtRol.Socio);
+    private IReadOnlyList<PtProgramaRowDto> Visibles => _kpis.FirstOrDefault(k => k.Clave == _kpi) is { } k ? _filas.Where(k.Filtro).ToList() : _filas;
+
+    protected override async Task CargarAsync()
+    {
+        _filas = await Runner.Enc(s => s.ProgramadorAsync());
+        _instalado = await Runner.Kit(s => s.InstaladoAsync());
+        if (_cargado) { return; }
+        _equipo = await Runner.Enc(s => s.EquipoAsync());
+        var hoy = await Runner.Enc(s => Task.FromResult(s.Hoy()));
+        static bool Espera(PtProgramaRowDto r) => r.Programacion.Estado is PtProgramaEstado.Programada or PtProgramaEstado.PorRevisar;
+        _kpis =
+        [
+            new("all", "Programaciones", null, _ => true),
+            new("prog", "Esperando disparo", "#7C3AED", Espera),
+            new("disp", "Disparadas", "#2563EB", r => r.Programacion.TareaId is not null),
+            new("pau", "Pausadas", "#64748B", r => r.Programacion.Estado == PtProgramaEstado.Pausada),
+            new("15", "Disparan en 15 d\u00edas", "#C77A06", r => r.Programacion is { Estado: PtProgramaEstado.Programada, Dispara: DateOnly d } && d >= hoy && d <= hoy.AddDays(15)),
+        ];
+        _cols =
+        [
+            new() { Key = "cliente", Label = "Cliente", Value = r => r.Cliente, Cell = r => @<span class="pt-cli"><i style="background:@PtFmt.Color(r.Nit)"></i>@r.Cliente</span> },
+            new() { Key = "encargo", Label = "Encargo", Value = r => r.Codigo, Cell = r => @<span class="code">@r.Codigo</span> },
+            new() { Key = "obligacion", Label = "Obligaci\u00f3n", Value = r => PtObligaciones.Nombre(r.Programacion.Obligacion) },
+            new() { Key = "flujo", Label = "Flujo", Value = r => PtObligaciones.Flujo(r.Programacion.Obligacion), Cell = r => @<span class="code">@PtObligaciones.Flujo(r.Programacion.Obligacion)</span> },
+            new() { Key = "vence", Label = "Vence", Type = GridColType.Date, Value = r => r.Vence, Text = r => PtFmt.Fecha(r.Vence) },
+            new() { Key = "dias", Label = "D\u00edas antes", Type = GridColType.Number, Value = r => r.Programacion.DiasAntes },
+            new() { Key = "dispara", Label = "Dispara", Type = GridColType.Date, Value = r => r.Programacion.Dispara, Text = r => PtFmt.Fecha(r.Programacion.Dispara), Cell = r => @<span class="@(r.Programacion.Estado is PtProgramaEstado.Programada or PtProgramaEstado.PorRevisar && r.EstadoEncargo != PtEncargoEstado.Borrador && r.Programacion.Dispara <= hoy ? "pt-pronto" : null)">@PtFmt.Fecha(r.Programacion.Dispara)</span> },
+            new() { Key = "estado", Label = "Estado", Value = r => PtFmt.Programa(r.Programacion.Estado).Texto, Cell = r => @<span class="pill @PtFmt.Programa(r.Programacion.Estado).Tono">@PtFmt.Programa(r.Programacion.Estado).Texto@(r.Programacion.LeTocaba is null ? null : " \u00b7 tard\u00edo")</span> },
+            new() { Key = "responsable", Label = "Responsable", Value = r => r.Programacion.Responsable ?? "Sin asignar" },
+            new() { Key = "tarea", Label = "Tarea creada", Value = r => r.Programacion.Tarea ?? "", Cell = r => @<span>@if (r.Programacion.TareaId is Guid t) { <a class="code" href="@($"actividades?task={t}")" target="_blank" @onclick:stopPropagation="true">@r.Programacion.Tarea</a> }</span> },
+            new() { Key = "activa", Label = "Activa", Value = r => r.Programacion.Activa ? "S\u00ed" : "No" },
+            new() { Key = "encEstado", Label = "Estado del encargo", Value = r => PtEncargoTextos.Estado(r.EstadoEncargo), DefaultHidden = true },
+        ];
+        _cargado = true;
+    }
+
+    private async Task HechoAsync(PtResult r) { _abierta = null; Avisar(true, r.Mensaje); await CargarAsync(); }
+    private Task RevisarAsync() => CorrerAsync(() => Runner.Enc(s => s.RevisarVencidasAsync()));
+    private Task InstalarAsync() => CorrerAsync(() => Runner.Kit(s => s.InstalarAsync()));
+
+    private async Task CorrerAsync(Func<Task<PtResult>> accion)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try { var r = await accion(); Avisar(r.Ok, r.Mensaje); await CargarAsync(); }
+        finally { _busy = false; }
+    }
+}

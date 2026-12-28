@@ -433,6 +433,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtEncargoOperacion> PtEncargoOperaciones => Set<PtEncargoOperacion>();
     public DbSet<PtEncargoProgramacion> PtEncargoProgramaciones => Set<PtEncargoProgramacion>();
     public DbSet<PtEncargoBitacora> PtEncargoBitacora => Set<PtEncargoBitacora>();
+    public DbSet<PtEncargoAviso> PtEncargoAvisos => Set<PtEncargoAviso>();
+    public DbSet<PtEncargoLimite> PtEncargoLimites => Set<PtEncargoLimite>();
+    public DbSet<PtConcepto> PtConceptos => Set<PtConcepto>();
+    public DbSet<PtCargo> PtCargos => Set<PtCargo>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4653,6 +4657,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.IngresosConsolidados).HasPrecision(20, 2);
             b.Property(x => x.Matriz).HasMaxLength(200);
             b.Property(x => x.TiposDocumentados).HasMaxLength(200).IsRequired();
+            b.Property(x => x.ActivadoPor).HasMaxLength(200);
             b.Property(x => x.Version).IsConcurrencyToken();
             b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
             b.HasIndex(x => new { x.TenantId, x.ClienteId, x.AnioGravable, x.NumeroCorreccion }).IsUnique();
@@ -4705,6 +4710,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         modelBuilder.Entity<PtEncargoProgramacion>(b =>
         {
             b.Property(x => x.Obligacion).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.OmitidaPor).HasMaxLength(200);
+            b.Property(x => x.MotivoOmision).HasMaxLength(500);
+            b.HasIndex(x => x.TaskItemId);
             b.HasIndex(x => new { x.EncargoId, x.Obligacion }).IsUnique();
             b.HasOne(x => x.Encargo).WithMany(e => e.Programaciones).HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
             b.HasOne(x => x.Responsable).WithMany().HasForeignKey(x => x.ResponsableId).OnDelete(DeleteBehavior.Restrict);
@@ -4716,6 +4725,34 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Texto).HasMaxLength(1000).IsRequired();
             b.HasIndex(x => new { x.EncargoId, x.Fecha });
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0268: activacion, disparos y avisos. La tarea se referencia sin FK, como en Mantenimientos: puede borrarse.
+        modelBuilder.Entity<PtEncargoAviso>(b =>
+        {
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.HasIndex(x => new { x.EncargoId, x.Tipo, x.Referencia, x.Dias }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtEncargoLimite>(b =>
+        {
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Fecha });
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtConcepto>(b =>
+        {
+            b.Property(x => x.Clave).HasMaxLength(10).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.Clave }).IsUnique();
+            b.HasOne(x => x.Subcategoria).WithMany().HasForeignKey(x => x.SubcategoriaId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtCargo>(b =>
+        {
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.Rol }).IsUnique();
+            b.HasOne(x => x.OrgUnit).WithMany().HasForeignKey(x => x.OrgUnitId).OnDelete(DeleteBehavior.Restrict);
         });
 
         // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y

@@ -25,6 +25,14 @@ public sealed class PtRunner(IServiceScopeFactory scopes, Guid tenantId, Guid us
         await using var scope = scopes.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<IPtEncargosService>());
     }
+
+    /// <summary>Flujos, tablero y conceptos del modulo (ADR-0268).</summary>
+    public async Task<T> Kit<T>(Func<IPtKitService, Task<T>> action)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<IPtKitService>());
+    }
 }
 
 /// <summary>Formatos de pantalla del modulo (es-CO).</summary>
@@ -57,6 +65,16 @@ public static class PtFmt
         PtEncargoEstado.Entregado => "t-green",
         PtEncargoEstado.Cancelado => "t-rose",
         _ => "t-slate",
+    };
+
+    public static (string Tono, string Texto) Programa(PtProgramaEstado e) => e switch
+    {
+        PtProgramaEstado.Programada => ("t-violet", "Programada"),
+        PtProgramaEstado.Pausada => ("t-slate", "Pausada"),
+        PtProgramaEstado.Disparada => ("t-blue", "Disparada"),
+        PtProgramaEstado.Cumplida => ("t-green", "Cumplida"),
+        PtProgramaEstado.PorRevisar => ("t-amber", "Por revisar"),
+        _ => ("t-slate", "Omitida"),
     };
 
     /// <summary>Color estable por cliente para distinguirlo en las listas.</summary>

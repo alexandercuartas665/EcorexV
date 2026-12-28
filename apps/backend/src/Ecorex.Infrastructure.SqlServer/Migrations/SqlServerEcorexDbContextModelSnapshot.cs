@@ -18551,6 +18551,56 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("prospectos_scrapeados", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtCargo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("OrgUnitId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("org_unit_id");
+
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("rol");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_cargos");
+
+                    b.HasIndex("OrgUnitId")
+                        .HasDatabaseName("ix_pt_cargos_org_unit_id");
+
+                    b.HasIndex("TenantId", "Rol")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_cargos_tenant_id_rol");
+
+                    b.ToTable("pt_cargos", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtCliente", b =>
                 {
                     b.Property<Guid>("Id")
@@ -18620,12 +18670,71 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("pt_clientes", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtConcepto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)")
+                        .HasColumnName("clave");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("SubcategoriaId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("subcategoria_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_conceptos");
+
+                    b.HasIndex("SubcategoriaId")
+                        .HasDatabaseName("ix_pt_conceptos_subcategoria_id");
+
+                    b.HasIndex("TenantId", "Clave")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_conceptos_tenant_id_clave");
+
+                    b.ToTable("pt_conceptos", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargo", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ActivadoEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("activado_en");
+
+                    b.Property<string>("ActivadoPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("activado_por");
 
                     b.Property<int>("AnioGravable")
                         .HasColumnType("int")
@@ -18684,6 +18793,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasPrecision(20, 2)
                         .HasColumnType("decimal(20,2)")
                         .HasColumnName("ingresos_consolidados");
+
+                    b.Property<DateOnly?>("LimiteInsumos")
+                        .HasColumnType("date")
+                        .HasColumnName("limite_insumos");
 
                     b.Property<string>("Matriz")
                         .HasMaxLength(200)
@@ -18761,6 +18874,74 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.ToTable("pt_encargos", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargoAviso", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("Dias")
+                        .HasColumnType("int")
+                        .HasColumnName("dias");
+
+                    b.Property<Guid>("EncargoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("encargo_id");
+
+                    b.Property<DateTimeOffset>("EnviadoEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("enviado_en");
+
+                    b.Property<DateOnly>("Referencia")
+                        .HasColumnType("date")
+                        .HasColumnName("referencia");
+
+                    b.Property<Guid?>("TaskItemId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<string>("TaskNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("task_number");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("tipo");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_encargo_avisos");
+
+                    b.HasIndex("EncargoId", "Tipo", "Referencia", "Dias")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_encargo_avisos_encargo_id_tipo_referencia_dias");
+
+                    b.ToTable("pt_encargo_avisos", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargoBitacora", b =>
                 {
                     b.Property<Guid>("Id")
@@ -18824,6 +19005,70 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasDatabaseName("ix_pt_encargo_bitacora_encargo_id_fecha");
 
                     b.ToTable("pt_encargo_bitacora", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargoLimite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("Anterior")
+                        .HasColumnType("date")
+                        .HasColumnName("anterior");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EncargoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("encargo_id");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("motivo");
+
+                    b.Property<DateOnly>("Nueva")
+                        .HasColumnType("date")
+                        .HasColumnName("nueva");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("UserNombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("user_nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_encargo_limites");
+
+                    b.HasIndex("EncargoId", "Fecha")
+                        .HasDatabaseName("ix_pt_encargo_limites_encargo_id_fecha");
+
+                    b.ToTable("pt_encargo_limites", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargoObligacion", b =>
@@ -19040,9 +19285,22 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("dias_antes");
 
+                    b.Property<DateTimeOffset?>("DisparadaEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("disparada_en");
+
                     b.Property<Guid>("EncargoId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("encargo_id");
+
+                    b.Property<DateOnly?>("LeTocaba")
+                        .HasColumnType("date")
+                        .HasColumnName("le_tocaba");
+
+                    b.Property<string>("MotivoOmision")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("motivo_omision");
 
                     b.Property<string>("Obligacion")
                         .IsRequired()
@@ -19050,9 +19308,35 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(10)")
                         .HasColumnName("obligacion");
 
+                    b.Property<DateTimeOffset?>("OmitidaEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("omitida_en");
+
+                    b.Property<string>("OmitidaPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("omitida_por");
+
+                    b.Property<DateTimeOffset?>("PorRevisarEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("por_revisar_en");
+
+                    b.Property<DateTimeOffset?>("ReservadaEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("reservada_en");
+
                     b.Property<Guid?>("ResponsableId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("responsable_id");
+
+                    b.Property<Guid?>("TaskItemId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("task_item_id");
+
+                    b.Property<string>("TaskNumber")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("task_number");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
@@ -19071,6 +19355,9 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
 
                     b.HasIndex("ResponsableId")
                         .HasDatabaseName("ix_pt_encargo_programaciones_responsable_id");
+
+                    b.HasIndex("TaskItemId")
+                        .HasDatabaseName("ix_pt_encargo_programaciones_task_item_id");
 
                     b.HasIndex("EncargoId", "Obligacion")
                         .IsUnique()
@@ -30634,6 +30921,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Navigation("Tercero");
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtCargo", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.OrgUnit", "OrgUnit")
+                        .WithMany()
+                        .HasForeignKey("OrgUnitId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_cargos_org_units_org_unit_id");
+
+                    b.Navigation("OrgUnit");
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtCliente", b =>
                 {
                     b.HasOne("Ecorex.Domain.Entities.Tercero", "Tercero")
@@ -30644,6 +30943,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasConstraintName("fk_pt_clientes_terceros_tercero_id");
 
                     b.Navigation("Tercero");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtConcepto", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.ActividadSubcategoria", "Subcategoria")
+                        .WithMany()
+                        .HasForeignKey("SubcategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_conceptos_actividad_subcategorias_subcategoria_id");
+
+                    b.Navigation("Subcategoria");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargo", b =>
@@ -30690,6 +31001,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Navigation("Socio");
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargoAviso", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
+                        .WithMany()
+                        .HasForeignKey("EncargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_encargo_avisos_pt_encargos_encargo_id");
+
+                    b.Navigation("Encargo");
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargoBitacora", b =>
                 {
                     b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
@@ -30698,6 +31021,18 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_pt_encargo_bitacora_pt_encargos_encargo_id");
+
+                    b.Navigation("Encargo");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargoLimite", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
+                        .WithMany()
+                        .HasForeignKey("EncargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_encargo_limites_pt_encargos_encargo_id");
 
                     b.Navigation("Encargo");
                 });

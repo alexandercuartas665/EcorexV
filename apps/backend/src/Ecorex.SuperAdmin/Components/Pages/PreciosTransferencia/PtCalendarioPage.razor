@@ -1,0 +1,96 @@
+@page "/pt-calendario"
+@attribute [Authorize(Policy = "Perm:pt-calendario:View")]
+@* CALENDARIO de Precios de Transferencia (ADR-0268): vencimientos, disparos y avisos del mes, y plazos por digito. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<PageTitle>Calendario - Precios de Transferencia</PageTitle>
+
+<div class="pt" id="tab-plan">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("calendar")</div><span>Precios de Transferencia</span></div>
+            <h1 class="page-title">Calendario de vencimientos</h1>
+            <p class="page-sub" style="margin-bottom:0;">Vencimientos de cada cliente, flujos por salir y avisos. Los festivos salen de los par&aacute;metros del a&ntilde;o.</p>
+        </div>
+    </div>
+    @if (_cargado)
+    {
+        <div class="cal-wrap">
+            <div class="cal">
+                <div class="cal-h"><button class="btn btn-sm" id="cal-ant" title="Mes anterior" @onclick="() => MoverAsync(-1)">@MttoSvg.I("chevl")</button><b id="cal-mes">@Mes</b><button class="btn btn-sm" id="cal-sig" title="Mes siguiente" @onclick="() => MoverAsync(1)">@MttoSvg.I("chevr")</button><button class="btn btn-sm" @onclick="IrAHoyAsync">Hoy</button><span class="sp"></span><span class="pill t-blue">Vencimiento</span><span class="pill t-violet">CbC</span><span class="pill t-amber">Disparo</span><span class="pill t-slate">Aviso</span><span class="pill t-rose">Vencido o festivo</span></div>
+                <div class="cal-g">
+                    @foreach (var d in new[] { "Lun", "Mar", "Mi\u00e9", "Jue", "Vie", "S\u00e1b", "Dom" }) { <div class="cal-dw">@d</div> }
+                    @for (var i = 0; i < 42; i++)
+                    {
+                        var d = Inicio.AddDays(i);
+                        var es = _eventos[d].ToList();
+                        var todos = _dia == d;
+                        <div class="cal-d @(d.Month != _mes.Month ? "out" : null) @(d == _hoy ? "today" : null) @(_festivos.Contains(d) ? "fest" : null)" title="@(_festivos.Contains(d) ? "Festivo" : null)" data-d="@d.ToString("yyyy-MM-dd")"><span class="dn">@d.Day</span>
+                            @foreach (var e in todos ? es : es.Take(3)) { <a class="cal-ev @Tono(e)" href="@($"pt-encargos?id={e.EncargoId}")" title="@e.Texto">@e.Texto.Replace("FLW-PT-", null)</a> }
+                            @if (es.Count > 3) { <button class="cal-more" @onclick="() => _dia = todos ? null : d">@(todos ? "ver menos" : $"+{es.Count - 3} m\u00e1s")</button> }
+                        </div>
+                    }
+                </div>
+            </div>
+            @if (_reglas is { } r)
+            {
+                <div class="sec" id="cal-plazos"><div class="sec-h">@MttoSvg.I("calendar")<h5>Plazos AG @r.AnioGravable por &uacute;ltimo d&iacute;gito del NIT</h5></div>
+                    @if (!r.Aprobado) { <div class="note amber">@MttoSvg.I("alert")<div>Par&aacute;metros en borrador: estas fechas pueden cambiar.</div></div> }
+                    <table class="dt"><thead><tr><th>D&iacute;gito</th><th>H&aacute;bil</th><th>Fecha</th></tr></thead><tbody>
+                        @foreach (var g in new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 }) { <tr data-dig="@g"><td class="ro"><b>@g</b></td><td class="ro">@(r.Ordinal(g.ToString())).&ordm;</td><td class="ro">@PtFmt.Fecha(r.Vence(PtObligacion.DI, g.ToString(), false))</td></tr> }
+                        <tr data-dig="cbc"><td class="ro"><b>CbC</b></td><td class="ro">@(r.DiaHabilCbc).&ordm; dic</td><td class="ro">@PtFmt.Fecha(r.Vence(PtObligacion.CBC, null, true))</td></tr>
+                    </tbody></table>
+                    <div class="src-box">D. 2229/2023 art. 1.6.1.13.2.28 y .29 &middot; festivos de @(r.AnioGravable + 1) cargados como par&aacute;metro.</div></div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly System.Globalization.CultureInfo Co = System.Globalization.CultureInfo.GetCultureInfo("es-CO");
+    private IReadOnlyList<PtReglas> _anios = [];
+    private ILookup<DateOnly, PtEventoDto> _eventos = Array.Empty<PtEventoDto>().ToLookup(e => e.Fecha);
+    private HashSet<DateOnly> _festivos = [];
+    private PtReglas? _reglas;
+    private DateOnly _hoy, _mes;
+    private DateOnly? _dia;
+    private bool _cargado;
+
+    protected override string Ruta => "pt-calendario";
+    /// <summary>Lunes de la primera semana que se ve.</summary>
+    private DateOnly Inicio => _mes.AddDays(-(((int)_mes.DayOfWeek + 6) % 7));
+    private string Mes { get { var t = _mes.ToString("MMMM yyyy", Co); return char.ToUpper(t[0], Co) + t[1..]; } }
+
+    protected override async Task CargarAsync()
+    {
+        _hoy = await Runner.Enc(s => Task.FromResult(s.Hoy()));
+        _anios = await Runner.Enc(s => s.ReglasAsync());
+        _festivos = _anios.SelectMany(a => a.Festivos).ToHashSet();
+        await IrAHoyAsync();
+        _cargado = true;
+    }
+
+    private Task IrAHoyAsync() => VerAsync(new DateOnly(_hoy.Year, _hoy.Month, 1));
+    private Task MoverAsync(int n) => VerAsync(_mes.AddMonths(n));
+
+    private async Task VerAsync(DateOnly mes)
+    {
+        (_mes, _dia) = (mes, null);
+        // Lo que vence este ano es del ano gravable anterior.
+        _reglas = _anios.FirstOrDefault(a => a.AnioGravable == mes.Year - 1) ?? _anios.LastOrDefault(a => a.Aprobado);
+        var desde = Inicio;
+        _eventos = (await Runner.Enc(s => s.CalendarioAsync(desde, desde.AddDays(41)))).ToLookup(e => e.Fecha);
+    }
+
+    private static string Tono(PtEventoDto e) => e.Listo ? "t-green" : e.Tarde && e.Tipo != PtEventoTipo.Aviso ? "t-rose" : e.Tipo switch
+    {
+        PtEventoTipo.Vencimiento => "t-blue",
+        PtEventoTipo.Cbc => "t-violet",
+        PtEventoTipo.Disparo => "t-amber",
+        _ => "t-slate",
+    };
+}

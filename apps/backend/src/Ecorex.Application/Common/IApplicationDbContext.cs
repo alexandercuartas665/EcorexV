@@ -90,6 +90,10 @@ public interface IApplicationDbContext
     DbSet<PtEncargoOperacion> PtEncargoOperaciones => throw new NotSupportedException();
     DbSet<PtEncargoProgramacion> PtEncargoProgramaciones => throw new NotSupportedException();
     DbSet<PtEncargoBitacora> PtEncargoBitacora => throw new NotSupportedException();
+    DbSet<PtEncargoAviso> PtEncargoAvisos => throw new NotSupportedException();
+    DbSet<PtEncargoLimite> PtEncargoLimites => throw new NotSupportedException();
+    DbSet<PtConcepto> PtConceptos => throw new NotSupportedException();
+    DbSet<PtCargo> PtCargos => throw new NotSupportedException();
 
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();

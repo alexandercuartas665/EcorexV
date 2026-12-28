@@ -47,9 +47,31 @@ public interface IPtEncargosService
     /// <summary>campo: tipo, vinculado, monto, principal, tasa, metodo, pli o deducible.</summary>
     Task<PtResult> GuardarOperacionAsync(Guid id, long version, Guid operacionId, string campo, string? valor, CancellationToken ct = default);
     Task<PtResult> QuitarOperacionAsync(Guid id, long version, Guid operacionId, CancellationToken ct = default);
+
+    /// <summary>Todas las programaciones de los encargos, en el orden en que disparan.</summary>
+    Task<IReadOnlyList<PtProgramaRowDto>> ProgramadorAsync(CancellationToken ct = default);
+    /// <summary>Pasos del flujo: si ya salio, los de su tarea; si no, los del flujo vigente.</summary>
+    Task<IReadOnlyList<PtPasoDto>> PasosAsync(Guid programacionId, CancellationToken ct = default);
+    /// <summary>Vencimientos, disparos y avisos entre dos fechas.</summary>
+    Task<IReadOnlyList<PtEventoDto>> CalendarioAsync(DateOnly desde, DateOnly hasta, CancellationToken ct = default);
+    Task<PtActivacionDto?> PropuestaActivacionAsync(Guid id, CancellationToken ct = default);
+    /// <summary>Activa el encargo y crea las tareas de los flujos que ya llegaron a su fecha.</summary>
+    Task<PtResult> ActivarAsync(Guid id, long version, DateOnly? limite, CancellationToken ct = default);
+    /// <summary>Si no es gerente ni socio, responde que no y deja el intento en la bitacora.</summary>
+    Task<PtResult> PuedeCambiarLimiteAsync(Guid id, CancellationToken ct = default);
+    Task<PtResult> CambiarLimiteAsync(Guid id, long version, DateOnly? fecha, string? motivo, CancellationToken ct = default);
+    Task<PtResult> GuardarProgramacionAsync(Guid id, long version, PtObligacion obligacion, int diasAntes, Guid? responsableId, CancellationToken ct = default);
+    Task<PtResult> PausarProgramacionAsync(Guid id, long version, PtObligacion obligacion, bool activa, CancellationToken ct = default);
+    Task<PtResult> OmitirProgramacionAsync(Guid id, long version, PtObligacion obligacion, string? motivo, CancellationToken ct = default);
+    /// <summary>Repetirlo no crea otra tarea.</summary>
+    Task<PtResult> DispararProgramacionAsync(Guid programacionId, CancellationToken ct = default);
+    /// <summary>Corre ahora el proceso diario de la empresa.</summary>
+    Task<PtResult> RevisarVencidasAsync(CancellationToken ct = default);
+    /// <summary>Encargo nuevo en otro ano con la configuracion de este, sin su contenido (RN-PT-99).</summary>
+    Task<PtCrearResult> CopiarAsync(Guid id, int anioGravable, CancellationToken ct = default);
 }
 
-public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext tenant, IPtParametrosService parametros, ITerceroService terceros, IPtReloj reloj)
+public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantContext tenant, IPtParametrosService parametros, ITerceroService terceros, IPtReloj reloj, IPtDisparador disparador)
     : IPtEncargosService
 {
     private const string Recargar = "Otra persona modific\u00f3 este encargo. Se recarg\u00f3 la ficha: revise y repita el cambio.";
@@ -64,20 +86,7 @@ public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext t
 
     public DateOnly Hoy() => reloj.Hoy();
 
-    public async Task<IReadOnlyList<PtReglas>> ReglasAsync(CancellationToken ct = default)
-    {
-        var anios = await db.PtParametrosAnio.AsNoTracking().OrderBy(p => p.AnioGravable).ToListAsync(ct);
-        var fuentes = (await db.PtParametroFuentes.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
-        var festivos = (await db.PtParametroFestivos.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
-        var jnc = (await db.PtParametroJurisdicciones.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
-        foreach (var p in anios)
-        {
-            p.Fuentes = fuentes[p.Id].ToList();
-            p.Festivos = festivos[p.Id].ToList();
-            p.Jurisdicciones = jnc[p.Id].ToList();
-        }
-        return anios.Select(PtReglas.De).ToList();
-    }
+    public Task<IReadOnlyList<PtReglas>> ReglasAsync(CancellationToken ct = default) => PtReglas.TodasAsync(db, ct);
 
     public async Task<IReadOnlyList<PtMiembroDto>> EquipoAsync(CancellationToken ct = default)
         => (await parametros.MiembrosAsync(ct)).Where(m => m.Rol is not null).ToList();
@@ -132,6 +141,10 @@ public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext t
         var dirs = (await db.PtVinculadoDirecciones.AsNoTracking().Where(d => idsV.Contains(d.VinculadoId)).OrderBy(d => d.Id).ToListAsync(ct)).ToLookup(d => d.VinculadoId);
         var progs = await db.PtEncargoProgramaciones.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
         var bit = await db.PtEncargoBitacora.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.Fecha).ThenByDescending(x => x.Id).ToListAsync(ct);
+        var limites = await db.PtEncargoLimites.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.Fecha).ToListAsync(ct);
+        var avisos = await db.PtEncargoAvisos.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
+        var cerradas = await CerradasAsync(progs.Select(p => p.TaskItemId), ct);
+        var pasos = await PasosAsync(progs, ct);
         var personas = (await parametros.MiembrosAsync(ct)).ToDictionary(m => m.TenantUserId, m => m.Nombre);
         string? Nombre(Guid? u) => u is Guid g ? personas.GetValueOrDefault(g, "Usuario inactivo") : null;
 
@@ -145,14 +158,18 @@ public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext t
                 ClaveTaxId(v.TaxId) is string k ? e.Vinculados.TakeWhile(x => x.Id != v.Id).FirstOrDefault(x => ClaveTaxId(x.TaxId) == k)?.Id : null)).ToList(),
             e.Operaciones.Select(o => new PtOperacionDto(o.Id, o.Tipo, o.VinculadoId, o.Monto, o.Principal, o.Tasa, o.Metodo, o.Pli, o.Deducible)).ToList(),
             progs.Where(p => obligaciones.Any(o => o.Obligacion == p.Obligacion && o.Aplica)).OrderBy(p => p.Obligacion)
-                .Select(p => new PtProgramacionDto(p.Obligacion, p.DiasAntes, p.ResponsableId, Nombre(p.ResponsableId), p.Activa,
-                    obligaciones.First(o => o.Obligacion == p.Obligacion).Vence?.AddDays(-p.DiasAntes))).ToList(),
+                .Select(p => ToDto(p, obligaciones.First(o => o.Obligacion == p.Obligacion).Vence, e.Estado, Nombre(p.ResponsableId), cerradas, p.TaskItemId is Guid t ? pasos[t].ToList() : [])).ToList(),
             [
                 new(PtRol.Gerente, e.GerenteId, Nombre(e.GerenteId)), new(PtRol.Socio, e.SocioId, Nombre(e.SocioId)),
                 new(PtRol.Documentador, e.DocumentadorId, Nombre(e.DocumentadorId)), new(PtRol.Calidad, e.CalidadId, Nombre(e.CalidadId)),
             ],
             bit.Select(b => new PtBitacoraDto(b.Texto, b.UserNombre, b.Rol, b.Fecha)).ToList())
         {
+            LimiteInsumos = e.LimiteInsumos,
+            ActivadoEn = e.ActivadoEn,
+            ActivadoPor = e.ActivadoPor,
+            Limites = limites.Select(l => new PtLimiteDto(l.Anterior, l.Nueva, l.Motivo, l.UserNombre, l.Fecha)).ToList(),
+            Avisos = Avisos(avisos, obligaciones, reglas, reloj.Hoy()),
             CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e.Obligaciones, hoy, reglas, e.Cliente.Nit) : [],
         };
     }
@@ -596,7 +613,7 @@ public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext t
     private Task<PtResult> CapturaAsync(Guid id, long version, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, bool calcula = true)
         => EditarAsync(id, version, Captura, "Solo el documentador o el gerente cambian los vinculados y la matriz", calcula, aplicar, ct);
 
-    private async Task<PtResult> EditarAsync(Guid id, long version, PtRol[] roles, string quien, bool calcula, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct)
+    private async Task<PtResult> EditarAsync(Guid id, long version, PtRol[] roles, string quien, bool calcula, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, Action<PtEncargo, PtYoDto>? alGuardar = null)
     {
         var yo = await YoAsync(ct);
         if (!Puede(yo, roles)) { return PtResult.Mal($"{quien}. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}"); }
@@ -610,10 +627,12 @@ public sealed class PtEncargosService(IApplicationDbContext db, ITenantContext t
         var c = aplicar(e, reglas);
         if (c.Error is not null) { return PtResult.Mal(c.Error); }
         if (c.Texto is null) { return PtResult.Bien("Sin cambios"); }
+        alGuardar?.Invoke(e, yo);
         var ahora = reloj.Ahora();
         PtRecalculo.Anotar(db, e, yo, ahora, c.Texto);
         var avisos = calcula ? PtRecalculo.Aplicar(db, e, e.Cliente!.Nit, reglas, ahora) : [];
         foreach (var a in avisos) { PtRecalculo.Anotar(db, e, yo, ahora, a); }
+        if (calcula) { await PtTareas.SeguirVencimientosAsync(db, [e], ct); }
         try
         {
             await db.SaveChangesAsync(ct);

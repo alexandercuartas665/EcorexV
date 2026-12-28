@@ -1,0 +1,24 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Activar el encargo: aviso al cliente (sin cifras, RN-PT-96) y fecha limite de insumos. Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Activar encargo" style="width:min(560px,100%)">
+    <div class="pt-mh"><h3>Activar encargo @D.Codigo</h3><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+    <div class="pt-mb">
+        <PtAviso Texto="@Error" Ok="false" Cerrar="LimpiarError" />
+        <p style="margin:0 0 10px;font-size:12.5px">@(D.Flujos.Count == 0 ? "Ning\u00fan flujo ha llegado a su fecha: las tareas se crear\u00e1n solas el d\u00eda que les toca." : $"Al activar salen {D.Flujos.Count} flujo(s) que ya llegaron a su fecha: {string.Join(", ", D.Flujos)}.")</p>
+        <div id="act-aviso" class="pt-correo"><b>Para:</b> @(D.Contacto ?? "sin correo de contacto")<br /><b>Asunto:</b> Su encargo de precios de transferencia del a&ntilde;o gravable @D.AnioGravable est&aacute; activo<br /><br />Hola. @Por activ&oacute; su encargo. Fecha l&iacute;mite para entregar su informaci&oacute;n: <b id="act-lim-txt">@(_limite is DateOnly l ? PtFmt.Fecha(l) : "sin fecha")</b>.<br /><span class="muted">Sin cifras, sin nombres de vinculados y sin adjuntos (RN-PT-96). A&uacute;n no se env&iacute;a: queda anotado en la bit&aacute;cora.</span></div>
+        <div class="fld" id="act-lim-box" style="margin-top:12px"><label for="act-lim">Fecha l&iacute;mite de insumos del cliente <span class="req">*</span></label><input class="in" type="date" id="act-lim" min="@D.Hoy.ToString("yyyy-MM-dd")" @bind="_limite" /><div class="src-box" id="act-lim-help">@D.Porque</div></div>
+    </div>
+    <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="Cerrar">Cancelar</button><button class="btn btn-sm btn-primary" id="act-ok" disabled="@Ocupado" @onclick="() => Si.InvokeAsync(_limite)">@MttoSvg.I("zap")Activar encargo</button></div>
+</div></div>
+@code {
+    [Parameter, EditorRequired] public PtActivacionDto D { get; set; } = default!;
+    [Parameter] public string Por { get; set; } = "";
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback LimpiarError { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter] public EventCallback<DateOnly?> Si { get; set; }
+    [Parameter] public EventCallback Cerrar { get; set; }
+    private DateOnly? _limite;
+    protected override void OnInitialized() => _limite = D.Limite;
+}

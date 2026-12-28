@@ -29,7 +29,7 @@ public static partial class PtCatalogo
         new("topeTipo", "Tope por tipo de operaci\u00f3n (UVT)", PtBloque.Topes, null, false, 1, MaxCifra, p => p.TopeTipoOperacion, (p, v) => p.TopeTipoOperacion = v),
         new("topeJnc", "Tope JNC por tipo (UVT)", PtBloque.Topes, null, false, 1, MaxCifra, p => p.TopeJnc, (p, v) => p.TopeJnc = v),
         // El digito 0 vence nueve dias habiles despues: con mas de 9 el mes mas corto no alcanzaria.
-        new("diaInicio", "D\u00eda h\u00e1bil inicial (d\u00edgito 1)", PtBloque.Plazos, null, true, 1, 9, p => p.DiaHabilInicial, (p, v) => p.DiaHabilInicial = (int)v),
+        new("diaInicio", "D\u00eda h\u00e1bil inicial (d\u00edgito 1)", PtBloque.Plazos, null, true, 1, 12, p => p.DiaHabilInicial, (p, v) => p.DiaHabilInicial = (int)v),
         new("cbcDia", "D\u00eda h\u00e1bil de diciembre en que vence el pa\u00eds por pa\u00eds", PtBloque.Plazos, null, true, 1, 18, p => p.DiaHabilCbc, (p, v) => p.DiaHabilCbc = (int)v),
         new("topeCbc", "Umbral del pa\u00eds por pa\u00eds (UVT de ingresos consolidados)", null, "ET 260-5 num. 2 [Verificar con asesor]", false, 1, MaxCifra, p => p.TopeCbc, (p, v) => p.TopeCbc = v),
         new("uvtSancion", "UVT con la que se liquidan las sanciones", null, null, false, 1, MaxCifra, p => p.UvtSancion, (p, v) => p.UvtSancion = v),

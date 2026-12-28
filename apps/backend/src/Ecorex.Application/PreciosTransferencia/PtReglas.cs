@@ -22,16 +22,21 @@ public sealed class PtReloj(TimeProvider clock, IEnumerable<PtFechaSimulada> sim
     public DateTimeOffset Ahora()
     {
         var real = clock.GetUtcNow();
-        return _simulada is DateOnly d ? real.AddDays(d.DayNumber - Local(real).DayNumber) : real;
+        return _simulada is DateOnly d ? real.AddDays(d.DayNumber - PtZona.Local(real).DayNumber) : real;
     }
 
-    public DateOnly Hoy() => Local(Ahora());
+    public DateOnly Hoy() => PtZona.Local(Ahora());
+}
 
-    private static DateOnly Local(DateTimeOffset utc)
-    {
-        try { return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(utc, "America/Bogota").DateTime); }
-        catch (TimeZoneNotFoundException) { return DateOnly.FromDateTime(utc.UtcDateTime.AddHours(-5)); }
-    }
+/// <summary>El regimen es colombiano: sus plazos corren en la hora legal de Colombia (UTC-5, sin cambio de hora).</summary>
+public static class PtZona
+{
+    private static readonly TimeSpan Colombia = TimeSpan.FromHours(-5);
+
+    public static DateOnly Local(DateTimeOffset utc) => DateOnly.FromDateTime(utc.ToOffset(Colombia).DateTime);
+
+    /// <summary>Ultimo minuto de ese dia, en UTC.</summary>
+    public static DateTimeOffset Fin(DateOnly d) => new DateTimeOffset(d.ToDateTime(new TimeOnly(23, 59)), Colombia).ToUniversalTime();
 }
 
 /// <summary>Parametros de un ano gravable listos para calcular: topes, festivos y plazos.</summary>
@@ -43,7 +48,37 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
             p.Jurisdicciones.Select(j => j.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase)),
         p.Festivos.Select(f => f.Fecha).ToHashSet(), p.MesVencimiento, p.DiaHabilInicial, p.DiaHabilCbc,
         p.Fuentes.FirstOrDefault(f => f.Bloque == PtBloque.Uvt)?.Fuente ?? string.Empty,
-        p.Fuentes.FirstOrDefault(f => f.Bloque == PtBloque.Topes)?.Fuente ?? string.Empty);
+        p.Fuentes.FirstOrDefault(f => f.Bloque == PtBloque.Topes)?.Fuente ?? string.Empty)
+    {
+        Recordatorios = p.Recordatorios.Split(',').Select(x => int.TryParse(x, out var n) ? n : -1).Where(n => n >= 0).Distinct().OrderDescending().ToList(),
+        PlazoInsumos = p.PlazoInsumos,
+        PlazoCorreccion = p.PlazoCorreccion,
+    };
+
+    /// <summary>Dias antes del vencimiento en que se avisa (RN-PT-24), de mayor a menor.</summary>
+    public IReadOnlyList<int> Recordatorios { get; init; } = [];
+    /// <summary>Dias habiles que tiene el cliente para entregar sus insumos.</summary>
+    public int PlazoInsumos { get; init; }
+    public int PlazoCorreccion { get; init; }
+
+    /// <summary>RN-PT-23: tres dias habiles antes de vencer se verifican el RUT y el instrumento de firma.</summary>
+    public DateOnly HitoRut(DateOnly vence) => PtCalendario.SumarHabiles(vence, -3, Festivos);
+
+    /// <summary>Todos los anos de la empresa, del mas viejo al mas nuevo.</summary>
+    public static async Task<IReadOnlyList<PtReglas>> TodasAsync(IApplicationDbContext db, CancellationToken ct = default)
+    {
+        var anios = await db.PtParametrosAnio.AsNoTracking().OrderBy(p => p.AnioGravable).ToListAsync(ct);
+        var fuentes = (await db.PtParametroFuentes.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
+        var festivos = (await db.PtParametroFestivos.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
+        var jnc = (await db.PtParametroJurisdicciones.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
+        foreach (var p in anios)
+        {
+            p.Fuentes = fuentes[p.Id].ToList();
+            p.Festivos = festivos[p.Id].ToList();
+            p.Jurisdicciones = jnc[p.Id].ToList();
+        }
+        return anios.Select(De).ToList();
+    }
 
     public bool EsJnc(string? pais) => pais is not null && Topes.Jurisdicciones.Contains(pais);
     public decimal EnUvt(decimal pesos) => pesos / Topes.Uvt;
@@ -141,6 +176,10 @@ public static class PtRecalculo
             }
             if (nuevo) { continue; }
             if (antes != fila.Exigida) { log.Add($"{PtObligaciones.Nombre(o)}: {(fila.Exigida ? "ahora la exige la ley" : "la ley ya no la exige")}. {c.Motivo} ({c.Regla})"); }
+            if (antes && !fila.Aplica && e.Programaciones.FirstOrDefault(p => p.Obligacion == o)?.TaskNumber is string abierta)
+            {
+                log.Add($"La tarea {abierta} ({PtObligaciones.Flujo(o)}) sigue en el tablero: el gerente decide si la cierra");
+            }
             if (fila.Aplica && venceAntes is DateOnly v0 && fila.Vence is DateOnly v1 && v0 != v1)
             {
                 log.Add($"{PtObligaciones.Nombre(o)}: el vencimiento pasa del {v0:dd/MM/yyyy} al {v1:dd/MM/yyyy}; la programaci\u00f3n sigue esa fecha");

@@ -92,7 +92,12 @@ public sealed class PtParametrosService : IPtParametrosService
         if (rol is not PtRol nuevo) { if (m is not null) { _db.PtMiembros.Remove(m); } }
         else if (m is null) { _db.PtMiembros.Add(new PtMiembro { TenantId = tenantId, TenantUserId = tenantUserId, Rol = nuevo }); }
         else { m.Rol = nuevo; }
+        // El cargo del organigrama sigue al rol: los pasos de los flujos llegan a quien lo tenga hoy.
+        await using var tx = _db.HasActiveTransaction ? null : await _db.BeginTransactionAsync(ct);
         await _db.SaveChangesAsync(ct);
+        await PtKitService.SincronizarCargosAsync(_db, tenantId, ct);
+        await _db.SaveChangesAsync(ct);
+        if (tx is not null) { await tx.CommitAsync(ct); }
         return PtResult.Bien("Rol actualizado.");
     }
 
@@ -425,11 +430,18 @@ public sealed class PtParametrosService : IPtParametrosService
     {
         var reglas = PtReglas.De(p);
         var ahora = _clock.GetUtcNow();
-        foreach (var e in await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(x => x.AnioGravable == p.AnioGravable), ct))
+        var abiertos = (await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(x => x.AnioGravable == p.AnioGravable), ct)).Where(e => !Terminado(e)).ToList();
+        foreach (var e in abiertos)
         {
-            if (Terminado(e)) { continue; }
+            var antes = Vence(e);
             foreach (var t in PtRecalculo.Aplicar(_db, e, e.Cliente!.Nit, reglas, ahora)) { PtRecalculo.Anotar(_db, e, yo, ahora, $"Par\u00e1metros del AG {p.AnioGravable} aprobados. {t}"); }
+            if (Vence(e) is not DateOnly v || antes == v || e.Estado == PtEncargoEstado.Borrador) { continue; }
+            if (e.LimiteInsumos >= v) { PtRecalculo.Anotar(_db, e, yo, ahora, $"La fecha l\u00edmite de insumos ({e.LimiteInsumos:dd/MM/yyyy}) ya no es anterior al vencimiento: c\u00e1mbiela"); }
+            if (e.GerenteId is Guid g) { _db.Notifications.Add(PtTareas.Aviso(e, g, $"{e.Codigo}: el vencimiento pasa al {v:dd/MM/yyyy}", $"Se aprobaron par\u00e1metros nuevos del AG {p.AnioGravable}. Las programaciones y las tareas ya tienen la fecha nueva.")); }
         }
+        await PtTareas.SeguirVencimientosAsync(_db, abiertos, ct);
+
+        static DateOnly? Vence(PtEncargo e) => e.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence);
     }
 
     private static bool Terminado(PtEncargo e) => e.Estado is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado;

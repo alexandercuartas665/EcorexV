@@ -64,6 +64,9 @@ public sealed class BrainTemplateNote : BaseEntity
     public string TitleKey { get; set; } = string.Empty;
 
     public string Body { get; set; } = string.Empty;
+
+    /// <summary>Carpeta de la nota ("A/B", como en el vault). Null = raiz. Llega igual al cerebro sembrado.</summary>
+    public string? Folder { get; set; }
 }
 
 /// <summary>Modos de destino de la siembra de un cerebro plantilla.</summary>

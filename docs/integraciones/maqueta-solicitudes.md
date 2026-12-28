@@ -75,7 +75,7 @@ curl -X POST "https://app2.bitcode.com.co/api/maqueta/proyectos/tronox-sgdea/ver
 ```
 
 Respuesta `201 {"proyecto","version","archivos","entrada","anotador","url"}`; `400` ZIP invalido, `401` token,
-`403` no es Owner/Admin, `404` proyecto inexistente, `413` mayor a 100 MB.
+`403` no es Owner/Admin, `404` proyecto inexistente, `413` mayor a 250 MB.
 
 ## 6. Editor del sistema y maqueta en HTML puro (ADR-0180, v0.16.343)
 

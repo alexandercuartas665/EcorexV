@@ -82,6 +82,15 @@
                             <span class="mb-tree-hint">arrastra notas y carpetas</span>
                         }
                     </div>
+                    @if (_looseImports > 0 && !ReadOnly)
+                    {
+                        <div class="mb-tree-organize">
+                            <span>@(_looseImports == 1 ? "1 nota se importo" : $"{_looseImports} notas se importaron") sin su carpeta.</span>
+                            <button class="mb-btn primary" disabled="@_organizing" @onclick="OrganizeAsync">
+                                <i class="fa-solid fa-folder-tree"></i> @(_organizing ? "Organizando..." : "Organizar en carpetas")
+                            </button>
+                        </div>
+                    }
                     @foreach (var r in TreeRows())
                     {
                         if (r.Note is null)
@@ -601,6 +610,8 @@
     private string _view = ViewTree;
     private List<BrainFolderDto> _folders = new();
     private Dictionary<string, int> _folderTotals = new(StringComparer.Ordinal);
+    private int _looseImports;
+    private bool _organizing;
     private HashSet<string> _expanded = new(StringComparer.Ordinal);
     private string? _draftFolder;
     private Guid? _dragNoteId;
@@ -1377,6 +1388,30 @@
             }
         }
         _folderTotals = totals;
+        _looseImports = ReadOnly || _folders.Count > 0 ? 0
+            : await RunAsync(sp => sp.GetRequiredService<IMockupBrainService>().CountLooseImportsAsync(Slug));
+    }
+
+    /// <summary>Notas importadas antes de que hubiera carpetas: las lleva a la carpeta que tenian en el vault.</summary>
+    private async Task OrganizeAsync()
+    {
+        if (_organizing) { return; }
+        _organizing = true;
+        try
+        {
+            var res = await WriteAsync((svc, actor) => svc.OrganizeLooseImportsAsync(Slug, actor));
+            if (!res.IsOk)
+            {
+                await OnToast.InvokeAsync(res.Error ?? "No se pudieron organizar las notas.");
+                return;
+            }
+            await ReloadListAsync();
+            await OnToast.InvokeAsync($"{res.Value} notas ubicadas en su carpeta.");
+        }
+        finally
+        {
+            _organizing = false;
+        }
     }
 
     /// <summary>Filas visibles del arbol: carpetas (alfabetico) y luego notas (alfabetico), respetando lo plegado.</summary>

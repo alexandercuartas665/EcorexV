@@ -4327,6 +4327,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Title).HasMaxLength(200).IsRequired();
             b.Property(x => x.TitleKey).HasMaxLength(200).IsRequired();
             b.Property(x => x.Body).IsRequired();
+            b.Property(x => x.Folder).HasMaxLength(400);
             b.HasIndex(x => new { x.TemplateId, x.TitleKey }).IsUnique();
             b.HasOne(x => x.Template).WithMany(t => t.Notes).HasForeignKey(x => x.TemplateId)
                 .OnDelete(DeleteBehavior.Cascade);

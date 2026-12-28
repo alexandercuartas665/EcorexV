@@ -135,6 +135,66 @@ public abstract class BrainTemplatesTestsBase
         }
     }
 
+    /// <summary>Las carpetas del vault viajan: plantilla -> cerebro sembrado; y republicar ordena lo ya sembrado suelto.</summary>
+    [Fact]
+    public async Task Carpetas_DelVaultLleganAlCerebroSembrado()
+    {
+        var tenant = await SeedTenantAsync("Plantilla con carpetas");
+        var platformUser = Guid.CreateVersion7();
+        await using var ctx = _fixture.CreateContext(tenant);
+        var templates = new BrainTemplateService(ctx, new AuditWriter(ctx));
+        var brains = new BrainService(ctx, new AuditWriter(ctx));
+        var notes = new MockupBrainService(ctx, new AuditWriter(ctx), new NoFiles());
+        var id = (await templates.SaveAsync(null, Input("Guia carpetas", BrainTemplateTargets.Tenants, new[] { tenant }), platformUser)).Value;
+
+        // Como estaban en produccion: sembrado suelto, sin carpetas.
+        Assert.True((await templates.SaveNoteAsync(id, null, "Flujo", "f", platformUser)).IsOk);
+        var v1 = (await templates.PreparePublishAsync(id, platformUser)).Value!.Snapshot;
+        var slug = (await brains.ApplyTemplateAsync(v1, tenant, platformUser)).BrainSlug!;
+        Assert.Empty(await notes.ListFoldersAsync(slug));
+
+        // Reimportar el vault y republicar.
+        Assert.True((await templates.ImportVaultAsync(id, VaultZip(("Vault/LEEME.md", "x"), ("Vault/Recetas/Flujo.md", "f"),
+            ("Vault/Recetas/Avanzadas/Voz.md", "v")), platformUser)).IsOk);
+        Assert.Equal(new[] { "Recetas", null, "Recetas/Avanzadas" }, (await templates.GetAsync(id))!.Notes.Select(n => n.Folder));
+        var v2 = (await templates.PreparePublishAsync(id, platformUser)).Value!.Snapshot;
+        var synced = await brains.ApplyTemplateAsync(v2, tenant, platformUser);
+        Assert.Equal(("synced", 2, 1, 0), (synced.Outcome, synced.NotesCreated, synced.NotesUpdated, synced.NotesArchived));
+        Assert.Equal(new[] { ("Recetas", 1), ("Recetas/Avanzadas", 1) }, (await notes.ListFoldersAsync(slug)).Select(f => (f.Path, f.Notes)));
+        Assert.Equal("Recetas", (await notes.GetNoteAsync(slug, null, "Flujo"))!.Folder);
+        // Sin cambios no se reescribe nada.
+        Assert.Equal((0, 0), await CountsAsync(v2 with { Version = 3 }));
+
+        // Editar sin indicar carpeta la conserva; vaciarla la lleva a la raiz y la carpeta sin notas desaparece del sembrado.
+        var voz = (await templates.GetAsync(id))!.Notes.Single(n => n.Title == "Voz");
+        Assert.True((await templates.SaveNoteAsync(id, voz.Id, "Voz", "v2", platformUser)).IsOk);
+        Assert.Equal("Recetas/Avanzadas", (await templates.GetAsync(id))!.Notes.Single(n => n.Title == "Voz").Folder);
+        Assert.True((await templates.SaveNoteAsync(id, voz.Id, "Voz", "v2", platformUser, default, "")).IsOk);
+        Assert.Equal(TaskCoreStatus.Invalid, (await templates.SaveNoteAsync(id, voz.Id, "Voz", "v2", platformUser, default, "a/../b")).Status);
+        Assert.Equal((0, 1), await CountsAsync((await templates.PreparePublishAsync(id, platformUser)).Value!.Snapshot));
+        Assert.Equal(new[] { "Recetas" }, (await notes.ListFoldersAsync(slug)).Select(f => f.Path));
+
+        async Task<(int, int)> CountsAsync(BrainTemplateSnapshot s)
+        {
+            var r = await brains.ApplyTemplateAsync(s, tenant, platformUser);
+            return (r.NotesCreated, r.NotesUpdated);
+        }
+    }
+
+    private static byte[] VaultZip(params (string Path, string Body)[] files)
+    {
+        using var ms = new MemoryStream();
+        using (var archive = new System.IO.Compression.ZipArchive(ms, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true))
+        {
+            foreach (var (path, body) in files)
+            {
+                using var w = new StreamWriter(archive.CreateEntry(path).Open());
+                w.Write(body);
+            }
+        }
+        return ms.ToArray();
+    }
+
     [Fact]
     public async Task Libre_SeSiembraEditable_YNoSeVuelveATocar()
     {

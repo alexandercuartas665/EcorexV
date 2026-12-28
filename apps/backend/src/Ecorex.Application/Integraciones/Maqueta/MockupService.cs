@@ -75,10 +75,13 @@ public sealed partial class MockupService : IMockupService
     /// <summary>Modulo del gestor de archivos donde quedan los ZIP de las versiones.</summary>
     public const string FileModule = "maqueta-sitio";
 
-    /// <summary>Topes del ZIP: comprimido, descomprimido total y cantidad de archivos.</summary>
-    public const int MaxZipBytes = 100 * 1024 * 1024;
-    public const long MaxUncompressedBytes = 400L * 1024 * 1024;
-    public const int MaxEntries = 10_000;
+    /// <summary>
+    /// Topes del ZIP: comprimido, descomprimido total y cantidad de archivos. Las maquetas con manuales y capturas
+    /// crecen en cada version (TRONOX v30: 104,5 MB, 382 MB descomprimidos y 6.869 archivos); antes eran 100/400 MB y 10.000.
+    /// </summary>
+    public const int MaxZipBytes = 250 * 1024 * 1024;
+    public const long MaxUncompressedBytes = 1024L * 1024 * 1024;
+    public const int MaxEntries = 25_000;
 
     /// <summary>Kit anotador heredado dentro del ZIP. Ya no es la entrada: el editor vive en ECOREX (ADR-0180).</summary>
     public const string AnotadorEntry = "anotador/anotador.html";

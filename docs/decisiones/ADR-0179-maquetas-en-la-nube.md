@@ -56,3 +56,15 @@ al launcher).
 - Pruebas: `MockupZipInspectionTests` (unitarias), `MockupProjectsTests` (dual PG/SQL Server: permisos, versiones,
   version actual, archivado, aislamiento por tenant), `MaquetaHubTests` (servir desde cache por version, sin ocultos,
   anonimo -> login, parseo de rutas).
+
+## Actualizacion 2026-12-28: topes de la subida
+
+La API rechazo con 413 la version 30 de TRONOX (109.570.346 bytes; tope 100 MB). Descomprimida pesa 382 MB en 6.869
+archivos, tambien al borde de los otros dos topes. Quedan en 250 MB de ZIP, 1 GB descomprimido y 25.000 archivos.
+
+- `ZipBodyReader` es el unico lector del ZIP para `/api/platform/empresas/{e}/maquetas` y
+  `/api/maqueta/proyectos/{slug}/versiones`: aplica el mismo tope al cuerpo y al multipart (ASP.NET corta el multipart
+  en 128 MB por defecto y respondia 500), reserva el arreglo exacto y el 413 dice cuanto pesa el ZIP y cual es el maximo.
+- El tope de los wizard de Formacion sigue en 100 MB (ya no depende del de maquetas).
+- La cache en disco guarda cada version abierta descomprimida (cientos de MB en estas maquetas) hasta reiniciar el
+  contenedor: vigilar el disco del host si se abren muchas versiones viejas.

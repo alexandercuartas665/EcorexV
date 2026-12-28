@@ -159,8 +159,8 @@ public static class PlatformPublishEndpoints
         var (templateId, notFound) = await ResolveTemplateAsync(plantilla, scopes, ct);
         if (templateId is null) { return notFound!; }
 
-        var body = await ReadZipAsync(http, MaxVaultBytes, ct);
-        if (body.Fail is not null) { return body.Fail; }
+        var body = await ZipBodyReader.ReadAsync(http, MaxVaultBytes, ct);
+        if (body.Error is not null) { return Error(body.Error, body.Status); }
 
         TaskCoreResult<int> res;
         try
@@ -252,8 +252,8 @@ public static class PlatformPublishEndpoints
         var (tenant, tenantFail) = await ResolveTenantAsync(empresa, scopes, ct);
         if (tenant is null) { return tenantFail!; }
 
-        var body = await ReadZipAsync(http, MockupService.MaxZipBytes, ct);
-        if (body.Fail is not null) { return body.Fail; }
+        var body = await ZipBodyReader.ReadAsync(http, MockupService.MaxZipBytes, ct);
+        if (body.Error is not null) { return Error(body.Error, body.Status); }
 
         string? Field(string key)
         {
@@ -364,37 +364,6 @@ public static class PlatformPublishEndpoints
             0 => (null, Error($"No hay una empresa activa '{r}'. Usa GET {Prefix}/empresas.", StatusCodes.Status404NotFound)),
             _ => (null, Error($"'{r}' coincide con varias empresas: usa el id.", StatusCodes.Status409Conflict))
         };
-    }
-
-    /// <summary>Lee el ZIP del cuerpo: multipart (primer archivo) o binario (application/zip / octet-stream).</summary>
-    private static async Task<(byte[]? Zip, IFormCollection? Form, IResult? Fail)> ReadZipAsync(HttpContext http, long maxBytes, CancellationToken ct)
-    {
-        var sizeFeature = http.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>();
-        if (sizeFeature is { IsReadOnly: false }) { sizeFeature.MaxRequestBodySize = maxBytes + (1024 * 1024); }
-        if (http.Request.ContentLength is { } len && len > maxBytes + (1024 * 1024))
-        {
-            return (null, null, Error("El ZIP es demasiado grande.", StatusCodes.Status413PayloadTooLarge));
-        }
-        try
-        {
-            if (http.Request.HasFormContentType)
-            {
-                var form = await http.Request.ReadFormAsync(ct);
-                var file = form.Files.FirstOrDefault();
-                if (file is null) { return (null, form, Error("Falta el archivo ZIP.", StatusCodes.Status400BadRequest)); }
-                using var ms = new MemoryStream();
-                await file.CopyToAsync(ms, ct);
-                return (ms.ToArray(), form, null);
-            }
-            using var raw = new MemoryStream();
-            await http.Request.Body.CopyToAsync(raw, ct);
-            if (raw.Length == 0) { return (null, null, Error("Falta el archivo ZIP en el cuerpo.", StatusCodes.Status400BadRequest)); }
-            return (raw.ToArray(), null, null);
-        }
-        catch (BadHttpRequestException)
-        {
-            return (null, null, Error("El ZIP es demasiado grande.", StatusCodes.Status413PayloadTooLarge));
-        }
     }
 
     /// <summary>Entrada de auditoria de la llamada a la API (que token la hizo), aparte de la del servicio.</summary>

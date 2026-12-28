@@ -31,7 +31,7 @@ public interface IPtDisparador
 }
 
 public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant, ITaskItemService tareas, IWorkflowStartService inicio, IPtReloj reloj,
-    ILogger<PtDisparador> log) : IPtDisparador
+    IPtFlujos flujos, ILogger<PtDisparador> log) : IPtDisparador
 {
     /// <summary>Una reserva mas vieja que esto quedo de un proceso que se corto: otro puede retomarla.</summary>
     private static readonly TimeSpan ReservaVence = TimeSpan.FromMinutes(10);
@@ -150,6 +150,13 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
             .SetProperty(p => p.TaskItemId, tareaId).SetProperty(p => p.TaskNumber, numero).SetProperty(p => p.DisparadaEn, ahora)
             .SetProperty(p => p.LeTocaba, leTocaba).SetProperty(p => p.PorRevisarEn, (DateTimeOffset?)null).SetProperty(p => p.ReservadaEn, (DateTimeOffset?)null), ct);
         await AnotarAsync(id, quien, $"{flujo} disparado: tarea {numero} en el tablero" + (leTocaba is DateOnly l ? $". Sali\u00f3 tarde: le tocaba el {l:dd/MM/yyyy}" : ""), true, ct);
+        // Si los insumos ya estan aceptados, la tarea no espera en un paso que ya se cumplio.
+        try
+        {
+            db.SoltarRastreo();
+            if (await flujos.GuardarYMoverAsync(d.EncargoId, null, null, ct) is string error) { log.LogWarning("PT: la tarea {Tarea} quedo creada pero no avanzo: {Error}", numero, error); }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex, "PT: la tarea {Tarea} quedo creada pero no avanzo.", numero); }
         return new PtDisparo(true, $"{flujo} disparado: tarea {numero} creada en el tablero", numero);
     }
 

@@ -437,6 +437,14 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtEncargoLimite> PtEncargoLimites => Set<PtEncargoLimite>();
     public DbSet<PtConcepto> PtConceptos => Set<PtConcepto>();
     public DbSet<PtCargo> PtCargos => Set<PtCargo>();
+    public DbSet<PtAcceso> PtAccesos => Set<PtAcceso>();
+    public DbSet<PtAccesoFormulario> PtAccesoFormularios => Set<PtAccesoFormulario>();
+    public DbSet<PtFormulario> PtFormularios => Set<PtFormulario>();
+    public DbSet<PtFormularioVersion> PtFormularioVersiones => Set<PtFormularioVersion>();
+    public DbSet<PtFormularioObservacion> PtFormularioObservaciones => Set<PtFormularioObservacion>();
+    public DbSet<PtBrecha> PtBrechas => Set<PtBrecha>();
+    public DbSet<PtArchivo> PtArchivos => Set<PtArchivo>();
+    public DbSet<PtCompuertaEvento> PtCompuertaEventos => Set<PtCompuertaEvento>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4753,6 +4761,90 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
             b.HasIndex(x => new { x.TenantId, x.Rol }).IsUnique();
             b.HasOne(x => x.OrgUnit).WithMany().HasForeignKey(x => x.OrgUnitId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ADR-0269: captura del cliente. Todo vive con su encargo (Cascade); personas y clientes no se arrastran.
+        modelBuilder.Entity<PtAcceso>(b =>
+        {
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantUserId, x.ClienteId }).IsUnique();
+            b.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.TenantUser).WithMany().HasForeignKey(x => x.TenantUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtAccesoFormulario>(b =>
+        {
+            b.Property(x => x.Formulario).HasConversion<string>().HasMaxLength(5);
+            b.HasIndex(x => new { x.AccesoId, x.EncargoId, x.Formulario }).IsUnique();
+            b.HasOne(x => x.Acceso).WithMany(a => a.Formularios).HasForeignKey(x => x.AccesoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtFormulario>(b =>
+        {
+            b.Property(x => x.Clave).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.MotivoNoAplica).HasMaxLength(500);
+            b.Property(x => x.DatosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.EnviadoPor).HasMaxLength(200);
+            b.Property(x => x.AceptadoPor).HasMaxLength(200);
+            b.Property(x => x.UltimaDevolucion).HasMaxLength(1000);
+            b.Property(x => x.CamposAbiertos).HasMaxLength(1000);
+            b.Property(x => x.CamposCambiados).HasMaxLength(1000);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.EncargoId, x.Clave }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtFormularioVersion>(b =>
+        {
+            b.Property(x => x.Motivo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.DatosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.BrechasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Nota).HasMaxLength(1000);
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.FormularioId, x.Numero }).IsUnique();
+            b.HasOne(x => x.Formulario).WithMany().HasForeignKey(x => x.FormularioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtFormularioObservacion>(b =>
+        {
+            b.Property(x => x.Campo).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Texto).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.Property(x => x.HuellaValor).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Respuesta).HasMaxLength(1000);
+            b.Property(x => x.RespondidaPor).HasMaxLength(200);
+            b.Property(x => x.CerradaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.FormularioId, x.Campo });
+            b.HasOne(x => x.Formulario).WithMany().HasForeignKey(x => x.FormularioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtBrecha>(b =>
+        {
+            b.Property(x => x.Campo).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.Property(x => x.DecididaPor).HasMaxLength(200);
+            b.Property(x => x.MotivoDecision).HasMaxLength(500);
+            b.HasIndex(x => new { x.FormularioId, x.Campo });
+            b.HasOne(x => x.Formulario).WithMany().HasForeignKey(x => x.FormularioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtArchivo>(b =>
+        {
+            b.Property(x => x.Formulario).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Campo).HasMaxLength(60);
+            b.Property(x => x.Nombre).HasMaxLength(260).IsRequired();
+            b.Property(x => x.Sha256).HasMaxLength(64).IsRequired();
+            b.Property(x => x.PorNombre).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Numero, x.VersionArchivo }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtCompuertaEvento>(b =>
+        {
+            b.Property(x => x.Compuerta).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Accion).HasConversion<string>().HasMaxLength(25);
+            b.Property(x => x.Nota).HasMaxLength(1000);
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Compuerta, x.Orden }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y

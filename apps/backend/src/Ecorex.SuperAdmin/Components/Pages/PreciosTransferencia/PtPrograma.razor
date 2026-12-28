@@ -26,7 +26,7 @@
     <div class="pt-mf">
         @if (Edita && P.TareaId is null && P.Estado != PtProgramaEstado.Omitida)
         {
-            <button class="btn btn-sm" id="pg-disparar" disabled="@(_busy || !P.Activa || Fila.EstadoEncargo == PtEncargoEstado.Borrador)" title="@(Fila.EstadoEncargo == PtEncargoEstado.Borrador ? "Active primero el encargo" : null)" @onclick="@(() => Hacer(s => s.DispararProgramacionAsync(P.Id)))">@MttoSvg.I("zap")Disparar ahora</button>
+            <button class="btn btn-sm" id="pg-disparar" disabled="@(_busy || !P.Activa || Fila.EstadoEncargo == PtEncargoEstado.Borrador)" title="@(Fila.EstadoEncargo == PtEncargoEstado.Borrador ? "Active primero el encargo" : !P.Activa ? "Est\u00e1 en pausa: rean\u00fadela primero" : null)" @onclick="@(() => Hacer(s => s.DispararProgramacionAsync(P.Id)))">@MttoSvg.I("zap")Disparar ahora</button>
             @if (P.Estado == PtProgramaEstado.PorRevisar) { <button class="btn btn-sm" id="pg-omitir" disabled="@_busy" @onclick="() => _omitir = true">Omitir</button> }
             else { <button class="btn btn-sm" id="pg-activa" disabled="@_busy" @onclick="@(() => Hacer(s => s.PausarProgramacionAsync(Fila.EncargoId, Fila.Version, P.Obligacion, !P.Activa)))">@MttoSvg.I(P.Activa ? "pause" : "play")@(P.Activa ? "Pausar" : "Reanudar")</button> }
         }

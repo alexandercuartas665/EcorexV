@@ -2,6 +2,25 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.transferencia.dev: formularios del cliente, revision y C-ARR (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 4, bloque A: siete formularios (F1 a F6 y matriz) con guardado por campo, adjuntos por flujo de hasta 250 MB,
+  observaciones por campo, devolucion parcial, brechas y versiones; compuerta C-ARR con reversa y re-aprobacion; pagina
+  `/pt-portal` para el cliente y pestana "Formularios" en la ficha.
+- Guarda de avance del modulo: la tarea no se mueve, completa ni archiva sin los insumos o la compuerta. El intento queda en
+  la bitacora. Los flujos avanzan solos cuando se cumplen.
+- **Migracion dual** `AddPtFormularios`: 8 tablas nuevas. Solo agrega. Aplicada a la base local.
+- **Descargas propias** en `/pt-portal/archivo/{id}`: comprueban en cada una el acceso al encargo y al formulario. El modulo ya no
+  enlaza a `/archivo/{id}`.
+- **Correcciones de la entrega 2**: la bitacora ordena por el momento real de creacion y un texto de ayuda salia literal.
+- **Pruebas**: resultado en la entrada de cierre de este bloque.
+- **Navegador** (5312, Empresa de demostracion): observar, devolver, responder con adjunto, reenviar, calificar riesgos, enviar
+  con errores, acceso de la externa, aprobar y revertir C-ARR, reabrir un aceptado, bloqueo al mover y al completar, y celular.
+  Corregido ahi: los campos guardaban sin refrescar la pantalla.
+- **El portal no se abre a clientes reales** hasta que ECOREX.desarrollo aisle a esas personas del resto de la consola (P1).
+- **Sin verificar**: la migracion corriendo en SQL Server, un archivo cercano a 250 MB y el F4 en pantalla.
+- **Siguiente**: bloque B (matriz por Excel y expediente) y bloque C (pantallas del cliente y avisos por correo).
+
 ## 2026-12-27 - ECOREX.transferencia.dev: activar encargos, flujos y tareas (ADR-0268, rama claude/kind-jackson-ff1981)
 
 - Entrega 2: activar el encargo con su fecha limite de insumos, instalador de tablero, flujos, conceptos y cargos, disparo

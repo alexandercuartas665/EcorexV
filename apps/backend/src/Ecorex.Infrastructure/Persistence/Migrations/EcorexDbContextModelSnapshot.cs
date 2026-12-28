@@ -18548,6 +18548,313 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.ToTable("prospectos_scrapeados", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtAcceso", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Activo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("activo");
+
+                    b.Property<Guid>("ClienteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("cliente_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Rol")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("rol");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("TenantUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_user_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateOnly?>("VenceEl")
+                        .HasColumnType("date")
+                        .HasColumnName("vence_el");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_accesos");
+
+                    b.HasIndex("ClienteId")
+                        .HasDatabaseName("ix_pt_accesos_cliente_id");
+
+                    b.HasIndex("TenantUserId", "ClienteId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_accesos_tenant_user_id_cliente_id");
+
+                    b.ToTable("pt_accesos", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtAccesoFormulario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccesoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("acceso_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EncargoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("encargo_id");
+
+                    b.Property<string>("Formulario")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("formulario");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_acceso_formularios");
+
+                    b.HasIndex("EncargoId")
+                        .HasDatabaseName("ix_pt_acceso_formularios_encargo_id");
+
+                    b.HasIndex("AccesoId", "EncargoId", "Formulario")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_acceso_formularios_acceso_id_encargo_id_formulario");
+
+                    b.ToTable("pt_acceso_formularios", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtArchivo", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("Bytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("bytes");
+
+                    b.Property<string>("Campo")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("campo");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("DelCliente")
+                        .HasColumnType("boolean")
+                        .HasColumnName("del_cliente");
+
+                    b.Property<Guid>("EncargoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("encargo_id");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("Formulario")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("formulario");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("character varying(260)")
+                        .HasColumnName("nombre");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("integer")
+                        .HasColumnName("numero");
+
+                    b.Property<string>("PorNombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("por_nombre");
+
+                    b.Property<Guid>("PorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("por_user_id");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<Guid>("StoredFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stored_file_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("VersionArchivo")
+                        .HasColumnType("integer")
+                        .HasColumnName("version_archivo");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_archivos");
+
+                    b.HasIndex("EncargoId", "Numero", "VersionArchivo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_archivos_encargo_id_numero_version_archivo");
+
+                    b.ToTable("pt_archivos", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtBrecha", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Campo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("campo");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DecididaEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decidida_en");
+
+                    b.Property<string>("DecididaPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("decidida_por");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedByTenantUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by_tenant_user_id");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<Guid>("FormularioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("formulario_id");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_deleted");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo");
+
+                    b.Property<string>("MotivoDecision")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo_decision");
+
+                    b.Property<string>("Por")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("por");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_brechas");
+
+                    b.HasIndex("FormularioId", "Campo")
+                        .HasDatabaseName("ix_pt_brechas_formulario_id_campo");
+
+                    b.ToTable("pt_brechas", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtCargo", b =>
                 {
                     b.Property<Guid>("Id")
@@ -18665,6 +18972,82 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_pt_clientes_tenant_id_tercero_id");
 
                     b.ToTable("pt_clientes", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtCompuertaEvento", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Accion")
+                        .IsRequired()
+                        .HasMaxLength(25)
+                        .HasColumnType("character varying(25)")
+                        .HasColumnName("accion");
+
+                    b.Property<string>("Compuerta")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("compuerta");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EncargoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("encargo_id");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("nota");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer")
+                        .HasColumnName("orden");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("UserNombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("user_nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_compuerta_eventos");
+
+                    b.HasIndex("EncargoId", "Compuerta", "Orden")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_compuerta_eventos_encargo_id_compuerta_orden");
+
+                    b.ToTable("pt_compuerta_eventos", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtConcepto", b =>
@@ -19450,6 +19833,296 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_pt_encargo_vinculados_encargo_id_orden");
 
                     b.ToTable("pt_encargo_vinculados", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtFormulario", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AceptadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("aceptado_en");
+
+                    b.Property<string>("AceptadoPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("aceptado_por");
+
+                    b.Property<bool>("AplicaManual")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aplica_manual");
+
+                    b.Property<string>("CamposAbiertos")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("campos_abiertos");
+
+                    b.Property<string>("CamposCambiados")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("campos_cambiados");
+
+                    b.Property<string>("Clave")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("clave");
+
+                    b.Property<DateOnly?>("CorreccionDesde")
+                        .HasColumnType("date")
+                        .HasColumnName("correccion_desde");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DatosJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("datos_json");
+
+                    b.Property<Guid>("EncargoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("encargo_id");
+
+                    b.Property<DateTimeOffset?>("EnviadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("enviado_en");
+
+                    b.Property<string>("EnviadoPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("enviado_por");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<DateTimeOffset?>("GuardadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("guardado_en");
+
+                    b.Property<string>("MotivoNoAplica")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("motivo_no_aplica");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("UltimaDevolucion")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("ultima_devolucion");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_formularios");
+
+                    b.HasIndex("EncargoId", "Clave")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_formularios_encargo_id_clave");
+
+                    b.ToTable("pt_formularios", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtFormularioObservacion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Campo")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("campo");
+
+                    b.Property<DateTimeOffset?>("CerradaEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cerrada_en");
+
+                    b.Property<string>("CerradaPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("cerrada_por");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("estado");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<Guid>("FormularioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("formulario_id");
+
+                    b.Property<string>("HuellaValor")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("huella_valor");
+
+                    b.Property<string>("Por")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("por");
+
+                    b.Property<DateTimeOffset?>("RespondidaEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("respondida_en");
+
+                    b.Property<string>("RespondidaPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("respondida_por");
+
+                    b.Property<string>("Respuesta")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("respuesta");
+
+                    b.Property<bool>("SinCambio")
+                        .HasColumnType("boolean")
+                        .HasColumnName("sin_cambio");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<string>("Texto")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("texto");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_formulario_observaciones");
+
+                    b.HasIndex("FormularioId", "Campo")
+                        .HasDatabaseName("ix_pt_formulario_observaciones_formulario_id_campo");
+
+                    b.ToTable("pt_formulario_observaciones", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtFormularioVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("BrechasJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("brechas_json");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DatosJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("datos_json");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<Guid>("FormularioId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("formulario_id");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("motivo");
+
+                    b.Property<string>("Nota")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("nota");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("integer")
+                        .HasColumnName("numero");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("UserNombre")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("user_nombre");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_formulario_versiones");
+
+                    b.HasIndex("FormularioId", "Numero")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_formulario_versiones_formulario_id_numero");
+
+                    b.ToTable("pt_formulario_versiones", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtMiembro", b =>
@@ -30916,6 +31589,72 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Navigation("Tercero");
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtAcceso", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtCliente", "Cliente")
+                        .WithMany()
+                        .HasForeignKey("ClienteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_accesos_pt_clientes_cliente_id");
+
+                    b.HasOne("Ecorex.Domain.Entities.TenantUser", "TenantUser")
+                        .WithMany()
+                        .HasForeignKey("TenantUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_accesos_tenant_users_tenant_user_id");
+
+                    b.Navigation("Cliente");
+
+                    b.Navigation("TenantUser");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtAccesoFormulario", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtAcceso", "Acceso")
+                        .WithMany("Formularios")
+                        .HasForeignKey("AccesoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_acceso_formularios_pt_accesos_acceso_id");
+
+                    b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
+                        .WithMany()
+                        .HasForeignKey("EncargoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_acceso_formularios_pt_encargos_encargo_id");
+
+                    b.Navigation("Acceso");
+
+                    b.Navigation("Encargo");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtArchivo", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
+                        .WithMany()
+                        .HasForeignKey("EncargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_archivos_pt_encargos_encargo_id");
+
+                    b.Navigation("Encargo");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtBrecha", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtFormulario", "Formulario")
+                        .WithMany()
+                        .HasForeignKey("FormularioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_brechas_pt_formularios_formulario_id");
+
+                    b.Navigation("Formulario");
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtCargo", b =>
                 {
                     b.HasOne("Ecorex.Domain.Entities.OrgUnit", "OrgUnit")
@@ -30938,6 +31677,18 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_pt_clientes_terceros_tercero_id");
 
                     b.Navigation("Tercero");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtCompuertaEvento", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
+                        .WithMany()
+                        .HasForeignKey("EncargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_compuerta_eventos_pt_encargos_encargo_id");
+
+                    b.Navigation("Encargo");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtConcepto", b =>
@@ -31101,6 +31852,42 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_pt_encargo_vinculados_pt_encargo_vinculados_unido_a_id");
 
                     b.Navigation("Encargo");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtFormulario", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
+                        .WithMany()
+                        .HasForeignKey("EncargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_formularios_pt_encargos_encargo_id");
+
+                    b.Navigation("Encargo");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtFormularioObservacion", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtFormulario", "Formulario")
+                        .WithMany()
+                        .HasForeignKey("FormularioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_formulario_observaciones_pt_formularios_formulario_id");
+
+                    b.Navigation("Formulario");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtFormularioVersion", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtFormulario", "Formulario")
+                        .WithMany()
+                        .HasForeignKey("FormularioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_formulario_versiones_pt_formularios_formulario_id");
+
+                    b.Navigation("Formulario");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtMiembro", b =>
@@ -32402,6 +33189,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Ecorex.Domain.Entities.MttoTipoEquipo", b =>
                 {
                     b.Navigation("Secciones");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtAcceso", b =>
+                {
+                    b.Navigation("Formularios");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtEncargo", b =>

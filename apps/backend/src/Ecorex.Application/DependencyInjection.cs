@@ -2,6 +2,7 @@ using Ecorex.Application.Admin;
 using Ecorex.Application.Auth;
 using Ecorex.Application.Common;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Ecorex.Application;
 
@@ -423,6 +424,13 @@ public static class DependencyInjection
         services.AddScoped<PreciosTransferencia.IPtDisparador, PreciosTransferencia.PtDisparador>();
         services.AddScoped<PreciosTransferencia.IPtEmpresas, PreciosTransferencia.PtEmpresas>();
         services.AddScoped<PreciosTransferencia.PtEjemplos>();
+        // ADR-0269: captura del cliente, compuerta C-ARR y guarda de avance.
+        services.TryAddSingleton(new PreciosTransferencia.PtArchivosOpciones());
+        services.AddScoped<PreciosTransferencia.IPtFlujos, PreciosTransferencia.PtFlujos>();
+        services.AddScoped<PreciosTransferencia.IPtFormulariosService, PreciosTransferencia.PtFormulariosService>();
+        services.AddScoped<Workflows.ITaskAdvanceGuard, PreciosTransferencia.PtAdvanceGuard>();
+        services.AddSingleton<PreciosTransferencia.PtIntentos>();
+        services.AddScoped<PreciosTransferencia.PtIntentosBitacora>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).

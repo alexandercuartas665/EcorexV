@@ -295,6 +295,11 @@ builder.Services.AddSingleton<Ecorex.Application.Tenancy.IAgentAssetReader, Ecor
 builder.Services.AddSingleton<Ecorex.SuperAdmin.RealTime.AgentReplyDispatcher>();
 builder.Services.AddSingleton<Ecorex.Application.Tenancy.IAgentReplyQueue>(sp => sp.GetRequiredService<Ecorex.SuperAdmin.RealTime.AgentReplyDispatcher>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Ecorex.SuperAdmin.RealTime.AgentReplyDispatcher>());
+// ADR-0269: anota en la bitacora del encargo los avances que bloqueo el guarda. Consume una cola en memoria de
+// este mismo proceso: no compite con otras instancias, por eso no depende de ECOREX_DISABLE_WORKERS.
+builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.PtIntentosWorker>();
+builder.Services.AddSingleton(new Ecorex.Application.PreciosTransferencia.PtArchivosOpciones(
+    builder.Configuration.GetValue("PreciosTransferencia:MaxArchivoMb", 250)));
 // ECOREX_DISABLE_WORKERS=true apaga los motores autonomos (programaciones, importaciones, agentes en
 // nodos y acciones por filtro). Se usa cuando una instancia de DESARROLLO se conecta a la BD de PROD
 // solo para ver datos: asi NO compite con los workers del contenedor de prod ni dispara acciones
@@ -1116,6 +1121,8 @@ Ecorex.SuperAdmin.Endpoints.RetellWebhookEndpoints.MapRetellWebhook(app);
 Ecorex.SuperAdmin.Endpoints.SendGridWebhookEndpoints.MapSendGridWebhook(app);
 // Web Reporting API de Bold (Ola 2): controllers del visor/diseniador RDL.
 app.MapControllers();
+
+Ecorex.SuperAdmin.Endpoints.PreciosTransferenciaEndpoints.MapPreciosTransferencia(app);
 
 // Descarga/visor UNIFICADO de archivos: /archivo/{id}. Sirve el binario (inline) por su llave StoredFile.
 // Requiere sesion; ReadAsync esta tenant-scoped por el filtro global, asi que un tenant no ve archivos de otro.

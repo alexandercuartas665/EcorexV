@@ -1,0 +1,46 @@
+@page "/pt-portal"
+@attribute [Authorize(Policy = "TenantMember")]
+@* Formularios que diligencia el cliente (ADR-0269). El servicio solo entrega los encargos de su empresa.
+   No se abre a clientes reales hasta que la consola los aisle del resto de modulos (P1). Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<PageTitle>Mis formularios - Precios de Transferencia</PageTitle>
+
+<div class="pt" id="pt-portal">
+    <div class="module-head"><div>
+        <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("form")</div><span>Precios de Transferencia</span></div>
+        <h1 class="page-title">Mis formularios</h1>
+        <p class="page-sub" style="margin-bottom:0;">@(_mios is { Count: > 0 } ? $"{_mios[0].Quien.Nombre} \u00b7 {PtFormTextos.Acceso(_mios[0].Quien.Acceso!.Value)}" : "Informaci\u00f3n que su empresa entrega a la firma.")</p>
+    </div></div>
+    @if (_mios is null) { <div class="muted">Cargando&hellip;</div> }
+    else if (_mios.Count == 0) { <div class="note" id="portal-vacio">@MttoSvg.I("alert")<div>No tiene formularios asignados. Si esperaba verlos, escriba al gerente de su encargo en la firma.</div></div> }
+    @foreach (var e in _mios ?? [])
+    {
+        <div class="sec" style="margin-bottom:14px" data-encargo="@e.Codigo" @key="e.EncargoId">
+            <div class="sec-h">@MttoSvg.I("briefcase")<h5>@e.Cliente &middot; A&ntilde;o gravable @e.AnioGravable</h5><span class="code">@e.Codigo</span><span class="sp"></span>
+                @if (_mios!.Count > 1) { <button class="btn btn-sm" aria-expanded="@(_id == e.EncargoId ? "true" : "false")" @onclick="() => _id = _id == e.EncargoId ? null : e.EncargoId">@(_id == e.EncargoId ? "Cerrar" : "Abrir")</button> }</div>
+            @if (_id == e.EncargoId) { <PtFormularios Runner="Runner" Id="e.EncargoId" Inicial="@(Id == e.EncargoId ? Form : null)" /> }
+        </div>
+    }
+</div>
+
+@code {
+    protected override string Ruta => "pt-portal";
+
+    [SupplyParameterFromQuery(Name = "id")] public Guid? Id { get; set; }
+    [SupplyParameterFromQuery(Name = "f")] public string? F { get; set; }
+
+    private IReadOnlyList<PtInsumosDto>? _mios;
+    private Guid? _id;
+    private PtForm? Form => Enum.TryParse<PtForm>(F, out var k) && Enum.IsDefined(k) ? k : null;
+
+    protected override async Task CargarAsync()
+    {
+        _mios = await Runner.Form(s => s.MisEncargosAsync());
+        _id = _mios.Any(e => e.EncargoId == Id) ? Id : _mios.Count > 0 ? _mios[0].EncargoId : null;
+    }
+}

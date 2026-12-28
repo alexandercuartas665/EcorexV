@@ -33,6 +33,14 @@ public sealed class PtRunner(IServiceScopeFactory scopes, Guid tenantId, Guid us
         await using var scope = scopes.CreateAsyncScope();
         return await action(scope.ServiceProvider.GetRequiredService<IPtKitService>());
     }
+
+    /// <summary>Formularios de captura y compuerta C-ARR (ADR-0269).</summary>
+    public async Task<T> Form<T>(Func<IPtFormulariosService, Task<T>> action)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<IPtFormulariosService>());
+    }
 }
 
 /// <summary>Formatos de pantalla del modulo (es-CO).</summary>
@@ -75,6 +83,15 @@ public static class PtFmt
         PtProgramaEstado.Cumplida => ("t-green", "Cumplida"),
         PtProgramaEstado.PorRevisar => ("t-amber", "Por revisar"),
         _ => ("t-slate", "Omitida"),
+    };
+
+    public static string Tono(PtFormEstado e) => e switch
+    {
+        PtFormEstado.EnDiligenciamiento => "t-amber",
+        PtFormEstado.Enviado => "t-blue",
+        PtFormEstado.Devuelto => "t-rose",
+        PtFormEstado.Aceptado => "t-green",
+        _ => "t-slate",
     };
 
     /// <summary>Color estable por cliente para distinguirlo en las listas.</summary>

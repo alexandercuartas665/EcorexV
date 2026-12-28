@@ -264,6 +264,14 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.False((await e.Como(e.Diego, s => s.PuedeCambiarLimiteAsync(id))).Ok);
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.StartsWith("Intento de cambiar la fecha l\u00edmite"));
 
+        // La bitacora sigue el orden en que se escribio, aunque la fecha anotada (simulada) quede antes.
+        e.Hoy = new DateOnly(2026, 7, 14);
+        Assert.False((await e.Como(e.Diego, s => s.PuedeCambiarLimiteAsync(id))).Ok);
+        f = await e.Ficha(id);
+        Assert.StartsWith("Intento de cambiar la fecha l\u00edmite", f.Bitacora[0].Texto);
+        Assert.True(f.Bitacora[0].Fecha < f.Bitacora[1].Fecha);
+        Assert.Contains("creado en Borrador", f.Bitacora[^1].Texto);
+
         e.Hoy = new DateOnly(2026, 8, 7);
         Assert.Contains((await e.ProcesoAsync()).Avisos, a => a.Contains("l\u00edmite de insumos"));
         Assert.DoesNotContain((await e.ProcesoAsync()).Avisos, a => a.Contains("l\u00edmite de insumos"));

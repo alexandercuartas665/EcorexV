@@ -77,7 +77,14 @@ public sealed class PtKitService(IApplicationDbContext db, ITenantContext tenant
     /// <summary>Sin revisar quien lo pide: lo usa la carga de ejemplos.</summary>
     internal async Task<PtResult> InstalarAsync(Guid tenantId, CancellationToken ct)
     {
-        if (await InstaladoAsync(ct)) { return PtResult.Bien("Los flujos ya estaban instalados"); }
+        if (await InstaladoAsync(ct))
+        {
+            // Empresas que instalaron los flujos antes de que existieran los formularios.
+            var f = await PtFormInstalador.AgregarAsync(db, tenantId, ct);
+            if (f == 0) { return PtResult.Bien("Los flujos ya estaban instalados"); }
+            await db.SaveChangesAsync(ct);
+            return PtResult.Bien($"Los flujos ya estaban instalados; se agregaron {f} formularios");
+        }
         var procesos = PtObligaciones.Todas.Select(PtObligaciones.Flujo).ToList();
         var chocan = new List<string>();
         chocan.AddRange(await db.WorkflowDefinitions.AsNoTracking().Where(d => procesos.Contains(d.ProcessCode)).Select(d => "flujo " + d.ProcessCode).Distinct().ToListAsync(ct));
@@ -128,6 +135,7 @@ public sealed class PtKitService(IApplicationDbContext db, ITenantContext tenant
             db.PtConceptos.Add(new PtConcepto { TenantId = tenantId, Clave = clave, SubcategoriaId = s.Id });
         }
         foreach (var o in PtObligaciones.Todas) { Concepto(o.ToString(), (int)o, PtObligaciones.Nombre(o), Flujo(tenantId, o, tablero.Id, columnas, cargos)); }
+        await PtFormInstalador.AgregarAsync(db, tenantId, ct);
         Concepto(ClaveRut, 5, "Verificar RUT e IFE del representante", null);
         await db.SaveChangesAsync(ct);
         await SincronizarCargosAsync(db, tenantId, ct);

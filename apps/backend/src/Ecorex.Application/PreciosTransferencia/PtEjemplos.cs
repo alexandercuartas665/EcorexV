@@ -1,5 +1,6 @@
 using Ecorex.Application.Common;
 using Ecorex.Application.Directorio;
+using Ecorex.Application.Storage;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,8 @@ namespace Ecorex.Application.PreciosTransferencia;
 /// necesita los parametros de 2024 y 2025 aprobados. Idempotente por NIT y codigo. Se reconocen para borrarlos por los NIT
 /// 999000001 a 999000012, el correo contacto@NIT.test y la nota "Encargo de ejemplo con datos ficticios". La correccion ENC-24-012 llega con su entrega.
 /// </summary>
-public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, ITerceroService terceros, IPtEncargosService encargos, IPtReloj reloj, PtKitService kit)
+public sealed partial class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, ITerceroService terceros, IPtEncargosService encargos, IPtReloj reloj, PtKitService kit,
+    IFileStorageService archivos)
 {
     /// <summary>Unica empresa donde el arranque carga los ejemplos.</summary>
     public static readonly Guid EmpresaDemostracion = new("01900000-0000-7000-a000-000000000001");
@@ -167,8 +169,13 @@ public sealed class PtEjemplos(IApplicationDbContext db, ITenantContext tenant, 
                 : PtLimite.Proponer(reloj.Hoy(), e.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence), [], r).Fecha;
         }
         await db.SaveChangesAsync(ct);
+        var suyos = await db.PtEncargos.AsNoTracking().Include(e => e.Cliente).Where(e => ejemplos.Contains(e.Codigo)).ToListAsync(ct);
+        suyos.RemoveAll(e => Encargos.First(x => x.Codigo == e.Codigo).Nit != e.Cliente!.Nit);
+        var n2 = await FormulariosAsync(tenantId, suyos, ahora, ct);
+        await PersonasAsync(tenantId, clientes[Clientes[0].Nit].Id, suyos, ct);
+        await db.SaveChangesAsync(ct);
         if (tx is not null) { await tx.CommitAsync(ct); }
-        return PtResult.Bien($"{n} encargo(s) de ejemplo cargados, {alDia} entregado(s) puesto(s) al d\u00eda");
+        return PtResult.Bien($"{n} encargo(s) y {n2} formulario(s) de ejemplo cargados, {alDia} entregado(s) puesto(s) al d\u00eda");
     }
 
     private static void Presentar(PtEncargo e)

@@ -341,7 +341,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
     private sealed record Usuario(Guid PlatformUserId, Guid TenantUserId);
 
     /// <summary>Empresa con los roles de PT y los parametros de 2025 aprobados. Cada llamada usa un contexto nuevo, como la app.</summary>
-    private sealed class Escenario(PostgresTenantIsolationFixture fixture, Guid tenant)
+    private sealed partial class Escenario(PostgresTenantIsolationFixture fixture, Guid tenant)
     {
         public Guid Tenant => tenant;
         public required Usuario Admin { get; init; }
@@ -372,7 +372,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
             var reloj = new PtReloj(new Reloj(Hoy), []);
             var par = new PtParametrosService(ctx, t, new Reloj(Hoy));
             var enc = new PtEncargosService(ctx, t, par, terceros, reloj, Disparador(ctx, t, reloj));
-            return await f(par, enc, new PtEjemplos(ctx, t, terceros, enc, reloj, new PtKitService(ctx, t, par)));
+            return await f(par, enc, new PtEjemplos(ctx, t, terceros, enc, reloj, new PtKitService(ctx, t, par), Archivos));
         }
 
         public Task<T> Como<T>(Usuario u, Func<IPtEncargosService, Task<T>> f) => Con(u, (_, s, _) => f(s));
@@ -381,7 +381,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         {
             var motor = new WorkflowEngine(ctx, t, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
             var tareas = new TaskItemService(ctx, t, new SequenceService(ctx, t), motor, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
-            return new PtDisparador(ctx, t, tareas, new WorkflowStartService(ctx, new NodeAssigneeResolver(ctx)), reloj, NullLogger<PtDisparador>.Instance);
+            return new PtDisparador(ctx, t, tareas, new WorkflowStartService(ctx, new NodeAssigneeResolver(ctx)), reloj, new PtFlujos(ctx, motor), NullLogger<PtDisparador>.Instance);
         }
 
         public async Task<PtResult> InstalarAsync(Usuario u)

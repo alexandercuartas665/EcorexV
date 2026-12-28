@@ -140,7 +140,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         var idsV = e.Vinculados.Select(v => v.Id).ToList();
         var dirs = (await db.PtVinculadoDirecciones.AsNoTracking().Where(d => idsV.Contains(d.VinculadoId)).OrderBy(d => d.Id).ToListAsync(ct)).ToLookup(d => d.VinculadoId);
         var progs = await db.PtEncargoProgramaciones.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
-        var bit = await db.PtEncargoBitacora.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.Fecha).ThenByDescending(x => x.Id).ToListAsync(ct);
+        var bit = await db.PtEncargoBitacora.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Fecha).ThenByDescending(x => x.Id).ToListAsync(ct);
         var limites = await db.PtEncargoLimites.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.Fecha).ToListAsync(ct);
         var avisos = await db.PtEncargoAvisos.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
         var cerradas = await CerradasAsync(progs.Select(p => p.TaskItemId), ct);

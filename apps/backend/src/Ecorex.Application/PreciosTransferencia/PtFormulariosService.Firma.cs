@@ -158,6 +158,7 @@ public sealed partial class PtFormulariosService
         fila.AceptadoEn = reloj.Ahora();
         fila.AceptadoPor = s.Q.Yo.Nombre;
         Anotar(s, $"{s.F.Def.Titulo} aceptado");
+        await AdoptarCifrasAsync(s, ct);
         SiCompletos(s);
         return await CerrarConFlujosAsync(s.E, s.Q, $"{k} aceptado", null, ct);
     }

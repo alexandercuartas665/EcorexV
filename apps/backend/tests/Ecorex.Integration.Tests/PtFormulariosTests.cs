@@ -428,7 +428,9 @@ public sealed partial class PtEncargosTests_Postgres
         foreach (var (campo, valor) in PtEjemplos.Datos(def, x))
         {
             var c = def.Campo(campo)!;
-            var r = c.Tipo == PtCampoTipo.Archivo ? await e.Form(u, s => s.AdjuntarAsync(id, k, v, campo, valor!.ToString(), new MemoryStream([1, 2, 3])))
+            var plantilla = campo == "matrizXls" ? await PlantillaAsync(e, id, u) : null;
+            var r = plantilla is not null ? await e.Form(u, s => s.ConfirmarMatrizAsync(id, v, "matriz.xlsx", plantilla))
+                : c.Tipo == PtCampoTipo.Archivo ? await e.Form(u, s => s.AdjuntarAsync(id, k, v, campo, valor!.ToString(), new MemoryStream([1, 2, 3])))
                 : await e.Form(u, s => s.GuardarAsync(id, k, v, campo, valor?.DeepClone()));
             Assert.True(r.Ok, $"{k}.{campo}: {r.Mensaje}");
             v = r.Version;

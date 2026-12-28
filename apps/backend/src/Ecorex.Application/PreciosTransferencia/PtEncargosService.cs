@@ -143,6 +143,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         var bit = await db.PtEncargoBitacora.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Fecha).ThenByDescending(x => x.Id).ToListAsync(ct);
         var limites = await db.PtEncargoLimites.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.Fecha).ToListAsync(ct);
         var avisos = await db.PtEncargoAvisos.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
+        var formularios = await db.PtFormularios.AsNoTracking().Where(x => x.EncargoId == id && (x.Clave == PtForm.F1 || x.Clave == PtForm.MAT)).ToListAsync(ct);
         var cerradas = await CerradasAsync(progs.Select(p => p.TaskItemId), ct);
         var pasos = await PasosAsync(progs, ct);
         var personas = (await parametros.MiembrosAsync(ct)).ToDictionary(m => m.TenantUserId, m => m.Nombre);
@@ -170,6 +171,8 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             ActivadoPor = e.ActivadoPor,
             Limites = limites.Select(l => new PtLimiteDto(l.Anterior, l.Nueva, l.Motivo, l.UserNombre, l.Fecha)).ToList(),
             Avisos = Avisos(avisos, obligaciones, reglas, reloj.Hoy()),
+            Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, PtMatrizReglas.Cruce(formularios), delCliente: false),
+            FaltaFirme = new[] { PtForm.F1, PtForm.MAT }.Where(k => !formularios.Any(x => x.Clave == k && x.Estado == PtFormEstado.Aceptado)).ToList(),
             CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e.Obligaciones, hoy, reglas, e.Cliente.Nit) : [],
         };
     }
@@ -196,7 +199,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
 
     private static string DireccionFicha(PtEncargoVinculado v) => string.IsNullOrWhiteSpace(v.Ciudad) ? v.Pais : $"{v.Ciudad}, {v.Pais}";
 
-    private static string? ClaveTaxId(string? taxId)
+    internal static string? ClaveTaxId(string? taxId)
     {
         var s = string.Concat((taxId ?? string.Empty).Where(char.IsLetterOrDigit)).ToUpperInvariant();
         return s.Length == 0 ? null : s;

@@ -42,7 +42,7 @@ else
             <div class="fld w@(c.Ancho) @(error is null ? null : "err")" data-fk="@c.Clave" @key="@($"{c.Clave}-{_rev}-{_version?.Numero}")">
                 <div class="lb"><label for="fc-@c.Clave">@c.Nombre @if (PtFormReglas.Obligatorio(f.Def, datos, c)) { <span class="req">*</span> }</label>
                     @if (revisa && c.Tipo != PtCampoTipo.Calculo && o is null or { Estado: PtObservacionEstado.Cerrada }) { <button class="btn btn-ghost" id="obs-@c.Clave" @onclick="@(() => Pedir("Observaci\u00f3n en el campo", c.Nombre, "Observar", "Observaci\u00f3n", t => Firma((s, v) => s.ObservarAsync(Id, K, v, c.Clave, t))))">Observar</button> }</div>
-                <PtCampoIn F="f" C="c" D="datos" Ro="@(_version is not null || !f.Editables.Contains(c.Clave))" Cambiar="x => GuardarAsync(c, x)" Subir="a => SubirAsync(c, a)" Quitar="() => Cliente((s, v) => s.QuitarAdjuntoAsync(Id, K, v, c.Clave))"
+                <PtCampoIn F="f" C="c" D="datos" Encargo="Id" Ro="@(_version is not null || !f.Editables.Contains(c.Clave))" Cambiar="x => GuardarAsync(c, x)" Subir="a => SubirAsync(c, a)" Quitar="() => Cliente((s, v) => s.QuitarAdjuntoAsync(Id, K, v, c.Clave))"
                            Declarar="@(() => Pedir($"Declarar brecha en \"{c.Nombre}\"", "Declare que el documento no existe. La firma decide si admite la brecha.", "Declarar", "Por qu\u00e9 el documento no existe", t => Cliente((s, v) => s.DeclararBrechaAsync(Id, K, v, c.Clave, t))))">
                     <Decision>
                         @if (revisa && f.Brechas.GetValueOrDefault(c.Clave)?.Estado == PtBrechaEstado.Propuesta)
@@ -91,6 +91,7 @@ else
     }
 }
 @if (_pide is { } p) { <PtMotivo @key="p" Titulo="@p.Titulo" Texto="@p.Texto" Boton="@p.Boton" Etiqueta="@p.Etiqueta" Opcional="p.Opcional" Error="@_errorVentana" Ocupado="_busy" No="() => _pide = null" Si="ConMotivoAsync" /> }
+@if (_matriz is { } mz) { <PtMatrizResumen R="mz.Resumen" Nombre="@mz.Nombre" Ocupado="_busy" No="() => _matriz = null" Si="ConfirmarMatrizAsync" /> }
 @if (_envio)
 {
     <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Enviar a la firma" style="width:min(520px,100%)">
@@ -119,6 +120,7 @@ else
     private PtFormVersionDto? _version;
     private JsonObject? _datosVersion;
     private Pregunta? _pide;
+    private (string Nombre, byte[] Archivo, long Version, PtMatResumenDto Resumen)? _matriz;
     private string? _aviso, _errorVentana, _subiendo;
     private bool _avisoOk, _busy, _cargado, _errores, _envio, _veraz;
     private int _rev;
@@ -163,6 +165,7 @@ else
         try
         {
             await using var contenido = a.File.OpenReadStream(a.File.Size, _fin.Token);
+            if (c.Clave == PtFormulariosService.CampoMatriz) { await LeerMatrizAsync(a.File, contenido); return; }
             await Cliente((s, v) => s.AdjuntarAsync(Id, K, v, c.Clave, a.File.Name, contenido, _fin.Token));
         }
         catch (Exception ex) when (ex is IOException or OperationCanceledException or JSException)
@@ -170,6 +173,26 @@ else
             if (!_fin.IsCancellationRequested) { (_aviso, _avisoOk) = ("La carga del archivo se interrumpi\u00f3: int\u00e9ntelo de nuevo", false); }
         }
         finally { _subiendo = null; }
+    }
+
+    /// <summary>La plantilla es pequena: se lee en memoria para mostrar el resumen, y solo se guarda al confirmar.</summary>
+    private async Task LeerMatrizAsync(IBrowserFile archivo, Stream contenido)
+    {
+        if (archivo.Size > PtMatrizExcel.MaxBytes) { (_aviso, _avisoOk) = ($"La plantilla supera {PtMatrizExcel.MaxBytes / 1024 / 1024} MB", false); return; }
+        using var copia = new MemoryStream();
+        await contenido.CopyToAsync(copia, _fin.Token);
+        var (bytes, version) = (copia.ToArray(), _f?.Item.Version ?? 0);
+        _matriz = (archivo.Name, bytes, version, await Runner.Form(s => s.LeerMatrizAsync(Id, version, bytes, _fin.Token)));
+    }
+
+    private async Task ConfirmarMatrizAsync()
+    {
+        if (_matriz is not { } m) { return; }
+        // Con la version del resumen: si algo cambio desde entonces, no se confirma a ciegas.
+        await EnTurno(async _ => { var r = await Runner.Form(s => s.ConfirmarMatrizAsync(Id, m.Version, m.Nombre, m.Archivo)); return (r.Ok, r.Mensaje); });
+        _matriz = null;
+        _rev++;
+        await Cambio.InvokeAsync();
     }
 
     private void Pedir(string titulo, string texto, string boton, string etiqueta, Func<string, Task<bool>> accion, bool opcional = false)

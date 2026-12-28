@@ -18679,6 +18679,16 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("id");
 
+                    b.Property<string>("Alertas")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("alertas");
+
+                    b.Property<string>("AvisoCliente")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("aviso_cliente");
+
                     b.Property<long>("Bytes")
                         .HasColumnType("bigint")
                         .HasColumnName("bytes");
@@ -18712,6 +18722,14 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(5)
                         .HasColumnType("nvarchar(5)")
                         .HasColumnName("formulario");
+
+                    b.Property<Guid?>("MovidoAArchivoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("movido_a_archivo_id");
+
+                    b.Property<Guid?>("MovidoDeArchivoId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("movido_de_archivo_id");
 
                     b.Property<string>("Nombre")
                         .IsRequired()

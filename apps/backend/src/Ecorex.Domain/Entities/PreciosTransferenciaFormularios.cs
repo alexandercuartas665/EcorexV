@@ -190,6 +190,13 @@ public sealed class PtArchivo : TenantEntity
     public Guid PorUserId { get; set; }
     public bool DelCliente { get; set; }
     public DateTimeOffset Fecha { get; set; }
+    /// <summary>Hallazgos de la revision del Excel (RN-PT-44), uno por linea. Puede nombrar a otro cliente: solo lo ve la firma.</summary>
+    public string? Alertas { get; set; }
+    /// <summary>El mismo aviso sin nombres, para el cliente.</summary>
+    public string? AvisoCliente { get; set; }
+    /// <summary>Copia que quedo en el otro encargo al moverlo. Este registro se conserva.</summary>
+    public Guid? MovidoAArchivoId { get; set; }
+    public Guid? MovidoDeArchivoId { get; set; }
 }
 
 public enum PtCompuerta

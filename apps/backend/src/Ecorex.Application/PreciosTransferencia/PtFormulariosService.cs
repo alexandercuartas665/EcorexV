@@ -159,7 +159,10 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
     private static PtQuienDto QuienDto(Quien q, PtEncargo e) => new(q.Yo.Nombre, q.EsCliente ? null : q.Yo.Rol, q.Acceso?.Rol, q.Es(PtRol.Socio) && e.SocioId is not null && e.SocioId == q.TenantUserId);
     private static PtBrechaDto BrechaDto(PtFormVivo f, PtBrecha b) => new(f.Clave, b.Campo, Lbl(f, b.Campo), b.Estado, b.Motivo, b.Por, b.DecididaPor, b.MotivoDecision);
     private static PtObservacionDto ObsDto(PtFormularioObservacion o) => new(o.Id, o.Campo, o.Estado, o.Texto, o.Por, o.Fecha, o.Respuesta, o.RespondidaPor, o.SinCambio);
-    private static PtArchivoDto ArchivoDto(PtArchivo a) => new(a.Id, $"RI-{a.Numero:00}", a.VersionArchivo, a.Nombre, a.Bytes, a.Sha256, a.PorNombre, a.Fecha);
+    private static PtArchivoDto ArchivoDto(PtArchivo a, bool cliente) => new(a.Id, $"RI-{a.Numero:00}", a.VersionArchivo, a.Nombre, a.Bytes, a.Sha256, a.PorNombre, a.Fecha)
+    {
+        Alertas = (cliente ? a.AvisoCliente : a.Alertas)?.Split('\n') ?? [],
+    };
 
     public async Task<PtInsumosDto?> InsumosAsync(Guid encargoId, CancellationToken ct = default)
     {
@@ -180,7 +183,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
                 ins.Formularios.Where(f => !f.Aplica).Select(f => $"{f.Clave} ({f.MotivoNoAplica ?? "sin motivo"})").ToList(),
                 ins.Arr.Select(v => new PtDecisionDto(v.Accion, v.UserNombre, v.Fecha, v.Nota)).ToList(), await FlujosEnMarchaAsync(e.Id, ct));
         return new PtInsumosDto(e.Id, e.Codigo, ins.Contexto.Cliente, e.AnioGravable, e.Version, e.Estado, quien, e.LimiteInsumos,
-            ins.Formularios.Where(f => q.Ve(e.Id, f.Clave)).Select(f => Item(e, f, q, r)).ToList(), arr);
+            ins.Formularios.Where(f => q.Ve(e.Id, f.Clave)).Select(f => Item(e, f, q, r)).ToList(), arr) { Expediente = await ExpedienteAsync(e, ins, q, ct) };
     }
 
     /// <summary>Tareas de DI e IL que se devuelven si se revierte C-ARR.</summary>
@@ -229,7 +232,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
             if (Guid.TryParse(PtFormReglas.Texto(datos, c.Clave), out var g)) { porId[g] = c.Clave; }
         }
         var ids = porId.Keys.ToList();
-        var adjuntos = (await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == e.Id && ids.Contains(a.Id)).ToListAsync(ct)).ToDictionary(a => porId[a.Id], a => ArchivoDto(a));
+        var adjuntos = (await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == e.Id && ids.Contains(a.Id)).ToListAsync(ct)).ToDictionary(a => porId[a.Id], a => ArchivoDto(a, q.EsCliente));
 
         IReadOnlySet<string> editables = PuedeEscribir(e, f, q) ? await EditablesAsync(f, datos, errores, ct) : new HashSet<string>();
         var difs = new Dictionary<string, string>();

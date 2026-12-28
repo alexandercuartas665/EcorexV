@@ -1,4 +1,5 @@
 using Ecorex.Application.PreciosTransferencia;
+using Ecorex.Application.Storage;
 
 namespace Ecorex.SuperAdmin.Endpoints;
 
@@ -9,12 +10,19 @@ namespace Ecorex.SuperAdmin.Endpoints;
 public static class PreciosTransferenciaEndpoints
 {
     public static void MapPreciosTransferencia(this IEndpointRouteBuilder app)
-        => app.MapGet("/pt-portal/archivo/{id:guid}", async (Guid id, HttpContext http, IPtFormulariosService formularios, CancellationToken ct) =>
-        {
-            // Sin permiso responde igual que si no existiera: no confirma que el id es de otro cliente.
-            if (await formularios.ArchivoAsync(id, ct) is not { } f) { return Results.NotFound(); }
-            http.Response.Headers.CacheControl = "private, no-store";
-            http.Response.Headers.XContentTypeOptions = "nosniff";
-            return Results.File(f.Content, f.ContentType, f.FileName);
-        }).RequireAuthorization("TenantMember");
+    {
+        app.MapGet("/pt-portal/archivo/{id:guid}", async (Guid id, HttpContext http, IPtFormulariosService formularios, CancellationToken ct)
+            => Entregar(http, await formularios.ArchivoAsync(id, ct))).RequireAuthorization("TenantMember");
+        app.MapGet("/pt-portal/plantilla/{encargoId:guid}", async (Guid encargoId, HttpContext http, IPtFormulariosService formularios, CancellationToken ct)
+            => Entregar(http, await formularios.PlantillaAsync(encargoId, ct))).RequireAuthorization("TenantMember");
+    }
+
+    private static IResult Entregar(HttpContext http, FileStorageStream? f)
+    {
+        // Sin permiso responde igual que si no existiera: no confirma que el id es de otro cliente.
+        if (f is null) { return Results.NotFound(); }
+        http.Response.Headers.CacheControl = "private, no-store";
+        http.Response.Headers.XContentTypeOptions = "nosniff";
+        return Results.File(f.Content, f.ContentType, f.FileName);
+    }
 }

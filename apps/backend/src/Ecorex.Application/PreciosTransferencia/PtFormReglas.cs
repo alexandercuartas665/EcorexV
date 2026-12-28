@@ -65,6 +65,8 @@ public static partial class PtFormReglas
 {
     private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
     private const int MaxFilas = 200;
+    /// <summary>Dato interno de la MAT: hojas de la plantilla que leyo el sistema.</summary>
+    public const string HojasLeidas = "hojasLeidas";
 
     // ============================================== Lectura ==============================================
 
@@ -267,7 +269,8 @@ public static partial class PtFormReglas
                 return SuperaCbc(d, x) ? "Los ingresos consolidados superan el umbral: el grupo presenta informe pa\u00eds por pa\u00eds y la compa\u00f1\u00eda notifica (RN-PT-15)"
                     : $"Los ingresos consolidados equivalen a {(x.Uvt > 0 ? v / x.Uvt : 0).ToString("N0", Co)} UVT: por debajo del umbral de {x.TopeCbc.ToString("N0", Co)} UVT, no hay informe pa\u00eds por pa\u00eds";
             case (PtForm.MAT, "hojas"):
-                return Texto(d, "matrizXls").Length == 0 ? "Adjunte la matriz" : "Archivo recibido. La lectura autom\u00e1tica de las 10 hojas llega con la carga de la plantilla";
+                var hojas = Marcadas(d, HojasLeidas);
+                return Texto(d, "matrizXls").Length == 0 || hojas.Count == 0 ? "Descargue la plantilla, dilig\u00e9nciela y c\u00e1rguela" : $"{hojas.Count} de {PtMatrizExcel.Hojas.Count} hojas le\u00eddas: {string.Join(", ", PtMatrizExcel.Hojas.Where(h => hojas.Contains(h.Codigo)).Select(h => $"{h.Codigo} {h.Nombre}"))}";
             default: return string.Empty;
         }
     }

@@ -44,6 +44,7 @@ else if (_i is { } i)
         <div class="sec" id="nv-reab" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("history")<h5>Reabrir un formulario aceptado</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">
             @foreach (var f in acept) { <button class="btn btn-sm" id="nv-reab-@f.Clave" disabled="@_busy" @onclick="@(() => Pedir($"Reabrir {f.Clave} de {i.Codigo}", $"{f.Clave} vuelve a Devuelto y su versi\u00f3n aceptada queda consultable.{(i.Arr.Aprobada ? " C-ARR queda \"Requiere re-aprobaci\u00f3n\" porque cambia un insumo esencial." : "")}", "Reabrir", t => Hacer(s => s.ReabrirAsync(Id, f.Clave, f.Version, t))))">Reabrir @f.Clave</button> }</div></div>
     }
+    <PtExpediente Archivos="i.Expediente" Cliente="cli" Mover="Gestiona" Ocupado="_busy" Destinos="() => Runner.Form(s => s.DestinosAsync(Id))" AlMover="MoverAsync" />
 }
 else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Cargando\u2026")</div> }
 
@@ -123,6 +124,15 @@ else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Car
     private async Task ConBrechasAsync()
     {
         if (!await Hacer(s => s.AprobarArrAsync(Id, _i!.Version, true))) { (_errorVentana, _aviso) = (_aviso, null); }
+    }
+
+    private async Task<string?> MoverAsync(Guid archivo, Guid destino)
+    {
+        var ok = await Hacer(s => s.MoverArchivoAsync(archivo, destino));
+        var error = ok ? null : _aviso;
+        if (!ok) { _aviso = null; } // se muestra en la ventana
+        StateHasChanged(); // lo llama el componente hijo: sin esto la pantalla se queda en "ocupado"
+        return error;
     }
 
     private void Pedir(string titulo, string texto, string boton, Func<string, Task<bool>> accion) { _errorVentana = null; _pide = (titulo, texto, boton, accion); }

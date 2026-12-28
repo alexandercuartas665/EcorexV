@@ -18676,6 +18676,16 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Alertas")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("alertas");
+
+                    b.Property<string>("AvisoCliente")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("aviso_cliente");
+
                     b.Property<long>("Bytes")
                         .HasColumnType("bigint")
                         .HasColumnName("bytes");
@@ -18709,6 +18719,14 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(5)
                         .HasColumnType("character varying(5)")
                         .HasColumnName("formulario");
+
+                    b.Property<Guid?>("MovidoAArchivoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("movido_a_archivo_id");
+
+                    b.Property<Guid?>("MovidoDeArchivoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("movido_de_archivo_id");
 
                     b.Property<string>("Nombre")
                         .IsRequired()

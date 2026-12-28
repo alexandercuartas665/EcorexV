@@ -4835,6 +4835,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Nombre).HasMaxLength(260).IsRequired();
             b.Property(x => x.Sha256).HasMaxLength(64).IsRequired();
             b.Property(x => x.PorNombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Alertas).HasMaxLength(2000);
+            b.Property(x => x.AvisoCliente).HasMaxLength(500);
             b.HasIndex(x => new { x.EncargoId, x.Numero, x.VersionArchivo }).IsUnique();
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });

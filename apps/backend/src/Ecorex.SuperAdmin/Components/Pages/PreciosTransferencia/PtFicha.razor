@@ -15,7 +15,8 @@
                     <div class="who-c"><span class="tile" style="background:@PtFmt.Color(f.Nit)">@f.Cliente[..1]</span><div><div class="nm">@f.Cliente</div><div class="sb">NIT @PtEncargoTextos.NitConDv(f.Nit)@(f.Ciudad is null ? null : $" \u00b7 {f.Ciudad}")</div></div></div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill @PtFmt.Tono(f.Estado)" data-estado="@f.Estado"><i class="d"></i>@PtEncargoTextos.Estado(f.Estado)</span><span class="pill t-violet">AG @f.AnioGravable</span></div>
                     <h6>Obligaciones y vencimientos</h6>
-                    <div class="note amber" id="suj-origen">@MttoSvg.I("alert")<div><b>Sujeci&oacute;n preliminar</b>: usa las cifras de la firma. Queda en firme con el F1 y la matriz que entregue el cliente.</div></div>
+                    @if (f.FaltaFirme.Count == 0) { <div class="note" id="suj-origen" data-firme="1">@MttoSvg.I("check")<div><b>Sujeci&oacute;n en firme</b>: calculada con el F1 y la matriz que entreg&oacute; el cliente.</div></div> }
+                    else { <div class="note amber" id="suj-origen" data-firme="0">@MttoSvg.I("alert")<div><b>Sujeci&oacute;n preliminar</b>: @(f.FaltaFirme.Contains(PtForm.MAT) ? "usa las cifras de la firma" : "ya usa las cifras del cliente"). Para quedar en firme falta aceptar @string.Join(" y ", f.FaltaFirme.Select(k => k == PtForm.F1 ? "el F1 (vinculados y operaciones que reporta el cliente)" : "la matriz (patrimonio e ingresos de sus estados financieros)")).</div></div> }
                     @if (f.Incompletos.Count > 0)
                     {
                         <div class="note red" id="suj-incompleta">@MttoSvg.I("alert")<div><b>Sujeci&oacute;n incompleta</b>: falta el principal del tipo @string.Join(", ", f.Incompletos) (RN-PT-12).</div></div>
@@ -160,6 +161,9 @@
                                     }
                                 </tbody></table>
                                 <PtTipos Tipos="f.Tipos" />
+                                <div class="sec" id="val-mtx" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("check")<h5>Validaciones de la matriz</h5><span class="sp"></span><span class="pill @(f.Alertas.Any(a => a.Alta) ? "t-rose" : f.Alertas.Count > 0 ? "t-amber" : "t-green")">@(f.Alertas.Count == 0 ? "Sin alertas" : $"{f.Alertas.Count} alerta(s)")</span></div>
+                                    @foreach (var a in f.Alertas) { <div class="obl-row" data-val="@a.Codigo"><span class="pill @(a.Alta ? "t-rose" : "t-amber")">@a.Codigo</span><b>@a.Celda</b><span>@a.Texto</span></div> }
+                                    <div class="src-box">El cruce con los estados financieros y con el F1 usa lo que el cliente ya envi&oacute;.</div></div>
                                 break;
                             case "maestro":
                                 var cbc = f.Obligaciones.First(o => o.Obligacion == PtObligacion.CBC);

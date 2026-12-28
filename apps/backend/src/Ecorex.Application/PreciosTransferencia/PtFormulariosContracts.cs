@@ -33,7 +33,16 @@ public sealed record PtArrDto(bool Aprobada, bool Reaprobar, string? Bloqueo, bo
 }
 
 public sealed record PtInsumosDto(Guid EncargoId, string Codigo, string Cliente, int AnioGravable, long Version, PtEncargoEstado Estado, PtQuienDto Quien,
-    DateOnly? Limite, IReadOnlyList<PtFormItemDto> Formularios, PtArrDto Arr);
+    DateOnly? Limite, IReadOnlyList<PtFormItemDto> Formularios, PtArrDto Arr)
+{
+    /// <summary>Todos los archivos del encargo que puede ver quien mira, con cada version.</summary>
+    public IReadOnlyList<PtExpedienteDto> Expediente { get; init; } = [];
+}
+
+/// <summary>Una linea del expediente. <paramref name="Movido"/>: ya no es de este encargo, pero queda el registro.</summary>
+public sealed record PtExpedienteDto(PtArchivoDto Archivo, PtForm? Formulario, string? Campo, string? Movido, string? Recibido, bool PuedeMover);
+
+public sealed record PtDestinoDto(Guid EncargoId, string Codigo, string Cliente);
 
 public sealed record PtObservacionDto(Guid Id, string Campo, PtObservacionEstado Estado, string Texto, string Por, DateTimeOffset Fecha, string? Respuesta, string? RespondidaPor, bool SinCambio);
 
@@ -41,6 +50,8 @@ public sealed record PtArchivoDto(Guid Id, string Referencia, int VersionArchivo
 {
     /// <summary>Ruta propia, por el id del registro: comprueba el acceso al encargo en cada descarga.</summary>
     public string Url => $"/pt-portal/archivo/{Id}";
+    /// <summary>Hallazgos de la revision del Excel. Al cliente le llega solo el aviso sin nombres.</summary>
+    public IReadOnlyList<string> Alertas { get; init; } = [];
     public string Tamano => Bytes >= 1024 * 1024 ? $"{Bytes / 1024m / 1024m:0.0} MB" : $"{Math.Max(1, Bytes / 1024)} KB";
 }
 
@@ -56,6 +67,13 @@ public sealed record PtFormularioDto(Guid EncargoId, string EncargoCodigo, PtFor
     public bool Escribe => Editables.Count > 0;
 }
 
+/// <summary>Lo que trae la plantilla de la matriz, antes de confirmar. Con <paramref name="Error"/> no se puede cargar.</summary>
+public sealed record PtMatResumenDto(string? Error, IReadOnlyList<string> Errores, int Vinculados, IReadOnlyList<PtMatOperacion> Operaciones, decimal Ingresos, decimal Egresos,
+    IReadOnlyList<string> Diferencias, IReadOnlyList<PtMatAlerta> Alertas, IReadOnlyList<string> Hojas)
+{
+    public static PtMatResumenDto Mal(string error, IReadOnlyList<string>? errores = null) => new(error, errores ?? [], 0, [], 0, 0, [], [], []);
+}
+
 /// <summary>Resultado de guardar: con <see cref="Version"/> se hace el siguiente cambio.</summary>
 public sealed record PtGuardado(bool Ok, string Mensaje, long Version);
 
@@ -68,12 +86,21 @@ public interface IPtFormulariosService
     Task<JsonObject?> VersionAsync(Guid versionId, CancellationToken ct = default);
     /// <summary>Abre un archivo del modulo si quien esta en sesion puede verlo; si no, null, igual que si no existiera.</summary>
     Task<FileStorageStream?> ArchivoAsync(Guid archivoId, CancellationToken ct = default);
+    /// <summary>Encargos activos a los que se podria mover un archivo. Vacio si no es gerente ni socio.</summary>
+    Task<IReadOnlyList<PtDestinoDto>> DestinosAsync(Guid encargoId, CancellationToken ct = default);
+    Task<PtResult> MoverArchivoAsync(Guid archivoId, Guid destinoId, CancellationToken ct = default);
     /// <summary>Encargos que ve la persona del cliente que esta en sesion.</summary>
     Task<IReadOnlyList<PtInsumosDto>> MisEncargosAsync(CancellationToken ct = default);
 
     // Cliente
     Task<PtGuardado> GuardarAsync(Guid encargoId, PtForm k, long version, string campo, JsonNode? valor, CancellationToken ct = default);
     Task<PtGuardado> AdjuntarAsync(Guid encargoId, PtForm k, long version, string campo, string nombre, Stream contenido, CancellationToken ct = default);
+    /// <summary>Plantilla Excel de la matriz con lo que hoy tiene el encargo; null si la persona no puede verla.</summary>
+    Task<FileStorageStream?> PlantillaAsync(Guid encargoId, CancellationToken ct = default);
+    /// <summary>Lee la plantilla diligenciada y dice que cambiaria. No guarda nada.</summary>
+    Task<PtMatResumenDto> LeerMatrizAsync(Guid encargoId, long version, byte[] archivo, CancellationToken ct = default);
+    /// <summary>Guarda el archivo en el expediente y pone sus filas como matriz del encargo.</summary>
+    Task<PtGuardado> ConfirmarMatrizAsync(Guid encargoId, long version, string nombre, byte[] archivo, CancellationToken ct = default);
     Task<PtGuardado> QuitarAdjuntoAsync(Guid encargoId, PtForm k, long version, string campo, CancellationToken ct = default);
     Task<PtGuardado> DeclararBrechaAsync(Guid encargoId, PtForm k, long version, string campo, string? motivo, CancellationToken ct = default);
     Task<PtGuardado> ResponderAsync(Guid encargoId, PtForm k, long version, string campo, string? respuesta, CancellationToken ct = default);

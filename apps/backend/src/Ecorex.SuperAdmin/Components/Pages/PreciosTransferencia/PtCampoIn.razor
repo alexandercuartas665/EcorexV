@@ -80,6 +80,7 @@
                 @if (F.Archivos.GetValueOrDefault(C.Clave) is { } a && a.Id.ToString() == v) { <a href="@a.Url" target="_blank" rel="noopener">@a.Nombre</a> <span class="src" title="SHA-256 @a.Sha256">@a.Referencia &middot; v@(a.VersionArchivo) &middot; @a.Tamano &middot; SHA-256 @a.Sha256[..8]&hellip;</span> }
                 else { <span>Archivo de esa versi&oacute;n</span> }
                 <span class="sp"></span>@if (!Ro) { @Adjuntar <button class="pt-rm" title="Quitar del campo" @onclick="Quitar">&times;</button> }</div>
+            @foreach (var t in F.Archivos.GetValueOrDefault(C.Clave) is { } al && al.Id.ToString() == v ? al.Alertas : []) { <span class="msg warn" data-exal="@C.Clave">@t</span> }
         }
         else
         {
@@ -97,6 +98,7 @@
     /// <summary>Respuestas que se muestran: las actuales o las de una version guardada.</summary>
     [Parameter, EditorRequired] public JsonObject D { get; set; } = default!;
     [Parameter] public bool Ro { get; set; }
+    [Parameter] public Guid Encargo { get; set; }
     /// <summary>Recibe como se arma el valor nuevo a partir de las respuestas mas recientes: dos cambios seguidos no se pisan.</summary>
     [Parameter] public EventCallback<Func<JsonObject, JsonNode?>> Cambiar { get; set; }
     [Parameter] public EventCallback<InputFileChangeEventArgs> Subir { get; set; }
@@ -110,6 +112,7 @@
     private static readonly IReadOnlyList<string> Notas = ["1", "2", "3", "4", "5"];
 
     private string Dom => "fc-" + C.Clave;
+    private bool EsMatriz => C.Clave == PtFormulariosService.CampoMatriz;
     private static bool EsNumero(PtCampoTipo t) => t is PtCampoTipo.Pesos or PtCampoTipo.Porcentaje or PtCampoTipo.Tasa or PtCampoTipo.Entero;
     private static string Ver(PtCampoTipo t, string v) => t == PtCampoTipo.Pesos && PtEncargosService.TryPesos(v, out var n) ? PtFmt.Num(n) : v;
 
@@ -144,5 +147,5 @@
         @<select class="in" id="@id" aria-label="@nombre" value="@valor" disabled="@Ro" @onchange="cambio"><option value="">Seleccione...</option>@foreach (var o in opciones) { <option value="@o">@o</option> }</select>;
 
     private RenderFragment Adjuntar =>
-        @<label class="btn btn-sm">@MttoSvg.I("up")Adjuntar<InputFile class="pt-oculto" id="@Dom" aria-label="@($"Adjuntar {C.Nombre}")" OnChange="Subir" /></label>;
+        @<text>@if (EsMatriz) { <a class="btn btn-sm btn-ghost" id="mat-plantilla" href="@($"/pt-portal/plantilla/{Encargo}")" target="_blank" rel="noopener">Descargar la plantilla</a> }<label class="btn btn-sm">@MttoSvg.I("up")@(EsMatriz ? "Cargar la plantilla" : "Adjuntar")<InputFile class="pt-oculto" id="@Dom" aria-label="@($"Adjuntar {C.Nombre}")" accept="@(EsMatriz ? ".xlsx" : null)" OnChange="Subir" /></label></text>;
 }

@@ -77,6 +77,11 @@ public sealed partial class PtFormulariosService
     }
 
     public async Task<PtGuardado> AdjuntarAsync(Guid encargoId, PtForm k, long version, string campo, string nombre, Stream contenido, CancellationToken ct = default)
+        => (k, campo) == (PtForm.MAT, CampoMatriz) ? Mal("La matriz se carga con su plantilla: primero ver\u00e1 el resumen de lo que trae el archivo")
+            : await SubirAsync(encargoId, k, version, campo, nombre, contenido, null, ct);
+
+    /// <summary>Guarda el archivo y lo deja como respuesta del campo. <paramref name="ademas"/> entra en la misma transaccion; si devuelve texto, nada se guarda.</summary>
+    private async Task<PtGuardado> SubirAsync(Guid encargoId, PtForm k, long version, string campo, string nombre, Stream contenido, Func<Sesion, Task<string?>>? ademas, CancellationToken ct)
     {
         var (s, c, error) = await ParaEscribirAsync(encargoId, k, version, campo, ct);
         if (s is null) { return Mal(error!); }
@@ -94,6 +99,8 @@ public sealed partial class PtFormulariosService
         }
         catch (PtArchivoGrandeException) { return Mal($"El archivo supera el tope de {opciones.MaxMb} MB"); }
         if (medido.Bytes == 0) { return await DesecharAsync(guardado.Id, "El archivo est\u00e1 vac\u00edo", ct); }
+
+        var alertas = await RevisarExcelAsync(encargoId, guardado.Id, nombre, medido.Bytes, ct);
 
         // Mientras subia, alguien pudo cambiar el formulario: se vuelve a comprobar todo.
         (s, _, error) = await ParaEscribirAsync(encargoId, k, version, campo, ct);
@@ -116,12 +123,19 @@ public sealed partial class PtFormulariosService
             PorUserId = s.Q.Yo.UserId,
             DelCliente = true,
             Fecha = reloj.Ahora(),
+            Alertas = Clip(string.Join('\n', alertas), 2000),
+            AvisoCliente = alertas.Count > 0 ? PtAnexoExcel.AvisoCliente : null,
         };
         db.PtArchivos.Add(archivo);
         QuitarBrecha(s, campo);
         Escribir(s, campo, JsonValue.Create(archivo.Id.ToString()));
-        Anotar(s, $"{k} \u00b7 archivo RI-{archivo.Numero:00} v{archivo.VersionArchivo} en \"{c.Nombre}\": {nombre}, SHA-256 {archivo.Sha256[..8]}");
-        var r = await GuardadoAsync(s, $"RI-{archivo.Numero:00} v{archivo.VersionArchivo} cargado: {nombre}", ct);
+        if (ademas is not null && await ademas(s) is string no)
+        {
+            db.SoltarRastreo();
+            return await DesecharAsync(guardado.Id, no, ct);
+        }
+        Anotar(s, $"{k} \u00b7 archivo RI-{archivo.Numero:00} v{archivo.VersionArchivo} en \"{c.Nombre}\": {nombre}, SHA-256 {archivo.Sha256[..8]}{(alertas.Count > 0 ? ". Alerta RN-PT-44: " + string.Join("; ", alertas) : "")}");
+        var r = await GuardadoAsync(s, $"RI-{archivo.Numero:00} v{archivo.VersionArchivo} cargado: {nombre}{(alertas.Count > 0 ? ". " + PtAnexoExcel.AvisoCliente : "")}", ct);
         return r.Ok ? r : await DesecharAsync(guardado.Id, r.Mensaje, ct);
     }
 

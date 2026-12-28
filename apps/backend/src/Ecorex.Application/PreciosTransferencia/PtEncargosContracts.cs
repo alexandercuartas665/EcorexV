@@ -77,6 +77,10 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
     /// <summary>Cambios de la fecha limite, del mas nuevo al mas viejo.</summary>
     public IReadOnlyList<PtLimiteDto> Limites { get; init; } = [];
     public IReadOnlyList<PtAvisoDto> Avisos { get; init; } = [];
+    /// <summary>Validaciones de la matriz (V1, V2, V3 y reglas del 1125).</summary>
+    public IReadOnlyList<PtMatAlerta> Alertas { get; init; } = [];
+    /// <summary>Formularios del cliente que faltan por aceptar para que la sujecion quede en firme.</summary>
+    public IReadOnlyList<PtForm> FaltaFirme { get; init; } = [];
 
     /// <summary>Encargo cerrado cuyo calculo guardado ya no coincide con los parametros vigentes: que seria distinto hoy.</summary>
     public IReadOnlyList<string> CambiosTrasCierre { get; init; } = [];

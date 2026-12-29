@@ -205,8 +205,21 @@ public sealed partial class PtEncargosService
         return PtResult.Mal($"Solo el gerente o el socio cambian la fecha l\u00edmite. El intento qued\u00f3 en la bit\u00e1cora. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}");
     }
 
-    public Task<PtResult> AplicarOpcionAsync(Guid id, long version, string? motivo, CancellationToken ct = default)
-        => EditarAsync(id, version, [PtRol.Gerente], "Solo el gerente aplica la opci\u00f3n de sujeci\u00f3n del a\u00f1o a un encargo activado", true, (e, reglas) =>
+    public async Task<PtResult> AplicarOpcionAsync(Guid id, long version, string? motivo, CancellationToken ct = default)
+    {
+        const string Solo = "Solo el gerente o el socio aplican la opci\u00f3n de sujeci\u00f3n del a\u00f1o a un encargo activado";
+        var yo = await YoAsync(ct);
+        if (!Puede(yo, Gestion))
+        {
+            var x = await db.PtEncargos.FirstOrDefaultAsync(x => x.Id == id, ct);
+            if (x is null) { return PtResult.Mal("Encargo no encontrado."); }
+            if (yo.Rol is null || x.Estado == PtEncargoEstado.Borrador || PtEncargoTextos.SoloLectura(x.Estado)) { return PtResult.Mal(Solo); }
+            PtRecalculo.Anotar(db, x, yo, reloj.Ahora(), $"Intento de aplicar la opci\u00f3n de sujeci\u00f3n del a\u00f1o: solo el gerente o el socio pueden ({PtParametrosService.RolTexto(yo.Rol)})");
+            try { await db.SaveChangesAsync(ct); }
+            catch (DbUpdateConcurrencyException) { return PtResult.Mal(Recargar); }
+            return PtResult.Mal($"{Solo}. El intento qued\u00f3 en la bit\u00e1cora. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}");
+        }
+        return await EditarAsync(id, version, Gestion, Solo, true, (e, reglas) =>
         {
             if (e.Estado == PtEncargoEstado.Borrador) { return Cambio.Mal("El encargo est\u00e1 en borrador: ya usa la opci\u00f3n del a\u00f1o"); }
             var cambios = reglas.TopesDe(e).Criterio.Frente(reglas.Topes.Criterio).ToList();
@@ -216,6 +229,7 @@ public sealed partial class PtEncargosService
             e.NoReflejadasJncObligan = reglas.Topes.Criterio.NoReflejadasObligan;
             return Cambio.Con($"Opci\u00f3n de sujeci\u00f3n del AG {e.AnioGravable} aplicada. {string.Join("; ", cambios)}. Motivo: {m}");
         }, ct);
+    }
 
     public async Task<PtResult> CambiarLimiteAsync(Guid id, long version, DateOnly? fecha, string? motivo, CancellationToken ct = default)
     {

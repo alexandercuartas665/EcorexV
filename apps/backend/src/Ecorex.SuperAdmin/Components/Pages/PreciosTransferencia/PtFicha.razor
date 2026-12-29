@@ -31,7 +31,7 @@
                     @if (f.OpcionPorAplicar.Count > 0)
                     {
                         <div class="note amber" id="f-opcion">@MttoSvg.I("alert")<div><b>Opci&oacute;n de sujeci&oacute;n por aplicar.</b> El AG @f.AnioGravable cambi&oacute; despu&eacute;s de activar este encargo:@foreach (var c in f.OpcionPorAplicar) { <div>@c</div> }
-                            @if (CanEdit && Yo?.Rol == PtRol.Gerente) { <div style="margin-top:6px"><button class="btn btn-sm" id="f-opcion-btn" disabled="@_busy" @onclick="() => { _error = null; _motivoOpcion = null; _opcion = true; }">Aplicar la opci&oacute;n del a&ntilde;o</button></div> } else { <div>La aplica el gerente.</div> }</div></div>
+                            @if (CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio) { <div style="margin-top:6px"><button class="btn btn-sm" id="f-opcion-btn" disabled="@_busy" @onclick="() => { _error = null; _motivoOpcion = null; _opcion = true; }">Aplicar la opci&oacute;n del a&ntilde;o</button></div> } else { <div>La aplica el gerente o el socio.</div> }</div></div>
                     }
                     @if (f.CambiosTrasCierre.Count > 0)
                     {

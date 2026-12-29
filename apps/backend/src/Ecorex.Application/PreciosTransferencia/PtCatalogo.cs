@@ -38,7 +38,7 @@ public static partial class PtCatalogo
         new("sancionMin", "Sanci\u00f3n m\u00ednima (UVT)", null, "ET 639 [Verificar con asesor]", false, 1, MaxCifra, p => p.SancionMinima, (p, v) => p.SancionMinima = v),
         new("plazoInsumos", "Plazo de insumos del cliente (d\u00edas h\u00e1biles desde que se le piden los formularios)", null, FuenteSemaforo, true, 1, 250, p => p.PlazoInsumos, (p, v) => p.PlazoInsumos = (int)v),
         new("plazoCorr", "Plazo para corregir un formulario devuelto (d\u00edas h\u00e1biles)", null, FuenteSemaforo, true, 1, 250, p => p.PlazoCorreccion, (p, v) => p.PlazoCorreccion = (int)v),
-        new("diasElab", "D\u00edas de elaboraci\u00f3n que la firma se reserva antes del vencimiento (calendario)", null, "Criterio de la firma: solo cambia las fechas l\u00edmite que se propongan desde ahora", true, 1, 180, p => p.DiasElaboracion ?? DiasElaboracionBase, (p, v) => p.DiasElaboracion = (int)v),
+        new("diasElab", "D\u00edas de elaboraci\u00f3n que la firma se reserva antes del vencimiento (calendario)", null, "Criterio de la firma: al guardarlo se mueve enseguida el sem\u00e1foro de los encargos activos; las fechas l\u00edmite ya fijadas no cambian", true, 1, 180, p => p.DiasElaboracion ?? DiasElaboracionBase, (p, v) => p.DiasElaboracion = (int)v),
         new("atrasoRojo", "Sem\u00e1foro: d\u00edas de atraso de un pendiente del cliente que lo ponen en rojo", null, FuenteSemaforo, true, 1, 365, p => p.AtrasoRojo, (p, v) => p.AtrasoRojo = (int)v),
         new("holguraAmarilla", "Sem\u00e1foro: holgura m\u00ednima en d\u00edas (por debajo, amarillo)", null, FuenteSemaforo, true, 1, 365, p => p.HolguraAmarilla, (p, v) => p.HolguraAmarilla = (int)v),
     ];

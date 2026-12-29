@@ -200,7 +200,10 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains(firma, a => a.Contains("otro cliente de la firma: Secreta Industrial S.A.S.", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(firma, a => a.StartsWith("Hojas ocultas", StringComparison.Ordinal));
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("anexos.xlsx") && b.Texto.Contains("Alerta RN-PT-44"));
-        Assert.Single((await e.Form(e.Diego, s => s.InsumosAsync(id)))!.Expediente, x => x.Archivo.Nombre == "anexos.xlsx"); // solo la version que mando
+        var visto = Assert.Single((await e.Form(e.Diego, s => s.InsumosAsync(id)))!.Expediente, x => x.Archivo.Nombre == "anexos.xlsx"); // solo la version que mando
+        Assert.True(visto.Archivo.VersionArchivo > 1);
+        Assert.True(visto.SaltaVersiones);
+        Assert.DoesNotContain((await e.Form(mario, s => s.InsumosAsync(id)))!.Expediente, x => x.SaltaVersiones); // el cliente las ve todas
     }
 
     [Fact]

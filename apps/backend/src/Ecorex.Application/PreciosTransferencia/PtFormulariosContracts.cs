@@ -50,7 +50,11 @@ public sealed record PtInsumosDto(Guid EncargoId, string Codigo, string Cliente,
 }
 
 /// <summary>Una linea del expediente. <paramref name="Movido"/>: ya no es de este encargo, pero queda el registro.</summary>
-public sealed record PtExpedienteDto(PtArchivoDto Archivo, PtForm? Formulario, string? Campo, string? Movido, string? Recibido, bool PuedeMover);
+public sealed record PtExpedienteDto(PtArchivoDto Archivo, PtForm? Formulario, string? Campo, string? Movido, string? Recibido, bool PuedeMover)
+{
+    /// <summary>La version anterior existe, pero el cliente la cambio antes de enviarla.</summary>
+    public bool SaltaVersiones { get; init; }
+}
 
 public sealed record PtDestinoDto(Guid EncargoId, string Codigo, string Cliente);
 

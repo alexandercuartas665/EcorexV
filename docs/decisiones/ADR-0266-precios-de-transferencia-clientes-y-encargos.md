@@ -35,15 +35,15 @@ gravable, y saber que obligaciones tiene, por que y cuando vencen.
 13. **Dos opciones de sujecion por ano gravable** (2026-12-29), en Parametros y con su efecto cruzado explicado en pantalla:
     - Quien declara solo por jurisdicciones no cooperantes documenta con los dos topes (inicial) o solo con el de 10.000 UVT.
     - Los tipos 61 a 63 con esas jurisdicciones no obligan a declarar (inicial) u obligan por si solos.
-14. **A quien alcanza un cambio de opcion.** El borrador toma la del ano. El activado conserva la suya hasta que el gerente aplique
-    la nueva con motivo; mientras tanto el impacto y la ficha lo marcan "por aplicar". Lo entregado no se mueve.
+14. **A quien alcanza un cambio de opcion.** El borrador toma la del ano. El activado conserva la suya hasta que el gerente o el socio
+    apliquen la nueva con motivo (el intento de otro rol se rechaza y queda en la bitacora); mientras tanto el impacto y la ficha lo marcan "por aplicar". Lo entregado no se mueve.
 
 15. **Semaforo del encargo** (RF-RPT-05), funcion pura `PtSemaforo` que usan la grilla, la ficha y la cartera. Rojo con holgura
     negativa o un pendiente del cliente mas atrasado que el umbral; amarillo con poca holgura o algun vencido. Los umbrales son
     parametros del ano. Los hallazgos de calidad (RN-PT-92) entran con la entrega de calidad.
-16. **Holgura = dias al primer vencimiento menos los dias de elaboracion del ano** [PROPUESTA]. El requerimiento habla de los dias
-    "restantes" sin decir de donde salen; mientras no se mida el avance del documento se usan todos. Por eso, editar ese parametro
-    si mueve el semaforo de los encargos activos.
+16. **Holgura = dias al primer vencimiento menos los dias de elaboracion del ano** (decidido el 2026-12-29). El requerimiento habla de los dias
+    "restantes" sin decir de donde salen; mientras no se mida el avance del documento (entrega E7) se usan todos, sin columna por encargo. Por eso, editar ese parametro
+    si mueve el semaforo de los encargos activos, y la pantalla lo dice junto al campo.
 17. **Suplencias del socio** (`pt_suplencias`): solo un socio, en otro socio, por fechas (maximo 60 dias), con motivo y sin cruces.
     Vencen solas, las revoca quien delego y quedan en la bitacora de sus encargos abiertos. Se aplican al aprobar la emision
     (C-EMI), que llega con su entrega.

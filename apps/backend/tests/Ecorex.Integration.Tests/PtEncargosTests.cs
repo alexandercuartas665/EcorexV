@@ -273,14 +273,16 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         Assert.Empty((await e.Ficha(entregado)).OpcionPorAplicar);
         Assert.Empty((await e.Ficha(entregado)).CambiosTrasCierre);
 
-        // Recalcular no la aplica: hace falta el gerente, con motivo.
+        // Recalcular no la aplica: hace falta el gerente o el socio, con motivo.
         Assert.True((await e.Ger(activo, (s, v) => s.RecalcularAsync(activo, v))).Ok);
         Assert.True(await Documenta(activo));
         Assert.Contains("gerente", (await e.Doc(activo, (s, v) => s.AplicarOpcionAsync(activo, v, "x"))).Mensaje);
+        Assert.Contains((await e.Ficha(activo)).Bitacora, b => b.Texto.StartsWith("Intento de aplicar la opci\u00f3n"));
         Assert.Contains("motivo", (await e.Ger(activo, (s, v) => s.AplicarOpcionAsync(activo, v, " "))).Mensaje);
         Assert.Contains("borrador", (await e.Ger(borrador, (s, v) => s.AplicarOpcionAsync(borrador, v, "x"))).Mensaje);
         Assert.False((await e.Ger(entregado, (s, v) => s.AplicarOpcionAsync(entregado, v, "x"))).Ok);
-        var ok = await e.Ger(activo, (s, v) => s.AplicarOpcionAsync(activo, v, "Se adopta el criterio del a\u00f1o"));
+        var version = (await e.Ficha(activo)).Version;
+        var ok = await e.Como(e.Sofia, s => s.AplicarOpcionAsync(activo, version, "Se adopta el criterio del a\u00f1o")); // tambien puede el socio
         Assert.True(ok.Ok, ok.Mensaje);
         var f = await e.Ficha(activo);
         Assert.False(f.Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida);

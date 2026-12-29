@@ -50,11 +50,14 @@ public sealed partial class PtFormulariosService
                            orderby a.Numero, a.VersionArchivo
                            select new { A = a, Destino = d == null ? null : d.Encargo!.Codigo, De = o == null ? null : o.Encargo!.Codigo }).ToListAsync(ct);
         var enviados = q.EsCliente ? null : await ArchivosEnviadosAsync(e.Id, ct);
+        // La firma ve el salto de numero cuando el cliente cambio el archivo antes de enviar; solo se explica hacia atras, para no
+        // delatar un borrador que aun no llega.
+        bool Salto(PtArchivo a) => enviados is not null && filas.Where(y => y.A.Numero == a.Numero && y.A.VersionArchivo < a.VersionArchivo).MaxBy(y => y.A.VersionArchivo) is { } previa && !LoVeLaFirma(previa.A, enviados);
         return filas.Where(x => enviados is not null ? LoVeLaFirma(x.A, enviados) : x.A.Formulario is PtForm k && q.Abre(e.Id, k)).Select(x => new PtExpedienteDto(ArchivoDto(x.A, q.EsCliente), x.A.Formulario,
             x.A.Formulario is PtForm k && x.A.Campo is string c ? Lbl(ins.De(k), c) : null,
             x.A.MovidoAArchivoId is not null ? q.EsCliente ? "Retirado por la firma: era de otra entidad" : $"Movido a {x.Destino}" : null,
             x.De is not null ? q.EsCliente ? "Lo carg\u00f3 la firma desde otra entidad de su grupo" : $"Recibido de {x.De}" : null,
-            Trasladable(x.A) && q.Es(Gestion) && NoEditable(e) is null)).ToList();
+            Trasladable(x.A) && q.Es(Gestion) && NoEditable(e) is null) { SaltaVersiones = Salto(x.A) }).ToList();
     }
 
     private static bool Trasladable(PtArchivo a) => a.MovidoAArchivoId is null && a.Campo != CampoMatriz;

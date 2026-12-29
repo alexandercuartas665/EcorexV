@@ -8,7 +8,11 @@
   `/pt-equipo` (quien lleva cada encargo y suplencias del socio para aprobar la emision).
 - Semaforo en la grilla de encargos, en la ficha y en la cartera, con el mismo calculo. La grilla suma el indicador "Semaforo rojo" y
   la marca de color por fila, propia de cada persona.
-- **Por confirmar**: de donde salen los dias de elaboracion restantes. Hoy se usan los del ano completos.
+- **Decidido**: la holgura usa los dias de elaboracion del ano completos hasta que exista el avance del documento (E7); guardar ese dato
+  mueve enseguida el semaforo de los encargos activos y la pantalla lo dice.
+- La opcion de sujecion del ano la aplican el gerente o el socio; el intento de otro rol se rechaza y queda en la bitacora.
+- En el expediente, la firma ve "Versiones intermedias no enviadas" cuando el numero de version salta.
+- **Integracion a main en espera** hasta la validacion en pantalla de la coordinacion.
 - **Migracion** `AddPtSuplencias` (PostgreSQL y SQL Server): una tabla nueva, `pt_suplencias`.
 - **Pruebas**: 82 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.
 

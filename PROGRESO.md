@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - Marketing: publico por perfil en las promociones de Meta (ADR-0273)
+
+- "Promocionar" ahora deja elegir el perfil de quien ve el anuncio: intereses, cargos, industrias y comportamientos de
+  Meta (buscador). El anuncio llega a quien cumpla al menos uno, ademas de lugar, edad y genero.
+- Publicos guardados con nombre (ej. "Duenos de clinicas") para reusarlos; y "Sugerir con IA": se describe al cliente
+  ideal y la IA propone perfiles reales de Meta para elegir.
+- Rama `feat/marketing-anuncios-publico`. **Lleva migracion dual `AddMarketingAdAudiences`** (solo agrega una tabla).
+- Contexto: la primera promocion real (Reel AXON, 2026-12-29) salio con publico abierto; se finalizo sin gasto y se
+  recreo con Bogota, Medellin y Cali, 30 a 60 anos (maximo 3 USD).
+
 ## 2026-12-29 - ECOREX.desarrollo: v0.16.545, periodo y dias en los libros de indicadores (ADR-0158, ADR-0206)
 
 - Editor de widgets: al agrupar por una fecha se elige dia, semana, mes, trimestre o anio. Antes, abrir y guardar un widget

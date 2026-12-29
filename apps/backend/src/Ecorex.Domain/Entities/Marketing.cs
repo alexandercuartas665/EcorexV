@@ -652,6 +652,29 @@ public sealed class MarketingAdCampaign : TenantEntity, ISoftDeletable, IVersion
 }
 
 /// <summary>
+/// Publico guardado para promocionar (ADR-0273): lugar, edad, genero y perfiles de Meta (intereses, cargos,
+/// industrias) con un nombre, ej. "Duenos de clinicas", para reusarlo en cada promocion. Descripcion es el cliente
+/// ideal en palabras de la empresa (lo que se le paso a la IA). TENANT-SCOPED, borrado logico, concurrencia optimista.
+/// </summary>
+public sealed class MarketingAdAudience : TenantEntity, ISoftDeletable, IVersioned
+{
+    public string Nombre { get; set; } = string.Empty;
+
+    public string? Descripcion { get; set; }
+
+    /// <summary>Publico en JSON, mismo formato que <see cref="MarketingAdCampaign.Publico"/>. Ver MetaAdsRules.</summary>
+    public string Publico { get; set; } = "{}";
+
+    public string? CreatedByName { get; set; }
+
+    public long Version { get; set; }
+
+    public bool IsDeleted { get; set; }
+    public DateTimeOffset? DeletedAt { get; set; }
+    public Guid? DeletedByTenantUserId { get; set; }
+}
+
+/// <summary>
 /// Cifras de una promocion segun Meta (ADR-0265): una fila por campana, se actualiza en cada sincronizacion. Va
 /// aparte de <see cref="MarketingAdCampaign"/> para no chocar con su control de concurrencia.
 /// </summary>

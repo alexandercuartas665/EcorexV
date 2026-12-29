@@ -456,6 +456,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MarketingAdAccount> MarketingAdAccounts => Set<MarketingAdAccount>();
     public DbSet<MarketingAdCampaign> MarketingAdCampaigns => Set<MarketingAdCampaign>();
     public DbSet<MarketingAdStats> MarketingAdStats => Set<MarketingAdStats>();
+    public DbSet<MarketingAdAudience> MarketingAdAudiences => Set<MarketingAdAudience>();
     // ADR-0200 ola 3: cerebros plantilla de plataforma (Super Admin).
     public DbSet<BrainTemplate> BrainTemplates => Set<BrainTemplate>();
     public DbSet<BrainTemplateNote> BrainTemplateNotes => Set<BrainTemplateNote>();
@@ -4918,6 +4919,16 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.CostoPorResultado).HasPrecision(18, 4);
             b.Property(x => x.Error).HasMaxLength(500);
             b.HasIndex(x => x.AdCampaignId).IsUnique();
+        });
+        // ADR-0273: publicos guardados (perfiles de Meta) para reusar al promocionar.
+        modelBuilder.Entity<MarketingAdAudience>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(150).IsRequired();
+            b.Property(x => x.Descripcion).HasMaxLength(1000);
+            b.Property(x => x.Publico).HasMaxLength(4000).IsRequired();
+            b.Property(x => x.CreatedByName).HasMaxLength(150);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.Nombre });
         });
 
         modelBuilder.Entity<ImportProcess>(b =>

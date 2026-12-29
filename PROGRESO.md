@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.transferencia.dev: avance del F2 y correos de prueba (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- F2: llega al 100 % solo cuando los 40 riesgos estan calificados o marcados "No", y no se puede enviar con alguno sin responder.
+  Los 40 en "No" valen como completo.
+- Correos: fuera de produccion solo salen si la configuracion local trae una direccion de prueba, y todos van a ella.
+- **Pruebas**: 74 unitarias y 61 de integracion del modulo en PostgreSQL. Sin migraciones. No se ha enviado ningun correo.
+
 ## 2026-12-28 - ECOREX.transferencia.dev: portal del cliente, accesos y avisos (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - Entrega 4, bloque C: `/pt-portal` con Mis encargos (tres pasos), Entregables y Calendario (mes, semana, dia y lista), avisos de la

@@ -58,7 +58,7 @@ public sealed record PtFormContexto(string Cliente, string Nit, string? Activida
     private static string Num(decimal n) => n.ToString("0", CultureInfo.InvariantCulture);
 }
 
-public sealed record PtRiesgosResumen(int N, decimal Inherente, decimal Residual, string Familia, int Incompletos);
+public sealed record PtRiesgosResumen(int N, decimal Inherente, decimal Residual, string Familia, int Incompletos, int SinResponder);
 
 /// <summary>Validacion, visibilidad y calculos de los formularios de captura. Calculo puro: ni base de datos ni usuario.</summary>
 public static partial class PtFormReglas
@@ -193,7 +193,8 @@ public static partial class PtFormReglas
         if (c.Tipo == PtCampoTipo.Matriz)
         {
             var r = Resumen(d);
-            return r.Incompletos > 0 ? $"{r.Incompletos} riesgo(s) marcado(s) \"S\u00ed\" sin probabilidad o impacto" : r.N == 0 && c.Obligatorio ? "Califique al menos un riesgo que aplique" : null;
+            return r.Incompletos > 0 ? $"{r.Incompletos} riesgo(s) marcado(s) \"S\u00ed\" sin probabilidad o impacto"
+                : r.SinResponder > 0 && c.Obligatorio ? $"Falta calificar o marcar \"No\" en {r.SinResponder} de {PtFormCatalogo.Riesgos.Count} riesgos" : null;
         }
         if (Vacio(d, c))
         {
@@ -242,12 +243,21 @@ public static partial class PtFormReglas
 
     public static decimal Suma(JsonObject d, PtCampo c) => c.Suma100 is not string col ? 0 : Filas(d, c.Clave).Sum(f => Decimal(f.GetValueOrDefault(col)) ?? 0);
 
-    /// <summary>Porcentaje de obligatorios que ya lleno el cliente. Lo que trae el sistema no cuenta.</summary>
+    /// <summary>Porcentaje de obligatorios que ya lleno el cliente. Lo que trae el sistema no cuenta. La matriz de riesgos cuenta por
+    /// la parte resuelta: solo esta completa cuando cada riesgo quedo calificado o marcado "No".</summary>
     public static int Avance(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, PtBrechaEstado> brechas)
     {
         var pide = Visibles(def, d).Where(c => c.Tipo != PtCampoTipo.Calculo && !c.Previo && Obligatorio(def, d, c)).ToList();
-        var listos = pide.Count(c => !Vacio(d, c) || (brechas.TryGetValue(c.Clave, out var b) && b != PtBrechaEstado.Rechazada));
-        return pide.Count == 0 ? 100 : (int)Math.Round(listos * 100m / pide.Count, MidpointRounding.AwayFromZero);
+        var listos = pide.Sum(c => brechas.TryGetValue(c.Clave, out var b) && b != PtBrechaEstado.Rechazada ? 1m
+            : c.Tipo == PtCampoTipo.Matriz ? ParteResuelta(d) : Vacio(d, c) ? 0m : 1m);
+        if (pide.Count == 0 || listos == pide.Count) { return 100; }
+        return Math.Min(99, (int)Math.Round(listos * 100m / pide.Count, MidpointRounding.AwayFromZero));
+    }
+
+    private static decimal ParteResuelta(JsonObject d)
+    {
+        var r = Resumen(d);
+        return (PtFormCatalogo.Riesgos.Count - r.SinResponder - r.Incompletos) / (decimal)PtFormCatalogo.Riesgos.Count;
     }
 
     /// <summary>Campos que lleno el cliente: con cero, el formulario llego solo con el encabezado (RN-PT-40).</summary>
@@ -261,7 +271,8 @@ public static partial class PtFormReglas
         {
             case (PtForm.F2, "resumen"):
                 var r = Resumen(d);
-                return r.N == 0 ? "Sin riesgos calificados" : $"{r.N} riesgo(s) aplican \u00b7 inherente promedio {Uno(r.Inherente)} \u00b7 residual promedio {Uno(r.Residual)} \u00b7 familia con mayor residual: {r.Familia}";
+                var faltan = r.SinResponder == 0 ? "" : $" \u00b7 faltan {r.SinResponder} por responder";
+                return r.N == 0 ? "Sin riesgos calificados" + faltan : $"{r.N} riesgo(s) aplican \u00b7 inherente promedio {Uno(r.Inherente)} \u00b7 residual promedio {Uno(r.Residual)} \u00b7 familia con mayor residual: {r.Familia}{faltan}";
             case (PtForm.F4, "ratio118"):
                 return Relacion(d) is decimal n ? $"{n.ToString("0.00", Co)} a 1" : "Falta el patrimonio";
             case (PtForm.F6, "umbral"):
@@ -298,7 +309,8 @@ public static partial class PtFormReglas
         var ok = filas.Where(f => f.Calculo is not null).Select(f => (f.Familia, f.Calculo!.Value.Inherente, f.Calculo.Value.Residual)).ToList();
         decimal Prom(Func<(string Familia, int Inherente, decimal Residual), decimal> f) => ok.Count == 0 ? 0 : Math.Round(ok.Average(f), 1, MidpointRounding.AwayFromZero);
         return new PtRiesgosResumen(ok.Count, Prom(f => f.Inherente), Prom(f => f.Residual),
-            ok.GroupBy(f => f.Familia).OrderByDescending(g => g.Sum(f => f.Residual)).FirstOrDefault()?.Key ?? "-", filas.Count - ok.Count);
+            ok.GroupBy(f => f.Familia).OrderByDescending(g => g.Sum(f => f.Residual)).FirstOrDefault()?.Key ?? "-", filas.Count - ok.Count,
+            PtFormCatalogo.Riesgos.Count(r => (d["matriz"] as JsonObject)?[r.Id] is not JsonObject o || Texto(o, "aplica").Length == 0));
     }
 
     private static string Uno(decimal n) => n.ToString("0.0", Co);

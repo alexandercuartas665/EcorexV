@@ -73,7 +73,7 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 22. **Los avisos al cliente son una notificacion y un correo en bandeja** (`pt_correos`), escritos en la transaccion del cambio. El
     portal muestra solo los suyos; no usa la campana. El correo no lleva cifras, motivos ni observaciones (RN-PT-96).
 23. **El envio esta apagado por defecto** (`PreciosTransferencia:EnviarCorreos`). Con `PreciosTransferencia:CorreoPrueba` todo va a
-    esa direccion. Cada correo sale una vez y lo que tenga mas de 24 horas no sale. Si el proceso se corta durante un envio, ese
+    esa direccion; fuera de produccion, sin esa direccion no sale nada. Cada correo sale una vez y lo que tenga mas de 24 horas no sale. Si el proceso se corta durante un envio, ese
     correo queda en Enviando y no se repite.
 24. **El calendario del cliente muestra fechas de ley y la solicitud de informacion.** La fecha limite de insumos va en su encargo y
     en el calendario de la firma, no en el del cliente.

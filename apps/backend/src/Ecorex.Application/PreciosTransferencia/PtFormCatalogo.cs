@@ -134,7 +134,7 @@ public static class PtFormCatalogo
             new("13", "Matriz de calificaci\u00f3n de riesgos", "2.5"),
         ],
         [
-            new("13", "matriz", "Califique cada riesgo que aplica: probabilidad (1-5), impacto (1-5) y control", PtCampoTipo.Matriz) { Ancho = 6, Obligatorio = true, Ayuda = "Inherente = probabilidad \u00d7 impacto. Residual = inherente \u00d7 factor del control (Ninguno 1, Parcial 0,6, Fuerte 0,3). Un riesgo marcado \"S\u00ed\" sin probabilidad o impacto no deja enviar." },
+            new("13", "matriz", "Responda cada riesgo: si aplica, probabilidad (1-5), impacto (1-5) y control; si no, marque \"No\"", PtCampoTipo.Matriz) { Ancho = 6, Obligatorio = true, Ayuda = "Inherente = probabilidad \u00d7 impacto. Residual = inherente \u00d7 factor del control (Ninguno 1, Parcial 0,6, Fuerte 0,3). Un riesgo sin responder, o marcado \"S\u00ed\" sin probabilidad o impacto, no deja enviar." },
             new("13", "resumen", "Resumen de la calificaci\u00f3n", PtCampoTipo.Calculo) { Ancho = 6 },
         ]),
         new(PtForm.F3, "F3 \u00b7 Competencia y mercado", "Mercado, ciclo de vida, competidores, segmentos y factores que fijan el precio.",

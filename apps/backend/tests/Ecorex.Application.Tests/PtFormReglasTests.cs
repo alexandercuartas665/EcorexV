@@ -40,6 +40,38 @@ public sealed class PtFormReglasTests
         Assert.Contains("1 riesgo(s)", Errores(PtForm.F2, d)["matriz"]);
     }
 
+    /// <summary>El F2 llega al 100 % solo con cada riesgo calificado o marcado "No" (decision del 2026-12-28).</summary>
+    [Fact]
+    public void Riesgos_AvanceSoloCompletoConTodosRespondidos()
+    {
+        var def = PtFormCatalogo.De(PtForm.F2);
+        var d = Ejemplo(PtForm.F2);
+        var m = (JsonObject)d["matriz"]!;
+        int Avance() => PtFormReglas.Avance(def, d, SinBrechas);
+
+        m.Remove("MER1");
+        Assert.Equal(98, Avance()); // 39 de 40
+        Assert.Contains("1 de 40", Errores(PtForm.F2, d)["matriz"]);
+        m["MER1"] = new JsonObject { ["aplica"] = PtFormCatalogo.Si, ["prob"] = "3" };
+        Assert.Equal(98, Avance()); // sin impacto no esta calificado
+        m["MER1"] = new JsonObject { ["aplica"] = PtFormCatalogo.No };
+        Assert.Equal(100, Avance());
+        Assert.Empty(Errores(PtForm.F2, d));
+
+        d["matriz"] = new JsonObject { ["MER1"] = new JsonObject { ["aplica"] = PtFormCatalogo.Si, ["prob"] = "3", ["imp"] = "2" } };
+        Assert.Equal(3, Avance()); // la regla anterior daba 100
+        Assert.Contains("39 de 40", Errores(PtForm.F2, d)["matriz"]);
+    }
+
+    [Theory]
+    [InlineData(true, null, false, false)]
+    [InlineData(true, " ", false, false)]
+    [InlineData(true, "prueba@ejemplo.test", false, true)]
+    [InlineData(false, "prueba@ejemplo.test", false, false)]
+    [InlineData(true, null, true, true)]
+    public void Correos_FueraDeProduccionSoloSalenConDireccionDePrueba(bool enviar, string? prueba, bool produccion, bool sale)
+        => Assert.Equal(sale, PtCorreoOpciones.De(enviar, prueba, produccion).Enviar);
+
     [Fact]
     public void Tasas_Sumas_YDigito()
     {

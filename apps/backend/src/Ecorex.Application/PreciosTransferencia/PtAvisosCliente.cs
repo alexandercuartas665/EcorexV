@@ -53,7 +53,15 @@ internal static class PtAvisosCliente
 /// Envio de los correos al cliente. Apagado por defecto: mientras <paramref name="Enviar"/> sea false se escriben en la bandeja y no
 /// sale ninguno. Con <paramref name="Prueba"/> todos van a esa direccion y no a la del cliente.
 /// </summary>
-public sealed record PtCorreoOpciones(bool Enviar = false, string? Prueba = null);
+public sealed record PtCorreoOpciones(bool Enviar = false, string? Prueba = null)
+{
+    /// <summary>Fuera de produccion no se escribe a un cliente: sin direccion de prueba, el correo solo queda en la bandeja.</summary>
+    public static PtCorreoOpciones De(bool enviar, string? prueba, bool produccion)
+    {
+        var p = string.IsNullOrWhiteSpace(prueba) ? null : prueba.Trim();
+        return new(enviar && (produccion || p is not null), p);
+    }
+}
 
 public interface IPtCorreos
 {

@@ -433,7 +433,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
             var lookup = new DataLookupService(ctx, new DataContainerService(ctx, t));
             var terceros = new TerceroService(ctx, fixture.CreateFactory(tenant), t, new DirectoryVariantService(ctx, t), lookup, new TerceroDefaultsService(ctx, lookup));
             var reloj = new PtReloj(new Reloj(Hoy), []);
-            var par = new PtParametrosService(ctx, t, new Reloj(Hoy));
+            var par = new PtParametrosService(ctx, t, new PtReloj(new Reloj(Hoy), []));
             var enc = new PtEncargosService(ctx, t, par, terceros, reloj, Disparador(ctx, t, reloj));
             return await f(par, enc, new PtEjemplos(ctx, t, terceros, enc, reloj, new PtKitService(ctx, t, par), Archivos));
         }
@@ -451,7 +451,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         {
             await using var ctx = fixture.CreateContext(tenant);
             var t = new Ctx(tenant, u.PlatformUserId);
-            return await new PtKitService(ctx, t, new PtParametrosService(ctx, t, new Reloj(Hoy))).InstalarAsync();
+            return await new PtKitService(ctx, t, new PtParametrosService(ctx, t, new PtReloj(new Reloj(Hoy), []))).InstalarAsync();
         }
 
         /// <summary>Lo que corre el proceso automatico: sin usuario.</summary>

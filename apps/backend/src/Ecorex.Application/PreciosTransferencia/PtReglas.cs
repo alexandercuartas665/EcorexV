@@ -74,7 +74,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public int DiasElaboracion { get; init; } = PtCatalogo.DiasElaboracionBase;
 
     /// <summary>
-    /// Topes para calcular un encargo: el borrador usa la opcion del ano; el activado conserva la suya hasta que el gerente aplique la nueva.
+    /// Topes para calcular un encargo: el borrador usa la opcion del ano; el activado conserva la suya hasta que el gerente o el socio aplique la nueva.
     /// </summary>
     public PtTopes TopesDe(PtEncargo e) => e.Estado == PtEncargoEstado.Borrador ? Topes
         : Topes with { Criterio = new(e.JncSoloTopeJnc ?? false, e.NoReflejadasJncObligan ?? false) };

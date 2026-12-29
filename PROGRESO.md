@@ -17,6 +17,10 @@
   prestamos daba 100 %); sin notas internas en lo que lee el cliente; el nombre de la compania sale a todas las personas del portal; los
   avisos del portal usan el reloj del modulo; el envio incompleto dice cuantos riesgos faltan; titulo de la pestana; hora en la bitacora;
   "Parametros del ano gravable" con tildes en el menu. La miga de pan esta en MainLayout: queda pedida a ECOREX.desarrollo.
+- **Segunda pasada**: Parametros usa el reloj del modulo (antes el real) y sus cambios se listan por orden de registro; el texto de las
+  opciones de sujecion dice "el gerente o el socio". La tarea del tablero lleva el enlace a los formularios del encargo en su bitacora
+  (sale como enlace desde el detalle de la tarea, sin tocar ese modulo); las tareas creadas antes de ese cambio no lo tienen.
+  El invitado externo ya no ve Entregables (decision del 29-dic): ni la pestana ni sus botones; los demas roles del cliente si.
 - **Verificar con asesor**: en que casos exige el art. 118-1 ET la certificacion de la entidad acreedora (F4, bloque 10).
 - **Migracion** `AddPtSuplencias` (PostgreSQL y SQL Server): una tabla nueva, `pt_suplencias`.
 - **Pruebas**: 82 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.

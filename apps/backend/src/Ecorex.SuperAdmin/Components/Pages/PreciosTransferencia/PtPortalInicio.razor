@@ -60,7 +60,7 @@
                 }
             </div>
             @if (i.Expediente.Count > 0) { <details class="p-arch"><summary>Archivos que su empresa ha enviado (@i.Expediente.Count)</summary><PtExpediente Archivos="i.Expediente" Cliente="true" /></details> }</div></div>
-        <div class="p-step lock"><span class="p-num">2</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">La firma los publica aqu&iacute; cuando termine el an&aacute;lisis.</div></div><button class="btn btn-sm btn-ghost" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("eye")Ver el paso</button></div>
+        <div class="p-step lock"><span class="p-num">2</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">La firma los publica aqu&iacute; cuando termine el an&aacute;lisis.</div></div>@if (e.VeEntregables) { <button class="btn btn-sm btn-ghost" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("eye")Ver el paso</button> }</div>
         <div class="p-step lock"><span class="p-num">3</span><div><div class="p-t">Confirme la presentaci&oacute;n</div><div class="p-s">Se habilita cuando la firma apruebe el informe.</div></div></div>
     </div>
 }
@@ -72,7 +72,7 @@
         var i = e.Insumos;
         var ver = _presentado == i.EncargoId;
         <div class="pcard pcard-min" data-penc="@i.Codigo" id="penc-@i.EncargoId" @key="i.EncargoId"><div class="pcard-h"><h3>Precios de transferencia &middot; a&ntilde;o gravable @i.AnioGravable</h3>@Empresa(e)<span class="pill t-green">Presentado</span><span class="sp"></span>
-            <button class="btn btn-sm" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("download")Ver entregables</button>
+            @if (e.VeEntregables) { <button class="btn btn-sm" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("download")Ver entregables</button> }
             <button class="btn btn-sm" id="ps-@i.Codigo-3" aria-expanded="@(ver ? "true" : "false")" @onclick="() => _presentado = ver ? null : i.EncargoId">@MttoSvg.I("check")Ver presentaciones</button></div>
             @if (ver) { foreach (var o in e.Obligaciones) { <div class="obl-row" data-obl="@o.Obligacion"><span>@o.Nombre</span><span class="sp"></span><span class="src">venc&iacute;a el @PtFmt.Fecha(o.Vence)</span><span class="pill @(o.Lista ? "t-green" : "t-slate")">@o.Estado</span></div> } }</div>
     }

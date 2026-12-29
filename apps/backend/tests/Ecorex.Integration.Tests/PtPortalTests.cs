@@ -126,13 +126,18 @@ public sealed partial class PtEncargosTests_Postgres
             await ctx.SaveChangesAsync();
         }
 
+        // Entregables: los ve el administrador y el colaborador; el invitado externo no.
+        Assert.True((await e.Form(mario, s => s.PortalAsync())).ConEntregables);
+        Assert.True((await e.Form(paula, s => s.PortalAsync())).ConEntregables);
+
         // El externo vencido se queda por fuera hasta que el administrador lo renueve.
         Assert.Empty((await e.Form(helga, s => s.PortalAsync())).Encargos);
         var h = (await e.Form(mario, s => s.AccesosAsync(id))).Single(a => a.Vencido);
         Assert.Contains("Solo el administrador", (await e.Form(e.Gerente, s => s.RenovarAccesoAsync(h.Id, e.Hoy.AddDays(5)))).Mensaje);
         Assert.Contains("posterior a hoy", (await e.Form(mario, s => s.RenovarAccesoAsync(h.Id, e.Hoy))).Mensaje);
         Assert.True((await e.Form(mario, s => s.RenovarAccesoAsync(h.Id, new DateOnly(2026, 9, 30)))).Ok);
-        Assert.Single((await e.Form(helga, s => s.PortalAsync())).Encargos);
+        Assert.False(Assert.Single((await e.Form(helga, s => s.PortalAsync())).Encargos).VeEntregables);
+        Assert.False((await e.Form(helga, s => s.PortalAsync())).ConEntregables);
         await using (var ctx = _fixture.CreateContext(e.Tenant))
         {
             Assert.Equal(new DateTimeOffset(2026, 10, 1, 5, 0, 0, TimeSpan.Zero), (await ctx.TenantUsers.SingleAsync(u => u.Id == helga.TenantUserId)).AccessExpiresAt);

@@ -17,15 +17,15 @@
     else
     {
         <div class="f-tabs pt-menu" id="portal-menu" role="tablist">
-            @foreach (var (k, nombre, icono) in Menu) { <button class="f-tab @(_v == k ? "on" : null)" role="tab" aria-selected="@(_v == k ? "true" : "false")" id="pm-@k" @onclick="() => Ir(k)">@MttoSvg.I(icono)@nombre</button> }
+            @foreach (var (k, nombre, icono) in Menu.Where(m => m.K != Entregables || p.ConEntregables)) { <button class="f-tab @(_v == k ? "on" : null)" role="tab" aria-selected="@(_v == k ? "true" : "false")" id="pm-@k" @onclick="() => Ir(k)">@MttoSvg.I(icono)@nombre</button> }
         </div>
         <PtAviso Texto="@Aviso" Ok="AvisoOk" Cerrar="() => Aviso = null" />
         @if (p.Encargos.Count == 0) { <div class="note" id="portal-vacio">@MttoSvg.I("alert")<div>No tiene encargos para ver: su acceso puede haber vencido o a&uacute;n no le han asignado formularios. Escriba al administrador de su empresa o al gerente de su encargo en la firma.</div></div> }
         else if (_v == Calendario) { <PtPortalCalendario D="p" Abrir="VerEncargo" /> }
-        else if (_v == Entregables)
+        else if (_v == Entregables && p.ConEntregables)
         {
             <div class="note blue" style="margin-bottom:14px">@MttoSvg.I("download")<div>La firma todav&iacute;a no ha publicado entregables. Cada descarga usa un enlace temporal de 15 minutos y queda registrada.</div></div>
-            @foreach (var e in p.EnCurso.Concat(p.Anteriores))
+            @foreach (var e in p.EnCurso.Concat(p.Anteriores).Where(e => e.VeEntregables))
             {
                 <div class="pcard" data-cent="@e.Insumos.Codigo" @key="e.Insumos.EncargoId"><div class="pcard-h"><h3>@e.Titulo</h3>@Empresa(e)<span class="sp"></span><span class="pill t-slate">A&uacute;n no publicado</span></div>
                     <div class="muted" style="font-size:12.5px">@(e.Cerrado ? "La firma a\u00fan no ha publicado aqu\u00ed los archivos de ese a\u00f1o." : "Aparecen aqu\u00ed cuando la firma termine el an\u00e1lisis y publique el informe y los archivos para presentar.")</div>

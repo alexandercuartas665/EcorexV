@@ -196,7 +196,7 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         var otra = await SeedTenantAsync("PT Empresa B");
         var u = await SeedUserAsync(otra, "Otro", TenantRole.Admin);
         await using var ctx = _fixture.CreateContext(otra);
-        var s = new PtParametrosService(ctx, new Ctx(otra, u.PlatformUserId), new Reloj());
+        var s = new PtParametrosService(ctx, new Ctx(otra, u.PlatformUserId), new PtReloj(new Reloj(), []));
         Assert.Empty(await s.ListarAsync());
         Assert.Single(await s.MiembrosAsync());
         Assert.False((await s.AsignarRolAsync(a.Laura.TenantUserId, PtRol.Calidad)).Ok);
@@ -214,7 +214,7 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         public async Task<T> Como<T>(Usuario u, Func<IPtParametrosService, Task<T>> f)
         {
             await using var ctx = Fixture.CreateContext(Tenant);
-            return await f(new PtParametrosService(ctx, new Ctx(Tenant, u.PlatformUserId), new Reloj()));
+            return await f(new PtParametrosService(ctx, new Ctx(Tenant, u.PlatformUserId), new PtReloj(new Reloj(), [])));
         }
 
         public Task<PtAnioDto> Anio(int ag) => Como(Laura, async s => (await s.ListarAsync()).Single(a => a.AnioGravable == ag));

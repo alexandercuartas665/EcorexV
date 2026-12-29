@@ -52,13 +52,13 @@ public sealed class PtParametrosService : IPtParametrosService
 
     private readonly IApplicationDbContext _db;
     private readonly ITenantContext _tenant;
-    private readonly TimeProvider _clock;
+    private readonly IPtReloj _reloj;
 
-    public PtParametrosService(IApplicationDbContext db, ITenantContext tenant, TimeProvider clock)
+    public PtParametrosService(IApplicationDbContext db, ITenantContext tenant, IPtReloj reloj)
     {
         _db = db;
         _tenant = tenant;
-        _clock = clock;
+        _reloj = reloj;
     }
 
     // ============================================== Personas ==============================================
@@ -118,7 +118,7 @@ public sealed class PtParametrosService : IPtParametrosService
 
     private static PtAnioDto ToDto(PtParametroAnio p, IEnumerable<PtParametroCambio> cambios, PtParametroReapertura? reap)
     {
-        var log = cambios.OrderByDescending(c => c.Fecha).ThenByDescending(c => c.Id).ToList();
+        var log = cambios.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id).ToList();
         var fuentes = p.Fuentes.ToDictionary(f => f.Bloque);
         var festivos = p.Festivos.Select(f => f.Fecha).ToHashSet();
         string FuenteDe(PtCifraDef d) => d.Bloque is PtBloque b ? fuentes.GetValueOrDefault(b)?.Fuente ?? string.Empty
@@ -340,7 +340,7 @@ public sealed class PtParametrosService : IPtParametrosService
         p.Estado = PtParametroEstado.Aprobado;
         p.AprobadoPor = yo.Nombre;
         p.AprobadoPorUserId = yo.UserId;
-        p.AprobadoEn = _clock.GetUtcNow();
+        p.AprobadoEn = _reloj.Ahora();
         if (reap is not null) { reap.Estado = PtReaperturaEstado.Cerrada; reap.CerradaEn = p.AprobadoEn; }
         await RecalcularEncargosAsync(p, yo, ct);
         Anotar(p, yo, reap is null ? "Par\u00e1metros aprobados" : $"Aprobado tras reapertura ({reap.FuenteCambio})", edicion: false);
@@ -364,7 +364,7 @@ public sealed class PtParametrosService : IPtParametrosService
             Motivo = m,
             PedidaPorUserId = yo.UserId,
             PedidaPor = yo.Nombre,
-            PedidaEn = _clock.GetUtcNow(),
+            PedidaEn = _reloj.Ahora(),
         });
         Anotar(p, yo, "Reapertura pedida: " + m, edicion: false);
         return await GuardarAsync("Reapertura pedida al socio", ct);
@@ -381,7 +381,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (reap.PedidaPorUserId == yo.UserId) { return PtResult.Mal("Segregaci\u00f3n: quien pidi\u00f3 la reapertura no puede aprobarla"); }
         reap.Estado = PtReaperturaEstado.Abierta;
         reap.AutorizadaPor = yo.Nombre;
-        reap.AutorizadaEn = _clock.GetUtcNow();
+        reap.AutorizadaEn = _reloj.Ahora();
         p.Estado = PtParametroEstado.Borrador;
         p.Ciclo++;
         p.AprobadoPor = null;
@@ -415,7 +415,7 @@ public sealed class PtParametrosService : IPtParametrosService
         var reap = await ReaperturaVigenteAsync(p.Id, ct);
         if (reap is { Estado: PtReaperturaEstado.Abierta })
         {
-            reap.ImpactoVistoEn = _clock.GetUtcNow();
+            reap.ImpactoVistoEn = _reloj.Ahora();
             await _db.SaveChangesAsync(ct);
         }
         return new PtImpactoDto(ag, await ImpactoAsync(ag, ct));
@@ -444,7 +444,7 @@ public sealed class PtParametrosService : IPtParametrosService
     private async Task RecalcularEncargosAsync(PtParametroAnio p, PtYoDto yo, CancellationToken ct)
     {
         var reglas = PtReglas.De(p);
-        var ahora = _clock.GetUtcNow();
+        var ahora = _reloj.Ahora();
         var abiertos = (await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(x => x.AnioGravable == p.AnioGravable), ct)).Where(e => !Terminado(e)).ToList();
         foreach (var e in abiertos)
         {
@@ -452,7 +452,7 @@ public sealed class PtParametrosService : IPtParametrosService
             foreach (var t in PtRecalculo.Aplicar(_db, e, e.Cliente!.Nit, reglas, ahora)) { PtRecalculo.Anotar(_db, e, yo, ahora, $"Par\u00e1metros del AG {p.AnioGravable} aprobados. {t}"); }
             if (PtRecalculo.OpcionPorAplicar(e, reglas) is { Count: > 0 } opcion)
             {
-                PtRecalculo.Anotar(_db, e, yo, ahora, $"El AG {p.AnioGravable} tiene otra opci\u00f3n de sujeci\u00f3n y este encargo conserva la suya hasta que el gerente la aplique. {string.Join("; ", opcion)}");
+                PtRecalculo.Anotar(_db, e, yo, ahora, $"El AG {p.AnioGravable} tiene otra opci\u00f3n de sujeci\u00f3n y este encargo conserva la suya hasta que el gerente o el socio la aplique. {string.Join("; ", opcion)}");
                 if (e.GerenteId is Guid ger) { _db.Notifications.Add(PtTareas.Aviso(e, ger, $"{e.Codigo}: opci\u00f3n de sujeci\u00f3n por aplicar", $"Los par\u00e1metros del AG {p.AnioGravable} cambiaron una opci\u00f3n de sujeci\u00f3n. Revise el efecto en el resumen del encargo y decida si la aplica.")); }
             }
             if (Vence(e) is not DateOnly v || antes == v || e.Estado == PtEncargoEstado.Borrador) { continue; }
@@ -525,7 +525,7 @@ public sealed class PtParametrosService : IPtParametrosService
 
     private void Anotar(PtParametroAnio p, PtYoDto yo, string texto, bool edicion = true)
     {
-        var ahora = _clock.GetUtcNow();
+        var ahora = _reloj.Ahora();
         // Tocar la fila del ano aunque solo cambien festivos, tarifas o fuentes: el UPDATE compara la Version leida y
         // rechaza a quien guardo sobre una vieja. No se usa la hora: dos cambios con la misma hora no marcarian la fila.
         p.Version++;
@@ -562,11 +562,7 @@ public sealed class PtParametrosService : IPtParametrosService
         _ => "alguien sin rol en Precios de Transferencia",
     };
 
-    private DateOnly Hoy()
-    {
-        try { return DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(_clock.GetUtcNow(), "America/Bogota").DateTime); }
-        catch (TimeZoneNotFoundException) { return DateOnly.FromDateTime(_clock.GetUtcNow().UtcDateTime.AddHours(-5)); }
-    }
+    private DateOnly Hoy() => _reloj.Hoy();
 
     private static string? Clip(string? s, int max)
     {

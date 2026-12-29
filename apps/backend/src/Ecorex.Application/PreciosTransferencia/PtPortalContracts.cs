@@ -9,6 +9,8 @@ public sealed record PtPortalDto(string Nombre, DateOnly Hoy, IReadOnlyList<PtPo
     public IEnumerable<PtPortalEncargoDto> Anteriores => Encargos.Where(e => e.Cerrado);
     /// <summary>Hay encargos de mas de una empresa del grupo.</summary>
     public bool VariasEmpresas => Encargos.Select(e => e.Insumos.Cliente).Distinct().Count() > 1;
+    /// <summary>El invitado externo no ve la pestana de entregables.</summary>
+    public bool ConEntregables => Encargos.Any(e => e.VeEntregables);
     public IReadOnlyList<PtPortalEventoDto> Eventos { get; init; } = [];
 }
 
@@ -17,6 +19,7 @@ public sealed record PtPortalDto(string Nombre, DateOnly Hoy, IReadOnlyList<PtPo
 public sealed record PtPortalEncargoDto(PtInsumosDto Insumos, PtAccesoRol Rol, DateOnly? AccesoHasta, IReadOnlyList<PtPortalObligacionDto> Obligaciones, DateOnly? Solicitud, string? MotivoLimite)
 {
     public bool Cerrado => PtEncargoTextos.SoloLectura(Insumos.Estado);
+    public bool VeEntregables => Rol != PtAccesoRol.Externo;
     public string Titulo => $"A\u00f1o gravable {Insumos.AnioGravable}";
     /// <summary>La primera obligacion sin presentar.</summary>
     public PtPortalObligacionDto? Proxima => Obligaciones.Where(o => !o.Lista).MinBy(o => o.Vence);

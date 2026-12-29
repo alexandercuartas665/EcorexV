@@ -1,3 +1,4 @@
+using Ecorex.Application.Auth;
 using Ecorex.Application.Common;
 using Ecorex.Application.Common.Auth;
 using Ecorex.Domain.Entities;
@@ -12,21 +13,25 @@ public sealed class TenantUserService : ITenantUserService
     private readonly ITenantContext _tenantContext;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IAuditWriter _audit;
+    private readonly ExternalPortalRegistry _portals;
 
     public TenantUserService(
         IApplicationDbContext db,
         ITenantContext tenantContext,
         IPasswordHasher passwordHasher,
-        IAuditWriter audit)
+        IAuditWriter audit,
+        ExternalPortalRegistry portals)
     {
         _db = db;
         _tenantContext = tenantContext;
         _passwordHasher = passwordHasher;
         _audit = audit;
+        _portals = portals;
     }
 
-    public Task<IReadOnlyList<TenantUserDto>> ListAsync(CancellationToken cancellationToken = default) =>
-        ListAsync(includeRemoved: false, cancellationToken);
+    // Lista de los selectores de responsable: sin usuarios externos (ADR-0270), que no atienden tareas de la empresa.
+    public async Task<IReadOnlyList<TenantUserDto>> ListAsync(CancellationToken cancellationToken = default) =>
+        (await ListAsync(includeRemoved: false, cancellationToken)).Where(u => u.ExternalPortal is null).ToList();
 
     public async Task<string?> ResolveDisplayNameAsync(Guid platformUserId, CancellationToken cancellationToken = default)
         => await _db.PlatformUsers.AsNoTracking().IgnoreQueryFilters()
@@ -57,12 +62,14 @@ public sealed class TenantUserService : ITenantUserService
             query = query.Where(u => u.Status != PlatformUserStatus.Removed);
         }
 
-        return await query
+        var rows = await query
             .OrderBy(u => u.Email)
             .Join(_db.PlatformUsers.AsNoTracking(),
                 tu => tu.PlatformUserId, pu => pu.Id,
-                (tu, pu) => new TenantUserDto(tu.Id, tu.PlatformUserId, tu.Email, tu.TenantRole, tu.Status, pu.DisplayName, tu.Phone))
+                (tu, pu) => new { User = tu, pu.DisplayName })
             .ToListAsync(cancellationToken);
+        var zone = rows.Any(r => r.User.AccessExpiresAt is not null) ? await TenantZoneAsync(cancellationToken) : null;
+        return rows.Select(r => Map(r.User, r.DisplayName, zone)).ToList();
     }
 
     public async Task<TenantUserDto?> InviteAsync(InviteTenantUserRequest request, Guid actorUserId, CancellationToken cancellationToken = default)
@@ -73,6 +80,12 @@ public sealed class TenantUserService : ITenantUserService
         }
 
         await RequireAdminForAsync(request.Role, request.Role, actorUserId, cancellationToken);
+        if (request.ExternalPortal is not null)
+        {
+            await RequireAdminAsync(actorUserId, cancellationToken);
+            RequirePortal(request.ExternalPortal);
+            if (TenantRoleKind.IsAdmin(request.Role)) { throw new TenantUserDeniedException(ExternalAdminError); }
+        }
 
         var email = request.Email.Trim().ToLowerInvariant();
 
@@ -105,17 +118,58 @@ public sealed class TenantUserService : ITenantUserService
             Email = email,
             TenantRole = request.Role,
             Status = PlatformUserStatus.Active,
-            Phone = NormalizePhone(request.Phone)
+            Phone = NormalizePhone(request.Phone),
+            ExternalPortal = request.ExternalPortal
         };
+        TimeZoneInfo? zone = null;
+        if (request.ExternalPortal is not null)
+        {
+            if (platformUser.PlatformRole is not null) { throw new TenantUserDeniedException(ExternalOperatorError); }
+            if (request.AccessLastDay is DateOnly lastDay)
+            {
+                zone = await TenantZoneAsync(cancellationToken);
+                tenantUser.AccessExpiresAt = ExternalAccessRules.ExpiryFor(lastDay, zone);
+            }
+        }
         _db.TenantUsers.Add(tenantUser);
 
         _audit.Write(actorUserId, "tenant-user.invite", nameof(TenantUser), tenantUser.Id,
             previousValue: null,
-            newValue: new { email, request.Role },
+            newValue: new { email, request.Role, request.ExternalPortal, request.AccessLastDay },
             tenantId: tenantId);
 
         await _db.SaveChangesAsync(cancellationToken);
-        return Map(tenantUser);
+        return Map(tenantUser, zone: zone);
+    }
+
+    public async Task<TenantUserDto?> SetExternalAccessAsync(Guid tenantUserId, string? portalKey, DateOnly? lastDay, Guid actorUserId, CancellationToken cancellationToken = default)
+    {
+        await RequireAdminAsync(actorUserId, cancellationToken);
+        var tenantUser = await _db.TenantUsers.Include(tu => tu.PlatformUser)
+            .FirstOrDefaultAsync(tu => tu.Id == tenantUserId, cancellationToken);
+        if (tenantUser is null) { return null; }
+
+        if (portalKey is not null)
+        {
+            // Un portal que dejo de existir se puede conservar (no da acceso), pero no elegir de nuevo.
+            if (portalKey != tenantUser.ExternalPortal) { RequirePortal(portalKey); }
+            if (TenantRoleKind.IsAdmin(tenantUser.TenantRole)) { throw new TenantUserDeniedException(ExternalAdminError); }
+            if (tenantUser.PlatformUser?.PlatformRole is not null) { throw new TenantUserDeniedException(ExternalOperatorError); }
+        }
+
+        var zone = await TenantZoneAsync(cancellationToken);
+        DateTimeOffset? expiresAt = portalKey is not null && lastDay is DateOnly day ? ExternalAccessRules.ExpiryFor(day, zone) : null;
+        if (tenantUser.ExternalPortal != portalKey || tenantUser.AccessExpiresAt != expiresAt)
+        {
+            _audit.Write(actorUserId, "tenant-user.set-external-access", nameof(TenantUser), tenantUser.Id,
+                previousValue: new { tenantUser.ExternalPortal, tenantUser.AccessExpiresAt },
+                newValue: new { ExternalPortal = portalKey, AccessExpiresAt = expiresAt },
+                tenantId: tenantUser.TenantId);
+            tenantUser.ExternalPortal = portalKey;
+            tenantUser.AccessExpiresAt = expiresAt;
+            await _db.SaveChangesAsync(cancellationToken);
+        }
+        return Map(tenantUser, tenantUser.PlatformUser?.DisplayName, zone);
     }
 
     public async Task<TenantUserDto?> ChangeRoleAsync(Guid tenantUserId, TenantRole role, Guid actorUserId, CancellationToken cancellationToken = default)
@@ -129,6 +183,7 @@ public sealed class TenantUserService : ITenantUserService
         var previous = tenantUser.TenantRole;
         if (previous != role)
         {
+            if (tenantUser.ExternalPortal is not null && TenantRoleKind.IsAdmin(role)) { throw new TenantUserDeniedException(ExternalAdminError); }
             await RequireAdminForAsync(previous, role, actorUserId, cancellationToken);
             tenantUser.TenantRole = role;
             _audit.Write(actorUserId, "tenant-user.change-role", nameof(TenantUser), tenantUser.Id,
@@ -357,7 +412,11 @@ public sealed class TenantUserService : ITenantUserService
     private async Task RequireAdminForAsync(TenantRole current, TenantRole next, Guid actorUserId, CancellationToken cancellationToken)
     {
         if (!TenantRoleKind.IsAdmin(current) && !TenantRoleKind.IsAdmin(next)) { return; }
+        await RequireAdminAsync(actorUserId, cancellationToken);
+    }
 
+    private async Task RequireAdminAsync(Guid actorUserId, CancellationToken cancellationToken)
+    {
         var platformUserId = _tenantContext.UserId ?? actorUserId;
         var allowed = platformUserId != Guid.Empty
             && (await _db.TenantUsers.AsNoTracking().AnyAsync(tu => tu.PlatformUserId == platformUserId
@@ -371,8 +430,29 @@ public sealed class TenantUserService : ITenantUserService
         }
     }
 
-    private static TenantUserDto Map(TenantUser u, string? displayName = null) =>
-        new(u.Id, u.PlatformUserId, u.Email, u.TenantRole, u.Status, displayName, u.Phone);
+    private const string ExternalAdminError = "Un administrador no puede ser usuario externo. Primero cambiale el rol.";
+    private const string ExternalOperatorError = "Un operador de la plataforma no puede ser usuario externo.";
+
+    private void RequirePortal(string key)
+    {
+        if (_portals.Find(key) is null) { throw new TenantUserDeniedException("Ese portal externo no existe."); }
+    }
+
+    private async Task<TimeZoneInfo> TenantZoneAsync(CancellationToken cancellationToken)
+    {
+        var id = _tenantContext.TenantId is Guid tenantId
+            ? await _db.Tenants.AsNoTracking().Where(t => t.Id == tenantId).Select(t => t.TimeZoneId).FirstOrDefaultAsync(cancellationToken)
+            : null;
+        try { return TimeZoneInfo.FindSystemTimeZoneById(string.IsNullOrWhiteSpace(id) ? "America/Bogota" : id); }
+        catch (Exception ex) when (ex is TimeZoneNotFoundException or InvalidTimeZoneException)
+        {
+            return TimeZoneInfo.CreateCustomTimeZone("COT", TimeSpan.FromHours(-5), "COT", "COT");
+        }
+    }
+
+    private static TenantUserDto Map(TenantUser u, string? displayName = null, TimeZoneInfo? zone = null) =>
+        new(u.Id, u.PlatformUserId, u.Email, u.TenantRole, u.Status, displayName, u.Phone, u.ExternalPortal,
+            u.AccessExpiresAt is DateTimeOffset end && zone is not null ? ExternalAccessRules.LastDayOf(end, zone) : null);
 
     /// <summary>
     /// Limpia el telefono para WhatsApp: recorta y descarta separadores comunes (espacios, guiones,

@@ -106,6 +106,10 @@ public sealed class PersonalAccessTokenService : IPersonalAccessTokenService
         {
             throw new InvalidOperationException("El usuario no esta activo.");
         }
+        if (user.ExternalPortal is not null)
+        {
+            throw new InvalidOperationException("Un usuario externo no puede conectar una IA.");
+        }
 
         var active = await _db.TenantApiTokens.CountAsync(t => t.TenantUserId == tenantUserId && t.RevokedAt == null, cancellationToken);
         if (active >= MaxActivePerUser)
@@ -191,12 +195,15 @@ public sealed class PersonalAccessTokenService : IPersonalAccessTokenService
                 u.Id,
                 u.TenantRole,
                 u.Status,
+                u.ExternalPortal,
+                u.AccessExpiresAt,
                 u.PlatformUserId,
                 u.Email,
                 Display = u.PlatformUser != null ? u.PlatformUser.DisplayName : null
             })
             .FirstOrDefaultAsync(cancellationToken);
-        if (user is null || user.Status != PlatformUserStatus.Active) { return null; }
+        if (user is null || user.Status != PlatformUserStatus.Active || user.ExternalPortal is not null
+            || user.AccessExpiresAt <= DateTimeOffset.UtcNow) { return null; }
 
         var tenantActive = await _db.Tenants.IgnoreQueryFilters().AsNoTracking()
             .AnyAsync(t => t.Id == tok.TenantId

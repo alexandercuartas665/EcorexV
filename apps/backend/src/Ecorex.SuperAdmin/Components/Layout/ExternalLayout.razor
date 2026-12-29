@@ -1,0 +1,69 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@using Ecorex.Application.Auth
+@inject NavigationManager Navigation
+@inject ExternalPortalRegistry Portals
+@inject IServiceScopeFactory ScopeFactory
+
+@* Pantalla de un usuario externo (ADR-0270): solo su portal. No usa MainLayout ni NavMenu a proposito, asi nada de la
+   empresa (menu, tableros, avisos, conexiones) se llega a consultar para esta persona. *@
+<div class="ecorex-shell ws-tenant">
+    <div class="ecorex-main">
+        <div class="ecorex-topbar">
+            <strong>@(_tenantName ?? "Mi empresa")</strong>
+            @if (_portal is not null)
+            {
+                <span class="ecorex-user-chip"><a href="@_portal.RoutePrefix">@_portal.MenuTitle</a></span>
+            }
+            <span style="flex:1;"></span>
+            <span class="ecorex-user-chip">@_userName</span>
+            <form method="post" action="/auth/logout" class="m-0">
+                <button type="submit" class="btn btn-sm btn-outline-secondary">Salir</button>
+            </form>
+        </div>
+        <div class="ecorex-content">
+            <ErrorBoundary @ref="_errors">
+                <ChildContent>@Body</ChildContent>
+                <ErrorContent>
+                    <div role="alert" style="max-width:560px;margin:48px auto;text-align:center;">
+                        <p>No se pudo mostrar esta pagina. Vuelve a intentarlo.</p>
+                        <a href="@Navigation.Uri" class="btn btn-outline-secondary">Reintentar</a>
+                    </div>
+                </ErrorContent>
+            </ErrorBoundary>
+        </div>
+    </div>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ha ocurrido un error.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss">x</span>
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private ErrorBoundary? _errors;
+    private ExternalPortal? _portal;
+    private string? _tenantName;
+    private string? _userName;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        if (AuthState is null) { return; }
+        var user = (await AuthState).User;
+        _userName = user.Identity?.Name;
+        _portal = Portals.Find(user.FindFirst(ExternalAccessRules.ClaimType)?.Value);
+        if (Guid.TryParse(user.FindFirst("tenant_id")?.Value, out var tenantId))
+        {
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            _tenantName = (await scope.ServiceProvider.GetRequiredService<ITenantAdminService>().GetAsync(tenantId))?.Name;
+        }
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e) => _errors?.Recover();
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

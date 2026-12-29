@@ -314,7 +314,7 @@ public sealed class AgendaService : IAgendaService
     public async Task<IReadOnlyList<AgendaOpcionDto>> ListUsuariosAsync(CancellationToken cancellationToken = default)
     {
         var rows = await _db.TenantUsers.AsNoTracking()
-            .Where(u => u.Status == PlatformUserStatus.Active)
+            .Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
             .ToListAsync(cancellationToken);
         return rows

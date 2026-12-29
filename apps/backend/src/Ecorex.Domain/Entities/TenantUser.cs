@@ -45,6 +45,15 @@ public class TenantUser : TenantEntity
     public Guid? RolId { get; set; }
     public Rol? Rol { get; set; }
 
+    /// <summary>
+    /// Clave del portal al que esta limitado este usuario (ADR-0270). Null = interno. Si tiene valor es externo: no
+    /// tiene permisos de modulos y solo puede consultar las rutas de ese portal.
+    /// </summary>
+    public string? ExternalPortal { get; set; }
+
+    /// <summary>Desde este instante el usuario ya no puede entrar a esta empresa. Null = sin vencimiento.</summary>
+    public DateTimeOffset? AccessExpiresAt { get; set; }
+
     /// <summary>Token de invitacion para que el asesor complete su registro (clave + foto). Null si ya activo.</summary>
     public string? InvitationToken { get; set; }
     public DateTimeOffset? InvitationExpiresAt { get; set; }

@@ -94,11 +94,35 @@
 - **Por decidir** (vault y maqueta difieren; hoy sigue a la maqueta): si una entidad obligada solo por jurisdiccion documenta
   un tipo que pasa el tope general, y si un tipo 61 a 63 con esas jurisdicciones obliga a declarar.
 - **Siguiente**: simulaciones de Parametros en la sesion coordinadora y respuesta al plan de la firma.
+## 2026-12-28 - ECOREX.desarrollo: v0.16.541, activar una cuenta exige una cuenta pendiente y su codigo vigente
+
+- `AccountActivationService.ActivateAsync` responde igual en todos los rechazos y el codigo sirve una sola vez. Tope de
+  30 intentos por minuto por IP en la activacion. Prueba de integracion nueva. Sin migracion.
+
+## 2026-12-28 - ECOREX.desarrollo: v0.16.540, usuarios externos limitados a un portal (ADR-0270, etapa P1)
+
+- Pedido de Precios de Transferencia. Un usuario marcado como externo en una empresa solo consulta el portal que registra un
+  modulo (`AddExternalPortal`); lo demas esta cerrado para esa sesion. Marca y ultimo dia de acceso en Usuarios.
+- Quien esta en varias empresas elige a cual entrar (antes entraba siempre a la mas antigua).
+- Migracion `AddExternalAccess` (dos columnas opcionales en `tenant_users`). Sin portales registrados, la opcion no aparece.
+- Sigue: P2 invitacion y codigo por correo; P3 respuesta de formulario con su version.
+
+## 2026-12-28 - ECOREX.desarrollo: v0.16.539, elegir una actividad durante el guardado abre su formulario (ADR-0258)
+
+- Reportado en el formulario de Leads: al elegir una actividad salia el control viejo, bloqueado, en vez del formulario hijo.
+  Pasaba si coincidia con un guardado (boton o autoguardado de 30 s): "guardando" contaba como solo lectura. Sin migracion.
+- La superficie anidada (formulario padre, pildora, fila, actividad) funcionaba; se reprodujo y se probo en local.
+
+## 2026-12-28 - ECOREX.desarrollo: el control de formato del CI ya no se corta con cambios de Infrastructure (ADR-0250)
+
+- Los archivos de Infrastructure se revisan solo en espacios; con `EcorexDbContext.cs` cambiado el job pasaba de 45 min.
+  No cambia el producto ni la version.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.538, descarte en el puntaje de los formularios (ADR-0216)
 
 - Pedido de ECOREX.formularios_sol para el formulario de Leads: la clave opcional `score.discard` deja la calificacion en
   "Lead descartado" con puntaje 0 al marcar una opcion, en vivo y al guardar. Sin la clave nada cambia. Sin migracion.
-- Siguiente: tras desplegar, ECOREX.formularios_sol agrega la clave al formulario.
+- En produccion el mismo dia; ECOREX.formularios_sol agrego la clave al formulario.
 
 ## 2026-12-28 - ECOREX.maquetas: zips de maqueta de hasta 250 MB y carpetas en los cerebros
 

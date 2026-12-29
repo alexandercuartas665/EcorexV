@@ -447,7 +447,7 @@ public sealed partial class FormacionService : IFormacionService
     public async Task<IReadOnlyList<FormacionOpcionDto>> ListarUsuariosAsync(CancellationToken ct = default)
     {
         var usuarios = await _db.TenantUsers.AsNoTracking()
-            .Where(u => u.Status == Domain.Enums.PlatformUserStatus.Active)
+            .Where(u => u.Status == Domain.Enums.PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
             .ToListAsync(ct);
         return usuarios.Select(u => new FormacionOpcionDto(u.Id, string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre!, u.Email))

@@ -679,7 +679,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     {
         var text = Str(args, "texto")?.ToLower();
         var rows = await _db.TenantUsers.AsNoTracking()
-            .Where(u => u.Status == PlatformUserStatus.Active)
+            .Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Email, Name = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
             .ToListAsync(ct);
         var list = rows
@@ -1038,7 +1038,7 @@ public sealed partial class TableroMcpToolset : ITableroMcpToolset
     private async Task<Guid?> ResolveUserAsync(string key, CancellationToken ct)
     {
         var rows = await _db.TenantUsers.AsNoTracking()
-            .Where(u => u.Status == PlatformUserStatus.Active)
+            .Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Id, u.Email, Name = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
             .ToListAsync(ct);
         var hit = rows.FirstOrDefault(u => Same(u.Email, key)) ?? rows.FirstOrDefault(u => Same(u.Name, key))

@@ -41,6 +41,9 @@ public static class DependencyInjection
         services.AddScoped<ITikTokAppConfigService, TikTokAppConfigService>();
         services.AddScoped<Tenancy.ITenantUserService, Tenancy.TenantUserService>();
         services.AddScoped<Auth.ISessionAccessService, Auth.SessionAccessService>();
+        services.AddScoped<Auth.ISignInMembershipService, Auth.SignInMembershipService>();
+        // ADR-0270: portales para usuarios externos; cada modulo agrega el suyo con AddExternalPortal.
+        services.TryAddSingleton<ExternalPortalRegistry>();
         services.AddScoped<Tenancy.IAdvisorService, Tenancy.AdvisorService>();
         services.AddScoped<Tenancy.IEvolutionConfigService, Tenancy.EvolutionConfigService>();
         services.AddScoped<Tenancy.IWhatsAppLineService, Tenancy.WhatsAppLineService>();

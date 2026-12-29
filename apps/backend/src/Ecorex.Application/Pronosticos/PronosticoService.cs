@@ -155,7 +155,7 @@ public sealed partial class PronosticoService(IApplicationDbContext db, ITenantC
     }
 
     public async Task<IReadOnlyList<PronosticoOpcion>> PersonasAsync(CancellationToken ct = default)
-        => (await db.TenantUsers.AsNoTracking().Where(u => u.Status == PlatformUserStatus.Active)
+        => (await db.TenantUsers.AsNoTracking().Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser!.DisplayName }).ToListAsync(ct))
             .Select(u => new PronosticoOpcion(u.Id, string.IsNullOrWhiteSpace(u.Nombre) ? u.Email : u.Nombre)).OrderBy(u => u.Nombre, StringComparer.CurrentCultureIgnoreCase).ToList();
 

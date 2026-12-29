@@ -52,3 +52,12 @@ introducido a proposito.
 - **Que se pierde:** estilo y analizadores en las migraciones, que genera la herramienta de EF.
 - **Limite conocido:** cambiar otro archivo de esos dos proyectos (por ejemplo `EcorexDbContext.cs`) sigue
   cargando el proyecto entero y puede tardar.
+
+## Adenda 2026-12-28: todo Infrastructure se revisa solo en espacios
+
+- **Problema:** se cumplio el limite conocido. La v0.16.537 cambio `EcorexDbContext.cs` y el job se corto a los 45 min;
+  en la otra corrida se apago el runner. Casi toda version con migracion cambia ese archivo.
+- **Decision (usuario):** los `.cs` de `Ecorex.Infrastructure` y `Ecorex.Infrastructure.SqlServer` pasan solo por
+  `dotnet format whitespace`; el resto sigue con la revision completa. Los dos pasos bloquean.
+- **Que se pierde:** estilo y analizadores de `dotnet format` en esos dos proyectos (43 archivos sin contar
+  migraciones). La compilacion los sigue cubriendo con sus propias advertencias.

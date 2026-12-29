@@ -49,15 +49,20 @@ public sealed class SessionRevalidator(IServiceScopeFactory scopes, IMemoryCache
     {
         var platformRole = access.PlatformRole?.ToString();
         var tenantRole = access.TenantRole?.ToString();
-        if (principal.FindFirst("platform_role")?.Value == platformRole && principal.FindFirst("tenant_role")?.Value == tenantRole)
+        if (principal.FindFirst("platform_role")?.Value == platformRole && principal.FindFirst("tenant_role")?.Value == tenantRole
+            && PortalOf(principal) == access.ExternalPortal)
         {
             return principal;
         }
-        var claims = principal.Claims.Where(c => c.Type is not ("platform_role" or "tenant_role")).ToList();
+        var claims = principal.Claims.Where(c => c.Type is not ("platform_role" or "tenant_role" or ExternalAccessRules.ClaimType)).ToList();
         if (platformRole is not null) { claims.Add(new Claim("platform_role", platformRole)); }
         if (tenantRole is not null) { claims.Add(new Claim("tenant_role", tenantRole)); }
+        if (access.ExternalPortal is not null) { claims.Add(new Claim(ExternalAccessRules.ClaimType, access.ExternalPortal)); }
         return new ClaimsPrincipal(new ClaimsIdentity(claims, principal.Identity?.AuthenticationType));
     }
+
+    /// <summary>Portal al que esta limitada la sesion (ADR-0270), o null si es de un usuario interno.</summary>
+    public static string? PortalOf(ClaimsPrincipal principal) => principal.FindFirst(ExternalAccessRules.ClaimType)?.Value;
 
     public static async Task ValidateCookieAsync(CookieValidatePrincipalContext context)
     {
@@ -78,7 +83,8 @@ public sealed class SessionRevalidator(IServiceScopeFactory scopes, IMemoryCache
 }
 
 /// <summary>
-/// Pagina ya abierta: no vuelve a pasar por la cookie mientras no se navegue. Al perder el acceso se lleva al ingreso y
+/// Pagina ya abierta: no vuelve a pasar por la cookie mientras no se navegue. Al perder el acceso, o al pasar de interno
+/// a externo (o al reves), se lleva al ingreso o a su nueva pagina de inicio y
 /// el servidor deja de atender lo que esa pagina envie, aunque el navegador ignore la redireccion.
 /// </summary>
 public sealed class SessionCircuitHandler(
@@ -87,6 +93,7 @@ public sealed class SessionCircuitHandler(
 {
     private readonly CancellationTokenSource _stop = new();
     private volatile bool _ended;
+    private string _exit = "/login";
 
     public override Task OnCircuitOpenedAsync(Circuit circuit, CancellationToken cancellationToken)
     {
@@ -96,7 +103,7 @@ public sealed class SessionCircuitHandler(
 
     public override Task OnConnectionUpAsync(Circuit circuit, CancellationToken cancellationToken)
     {
-        if (_ended) { GoToLogin(); }
+        if (_ended) { Leave(); }
         return Task.CompletedTask;
     }
 
@@ -112,9 +119,12 @@ public sealed class SessionCircuitHandler(
             using var timer = new PeriodicTimer(SessionRevalidator.Interval);
             while (await timer.WaitForNextTickAsync(stop))
             {
-                if (await revalidator.CheckAsync(user, stop) is not null) { continue; }
+                var current = await revalidator.CheckAsync(user, stop);
+                if (current is not null && SessionRevalidator.PortalOf(current) == SessionRevalidator.PortalOf(user)) { continue; }
+                // Sigue teniendo acceso, pero a otra cosa: la carga completa lo deja en su portal o en su inicio.
+                if (current is not null) { _exit = "/inicio"; }
                 _ended = true;
-                GoToLogin();
+                Leave();
                 return;
             }
         }
@@ -122,10 +132,10 @@ public sealed class SessionCircuitHandler(
         catch (Exception ex) { logger.LogError(ex, "Se detuvo la revalidacion de la sesion de una pagina abierta."); }
     }
 
-    private void GoToLogin()
+    private void Leave()
     {
-        try { navigation.NavigateTo("/login", forceLoad: true); }
-        catch (Exception ex) { logger.LogDebug(ex, "La pagina no pudo ir al ingreso; sus acciones ya no se atienden."); }
+        try { navigation.NavigateTo(_exit, forceLoad: true); }
+        catch (Exception ex) { logger.LogDebug(ex, "La pagina no pudo salir; sus acciones ya no se atienden."); }
     }
 
     public void Dispose()

@@ -123,7 +123,7 @@ public sealed partial class MantenimientoService
             .Select(t => new { t.Id, t.Nombre, t.IdValor }).ToListAsync(ct);
         var porNit = terceros.Where(t => Digitos(t.IdValor).Length > 0).GroupBy(t => Digitos(t.IdValor)).ToDictionary(g => g.Key, g => g.Select(x => x.Id).ToList());
         var porNombre = terceros.GroupBy(t => t.Nombre.Trim().ToLowerInvariant()).ToDictionary(g => g.Key, g => g.Select(x => x.Id).ToList());
-        var usuarios = await _db.TenantUsers.AsNoTracking().Where(u => u.Status == PlatformUserStatus.Active)
+        var usuarios = await _db.TenantUsers.AsNoTracking().Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Id, u.Email, Nombre = u.PlatformUser != null ? u.PlatformUser.DisplayName : null }).ToListAsync(ct);
         var seriales = new HashSet<string>(
             (await _db.MttoEquipos.AsNoTracking().Where(e => e.Serial != null).Select(e => e.Serial!).ToListAsync(ct)).Select(s => s.Trim().ToLowerInvariant()),

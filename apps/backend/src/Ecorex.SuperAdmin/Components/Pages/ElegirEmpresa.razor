@@ -1,0 +1,56 @@
+@page "/elegir-empresa"
+@layout EmptyLayout
+@attribute [AllowAnonymous]
+@using Ecorex.Application.Auth
+@using Ecorex.SuperAdmin.Auth
+@inject Ecorex.Application.Admin.IPlatformBrandingService BrandingSvc
+@inject ISignInMembershipService Memberships
+@inject SignInFlow Flow
+@inject NavigationManager Navigation
+
+<PageTitle>Elige la empresa - @_brand.PlatformName</PageTitle>
+
+<AuthShell PlatformName="@_brand.PlatformName"
+           LogoUrl="@_brand.LoginLogoUrl"
+           Headline="Tu correo esta en varias empresas"
+           Subtext="Elige a cual quieres entrar. Para cambiar de empresa, sal y vuelve a ingresar."
+           ShowBullets="false">
+
+    <section class="auth-pane">
+        <div class="auth-head">
+            <h1>Elige la empresa</h1>
+            <p>@(_companies.Count == 0 ? "No tienes acceso vigente a ninguna empresa." : "A donde quieres entrar?")</p>
+        </div>
+
+        @foreach (var c in _companies)
+        {
+            <form method="post" action="/auth/empresa" class="auth-form" style="margin-top:10px;">
+                <input type="hidden" name="tenantId" value="@c.TenantId" />
+                <button class="auth-secondary" type="submit">
+                    <span>@c.TenantName@(c.Portal is null ? "" : $" ({c.Portal.MenuTitle})")</span>
+                </button>
+            </form>
+        }
+
+        <p class="auth-switch"><a class="auth-link" href="/login">Volver a iniciar sesion</a></p>
+    </section>
+
+</AuthShell>
+
+@code {
+    [CascadingParameter] private HttpContext? Http { get; set; }
+
+    private Ecorex.Application.Admin.PlatformBrandingDto _brand = Ecorex.Application.Admin.PlatformBrandingDto.Default;
+    private IReadOnlyList<SignInMembership> _companies = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (Http is null || Flow.PendingUserId(Http) is not Guid userId)
+        {
+            Navigation.NavigateTo("/login");
+            return;
+        }
+        _brand = await BrandingSvc.GetAsync();
+        _companies = await Memberships.ListAsync(userId);
+    }
+}

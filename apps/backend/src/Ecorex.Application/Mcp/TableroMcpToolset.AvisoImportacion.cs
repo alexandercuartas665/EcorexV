@@ -342,7 +342,7 @@ public sealed partial class TableroMcpToolset
         var result = new List<Guid>();
         if (keys.Count == 0) { return (result, null); }
         var users = await _db.TenantUsers.AsNoTracking()
-            .Where(u => u.Status == PlatformUserStatus.Active)
+            .Where(u => u.Status == PlatformUserStatus.Active && u.ExternalPortal == null)
             .Select(u => new { u.Id, u.Email, Name = u.PlatformUser != null ? u.PlatformUser.DisplayName : null })
             .ToListAsync(ct);
         foreach (var raw in keys)

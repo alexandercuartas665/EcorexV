@@ -33,6 +33,13 @@ public interface ITenantUserService
 
     Task<TenantUserDto?> ChangeRoleAsync(Guid tenantUserId, TenantRole role, Guid actorUserId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// ADR-0270: limita el usuario a un portal externo registrado, o lo devuelve a interno con portal null. Solo un
+    /// administrador; si no se puede, lanza <see cref="TenantUserDeniedException"/> con el motivo. El cambio llega a las
+    /// sesiones abiertas en 1-2 minutos.
+    /// </summary>
+    Task<TenantUserDto?> SetExternalAccessAsync(Guid tenantUserId, string? portalKey, DateOnly? lastDay, Guid actorUserId, CancellationToken cancellationToken = default);
+
     Task<TenantUserDto?> SetStatusAsync(Guid tenantUserId, PlatformUserStatus status, Guid actorUserId, CancellationToken cancellationToken = default);
 
     /// <summary>

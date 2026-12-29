@@ -14,14 +14,20 @@ public sealed record TenantUserDto(
     string? DisplayName = null,
     // Telefono de contacto del usuario/asesor (TenantUser.Phone). Lo usan las
     // notificaciones de WhatsApp (aviso de tarea asignada / alerta de cierre).
-    string? Phone = null);
+    string? Phone = null,
+    // ADR-0270: portal al que esta limitado (null = interno) y ultimo dia con acceso, en la hora de la empresa.
+    string? ExternalPortal = null,
+    DateOnly? AccessLastDay = null);
 
 public sealed record InviteTenantUserRequest(
     string Email,
     TenantRole Role,
     string? Password = null,
     string? DisplayName = null,
-    string? Phone = null);
+    string? Phone = null,
+    // ADR-0270: con portal el usuario nace externo, sin pasar por un momento con acceso interno.
+    string? ExternalPortal = null,
+    DateOnly? AccessLastDay = null);
 
 public sealed record ChangeTenantUserRoleRequest(TenantRole Role);
 

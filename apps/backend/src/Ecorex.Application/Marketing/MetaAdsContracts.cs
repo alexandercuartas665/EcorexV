@@ -92,6 +92,12 @@ public interface IMetaAdsService
 
     Task<IReadOnlyList<MetaCiudadDto>> BuscarCiudadesAsync(Guid adAccountId, string texto, string? pais, CancellationToken ct = default);
 
+    /// <summary>
+    /// ADR-0273: busca en Meta intereses, cargos, industrias o comportamientos para el publico. Sin tipo busca
+    /// intereses, cargos e industrias a la vez. Industrias y comportamientos se filtran por nombre (Meta da la lista).
+    /// </summary>
+    Task<MetaBusquedaPerfiles> BuscarPerfilesAsync(Guid adAccountId, string texto, MetaAdsPerfilTipo? tipo, CancellationToken ct = default);
+
     /// <summary>Valida y arma las llamadas sin enviar nada.</summary>
     Task<SimulacionAdsDto> SimularAsync(PromocionarRequest req, CancellationToken ct = default);
 

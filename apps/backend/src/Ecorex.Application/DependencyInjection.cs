@@ -430,6 +430,7 @@ public static class DependencyInjection
         services.AddScoped<Marketing.IMarketingInsightsService, Marketing.MarketingInsightsService>();
         // ADR-0265: publicidad pagada en Meta (cuentas publicitarias y "Promocionar publicacion").
         services.AddScoped<Marketing.IMetaAdsService, Marketing.MetaAdsService>();
+        services.AddScoped<Marketing.IMetaAdsAudienceService, Marketing.MetaAdsAudienceService>();
         services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
         // ADR-0227: Facebook e Instagram por la Graph API con la pagina conectada.

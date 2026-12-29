@@ -117,6 +117,8 @@ public interface IApplicationDbContext
     DbSet<MarketingAdAccount> MarketingAdAccounts => throw new NotSupportedException();
     DbSet<MarketingAdCampaign> MarketingAdCampaigns => throw new NotSupportedException();
     DbSet<MarketingAdStats> MarketingAdStats => throw new NotSupportedException();
+    // ADR-0273: publicos guardados para promocionar.
+    DbSet<MarketingAdAudience> MarketingAdAudiences => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
     DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();

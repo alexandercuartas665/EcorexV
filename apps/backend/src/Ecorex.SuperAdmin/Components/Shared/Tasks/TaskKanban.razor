@@ -8,7 +8,7 @@
 @inject IActivityTypeService TypesSvc
 @inject IProjectService ProjectsSvc
 @inject ITaskBroadcaster Broadcaster
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IServiceScopeFactory ScopeFactory
 
 <TaskToasts @ref="_toasts" />
@@ -562,10 +562,7 @@ else
         if (_hub is not null || string.IsNullOrEmpty(_tenantId)) { return; }
         try
         {
-            _hub = new HubConnectionBuilder()
-                .WithUrl(Nav.ToAbsoluteUri("/hubs/tasks"))
-                .WithAutomaticReconnect()
-                .Build();
+            _hub = Live.Create("/hubs/tasks");
 
             // Otra sesion cambio/creo una tarea del tenant: recarga el listado filtrado
             // (equivale a refrescar la columna afectada) sin recargar la pagina.

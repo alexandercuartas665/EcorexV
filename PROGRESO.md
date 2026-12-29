@@ -2,6 +2,11 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.desarrollo: v0.16.542, los canales en vivo exigen un pase firmado (ADR-0271)
+
+- Tareas, chat y campana: la pagina se conecta con un pase cifrado de 2 minutos y cada quien solo se une a lo de su
+  empresa. Un usuario externo no recibe pase. Sin migracion. Probado en local: tablero entre dos pestanas, chat y campana.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.541, activar una cuenta exige una cuenta pendiente y su codigo vigente
 
 - `AccountActivationService.ActivateAsync` responde igual en todos los rechazos y el codigo sirve una sola vez. Tope de

@@ -1,13 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
 
 namespace Ecorex.SuperAdmin.RealTime;
 
 /// <summary>Hub del nucleo de tareas. Las paginas /actividades y el detalle de proyecto se unen
 /// al grupo del tenant para refrescar las tarjetas del kanban cuando otra sesion cambia una tarea.</summary>
+[Authorize(AuthenticationSchemes = HubTickets.Scheme)]
 public sealed class TaskHub : Hub
 {
     public Task JoinTenant(string tenantId)
-        => Groups.AddToGroupAsync(Context.ConnectionId, TenantGroup(tenantId));
+        => Groups.AddToGroupAsync(Context.ConnectionId, TenantGroup(Context.RequireOwnTenant(tenantId)));
 
     public Task LeaveTenant(string tenantId)
         => Groups.RemoveFromGroupAsync(Context.ConnectionId, TenantGroup(tenantId));

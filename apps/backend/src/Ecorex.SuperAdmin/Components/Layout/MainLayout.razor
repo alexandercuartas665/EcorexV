@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Navigation
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IServiceScopeFactory ScopeFactory
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.AspNetCore.SignalR.Client
@@ -274,10 +275,7 @@
         if (_tenantUserId is not Guid tenantUserId) { return; }
         try
         {
-            _notifHub = new HubConnectionBuilder()
-                .WithUrl(Navigation.ToAbsoluteUri("/hubs/notifications"))
-                .WithAutomaticReconnect()
-                .Build();
+            _notifHub = Live.Create("/hubs/notifications");
             _notifHub.On("NotificationAdded", async () => await InvokeAsync(RefreshUnreadAsync));
             await _notifHub.StartAsync();
             await _notifHub.SendAsync("JoinUser", tenantUserId.ToString());

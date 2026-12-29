@@ -13,7 +13,7 @@
 @inject IFormDefinitionService FormsSvc
 @inject IFormResponseService ResponsesSvc
 @inject IMenuConfigService MenuSvc
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IJSRuntime JS
 
 @* ============================================================
@@ -460,7 +460,7 @@ else
             _actorTenantUserId = uid;
         }
         if (_tenantId is null) { return; }
-        _hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("/hubs/tasks")).WithAutomaticReconnect().Build();
+        _hub = Live.Create("/hubs/tasks");
         _hub.On<string, string>("FormRecord", async (code, _) =>
         {
             if (_def is not null && string.Equals(code, Code, StringComparison.OrdinalIgnoreCase))

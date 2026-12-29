@@ -20,7 +20,7 @@
 @inject IPipelineService PipelineSvc
 @inject IMessageTemplateService TemplatesSvc
 @inject IWebHostEnvironment Env
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IAiAgentLineService AgentLinesSvc
 @inject IJSRuntime JS
 @inject IServiceScopeFactory ScopeFactory
@@ -1139,10 +1139,7 @@ else
         if (_hub is not null) { return; }
         try
         {
-            _hub = new HubConnectionBuilder()
-                .WithUrl(Nav.ToAbsoluteUri("/hubs/chat"))
-                .WithAutomaticReconnect()
-                .Build();
+            _hub = Live.Create("/hubs/chat");
 
             _hub.On<MessageDto>("MessageAdded", async msg =>
             {

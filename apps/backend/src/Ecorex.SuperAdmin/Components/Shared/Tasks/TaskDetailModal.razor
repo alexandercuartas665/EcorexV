@@ -28,7 +28,7 @@
 @inject IServiceScopeFactory ScopeFactory
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @inject Ecorex.Application.Common.ITenantContext TenantCtx
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject ILogger<TaskDetailModal> Logger
 
 @if (_detail is not null)
@@ -3596,10 +3596,7 @@
         if (await TenantIdAsync() is not Guid tid) { return; }
         try
         {
-            _agentHub = new HubConnectionBuilder()
-                .WithUrl(Nav.ToAbsoluteUri("/hubs/tasks"))
-                .WithAutomaticReconnect()
-                .Build();
+            _agentHub = Live.Create("/hubs/tasks");
             _agentHub.On<string, string, string, long>("AgentProgress", async (taskId, nodeId, phase, tokens) =>
             {
                 // Solo interesa el progreso de la tarea ABIERTA en este modal.

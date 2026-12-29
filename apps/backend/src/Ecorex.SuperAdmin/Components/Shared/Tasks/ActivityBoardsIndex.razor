@@ -6,7 +6,7 @@
 @inject ITaskItemService TasksSvc
 @inject ITenantUserService TenantUsersSvc
 @inject IActivityTypeService TypesSvc
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IServiceScopeFactory ScopeFactory
 
 @* ============================================================
@@ -319,10 +319,7 @@
         if (_tenantId is null) { return; }
         try
         {
-            _hub = new HubConnectionBuilder()
-                .WithUrl(Nav.ToAbsoluteUri("/hubs/tasks"))
-                .WithAutomaticReconnect()
-                .Build();
+            _hub = Live.Create("/hubs/tasks");
             _hub.On<string, string>("TaskChanged", async (_, _) => await InvokeAsync(ReloadAsync));
             await _hub.StartAsync();
             await _hub.SendAsync("JoinTenant", _tenantId);

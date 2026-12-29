@@ -244,6 +244,11 @@ builder.Services.AddScoped<ITenantContext, Ecorex.SuperAdmin.Auth.AmbientTenantC
 
 // Chat en tiempo real (SignalR): reemplaza el broadcaster no-op por el real.
 builder.Services.AddSignalR();
+// Canales en vivo (ADR-0271): solo con el pase que la pagina pide para quien la usa.
+builder.Services.AddSingleton<Ecorex.SuperAdmin.RealTime.HubTickets>();
+builder.Services.AddScoped<Ecorex.SuperAdmin.RealTime.LiveConnections>();
+builder.Services.AddScoped<Ecorex.SuperAdmin.RealTime.IHubGroupAccess, Ecorex.SuperAdmin.RealTime.HubGroupAccess>();
+builder.Services.AddAuthentication().AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, Ecorex.SuperAdmin.RealTime.HubTicketHandler>(Ecorex.SuperAdmin.RealTime.HubTickets.Scheme, null);
 // Agente Conector On-Prem (doc 03): esquema bearer "Agent" (no-default), registro de presencia,
 // emisor de token y endpoints. No altera la auth de cookies existente.
 builder.Services.AddAgentChannel(builder.Configuration);

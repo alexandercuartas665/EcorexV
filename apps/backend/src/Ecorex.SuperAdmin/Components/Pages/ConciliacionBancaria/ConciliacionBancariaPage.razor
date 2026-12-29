@@ -1,0 +1,211 @@
+@page "/conciliacion-bancaria"
+@attribute [Authorize(Policy = "Perm:conciliacion-bancaria:View")]
+@* CONCILIACION BANCARIA (ADR-0263): lista de conciliaciones por cuenta y mes, y consignaciones sin dueno. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@using Ecorex.Application.ConciliacionBancaria
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Ecorex.SuperAdmin.Components.Shared.Grid
+@inject IServiceScopeFactory ScopeFactory
+@inject IAuthorizationService AuthZ
+@inject NavigationManager Nav
+
+<PageTitle>Conciliaci&#243;n bancaria</PageTitle>
+
+<div class="mt cban">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("dollar")</div><span>Conciliaci&#243;n bancaria</span></div>
+            <h1 class="page-title">Conciliaciones</h1>
+            <p class="page-sub" style="margin-bottom:0;">El extracto del banco contra el auxiliar contable, cuenta por cuenta y mes por mes. Clic en una fila la abre.</p>
+        </div>
+        <div class="head-actions">
+            @if (_canConfig) { <a class="mt-btn" href="conciliacion-bancaria-config">@MttoSvg.I("settings")Configuraci&#243;n</a> }
+            @if (_canCreate && Activas.Count > 0) { <button class="mt-btn mt-btn-primary cban-nueva" @onclick="AbrirNueva">@MttoSvg.I("plus")Nueva conciliaci&#243;n</button> }
+        </div>
+    </div>
+
+    @if (_cfg is null) { <div class="muted" style="padding:30px 4px;">Cargando...</div> }
+    else if (_cfg.Cuentas.Count == 0)
+    {
+        <div class="sec" style="max-width:720px;margin-top:10px;">
+            <div class="sec-h"><h5>Empiece por las cuentas</h5></div>
+            <p style="margin:6px 0 12px;color:var(--ink-2);font-size:13.5px;">Escriba en Configuraci&#243;n cada cuenta del banco, su cuenta contable y las personas que la trabajan, la revisan y la aprueban.</p>
+            @if (_canConfig) { <a class="mt-btn mt-btn-primary" href="conciliacion-bancaria-config">@MttoSvg.I("settings")Crear la primera cuenta</a> }
+            else { <div class="note">@MttoSvg.I("alert")Pida a un administrador que cree las cuentas.</div> }
+        </div>
+    }
+    else
+    {
+        <div class="kpis">
+            @foreach (var k in Kpis)
+            {
+                var kk = k;
+                <div class="kpi @(_kpi == kk.Key ? "on" : null)" @onclick="() => _kpi = _kpi == kk.Key || kk.Key.Length == 0 ? null : kk.Key"><span class="l">@if (kk.Punto is not null) { <i class="dot" style="background:@kk.Punto"></i> }@kk.Nombre</span><span class="v">@_filas.Count(kk.Filtro)</span></div>
+            }
+            @if (_sinDueno.Count > 0)
+            {
+                <div class="kpi @(_verSinDueno ? "on" : null) cban-sindueno" @onclick="() => _verSinDueno = !_verSinDueno"><span class="l"><i class="dot" style="background:var(--t-rose)"></i>Consignaciones sin due&#241;o</span><span class="v">@_sinDueno.Count</span></div>
+            }
+        </div>
+
+        @if (_verSinDueno)
+        {
+            <div class="form-sec">
+                <div class="form-sec-h">@MttoSvg.I("alert", 15)<h5>Consignaciones sin due&#241;o</h5></div>
+                <div class="dt-wrap"><table class="dt">
+                    <thead><tr><th>Conciliaci&#243;n</th><th>Banco</th><th>Fecha</th><th>Descripci&#243;n</th><th class="cban-n">Valor</th><th class="cban-n">D&#237;as</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var s in _sinDueno)
+                        {
+                            var ss = s;
+                            <tr><td><a href="@($"conciliacion-bancaria/{ss.ConciliacionId}")">@ss.Codigo</a></td><td>@ss.Banco</td><td>@CbanCatalogo.Dia(ss.Fecha)</td><td>@ss.Descripcion</td><td class="cban-n">@CbanCatalogo.Plata(ss.Valor)</td>
+                                <td class="cban-n">@if (ss.Vencida) { <span class="mt-pill t-rose">@ss.Dias</span> } else { @ss.Dias }</td>
+                                <td>@if (_canEdit) { <button class="mt-btn" style="height:28px;" @onclick="() => AbrirDecidir(ss)">Decidir</button> }</td></tr>
+                        }
+                    </tbody>
+                </table></div>
+            </div>
+        }
+
+        <div class="cd-filtros">
+            <label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar c\u00f3digo, banco, responsable...")" value="@_q" @oninput="e => _q = e.Value?.ToString() ?? string.Empty" /></label>
+            <select class="mt-in" style="height:32px;" value="@_banco" @onchange="e => _banco = e.Value?.ToString() ?? string.Empty">
+                <option value="">Todas las cuentas</option>
+                @foreach (var c in _cfg.Cuentas) { <option value="@c.Id">@c.Banco @c.Numero</option> }
+            </select>
+        </div>
+        <EcxGrid TItem="CbanFilaDto" Items="Filtradas" Columns="Cols" TableKey="conciliacion-bancaria" FilterModule="ConciliacionBancaria" RowKey="r => r.Id" OnRowClick="@(r => Nav.NavigateTo($"conciliacion-bancaria/{r.Id}"))"
+                 ExportName="Conciliaciones" EmptyText="@("Ninguna conciliaci\u00f3n coincide con los filtros.")" DefaultPageSize="50" />
+    }
+
+    @if (_nueva && _cfg is not null)
+    {
+        <div class="mt-modal-bg" @onclick="() => _nueva = false"><div class="mt-dlg" @onclick:stopPropagation="true">
+            <div class="mt-dlg-head"><div class="module-icon">@MttoSvg.I("plus")</div><div><h3>Nueva conciliaci&#243;n</h3><p>Una por cuenta y mes. Los meses van seguidos: cada uno abre con el cierre del anterior.</p></div><button class="mt-dlg-x" @onclick="() => _nueva = false">&times;</button></div>
+            <div class="mt-dlg-body">
+                @if (_error is not null) { <div class="note cban-err">@MttoSvg.I("alert")@_error</div> }
+                <div class="fgrid">
+                    <div class="fld w6"><label>Cuenta</label><select class="mt-in cban-cuenta" @bind="_cuenta">@foreach (var c in Activas) { <option value="@c.Id">@c.Banco @c.Numero</option> }</select></div>
+                    <div class="fld w6"><label>Mes</label><input class="mt-in cban-mes" type="month" value="@_mes" @onchange="e => _mes = e.Value?.ToString() ?? string.Empty" /></div>
+                </div>
+            </div>
+            <div class="mt-dlg-foot"><span class="sp"></span><button class="mt-btn" @onclick="() => _nueva = false">Cancelar</button><button class="mt-btn mt-btn-primary cban-crear" disabled="@_busy" @onclick="CrearAsync">Crear</button></div>
+        </div></div>
+    }
+    @if (_decide is not null)
+    {
+        <div class="mt-modal-bg" @onclick="() => _decide = null"><div class="mt-dlg" @onclick:stopPropagation="true">
+            <div class="mt-dlg-head"><div class="module-icon">@MttoSvg.I("user")</div><div><h3>Consignaci&#243;n sin due&#241;o</h3><p>@_decide.Descripcion por @CbanCatalogo.Plata(_decide.Valor), hace @_decide.Dias d&#237;as.</p></div><button class="mt-dlg-x" @onclick="() => _decide = null">&times;</button></div>
+            <div class="mt-dlg-body">
+                @if (_error is not null) { <div class="note cban-err">@MttoSvg.I("alert")@_error</div> }
+                <div class="fgrid">
+                    <div class="fld w6"><label>Qu&#233; se hace</label><select class="mt-in" @bind="_que"><option value="cliente">Ya se sabe de qui&#233;n es</option><option value="ingreso">Llevar a otros ingresos</option><option value="esperar">Esperar 30 d&#237;as m&#225;s</option></select></div>
+                    @if (_que == "cliente") { <div class="fld w6"><label>Cliente</label><input class="mt-in" @bind="_ter" /></div><div class="fld w6"><label>NIT</label><input class="mt-in" @bind="_nit" /></div> }
+                    <div class="fld w6"><label>Motivo</label><input class="mt-in" @bind="_motivo" /></div>
+                </div>
+            </div>
+            <div class="mt-dlg-foot"><span class="sp"></span><button class="mt-btn" @onclick="() => _decide = null">Cancelar</button><button class="mt-btn mt-btn-primary" disabled="@_busy" @onclick="DecidirAsync">Guardar</button></div>
+        </div></div>
+    }
+    @if (_toast is not null) { <div class="mt-toasts"><div class="mt-toast">@MttoSvg.I("checkc")<span>@_toast</span></div></div> }
+</div>
+
+@code {
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
+    private sealed record Kpi(string Key, string Nombre, string? Punto, Func<CbanFilaDto, bool> Filtro);
+    private static readonly Kpi[] Kpis =
+    [
+        new("", "Conciliaciones", null, _ => true),
+        new("trabajo", "Por trabajar", "var(--t-blue)", r => r.Estado is CbanEstado.SinArchivos or CbanEstado.EnProceso or CbanEstado.Devuelta),
+        new("revision", "En revisi\u00f3n", "var(--t-amber)", r => r.Estado is CbanEstado.EnRevision or CbanEstado.PorAprobar),
+        new("aprobada", "Por cerrar", "var(--t-violet)", r => r.Estado == CbanEstado.Aprobada),
+        new("vencida", "Vencidas", "var(--t-rose)", r => r.Estado is not (CbanEstado.Cerrada or CbanEstado.Anulada) && r.Vence < MttoFmt.Hoy()),
+        new("cerrada", "Cerradas", "var(--t-green)", r => r.Estado == CbanEstado.Cerrada),
+    ];
+
+    private static readonly IReadOnlyList<GridColumn<CbanFilaDto>> Cols =
+    [
+        new() { Key = "codigo", Label = "C\u00f3digo", Value = r => r.Codigo, Groupable = false, Cell = r => @<span class="code">@r.Codigo</span> },
+        new() { Key = "banco", Label = "Banco", Value = r => r.Banco },
+        new() { Key = "numero", Label = "Cuenta", Value = r => r.Numero },
+        new() { Key = "tipo", Label = "Tipo", Value = r => CbanCatalogo.Tipo(r.Tipo) },
+        new() { Key = "mes", Label = "Mes", Type = GridColType.Date, Value = r => r.Periodo, Text = r => CbanFmt.Mes(r.Periodo) },
+        new() { Key = "estado", Label = "Estado", Value = r => CbanCatalogo.Estado(r.Estado), Cell = r => @<span class="mt-pill @CbanFmt.Tono(r.Estado)"><i class="d"></i>@CbanCatalogo.Estado(r.Estado)</span> },
+        new() { Key = "abiertos", Label = "Por resolver", Type = GridColType.Number, Value = r => (decimal)r.Abiertos, Summable = true },
+        new() { Key = "renglones", Label = "Renglones", Type = GridColType.Number, Value = r => (decimal)r.Renglones, Summable = true, DefaultHidden = true },
+        new() { Key = "sbanco", Label = "Saldo banco", Type = GridColType.Number, Value = r => r.SaldoBanco, Text = r => r.SaldoBanco is decimal d ? CbanCatalogo.Plata(d) : "" },
+        new() { Key = "slibros", Label = "Saldo libros", Type = GridColType.Number, Value = r => r.SaldoLibros, Text = r => r.SaldoLibros is decimal d ? CbanCatalogo.Plata(d) : "" },
+        new() { Key = "resp", Label = "Responsable", Value = r => r.Responsable },
+        new() { Key = "rev", Label = "Revisa", Value = r => r.Revisor, DefaultHidden = true },
+        new() { Key = "vence", Label = "Vence", Type = GridColType.Date, Value = r => r.Vence },
+        new() { Key = "version", Label = "Versi\u00f3n", Type = GridColType.Number, Value = r => (decimal)r.Revision, DefaultHidden = true },
+        new() { Key = "motivo", Label = "Motivo", Value = r => r.Motivo, DefaultHidden = true },
+    ];
+
+    private CbanRunner? _run;
+    private CbanConfigDto? _cfg;
+    private IReadOnlyList<CbanFilaDto> _filas = [];
+    private IReadOnlyList<CbanSinDuenoDto> _sinDueno = [];
+    private bool _canCreate, _canEdit, _canConfig, _nueva, _busy, _verSinDueno;
+    private string? _kpi, _error, _toast;
+    private string _q = "", _banco = "", _mes = "", _que = "cliente", _ter = "", _nit = "", _motivo = "";
+    private Guid _cuenta;
+    private CbanSinDuenoDto? _decide;
+
+    private List<CbanCuentaDto> Activas => _cfg?.Cuentas.Where(c => c.Activa).ToList() ?? [];
+    private List<CbanFilaDto> Filtradas => _filas.Where(r => (_kpi is null || Kpis.First(k => k.Key == _kpi).Filtro(r)) && (_banco.Length == 0 || r.CuentaId.ToString() == _banco)
+        && (_q.Trim().Length == 0 || new[] { r.Codigo, r.Banco, r.Numero, r.Responsable }.Any(s => s?.Contains(_q.Trim(), StringComparison.OrdinalIgnoreCase) == true))).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Guid t = Guid.Empty, u = Guid.Empty;
+        if (AuthState is not null)
+        {
+            var user = (await AuthState).User;
+            Guid.TryParse(user.FindFirst("tenant_id")?.Value, out t);
+            Guid.TryParse(user.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out u);
+            _canCreate = (await AuthZ.AuthorizeAsync(user, "Perm:conciliacion-bancaria:Create")).Succeeded;
+            _canEdit = (await AuthZ.AuthorizeAsync(user, "Perm:conciliacion-bancaria:Edit")).Succeeded;
+            _canConfig = (await AuthZ.AuthorizeAsync(user, "Perm:conciliacion-bancaria-config:View")).Succeeded;
+        }
+        _run = new(ScopeFactory, t, u);
+        await RecargarAsync();
+    }
+
+    private async Task RecargarAsync()
+    {
+        _cfg = await _run!.Cfg(s => s.CargarAsync());
+        _filas = await _run.Run(s => s.ListarAsync());
+        _sinDueno = await _run.Run(s => s.SinDuenoAsync());
+    }
+
+    private void AbrirNueva()
+    {
+        _error = null; _nueva = true;
+        _cuenta = Guid.TryParse(_banco, out var g) && Activas.Any(c => c.Id == g) ? g : Activas[0].Id;
+        _mes = MttoFmt.Hoy().AddMonths(-1).ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private async Task CrearAsync()
+    {
+        if (!DateOnly.TryParseExact(_mes + "-01", "yyyy-MM-dd", out var per)) { _error = "Elija el mes."; return; }
+        _busy = true;
+        var r = await _run!.Run(s => s.CrearAsync(_cuenta, per));
+        _busy = false;
+        if (r.Ok) { Nav.NavigateTo($"conciliacion-bancaria/{r.Id}"); } else { _error = r.Error; }
+    }
+
+    private void AbrirDecidir(CbanSinDuenoDto s) { _decide = s; _error = null; _que = "cliente"; _ter = _nit = _motivo = ""; }
+
+    private async Task DecidirAsync()
+    {
+        _busy = true;
+        var r = await _run!.Run(s => s.DecidirSinDuenoAsync(_decide!.RenglonId, _que, _ter, _nit, _motivo));
+        _busy = false;
+        if (!r.Ok) { _error = r.Error; return; }
+        _decide = null; await RecargarAsync(); _toast = r.Mensaje;
+        StateHasChanged(); await Task.Delay(3500); _toast = null;
+    }
+}

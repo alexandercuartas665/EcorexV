@@ -96,6 +96,51 @@ public abstract class PlantillasCorreoMenuBackfillTestsBase
         }
     }
 
+    /// <summary>Una empresa que excluye una seccion no la recibe al arrancar; las demas si, y ninguna la recibe dos veces.</summary>
+    [Fact]
+    public async Task Secciones_LleganATodasLasEmpresas_MenosLasQueLasExcluyen()
+    {
+        Guid recibe = Guid.CreateVersion7(), excluye = Guid.CreateVersion7();
+        await using (var ctx = _fixture.CreateContext(tenantId: null))
+        {
+            ctx.Tenants.AddRange(new Tenant { Id = recibe, Name = "Menu recibe" }, new Tenant { Id = excluye, Name = "Menu excluye" });
+            await ctx.SaveChangesAsync();
+        }
+        foreach (var id in new[] { recibe, excluye })
+        {
+            await using var ctx = _fixture.CreateContext(id);
+            ctx.MenuViews.Add(new MenuView { TenantId = id, Name = "Completo", IsDefault = true });
+            if (id == excluye)
+            {
+                ctx.TenantConfigurations.Add(new TenantConfiguration
+                {
+                    TenantId = id,
+                    ConfigKey = DatabaseSeeder.MenuSeccionesExcluidasKey,
+                    ConfigValue = "conciliacion-bancaria-sec, pt-sec"
+                });
+            }
+            await ctx.SaveChangesAsync();
+        }
+
+        for (var i = 0; i < 2; i++)
+        {
+            await using var ctx = _fixture.CreateContext(tenantId: null);
+            var seeder = new DatabaseSeeder(ctx, new Pbkdf2PasswordHasher(), NullLogger<DatabaseSeeder>.Instance);
+            await seeder.EnsureConciliacionBancariaMenuAsync();
+            await seeder.EnsureMantenimientosMenuAsync();
+        }
+
+        async Task<List<string?>> Rutas(Guid id)
+        {
+            await using var ctx = _fixture.CreateContext(id);
+            return await ctx.MenuNodes.AsNoTracking().OrderBy(n => n.Route).Select(n => n.Route).ToListAsync();
+        }
+        string?[] mantenimientos = ["mantenimientos", "mantenimientos-config", "mantenimientos-sec"];
+        string?[] nuevas = ["conciliacion-bancaria", "conciliacion-bancaria-config", "conciliacion-bancaria-sec"];
+        Assert.Equal(mantenimientos.Order(StringComparer.Ordinal), (await Rutas(excluye)).Order(StringComparer.Ordinal));
+        Assert.Equal(mantenimientos.Concat(nuevas).Order(StringComparer.Ordinal), (await Rutas(recibe)).Order(StringComparer.Ordinal));
+    }
+
     /// <summary>v0.16.343 (ADR-0180): "Maquetas" queda justo debajo de "Administrar actividades" en cada vista; no duplica.</summary>
     [Fact]
     public async Task BackfillMaquetas_InsertaDebajoDeAdministrarActividades_YNoDuplica()

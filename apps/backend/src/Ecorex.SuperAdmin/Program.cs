@@ -321,6 +321,8 @@ if (!disableWorkers)
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ScheduledJobWorker>();
     // ADR-0225 ola 2: programaciones de mantenimiento -> actividades del concepto (flujo + tablero).
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.MttoProgramacionWorker>();
+    // ADR-0263: consignaciones sin dueno que cumplieron su plazo -> tarea del contador.
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.CbanVencidasWorker>();
     // Importaciones programadas (contenedor de datos): dispara los refrescos vencidos via agente y cierra
     // las peticiones colgadas. Mismo motivo para vivir aqui que el worker de arriba.
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ImportSchedulerWorker>();
@@ -501,6 +503,8 @@ if (!app.Environment.IsDevelopment())
         await seeder.EnsureFormacionMenuItemAsync();
         // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
         await seeder.EnsureMantenimientosMenuAsync();
+        // ADR-0263: seccion "Conciliacion bancaria" en todas las vistas de menu.
+        await seeder.EnsureConciliacionBancariaMenuAsync();
         await seeder.EnsurePronosticosMenuAsync();
         await seeder.EnsureMarketingMenuItemAsync();
         // Plantilla "Orden de compra" (grupo Compras) una vez por tenant (ADR-0189). Idempotente.
@@ -684,6 +688,8 @@ else
     await seeder.EnsureFormacionMenuItemAsync();
     // ADR-0225: seccion "Mantenimientos" (Equipos + Configuracion) en todas las vistas de menu.
     await seeder.EnsureMantenimientosMenuAsync();
+    // ADR-0263: seccion "Conciliacion bancaria" en todas las vistas de menu.
+    await seeder.EnsureConciliacionBancariaMenuAsync();
     // ADR-0232: seccion "Pronosticos" (Historicos).
     await seeder.EnsurePronosticosMenuAsync();
     // ADR-0217: item "Estudio de contenido" (ruta marketing) debajo de "Cargador de contactos".

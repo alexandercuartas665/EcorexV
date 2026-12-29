@@ -3345,6 +3345,14 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Configuracion de mantenimientos", "mantenimientos-config"),
         ], cancellationToken);
 
+    /// <summary>Backfill IDEMPOTENTE del modulo de Conciliacion bancaria (ADR-0263), con las mismas reglas que el de Mantenimientos.</summary>
+    public Task EnsureConciliacionBancariaMenuAsync(CancellationToken cancellationToken = default)
+        => EnsureMenuSectionAsync("conciliacion-bancaria-sec", "Conciliacion bancaria", "bank",
+        [
+            ("Conciliaciones", "conciliacion-bancaria"),
+            ("Configuracion de conciliacion bancaria", "conciliacion-bancaria-config"),
+        ], cancellationToken);
+
     /// <summary>Backfill IDEMPOTENTE del modulo de Pronosticos (ADR-0232), con las mismas reglas que el de Mantenimientos.</summary>
     public Task EnsurePronosticosMenuAsync(CancellationToken cancellationToken = default)
         => EnsureMenuSectionAsync("pronosticos-sec", "Pronosticos", "chart",
@@ -3353,10 +3361,23 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Historicos", "pronosticos/historicos"),
         ], cancellationToken);
 
+    /// <summary>Clave por empresa (TenantConfiguration): secciones, separadas por coma, que el arranque no agrega a su menu.</summary>
+    public const string MenuSeccionesExcluidasKey = "menu.secciones_excluidas";
+
+    private async Task<HashSet<Guid>> EmpresasSinSeccionAsync(string sectionSlug, CancellationToken cancellationToken)
+    {
+        var filas = await _db.TenantConfigurations.IgnoreQueryFilters().AsNoTracking()
+            .Where(c => c.ConfigKey == MenuSeccionesExcluidasKey && c.ConfigValue != null)
+            .Select(c => new { c.TenantId, c.ConfigValue }).ToListAsync(cancellationToken);
+        return filas.Where(f => f.ConfigValue!.Split(',', StringSplitOptions.TrimEntries).Contains(sectionSlug, StringComparer.OrdinalIgnoreCase))
+            .Select(f => f.TenantId).ToHashSet();
+    }
+
     private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken)
     {
         var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
-        foreach (var view in views)
+        var excluidas = await EmpresasSinSeccionAsync(sectionSlug, cancellationToken);
+        foreach (var view in views.Where(v => !excluidas.Contains(v.TenantId)))
         {
             var faltan = new List<(string Name, string Route)>();
             foreach (var it in items)

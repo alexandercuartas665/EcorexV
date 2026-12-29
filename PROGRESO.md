@@ -2,6 +2,97 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.desarrollo: v0.16.548, integra Conciliacion bancaria sin Precios de Transferencia (ADR-0263)
+
+- Une `feat/conciliacion-bancaria` (0a84a6b1). **Lleva tres migraciones duales** (AddConciliacionBancaria, CbanCuentasDeAsiento,
+  CbanTareas). Precios de Transferencia queda por fuera hasta que este completo.
+- El menu nuevo llega a todas las empresas, menos las que lo excluyan con la clave `menu.secciones_excluidas`.
+
+## 2026-12-29 - ECOREX.conciliacion: los 65 casos de la maqueta otra vez en el modulo real (ADR-0263)
+
+- **Regrabados y repetidos** con el codigo actual (PostgreSQL, una empresa por caso): la maqueta cumple 65 de 65; en el modulo
+  60 iguales, 3 de pantalla, nv-a01 distinto a proposito y nv-f04 no aplica. 266 comparaciones, ninguna diferencia nueva.
+  Paridad del motor y pruebas de conciliacion: 28 de 28, con las fotos de Bogota, Davivienda y Bancolombia.
+- **En pantalla** (v1, h7, h10): indicadores, filtro con condiciones, orden, grupos, columnas fijas y ocultas, nota y color.
+  La parrilla comun sigue sin renombrar columnas ni cerrar grupos. No se repitieron Excel, filtros guardados ni campo nuevo.
+- Los grabadores quedaron fuera del repo, en `Conciliacion-Bancaria/herramientas/paridad-modulo`.
+- **Siguiente**: prueba del usuario, validacion del contador y poner la rama al dia con la principal. Sin integrar ni desplegar.
+
+## 2026-12-27 - ECOREX.conciliacion: abril completo en pantalla y correccion del reparto (ADR-0263)
+
+- **Abril simulado de punta a punta** (CB-0005, archivos ficticios 9, 10 y 11): partida de marzo que se cobra, nomina en un
+  solo debito, datafono de tres dias, cuota de credito, pago registrado dos veces, giro devuelto y repetido, cobro repetido
+  del banco y recaudo sin registrar. 7 comprobantes, 7 iguales en el auxiliar ficticio y mes cerrado. Mayo (CB-0006) abrio
+  con $ 20.544.695,84 en banco, $ 21.784.695,84 en libros y 3 partidas, y cuadra. No reemplaza la validacion del contador.
+- **Error encontrado y arreglado**: con el reparto ya guardado desaparecia el boton, y si el contador rechazaba el comprobante
+  por un reparto malo no habia como cambiarlo. Ahora sale "Corregir reparto" con los valores guardados.
+- **Pruebas**: Application 3057 (una ampliada con el caso) y SuperAdmin 430. Integracion no se repitio: el motor no cambio.
+- **Siguiente**: prueba del usuario y validacion de las cuentas por el contador. Sin integrar y sin desplegar.
+
+## 2026-12-27 - ECOREX.conciliacion: ciclo completo con contador y representante, y aviso del NIT del banco (ADR-0263)
+
+- **Ciclo completo simulado en pantalla** con los tres usuarios de prueba (CB-0004): envio, rechazo de dos comprobantes y
+  devolucion del contador (salieron sin el NIT del banco), correccion del auxiliar, revision, firma del representante,
+  exportacion, comprobacion contra un auxiliar ficticio (6 iguales) y cierre. Abril (CB-0005) abrio con $ 21.764.662,61 en
+  banco, $ 20.819.662,61 en libros y el cheque pendiente. Los controles se negaron cuando debian: aprobar con renglones
+  abiertos y cerrar sin comprobar en el ERP. Lo hizo el agente: **no reemplaza la validacion del contador**.
+- **Aviso del NIT del banco** en Ajustes (decision del usuario: solo avisar, no bloquea).
+- **Arreglado**: los dialogos de devolver y anular mostraban el codigo de la tilde en vez de la letra.
+- **Pruebas**: Application 3057 (una nueva) y SuperAdmin 430. Las 3 fotos locales del manual y la grabacion de los 65 casos
+  se borraron con la carpeta temporal: para repetirlas hay que grabarlas otra vez de la maqueta. El motor no cambio.
+- **Siguiente**: prueba del usuario y validacion de las cuentas por el contador. Sin integrar y sin desplegar.
+
+## 2026-12-26 - ECOREX.conciliacion: PDF escaneado y cheque devuelto de un cliente (ADR-0263)
+
+- **PDF escaneado** (ficticio, solo imagen, torcido y con ruido): Gemini leyo bien los 21 movimientos y los dos saldos.
+  Conciliado completo en pantalla (CB-0004). Falta probar uno salido de un escaner real.
+- **Clase nueva "Cheque devuelto de cliente"**, elegida por el usuario: faltaba, y ningun caso del manual lo cubria. Exige el
+  cliente y pide el NIT; el comprobante vuelve a cargar su cartera a su nombre. Las empresas ya sembradas la reciben sola. Sin migracion.
+- **Arreglado de paso**: al conciliar renglones con una diferencia, el cliente y el NIT que pedia la pantalla se perdian.
+- **Pruebas**: Application 3056 (y aparte las 3 fotos locales del manual), SuperAdmin 430 y, en PostgreSQL,
+  las 8 del modulo (una nueva) y las 3 de `TenantIsolationTests`. En el navegador: sin cliente no deja; con cliente, el
+  comprobante sale a su nombre y queda en $ 0. Repetidos despues los 65 casos del manual (resultado identico a la corrida
+  anterior) y las 7 de aislamiento.
+- **Siguiente**: que el usuario lo pruebe y el contador valide la cuenta. Sin integrar y sin desplegar.
+
+## 2026-12-26 - ECOREX.conciliacion: rechazo del contador, tareas y extractos en PDF (ADR-0263, ola 3)
+
+- Pedido del usuario, despues de correr los 65 casos del manual contra el servicio real.
+- **Rechazo**: el contador rechaza un solo comprobante en revision, sin quedar como autor.
+- **Tareas**: preguntar por un renglon, revisar, corregir, firmar y decidir una consignacion vencida crean su tarea en el
+  tablero del concepto elegido; las del flujo se cierran solas. **PDF**: la IA lee, la persona corrige y confirma, el saldo manda.
+- **Migracion dual** `CbanTareas` (solo agrega), aplicada en la BD local. La de SQL Server no se ejecuto en un motor.
+- **Pruebas**: Application 3057, SuperAdmin 430, y en PostgreSQL las 7 del modulo y las de aislamiento. Los 65 casos: 60 iguales al
+  manual (eran 53), 3 solo de pantalla, 1 distinto a proposito y 1 que no aplica; ahi la IA es simulada. En el navegador:
+  configurar, preguntar por un renglon, responder en el tablero y ver la respuesta; y Gemini leyo bien los 17 renglones de un
+  PDF ficticio y limpio.
+- **Visto despues en pantalla, completo** (CB-0003, tres usuarios): un PDF con un valor borroso (la IA lo leyo mal, el saldo no
+  cuadro, no dejo cargar; corregido a mano, cargo), 4 comprobantes, enviar, rechazar uno, devolver, corregir, aprobar y firmar.
+- **Arreglado con esa prueba**: si el tablero exige concepto de cierre (ADR-0123), la tarea quedaba terminada pero su tarjeta
+  no pasaba a la columna final; ahora usa "Resuelto" o el primero de la lista. La prueba no lo veia porque su tablero no tenia
+  conceptos: ya los tiene. Tambien los plurales ("Quedan 1 renglones"), el aviso del PDF que no cuadra y la marca amarilla,
+  que se quita al corregir el renglon. **Sin probar**: un PDF escaneado y la migracion en un motor SQL Server.
+- **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Sin integrar y sin desplegar.
+
+## 2026-12-25 - ECOREX.conciliacion: modulo de Conciliacion bancaria (ADR-0263, rama feat/conciliacion-bancaria)
+
+- Pedido del usuario, despues de auditar el manual simulado (65 casos). Rama aparte, puerto 5295 y la misma BD local.
+- **Motor** (`CbanMotor`): 7 reglas, 7 busquedas avanzadas, reparto en varias cuentas, centavos, dolares, comprobantes,
+  exportar y comprobar con el programa contable, revision, firma, cierre y reapertura. Da lo mismo que la maqueta.
+- **Pantallas**: lista, mesa de trabajo con `EcxGrid` (filtros, orden, agrupar, columnas, campos propios, colores) y
+  configuracion (cuentas, plantillas, reglas, busquedas, clases, campos, plazos).
+- **Migracion dual** `AddConciliacionBancaria`: 14 tablas `cban_*`, solo agrega. Aplicada en la BD local.
+- **Pruebas**: Application 3053 (con la comparacion contra 3 meses de la maqueta), SuperAdmin 430 e integracion en PostgreSQL
+  (mes completo, cierre, reapertura, concurrencia y aislamiento). En el navegador: un mes ficticio desde los archivos hasta
+  dejar $ 0 por explicar, con tres usuarios de prueba: devolver, revisar, firmar, exportar, comprobar con un ajuste mal
+  digitado, cerrar, reabrir y volver a cerrar. Marzo nacio con los saldos y las 4 partidas de febrero. Ancho de 375 px bien.
+- **Cuentas contables**: las 11 que estaban fijas en el codigo (reparto, centavos, diferencia en cambio y consignaciones
+  decididas) se cambian por empresa en Configuracion, "Clases y cuentas" (migracion dual `CbanCuentasDeAsiento`, una columna).
+- **Datafono**: un comprobante por cada abono del banco; la busqueda tambien une un abono con las ventas de varios dias
+  seguidos. Decision del usuario; tambien dejo 135515 (fiducia), 138095 (error en libros) y las cuentas de ejemplo.
+- **Sin hacer**: plan de cuotas de la tarjeta y unidades de la fiducia.
+- **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Rama subida, sin integrar y sin desplegar.
+
 ## 2026-12-29 - Marketing: v0.16.547, publico por perfil en las promociones de Meta (ADR-0273)
 
 - "Promocionar" ahora deja elegir el perfil de quien ve el anuncio: intereses, cargos, industrias y comportamientos de

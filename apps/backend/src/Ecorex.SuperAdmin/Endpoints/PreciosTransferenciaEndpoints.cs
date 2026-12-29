@@ -12,7 +12,7 @@ public static class PreciosTransferenciaEndpoints
     public static void MapPreciosTransferencia(this IEndpointRouteBuilder app)
     {
         app.MapGet("/pt-portal/archivo/{id:guid}", async (Guid id, HttpContext http, IPtFormulariosService formularios, CancellationToken ct)
-            => Entregar(http, await formularios.ArchivoAsync(id, ct))).RequireAuthorization("TenantMember");
+            => Entregar(http, await formularios.ArchivoAsync(id, http.Connection.RemoteIpAddress?.ToString(), ct))).RequireAuthorization("TenantMember");
         app.MapGet("/pt-portal/plantilla/{encargoId:guid}", async (Guid encargoId, HttpContext http, IPtFormulariosService formularios, CancellationToken ct)
             => Entregar(http, await formularios.PlantillaAsync(encargoId, ct))).RequireAuthorization("TenantMember");
     }

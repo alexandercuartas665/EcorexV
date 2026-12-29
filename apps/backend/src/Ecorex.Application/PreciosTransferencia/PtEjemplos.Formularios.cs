@@ -32,7 +32,7 @@ public sealed partial class PtEjemplos
     public static readonly IReadOnlyList<(string Correo, string Nombre, PtAccesoRol Rol, PtForm[] Formularios)> Personas =
     [
         ("mario.cliente@empresa-demostracion.local", "Mario Cliente", PtAccesoRol.Administrador, []),
-        ("paula.colaboradora@empresa-demostracion.local", "Paula Colaboradora", PtAccesoRol.Colaborador, [PtForm.F1, PtForm.F2]),
+        ("paula.colaboradora@empresa-demostracion.local", "Paula Colaboradora", PtAccesoRol.Colaborador, [PtForm.MAT, PtForm.F4]),
         ("helga.externa@empresa-demostracion.local", "Helga Holding", PtAccesoRol.Externo, [PtForm.F6]),
     ];
 
@@ -100,7 +100,8 @@ public sealed partial class PtEjemplos
         return n;
     }
 
-    private async Task PersonasAsync(Guid tenantId, Guid clienteId, IReadOnlyCollection<PtEncargo> encargos, CancellationToken ct)
+    /// <param name="hermana">Otra empresa del mismo grupo: la ve solo el administrador (caso H12).</param>
+    private async Task PersonasAsync(Guid tenantId, Guid clienteId, Guid hermana, IReadOnlyCollection<PtEncargo> encargos, CancellationToken ct)
     {
         // Las cuentas solo existen en la Empresa de demostracion; la carga entera solo corre en desarrollo.
         if (tenantId != EmpresaDemostracion) { return; }
@@ -110,6 +111,11 @@ public sealed partial class PtEjemplos
             if (p is null) { db.PlatformUsers.Add(p = new PlatformUser { Email = correo, DisplayName = nombre, EmailVerified = true, Status = PlatformUserStatus.Active }); }
             var u = await db.TenantUsers.FirstOrDefaultAsync(x => x.PlatformUserId == p.Id, ct);
             if (u is null) { db.TenantUsers.Add(u = new TenantUser { TenantId = tenantId, PlatformUserId = p.Id, Email = correo, TenantRole = TenantRole.Advisor, Status = PlatformUserStatus.Active }); }
+            u.ExternalPortal = PtFormulariosService.Modulo;
+            if (rol == PtAccesoRol.Administrador && !await db.PtAccesos.AnyAsync(a => a.TenantUserId == u.Id && a.ClienteId == hermana, ct))
+            {
+                db.PtAccesos.Add(new PtAcceso { TenantId = tenantId, ClienteId = hermana, TenantUserId = u.Id, Rol = rol });
+            }
             if (await db.PtAccesos.AnyAsync(a => a.TenantUserId == u.Id && a.ClienteId == clienteId, ct)) { continue; }
             var acceso = new PtAcceso { TenantId = tenantId, ClienteId = clienteId, TenantUserId = u.Id, Rol = rol, VenceEl = rol == PtAccesoRol.Externo ? reloj.Hoy().AddDays(90) : null };
             db.PtAccesos.Add(acceso);

@@ -76,7 +76,7 @@ public sealed partial class PtEncargosService
     {
         var hoy = reloj.Hoy();
         var encargos = await db.PtEncargos.AsNoTracking().Where(e => e.Estado != PtEncargoEstado.Cancelado)
-            .Select(e => new { e.Id, e.AnioGravable, e.Estado, Cliente = e.Cliente!.Tercero!.Nombre }).ToListAsync(ct);
+            .Select(e => new { e.Id, e.AnioGravable, e.Estado, e.LimiteInsumos, Cliente = e.Cliente!.Tercero!.Nombre }).ToListAsync(ct);
         var obligaciones = (await db.PtEncargoObligaciones.AsNoTracking().Where(o => (o.Exigida || o.Contratada) && o.Vence != null).ToListAsync(ct)).ToLookup(o => o.EncargoId);
         var progs = (await db.PtEncargoProgramaciones.AsNoTracking().Where(p => p.Activa && p.TaskItemId == null && p.OmitidaEn == null).ToListAsync(ct)).ToLookup(p => p.EncargoId);
         var enviados = (await db.PtEncargoAvisos.AsNoTracking().Select(a => new { a.EncargoId, a.Tipo, a.Referencia, a.Dias }).ToListAsync(ct)).Select(a => (a.EncargoId, a.Tipo, a.Referencia, a.Dias)).ToHashSet();
@@ -98,9 +98,11 @@ public sealed partial class PtEncargosService
             if (PtEncargoTextos.SoloLectura(e.Estado)) { continue; }
             foreach (var p in progs[e.Id])
             {
-                if (os.FirstOrDefault(o => o.Obligacion == p.Obligacion)?.Vence is DateOnly v) { Agrega(v.AddDays(-p.DiasAntes), PtEventoTipo.Disparo, $"Dispara {PtObligaciones.Flujo(p.Obligacion)} \u00b7 {e.Cliente}", e.Id, false); }
+                if (os.FirstOrDefault(o => o.Obligacion == p.Obligacion)?.Vence is DateOnly v) { Agrega(v.AddDays(-p.DiasAntes), PtEventoTipo.Disparo, $"{(p.PorRevisarEn is null ? "Dispara" : "Por revisar")} {PtObligaciones.Flujo(p.Obligacion)} \u00b7 {e.Cliente}", e.Id, false); }
             }
             if (e.Estado == PtEncargoEstado.Borrador || !reglas.TryGetValue(e.AnioGravable, out var regla)) { continue; }
+            // Pasada la recoleccion, el cliente ya entrego. En el calendario del cliente no va: alli ve solo fechas de ley.
+            if (e.LimiteInsumos is DateOnly lim) { Agrega(lim, PtEventoTipo.Aviso, $"Insumos \u00b7 {e.Cliente}", e.Id, e.Estado > PtEncargoEstado.EnRecoleccion); }
             if (os.Where(o => o.Obligacion is PtObligacion.DI or PtObligacion.IL).Min(o => o.Vence) is DateOnly vence)
             {
                 foreach (var d in regla.Recordatorios) { Agrega(vence.AddDays(-d), PtEventoTipo.Aviso, $"Recordatorio {d} d\u00eda(s) \u00b7 {e.Cliente}", e.Id, enviados.Contains((e.Id, PtAvisoTipo.Recordatorio, vence, d))); }
@@ -136,9 +138,16 @@ public sealed partial class PtEncargosService
         if (await FichaAsync(id, ct) is not { } f) { return null; }
         var hoy = reloj.Hoy();
         var limite = PtLimite.Proponer(hoy, Primera(f.Obligaciones), f.Programaciones.Where(p => p.Activa).Select(p => p.Dispara), f.Reglas);
-        var contacto = await db.PtEncargos.AsNoTracking().Where(e => e.Id == id).Select(e => e.Cliente!.AdminCorreo ?? e.Cliente.Tercero!.Email).FirstOrDefaultAsync(ct);
+        var contacto = await DelClienteAsync(id, ct) is { Count: > 0 } ps ? string.Join(", ", ps.Select(a => a.TenantUser!.Email)) : null;
         return new PtActivacionDto(f.Codigo, f.AnioGravable, contacto, Primera(f.Obligaciones), hoy, limite.Fecha, limite.Porque,
             f.Programaciones.Where(p => p.Activa && p.Dispara <= hoy).Select(p => PtObligaciones.Flujo(p.Obligacion)).ToList());
+    }
+
+    /// <summary>Personas del cliente con acceso a este encargo.</summary>
+    private async Task<List<PtAcceso>> DelClienteAsync(Guid encargoId, CancellationToken ct)
+    {
+        var cliente = await db.PtEncargos.AsNoTracking().Where(e => e.Id == encargoId).Select(e => e.ClienteId).FirstOrDefaultAsync(ct);
+        return (await PtAvisosCliente.PersonasAsync(db, cliente, reloj.Hoy(), ct)).Where(a => PtAvisosCliente.Participa(a, encargoId)).ToList();
     }
 
     private static DateOnly? Primera(IEnumerable<PtObligacionDto> os) => os.Where(o => o.Aplica).Min(o => o.Vence);
@@ -146,6 +155,7 @@ public sealed partial class PtEncargosService
     public async Task<PtResult> ActivarAsync(Guid id, long version, DateOnly? limite, CancellationToken ct = default)
     {
         if (!await db.PtConceptos.AnyAsync(ct)) { return PtResult.Mal("Faltan los flujos de Precios de Transferencia: inst\u00e1lelos en el Programador"); }
+        var personas = await DelClienteAsync(id, ct);
         var r = await EditarAsync(id, version, Gestion, "Activan el encargo el socio o el gerente", true, (e, _) =>
         {
             if (e.Estado != PtEncargoEstado.Borrador) { return Cambio.Mal("El encargo ya est\u00e1 activo"); }
@@ -154,8 +164,12 @@ public sealed partial class PtEncargosService
             e.Estado = PtEncargoEstado.Activo;
             e.LimiteInsumos = limite;
             e.ActivadoEn = reloj.Ahora();
-            return Cambio.Con($"Encargo activado: fecha l\u00edmite de insumos del cliente {limite:dd/MM/yyyy}. Aviso al cliente sin cifras ni vinculados (RN-PT-96), a\u00fan sin env\u00edo de correo");
-        }, ct, (e, yo) => e.ActivadoPor = yo.Nombre);
+            return Cambio.Con($"Encargo activado: fecha l\u00edmite de insumos del cliente {limite:dd/MM/yyyy}. {(personas.Count > 0 ? $"Aviso a {personas.Count} persona(s) del cliente, sin cifras ni vinculados (RN-PT-96)" : "El cliente a\u00fan no tiene personas con acceso al portal: no se avis\u00f3 a nadie")}");
+        }, ct, (e, yo) =>
+        {
+            e.ActivadoPor = yo.Nombre;
+            PtAvisosCliente.Avisar(db, e, personas, null, $"Su encargo del a\u00f1o gravable {e.AnioGravable} est\u00e1 activo", $"Entregue su informaci\u00f3n antes del {limite:dd/MM/yyyy}.", reloj.Ahora());
+        });
         if (!r.Ok) { return r; }
         var d = await disparador.DispararVencidasAsync([id], await YoAsync(ct), ct);
         return PtResult.Bien($"Encargo activo \u00b7 {d.Disparadas.Count} tarjeta(s) en el tablero"
@@ -192,6 +206,7 @@ public sealed partial class PtEncargosService
     {
         if (await PuedeCambiarLimiteAsync(id, ct) is { Ok: false } no) { return no; }
         var m = Clip(motivo, 500);
+        var personas = await DelClienteAsync(id, ct);
         return await EditarAsync(id, version, Gestion, "Solo el gerente o el socio cambian la fecha l\u00edmite", false, (e, _) =>
         {
             if (PtLimite.Error(fecha, reloj.Hoy(), e.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence)) is string error) { return Cambio.Mal(error); }
@@ -200,16 +215,20 @@ public sealed partial class PtEncargosService
             var antes = e.LimiteInsumos;
             e.LimiteInsumos = fecha;
             return Cambio.Con($"Fecha l\u00edmite de insumos cambiada: del {(antes is DateOnly a ? a.ToString("dd/MM/yyyy", Co) : "sin fecha")} al {fecha:dd/MM/yyyy}. Motivo: {m}");
-        }, ct, (e, yo) => db.PtEncargoLimites.Add(new PtEncargoLimite
+        }, ct, (e, yo) =>
         {
-            TenantId = e.TenantId,
-            EncargoId = e.Id,
-            Anterior = db.PtEncargos.Entry(e).Property(x => x.LimiteInsumos).OriginalValue,
-            Nueva = fecha!.Value,
-            Motivo = m!,
-            UserNombre = yo.Nombre,
-            Fecha = reloj.Ahora(),
-        }));
+            db.PtEncargoLimites.Add(new PtEncargoLimite
+            {
+                TenantId = e.TenantId,
+                EncargoId = e.Id,
+                Anterior = db.PtEncargos.Entry(e).Property(x => x.LimiteInsumos).OriginalValue,
+                Nueva = fecha!.Value,
+                Motivo = m!,
+                UserNombre = yo.Nombre,
+                Fecha = reloj.Ahora(),
+            });
+            PtAvisosCliente.Avisar(db, e, personas, null, $"Nueva fecha l\u00edmite para su informaci\u00f3n del a\u00f1o gravable {e.AnioGravable}", $"La firma la movi\u00f3 al {fecha:dd/MM/yyyy}. El motivo est\u00e1 en su portal.", reloj.Ahora());
+        });
     }
 
     // ============================================== Programaciones ==============================================

@@ -11,9 +11,12 @@ el arranque (C-ARR). Hasta ahora esos pasos los cerraba el gerente a mano y nada
 
 ## Restriccion de apertura
 
-**El portal no se abre a clientes reales sin P1.** Una persona del cliente es hoy un usuario de la empresa: el servicio de PT
-solo le entrega sus encargos, pero el resto de la consola no la aisla. Mientras P1 no exista, se usa solo en local y con
-usuarios ficticios de la Empresa de demostracion, que entran por `/dev/login` y no tienen clave.
+El aislamiento del usuario externo (P1) ya existe: ADR-0270. El modulo registra su portal con esa pieza y el servicio de PT le
+cierra todo a un usuario externo que no tenga un acceso vigente, aunque tenga un rol de la firma.
+
+**El portal sigue sin abrirse a clientes reales** hasta que la invitacion y el codigo de ingreso (P2) esten listos y la firma
+lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Empresa de demostracion que entran por
+`/dev/login` y no tienen clave.
 
 ## Decision
 
@@ -53,17 +56,32 @@ usuarios ficticios de la Empresa de demostracion, que entran por `/dev/login` y 
 16. **Los avisos de la matriz no bloquean** (V1, V2 con tolerancia del 1 %, V3 y reglas del 1125) y solo cruzan lo que el cliente
     ya envio.
 17. **Los Excel se revisan al cargar** (`PtAnexoExcel`, RN-PT-44): macros, vinculos externos, hojas ocultas, #REF! y nombres de
-    otros clientes. Lee el paquete con topes, sin abrir el libro. El cliente recibe un aviso generico; el detalle solo lo ve la firma.
+    otros clientes. Lee el paquete con topes, sin abrir el libro. Al cliente solo se le avisa de macros, vinculos y hojas ocultas.
+    La alerta por nombres de otras empresas la ve unicamente la firma (decision del usuario, 2026-12-28).
 18. **Un archivo se mueve solo entre encargos del mismo cliente o de clientes con la misma matriz controlante** (texto del campo
     del encargo, sin tildes ni signos). Lo hacen el gerente y el socio. El destino recibe una copia del registro con la misma
     huella, y el mismo RI-nn si esta libre; el origen queda como Movido y el campo que respondia queda vacio. Si el formulario
     esta aceptado, primero se reabre.
+19. **La tarea lleva un enlace a los formularios del encargo**, no una copia (decision del usuario). Es un comentario de la tarea,
+    que ya convierte direcciones en enlaces: `/pt-encargos?id=..&t=formularios&f=..`. El modulo de tareas no cambia.
+20. **Saber que un formulario existe no es poder abrirlo.** El colaborador ve cerrados los que llena otra persona: ni respuestas,
+    ni archivos, ni observaciones. El externo ni los ve. Pedir un archivo ajeno responde 404 y el intento, con persona e IP, queda
+    en la bitacora del encargo dueno.
+21. **Quien entra a los datos del cliente lo decide su administrador** (RN-PT-98): invita por encargo y secciones, y al externo le
+    pone fecha. La firma ve la lista y recibe el aviso. Solo puede revocar o transferir al administrador, nunca dejar al cliente sin
+    uno. La invitacion (`pt_invitaciones`) no crea cuenta ni da acceso: eso llega con P2.
+22. **Los avisos al cliente son una notificacion y un correo en bandeja** (`pt_correos`), escritos en la transaccion del cambio. El
+    portal muestra solo los suyos; no usa la campana. El correo no lleva cifras, motivos ni observaciones (RN-PT-96).
+23. **El envio esta apagado por defecto** (`PreciosTransferencia:EnviarCorreos`). Con `PreciosTransferencia:CorreoPrueba` todo va a
+    esa direccion. Cada correo sale una vez y lo que tenga mas de 24 horas no sale. Si el proceso se corta durante un envio, ese
+    correo queda en Enviando y no se repite.
+24. **El calendario del cliente muestra fechas de ley y la solicitud de informacion.** La fecha limite de insumos va en su encargo y
+    en el calendario de la firma, no en el del cliente.
 
 ## Pendiente o provisional
 
-- No sale ningun correo al cliente: los avisos son notificaciones dentro del sistema.
+- No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.
 - El F5 no esta definido en el requerimiento: se muestra como PROPUESTA.
-- Las pantallas completas del cliente llegan en el bloque C.
+- Entregables, acuses y el paso 3 del portal muestran su estado; se llenan con las entregas del informe y la presentacion.
+- La maqueta deja cargar un archivo suelto para la firma. Aqui los archivos se adjuntan dentro de cada formulario.
 - No hay antivirus: la maqueta lo muestra como simulado y el sistema no tiene uno.
-- El aviso generico de RN-PT-44 deja una pista: quien suba un libro con el nombre de otra empresa puede deducir, si sale el aviso,
-  que es cliente de la firma. Por decidir si al cliente se le avisa solo de macros, vinculos y hojas ocultas.

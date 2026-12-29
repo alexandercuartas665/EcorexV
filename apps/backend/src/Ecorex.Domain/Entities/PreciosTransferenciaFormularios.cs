@@ -62,6 +62,58 @@ public sealed class PtAccesoFormulario : TenantEntity
     public PtForm Formulario { get; set; }
 }
 
+/// <summary>
+/// Persona que el administrador del cliente invito y que aun no tiene cuenta. Al completar su ingreso se convierte en un
+/// <see cref="PtAcceso"/> con lo que dice aqui; mientras tanto no da acceso a nada.
+/// </summary>
+public sealed class PtInvitacion : TenantEntity
+{
+    public Guid ClienteId { get; set; }
+    public PtCliente? Cliente { get; set; }
+    /// <summary>El acceso es a un solo encargo.</summary>
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public string Nombre { get; set; } = string.Empty;
+    /// <summary>En minusculas.</summary>
+    public string Correo { get; set; } = string.Empty;
+    public PtAccesoRol Rol { get; set; }
+    /// <summary>Claves de <see cref="PtForm"/> separadas por coma.</summary>
+    public string Formularios { get; set; } = string.Empty;
+    public DateOnly? VenceEl { get; set; }
+    public Guid InvitadaPorTenantUserId { get; set; }
+    public string InvitadaPor { get; set; } = string.Empty;
+    public DateTimeOffset Fecha { get; set; }
+    /// <summary>El acceso que resulto; null mientras no entre.</summary>
+    public Guid? AccesoId { get; set; }
+}
+
+public enum PtCorreoEstado
+{
+    Pendiente = 1,
+    /// <summary>Un proceso lo tomo. Si se corto, no se reintenta: mejor un correo perdido que uno repetido.</summary>
+    Enviando = 2,
+    Enviado = 3,
+    Fallido = 4
+}
+
+/// <summary>Correo para una persona del cliente. Se escribe con el cambio que lo causa y sale despues (RN-PT-96: sin cifras ni vinculados).</summary>
+public sealed class PtCorreo : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public Guid TenantUserId { get; set; }
+    public string Para { get; set; } = string.Empty;
+    public string Nombre { get; set; } = string.Empty;
+    public string Asunto { get; set; } = string.Empty;
+    public string Texto { get; set; } = string.Empty;
+    /// <summary>Ruta del portal que abre el enlace.</summary>
+    public string Ruta { get; set; } = string.Empty;
+    public PtCorreoEstado Estado { get; set; } = PtCorreoEstado.Pendiente;
+    public DateTimeOffset Fecha { get; set; }
+    public DateTimeOffset? EnviadoEn { get; set; }
+    public string? Error { get; set; }
+}
+
 /// <summary>Un formulario de un encargo con sus respuestas.</summary>
 public sealed class PtFormulario : TenantEntity, IVersioned
 {

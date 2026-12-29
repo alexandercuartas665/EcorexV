@@ -38,6 +38,8 @@ public sealed class PtAnexoExcelTests
     {
         Assert.Empty(PtAnexoExcel.Revisar(Libro(("xl/workbook.xml", "<workbook><sheets><sheet name=\"Otras empresas\"/></sheets></workbook>")), ["Otra Empresa"]));
         Assert.Contains("No se pudo revisar", PtAnexoExcel.Revisar(new MemoryStream([1, 2, 3]), []).Single());
+        // RN-PT-44: al cliente solo le llega lo tecnico, nunca que el libro nombra a otra empresa.
+        Assert.Null(PtAnexoExcel.ParaCliente(PtAnexoExcel.Revisar(Libro(("xl/workbook.xml", "<workbook><sheets><sheet name=\"Otra Empresa\"/></sheets></workbook>")), ["Otra Empresa"])));
         Assert.Contains("No se pudo revisar", PtAnexoExcel.Revisar(Libro(("xl/workbook.xml", "<!DOCTYPE a [<!ENTITY b \"c\">]><a>&b;</a>")), []).Single());
     }
 

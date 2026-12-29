@@ -31,7 +31,7 @@ public interface IPtDisparador
 }
 
 public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant, ITaskItemService tareas, IWorkflowStartService inicio, IPtReloj reloj,
-    IPtFlujos flujos, ILogger<PtDisparador> log) : IPtDisparador
+    IPtFlujos flujos, INotifyLinkBuilder enlaces, ILogger<PtDisparador> log) : IPtDisparador
 {
     /// <summary>Una reserva mas vieja que esto quedo de un proceso que se corto: otro puede retomarla.</summary>
     private static readonly TimeSpan ReservaVence = TimeSpan.FromMinutes(10);
@@ -145,6 +145,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
                 DueDate: PtZona.Fin(v), StartDate: ahora, SubcategoriaId: sub, TerceroId: d.TerceroId), quien, ct);
             if (nueva is null) { return await SoltarAsync(id, error!, ct); }
             (tareaId, numero) = (nueva.Id, nueva.Number);
+            await EnlazarAsync(nueva.Id, d.EncargoId, d.Codigo, d.Obligacion, quien, ct);
         }
         await db.PtEncargoProgramaciones.Where(p => p.Id == id).ExecuteUpdateAsync(s => s
             .SetProperty(p => p.TaskItemId, tareaId).SetProperty(p => p.TaskNumber, numero).SetProperty(p => p.DisparadaEn, ahora)
@@ -172,6 +173,18 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
             log.LogError(ex, "PT: fallo la creacion de una tarea.");
             return (null, "No se pudo crear la tarea. Intente de nuevo");
         }
+    }
+
+    /// <summary>
+    /// Deja en la tarea el enlace a los formularios del encargo. Es un comentario porque la tarea ya convierte sus direcciones en
+    /// enlaces; asi las respuestas siguen en un solo sitio. Si falla, la tarea sirve igual.
+    /// </summary>
+    private async Task EnlazarAsync(Guid tarea, Guid encargo, string codigo, PtObligacion o, PtYoDto quien, CancellationToken ct)
+    {
+        var f = o is PtObligacion.IM or PtObligacion.CBC ? $"&f={PtForm.F6}" : "";
+        if (enlaces.ToAbsoluteUrl($"/pt-encargos?id={encargo}&t=formularios{f}") is not string url) { return; }
+        try { await tareas.AddCommentAsync(tarea, $"{(f.Length > 0 ? "Formulario F6" : "Formularios")} del encargo {codigo}, para abrir con este enlace:\n{url}", quien.UserId, quien.Nombre, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { log.LogWarning(ex, "PT: la tarea {Tarea} quedo sin el enlace a los formularios.", tarea); }
     }
 
     private async Task<PtDisparo> SoltarAsync(Guid id, string error, CancellationToken ct)
@@ -219,7 +232,8 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
                 // Solo el recordatorio mas cercano que ya toca: los anteriores que no salieron quedan como fecha pasada.
                 var dias = r.Recordatorios.Where(n => v.AddDays(-n) <= hoy).DefaultIfEmpty(-1).Min();
                 if (dias >= 0 && hoy <= v && !enviados.Contains((e.Id, PtAvisoTipo.Recordatorio, v, dias))
-                    && await AvisarAsync(e, PtAvisoTipo.Recordatorio, v, dias, $"Recordatorio de {dias} d\u00eda(s): {e.Codigo} vence el {v:dd/MM/yyyy}", "RN-PT-24", [e.GerenteId, e.DocumentadorId], ct))
+                    && await AvisarAsync(e, PtAvisoTipo.Recordatorio, v, dias, $"Recordatorio de {dias} d\u00eda(s): {e.Codigo} vence el {v:dd/MM/yyyy}", "RN-PT-24", [e.GerenteId, e.DocumentadorId],
+                        ($"{(dias == 0 ? "Hoy vencen" : dias == 1 ? "Ma\u00f1ana vencen" : $"En {dias} d\u00edas vencen")} sus obligaciones del a\u00f1o gravable {e.AnioGravable}", $"Vencen ante la DIAN el {v:dd/MM/yyyy}. Entre a su portal para ver qu\u00e9 falta.", false), ct))
                 {
                     hechos.Add($"{e.Codigo}: recordatorio de {dias} d\u00eda(s)");
                 }
@@ -230,15 +244,22 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
                 hechos.Add($"{e.Codigo}: tarea de RUT e IFE");
             }
             if (e.LimiteInsumos is DateOnly lim && lim < hoy && e.Estado <= PtEncargoEstado.EnRecoleccion && !enviados.Contains((e.Id, PtAvisoTipo.LimiteInsumos, lim, 0))
-                && await AvisarAsync(e, PtAvisoTipo.LimiteInsumos, lim, 0, $"Venci\u00f3 la fecha l\u00edmite de insumos del cliente en {e.Codigo} ({lim:dd/MM/yyyy})", "RN-PT-96", [e.GerenteId], ct))
+                && await AvisarAsync(e, PtAvisoTipo.LimiteInsumos, lim, 0, $"Venci\u00f3 la fecha l\u00edmite de insumos del cliente en {e.Codigo} ({lim:dd/MM/yyyy})", "RN-PT-96", [e.GerenteId],
+                    ($"Venci\u00f3 la fecha l\u00edmite de su informaci\u00f3n del a\u00f1o gravable {e.AnioGravable}", $"Era el {lim:dd/MM/yyyy} y a\u00fan tiene formularios por entregar.", true), ct))
             {
                 hechos.Add($"{e.Codigo}: venci\u00f3 la fecha l\u00edmite de insumos");
             }
         }
     }
 
-    private async Task<bool> AvisarAsync(PtEncargo e, PtAvisoTipo tipo, DateOnly referencia, int dias, string texto, string regla, Guid?[] para, CancellationToken ct)
+    private async Task<bool> AvisarAsync(PtEncargo e, PtAvisoTipo tipo, DateOnly referencia, int dias, string texto, string regla, Guid?[] para,
+        (string Titulo, string Texto, bool SoloSiFalta) cliente, CancellationToken ct)
     {
+        // Al administrador siempre; a los demas, si tienen algo por entregar. Un lector no diligencia nada.
+        db.SoltarRastreo();
+        var faltan = (await PtInsumos.CargarAsync(db, e.Id, false, ct))!.Formularios.Where(f => f.Aplica && f.Estado is PtFormEstado.Pendiente or PtFormEstado.EnDiligenciamiento or PtFormEstado.Devuelto).Select(f => f.Clave).ToList();
+        var personas = (await PtAvisosCliente.PersonasAsync(db, e.ClienteId, reloj.Hoy(), ct))
+            .Where(a => (a.Rol == PtAccesoRol.Administrador && !cliente.SoloSiFalta) || faltan.Any(k => PtFormulariosService.Asignado(a, e.Id, k))).ToList();
         for (var i = 0; i < 5; i++)
         {
             db.SoltarRastreo();
@@ -247,7 +268,8 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
             var vivo = await db.PtEncargos.FirstAsync(x => x.Id == e.Id, ct);
             db.PtEncargoAvisos.Add(new PtEncargoAviso { TenantId = e.TenantId, EncargoId = e.Id, Tipo = tipo, Referencia = referencia, Dias = dias, EnviadoEn = ahora });
             foreach (var u in para.OfType<Guid>().Distinct()) { db.Notifications.Add(PtTareas.Aviso(e, u, texto, "Abra la ficha para ver qu\u00e9 falta.")); }
-            PtRecalculo.Anotar(db, vivo, Proceso, ahora, $"{texto} ({regla}). Aviso al equipo del encargo");
+            PtAvisosCliente.Avisar(db, e, personas, null, cliente.Titulo, cliente.Texto, ahora);
+            PtRecalculo.Anotar(db, vivo, Proceso, ahora, $"{texto} ({regla}). Aviso al equipo del encargo{(personas.Count > 0 ? $" y a {personas.Count} persona(s) del cliente" : "")}");
             try { await db.SaveChangesAsync(ct); return true; }
             catch (DbUpdateException) { } // otro proceso lo mando, o alguien edito el encargo: se vuelve a mirar
         }

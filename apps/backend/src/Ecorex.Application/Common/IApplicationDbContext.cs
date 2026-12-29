@@ -96,6 +96,8 @@ public interface IApplicationDbContext
     DbSet<PtCargo> PtCargos => throw new NotSupportedException();
     DbSet<PtAcceso> PtAccesos => throw new NotSupportedException();
     DbSet<PtAccesoFormulario> PtAccesoFormularios => throw new NotSupportedException();
+    DbSet<PtInvitacion> PtInvitaciones => throw new NotSupportedException();
+    DbSet<PtCorreo> PtCorreos => throw new NotSupportedException();
     DbSet<PtFormulario> PtFormularios => throw new NotSupportedException();
     DbSet<PtFormularioVersion> PtFormularioVersiones => throw new NotSupportedException();
     DbSet<PtFormularioObservacion> PtFormularioObservaciones => throw new NotSupportedException();

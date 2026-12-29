@@ -172,7 +172,7 @@ public sealed partial class PtEjemplos(IApplicationDbContext db, ITenantContext 
         var suyos = await db.PtEncargos.AsNoTracking().Include(e => e.Cliente).Where(e => ejemplos.Contains(e.Codigo)).ToListAsync(ct);
         suyos.RemoveAll(e => Encargos.First(x => x.Codigo == e.Codigo).Nit != e.Cliente!.Nit);
         var n2 = await FormulariosAsync(tenantId, suyos, ahora, ct);
-        await PersonasAsync(tenantId, clientes[Clientes[0].Nit].Id, suyos, ct);
+        await PersonasAsync(tenantId, clientes[Clientes[0].Nit].Id, clientes["999000012"].Id, suyos, ct);
         await db.SaveChangesAsync(ct);
         if (tx is not null) { await tx.CommitAsync(ct); }
         return PtResult.Bien($"{n} encargo(s) y {n2} formulario(s) de ejemplo cargados, {alDia} entregado(s) puesto(s) al d\u00eda");

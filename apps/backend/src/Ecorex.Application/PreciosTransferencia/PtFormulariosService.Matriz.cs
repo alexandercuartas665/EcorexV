@@ -18,7 +18,7 @@ public sealed partial class PtFormulariosService
         db.SoltarRastreo();
         var e = await db.PtEncargos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == encargoId, ct);
         if (e is null || await QuienAsync(e.ClienteId, ct) is not { } q) { return null; }
-        if (q.EsCliente ? e.Estado == PtEncargoEstado.Borrador || !q.Ve(e.Id, PtForm.MAT) : q.Yo.Rol is null) { return null; }
+        if (q.EsCliente ? e.Estado == PtEncargoEstado.Borrador || !q.Abre(e.Id, PtForm.MAT) : q.Yo.Rol is null) { return null; }
         e = await ConMatrizAsync(e.Id, ct);
         var d = (await PtInsumos.CargarAsync(db, encargoId, false, ct))!.De(PtForm.MAT).Datos();
         var cuadre = new Dictionary<string, decimal>();

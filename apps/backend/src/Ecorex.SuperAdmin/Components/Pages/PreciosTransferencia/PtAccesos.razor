@@ -1,0 +1,123 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Personas del cliente (RN-PT-98). En el portal el administrador invita y renueva; en la ficha la firma ve la lista y cambia al administrador. Solo ASCII. *@
+<div class="sec" id="@(Cliente ? "equipo" : "acc-sec")" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("users")<h5>@(Cliente ? "Mi equipo" : "Accesos del cliente (RN-PT-98)")</h5>@if (Cliente) { <span class="src">@Que</span> }<span class="sp"></span>
+    @if (Cliente) { <button class="btn btn-sm" id="eq-inv" @onclick="AbrirInvitar">@MttoSvg.I("plus")Invitar</button> }</div>
+    <PtAviso Texto="@_aviso" Ok="_ok" Cerrar="() => _aviso = null" />
+    @if (!Cliente) { <div class="muted" id="acc-nota" style="font-size:12px;margin-bottom:6px">Qui&eacute;n entra a los datos del cliente lo decide su administrador: invita a su equipo y a terceros, estos con fecha de vencimiento. La firma ve la lista y recibe el aviso; no invita a nadie.</div> }
+    @if (_xs is { Count: 0 }) { <div class="muted" style="font-size:12.5px">El cliente a&uacute;n no tiene personas con acceso.</div> }
+    @foreach (var a in _xs ?? [])
+    {
+        <div class="obl-row" data-acc="@a.Correo" @key="a.Id"><div style="min-width:200px;flex:1">@a.Nombre <span class="src">@PtFormTextos.Acceso(a.Rol) &middot; @(a.Rol == PtAccesoRol.Administrador ? "todos los formularios" : a.Formularios.Count > 0 ? string.Join(", ", a.Formularios) : "solo lectura")@(a.VenceEl is DateOnly v ? $" \u00b7 acceso hasta el {PtFmt.Fecha(v)}" : null)</span></div>
+            <span class="pill @(a.Vencido ? "t-rose" : a.Invitada ? "t-amber" : "t-green")">@(a.Vencido ? "Acceso vencido" : a.Invitada ? $"Invitado el {PtFmt.Fecha(a.InvitadaEn)}" : "Activo")</span>
+            @if (Cliente && a is { Vencido: true, Invitada: false, Rol: PtAccesoRol.Externo }) { <button class="btn btn-sm" id="eq-ren-@a.Id" @onclick="() => { _renueva = a; _hasta = null; _error = null; }">Renovar</button> }</div>
+    }
+    @if (Gestiona && Admins.Count > 0)
+    {
+        <div id="nv-adm" style="margin-top:10px"><div class="pt-sub">Administrador del cliente</div><div style="display:flex;gap:6px;flex-wrap:wrap">
+            @foreach (var a in Admins)
+            {
+                <button class="btn btn-sm" id="nv-rev-adm-@a.Id" disabled="@_busy" @onclick="() => PedirRevocar(a)">Revocar a @a.Nombre</button>
+                @foreach (var b in Relevos) { <button class="btn btn-sm" id="nv-transf-@b.Id" disabled="@_busy" @onclick="() => PedirTransferir(a, b)">Transferir a @b.Nombre</button> }
+            }</div></div>
+    }</div>
+
+@if (_confirma is { } c)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@c.Titulo" style="width:min(480px,100%)"><div class="pt-mh"><h3>@c.Titulo</h3><button class="pt-x" title="Cerrar" @onclick="() => _confirma = null">&times;</button></div><div class="pt-mb"><p style="margin:0">@c.Texto</p></div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _confirma = null">Cancelar</button><button class="btn btn-sm btn-primary" id="adm-ok" disabled="@_busy" @onclick="ConfirmarAsync">@c.Boton</button></div></div></div>
+}
+@if (_renueva is { } rn)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Renovar acceso" style="width:min(480px,100%)"><div class="pt-mh"><h3>Renovar el acceso de @rn.Nombre</h3><button class="pt-x" title="Cerrar" @onclick="() => _renueva = null">&times;</button></div>
+        <div class="pt-mb"><p class="muted" style="margin:0 0 10px">Venci&oacute; el @PtFmt.Fecha(rn.VenceEl). Un invitado externo siempre entra con fecha de vencimiento (RN-PT-98).</p><div class="fld @(_error is null ? null : "err")"><label for="eqr-f">Acceso hasta <span class="req">*</span></label><input class="in" type="date" id="eqr-f" min="@Hoy.AddDays(1).ToString("yyyy-MM-dd")" @bind="_hasta" />@if (_error is not null) { <span class="msg">@_error</span> }</div></div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _renueva = null">Cancelar</button><button class="btn btn-sm btn-primary" id="eqr-ok" disabled="@_busy" @onclick="RenovarAsync">Renovar</button></div></div></div>
+}
+@if (_invita)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Invitar a su equipo" style="width:min(640px,100%)"><div class="pt-mh"><h3>Invitar a su equipo</h3><button class="pt-x" title="Cerrar" @onclick="() => _invita = false">&times;</button></div>
+        <div class="pt-mb"><div class="fx">
+            <div class="fld w3"><label for="eq-nom">Nombre <span class="req">*</span></label><input class="in" id="eq-nom" maxlength="200" @bind="_nombre" /></div>
+            <div class="fld w3"><label for="eq-mail">Correo <span class="req">*</span></label><input class="in" id="eq-mail" type="email" maxlength="200" @bind="_correo" /></div>
+            <div class="fld w3"><label for="eq-tipo">Tipo</label><select class="in" id="eq-tipo" @bind="_tipo"><option value="Colaborador">Colaborador de la empresa</option><option value="Externo">Invitado externo (asesor, revisor)</option></select></div>
+            <div class="fld w3"><label for="eq-vence">Acceso hasta @if (_tipo == "Externo") { <span class="req">*</span> }</label><input class="in" id="eq-vence" type="date" min="@Hoy.AddDays(1).ToString("yyyy-MM-dd")" @bind="_hasta" /><span class="help">Obligatorio para externos (RN-PT-98)</span></div>
+            <div class="fld w6"><label>Encargo al que entra</label><div class="in fijo">@Que</div><span class="help">El acceso es por encargo: no ve los dem&aacute;s a&ntilde;os ni las otras sociedades del grupo.</span></div>
+            <div class="fld w6"><label>Secciones que puede diligenciar <span class="req">*</span></label><div class="eq-secs">@foreach (var f in Formularios.Where(f => f.Estado != PtFormEstado.NoAplica)) { <label><input type="checkbox" class="eq-s" value="@f.Clave" checked="@_secs.Contains(f.Clave)" @onchange="x => Marcar(f.Clave, x.Value is true)" /> @f.Titulo</label> }</div></div></div>
+            @if (_error is not null) { <div class="note red" id="eq-error" style="margin-top:10px">@MttoSvg.I("alert")<div>@_error</div></div> }</div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _invita = false">Cancelar</button><button class="btn btn-sm btn-primary" id="eq-save" disabled="@_busy" @onclick="InvitarAsync">@MttoSvg.I("send")Invitar</button></div></div></div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter] public IReadOnlyList<PtFormItemDto> Formularios { get; set; } = [];
+    /// <summary>Lo usa el administrador del cliente en su portal.</summary>
+    [Parameter] public bool Cliente { get; set; }
+    /// <summary>Gerente o socio: puede cambiar al administrador.</summary>
+    [Parameter] public bool Gestiona { get; set; }
+    [Parameter] public DateOnly Hoy { get; set; }
+    /// <summary>Encargo, como lo conoce el cliente.</summary>
+    [Parameter] public string? Que { get; set; }
+    [Parameter] public EventCallback Cambio { get; set; }
+
+    private IReadOnlyList<PtAccesoDto>? _xs;
+    private (string Titulo, string Texto, string Boton, Func<IPtFormulariosService, Task<PtResult>> Accion)? _confirma;
+    private PtAccesoDto? _renueva;
+    private DateOnly? _hasta;
+    private string? _aviso, _error, _nombre, _correo;
+    private string _tipo = "Colaborador";
+    private readonly HashSet<PtForm> _secs = [];
+    private bool _ok, _busy, _invita;
+
+    private List<PtAccesoDto> Admins => (_xs ?? []).Where(a => a is { Invitada: false, Rol: PtAccesoRol.Administrador }).ToList();
+    private List<PtAccesoDto> Relevos => (_xs ?? []).Where(a => a is { Invitada: false, Vencido: false, Rol: PtAccesoRol.Colaborador or PtAccesoRol.Lector }).ToList();
+
+    protected override Task OnInitializedAsync() => RecargarAsync();
+    private async Task RecargarAsync() => _xs = await Runner.Form(s => s.AccesosAsync(Id));
+
+    private void AbrirInvitar()
+    {
+        (_invita, _nombre, _correo, _tipo, _hasta, _error, _aviso) = (true, null, null, "Colaborador", null, null, null);
+        _secs.Clear();
+    }
+
+    private void Marcar(PtForm k, bool si) { if (si) { _secs.Add(k); } else { _secs.Remove(k); } }
+
+    private async Task InvitarAsync()
+    {
+        if (await Hacer(s => s.InvitarAsync(Id, new PtInvitar(_nombre, _correo, _tipo == "Externo", _hasta, _secs)))) { _invita = false; }
+    }
+
+    private async Task RenovarAsync()
+    {
+        if (await Hacer(s => s.RenovarAccesoAsync(_renueva!.Id, _hasta))) { _renueva = null; }
+    }
+
+    private void PedirRevocar(PtAccesoDto a) => _confirma = ($"Revocar a {a.Nombre}", $"{a.Nombre} deja de entrar a los datos de su empresa. Lo que envi\u00f3 queda a su nombre.",
+        "Revocar", s => s.RevocarAdministradorAsync(Id, a.Id));
+
+    private void PedirTransferir(PtAccesoDto a, PtAccesoDto b) => _confirma = ($"Transferir el rol de {a.Nombre} a {b.Nombre}",
+        $"{b.Nombre} pasa a ser administrador del cliente en todos sus encargos y {a.Nombre} pierde el acceso. Las invitaciones hechas siguen vigentes.", "Transferir", s => s.TransferirAdministradorAsync(Id, a.Id, b.Id));
+
+    private async Task ConfirmarAsync()
+    {
+        if (_confirma is not { } c) { return; }
+        if (!await Hacer(c.Accion)) { (_aviso, _ok) = (_error, false); }
+        _confirma = null;
+        await Cambio.InvokeAsync(); // tambien si no se pudo: el intento queda en la bitacora
+    }
+
+    private async Task<bool> Hacer(Func<IPtFormulariosService, Task<PtResult>> accion)
+    {
+        _busy = true;
+        try
+        {
+            var r = await Runner.Form(accion);
+            _error = r.Ok ? null : r.Mensaje;
+            if (r.Ok) { (_aviso, _ok) = (r.Mensaje, true); await RecargarAsync(); }
+            return r.Ok;
+        }
+        finally { _busy = false; }
+    }
+}

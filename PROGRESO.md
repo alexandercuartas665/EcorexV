@@ -2,6 +2,24 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-28 - ECOREX.transferencia.dev: portal del cliente, accesos y avisos (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 4, bloque C: `/pt-portal` con Mis encargos (tres pasos), Entregables y Calendario (mes, semana, dia y lista), avisos de la
+  firma, vencimientos proximos, anos anteriores y varias empresas. El colaborador ve cerrado lo que llena otra persona.
+- Accesos (RN-PT-98): el administrador del cliente invita y renueva; el externo siempre lleva fecha. La firma ve la lista y solo
+  transfiere o revoca al administrador, nunca dejando al cliente sin uno. La invitacion no crea cuenta: eso es P2.
+- Avisos al cliente (devoluciones, fecha limite y recordatorios) en el portal y en una bandeja de correos. **El envio esta apagado.**
+- Decisiones aplicadas: la tarea lleva un enlace a los formularios del encargo; al cliente solo se le avisan macros, vinculos y hojas
+  ocultas; "Insumos" y "Por revisar" en el calendario de la firma; "Devuelto" se oculta mientras este Enviado.
+- Se trajo el tronco v0.16.541 y se uso el aislamiento del usuario externo (ADR-0270).
+- **Migracion dual** `AddPtPortalCliente`: tablas nuevas `pt_correos` y `pt_invitaciones`. Solo agrega. Aplicada a la base local.
+- **Pruebas**: Domain 35, Application 3161, SuperAdmin 474 y 133 de integracion en PostgreSQL (modulo, aislamiento y flujos).
+- **Navegador** (5312, Empresa de demostracion): C01, C03, C05, C06, H01, H05, H06, H11 a H14 y NV-D04; de H15, la apertura negada.
+- **Corregido ahi**: la pagina del administrador no cargaba por una clave repetida, y un texto prometia que la firma solo ve lo enviado.
+- **Sin verificar**: la migracion en SQL Server, un correo real y el proceso automatico de 15 minutos corriendo en la app.
+- **Pendiente de otros**: el diseno del usuario externo muestra siempre "Ha ocurrido un error" al pie (le falta el estilo que lo oculta).
+- **Siguiente**: E3 y E5 a E9.
+
 ## 2026-12-28 - ECOREX.transferencia.dev: matriz por Excel y expediente (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - Entrega 4, bloque B: plantilla de la matriz (10 hojas) para descargar y cargar, con resumen antes de confirmar; al confirmar manda

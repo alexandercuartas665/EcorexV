@@ -488,7 +488,7 @@ public sealed partial class PtEncargosTests_Postgres
         {
             await using var ctx = fixture.CreateContext(tenant);
             var t = new Ctx(tenant, u.PlatformUserId);
-            return await f(new PtFormulariosService(ctx, t, new PtParametrosService(ctx, t, new Reloj(Hoy)), new PtFlujos(ctx, Motor(ctx, t)), Archivos, new PtReloj(new Reloj(Hoy), []), new PtArchivosOpciones(1)));
+            return await f(new PtFormulariosService(ctx, t, new PtParametrosService(ctx, t, new Reloj(Hoy)), new PtFlujos(ctx, Motor(ctx, t)), Archivos, new PtReloj(new Reloj(Hoy), []), new PtArchivosOpciones(1), _intentos));
         }
 
         /// <summary>Intenta completar el paso vigente con el guarda puesto, como lo hace la app.</summary>

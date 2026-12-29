@@ -212,7 +212,7 @@ else
         if (_f!.Errores.Count > 0)
         {
             _errores = true;
-            (_aviso, _avisoOk) = ($"No se puede enviar: {_f.Errores.Count} campo(s) con error", false);
+            (_aviso, _avisoOk) = ($"No se puede enviar: {_f.Errores.Count} campo(s) con error: {string.Join(", ", _f.Errores.Keys.Take(3).Select(c => _f.Def.Campo(c)?.Nombre ?? c))}{(_f.Errores.Count > 3 ? "\u2026" : "")}", false);
             return;
         }
         (_envio, _veraz, _errorVentana) = (true, false, null);

@@ -274,3 +274,70 @@
 .pt label.btn:focus-within { box-shadow: 0 0 0 3px var(--glow); }
 .pt .fld label.btn { font-size: 12.5px; text-transform: none; letter-spacing: 0; color: var(--ink); position: relative; }
 @media (max-width: 760px) { .pt .form-head[data-form] { flex-wrap: wrap; } .pt .form-head[data-form] > div { flex: 1 1 200px !important; } .pt .fx .fld.w1, .pt .fx .fld.w2 { grid-column: span 6; } .pt .fitem { flex-wrap: wrap; } .pt .fitem > div { min-width: 0; flex: 1 1 150px; } .pt .fitem > .sp { display: none; } }
+
+/* ADR-0269: portal del cliente */
+.pt .pt-menu { margin: 0 0 16px; overflow-y: hidden; scrollbar-width: none; }
+.pt .portal-hero { border: 1px solid var(--line-2); border-radius: 20px; padding: 20px 22px; background: var(--surface-2); display: flex; gap: 16px; align-items: center; margin-bottom: 14px; }
+.pt .portal-hero .big { font-size: 26px; font-weight: 900; line-height: 1.15; }
+.pt .pcard { border: 1px solid var(--line-2); border-radius: 18px; background: var(--surface); padding: 18px 20px; margin-bottom: 16px; scroll-margin-top: 72px; }
+.pt .pcard-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.pt .pcard-h h3 { margin: 0; font-size: 16px; }
+.pt .pcard-h .sp { flex: 1; }
+.pt .pcard-h .vence { font-size: 12.5px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 5px; }
+.pt .pcard-h .chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--surface); }
+.pt .pcard-h svg { width: 14px; height: 14px; flex: none; }
+.pt .pcard-min .pcard-h:last-child { margin-bottom: 0; }
+.pt .p-step { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); }
+.pt .p-num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 13px; background: var(--surface-3); color: var(--ink-2); }
+.pt .p-step.cur .p-num { background: var(--ink); color: var(--surface); }
+.pt .p-step.done .p-num { background: var(--t-green-bg); color: var(--t-green); }
+.pt .p-step .p-t { font-weight: 800; font-size: 14px; }
+.pt .p-step .p-s { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
+.pt .p-step .flist { margin-top: 10px; }
+.pt .p-step.lock .p-num, .pt .p-step.lock .p-t { opacity: .65; }
+.pt .p-step:not(.lock) > div { grid-column: 2 / -1; }
+.pt .p-arch { margin-top: 10px; font-size: 12.5px; }
+.pt .p-arch summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
+.pt .fitem.fitem-otro { background: var(--surface-2); }
+.pt .flist .fitem.fitem-otro:hover { border-color: var(--line-2); }
+.pt .pv-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.pt .pv-item { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 0; border-left: 4px solid currentColor; cursor: pointer; text-align: left; font: inherit; }
+.pt .pv-item:hover { filter: brightness(.97); }
+.pt .pv-f { display: flex; flex-direction: column; align-items: center; min-width: 38px; line-height: 1; }
+.pt .pv-f b { font-size: 22px; font-weight: 800; }
+.pt .pv-f span { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-top: 3px; }
+.pt .pv-t, .pt .pv-s { display: block; }
+.pt .pv-t { font-size: 13px; font-weight: 700; color: var(--ink); }
+.pt .pv-s { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; }
+.pt .pv-h { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: 18px 0 8px; }
+.pt .av-it { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: none; padding: 9px 4px; font: inherit; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+.pt .av-it:hover { background: var(--surface-2); }
+.pt .av-it.nuevo { color: var(--ink); border-left: 3px solid var(--t-amber); padding-left: 9px; }
+.pt .av-it:not(.nuevo) b { font-weight: 600; }
+.pt .av-it .src { margin-left: auto; }
+.pt .eq-secs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px 14px; }
+.pt .fld .eq-secs label { display: flex; gap: 6px; align-items: baseline; font-size: 13px; font-weight: 500; text-transform: none; letter-spacing: 0; color: var(--ink); }
+.pt button.cal-ev { display: block; width: 100%; text-align: left; font: inherit; font-size: 11px; font-weight: 600; padding: 2px 6px; border: 0; border-left: 3px solid currentColor; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.pt button.cc-dn { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; align-self: flex-start; }
+.pt button.cc-dn:hover { text-decoration: underline; }
+.pt .cc-seg { display: inline-flex; gap: 4px; }
+.pt .cc-sem .cal-d { min-height: 260px; }
+.pt .cc-sem button.cal-ev { white-space: normal; }
+.pt .cc-dia { padding: 14px; display: flex; flex-direction: column; gap: 10px; min-height: 200px; }
+.pt .cc-ev { border-radius: 12px; padding: 12px 14px; border-left: 4px solid currentColor; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.pt .cc-ev-h { display: flex; align-items: center; gap: 8px; width: 100%; font-size: 14px; flex-wrap: wrap; }
+.pt .cc-ev-h .sp { flex: 1; }
+.pt .cc-ev-b { font-size: 12.5px; color: var(--ink-2); }
+.pt .cc-ley { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pt .cc-fest { background: var(--t-rose-bg); color: var(--ink-2); }
+.pt .cc-lnk { font: inherit; font-weight: 700; color: inherit; text-decoration: underline; border: 0; background: none; padding: 0; cursor: pointer; }
+@media (max-width: 760px) {
+    .pt .portal-hero { padding: 14px; gap: 12px; }
+    .pt .portal-hero .big { font-size: 20px; }
+    .pt .pcard { padding: 14px 12px; }
+    .pt .pcard-h .vence { flex-basis: 100%; }
+    .pt .p-step { grid-template-columns: 30px minmax(0, 1fr); gap: 10px; }
+    .pt .p-step > .btn { grid-column: 2; justify-self: start; }
+    .pt .pv-row { grid-template-columns: minmax(0, 1fr); }
+    .pt button.cal-ev { font-size: 9.5px; padding: 1px 3px; }
+}

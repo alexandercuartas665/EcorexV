@@ -160,15 +160,26 @@ public sealed partial class PtEncargosTests_Postgres
         w.SaveAs(s0);
         var r = await e.Form(mario, s => s.AdjuntarAsync(id, PtForm.MAT, 0, "anexos", "anexos.xlsx", new MemoryStream(s0.ToArray())));
         Assert.True(r.Ok, r.Mensaje);
-        Assert.Contains("no parece de su empresa", r.Mensaje);
+        Assert.Contains("hojas ocultas", r.Mensaje);
 
         var suyo = (await e.Form(mario, s => s.InsumosAsync(id)))!.Expediente.Single();
-        Assert.Equal(("RI-01", PtAnexoExcel.AvisoCliente), (suyo.Archivo.Referencia, suyo.Archivo.Alertas.Single()));
+        Assert.Equal("RI-01", suyo.Archivo.Referencia);
+        Assert.StartsWith("El libro trae hojas ocultas.", suyo.Archivo.Alertas.Single());
         var campo = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["anexos"];
         foreach (var t in new[] { r.Mensaje, string.Join(' ', campo.Alertas), System.Text.Json.JsonSerializer.Serialize(await e.Form(mario, s => s.InsumosAsync(id))) }) { Assert.DoesNotContain("secreta", t, StringComparison.OrdinalIgnoreCase); }
         var firma = (await e.Form(e.Diego, s => s.InsumosAsync(id)))!.Expediente.Single().Archivo.Alertas;
         Assert.Contains(firma, a => a.Contains("otro cliente de la firma: Secreta Industrial S.A.S.", StringComparison.OrdinalIgnoreCase));
         Assert.Contains(firma, a => a.StartsWith("Hojas ocultas", StringComparison.Ordinal));
+
+        // Si lo unico raro es el nombre de otra empresa, al cliente no se le dice nada y la firma si lo ve (RN-PT-44).
+        w.Worksheet("SECRETA INDUSTRIAL").Unhide();
+        using var s1 = new MemoryStream();
+        w.SaveAs(s1);
+        r = await e.Form(mario, s => s.AdjuntarAsync(id, PtForm.MAT, r.Version, "anexos", "anexos.xlsx", new MemoryStream(s1.ToArray())));
+        Assert.True(r.Ok, r.Mensaje);
+        Assert.DoesNotContain("libro trae", r.Mensaje);
+        Assert.Empty((await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["anexos"].Alertas);
+        Assert.Contains((await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["anexos"].Alertas, a => a.Contains("Secreta Industrial", StringComparison.OrdinalIgnoreCase));
     }
 
     [Fact]

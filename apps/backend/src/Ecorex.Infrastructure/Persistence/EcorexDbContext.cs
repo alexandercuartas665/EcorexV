@@ -439,6 +439,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtCargo> PtCargos => Set<PtCargo>();
     public DbSet<PtAcceso> PtAccesos => Set<PtAcceso>();
     public DbSet<PtAccesoFormulario> PtAccesoFormularios => Set<PtAccesoFormulario>();
+    public DbSet<PtInvitacion> PtInvitaciones => Set<PtInvitacion>();
+    public DbSet<PtCorreo> PtCorreos => Set<PtCorreo>();
     public DbSet<PtFormulario> PtFormularios => Set<PtFormulario>();
     public DbSet<PtFormularioVersion> PtFormularioVersiones => Set<PtFormularioVersion>();
     public DbSet<PtFormularioObservacion> PtFormularioObservaciones => Set<PtFormularioObservacion>();
@@ -4779,6 +4781,29 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.AccesoId, x.EncargoId, x.Formulario }).IsUnique();
             b.HasOne(x => x.Acceso).WithMany(a => a.Formularios).HasForeignKey(x => x.AccesoId).OnDelete(DeleteBehavior.Cascade);
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtInvitacion>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Correo).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Formularios).HasMaxLength(60).IsRequired();
+            b.Property(x => x.InvitadaPor).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Correo }).IsUnique();
+            b.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtCorreo>(b =>
+        {
+            b.Property(x => x.Para).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Asunto).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Texto).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.Ruta).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Error).HasMaxLength(500);
+            b.HasIndex(x => new { x.TenantId, x.Estado, x.Fecha });
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PtFormulario>(b =>
         {

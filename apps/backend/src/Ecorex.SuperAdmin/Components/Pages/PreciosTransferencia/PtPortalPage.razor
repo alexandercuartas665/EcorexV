@@ -1,46 +1,89 @@
 @page "/pt-portal"
 @attribute [Authorize(Policy = "TenantMember")]
-@* Formularios que diligencia el cliente (ADR-0269). El servicio solo entrega los encargos de su empresa.
-   No se abre a clientes reales hasta que la consola los aisle del resto de modulos (P1). Solo ASCII. *@
+@* Portal del cliente (ADR-0269): sus encargos en tres pasos, los entregables y el calendario. El servicio solo entrega lo de la persona
+   en sesion. El usuario externo no tiene menu de modulos (ADR-0270): las tres opciones estan aqui. Solo ASCII. *@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inherits PtPagina
 @using Ecorex.Application.PreciosTransferencia
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 
-<PageTitle>Mis formularios - Precios de Transferencia</PageTitle>
+<PageTitle>Mi expediente - Precios de Transferencia</PageTitle>
 
 <div class="pt" id="pt-portal">
-    <div class="module-head"><div>
-        <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("form")</div><span>Precios de Transferencia</span></div>
-        <h1 class="page-title">Mis formularios</h1>
-        <p class="page-sub" style="margin-bottom:0;">@(_mios is { Count: > 0 } ? $"{_mios[0].Quien.Nombre} \u00b7 {PtFormTextos.Acceso(_mios[0].Quien.Acceso!.Value)}" : "Informaci\u00f3n que su empresa entrega a la firma.")</p>
-    </div></div>
-    @if (_mios is null) { <div class="muted">Cargando&hellip;</div> }
-    else if (_mios.Count == 0) { <div class="note" id="portal-vacio">@MttoSvg.I("alert")<div>No tiene formularios asignados. Si esperaba verlos, escriba al gerente de su encargo en la firma.</div></div> }
-    @foreach (var e in _mios ?? [])
+    @if (_abierto is { } ab)
     {
-        <div class="sec" style="margin-bottom:14px" data-encargo="@e.Codigo" @key="e.EncargoId">
-            <div class="sec-h">@MttoSvg.I("briefcase")<h5>@e.Cliente &middot; A&ntilde;o gravable @e.AnioGravable</h5><span class="code">@e.Codigo</span><span class="sp"></span>
-                @if (_mios!.Count > 1) { <button class="btn btn-sm" aria-expanded="@(_id == e.EncargoId ? "true" : "false")" @onclick="() => _id = _id == e.EncargoId ? null : e.EncargoId">@(_id == e.EncargoId ? "Cerrar" : "Abrir")</button> }</div>
-            @if (_id == e.EncargoId) { <PtFormularios Runner="Runner" Id="e.EncargoId" Inicial="@(Id == e.EncargoId ? Form : null)" /> }
+        <PtFormulario @key="ab" Runner="Runner" Id="ab.Encargo" K="ab.Form" CanEdit="CanEdit" Volver="VolverAsync" />
+    }
+    else if (_p is not { } p) { <div class="muted">Cargando&hellip;</div> }
+    else
+    {
+        <div class="f-tabs pt-menu" id="portal-menu" role="tablist">
+            @foreach (var (k, nombre, icono) in Menu) { <button class="f-tab @(_v == k ? "on" : null)" role="tab" aria-selected="@(_v == k ? "true" : "false")" id="pm-@k" @onclick="() => Ir(k)">@MttoSvg.I(icono)@nombre</button> }
         </div>
+        <PtAviso Texto="@Aviso" Ok="AvisoOk" Cerrar="() => Aviso = null" />
+        @if (p.Encargos.Count == 0) { <div class="note" id="portal-vacio">@MttoSvg.I("alert")<div>No tiene encargos para ver: su acceso puede haber vencido o a&uacute;n no le han asignado formularios. Escriba al administrador de su empresa o al gerente de su encargo en la firma.</div></div> }
+        else if (_v == Calendario) { <PtPortalCalendario D="p" Abrir="VerEncargo" /> }
+        else if (_v == Entregables)
+        {
+            <div class="note blue" style="margin-bottom:14px">@MttoSvg.I("download")<div>La firma todav&iacute;a no ha publicado entregables. Cada descarga usa un enlace temporal de 15 minutos y queda registrada.</div></div>
+            @foreach (var e in p.EnCurso.Concat(p.Anteriores))
+            {
+                <div class="pcard" data-cent="@e.Insumos.Codigo" @key="e.Insumos.EncargoId"><div class="pcard-h"><h3>@e.Titulo</h3>@Empresa(e)<span class="sp"></span><span class="pill t-slate">A&uacute;n no publicado</span></div>
+                    <div class="muted" style="font-size:12.5px">@(e.Cerrado ? "La firma a\u00fan no ha publicado aqu\u00ed los archivos de ese a\u00f1o." : "Aparecen aqu\u00ed cuando la firma termine el an\u00e1lisis y publique el informe y los archivos para presentar.")</div>
+                    <div style="margin-top:10px"><button class="btn btn-sm" id="ce-@e.Insumos.Codigo" @onclick="() => VerEncargo(e.Insumos.EncargoId)">@MttoSvg.I("eye")Abrir el encargo</button></div></div>
+            }
+        }
+        else { <PtPortalInicio D="p" Empresa="Empresa" Runner="Runner" Mirar="_mirar" Ir="Ir" Abrir="x => AbrirForm(x.Encargo, x.Form)" Leer="LeerAsync" /> }
     }
 </div>
 
 @code {
+    public const string Inicio = "inicio", Entregables = "entregables", Calendario = "calendario";
+    private static readonly (string K, string Nombre, string Icono)[] Menu = [(Inicio, "Mis encargos", "form"), (Entregables, "Entregables", "download"), (Calendario, "Calendario", "calendar")];
+
     protected override string Ruta => "pt-portal";
 
     [SupplyParameterFromQuery(Name = "id")] public Guid? Id { get; set; }
     [SupplyParameterFromQuery(Name = "f")] public string? F { get; set; }
 
-    private IReadOnlyList<PtInsumosDto>? _mios;
-    private Guid? _id;
-    private PtForm? Form => Enum.TryParse<PtForm>(F, out var k) && Enum.IsDefined(k) ? k : null;
+    private PtPortalDto? _p;
+    private string _v = Inicio;
+    private (Guid Encargo, PtForm Form)? _abierto;
+    private Guid? _mirar;
 
     protected override async Task CargarAsync()
     {
-        _mios = await Runner.Form(s => s.MisEncargosAsync());
-        _id = _mios.Any(e => e.EncargoId == Id) ? Id : _mios.Count > 0 ? _mios[0].EncargoId : null;
+        await RecargarAsync();
+        if (Id is not Guid id) { return; }
+        if (Enum.TryParse<PtForm>(F, out var k) && Enum.IsDefined(k)) { AbrirForm(id, k); } else { VerEncargo(id); }
+    }
+
+    private async Task RecargarAsync() => _p = await Runner.Form(s => s.PortalAsync());
+
+    /// <summary>De que empresa es, solo si la persona ve varias.</summary>
+    private RenderFragment Empresa(PtPortalEncargoDto e) => @<text>@if (_p!.VariasEmpresas) { <span class="chip">@MttoSvg.I("building")@e.Insumos.Cliente</span> }</text>;
+
+    private void Ir(string v) => (_v, Aviso, _mirar) = (v, null, null);
+    private void VerEncargo(Guid id) { Ir(Inicio); _mirar = id; }
+
+    private void AbrirForm(Guid encargo, PtForm k)
+    {
+        Ir(Inicio);
+        var f = _p!.Encargos.FirstOrDefault(e => e.Insumos.EncargoId == encargo)?.Insumos.Formularios.FirstOrDefault(f => f.Clave == k);
+        if (f is null) { Avisar(false, "No tiene acceso a ese formulario"); }
+        else if (!f.Abre) { Avisar(false, "Ese formulario lo llena otra persona de su empresa"); }
+        else if (f.Estado == PtFormEstado.NoAplica) { Avisar(false, "Ese formulario no aplica a este encargo"); }
+        else { _abierto = (encargo, k); }
+    }
+
+    private async Task VolverAsync() { _abierto = null; await RecargarAsync(); }
+
+    private async Task LeerAsync(PtPortalAvisoDto? a)
+    {
+        await Runner.Form(async s => { await s.MarcarLeidosAsync(a?.Id); return true; });
+        await RecargarAsync();
+        if (a is null) { return; }
+        if (a.Formulario is PtForm k) { AbrirForm(a.EncargoId, k); } else { VerEncargo(a.EncargoId); }
     }
 }

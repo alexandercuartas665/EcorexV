@@ -49,7 +49,7 @@ public sealed partial class PtFormulariosService
                            from o in os.DefaultIfEmpty()
                            orderby a.Numero, a.VersionArchivo
                            select new { A = a, Destino = d == null ? null : d.Encargo!.Codigo, De = o == null ? null : o.Encargo!.Codigo }).ToListAsync(ct);
-        return filas.Where(x => !q.EsCliente || (x.A.Formulario is PtForm k && q.Ve(e.Id, k))).Select(x => new PtExpedienteDto(ArchivoDto(x.A, q.EsCliente), x.A.Formulario,
+        return filas.Where(x => !q.EsCliente || (x.A.Formulario is PtForm k && q.Abre(e.Id, k))).Select(x => new PtExpedienteDto(ArchivoDto(x.A, q.EsCliente), x.A.Formulario,
             x.A.Formulario is PtForm k && x.A.Campo is string c ? Lbl(ins.De(k), c) : null,
             x.A.MovidoAArchivoId is not null ? q.EsCliente ? "Retirado por la firma: era de otra entidad" : $"Movido a {x.Destino}" : null,
             x.De is not null ? q.EsCliente ? "Lo carg\u00f3 la firma desde otra entidad de su grupo" : $"Recibido de {x.De}" : null,

@@ -9,7 +9,7 @@ namespace Ecorex.Application.PreciosTransferencia;
 
 /// <summary>Lectura, permisos y guardado. Lo del cliente esta en el archivo .Cliente y la revision en el .Firma.</summary>
 public sealed partial class PtFormulariosService(IApplicationDbContext db, ITenantContext tenant, IPtParametrosService parametros, IPtFlujos flujos,
-    IFileStorageService archivos, IPtReloj reloj, PtArchivosOpciones opciones) : IPtFormulariosService
+    IFileStorageService archivos, IPtReloj reloj, PtArchivosOpciones opciones, PtIntentos intentos) : IPtFormulariosService
 {
     public const string Modulo = "precios-transferencia";
     private const string Recargar = "Otra persona cambi\u00f3 este formulario. Se recarg\u00f3 la pantalla: revise y repita el cambio.";
@@ -23,13 +23,17 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
         public bool EsCliente => Acceso is not null;
         public bool Es(params PtRol[] roles) => !EsCliente && Yo.Rol is PtRol r && roles.Contains(r);
         public bool Diligencia(Guid encargo, PtForm k) => Acceso is not null && Asignado(Acceso, encargo, k);
-        /// <summary>Un externo solo ve lo suyo.</summary>
-        public bool Ve(Guid encargo, PtForm k) => Acceso?.Rol != PtAccesoRol.Externo || Diligencia(encargo, k);
+        /// <summary>El administrador y el lector entran a todos los encargos de su empresa; los demas, a los que les asignaron.</summary>
+        public bool Entra(Guid encargo) => Acceso?.Rol is not (PtAccesoRol.Colaborador or PtAccesoRol.Externo) || Acceso.Formularios.Any(f => f.EncargoId == encargo);
+        /// <summary>Sabe que existe. Un externo solo ve lo suyo; un colaborador ve los demas, cerrados.</summary>
+        public bool Ve(Guid encargo, PtForm k) => Entra(encargo) && (Acceso?.Rol != PtAccesoRol.Externo || Diligencia(encargo, k));
+        /// <summary>Puede leer sus respuestas y sus archivos.</summary>
+        public bool Abre(Guid encargo, PtForm k) => Acceso?.Rol is not (PtAccesoRol.Colaborador or PtAccesoRol.Externo) || Diligencia(encargo, k);
         public string RolTexto => Acceso is null ? PtParametrosService.RolTexto(Yo.Rol) : PtFormTextos.Acceso(Acceso.Rol);
     }
 
     /// <summary>El administrador diligencia todo; el colaborador y el externo, lo que les asignaron; el lector, nada.</summary>
-    private static bool Asignado(PtAcceso a, Guid encargo, PtForm k) => a.Rol switch
+    internal static bool Asignado(PtAcceso a, Guid encargo, PtForm k) => a.Rol switch
     {
         PtAccesoRol.Administrador => true,
         PtAccesoRol.Colaborador or PtAccesoRol.Externo => a.Formularios.Any(f => f.EncargoId == encargo && f.Formulario == k),
@@ -47,10 +51,11 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
     {
         if (tenant.TenantId is null || tenant.UserId is not Guid userId) { return null; }
         var yo = await parametros.YoAsync(ct);
-        var tu = await db.TenantUsers.AsNoTracking().Where(u => u.PlatformUserId == userId && u.Status == PlatformUserStatus.Active).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct);
+        var tu = await db.TenantUsers.AsNoTracking().Where(u => u.PlatformUserId == userId && u.Status == PlatformUserStatus.Active).Select(u => new { u.Id, u.ExternalPortal }).FirstOrDefaultAsync(ct);
         if (tu is null) { return null; }
-        if (yo.Rol is not null || !await db.PtAccesos.AnyAsync(a => a.TenantUserId == tu, ct)) { return new Quien(yo, tu, null); }
-        return await Vigentes().FirstOrDefaultAsync(a => a.TenantUserId == tu && a.ClienteId == clienteId, ct) is { } acceso ? new Quien(yo, tu, acceso) : null;
+        // Un usuario externo nunca es de la firma: sin un acceso vigente a este cliente no ve nada.
+        if (tu.ExternalPortal is null && (yo.Rol is not null || !await db.PtAccesos.AnyAsync(a => a.TenantUserId == tu.Id, ct))) { return new Quien(yo, tu.Id, null); }
+        return await Vigentes().FirstOrDefaultAsync(a => a.TenantUserId == tu.Id && a.ClienteId == clienteId, ct) is { } acceso ? new Quien(yo, tu.Id, acceso) : null;
     }
 
     // ============================================== Sesion de cambio ==============================================
@@ -152,8 +157,9 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
         }
         var avance = f.Estado switch { PtFormEstado.Aceptado => 100, PtFormEstado.NoAplica => 0, _ => PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas) };
         return new PtFormItemDto(f.Clave, f.Def.Codigo, f.Def.Titulo, f.Def.Descripcion, f.Def.Propuesta, f.Estado, f.MotivoNoAplica, avance, f.Brechas.Count(),
-            f.Estado == PtFormEstado.Aceptado && f.Errores().Count > 0, f.Estado is PtFormEstado.Aceptado or PtFormEstado.NoAplica ? null : f.Fila?.UltimaDevolucion, limite,
-            limite is DateOnly v ? Math.Max(0, reloj.Hoy().DayNumber - v.DayNumber) : 0, !q.EsCliente || q.Diligencia(e.Id, f.Clave), f.Fila?.Version ?? 0);
+            f.Estado == PtFormEstado.Aceptado && f.Errores().Count > 0, f.Estado is PtFormEstado.Enviado or PtFormEstado.Aceptado or PtFormEstado.NoAplica || !q.Abre(e.Id, f.Clave) ? null : f.Fila?.UltimaDevolucion, limite,
+            limite is DateOnly v ? Math.Max(0, reloj.Hoy().DayNumber - v.DayNumber) : 0, !q.EsCliente || q.Diligencia(e.Id, f.Clave), f.Fila?.Version ?? 0)
+        { Abre = q.Abre(e.Id, f.Clave) };
     }
 
     private static PtQuienDto QuienDto(Quien q, PtEncargo e) => new(q.Yo.Nombre, q.EsCliente ? null : q.Yo.Rol, q.Acceso?.Rol, q.Es(PtRol.Socio) && e.SocioId is not null && e.SocioId == q.TenantUserId);
@@ -167,7 +173,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
     public async Task<PtInsumosDto?> InsumosAsync(Guid encargoId, CancellationToken ct = default)
     {
         var e = await db.PtEncargos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == encargoId, ct);
-        if (e is null || await QuienAsync(e.ClienteId, ct) is not { } q || (q.EsCliente && e.Estado == PtEncargoEstado.Borrador)) { return null; }
+        if (e is null || await QuienAsync(e.ClienteId, ct) is not { } q || !q.Entra(e.Id) || (q.EsCliente && e.Estado == PtEncargoEstado.Borrador)) { return null; }
         return await InsumosAsync(e, q, (await PtReglas.TodasAsync(db, ct)).FirstOrDefault(r => r.AnioGravable == e.AnioGravable), ct);
     }
 
@@ -205,7 +211,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
         foreach (var e in await db.PtEncargos.AsNoTracking().Where(e => clientes.Contains(e.ClienteId) && e.Estado != PtEncargoEstado.Borrador)
             .OrderByDescending(e => e.AnioGravable).ThenBy(e => e.Codigo).ToListAsync(ct))
         {
-            if (await QuienAsync(e.ClienteId, ct) is not { EsCliente: true } q) { continue; }
+            if (await QuienAsync(e.ClienteId, ct) is not { EsCliente: true } q || !q.Entra(e.Id)) { continue; }
             var i = await InsumosAsync(e, q, reglas.FirstOrDefault(x => x.AnioGravable == e.AnioGravable), ct);
             if (i.Formularios.Count > 0) { r.Add(i); }
         }
@@ -216,7 +222,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
     {
         db.SoltarRastreo();
         var e = await db.PtEncargos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == encargoId, ct);
-        if (e is null || !Enum.IsDefined(k) || await QuienAsync(e.ClienteId, ct) is not { } q || !q.Ve(e.Id, k) || (q.EsCliente && e.Estado == PtEncargoEstado.Borrador)) { return null; }
+        if (e is null || !Enum.IsDefined(k) || await QuienAsync(e.ClienteId, ct) is not { } q || !q.Abre(e.Id, k) || (q.EsCliente && e.Estado == PtEncargoEstado.Borrador)) { return null; }
         var ins = (await PtInsumos.CargarAsync(db, encargoId, false, ct))!;
         var f = ins.De(k);
         var def = await ConEtiquetasAsync(f.Def, ct);
@@ -259,14 +265,24 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
     private static bool Igual(PtCampo c, string a, string b) => c.Tipo == PtCampoTipo.Pesos && PtEncargosService.TryPesos(a, out var x) && PtEncargosService.TryPesos(b, out var y) ? x == y : a == b;
     private static string Ver(PtCampo c, string v) => c.Tipo == PtCampoTipo.Pesos && PtEncargosService.TryPesos(v, out var n) ? PtEncargosService.Pesos(n) : v;
 
-    public async Task<FileStorageStream?> ArchivoAsync(Guid archivoId, CancellationToken ct = default)
+    public async Task<FileStorageStream?> ArchivoAsync(Guid archivoId, string? ip = null, CancellationToken ct = default)
     {
         var a = await db.PtArchivos.AsNoTracking().Where(x => x.Id == archivoId)
-            .Select(x => new { x.EncargoId, x.Formulario, x.StoredFileId, x.Nombre, x.Encargo!.ClienteId, x.Encargo.Estado }).FirstOrDefaultAsync(ct);
-        if (a is null || await QuienAsync(a.ClienteId, ct) is not { } q) { return null; }
+            .Select(x => new { x.EncargoId, x.Formulario, x.StoredFileId, x.Nombre, x.Numero, x.TenantId, x.Encargo!.ClienteId, x.Encargo.Estado }).FirstOrDefaultAsync(ct);
+        if (a is null) { return null; }
+        var q = await QuienAsync(a.ClienteId, ct);
         // El cliente baja lo de los formularios que puede ver; de la firma, solo quien tiene un rol en el modulo.
-        var puede = q.EsCliente ? a.Estado != PtEncargoEstado.Borrador && a.Formulario is PtForm k && q.Ve(a.EncargoId, k) : q.Yo.Rol is not null;
-        return puede && await archivos.OpenReadAsync(a.StoredFileId, ct) is { } f ? f with { FileName = a.Nombre } : null;
+        var puede = q is not null && (q.EsCliente ? a.Estado != PtEncargoEstado.Borrador && a.Formulario is PtForm k && q.Abre(a.EncargoId, k) : q.Yo.Rol is not null);
+        if (!puede)
+        {
+            // El intento queda en el encargo dueno del archivo. Va por la cola para no mezclarlo con una lectura ni repetirlo si insisten.
+            var userId = tenant.UserId;
+            var tu = await db.TenantUsers.AsNoTracking().Where(u => u.PlatformUserId == userId).Select(u => (Guid?)u.Id).FirstOrDefaultAsync(ct);
+            var porque = q is null ? "no tiene acceso vigente a este cliente" : q.EsCliente ? "no es de un formulario que le hayan asignado" : "no tiene un rol del m\u00f3dulo";
+            intentos.Publicar(new PtIntento(a.TenantId, a.EncargoId, tu, $"Intento bloqueado de abrir el archivo RI-{a.Numero:00}: {porque}{(ip is null ? "" : $". IP {ip}")}"));
+            return null;
+        }
+        return await archivos.OpenReadAsync(a.StoredFileId, ct) is { } f ? f with { FileName = a.Nombre } : null;
     }
 
     public async Task<JsonObject?> VersionAsync(Guid versionId, CancellationToken ct = default)

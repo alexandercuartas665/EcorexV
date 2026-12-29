@@ -43,6 +43,7 @@ public sealed class PtProgramacionWorker(IServiceScopeFactory scopes, ILogger<Pt
                     log.LogInformation("Precios de Transferencia, empresa {TenantId}: {Disparadas} flujo(s), {PorRevisar} por revisar, {Avisos} aviso(s), {Errores} sin salir.",
                         empresa, r.Disparadas.Count, r.PorRevisar.Count, r.Avisos.Count, r.Errores.Count);
                 }
+                await scope.ServiceProvider.GetRequiredService<IPtCorreos>().EnviarPendientesAsync(ct);
                 foreach (var e in r.Errores) { log.LogWarning("Precios de Transferencia, empresa {TenantId}: {Error}", empresa, e); }
             }
             catch (Exception ex) when (ex is not OperationCanceledException) { log.LogError(ex, "Fallo el proceso diario de Precios de Transferencia en la empresa {TenantId}.", empresa); }

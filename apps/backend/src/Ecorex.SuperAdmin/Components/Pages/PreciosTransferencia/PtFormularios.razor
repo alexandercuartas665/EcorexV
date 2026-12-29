@@ -1,40 +1,35 @@
 @using Ecorex.Application.PreciosTransferencia
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
-@* Formularios de un encargo y compuerta C-ARR (ADR-0269). La usan la ficha de la firma y el portal del cliente. Solo ASCII. *@
+@* Formularios de un encargo y compuerta C-ARR (ADR-0269). La usa la ficha de la firma; el cliente entra por PtPortalPage. Solo ASCII. *@
 @if (_k is PtForm abierto)
 {
     <PtFormulario @key="abierto" Runner="Runner" Id="Id" K="abierto" CanEdit="CanEdit" Volver="VolverAsync" Cambio="Cambio" />
 }
 else if (_i is { } i)
 {
-    var cli = i.Quien.EsCliente;
+    var arr = i.Arr;
     <PtAviso Texto="@_aviso" Ok="_avisoOk" Cerrar="() => _aviso = null" />
-    @if (!cli)
-    {
-        var arr = i.Arr;
         <div class="sec" id="arr" data-arr="@(arr.Aprobada ? "Aprobada" : arr.Reaprobar ? "Reaprobar" : "Pendiente")" style="margin-bottom:14px"><div class="sec-h">@MttoSvg.I("lock")<h5>Compuerta C-ARR: arranque del estudio</h5><span class="pill @(arr.Aprobada ? "t-green" : arr.Reaprobar ? "t-rose" : "t-amber")">@(arr.Aprobada ? "Aprobada" : arr.Reaprobar ? "Requiere re-aprobaci\u00f3n" : "Pendiente")</span><span class="sp"></span>
             @if (CanEdit && arr.PuedeAprobar) { <button class="btn btn-sm btn-primary" id="arr-aprobar" disabled="@_busy" @onclick="AprobarAsync">@MttoSvg.I("check")Aprobar C-ARR</button> }
             @if (CanEdit && arr.PuedeRevertir) { <button class="btn btn-sm" id="nv-arrrev" disabled="@_busy" @onclick="@(() => Pedir($"Revertir C-ARR de {i.Codigo}", $"La compuerta vuelve a Pendiente; la aprobaci\u00f3n de {arr.Ultima?.Por} no se borra: queda con su reversa. {arr.TareasAbiertas} tarea(s) vuelven a \"Validaci\u00f3n (C-ARR)\". El trabajo ya hecho se conserva.", "Revertir", t => Hacer(s => s.RevertirArrAsync(Id, _i!.Version, t))))">@MttoSvg.I("history")Revertir C-ARR</button> }</div>
             <div id="arr-estado">@if (arr.Aprobada) { <span>Aprobada por @arr.Ultima?.Por el @PtFmt.Fecha(arr.Ultima?.Fecha).</span> } else { <span>@(arr.Bloqueo ?? "El encargo est\u00e1 en solo consulta").</span> }</div>
             @if (arr.Brechas.Count > 0) { <div class="src-box">Brechas admitidas: @string.Join("; ", arr.Brechas.Select(b => $"{b.Clave} \u00b7 {b.Etiqueta}"))</div> }
             @if (arr.Historial.Count > 1) { <div style="margin-top:8px" id="arr-hist">@foreach (var h in arr.Historial) { <div class="obl-row"><b>@Accion(h.Accion)</b><span>@h.Por &middot; @PtFmt.Fecha(h.Fecha)</span>@if (h.Nota is not null) { <span class="muted">@h.Nota</span> }</div> }</div> }</div>
-    }
-    <div class="note @(cli ? "blue" : null)" style="margin-bottom:12px">@MttoSvg.I("form")<div>@if (cli) { <text>Diligencie cada formulario; se guarda solo. Cuando est&eacute; completo pulse <b>Enviar a la firma</b>. Si la firma lo devuelve ver&aacute; la observaci&oacute;n.</text> } else { <text>La compuerta <b>C-ARR</b> exige los @i.Formularios.Count(x => x.Estado != PtFormEstado.NoAplica) que aplican en <b>Aceptado</b> (RN-PT-40); los marcados <b>No aplica</b> no cuentan.</text> } @if (i.Limite is not null) { <text>@(" ")Fecha l&iacute;mite: <b>@PtFmt.Fecha(i.Limite)</b>.</text> }</div></div>
+    <div class="note" style="margin-bottom:12px">@MttoSvg.I("form")<div>La compuerta <b>C-ARR</b> exige los @i.Formularios.Count(x => x.Estado != PtFormEstado.NoAplica) que aplican en <b>Aceptado</b> (RN-PT-40); los marcados <b>No aplica</b> no cuentan. @if (i.Limite is not null) { <text>@(" ")Fecha l&iacute;mite: <b>@PtFmt.Fecha(i.Limite)</b>.</text> }</div></div>
     <div class="flist">
         @foreach (var f in i.Formularios)
         {
             var na = f.Estado == PtFormEstado.NoAplica;
             <div class="fitem @(na ? "fitem-na" : null)" data-form="@f.Clave" data-estado="@f.Estado"><span class="prog-ring" style="--p:@f.Avance"><b>@(na ? "\u2014" : $"{f.Avance}%")</b></span>
-                <div>@if (na) { <div class="t">@f.Titulo</div> } else { <button class="t" id="form-@f.Clave" @onclick="() => { _k = f.Clave; _aviso = null; }">@f.Titulo</button> } @if (f.Propuesta) { <span class="pill t-violet" title="El requerimiento no define este formulario">PROPUESTA</span> } @if (!cli) { <span class="code" title="Formulario del constructor">@f.Codigo</span> }
+                <div>@if (na) { <div class="t">@f.Titulo</div> } else { <button class="t" id="form-@f.Clave" @onclick="() => { _k = f.Clave; _aviso = null; }">@f.Titulo</button> } @if (f.Propuesta) { <span class="pill t-violet" title="El requerimiento no define este formulario">PROPUESTA</span> } <span class="code" title="Formulario del constructor">@f.Codigo</span>
                     <div class="s">@(na ? f.MotivoNoAplica ?? "No aplica a este encargo" : f.Descripcion)</div>
-                    @if (f.Devolucion is not null) { <div class="s" style="color:var(--t-rose)">Observaci&oacute;n: @f.Devolucion</div> }
-                    @if (cli && !f.Asignado) { <div class="s">Lo diligencia otra persona de su empresa: usted puede consultarlo.</div> }</div>
+                    @if (f.Devolucion is not null) { <div class="s" style="color:var(--t-rose)">Observaci&oacute;n: @f.Devolucion</div> }</div>
                 <span class="sp"></span>
                 @if (Gestiona && na) { <button class="btn btn-sm btn-ghost" id="fna-@f.Clave" disabled="@_busy" @onclick="() => Hacer(s => s.ReactivarAsync(Id, f.Clave, f.Version))">Reactivar</button> }
                 else if (Gestiona && f.Estado == PtFormEstado.Pendiente) { <button class="btn btn-sm btn-ghost" id="fna-@f.Clave" disabled="@_busy" @onclick="@(() => Pedir($"Marcar {f.Clave} como No aplica", "El cliente ver\u00e1 el motivo.", "Marcar No aplica", t => Hacer(s => s.NoAplicaAsync(Id, f.Clave, f.Version, t))))">Marcar No aplica</button> }
                 @if (!na && f.Brechas > 0) { <span class="pill t-amber" data-fbr="@f.Clave">@f.Brechas brecha(s)</span> }
-                @if (!cli && f.SinLoObligatorio) { <span class="pill t-rose" data-fsin="@f.Clave">Sin lo obligatorio</span> }
+                @if (f.SinLoObligatorio) { <span class="pill t-rose" data-fsin="@f.Clave">Sin lo obligatorio</span> }
                 @if (f.Limite is not null) { <span class="pill @(f.DiasAtraso > 0 ? "t-rose" : "t-slate")" data-flim="@f.Clave">@(f.DiasAtraso > 0 ? $"Vencido hace {f.DiasAtraso} d\u00eda(s)" : $"Hasta el {PtFmt.Fecha(f.Limite)}")</span> }
                 <span class="pill @PtFmt.Tono(f.Estado)"><i class="d"></i>@PtFormTextos.Estado(f.Estado)</span></div>
         }
@@ -44,7 +39,8 @@ else if (_i is { } i)
         <div class="sec" id="nv-reab" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("history")<h5>Reabrir un formulario aceptado</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">
             @foreach (var f in acept) { <button class="btn btn-sm" id="nv-reab-@f.Clave" disabled="@_busy" @onclick="@(() => Pedir($"Reabrir {f.Clave} de {i.Codigo}", $"{f.Clave} vuelve a Devuelto y su versi\u00f3n aceptada queda consultable.{(i.Arr.Aprobada ? " C-ARR queda \"Requiere re-aprobaci\u00f3n\" porque cambia un insumo esencial." : "")}", "Reabrir", t => Hacer(s => s.ReabrirAsync(Id, f.Clave, f.Version, t))))">Reabrir @f.Clave</button> }</div></div>
     }
-    <PtExpediente Archivos="i.Expediente" Cliente="cli" Mover="Gestiona" Ocupado="_busy" Destinos="() => Runner.Form(s => s.DestinosAsync(Id))" AlMover="MoverAsync" />
+    <PtExpediente Archivos="i.Expediente" Mover="Gestiona" Ocupado="_busy" Destinos="() => Runner.Form(s => s.DestinosAsync(Id))" AlMover="MoverAsync" />
+    <PtAccesos Runner="Runner" Id="Id" Gestiona="Gestiona" Cambio="Cambio" />
 }
 else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Cargando\u2026")</div> }
 
@@ -65,7 +61,7 @@ else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Car
     [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
     [Parameter, EditorRequired] public Guid Id { get; set; }
     [Parameter] public bool CanEdit { get; set; }
-    /// <summary>Formulario que se abre de entrada (enlace de un aviso).</summary>
+    /// <summary>Formulario que se abre de entrada (enlace de una tarea).</summary>
     [Parameter] public PtForm? Inicial { get; set; }
     [Parameter] public bool AprobarAlAbrir { get; set; }
     [Parameter] public EventCallback Cambio { get; set; }

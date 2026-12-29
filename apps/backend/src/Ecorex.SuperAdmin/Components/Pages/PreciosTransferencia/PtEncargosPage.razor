@@ -47,13 +47,16 @@
     }
     @if (_ficha is Guid id)
     {
-        <PtFicha @key="id" Runner="Runner" Id="id" Yo="Yo" CanEdit="CanEdit" Cerrar="CerrarFichaAsync" Copiado="CreadoAsync" />
+        <PtFicha @key="id" Runner="Runner" Id="id" Yo="Yo" CanEdit="CanEdit" Cerrar="CerrarFichaAsync" Copiado="CreadoAsync" Pestana="@(id == IdUrl ? TabUrl : null)" Formulario="@(Enum.TryParse<Ecorex.Domain.Entities.PtForm>(FormUrl, out var fk) && Enum.IsDefined(fk) ? fk : null)" />
     }
 </div>
 
 @code {
     /// <summary>Abre la ficha de este encargo al entrar.</summary>
     [SupplyParameterFromQuery(Name = "id")] private Guid? IdUrl { get; set; }
+    /// <summary>Pestana y formulario de esa ficha: es el enlace que lleva cada tarea.</summary>
+    [SupplyParameterFromQuery(Name = "t")] private string? TabUrl { get; set; }
+    [SupplyParameterFromQuery(Name = "f")] private string? FormUrl { get; set; }
     /// <summary>Abre el asistente con este cliente al entrar.</summary>
     [SupplyParameterFromQuery(Name = "cliente")] private Guid? ClienteUrl { get; set; }
 

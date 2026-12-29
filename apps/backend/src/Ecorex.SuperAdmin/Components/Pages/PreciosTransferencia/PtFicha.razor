@@ -178,7 +178,7 @@
                                 break;
                             case "formularios":
                                 @if (f.Estado == PtEncargoEstado.Borrador) { <div class="note amber">@MttoSvg.I("alert")<div>El encargo est&aacute; en Borrador: los formularios se env&iacute;an al cliente cuando se active.</div></div> }
-                                else { <PtFormularios @ref="_forms" Runner="Runner" Id="Id" CanEdit="CanEdit" AprobarAlAbrir="_arr" Cambio="CambioFormulariosAsync" /> }
+                                else { <PtFormularios @ref="_forms" Runner="Runner" Id="Id" CanEdit="CanEdit" AprobarAlAbrir="_arr" Inicial="_form" Cambio="CambioFormulariosAsync" /> }
                                 break;
                             case "flujos":
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("repeat")<h5>Flujos y tareas</h5><span class="sp"></span>@if (f.LimiteInsumos is not null) { <span class="src">Fecha l&iacute;mite de insumos: <b id="fm-lim">@PtFmt.Fecha(f.LimiteInsumos)</b></span> }</div>
@@ -249,6 +249,10 @@
     /// <summary>Se creo un encargo a partir de este: quien muestra la ficha abre la del nuevo.</summary>
     [Parameter] public EventCallback<PtCrearResult> Copiado { get; set; }
 
+    /// <summary>Pestana y formulario con que abre (enlace de una tarea).</summary>
+    [Parameter] public string? Pestana { get; set; }
+    [Parameter] public PtForm? Formulario { get; set; }
+
     private static readonly PtEncargoEstado[] Cadena = Enum.GetValues<PtEncargoEstado>().Where(e => e <= PtEncargoEstado.Archivado).ToArray();
 
     private static readonly (string K, string Nombre, string Icono)[] Tabs =
@@ -273,6 +277,7 @@
     private int _rev;
     private PtFormularios? _forms;
     private bool _arr;
+    private PtForm? _form;
     private PtVinculadoDto? _dirDe;
     private string? _dir, _dirFuente;
     private (string Titulo, string Texto, Func<Task> Accion)? _confirma;
@@ -290,6 +295,7 @@
         _vigente = _anios.FirstOrDefault(r => r.AnioGravable == _hoy.Year);
         _equipo = await Runner.Enc(s => s.EquipoAsync());
         await RecargarAsync();
+        if (Tabs.Any(t => t.K == Pestana)) { (_tab, _form) = (Pestana!, Formulario); }
         _cargado = true;
     }
 
@@ -320,7 +326,7 @@
         _tab = "formularios";
     }
 
-    private async Task CambioFormulariosAsync() { _arr = false; await RecargarAsync(); }
+    private async Task CambioFormulariosAsync() { (_arr, _form) = (false, null); await RecargarAsync(); }
 
     private void Confirmar(string titulo, string texto, Func<Task> accion) => _confirma = (titulo, texto, accion);
 

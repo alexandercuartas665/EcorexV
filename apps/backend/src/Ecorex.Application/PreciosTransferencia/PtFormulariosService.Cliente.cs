@@ -124,7 +124,7 @@ public sealed partial class PtFormulariosService
             DelCliente = true,
             Fecha = reloj.Ahora(),
             Alertas = Clip(string.Join('\n', alertas), 2000),
-            AvisoCliente = alertas.Count > 0 ? PtAnexoExcel.AvisoCliente : null,
+            AvisoCliente = PtAnexoExcel.ParaCliente(alertas),
         };
         db.PtArchivos.Add(archivo);
         QuitarBrecha(s, campo);
@@ -135,7 +135,7 @@ public sealed partial class PtFormulariosService
             return await DesecharAsync(guardado.Id, no, ct);
         }
         Anotar(s, $"{k} \u00b7 archivo RI-{archivo.Numero:00} v{archivo.VersionArchivo} en \"{c.Nombre}\": {nombre}, SHA-256 {archivo.Sha256[..8]}{(alertas.Count > 0 ? ". Alerta RN-PT-44: " + string.Join("; ", alertas) : "")}");
-        var r = await GuardadoAsync(s, $"RI-{archivo.Numero:00} v{archivo.VersionArchivo} cargado: {nombre}{(alertas.Count > 0 ? ". " + PtAnexoExcel.AvisoCliente : "")}", ct);
+        var r = await GuardadoAsync(s, $"RI-{archivo.Numero:00} v{archivo.VersionArchivo} cargado: {nombre}{(archivo.AvisoCliente is string av ? ". " + av : "")}", ct);
         return r.Ok ? r : await DesecharAsync(guardado.Id, r.Mensaje, ct);
     }
 
@@ -271,16 +271,9 @@ public sealed partial class PtFormulariosService
         return await CerrarAsync($"{k} enviado. La firma ya tiene el aviso", ct);
     }
 
-    /// <summary>Aviso dentro del sistema a quienes diligencian ese formulario. No sale ningun correo.</summary>
+    /// <summary>Aviso a quienes diligencian ese formulario.</summary>
     private async Task AvisarClienteAsync(PtEncargo e, PtForm k, string titulo, string texto, CancellationToken ct)
-    {
-        foreach (var a in (await Vigentes().Where(a => a.ClienteId == e.ClienteId).ToListAsync(ct)).Where(a => Asignado(a, e.Id, k)))
-        {
-            var n = PtTareas.Aviso(e, a.TenantUserId, titulo, texto);
-            n.LinkRoute = $"pt-portal?id={e.Id}&f={k}";
-            db.Notifications.Add(n);
-        }
-    }
+        => PtAvisosCliente.Avisar(db, e, (await PtAvisosCliente.PersonasAsync(db, e.ClienteId, reloj.Hoy(), ct)).Where(a => Asignado(a, e.Id, k)), k, titulo, texto, reloj.Ahora());
 }
 
 public sealed class PtArchivoGrandeException : IOException;

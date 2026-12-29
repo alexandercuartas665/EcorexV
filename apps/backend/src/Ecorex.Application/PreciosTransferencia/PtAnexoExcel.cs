@@ -16,8 +16,22 @@ public static partial class PtAnexoExcel
     private const long MaxTexto = 40_000_000;
     private const int MaxHojas = 60;
 
-    /// <summary>Lo que ve el cliente: sin decir de quien es lo ajeno, que seria revelarle otro cliente de la firma.</summary>
-    public const string AvisoCliente = "El libro trae contenido que no parece de su empresa, o v\u00ednculos, macros u hojas ocultas. Rev\u00edselo antes de enviarlo; la firma tambi\u00e9n lo revisar\u00e1 (RN-PT-44).";
+    private const string Macros = "Trae macros";
+    private const string Ocultas = "Hojas ocultas: ";
+    private const string Vinculos = " v\u00ednculo(s) externo(s) a otros libros: ";
+
+    /// <summary>
+    /// Lo que ve el cliente: solo lo tecnico. Que el libro nombre a otra empresa lo ve unicamente la firma; decirselo, aun sin el
+    /// nombre, seria revelarle que tiene otro cliente. Null si no hay nada tecnico que avisar.
+    /// </summary>
+    public static string? ParaCliente(IReadOnlyCollection<string> alertas)
+    {
+        List<string> r = [];
+        if (alertas.Contains(Macros)) { r.Add("macros"); }
+        if (alertas.Any(a => a.Contains(Vinculos, StringComparison.Ordinal))) { r.Add("v\u00ednculos a otros libros"); }
+        if (alertas.Any(a => a.StartsWith(Ocultas, StringComparison.Ordinal))) { r.Add("hojas ocultas"); }
+        return r.Count == 0 ? null : $"El libro trae {(r.Count == 3 ? $"{r[0]}, {r[1]} y {r[2]}" : string.Join(" y ", r))}. Rev\u00edselo antes de enviarlo (RN-PT-44).";
+    }
 
     public static bool EsExcel(string nombre) => Path.GetExtension(nombre).ToLowerInvariant() is ".xlsx" or ".xlsm" or ".xltx" or ".xltm" or ".xlsb" or ".xls";
 
@@ -31,14 +45,14 @@ public static partial class PtAnexoExcel
             var claves = otros.Select(n => (Nombre: n, Clave: Clave(n))).Where(x => x.Clave.Length >= 5).DistinctBy(x => x.Clave).ToList();
             IEnumerable<string> En(string texto) => $" {Plano(texto)} " is var t ? claves.Where(c => t.Contains($" {c.Clave} ", StringComparison.Ordinal)).Select(c => c.Nombre) : [];
 
-            if (zip.Entries.Any(e => e.FullName.EndsWith("vbaProject.bin", StringComparison.OrdinalIgnoreCase))) { r.Add("Trae macros"); }
+            if (zip.Entries.Any(e => e.FullName.EndsWith("vbaProject.bin", StringComparison.OrdinalIgnoreCase))) { r.Add(Macros); }
 
             var hojas = new List<(string Nombre, bool Oculta)>();
             Recorrer(zip.GetEntry("xl/workbook.xml"), x =>
             {
                 if (x is { NodeType: XmlNodeType.Element, LocalName: "sheet" }) { hojas.Add((x.GetAttribute("name") ?? "?", x.GetAttribute("state") is "hidden" or "veryHidden")); }
             });
-            if (hojas.Where(h => h.Oculta).Select(h => $"\"{h.Nombre}\"").ToList() is { Count: > 0 } ocultas) { r.Add($"Hojas ocultas: {Lista(ocultas)}"); }
+            if (hojas.Where(h => h.Oculta).Select(h => $"\"{h.Nombre}\"").ToList() is { Count: > 0 } ocultas) { r.Add(Ocultas + Lista(ocultas)); }
             foreach (var h in hojas) { foreach (var n in En(h.Nombre)) { r.Add($"La hoja \"{h.Nombre}\" lleva el nombre de otro cliente de la firma: {n}"); } }
 
             var vinculos = new List<string>();
@@ -46,7 +60,7 @@ public static partial class PtAnexoExcel
             {
                 Recorrer(e, x => { if (x is { NodeType: XmlNodeType.Element, LocalName: "Relationship" }) { vinculos.Add(Libro(x.GetAttribute("Target"))); } });
             }
-            if (vinculos.Count > 0) { r.Add($"{vinculos.Count} v\u00ednculo(s) externo(s) a otros libros: {Lista(vinculos.Distinct().ToList())}"); }
+            if (vinculos.Count > 0) { r.Add(vinculos.Count + Vinculos + Lista(vinculos.Distinct().ToList())); }
 
             var dentro = new HashSet<string>();
             var refs = false;

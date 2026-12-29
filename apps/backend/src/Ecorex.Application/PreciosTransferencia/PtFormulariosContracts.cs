@@ -20,7 +20,13 @@ public sealed record PtQuienDto(string Nombre, PtRol? Rol, PtAccesoRol? Acceso, 
 }
 
 public sealed record PtFormItemDto(PtForm Clave, string Codigo, string Titulo, string Descripcion, bool Propuesta, PtFormEstado Estado, string? MotivoNoAplica, int Avance,
-    int Brechas, bool SinLoObligatorio, string? Devolucion, DateOnly? Limite, int DiasAtraso, bool Asignado, long Version);
+    int Brechas, bool SinLoObligatorio, string? Devolucion, DateOnly? Limite, int DiasAtraso, bool Asignado, long Version)
+{
+    /// <summary>Quien mira puede abrirlo. Un colaborador ve los demas formularios, pero cerrados.</summary>
+    public bool Abre { get; init; } = true;
+    /// <summary>Esta en manos del cliente.</summary>
+    public bool Falta => Estado is PtFormEstado.Pendiente or PtFormEstado.EnDiligenciamiento or PtFormEstado.Devuelto;
+}
 
 public sealed record PtBrechaDto(PtForm Clave, string Campo, string Etiqueta, PtBrechaEstado Estado, string Motivo, string Por, string? DecididaPor, string? MotivoDecision);
 
@@ -84,13 +90,28 @@ public interface IPtFormulariosService
     Task<PtFormularioDto?> AbrirAsync(Guid encargoId, PtForm k, CancellationToken ct = default);
     /// <summary>Respuestas de una version guardada, con el mismo formato de <see cref="PtFormularioDto.Datos"/>. Solo la firma.</summary>
     Task<JsonObject?> VersionAsync(Guid versionId, CancellationToken ct = default);
-    /// <summary>Abre un archivo del modulo si quien esta en sesion puede verlo; si no, null, igual que si no existiera.</summary>
-    Task<FileStorageStream?> ArchivoAsync(Guid archivoId, CancellationToken ct = default);
+    /// <summary>Abre un archivo del modulo si quien esta en sesion puede verlo; si no, null, igual que si no existiera, y el intento queda en la bitacora.</summary>
+    Task<FileStorageStream?> ArchivoAsync(Guid archivoId, string? ip = null, CancellationToken ct = default);
     /// <summary>Encargos activos a los que se podria mover un archivo. Vacio si no es gerente ni socio.</summary>
     Task<IReadOnlyList<PtDestinoDto>> DestinosAsync(Guid encargoId, CancellationToken ct = default);
     Task<PtResult> MoverArchivoAsync(Guid archivoId, Guid destinoId, CancellationToken ct = default);
     /// <summary>Encargos que ve la persona del cliente que esta en sesion.</summary>
     Task<IReadOnlyList<PtInsumosDto>> MisEncargosAsync(CancellationToken ct = default);
+
+    /// <summary>Todo lo que muestra el portal a la persona del cliente que esta en sesion.</summary>
+    Task<PtPortalDto> PortalAsync(CancellationToken ct = default);
+    /// <summary>Marca como leido un aviso del portal, o todos.</summary>
+    Task MarcarLeidosAsync(Guid? avisoId, CancellationToken ct = default);
+
+    // Personas del cliente (RN-PT-98)
+    /// <summary>Quien entra a los datos de este encargo. Lo ven la firma y el administrador del cliente.</summary>
+    Task<IReadOnlyList<PtAccesoDto>> AccesosAsync(Guid encargoId, CancellationToken ct = default);
+    /// <summary>Invita el administrador del cliente; la firma no.</summary>
+    Task<PtResult> InvitarAsync(Guid encargoId, PtInvitar datos, CancellationToken ct = default);
+    Task<PtResult> RenovarAccesoAsync(Guid accesoId, DateOnly? hasta, CancellationToken ct = default);
+    /// <summary>Retira a un administrador del cliente. Nunca al ultimo.</summary>
+    Task<PtResult> RevocarAdministradorAsync(Guid encargoId, Guid accesoId, CancellationToken ct = default);
+    Task<PtResult> TransferirAdministradorAsync(Guid encargoId, Guid deId, Guid aId, CancellationToken ct = default);
 
     // Cliente
     Task<PtGuardado> GuardarAsync(Guid encargoId, PtForm k, long version, string campo, JsonNode? valor, CancellationToken ct = default);

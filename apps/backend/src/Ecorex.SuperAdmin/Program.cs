@@ -305,6 +305,10 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<Ecorex.SuperAdmin.
 builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.PtIntentosWorker>();
 builder.Services.AddSingleton(new Ecorex.Application.PreciosTransferencia.PtArchivosOpciones(
     builder.Configuration.GetValue("PreciosTransferencia:MaxArchivoMb", 250)));
+// Correos al cliente: apagados mientras no se configuren. Con CorreoPrueba todos van a esa direccion.
+builder.Services.AddSingleton(new Ecorex.Application.PreciosTransferencia.PtCorreoOpciones(
+    builder.Configuration.GetValue("PreciosTransferencia:EnviarCorreos", false),
+    builder.Configuration["PreciosTransferencia:CorreoPrueba"] is { Length: > 0 } ptPrueba ? ptPrueba : null));
 // ECOREX_DISABLE_WORKERS=true apaga los motores autonomos (programaciones, importaciones, agentes en
 // nodos y acciones por filtro). Se usa cuando una instancia de DESARROLLO se conecta a la BD de PROD
 // solo para ver datos: asi NO compite con los workers del contenedor de prod ni dispara acciones

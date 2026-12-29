@@ -435,6 +435,10 @@ public static class DependencyInjection
         services.AddScoped<Workflows.ITaskAdvanceGuard, PreciosTransferencia.PtAdvanceGuard>();
         services.AddSingleton<PreciosTransferencia.PtIntentos>();
         services.AddScoped<PreciosTransferencia.PtIntentosBitacora>();
+        // ADR-0270: las personas del cliente solo entran a este portal. Los correos no salen hasta que la configuracion lo diga.
+        services.AddExternalPortal(PreciosTransferencia.PtFormulariosService.Modulo, "/pt-portal", "Mi expediente");
+        services.TryAddSingleton(new PreciosTransferencia.PtCorreoOpciones());
+        services.AddScoped<PreciosTransferencia.IPtCorreos, PreciosTransferencia.PtCorreos>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).

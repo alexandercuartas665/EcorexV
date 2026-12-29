@@ -6,6 +6,7 @@
 @using Ecorex.Application.Requerimientos
 @using Ecorex.SuperAdmin.Auth
 @inject IOcPortalService Portal
+@inject Ecorex.SuperAdmin.Auth.DocumentPasses Passes
 @inject ILogger<OrdenCompraProveedor> Log
 
 @* PORTAL DE LA ORDEN DE COMPRA del proveedor (publico, SIN policy): el acceso lo gobierna el token opaco del enlace
@@ -36,7 +37,7 @@ else
             <div class="oc-org"><i>@Iniciales(_v.Empresa)</i><div><b>@_v.Empresa</b><small>Compras@(string.IsNullOrWhiteSpace(_v.ComprasContacto) ? "" : " \u00b7 " + _v.ComprasContacto)</small></div></div>
             @if (_v.PdfResponseId is Guid rid)
             {
-                <a class="oc-btn ghost" href="@($"/formularios/plantilla/{rid}/pdf" + (_v.PlantillaId is Guid pt ? $"?templateId={pt}" : ""))" target="_blank" rel="noopener">&#128196; Descargar PDF</a>
+                <a class="oc-btn ghost" href="@($"/formularios/plantilla/{rid}/pdf?{Passes.LinkQuery(rid)}" + (_v.PlantillaId is Guid pt ? $"&templateId={pt}" : ""))" target="_blank" rel="noopener">&#128196; Descargar PDF</a>
             }
         </div>
         <div class="oc-eye">Orden de compra</div>

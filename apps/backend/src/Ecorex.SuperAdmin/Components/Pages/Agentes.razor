@@ -2867,11 +2867,12 @@ else
         using var ms = new MemoryStream();
         await file.OpenReadStream(max).CopyToAsync(ms);
         var ext = System.IO.Path.GetExtension(file.Name);
-        var dir = System.IO.Path.Combine(Env.WebRootPath, "uploads", "agents");
+        if (TenantCtx.TenantId is not Guid tenantId) { return null; }
+        var dir = System.IO.Path.Combine(Env.WebRootPath, "uploads", "agents", tenantId.ToString("N"));
         System.IO.Directory.CreateDirectory(dir);
         var name = $"agent-{Guid.NewGuid():N}{ext}";
         await System.IO.File.WriteAllBytesAsync(System.IO.Path.Combine(dir, name), ms.ToArray());
-        return ($"/uploads/agents/{name}", file.Name);
+        return ($"/uploads/agents/{tenantId:N}/{name}", file.Name);
     }
 
     private async Task<Guid> ActorAsync()

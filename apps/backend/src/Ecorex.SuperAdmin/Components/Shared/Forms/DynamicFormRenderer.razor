@@ -25,6 +25,7 @@
 @inject Ecorex.Application.Forms.IFormAiIntakeService AiIntakeSvc
 @inject Ecorex.Application.Forms.IFormAiComposeService AiComposeSvc
 @inject Ecorex.Application.Storage.IFileStorageService FileStore
+@inject Ecorex.SuperAdmin.Auth.DocumentPasses Passes
 @inject NavigationManager Nav
 
 @* =====================================================================================
@@ -6414,6 +6415,8 @@ else
 
             var qp = new List<string>();
             if (_printTemplateId != Guid.Empty) { qp.Add($"templateId={_printTemplateId}"); }
+            // Quien llena el formulario publico no tiene sesion: su enlace lleva el pase de este registro.
+            if (PublicToken is not null) { qp.Add(Passes.LinkQuery(_response!.Id)); }
             // FEATURE D: filtro de filas (ej. remision por fecha). Se aplica a TODAS las grillas imprimibles que
             // tengan una columna con ese id (ej. 'fecha' en 'entregas' Y en 'remisiones'), para filtrar las lineas
             // Y la fila de la firma por la MISMA fecha. Formato multi-grilla: "g1.col=v;g2.col=v" (compatible con 1 par).

@@ -7,6 +7,7 @@ using Ecorex.Application.Mcp;
 using Ecorex.Application.Medios;
 using Ecorex.Application.Roles;
 using Ecorex.Application.Storage;
+using Ecorex.Application.Tenancy;
 using Ecorex.Application.Workflows;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
@@ -169,6 +170,41 @@ public abstract class McpTablerosMediosTestsBase
         Assert.True((await Call(tsDeny, actor, "copiar_a_galeria", new { destino = "biblioteca_estudio", origen = "imagen_galeria", id = galeriaId })).IsError);
     }
 
+    [Fact]
+    public async Task Copiar_PorDireccion_SoloLeeLaGaleriaPropia()
+    {
+        var t = await SeedTenantAsync("Medios D");
+        var otra = await SeedTenantAsync("Medios E");
+        var user = await SeedUserAsync(t, "eva");
+        var propia = $"/uploads/templates/{Guid.NewGuid():N}/vieja.png";
+        var ajena = $"/uploads/templates/{Guid.NewGuid():N}/ajena.png";
+        await SeedGaleriaAsync(t, propia);
+        await SeedGaleriaAsync(otra, ajena);
+        await using var ctx = _fixture.CreateContext(t);
+        var (ts, _) = Build(ctx, t, user, new MemFiles(), new MutableClock(Inicio), roles: null);
+        var actor = Actor(t, user);
+        Task<McpToolResult> Copiar(string url) => Call(ts, actor, "copiar_a_galeria", new { destino = "biblioteca_estudio", origen = "imagen_galeria", url });
+
+        var ok = await Copiar("https://test.local" + propia);
+        Assert.False(ok.IsError, ok.Json);
+        // El lector de disco de la prueba devuelve cualquier archivo: solo la busqueda en la galeria lo impide.
+        foreach (var url in new[] { ajena, $"/uploads/tasks/{otra:N}/a.png", $"uploads/tasks/{otra:N}/a.png", $"https://test.local/uploads/tasks/{otra:N}/a.png?x=/uploads/otra.png" })
+        {
+            Assert.True((await Copiar(url)).IsError, url);
+        }
+        // La direccion de la galeria propia pegada al final no desvia la lectura al archivo ajeno: se lee la guardada.
+        var desviada = await Copiar($"https://test.local/uploads/tasks/{otra:N}/a.png?x={propia}");
+        Assert.False(desviada.IsError, desviada.Json);
+        Assert.Equal("vieja.png", Root(desviada).GetProperty("archivo").GetProperty("nombre").GetString());
+    }
+
+    private async Task SeedGaleriaAsync(Guid tenantId, string url)
+    {
+        await using var ctx = _fixture.CreateContext(tenantId);
+        ctx.TemplateAssets.Add(new TemplateAsset { TenantId = tenantId, FileName = Path.GetFileName(url), Url = url, MimeType = "image/png" });
+        await ctx.SaveChangesAsync();
+    }
+
     // ---- Armado ----
 
     private sealed record Usuario(Guid PlatformUserId, Guid TenantUserId);
@@ -180,7 +216,7 @@ public abstract class McpTablerosMediosTestsBase
         var gallery = new TemplateGalleryService(ctx, tenant, files);
         var marketing = new MarketingService(ctx, tenant, files, clock);
         var links = new TestLinks();
-        var intake = new MediaIntakeService(ctx, tenant, files, new TestProtector(), clock, gallery, marketing, links, null, new AuditWriter(ctx));
+        var intake = new MediaIntakeService(ctx, tenant, files, new TestProtector(), clock, gallery, marketing, links, new AnyUpload(), new AuditWriter(ctx));
         var ts = new TableroMcpToolset(ctx, null!, null!, null!, roles: roles, marketing: marketing, audit: new AuditWriter(ctx),
             links: links, medios: intake);
         return (ts, intake);
@@ -227,6 +263,11 @@ public abstract class McpTablerosMediosTestsBase
     {
         public Guid? TenantId { get; } = tenantId;
         public Guid? UserId { get; } = userId;
+    }
+
+    private sealed class AnyUpload : IAgentAssetReader
+    {
+        public Task<string?> ReadBase64Async(string? localUrl, CancellationToken cancellationToken = default) => Task.FromResult<string?>(Convert.ToBase64String(Png));
     }
 
     private sealed class TestLinks : INotifyLinkBuilder

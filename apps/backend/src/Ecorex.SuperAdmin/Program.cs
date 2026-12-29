@@ -244,6 +244,9 @@ builder.Services.AddScoped<ITenantContext, Ecorex.SuperAdmin.Auth.AmbientTenantC
 
 // Chat en tiempo real (SignalR): reemplaza el broadcaster no-op por el real.
 builder.Services.AddSignalR();
+// Archivos subidos y documentos impresos (ADR-0272): los abre quien es de la empresa, o quien trae el pase.
+builder.Services.AddSingleton<Ecorex.SuperAdmin.Auth.DocumentPasses>();
+builder.Services.AddScoped<Ecorex.SuperAdmin.Auth.PrivateFiles>();
 // Canales en vivo (ADR-0271): solo con el pase que la pagina pide para quien la usa.
 builder.Services.AddSingleton<Ecorex.SuperAdmin.RealTime.HubTickets>();
 builder.Services.AddScoped<Ecorex.SuperAdmin.RealTime.LiveConnections>();
@@ -1045,7 +1048,8 @@ app.UseHttpsRedirection();
 //     el navegador SOLO lo descarga. Las imagenes y el pdf siguen viendose en el visor (img/iframe).
 var uploadsPhysical = System.IO.Path.Combine(app.Environment.WebRootPath ?? "wwwroot", "uploads");
 System.IO.Directory.CreateDirectory(uploadsPhysical);
-app.UseStaticFiles(new Microsoft.AspNetCore.Builder.StaticFileOptions
+// Quien puede abrir cada archivo lo decide PrivateFiles (ADR-0272).
+app.UsePrivateUploads(app.Environment, new Microsoft.AspNetCore.Builder.StaticFileOptions
 {
     FileProvider = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(uploadsPhysical),
     RequestPath = "/uploads",
@@ -1643,10 +1647,14 @@ app.MapPost("/api/public/leads", async (
 // boton "Ver cotizacion" y tambien el render de PDF (Chromium navega aqui). Clave: el id del lead.
 app.MapGet("/cotizacion/{leadId:guid}", async (
     Guid leadId,
+    HttpContext http,
+    Ecorex.SuperAdmin.Auth.PrivateFiles files,
     [FromQuery] Guid? templateId,
     Ecorex.Application.Tenancy.IQuoteRenderService render,
     CancellationToken ct) =>
 {
+    var (_, denied) = await files.LeadAsync(http, leadId, ct);
+    if (denied is not null) { return denied; }
     var html = await render.RenderHtmlAsync(leadId, templateId, ct);
     return html is null ? Results.NotFound() : Results.Content(html, "text/html; charset=utf-8");
 }).AllowAnonymous();
@@ -1690,16 +1698,21 @@ static string BuildPrintQuery(Guid? templateId, string? rowFilter)
 // PDF de la cotizacion (render headless de la pagina anterior). Para descargar/ver como PDF.
 app.MapGet("/cotizacion/{leadId:guid}/pdf", async (
     Guid leadId,
+    HttpContext http,
+    Ecorex.SuperAdmin.Auth.PrivateFiles files,
+    Ecorex.SuperAdmin.Auth.DocumentPasses passes,
     [FromQuery] Guid? templateId,
     Microsoft.AspNetCore.Hosting.Server.IServer server,
     Ecorex.Application.Common.IQuotePdfRenderer pdf,
     CancellationToken ct) =>
 {
+    var (tenantId, denied) = await files.LeadAsync(http, leadId, ct);
+    if (denied is not null) { return denied; }
     // Chromium corre en el MISMO contenedor que la app: navega al loopback interno (el puerto REAL de
     // Kestrel, 8080 en prod / 5234 en dev), no al dominio publico. El contenedor no puede alcanzar su
-    // propia URL publica desde adentro (hairpin) y GoToAsync expira. La pagina /cotizacion es AllowAnonymous.
+    // propia URL publica desde adentro (hairpin) y GoToAsync expira. El Chromium no tiene la sesion: lleva un pase.
     var url = $"http://localhost:{LoopbackPort(server)}/cotizacion/{leadId}" + (templateId is Guid t ? $"?templateId={t}" : "");
-    var bytes = await pdf.RenderUrlToPdfAsync(url, ct);
+    var bytes = await pdf.RenderUrlToPdfAsync(url, passes.ForPrinting(tenantId!.Value), ct);
     return bytes.Length == 0 ? Results.NotFound() : Results.File(bytes, "application/pdf", $"cotizacion-{leadId}.pdf");
 }).AllowAnonymous();
 
@@ -1731,7 +1744,7 @@ app.MapGet("/analisis/libros/{libroId:guid}/pdf", async (
 
     var token = tickets.Emitir(tenantId, libroId);
     var url = $"http://localhost:{LoopbackPort(server)}/a/pdf/{token}";
-    var bytes = await pdf.RenderUrlToPdfAsync(url, ct);
+    var bytes = await pdf.RenderUrlToPdfAsync(url, cookie: null, ct);
     return bytes.Length == 0 ? Results.NotFound() : Results.File(bytes, "application/pdf", $"{NombreArchivo(libro.Nombre)}.pdf");
 }).RequireAuthorization("Perm:analisis:View");
 
@@ -1758,16 +1771,20 @@ app.MapGet("/analisis/libros/{libroId:guid}/export", async (
 
 // ---- Impresion de PLANTILLA rellenada con un registro de FORMULARIO (boton "Imprimir plantilla") ----
 // No imprime el formulario, sino una plantilla (QuoteTemplate) con los datos del registro. Misma
-// mecanica que /cotizacion: HTML servible + render headless para PDF/imagen. AllowAnonymous porque
-// el Chromium interno navega aqui; acota a mano por el TenantId del registro dentro del servicio.
+// mecanica que /cotizacion: HTML servible + render headless para PDF/imagen. AllowAnonymous porque el
+// Chromium interno y las paginas publicas llegan sin sesion, con un pase: PrivateFiles decide (ADR-0272).
 app.MapGet("/formularios/plantilla/{responseId:guid}", async (
     Guid responseId,
+    HttpContext http,
+    Ecorex.SuperAdmin.Auth.PrivateFiles files,
     [FromQuery] Guid? templateId,
     [FromQuery] string? print,
     [FromQuery] string? rowFilter,   // FEATURE D: filtra filas de una grilla, ej. "entregas.fecha=2026-10-16"
     Ecorex.Application.Forms.IFormTemplateRenderService render,
     CancellationToken ct) =>
 {
+    var (_, denied) = await files.ResponseAsync(http, responseId, ct);
+    if (denied is not null) { return denied; }
     var html = await render.RenderHtmlAsync(responseId, templateId, rowFilter, ct);
     if (html is null) { return Results.NotFound(); }
     // Nombre amigable como titulo del documento: al "Imprimir" (Guardar como PDF) el navegador propone el
@@ -1788,6 +1805,9 @@ app.MapGet("/formularios/plantilla/{responseId:guid}", async (
 
 app.MapGet("/formularios/plantilla/{responseId:guid}/pdf", async (
     Guid responseId,
+    HttpContext http,
+    Ecorex.SuperAdmin.Auth.PrivateFiles files,
+    Ecorex.SuperAdmin.Auth.DocumentPasses passes,
     [FromQuery] Guid? templateId,
     [FromQuery] string? rowFilter,   // FEATURE D: viaja al HTML por la URL loopback (y de ahi al render)
     Microsoft.AspNetCore.Hosting.Server.IServer server,
@@ -1795,8 +1815,10 @@ app.MapGet("/formularios/plantilla/{responseId:guid}/pdf", async (
     Ecorex.Application.Forms.IFormTemplateRenderService render,
     CancellationToken ct) =>
 {
+    var (tenantId, denied) = await files.ResponseAsync(http, responseId, ct);
+    if (denied is not null) { return denied; }
     var url = $"http://localhost:{LoopbackPort(server)}/formularios/plantilla/{responseId}" + BuildPrintQuery(templateId, rowFilter);
-    var bytes = await pdf.RenderUrlToPdfAsync(url, ct);
+    var bytes = await pdf.RenderUrlToPdfAsync(url, passes.ForPrinting(tenantId!.Value), ct);
     if (bytes.Length == 0) { return Results.NotFound(); }
     // Nombre amigable: "NombreFormulario CodigoActividad" (no el GUID del registro). Fallback al GUID.
     var name = await render.GetDocumentNameAsync(responseId, ct);
@@ -1805,6 +1827,9 @@ app.MapGet("/formularios/plantilla/{responseId:guid}/pdf", async (
 
 app.MapGet("/formularios/plantilla/{responseId:guid}/img", async (
     Guid responseId,
+    HttpContext http,
+    Ecorex.SuperAdmin.Auth.PrivateFiles files,
+    Ecorex.SuperAdmin.Auth.DocumentPasses passes,
     [FromQuery] Guid? templateId,
     [FromQuery] string? rowFilter,   // FEATURE D
     Microsoft.AspNetCore.Hosting.Server.IServer server,
@@ -1812,8 +1837,10 @@ app.MapGet("/formularios/plantilla/{responseId:guid}/img", async (
     Ecorex.Application.Forms.IFormTemplateRenderService render,
     CancellationToken ct) =>
 {
+    var (tenantId, denied) = await files.ResponseAsync(http, responseId, ct);
+    if (denied is not null) { return denied; }
     var url = $"http://localhost:{LoopbackPort(server)}/formularios/plantilla/{responseId}" + BuildPrintQuery(templateId, rowFilter);
-    var bytes = await pdf.RenderUrlToImageAsync(url, ct);
+    var bytes = await pdf.RenderUrlToImageAsync(url, passes.ForPrinting(tenantId!.Value), ct);
     if (bytes.Length == 0) { return Results.NotFound(); }
     var name = await render.GetDocumentNameAsync(responseId, ct);
     return Results.File(bytes, "image/png", $"{(string.IsNullOrWhiteSpace(name) ? $"documento-{responseId}" : name)}.png");
@@ -1821,15 +1848,19 @@ app.MapGet("/formularios/plantilla/{responseId:guid}/img", async (
 
 // ---- PDF de un DOCUMENTO de tarea (boton "PDF" de la pestana Documentos) ----
 // Antepone el MEMBRETE congelado del documento a la version pedida (o la vigente) y renderiza el HTML
-// crudo a PDF (sin navegar a una URL: el logo va como data URI embebido). AllowAnonymous como los otros
-// PDF: el servicio acota por el id (y su TenantId) del propio documento, no por el contexto de tenant.
+// crudo a PDF (sin navegar a una URL: el logo va como data URI embebido). Solo lo abre la empresa
+// del documento (PrivateFiles, ADR-0272).
 app.MapGet("/plantillas-doc/documento/{documentoId:guid}/pdf", async (
     Guid documentoId,
+    HttpContext http,
+    Ecorex.SuperAdmin.Auth.PrivateFiles files,
     [FromQuery] Guid? version,
     Ecorex.Application.PlantillasDocumento.ITaskDocumentComposerService composer,
     Ecorex.Application.Common.IQuotePdfRenderer pdf,
     CancellationToken ct) =>
 {
+    var (_, denied) = await files.TaskDocumentAsync(http, documentoId, ct);
+    if (denied is not null) { return denied; }
     var res = await composer.BuildPrintHtmlAsync(documentoId, version, ct);
     if (!res.IsOk || res.Value is null) { return Results.NotFound(); }
     var bytes = await pdf.RenderHtmlToPdfAsync(res.Value.Html, ct);

@@ -174,10 +174,13 @@ public sealed partial class TableroMcpToolset
                     var from = origen == "medio_estudio" ? MediaDestino.BibliotecaEstudio : MediaDestino.GaleriaPlantillas;
                     if (NeedDestino(perms, from, PermissionAction.View) is { } denied) { return (null, denied); }
                     // La galeria se lista por URL (/i/{archivo}): se acepta la URL en vez del id. Se lee por el gestor
-                    // de archivos tenant-scoped, asi que una URL de otra empresa no se encuentra.
+                    // de archivos tenant-scoped, asi que una URL de otra empresa no se encuentra. Las antiguas (/uploads)
+                    // se leen del disco sin ese filtro: se busca en la galeria y se lee la guardada, no la recibida.
                     if (origen == "imagen_galeria" && GuidArg(args, "id") is null && (Str(args, "url") ?? Str(args, "id")) is { } galUrl)
                     {
-                        var byUrl = await _medios!.LeerRutaAsync(galUrl, ct);
+                        var ruta = !galUrl.Contains("uploads/", StringComparison.OrdinalIgnoreCase) ? galUrl
+                            : await _db.TemplateAssets.AsNoTracking().Where(a => !a.IsDeleted && galUrl.EndsWith(a.Url)).Select(a => a.Url).FirstOrDefaultAsync(ct);
+                        var byUrl = await _medios!.LeerRutaAsync(ruta, ct);
                         return byUrl is null ? (null, "No encontre esa imagen en la galeria de plantillas.") : (byUrl, null);
                     }
                     if (GuidArg(args, "id") is not Guid id)

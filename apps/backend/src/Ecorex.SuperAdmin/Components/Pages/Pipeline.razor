@@ -15,6 +15,8 @@
 @inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IJSRuntime JS
 @inject Ecorex.Application.Common.IQuotePdfRenderer PdfRenderer
+@inject Ecorex.SuperAdmin.Auth.DocumentPasses Passes
+@inject Ecorex.Application.Common.ITenantContext TenantCtx
 @inject Ecorex.Application.Tenancy.IQuoteTemplateService QuoteTplSvc
 @inject Ecorex.Application.Tenancy.IBusinessUnitService BizUnitSvc
 @inject IServiceScopeFactory ScopeFactory
@@ -2693,7 +2695,9 @@ else
 
             var q = _selectedQuoteTemplateId != Guid.Empty ? $"?templateId={_selectedQuoteTemplateId}" : "";
             var url = $"{Nav.BaseUri.TrimEnd('/')}/cotizacion/{_editLead.Id}{q}";
-            var bytes = asImage ? await PdfRenderer.RenderUrlToImageAsync(url) : await PdfRenderer.RenderUrlToPdfAsync(url);
+            if (TenantCtx.TenantId is not Guid tenantId) { _quoteMsg = "Vuelve a ingresar para enviar la cotizacion."; return; }
+            var pass = Passes.ForPrinting(tenantId);
+            var bytes = asImage ? await PdfRenderer.RenderUrlToImageAsync(url, pass) : await PdfRenderer.RenderUrlToPdfAsync(url, pass);
             if (bytes.Length == 0) { _quoteMsg = "No se pudo generar la cotizacion."; return; }
 
             var ext = asImage ? "png" : "pdf";

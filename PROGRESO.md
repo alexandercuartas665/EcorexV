@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.desarrollo: v0.16.543, archivos y documentos impresos piden ingreso (ADR-0272)
+
+- Archivos subidos, cotizaciones, plantillas de formulario y documentos de tarea: solo los abre quien es de la empresa. Siguen
+  abiertos los medios de plantillas de WhatsApp y los logos. El formulario publico y la orden de compra del proveedor llevan
+  un pase de 12 horas. Sin migracion. Probado en local con archivos y con la impresion real a PDF e imagen.
+
 ## 2026-12-29 - ECOREX.desarrollo: v0.16.542, los canales en vivo exigen un pase firmado (ADR-0271)
 
 - Tareas, chat y campana: la pagina se conecta con un pase cifrado de 2 minutos y cada quien solo se une a lo de su

@@ -236,6 +236,92 @@ public abstract class AnalisisSourcesTestsBase
         Assert.Equal(false, ds.Rows[2][3]);  // AN-3 terminada
     }
 
+    /// <summary>Un filtro da lo mismo solo (consulta en BD) que junto a un campo extendido (motor en memoria).</summary>
+    [Fact]
+    public async Task TaskItem_Filters_SameResultInBothRoutes()
+    {
+        var s = await SeedAsync("Analisis Paridad");
+        var otroTablero = Guid.CreateVersion7();
+        await using (var ctx = _fixture.CreateContext(s.TenantId))
+        {
+            ctx.TaskBoards.Add(new TaskBoard { Id = otroTablero, TenantId = s.TenantId, Name = "Comercial 2", Kind = TaskBoardKind.Activities });
+            ctx.TaskItems.Add(new TaskItem
+            {
+                Id = Guid.CreateVersion7(),
+                TenantId = s.TenantId,
+                Number = "AN-10",
+                Title = "Vencida dos",
+                Status = TaskItemStatus.Active,
+                Priority = TaskPriority.High,
+                BoardId = otroTablero,
+                IsArchived = true
+            });
+            await ctx.SaveChangesAsync();
+        }
+
+        async Task<string> Numeros(params ReportFilter[] filtros) => string.Join(",", (await QueryAsync(s.TenantId, new ReportQuerySpec
+        {
+            SourceKey = TaskItemReportSource.SourceKey,
+            Fields = new[] { "Number" },
+            Filters = filtros
+        })).Rows.Select(r => (string)r[0]!).Order(StringComparer.Ordinal));
+        var siempre = new ReportFilter("DiasAbierta", ReportFilterOperator.GreaterThanOrEqual, new[] { "-1" });
+        var hoy = DateTimeOffset.UtcNow;
+        string[] fechas = [hoy.AddDays(-3).ToString("O"), hoy.ToString("O")];
+
+        var valores = new Dictionary<string, string?[]>
+        {
+            ["Number"] = ["AN-1", "AN-3"],
+            ["Title"] = ["Vencida", "Vencida dos"],
+            ["Board"] = ["Comercial", "Comercial 2"],
+            ["BoardId"] = [otroTablero.ToString()],
+            ["Stage"] = ["En curso"],
+            ["Priority"] = ["High"],
+            ["Status"] = ["Active"],
+            ["IsArchived"] = ["true"],
+            ["DueDate"] = fechas,
+            ["ClosedAt"] = fechas,
+            ["ProjectId"] = [Guid.Empty.ToString()]
+        };
+        foreach (var (campo, vals) in valores)
+        {
+            // "Vacio" y "con valor" no aplican a fuentes nativas: el catalogo los rechaza antes de consultar.
+            foreach (var op in Enum.GetValues<ReportFilterOperator>().Where(o => o is not (ReportFilterOperator.IsNull or ReportFilterOperator.IsNotNull)))
+            {
+                var filtro = new ReportFilter(campo, op, vals);
+                Assert.True(await Numeros(siempre, filtro) is var esperado && await Numeros(filtro) == esperado, $"{campo} {op}: se esperaba [{esperado}]");
+            }
+        }
+
+        Assert.Equal("AN-10,AN-2,AN-3", await Numeros(new ReportFilter("Number", ReportFilterOperator.NotEquals, new[] { "AN-1" })));
+        Assert.Equal("AN-10,AN-2,AN-3", await Numeros(new ReportFilter("Title", ReportFilterOperator.NotEquals, new[] { "Vencida" })));
+        Assert.Equal("AN-1,AN-10,AN-3", await Numeros(new ReportFilter("Board", ReportFilterOperator.NotEquals, new[] { "Comercial" })));
+    }
+
+    /// <summary>Dias hasta la etapa: de la creacion a la entrada en la etapa; sin fecha de entrada queda en blanco.</summary>
+    [Fact]
+    public async Task TaskItem_DiasHastaEtapa()
+    {
+        var s = await SeedAsync("Analisis Dias etapa");
+        await using (var ctx = _fixture.CreateContext(s.TenantId))
+        {
+            await ctx.TaskItems.Where(t => t.Number == "AN-2")
+                .ExecuteUpdateAsync(x => x.SetProperty(t => t.CreatedAt, t => t.ColumnEnteredAt!.Value.AddDays(-4)));
+        }
+
+        var ds = await QueryAsync(s.TenantId, new ReportQuerySpec { SourceKey = TaskItemReportSource.SourceKey, Fields = new[] { "Number", "DiasHastaEtapa" } });
+        var dias = ds.Rows.ToDictionary(r => (string)r[0]!, r => r[1]);
+        Assert.Equal(4m, dias["AN-2"]);
+        Assert.Null(dias["AN-1"]);
+
+        var promedio = await QueryAsync(s.TenantId, new ReportQuerySpec
+        {
+            SourceKey = TaskItemReportSource.SourceKey,
+            Aggregates = new[] { new ReportAggregate("DiasHastaEtapa", ReportAggregateFunction.Avg) }
+        });
+        Assert.Equal(4m, promedio.Rows.Single().Single());
+    }
+
     [Fact]
     public async Task Curados_Semaforo_AndTiempoPorEtapa()
     {

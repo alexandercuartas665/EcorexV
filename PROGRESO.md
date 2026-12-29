@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.desarrollo: v0.16.545, periodo y dias en los libros de indicadores (ADR-0158, ADR-0206)
+
+- Editor de widgets: al agrupar por una fecha se elige dia, semana, mes, trimestre o anio. Antes, abrir y guardar un widget
+  agrupado por periodo le borraba el periodo.
+- Actividades: campo nuevo "Dias hasta la etapa" (creacion a entrada en la etapa actual; vacio si falta esa fecha).
+- Actividades: los filtros que la consulta SQL no sabe aplicar pasan al motor en memoria. Antes "no es X" excluia lo que
+  contiene X, y en las fechas "igual" y "no es" no filtraban. Pueden cambiar cifras de widgets que los usen. Sin migracion.
+
 ## 2026-12-29 - ECOREX.desarrollo: v0.16.544, la orden de trabajo solo muestra los formularios vigentes (ADR-0076)
 
 - La tarea que nace de un salto de flujo mostraba todos los formularios del padre, tambien las versiones descartadas. Ahora

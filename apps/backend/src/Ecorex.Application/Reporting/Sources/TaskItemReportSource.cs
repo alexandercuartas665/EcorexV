@@ -61,6 +61,8 @@ public sealed class TaskItemReportSource : IReportableSource
         new ReportField("ClosedMonth", "Mes de cierre", ReportFieldType.Text),
         new ReportField("DiasEnEtapa", "Dias en la etapa", ReportFieldType.Decimal, CanAggregate: true),
         new ReportField("DiasAbierta", "Dias abierta", ReportFieldType.Decimal, CanAggregate: true),
+        // De la creacion a la entrada en la etapa actual: en una etapa de cierre es el tiempo hasta el cierre.
+        new ReportField("DiasHastaEtapa", "Dias hasta la etapa", ReportFieldType.Decimal, CanAggregate: true),
         // Id de la tarea (ADR-0158 Ola 7c): para abrirla desde el panel de registros de un grafico.
         new ReportField("Id", "Id de la tarea", ReportFieldType.Text, CanGroup: false)
     };
@@ -69,7 +71,7 @@ public sealed class TaskItemReportSource : IReportableSource
     private static readonly HashSet<string> ExtendedKeys = new(StringComparer.OrdinalIgnoreCase)
     {
         "TerceroId", "Cliente", "ClienteNit", "Vendedor", "Proyecto", "CloseReason", "ColumnEnteredAt",
-        "Vencida", "CreatedMonth", "ClosedMonth", "DiasEnEtapa", "DiasAbierta", "Id"
+        "Vencida", "CreatedMonth", "ClosedMonth", "DiasEnEtapa", "DiasAbierta", "DiasHastaEtapa", "Id"
     };
 
     // Columnas por defecto del modo tabular cuando el spec no pide campos (se conserva el contrato previo).
@@ -134,10 +136,39 @@ public sealed class TaskItemReportSource : IReportableSource
         spec.GroupBy.Count > 1
         || spec.Aggregates.Any(a => a.Function != ReportAggregateFunction.Count)
         || spec.Fields.Any(ExtendedKeys.Contains)
-        || spec.Filters.Any(f => ExtendedKeys.Contains(f.FieldKey))
+        || spec.Filters.Any(f => ExtendedKeys.Contains(f.FieldKey) || !SqlLoFiltraIgual(f))
         || spec.GroupBy.Any(ExtendedKeys.Contains)
         || spec.Aggregates.Any(a => ExtendedKeys.Contains(a.FieldKey))
         || spec.Sort.Any(s => ExtendedKeys.Contains(s.FieldKey));
+
+    /// <summary>
+    /// La ruta clasica solo sabe aplicar algunos operadores por campo. Lo que no, va al motor en memoria, que los
+    /// conoce todos: si no, "Numero no es X" se leia como "contiene X" y un filtro de fecha sin soporte se ignoraba.
+    /// </summary>
+    private static bool SqlLoFiltraIgual(ReportFilter f)
+    {
+        var valor = f.Values.Count > 0 ? f.Values[0] : null;
+        var igualdad = f.Operator is ReportFilterOperator.Equals or ReportFilterOperator.NotEquals;
+        bool Fecha(int i) => f.Values.Count > i && ReportValueConverter.Convert(f.Values[i], ReportFieldType.Date) is DateTimeOffset;
+        return f.FieldKey.ToLowerInvariant() switch
+        {
+            "number" or "title" => f.Operator is ReportFilterOperator.Equals or ReportFilterOperator.Contains,
+            "concepto" or "categoria" or "assigneename" or "board" or "stage" =>
+                !string.IsNullOrEmpty(valor) && (igualdad || f.Operator == ReportFilterOperator.Contains),
+            "status" => (igualdad || f.Operator == ReportFilterOperator.In) && ParseEnums<TaskItemStatus>(f.Values).Count > 0,
+            "priority" => (igualdad || f.Operator == ReportFilterOperator.In) && ParseEnums<TaskPriority>(f.Values).Count > 0,
+            "isarchived" => igualdad && bool.TryParse(valor, out _),
+            "projectid" or "boardid" or "assigneeuserid" => igualdad && Guid.TryParse(valor, out _),
+            "duedate" or "startdate" or "closedat" or "createdat" => f.Operator switch
+            {
+                ReportFilterOperator.GreaterThan or ReportFilterOperator.GreaterThanOrEqual
+                    or ReportFilterOperator.LessThan or ReportFilterOperator.LessThanOrEqual => Fecha(0),
+                ReportFilterOperator.Between => Fecha(0) && Fecha(1),
+                _ => false
+            },
+            _ => true // Campo desconocido: la ruta clasica lo rechaza con su mensaje.
+        };
+    }
 
     private async Task<ReportDataSet> QueryInMemoryAsync(ReportQuerySpec spec, ReportContext ctx, CancellationToken ct)
     {
@@ -464,7 +495,7 @@ public sealed class TaskItemReportSource : IReportableSource
     private static List<Guid> MatchIds(IEnumerable<(Guid Id, string? Name)> pairs, ReportFilter f)
     {
         var val = (f.Values.Count > 0 ? f.Values[0] : null)?.ToLowerInvariant() ?? string.Empty;
-        var exact = f.Operator == ReportFilterOperator.Equals;
+        var exact = f.Operator != ReportFilterOperator.Contains;
         var result = new List<Guid>();
         foreach (var (id, name) in pairs)
         {
@@ -619,6 +650,7 @@ public sealed class TaskItemReportSource : IReportableSource
         "closedmonth" => t => InMemoryReportEngine.MonthKey(t.ClosedAt, lk.Zona),
         "diasenetapa" => t => t.ColumnEnteredAt is DateTimeOffset e && !IsFinished(t) ? Days(e, lk.Now) : null,
         "diasabierta" => t => Days(t.CreatedAt, t.ClosedAt ?? lk.Now),
+        "diashastaetapa" => t => t.ColumnEnteredAt is DateTimeOffset e ? Days(t.CreatedAt, e) : null,
         "id" => t => t.Id.ToString(),
         _ => _ => null
     };

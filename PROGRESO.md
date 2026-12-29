@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.transferencia.dev: la firma solo ve lo que el cliente envia (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Borradores** (decision del usuario): de un formulario sin enviar la firma ve el avance y la fecha del ultimo cambio. En una
+  correccion ve la ultima version enviada. Lo exige el servicio en la ficha, el expediente, los archivos, las brechas, las
+  respuestas a observaciones y la bitacora.
+- **Matriz por plantilla**: pasa al encargo al enviar la MAT, no al confirmar la carga. Es distinto del caso NR09 de la maqueta.
+- **M02, N02, Q01 y Q02** con prueba. En el F2 con error solo quedan en rojo los riesgos sin responder.
+- **Pruebas**: 74 unitarias y 67 de integracion del modulo en PostgreSQL. Sin migraciones.
+
 ## 2026-12-29 - ECOREX.transferencia.dev: avance del F2 y correos de prueba (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - F2: llega al 100 % solo cuando los 40 riesgos estan calificados o marcados "No", y no se puede enviar con alguno sin responder.

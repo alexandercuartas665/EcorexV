@@ -77,6 +77,11 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
     correo queda en Enviando y no se repite.
 24. **El calendario del cliente muestra fechas de ley y la solicitud de informacion.** La fecha limite de insumos va en su encargo y
     en el calendario de la firma, no en el del cliente.
+25. **La firma solo ve lo que el cliente envia** (decision del usuario, 2026-12-29). De un borrador conoce el avance y la fecha del
+    ultimo cambio; en una correccion, la ultima version enviada. Lo aplica el servicio al cargar los insumos. La bitacora no lleva
+    contenido hasta el envio, y un archivo que se cambio antes de enviar no llega a la firma.
+26. **La plantilla de la matriz pasa al encargo al enviar la MAT**, no al confirmar la carga: antes de enviarla es un borrador.
+27. **El F2 se completa riesgo por riesgo.** Los 40 se califican o se marcan "No"; con alguno sin responder no se envia.
 
 ## Pendiente o provisional
 

@@ -15,7 +15,10 @@ public sealed record PtEncargoRowDto(Guid Id, string Codigo, Guid ClienteId, str
     IReadOnlyList<PtObligacionDto> Obligaciones, DateOnly? Vence, int? Ordinal, decimal Operaciones, int Vinculados, bool TieneJnc,
     decimal PatrimonioUvt, decimal IngresosUvt, string? Gerente, string? Socio)
 {
-    public bool Terminado => Estado is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado;
+    public bool Terminado => PtEncargoTextos.Terminado(Estado);
+    /// <summary>Primer vencimiento entre las obligaciones del encargo.</summary>
+    public DateOnly? PrimerVence => Obligaciones.Where(o => o.Aplica).Min(o => o.Vence);
+    public required PtSemaforoDto Semaforo { get; init; }
 }
 
 public sealed record PtClienteRowDto(Guid Id, string Nombre, string Nit, string? Actividad, string? Ciudad, string? Contacto,
@@ -74,6 +77,7 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
     public DateOnly? LimiteInsumos { get; init; }
     public DateTimeOffset? ActivadoEn { get; init; }
     public string? ActivadoPor { get; init; }
+    public required PtSemaforoDto Semaforo { get; init; }
     /// <summary>Cambios de la fecha limite, del mas nuevo al mas viejo.</summary>
     public IReadOnlyList<PtLimiteDto> Limites { get; init; } = [];
     public IReadOnlyList<PtAvisoDto> Avisos { get; init; } = [];
@@ -174,6 +178,8 @@ public static class PtEncargoTextos
         for (var i = s.Length - 3; i > 0; i -= 3) { s = s.Insert(i, "."); }
         return $"{s}-{PtCalendario.DigitoVerificacion(nit)}";
     }
+
+    public static bool Terminado(PtEncargoEstado e) => e is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado;
 
     public static bool SoloLectura(PtEncargoEstado e) => e is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado
         or PtEncargoEstado.Suspendido or PtEncargoEstado.Cancelado;

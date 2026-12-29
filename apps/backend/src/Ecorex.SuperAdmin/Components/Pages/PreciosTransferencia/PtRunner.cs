@@ -34,6 +34,14 @@ public sealed class PtRunner(IServiceScopeFactory scopes, Guid tenantId, Guid us
         return await action(scope.ServiceProvider.GetRequiredService<IPtKitService>());
     }
 
+    /// <summary>Preferencias de pantalla del usuario.</summary>
+    public async Task<T> Prefs<T>(Func<Ecorex.Application.Preferences.IUserTablePrefsService, Task<T>> action)
+    {
+        using var ambient = AmbientTenantContext.Begin(tenantId, userId);
+        await using var scope = scopes.CreateAsyncScope();
+        return await action(scope.ServiceProvider.GetRequiredService<Ecorex.Application.Preferences.IUserTablePrefsService>());
+    }
+
     /// <summary>Formularios de captura y compuerta C-ARR (ADR-0269).</summary>
     public async Task<T> Form<T>(Func<IPtFormulariosService, Task<T>> action)
     {

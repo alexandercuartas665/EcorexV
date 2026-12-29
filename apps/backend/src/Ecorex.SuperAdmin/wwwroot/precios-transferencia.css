@@ -33,6 +33,7 @@
 .pt .dt td .in { height: 30px; width: 100%; border-color: var(--line); background: transparent; }
 .pt .dt td .in:hover { border-color: var(--line-2); }
 .pt .dt td .in:focus { border-color: var(--ink-3); background: var(--surface); }
+.pt .dt th.num { text-align: right; }
 .pt .dt td.ro { padding: 7px 9px; }
 .pt .dt td.ro.num { white-space: nowrap; }
 .pt .dt td.cell-bad { background: var(--t-rose-bg); }
@@ -342,3 +343,26 @@
     .pt .pv-row { grid-template-columns: minmax(0, 1fr); }
     .pt button.cal-ev { font-size: 9.5px; padding: 1px 3px; }
 }
+
+/* Cartera y marcas de la grilla */
+.pt .kpi.fijo { cursor: default; }
+.pt .kpi.fijo:hover { border-color: var(--line-2); transform: none; box-shadow: none; }
+.pt .ca-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+.pt .ca-bar .l { width: 150px; flex: none; }
+.pt .ca-bar .b { flex: 1; height: 8px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+.pt .ca-bar .b i { display: block; height: 100%; border-radius: 99px; background: var(--ink); }
+.pt .ca-bar b { width: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+.pt .ca-sem { margin-bottom: 8px; }
+.pt .ca-sem > .muted { font-size: 11.5px; }
+.pt .pt-marca { display: inline-flex; align-items: center; gap: 6px; }
+.pt .pt-marca button { padding: 0; cursor: pointer; }
+.pt .pt-marca .m { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--ink-3); background: transparent; }
+.pt .pt-marca .q { border: 0; background: none; color: var(--ink-3); font-size: 16px; line-height: 1; }
+.pt .pt-marca .m.rojo { background: var(--t-rose); border-color: var(--t-rose); }
+.pt .pt-marca .m.amarillo { background: var(--t-amber); border-color: var(--t-amber); }
+.pt .pt-marca .m.verde { background: var(--t-green); border-color: var(--t-green); }
+.pt .pt-marca .m.azul { background: var(--t-blue); border-color: var(--t-blue); }
+.pt tr.pt-m-rojo > td { background: var(--t-rose-bg); }
+.pt tr.pt-m-amarillo > td { background: var(--t-amber-bg); }
+.pt tr.pt-m-verde > td { background: var(--t-green-bg); }
+.pt tr.pt-m-azul > td { background: var(--t-blue-bg); }

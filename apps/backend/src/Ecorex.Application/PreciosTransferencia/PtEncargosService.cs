@@ -24,6 +24,10 @@ public interface IPtEncargosService
     Task<IReadOnlyList<PtEncargoRowDto>> ListarAsync(CancellationToken ct = default);
     Task<IReadOnlyList<PtClienteRowDto>> ClientesAsync(CancellationToken ct = default);
     Task<PtEncargoFichaDto?> FichaAsync(Guid id, CancellationToken ct = default);
+    Task<PtEquipoDto> EquipoYSuplenciasAsync(CancellationToken ct = default);
+    /// <summary>Un socio delega su aprobacion de la emision en otro socio, por fechas.</summary>
+    Task<PtResult> RegistrarSuplenciaAsync(Guid? suplenteId, DateOnly? desde, DateOnly? hasta, string? motivo, CancellationToken ct = default);
+    Task<PtResult> RevocarSuplenciaAsync(Guid id, long version, CancellationToken ct = default);
 
     /// <summary>Error del NIT para un encargo nuevo (formato, digito de verificacion, cliente o encargo repetido); null si sirve.</summary>
     Task<string?> ValidarNitAsync(Guid? clienteId, string? nit, string? dv, int anioGravable, CancellationToken ct = default);
@@ -113,15 +117,23 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             Gerente = e.Gerente == null ? null : e.Gerente.PlatformUser!.DisplayName ?? e.Gerente.Email,
             Socio = e.Socio == null ? null : e.Socio.PlatformUser!.DisplayName ?? e.Socio.Email,
         }).ToListAsync(ct);
+        var hoy = reloj.Hoy();
+        var vencidos = await PtSemaforo.VencidosAsync(db, reglas, hoy, null, ct);
         return filas.Select(e =>
         {
             var r = reglas.GetValueOrDefault(e.AnioGravable);
             var os = Obligaciones(obl[e.Id]);
             return new PtEncargoRowDto(e.Id, e.Codigo, e.ClienteId, e.Cliente, e.Nit, e.AnioGravable, e.Estado, os,
                 os.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, r?.Ordinal(e.Nit), ops.GetValueOrDefault(e.Id), vinc[e.Id].Count(),
-                r is not null && vinc[e.Id].Any(r.EsJnc), r?.EnUvt(e.Patrimonio) ?? 0, r?.EnUvt(e.Ingresos) ?? 0, e.Gerente, e.Socio);
+                r is not null && vinc[e.Id].Any(r.EsJnc), r?.EnUvt(e.Patrimonio) ?? 0, r?.EnUvt(e.Ingresos) ?? 0, e.Gerente, e.Socio)
+            {
+                Semaforo = Semaforo(e.Id, e.Estado, os, r, vencidos, hoy),
+            };
         }).OrderBy(e => e.Vence ?? DateOnly.MaxValue).ThenBy(e => e.Codigo, StringComparer.Ordinal).ToList();
     }
+
+    private static PtSemaforoDto Semaforo(Guid id, PtEncargoEstado estado, IReadOnlyList<PtObligacionDto> os, PtReglas? r, ILookup<Guid, PtVencidoDto> vencidos, DateOnly hoy)
+        => r is null ? new(PtColor.Amarillo, "Sin par\u00e1metros del a\u00f1o", null, []) : PtSemaforo.Calcular(estado, Primera(os), hoy, r, vencidos[id].ToList());
 
     public async Task<IReadOnlyList<PtClienteRowDto>> ClientesAsync(CancellationToken ct = default)
     {
@@ -151,6 +163,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         var personas = (await parametros.MiembrosAsync(ct)).ToDictionary(m => m.TenantUserId, m => m.Nombre);
         string? Nombre(Guid? u) => u is Guid g ? personas.GetValueOrDefault(g, "Usuario inactivo") : null;
 
+        var vencidos = await PtSemaforo.VencidosAsync(db, new Dictionary<int, PtReglas> { [e.AnioGravable] = reglas }, reloj.Hoy(), id, ct);
         var obligaciones = Obligaciones(e.Obligaciones);
         var hoy = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.TopesDe(e));
         return new PtEncargoFichaDto(e.Id, e.Version, e.Codigo, e.Cliente!.Tercero!.Nombre, e.Cliente.Nit, e.Cliente.Tercero.Ciudad, e.AnioGravable, e.Estado,
@@ -168,6 +181,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             ],
             bit.Select(b => new PtBitacoraDto(b.Texto, b.UserNombre, b.Rol, b.Fecha)).ToList())
         {
+            Semaforo = PtSemaforo.Calcular(e.Estado, Primera(obligaciones), reloj.Hoy(), reglas, vencidos[id].ToList()),
             LimiteInsumos = e.LimiteInsumos,
             ActivadoEn = e.ActivadoEn,
             ActivadoPor = e.ActivadoPor,

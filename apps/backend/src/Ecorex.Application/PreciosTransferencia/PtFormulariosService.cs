@@ -149,12 +149,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
 
     private PtFormItemDto Item(PtEncargo e, PtFormVivo f, Quien q, PtReglas? r)
     {
-        DateOnly? limite = null;
-        if (f.Estado is PtFormEstado.Pendiente or PtFormEstado.EnDiligenciamiento or PtFormEstado.Devuelto && !PtEncargoTextos.SoloLectura(e.Estado))
-        {
-            limite = e.LimiteInsumos;
-            if (limite is not null && r is not null && f.Fila?.CorreccionDesde is DateOnly d && PtCalendario.SumarHabiles(d, r.PlazoCorreccion, r.Festivos) is var c && c > limite) { limite = c; }
-        }
+        var limite = PtSemaforo.Limite(e.Estado, e.LimiteInsumos, f.Estado, f.Fila?.CorreccionDesde, r);
         var avance = f.Estado switch { PtFormEstado.Aceptado => 100, PtFormEstado.NoAplica => 0, _ => f.AvanceBorrador ?? PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas) };
         return new PtFormItemDto(f.Clave, f.Def.Codigo, f.Def.Titulo, f.Def.Descripcion, f.Def.Propuesta, f.Estado, f.MotivoNoAplica, avance, f.Brechas.Count(),
             f.Estado == PtFormEstado.Aceptado && f.Errores().Count > 0, f.Estado is PtFormEstado.Enviado or PtFormEstado.Aceptado or PtFormEstado.NoAplica || !q.Abre(e.Id, f.Clave) ? null : f.Fila?.UltimaDevolucion, limite,

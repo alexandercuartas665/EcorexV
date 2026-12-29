@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.transferencia.dev: cartera, semaforo, equipo y suplencias (ADR-0266, rama claude/kind-jackson-ff1981)
+
+- Entrega 3: `/pt-cartera` (encargos por estado, vencimientos de 6 semanas, rojos con su motivo y pendientes vencidos del cliente) y
+  `/pt-equipo` (quien lleva cada encargo y suplencias del socio para aprobar la emision).
+- Semaforo en la grilla de encargos, en la ficha y en la cartera, con el mismo calculo. La grilla suma el indicador "Semaforo rojo" y
+  la marca de color por fila, propia de cada persona.
+- **Por confirmar**: de donde salen los dias de elaboracion restantes. Hoy se usan los del ano completos.
+- **Migracion** `AddPtSuplencias` (PostgreSQL y SQL Server): una tabla nueva, `pt_suplencias`.
+- **Pruebas**: 82 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.
+
 ## 2026-12-29 - ECOREX.transferencia.dev: opciones de sujecion por ano (ADR-0266, rama claude/kind-jackson-ff1981)
 
 - **Parametros**: dias de elaboracion editables (40 al inicio) y dos opciones de sujecion por ano: el tope de quien declara solo por

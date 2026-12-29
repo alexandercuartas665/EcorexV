@@ -38,6 +38,17 @@ gravable, y saber que obligaciones tiene, por que y cuando vencen.
 14. **A quien alcanza un cambio de opcion.** El borrador toma la del ano. El activado conserva la suya hasta que el gerente aplique
     la nueva con motivo; mientras tanto el impacto y la ficha lo marcan "por aplicar". Lo entregado no se mueve.
 
+15. **Semaforo del encargo** (RF-RPT-05), funcion pura `PtSemaforo` que usan la grilla, la ficha y la cartera. Rojo con holgura
+    negativa o un pendiente del cliente mas atrasado que el umbral; amarillo con poca holgura o algun vencido. Los umbrales son
+    parametros del ano. Los hallazgos de calidad (RN-PT-92) entran con la entrega de calidad.
+16. **Holgura = dias al primer vencimiento menos los dias de elaboracion del ano** [PROPUESTA]. El requerimiento habla de los dias
+    "restantes" sin decir de donde salen; mientras no se mida el avance del documento se usan todos. Por eso, editar ese parametro
+    si mueve el semaforo de los encargos activos.
+17. **Suplencias del socio** (`pt_suplencias`): solo un socio, en otro socio, por fechas (maximo 60 dias), con motivo y sin cruces.
+    Vencen solas, las revoca quien delego y quedan en la bitacora de sus encargos abiertos. Se aplican al aprobar la emision
+    (C-EMI), que llega con su entrega.
+18. **Marcar una fila con color** es una preferencia de cada persona: se guarda con sus preferencias de tabla y no cambia el semaforo.
+
 Los topes salen de los parametros del ano y cada regla se decide en un solo punto de `PtSujecion`.
 
 ## Consecuencias
@@ -45,4 +56,4 @@ Los topes salen de los parametros del ano y cada regla se decide en un solo punt
 - Ocho tablas nuevas `pt_*` (migracion dual `AddPreciosTransferenciaEncargos`), solo aditiva.
 - Activar el encargo, disparar flujos y crear tareas llega en la entrega siguiente. Una correccion ya cabe en el modelo, pero
   no tiene pantalla.
-- La ficha no muestra todavia formularios, analisis, documento, sanciones ni semaforo.
+- La ficha no muestra todavia analisis, documento ni sanciones.

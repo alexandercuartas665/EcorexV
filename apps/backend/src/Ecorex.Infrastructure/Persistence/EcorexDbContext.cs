@@ -434,6 +434,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtEncargoProgramacion> PtEncargoProgramaciones => Set<PtEncargoProgramacion>();
     public DbSet<PtEncargoBitacora> PtEncargoBitacora => Set<PtEncargoBitacora>();
     public DbSet<PtEncargoAviso> PtEncargoAvisos => Set<PtEncargoAviso>();
+    public DbSet<PtSuplencia> PtSuplencias => Set<PtSuplencia>();
     public DbSet<PtEncargoLimite> PtEncargoLimites => Set<PtEncargoLimite>();
     public DbSet<PtConcepto> PtConceptos => Set<PtConcepto>();
     public DbSet<PtCargo> PtCargos => Set<PtCargo>();
@@ -4753,6 +4754,15 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
             b.HasIndex(x => new { x.EncargoId, x.Fecha });
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtSuplencia>(b =>
+        {
+            b.Property(x => x.Motivo).HasMaxLength(300).IsRequired();
+            b.Property(x => x.RegistradaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.RevocadaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.TenantId, x.DeId, x.Desde });
+            b.HasOne(x => x.De).WithMany().HasForeignKey(x => x.DeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Suplente).WithMany().HasForeignKey(x => x.SuplenteId).OnDelete(DeleteBehavior.Restrict);
         });
         modelBuilder.Entity<PtConcepto>(b =>
         {

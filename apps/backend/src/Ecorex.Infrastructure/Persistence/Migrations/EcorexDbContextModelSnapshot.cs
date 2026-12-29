@@ -20918,6 +20918,93 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.ToTable("pt_parametro_tarifas", (string)null);
                 });
 
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtSuplencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("DeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("de_id");
+
+                    b.Property<DateOnly>("Desde")
+                        .HasColumnType("date")
+                        .HasColumnName("desde");
+
+                    b.Property<DateOnly>("Hasta")
+                        .HasColumnType("date")
+                        .HasColumnName("hasta");
+
+                    b.Property<string>("Motivo")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("motivo");
+
+                    b.Property<DateTimeOffset>("RegistradaEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("registrada_en");
+
+                    b.Property<string>("RegistradaPor")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("registrada_por");
+
+                    b.Property<DateTimeOffset?>("RevocadaEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revocada_en");
+
+                    b.Property<string>("RevocadaPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("revocada_por");
+
+                    b.Property<Guid>("SuplenteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("suplente_id");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_suplencias");
+
+                    b.HasIndex("DeId")
+                        .HasDatabaseName("ix_pt_suplencias_de_id");
+
+                    b.HasIndex("SuplenteId")
+                        .HasDatabaseName("ix_pt_suplencias_suplente_id");
+
+                    b.HasIndex("TenantId", "DeId", "Desde")
+                        .HasDatabaseName("ix_pt_suplencias_tenant_id_de_id_desde");
+
+                    b.ToTable("pt_suplencias", (string)null);
+                });
+
             modelBuilder.Entity("Ecorex.Domain.Entities.PtVinculadoDireccion", b =>
                 {
                     b.Property<Guid>("Id")
@@ -32247,6 +32334,27 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_pt_parametro_tarifas_pt_parametros_anio_parametro_anio_id");
 
                     b.Navigation("ParametroAnio");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtSuplencia", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.TenantUser", "De")
+                        .WithMany()
+                        .HasForeignKey("DeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_suplencias_tenant_users_de_id");
+
+                    b.HasOne("Ecorex.Domain.Entities.TenantUser", "Suplente")
+                        .WithMany()
+                        .HasForeignKey("SuplenteId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_suplencias_tenant_users_suplente_id");
+
+                    b.Navigation("De");
+
+                    b.Navigation("Suplente");
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtVinculadoDireccion", b =>

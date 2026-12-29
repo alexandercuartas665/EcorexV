@@ -92,6 +92,7 @@ public interface IApplicationDbContext
     DbSet<PtEncargoBitacora> PtEncargoBitacora => throw new NotSupportedException();
     DbSet<PtEncargoAviso> PtEncargoAvisos => throw new NotSupportedException();
     DbSet<PtEncargoLimite> PtEncargoLimites => throw new NotSupportedException();
+    DbSet<PtSuplencia> PtSuplencias => throw new NotSupportedException();
     DbSet<PtConcepto> PtConceptos => throw new NotSupportedException();
     DbSet<PtCargo> PtCargos => throw new NotSupportedException();
     DbSet<PtAcceso> PtAccesos => throw new NotSupportedException();

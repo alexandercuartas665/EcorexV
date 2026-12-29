@@ -1,0 +1,79 @@
+@page "/pt-cartera"
+@attribute [Authorize(Policy = "Perm:pt-cartera:View")]
+@* CARTERA de Precios de Transferencia: encargos por estado, vencimientos de seis semanas, rojos con su motivo y pendientes del cliente. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<PageTitle>Cartera - Precios de Transferencia</PageTitle>
+
+<div class="pt" id="tab-cartera">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("board")</div><span>Precios de Transferencia</span></div>
+            <h1 class="page-title">Cartera de encargos</h1>
+            <p class="page-sub" style="margin-bottom:0;">Encargos por estado, sem&aacute;foros y vencimientos de las pr&oacute;ximas 6 semanas.</p>
+        </div>
+    </div>
+    @if (_cargado)
+    {
+        <div class="kpis" id="ca-kpis">
+            <div class="kpi fijo" id="ca-act"><span class="l">Encargos activos</span><span class="v">@_activos.Count</span></div>
+            <div class="kpi fijo" id="ca-rojo"><span class="l"><i class="dot" style="background:#E11D48"></i>En rojo</span><span class="v">@_rojos.Count</span></div>
+            <div class="kpi fijo" id="ca-amar"><span class="l"><i class="dot" style="background:#C77A06"></i>En amarillo</span><span class="v">@_activos.Count(e => e.Semaforo.Color == PtColor.Amarillo)</span></div>
+            <div class="kpi fijo" id="ca-prox"><span class="l">Vencen en 6 semanas</span><span class="v">@_proximos.Count</span></div>
+            <div class="kpi fijo" id="ca-pres"><span class="l">Terminados</span><span class="v">@(_filas.Count - _activos.Count)</span></div>
+        </div>
+        <div class="muted" style="font-size:12px;margin-bottom:10px">Hoy: @PtFmt.Fecha(_hoy). <b>Rojo</b>: la holgura es negativa o un pendiente del cliente pas&oacute; los d&iacute;as de atraso permitidos. <b>Amarillo</b>: poca holgura o alg&uacute;n pendiente vencido. La holgura son los d&iacute;as que faltan para el vencimiento menos los que la firma se reserva para elaborar. Los l&iacute;mites se fijan en Par&aacute;metros. Los hallazgos de calidad todav&iacute;a no cuentan.</div>
+        <div class="sec-grid">
+            <div class="sec" id="ca-etapas"><div class="sec-h">@MttoSvg.I("board")<h5>Encargos por estado</h5></div>
+                @foreach (var s in Estados)
+                {
+                    var n = _filas.Count(e => e.Estado == s);
+                    if (n == 0 && s > PtEncargoEstado.Cerrado) { continue; }
+                    <div class="ca-bar" data-est="@s"><span class="l">@PtEncargoTextos.Estado(s)</span><span class="b"><i style="width:@(_filas.Count == 0 ? 0 : n * 100 / _filas.Count)%"></i></span><b>@n</b></div>
+                }
+            </div>
+            <div class="sec" id="ca-venc"><div class="sec-h">@MttoSvg.I("calendar")<h5>Vencimientos de las pr&oacute;ximas 6 semanas</h5></div>
+                @if (_proximos.Count == 0) { <div class="muted" style="font-size:12.5px">Nada vence en las pr&oacute;ximas 6 semanas.</div> }
+                @foreach (var g in _proximos.GroupBy(e => (e.PrimerVence!.Value.DayNumber - _hoy.DayNumber) / 7).OrderBy(g => g.Key))
+                {
+                    <div class="ca-sem"><div class="muted">Semana del @PtFmt.Fecha(_hoy.AddDays(g.Key * 7))</div>
+                        @foreach (var e in g.OrderBy(e => e.PrimerVence)) { <a class="obl-row pt-enc-link" href="pt-encargos?id=@e.Id"><PtSem S="e.Semaforo" /><span>@e.Codigo &middot; @e.Cliente</span><span class="sp"></span><span class="muted">@PtFmt.Fecha(e.PrimerVence)</span></a> }
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="sec" id="ca-rojos" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("alert")<h5>Encargos en rojo</h5></div>
+            @if (_rojos.Count == 0) { <div class="muted" style="font-size:12.5px">Ning&uacute;n encargo en rojo.</div> }
+            @foreach (var e in _rojos) { <div class="obl-row" data-rojo="@e.Codigo"><PtSem S="e.Semaforo" /><span>@e.Codigo &middot; @e.Cliente <span class="src">@e.Semaforo.Motivo &middot; @PtEncargoTextos.Estado(e.Estado)</span></span><span class="sp"></span><a class="btn btn-sm" href="pt-encargos?id=@e.Id">Abrir</a></div> }
+        </div>
+        <div class="sec" id="ca-pend" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("clock")<h5>Pendientes vencidos del cliente</h5></div>
+            @if (_pendientes.Count == 0) { <div class="muted" style="font-size:12.5px">Ning&uacute;n cliente tiene formularios vencidos.</div> }
+            @foreach (var e in _pendientes) { <div class="obl-row" data-capend="@e.Codigo"><PtSem S="e.Semaforo" /><span>@e.Codigo &middot; @e.Cliente <span class="src">@string.Join(", ", e.Semaforo.Vencidos.Select(v => $"{v.Clave} (l\u00edmite {PtFmt.Fecha(v.Limite)}, {v.DiasAtraso} d)"))</span></span><span class="sp"></span><a class="btn btn-sm" href="pt-encargos?id=@e.Id&t=formularios">Abrir</a></div> }
+            <div class="src-box">Cuenta cada formulario que sigue en manos del cliente despu&eacute;s de su fecha l&iacute;mite. El devuelto para corregir tiene su propio plazo.</div>
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly PtEncargoEstado[] Estados = Enum.GetValues<PtEncargoEstado>();
+    private IReadOnlyList<PtEncargoRowDto> _filas = [], _activos = [], _rojos = [], _proximos = [], _pendientes = [];
+    private DateOnly _hoy;
+    private bool _cargado;
+
+    protected override string Ruta => "pt-cartera";
+
+    protected override async Task CargarAsync()
+    {
+        _hoy = await Runner.Enc(s => Task.FromResult(s.Hoy()));
+        _filas = await Runner.Enc(s => s.ListarAsync());
+        _activos = _filas.Where(e => !e.Terminado).ToList();
+        _rojos = _activos.Where(e => e.Semaforo.Color == PtColor.Rojo).OrderBy(e => e.Semaforo.Holgura ?? int.MaxValue).ToList();
+        _proximos = _activos.Where(e => e.PrimerVence is DateOnly v && v >= _hoy && v <= _hoy.AddDays(42)).ToList();
+        _pendientes = _activos.Where(e => e.Semaforo.Vencidos.Count > 0).OrderByDescending(e => e.Semaforo.Atraso).ToList();
+        _cargado = true;
+    }
+}

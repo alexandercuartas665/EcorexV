@@ -56,6 +56,8 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         Recordatorios = p.Recordatorios.Split(',').Select(x => int.TryParse(x, out var n) ? n : -1).Where(n => n >= 0).Distinct().OrderDescending().ToList(),
         PlazoInsumos = p.PlazoInsumos,
         PlazoCorreccion = p.PlazoCorreccion,
+        AtrasoRojo = p.AtrasoRojo,
+        HolguraAmarilla = p.HolguraAmarilla,
         DiasElaboracion = p.DiasElaboracion ?? PtCatalogo.DiasElaboracionBase,
     };
 
@@ -64,6 +66,10 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     /// <summary>Dias habiles que tiene el cliente para entregar sus insumos.</summary>
     public int PlazoInsumos { get; init; }
     public int PlazoCorreccion { get; init; }
+    /// <summary>Dias de atraso de un pendiente del cliente que ponen el semaforo en rojo.</summary>
+    public int AtrasoRojo { get; init; }
+    /// <summary>Por debajo de esta holgura el semaforo queda en amarillo.</summary>
+    public int HolguraAmarilla { get; init; }
     /// <summary>Dias calendario que la firma se reserva para elaborar antes del vencimiento legal.</summary>
     public int DiasElaboracion { get; init; } = PtCatalogo.DiasElaboracionBase;
 

@@ -163,7 +163,8 @@ public sealed partial class PtEncargosService
             if (PtLimite.Error(limite, reloj.Hoy(), e.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence)) is string error) { return Cambio.Mal(error); }
             e.Estado = PtEncargoEstado.Activo;
             // Desde aqui conserva la opcion de sujecion con que se activo.
-            (e.JncSoloTopeJnc, e.NoReflejadasJncObligan) = reglas.Topes.Criterio;
+            e.JncSoloTopeJnc = reglas.Topes.Criterio.SoloTopeJnc;
+            e.NoReflejadasJncObligan = reglas.Topes.Criterio.NoReflejadasObligan;
             e.LimiteInsumos = limite;
             e.ActivadoEn = reloj.Ahora();
             return Cambio.Con($"Encargo activado: fecha l\u00edmite de insumos del cliente {limite:dd/MM/yyyy}. {(personas.Count > 0 ? $"Aviso a {personas.Count} persona(s) del cliente, sin cifras ni vinculados (RN-PT-96)" : "El cliente a\u00fan no tiene personas con acceso al portal: no se avis\u00f3 a nadie")}");
@@ -211,7 +212,8 @@ public sealed partial class PtEncargosService
             var cambios = reglas.TopesDe(e).Criterio.Frente(reglas.Topes.Criterio).ToList();
             if (cambios.Count == 0) { return Cambio.Mal("El encargo ya usa la opci\u00f3n del a\u00f1o"); }
             if (Clip(motivo, 400) is not string m) { return Cambio.Mal("Escriba el motivo: queda en la bit\u00e1cora del encargo"); }
-            (e.JncSoloTopeJnc, e.NoReflejadasJncObligan) = reglas.Topes.Criterio;
+            e.JncSoloTopeJnc = reglas.Topes.Criterio.SoloTopeJnc;
+            e.NoReflejadasJncObligan = reglas.Topes.Criterio.NoReflejadasObligan;
             return Cambio.Con($"Opci\u00f3n de sujeci\u00f3n del AG {e.AnioGravable} aplicada. {string.Join("; ", cambios)}. Motivo: {m}");
         }, ct);
 

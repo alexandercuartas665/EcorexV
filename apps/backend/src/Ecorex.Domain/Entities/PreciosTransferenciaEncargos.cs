@@ -257,6 +257,25 @@ public sealed class PtEncargoLimite : TenantEntity
     public DateTimeOffset Fecha { get; set; }
 }
 
+/// <summary>
+/// Un socio delega por fechas su aprobacion de la emision (C-EMI) en otro socio. Vence sola; no se borra, se revoca.
+/// </summary>
+public sealed class PtSuplencia : TenantEntity, IVersioned
+{
+    public Guid DeId { get; set; }
+    public TenantUser? De { get; set; }
+    public Guid SuplenteId { get; set; }
+    public TenantUser? Suplente { get; set; }
+    public DateOnly Desde { get; set; }
+    public DateOnly Hasta { get; set; }
+    public string Motivo { get; set; } = string.Empty;
+    public string RegistradaPor { get; set; } = string.Empty;
+    public DateTimeOffset RegistradaEn { get; set; }
+    public string? RevocadaPor { get; set; }
+    public DateTimeOffset? RevocadaEn { get; set; }
+    public long Version { get; set; }
+}
+
 /// <summary>Concepto de actividad que usa cada obligacion (DI, IL, IM, CBC) y la verificacion de RUT e IFE (RUT).</summary>
 public sealed class PtConcepto : TenantEntity
 {

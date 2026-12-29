@@ -37,7 +37,7 @@
             }
             <div class="kpi accent" title="Suma de las operaciones con vinculados"><span class="l">Operaciones</span><span class="v">@PtFmt.Pesos(Visibles.Sum(e => e.Operaciones))</span></div>
         </div>
-        <EcxGrid TItem="PtEncargoRowDto" Items="Visibles" Columns="_cols" TableKey="pt-encargos" FilterModule="PtEncargos" RowKey="r => r.Id" OnRowClick="r => _ficha = r.Id"
+        <EcxGrid TItem="PtEncargoRowDto" Items="Visibles" Columns="_cols" TableKey="pt-encargos" FilterModule="PtEncargos" RowKey="r => r.Id" OnRowClick="r => _ficha = r.Id" RowClass="@(r => _marcas.TryGetValue(r.Id, out var m) ? $"pt-m-{m}" : null)"
                  ExportName="Encargos precios de transferencia" EmptyText="@(_filas.Count == 0 ? "A\u00fan no hay encargos: cree el primero con Nuevo encargo." : "Ning\u00fan encargo coincide con los filtros.")" DefaultPageSize="50" />
     }
 
@@ -67,6 +67,10 @@
     private IReadOnlyList<GridColumn<PtEncargoRowDto>> _cols = [];
     private string? _kpi;
     private bool _cargado;
+    private Dictionary<Guid, string> _marcas = [];
+    private Guid? _marcando;
+    private const string ClaveMarcas = "pt-encargos:marcas";
+    private static readonly string[] Colores = ["rojo", "amarillo", "verde", "azul"];
     private bool _asistente;
     private Guid? _paraCliente;
     private Guid? _ficha;
@@ -85,25 +89,39 @@
         [
             new("all", "Encargos", null, _ => true),
             new("act", "Activos", "#2563EB", e => !e.Terminado),
-            new("v30", "Vencen en 30 d\u00edas", "#C77A06", e => !e.Terminado && e.Vence is DateOnly v && v >= hoy && v <= hoy.AddDays(30)),
-            new("venc", "Vencidos sin presentar", "#E11D48", e => !e.Terminado && e.Vence < hoy),
+            new("v30", "Vencen en 30 d\u00edas", "#C77A06", e => !e.Terminado && e.PrimerVence is DateOnly v && v >= hoy && v <= hoy.AddDays(30)),
+            new("venc", "Vencidos sin presentar", "#E11D48", e => !e.Terminado && e.PrimerVence < hoy),
             new("jnc", "Con JNC", "#7C3AED", e => e.TieneJnc),
+            new("rojo", "Sem\u00e1foro rojo", "#E11D48", e => e.Semaforo.Color == PtColor.Rojo),
         ];
         _cols = Columnas(hoy);
+        try { _marcas = System.Text.Json.JsonSerializer.Deserialize<Dictionary<Guid, string>>(await Runner.Prefs(p => p.GetAsync(ClaveMarcas)) ?? "{}") ?? []; }
+        catch (System.Text.Json.JsonException) { _marcas = []; }
         _ficha = IdUrl;
         if (ClienteUrl is Guid c && PuedeCrear) { _paraCliente = c; _asistente = true; }
         _cargado = true;
     }
 
-    private static List<GridColumn<PtEncargoRowDto>> Columnas(DateOnly hoy) =>
+    /// <summary>La marca es de quien la pone: no la ven los demas ni cambia el semaforo.</summary>
+    private async Task MarcarAsync(Guid id, string? color)
+    {
+        _marcando = null;
+        if (color is null) { _marcas.Remove(id); } else { _marcas[id] = color; }
+        var json = System.Text.Json.JsonSerializer.Serialize(_marcas);
+        await Runner.Prefs(async p => { await p.SaveAsync(ClaveMarcas, json); return true; });
+    }
+
+    private List<GridColumn<PtEncargoRowDto>> Columnas(DateOnly hoy) =>
     [
-        new() { Key = "codigo", Label = "Encargo", Value = e => e.Codigo, Cell = e => @<span class="code">@e.Codigo</span> },
+        new() { Key = "codigo", Label = "Encargo", Value = e => e.Codigo, Cell = e => @<span class="pt-marca" @onclick:stopPropagation="true"><button class="m @_marcas.GetValueOrDefault(e.Id)" data-marcar="@e.Codigo" title="Marcar la fila con un color" aria-label="Marcar la fila con un color" @onclick="() => _marcando = _marcando == e.Id ? null : e.Id"></button>@if (_marcando == e.Id) { @foreach (var c in Colores) { <button class="m @c" data-color="@c" title="@c" aria-label="@c" @onclick="() => MarcarAsync(e.Id, c)"></button> } <button class="q" data-color="" title="Quitar la marca" aria-label="Quitar la marca" @onclick="() => MarcarAsync(e.Id, null)">&times;</button> } else { <span class="code">@e.Codigo</span> }</span> },
         new() { Key = "cliente", Label = "Cliente", Value = e => e.Cliente, Cell = e => @<span class="pt-cli"><i style="background:@PtFmt.Color(e.Nit)"></i>@e.Cliente</span> },
+        new() { Key = "semaforo", Label = "Sem\u00e1foro", Value = e => e.Semaforo.Color.ToString(), Cell = e => @<PtSem S="e.Semaforo" /> },
         new() { Key = "nit", Label = "NIT", Value = e => PtEncargoTextos.NitConDv(e.Nit), Cell = e => @<span class="code">@PtEncargoTextos.NitConDv(e.Nit)</span> },
         new() { Key = "ag", Label = "AG", Value = e => e.AnioGravable.ToString() },
         new() { Key = "obligaciones", Label = "Obligaciones", Value = e => string.Join(", ", e.Obligaciones.Where(o => o.Aplica).Select(o => PtObligaciones.Corto(o.Obligacion))), Cell = e => @<PtObl Items="e.Obligaciones" /> },
-        new() { Key = "vence", Label = "Vence DI/IL", Type = GridColType.Date, Value = e => e.Vence, Text = e => PtFmt.Fecha(e.Vence), Cell = e => @<span class="@(e.Terminado ? null : e.Vence < hoy ? "pt-venc" : e.Vence <= hoy.AddDays(30) ? "pt-pronto" : null)">@PtFmt.Fecha(e.Vence)@if (e.Ordinal is int n) { <span class="src"> @(n).&ordm; h&aacute;bil</span> }</span> },
+        new() { Key = "vence", Label = "Vence DI/IL", Type = GridColType.Date, Value = e => e.Vence, Text = e => PtFmt.Fecha(e.Vence), Cell = e => @<span class="@(e.Terminado ? null : e.Vence < hoy ? "pt-venc" : e.Vence <= hoy.AddDays(30) ? "pt-pronto" : null)">@PtFmt.Fecha(e.Vence)@if (e.Ordinal is int n) { <span class="src">&nbsp;@(n).&ordm; h&aacute;bil</span> }</span> },
         new() { Key = "estado", Label = "Estado", Value = e => PtEncargoTextos.Estado(e.Estado), Cell = e => @<span class="pill @PtFmt.Tono(e.Estado)"><i class="d"></i>@PtEncargoTextos.Estado(e.Estado)</span> },
+        new() { Key = "motivo", Label = "Motivo del sem\u00e1foro", Value = e => e.Semaforo.Motivo, DefaultHidden = true },
         new() { Key = "opsTotal", Label = "Operaciones", Type = GridColType.Number, Value = e => e.Operaciones, Text = e => PtFmt.Pesos(e.Operaciones), Summable = true },
         new() { Key = "vinculados", Label = "Vinculados", Type = GridColType.Number, Value = e => e.Vinculados },
         new() { Key = "jnc", Label = "JNC", Value = e => e.TieneJnc ? "S\u00ed" : "No" },

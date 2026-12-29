@@ -3364,6 +3364,8 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Clientes de precios de transferencia", "pt-clientes"),
             ("Programador de flujos", "pt-programador"),
             ("Calendario de vencimientos", "pt-calendario"),
+            ("Cartera de encargos", "pt-cartera"),
+            ("Equipo y suplencias", "pt-equipo"),
             ("Parametros del ano gravable", "pt-parametros"),
         ], cancellationToken, tenantId);
 

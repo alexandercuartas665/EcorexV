@@ -116,6 +116,17 @@
                     }
                     <div class="src-box">@FuenteDe(a, PtBloque.Jnc)</div>
 
+                    <div id="par-crit-@ag">
+                        <div class="sec-h" style="margin-top:10px"><h5>Opciones de sujeci&oacute;n con JNC</h5></div>
+                        <div class="fld" style="margin-bottom:8px"><label for="par-crit5-@ag">Quien declara solo por operaciones con JNC, &iquest;con qu&eacute; tope documenta?</label>
+                            <select class="in" id="par-crit5-@ag" disabled="@(!ed || _busy)" value="@(a.Criterio.SoloTopeJnc ? "1" : "0")" @key="@($"c5{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCriterioAsync(ag, v, a.Criterio with { SoloTopeJnc = (string?)e.Value == "1" })))">
+                                <option value="0">Los dos topes: por tipo y parte JNC (inicial)</option><option value="1">Solo el tope JNC</option></select></div>
+                        <div class="fld"><label for="par-crit6-@ag">Tipos 61 a 63 (no reflejados en resultados) con JNC, &iquest;obligan a declarar?</label>
+                            <select class="in" id="par-crit6-@ag" disabled="@(!ed || _busy)" value="@(a.Criterio.NoReflejadasObligan ? "1" : "0")" @key="@($"c6{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCriterioAsync(ag, v, a.Criterio with { NoReflejadasObligan = (string?)e.Value == "1" })))">
+                                <option value="0">No obligan (inicial)</option><option value="1">Obligan por s&iacute; solos a la declaraci&oacute;n</option></select></div>
+                        <div class="src-box">Las dos opciones se combinan. Si los tipos 61 a 63 obligan, una entidad que no declaraba pasa a declarar, y entonces sus dem&aacute;s operaciones se comparan con la primera opci&oacute;n: con <b>los dos topes</b> se documenta todo tipo que supere el tope general, con cualquier pa&iacute;s; con <b>solo el tope JNC</b> cuenta &uacute;nicamente la parte con JNC. Los tipos 61 a 63 nunca se documentan. Los encargos en borrador toman la opci&oacute;n nueva; los activados conservan la suya hasta que el gerente la aplique; los entregados no cambian.</div>
+                    </div>
+
                     <div class="sec-h" style="margin-top:10px"><h5>Tarifas de sanci&oacute;n</h5></div>
                     <table class="dt" id="par-tar-@ag">
                         <thead><tr><th>Conducta</th><th>Tarifa %</th><th>Tope UVT</th><th>Tope total UVT</th></tr></thead>
@@ -257,6 +268,7 @@
                                 @if (i.Gana.Count > 0) { <span class="pill t-green">Gana @string.Join(", ", i.Gana)</span> }
                                 @if (i.Pierde.Count > 0) { <span class="pill t-rose">Pierde @string.Join(", ", i.Pierde)</span> }
                                 @if (i.VenceAntes != i.VenceDespues) { <span class="pill t-amber">Vence @PtFmt.Fecha(i.VenceAntes) &rarr; @PtFmt.Fecha(i.VenceDespues)</span> }
+                                @if (i.PorAplicar.Count > 0) { <span class="pill t-violet" title="@string.Join("\n", i.PorAplicar)">Opci&oacute;n por aplicar</span> }
                                 @if (!Cambia(i)) { <span class="muted">Sin cambio</span> }
                             </span></td></tr>
                         }
@@ -295,7 +307,7 @@
     private readonly Dictionary<int, string?> _nuevaJnc = [];
     private IReadOnlyList<PtMiembroDto>? _miembros;
     private PtImpactoDto? _impacto;
-    private static bool Cambia(PtImpactoItemDto i) => i.Gana.Count > 0 || i.Pierde.Count > 0 || i.VenceAntes != i.VenceDespues;
+    private static bool Cambia(PtImpactoItemDto i) => i.Gana.Count > 0 || i.Pierde.Count > 0 || i.VenceAntes != i.VenceDespues || i.PorAplicar.Count > 0;
     private int? _reabrir;
     private string? _motivo;
     private string? _aviso;

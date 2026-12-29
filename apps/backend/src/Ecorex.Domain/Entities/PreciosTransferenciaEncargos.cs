@@ -92,6 +92,10 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public string TiposDocumentados { get; set; } = string.Empty;
     public DateTimeOffset? CalculadoEn { get; set; }
 
+    /// <summary>Opciones de sujecion con que se activo. En borrador se usan las del ano; null equivale a la opcion inicial.</summary>
+    public bool? JncSoloTopeJnc { get; set; }
+    public bool? NoReflejadasJncObligan { get; set; }
+
     /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
     public DateOnly? LimiteInsumos { get; set; }
     public DateTimeOffset? ActivadoEn { get; set; }

@@ -34,6 +34,8 @@ public interface IPtEncargosService
     Task<PtResult> CambiarAlcanceAsync(Guid id, long version, PtObligacion obligacion, bool contratada, CancellationToken ct = default);
     Task<PtResult> AsignarAsync(Guid id, long version, PtRol rol, Guid? tenantUserId, CancellationToken ct = default);
     Task<PtResult> RecalcularAsync(Guid id, long version, CancellationToken ct = default);
+    /// <summary>Un encargo activado toma la opcion de sujecion que hoy tiene el ano. Solo el gerente y con motivo.</summary>
+    Task<PtResult> AplicarOpcionAsync(Guid id, long version, string? motivo, CancellationToken ct = default);
 
     Task<PtResult> AgregarVinculadoAsync(Guid id, long version, CancellationToken ct = default);
     /// <summary>campo: nombre, pais, tipo, taxId o ciudad.</summary>
@@ -150,7 +152,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         string? Nombre(Guid? u) => u is Guid g ? personas.GetValueOrDefault(g, "Usuario inactivo") : null;
 
         var obligaciones = Obligaciones(e.Obligaciones);
-        var hoy = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.Topes);
+        var hoy = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.TopesDe(e));
         return new PtEncargoFichaDto(e.Id, e.Version, e.Codigo, e.Cliente!.Tercero!.Nombre, e.Cliente.Nit, e.Cliente.Tercero.Ciudad, e.AnioGravable, e.Estado,
             e.Patrimonio, e.Ingresos, e.GrupoMultinacional, e.RolCbc, e.IngresosConsolidados, e.Matriz, reglas, obligaciones,
             hoy.Tipos,
@@ -173,6 +175,8 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             Avisos = Avisos(avisos, obligaciones, reglas, reloj.Hoy()),
             Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, PtMatrizReglas.Cruce(formularios), delCliente: false),
             FaltaFirme = new[] { PtForm.F1, PtForm.MAT }.Where(k => !formularios.Any(x => x.Clave == k && x.Estado == PtFormEstado.Aceptado)).ToList(),
+            Criterio = reglas.TopesDe(e).Criterio,
+            OpcionPorAplicar = reglas.Aprobado ? PtRecalculo.OpcionPorAplicar(e, reglas) : [],
             CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e.Obligaciones, hoy, reglas, e.Cliente.Nit) : [],
         };
     }

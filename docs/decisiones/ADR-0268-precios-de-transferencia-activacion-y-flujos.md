@@ -24,8 +24,8 @@ obligacion el dia que toca y avisar los vencimientos sin repetir ni perder nada.
    encargo ya paso la recoleccion, no sale sola: queda "Por revisar" y el gerente la omite con motivo o la dispara.
 6. **Los avisos tienen llave unica** (encargo, tipo, fecha de referencia, dias). Si cambia el vencimiento, vuelven a salir.
 7. **Las tareas abiertas siguen el vencimiento** de su obligacion cuando cambian cifras o se aprueban parametros.
-8. **Fecha limite de insumos**: plazo del ano en dias habiles, sin pasar de 40 dias antes del vencimiento (reserva de
-   elaboracion que usa la maqueta). Cambiarla exige motivo y queda en `pt_encargo_limites`.
+8. **Fecha limite de insumos**: plazo del ano en dias habiles, sin pasar de los dias de elaboracion del ano antes del
+   vencimiento (40 al inicio, editables en Parametros; un cambio solo afecta las fechas que se propongan despues). Cambiarla exige motivo y queda en `pt_encargo_limites`.
 9. **El vencimiento es hora legal de Colombia**, no la zona de la empresa: lo fija la norma colombiana.
 10. **El proceso corre cada quince minutos** en SuperAdmin, por empresa, y se apaga con `ECOREX_DISABLE_WORKERS`.
 
@@ -36,7 +36,6 @@ obligacion el dia que toca y avisar los vencimientos sin repetir ni perder nada.
 - El estado del encargo llega solo hasta "En recoleccion"; los demas dependen de las compuertas (entrega 4), igual que
   impedir que se arrastre la tarjeta.
 - La copia de la biblioteca de normas al activar (RN-PT-04) llega con la biblioteca.
-- Los 40 dias de elaboracion son una constante de la maqueta, por validar con la firma.
 
 ## Consecuencias
 

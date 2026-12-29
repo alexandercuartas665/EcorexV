@@ -27,6 +27,11 @@
                             <div class="obl-row" data-obl="@o.Obligacion"><span class="k">@PtObligaciones.Corto(o.Obligacion)</span>@if (o.Aplica) { <span>@PtFmt.Fecha(o.Vence)</span> @if (o.Obligacion == PtObligacion.CBC && !o.Presenta) { <span class="src" id="cbc-como">@(Declara ? "va en el F120" : "por correo")</span> } <span class="sp"></span><span class="pill @(o.Estado == PtObligacionEstado.Pendiente ? "t-amber" : "t-green")">@o.Estado</span> } else { <span class="muted">No aplica</span> }</div>
                         }
                     </div>
+                    @if (f.OpcionPorAplicar.Count > 0)
+                    {
+                        <div class="note amber" id="f-opcion">@MttoSvg.I("alert")<div><b>Opci&oacute;n de sujeci&oacute;n por aplicar.</b> El AG @f.AnioGravable cambi&oacute; despu&eacute;s de activar este encargo:@foreach (var c in f.OpcionPorAplicar) { <div>@c</div> }
+                            @if (CanEdit && Yo?.Rol == PtRol.Gerente) { <div style="margin-top:6px"><button class="btn btn-sm" id="f-opcion-btn" disabled="@_busy" @onclick="() => { _error = null; _motivoOpcion = null; _opcion = true; }">Aplicar la opci&oacute;n del a&ntilde;o</button></div> } else { <div>La aplica el gerente.</div> }</div></div>
+                    }
                     @if (f.CambiosTrasCierre.Count > 0)
                     {
                         <div class="note amber" id="f-cierre">@MttoSvg.I("alert")<div><b>Los par&aacute;metros del AG cambiaron despu&eacute;s del cierre.</b> Las obligaciones y fechas son las que se usaron al entregar; las cifras en UVT y la tabla por tipo usan los vigentes. Hoy ser&iacute;a distinto:@foreach (var c in f.CambiosTrasCierre) { <div>@c</div> }</div></div>
@@ -107,6 +112,7 @@
                                     <div class="src-box">El gerente marca lo contratado; lo que la ley exige no se puede desmarcar. Cualquier diferencia queda como alerta y en la bit&aacute;cora.</div></div>
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("sheet")<h5>Sujeci&oacute;n por tipo de operaci&oacute;n (tope @PtFmt.Num(f.Reglas.Topes.TipoOperacion) UVT; parte JNC @PtFmt.Num(f.Reglas.Topes.Jnc) UVT)</h5></div>
                                     <PtTipos Tipos="f.Tipos" />
+                                    <div class="src-box" id="f-criterio">@PtCriterio.NombreTope: <b>@PtCriterio.TextoTope(f.Criterio.SoloTopeJnc)</b> &middot; @PtCriterio.NombreNoReflejadas: <b>@PtCriterio.TextoNoReflejadas(f.Criterio.NoReflejadasObligan)</b></div>
                                     @if (f.Tipos.Any(t => PtSujecion.Tipo(t.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada) || f.Operaciones.Any(o => o.Deducible == false)) { <div class="src-box" id="rg-13">Los tipos 61 a 63 y los egresos no deducibles (casilla 66 = NO) se declaran en la DI y no se documentan; el informe local solo los menciona (RN-PT-13).</div> }</div>
                                 break;
                             case "vinculados":
@@ -230,6 +236,16 @@
     @if (_limite) { <PtLimiteModal F="_f!" Error="@_error" LimpiarError="() => _error = null" Ocupado="_busy" Cerrar="() => _limite = false" Si="CambiarLimiteAsync" /> }
     @if (_copiar) { <PtCopiar F="_f!" Anios="_anios.Where(a => a.AnioGravable != _f!.AnioGravable).ToList()" Error="@_error" LimpiarError="() => _error = null" Ocupado="_busy" Cerrar="() => _copiar = false" Si="CopiarAsync" /> }
     @if (_prog is { } pg) { <PtPrograma Runner="Runner" Fila="@(new(Id, _f!.Version, _f.Codigo, _f.Cliente, _f.Nit, _f.Estado, pg, _f.Obligaciones.First(o => o.Obligacion == pg.Obligacion).Vence))" Equipo="_equipo" Edita="Gestiona" Cerrar="() => _prog = null" Hecho="ProgramaHechoAsync" /> }
+    @if (_opcion)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Aplicar la opci\u00f3n del a\u00f1o")">
+            <div class="pt-mh"><h3>Aplicar la opci&oacute;n del AG @_f!.AnioGravable a @_f.Codigo</h3><button class="pt-x" title="Cerrar" @onclick="() => _opcion = false">&times;</button></div>
+            <div class="pt-mb"><PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+                @foreach (var c in _f.OpcionPorAplicar) { <p style="margin:0 0 6px;font-size:12.5px">@c</p> }
+                <div class="fld" style="margin-top:12px"><label for="f-opcion-motivo">Motivo <span class="req">*</span></label><textarea class="in" id="f-opcion-motivo" rows="3" maxlength="400" style="height:auto;padding:8px 10px" @bind="_motivoOpcion"></textarea><span class="src">Las obligaciones se recalculan y queda en la bit&aacute;cora.</span></div></div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _opcion = false">Cancelar</button><button class="btn btn-sm btn-primary" id="f-opcion-ok" disabled="@_busy" @onclick="AplicarOpcionAsync">Aplicar</button></div>
+        </div></div>
+    }
     @if (_dirDe is { } dv)
     {
         <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Direcci\u00f3n de otra fuente")">
@@ -268,7 +284,8 @@
     private DateOnly _hoy;
     private PtActivacionDto? _activar;
     private PtProgramacionDto? _prog;
-    private bool _limite, _copiar;
+    private bool _limite, _copiar, _opcion;
+    private string? _motivoOpcion;
     private string? _error;
     private IReadOnlyList<PtMiembroDto> _equipo = [];
     private string _tab = "resumen";
@@ -364,6 +381,8 @@
     }
 
     private async Task CambiarLimiteAsync((DateOnly? Fecha, string? Motivo) x) { if (await EnVentana((s, v) => s.CambiarLimiteAsync(Id, v, x.Fecha, x.Motivo))) { _limite = false; } }
+
+    private async Task AplicarOpcionAsync() { if (await EnVentana((s, v) => s.AplicarOpcionAsync(Id, v, _motivoOpcion))) { _opcion = false; } }
 
     private async Task CopiarAsync(int ag)
     {

@@ -99,7 +99,7 @@
                             }
                             break;
                         case 3:
-                            <h4>Operaciones con vinculados</h4><p class="hint">Se acumulan por tipo. Los pr&eacute;stamos (13 y 42) se miden por el principal. Un tipo se documenta si supera @PtFmt.Num(Regla.Topes.TipoOperacion) UVT o si su parte JNC supera @PtFmt.Num(Regla.Topes.Jnc) UVT.</p>
+                            <h4>Operaciones con vinculados</h4><p class="hint">Se acumulan por tipo. Los pr&eacute;stamos (13 y 42) se miden por el principal. Un tipo se documenta si supera @PtFmt.Num(Regla.Topes.TipoOperacion) UVT o si su parte JNC supera @PtFmt.Num(Regla.Topes.Jnc) UVT.@(Regla.Topes.Criterio.SoloTopeJnc ? " Si la entidad declara solo por JNC, cuenta \u00fanicamente la parte JNC." : null)</p>
                             <div class="form-head"><span class="sp"></span><button class="btn btn-sm" id="wz-addop" @onclick="() => _ops.Add(new Op { Vinc = _vincs[0] })">@MttoSvg.I("plus")Operaci&oacute;n</button></div>
                             <table class="dt mtx"><thead><tr><th>Tipo</th><th>Vinculado</th><th class="num">Monto</th><th class="num">Principal</th><th></th></tr></thead><tbody>
                                 @foreach (var o in _ops)

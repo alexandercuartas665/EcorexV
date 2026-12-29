@@ -20,9 +20,32 @@ public sealed record PtTipoOperacion(string Codigo, string Nombre, PtNaturaleza 
     public bool EsPrestamo => Codigo is "13" or "42";
 }
 
+/// <summary>
+/// Opciones de la firma donde la norma admite dos lecturas. El valor por defecto es la opcion inicial: los dos topes para todos y
+/// los tipos 61 a 63 no obligan.
+/// </summary>
+public readonly record struct PtCriterio(bool SoloTopeJnc, bool NoReflejadasObligan)
+{
+    public const string NombreTope = "Tope de quien declara solo por operaciones con JNC";
+    public const string NombreNoReflejadas = "Tipos 61 a 63 con JNC";
+
+    public static string TextoTope(bool soloJnc) => soloJnc ? "solo el tope JNC" : "los dos topes";
+    public static string TextoNoReflejadas(bool obligan) => obligan ? "obligan por s\u00ed solos a declarar" : "no obligan a declarar";
+
+    /// <summary>En que se diferencia esta opcion de otra, en palabras.</summary>
+    public IEnumerable<string> Frente(PtCriterio otra)
+    {
+        if (SoloTopeJnc != otra.SoloTopeJnc) { yield return $"{NombreTope}: {TextoTope(SoloTopeJnc)} -> {TextoTope(otra.SoloTopeJnc)}"; }
+        if (NoReflejadasObligan != otra.NoReflejadasObligan) { yield return $"{NombreNoReflejadas}: {TextoNoReflejadas(NoReflejadasObligan)} -> {TextoNoReflejadas(otra.NoReflejadasObligan)}"; }
+    }
+}
+
 /// <summary>Topes del ano gravable, en UVT, y su lista de jurisdicciones. Salen de los parametros aprobados.</summary>
 public sealed record PtTopes(decimal Uvt, decimal Patrimonio, decimal Ingresos, decimal TipoOperacion, decimal Jnc, decimal Cbc,
-    IReadOnlySet<string> Jurisdicciones);
+    IReadOnlySet<string> Jurisdicciones)
+{
+    public PtCriterio Criterio { get; init; }
+}
 
 /// <summary>
 /// Operacion de un encargo. <paramref name="Pais"/> es el del vinculado; montos en pesos.
@@ -130,22 +153,23 @@ public static class PtSujecion
     {
         if (p.Uvt <= 0) { throw new ArgumentOutOfRangeException(nameof(p), "La UVT del ano debe ser mayor que cero."); }
 
-        // RN-PT-13: los tipos 61 a 63 no entran al calculo. Por validar con la firma si con JNC obligan a declarar (ADR-0266);
-        // este filtro es el unico sitio que lo decide.
+        // RN-PT-13: los tipos 61 a 63 no cuentan para ningun tope ni se documentan. Si con JNC obligan a declarar lo dice la opcion del ano.
         var ops = c.Operaciones
             .Select(o => (Op: o, Tipo: Tipo(o.Tipo) ?? throw new ArgumentException($"Tipo de operacion desconocido: {o.Tipo}.", nameof(c))))
             .Where(x => x.Tipo.Naturaleza != PtNaturaleza.NoReflejada)
             .ToList();
-        var enJnc = ops.Count(x => EsJnc(x.Op));
+        var aparteJnc = p.Criterio.NoReflejadasObligan ? c.Operaciones.Count(o => Tipo(o.Tipo)!.Naturaleza == PtNaturaleza.NoReflejada && EsJnc(o)) : 0;
+        var enJnc = ops.Count(x => EsJnc(x.Op)) + aparteJnc;
 
         // RN-PT-10: por tamano con operaciones, o por cualquier operacion con una jurisdiccion no cooperante.
         var patUvt = c.Patrimonio / p.Uvt;
         var ingUvt = c.Ingresos / p.Uvt;
         var porTamano = ops.Count > 0 && (patUvt >= p.Patrimonio || ingUvt >= p.Ingresos);
         var di = porTamano || enJnc > 0;
+        var soloTopeJnc = !porTamano && p.Criterio.SoloTopeJnc;
         var declaracion = new PtConclusion(di, "RN-PT-10",
             porTamano ? "Supera tope de patrimonio o ingresos y tiene operaciones con vinculados"
-                : di ? "Operaciones con jurisdicci\u00f3n no cooperante"
+                : di ? enJnc == aparteJnc ? "Operaciones no reflejadas en resultados (tipos 61 a 63) con jurisdicci\u00f3n no cooperante" : "Operaciones con jurisdicci\u00f3n no cooperante"
                 : ops.Count == 0 ? "No tiene operaciones con vinculados" : "No supera topes ni opera con jurisdicciones no cooperantes",
             $"patrimonio {N(patUvt)} UVT frente a {N(p.Patrimonio)}; ingresos {N(ingUvt)} UVT frente a {N(p.Ingresos)}"
                 + (enJnc > 0 ? $"; {enJnc} operaci\u00f3n(es) con JNC" : ""),
@@ -161,7 +185,7 @@ public static class PtSujecion
                 : incompletos.Count > 0 ? $"Sin concluir: falta el principal del pr\u00e9stamo (tipo {string.Join(", ", incompletos)})"
                 : di ? "Ning\u00fan tipo de operaci\u00f3n supera el tope" : "No est\u00e1 obligado a declarar",
             (il ? string.Join("; ", documenta.Select(t => $"tipo {t.Tipo}: {N(t.Uvt)} UVT" + (t.JncUvt > p.Jnc ? $" (JNC {N(t.JncUvt)})" : "")))
-                : "ning\u00fan tipo documenta") + $" frente a {N(p.TipoOperacion)} / JNC {N(p.Jnc)}",
+                : "ning\u00fan tipo documenta") + (di && soloTopeJnc ? $" frente a JNC {N(p.Jnc)}: declara solo por JNC" : $" frente a {N(p.TipoOperacion)} / JNC {N(p.Jnc)}"),
             "DUR 1.2.2.1.2 par. 2");
 
         // RN-PT-14
@@ -199,15 +223,16 @@ public static class PtSujecion
             var total = lista.Sum(Base);
             var uvt = total / p.Uvt;
             var jnc = lista.Where(EsJnc).Sum(Base) / p.Uvt;
-            var sinPrincipal = t.EsPrestamo ? lista.Count(o => o.Principal is not > 0) : 0;
-            // Por validar con la firma: que tope usa quien solo declara por JNC (ADR-0266). Las cifras salen de los parametros.
-            var doc = di && (uvt > p.TipoOperacion || jnc > p.Jnc);
+            var sinPrincipal = t.EsPrestamo ? lista.Count(o => o.Principal is not > 0 && (!soloTopeJnc || EsJnc(o))) : 0;
+            var superaTipo = !soloTopeJnc && uvt > p.TipoOperacion;
+            var doc = di && (superaTipo || jnc > p.Jnc);
             var incompleta = !doc && sinPrincipal > 0;
             var motivo = incompleta ? $"Falta el principal de {sinPrincipal} pr\u00e9stamo(s): con ese dato en blanco no se puede concluir"
                 : noDeducibles > 0 && lista.Count == 0 ? "Egreso no deducible: se declara sin documentar"
                 : !di ? "No est\u00e1 obligado a declarar"
-                : uvt > p.TipoOperacion ? $"Acumulado {N(uvt)} UVT > {N(p.TipoOperacion)}"
+                : superaTipo ? $"Acumulado {N(uvt)} UVT > {N(p.TipoOperacion)}"
                 : jnc > p.Jnc ? $"Parte JNC {N(jnc)} UVT > {N(p.Jnc)}"
+                : uvt > p.TipoOperacion ? "Declara solo por JNC: cuenta \u00fanicamente la parte JNC, que no supera su tope"
                 : "Bajo topes: se declara sin documentar";
             return new PtTipoResultado(t.Codigo, total, uvt, jnc, doc, incompleta, motivo, di);
         }

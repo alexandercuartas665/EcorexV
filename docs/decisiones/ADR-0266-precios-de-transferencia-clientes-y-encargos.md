@@ -30,14 +30,13 @@ gravable, y saber que obligaciones tiene, por que y cuando vencen.
 10. **Una tarea y un flujo por obligacion**, y las programaciones viven en el modulo, no en "Programar actividad" (000889).
 11. **Lo entregado conserva el calculo de su cierre, y se avisa si ya no coincide.** Si los parametros del ano cambian
     despues, la ficha dice que seria distinto hoy (obligacion, presenta o notifica, vencimiento) sin tocar lo guardado.
-12. **Los tipos 61 a 63 salen en la tabla de sujecion** como "Se declara, no se documenta" y no cuentan para ningun tope.
-
-## Por validar con la firma
-
-El usuario decidio seguir la maqueta mientras la firma confirma estas dos diferencias con el requerimiento:
-
-- **Tope de quien declara solo por jurisdicciones no cooperantes.** Requerimiento: solo 10.000 UVT. Maqueta: tambien 45.000.
-- **Tipos 61 a 63 con una jurisdiccion no cooperante.** Requerimiento: obligan a declarar. Maqueta: no entran al calculo.
+12. **Los tipos 61 a 63 salen en la tabla de sujecion** como "Se declara, no se documenta" y no suman a ningun tope. Con una
+    jurisdiccion no cooperante pueden obligar por si solos a la declaracion: es una opcion del ano (punto 13).
+13. **Dos opciones de sujecion por ano gravable** (2026-12-29), en Parametros y con su efecto cruzado explicado en pantalla:
+    - Quien declara solo por jurisdicciones no cooperantes documenta con los dos topes (inicial) o solo con el de 10.000 UVT.
+    - Los tipos 61 a 63 con esas jurisdicciones no obligan a declarar (inicial) u obligan por si solos.
+14. **A quien alcanza un cambio de opcion.** El borrador toma la del ano. El activado conserva la suya hasta que el gerente aplique
+    la nueva con motivo; mientras tanto el impacto y la ficha lo marcan "por aplicar". Lo entregado no se mueve.
 
 Los topes salen de los parametros del ano y cada regla se decide en un solo punto de `PtSujecion`.
 

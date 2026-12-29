@@ -108,6 +108,12 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         var a = await e.Anio(2026);
         Assert.Equal("20", a.Cifras.Single(c => c.Clave == "plazoInsumos").Valor);
         Assert.Equal("15,5,1", a.Recordatorios);
+        Assert.Equal("40", a.Cifras.Single(c => c.Clave == "diasElab").Valor); // sin dato en la base
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasElab", "25"))).Ok);
+        Assert.False((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasElab", "0"))).Ok);
+        Assert.Equal("25", (await e.Anio(2026)).Cifras.Single(c => c.Clave == "diasElab").Valor);
+        Assert.Equal("40", (await e.Anio(2025)).Cifras.Single(c => c.Clave == "diasElab").Valor);
+        a = await e.Anio(2026);
         Assert.Equal("Laura", a.EditadoPor);
         Assert.Equal("30", (await e.Anio(2025)).Cifras.Single(c => c.Clave == "plazoInsumos").Valor);
     }
@@ -171,8 +177,11 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
     public async Task NuevoAnio_CopiaCifrasSinFechasDeConsulta()
     {
         var e = await EscenarioAsync("PT Nuevo");
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, new(true, true)))).Ok);
+        Assert.Equal("Sin cambios", (await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, new(true, true)))).Mensaje);
         Assert.True((await e.Como(e.Laura, s => s.NuevoAnioAsync())).Ok);
         var a = await e.Anio(2027);
+        Assert.Equal(new PtCriterio(true, true), a.Criterio);
         Assert.Equal(PtParametroEstado.Borrador, a.Estado);
         Assert.Equal(7, a.BloquesSinFecha.Count());
         Assert.All(a.Festivos, f => Assert.Equal(2028, f.Year));

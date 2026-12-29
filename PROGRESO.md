@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.transferencia.dev: opciones de sujecion por ano (ADR-0266, rama claude/kind-jackson-ff1981)
+
+- **Parametros**: dias de elaboracion editables (40 al inicio) y dos opciones de sujecion por ano: el tope de quien declara solo por
+  jurisdicciones no cooperantes, y si los tipos 61 a 63 con ellas obligan a declarar. La pantalla explica como se cruzan.
+- **Alcance del cambio**: el borrador la toma; el activado espera a que el gerente la aplique con motivo; lo entregado no se mueve.
+- **Migracion** `AddPtOpcionesSujecion` (PostgreSQL y SQL Server): cinco columnas anulables, tres en `pt_parametros_anio` y dos en
+  `pt_encargos`.
+- **Pruebas**: unitarias del modulo en verde y 68 de integracion en PostgreSQL.
+
 ## 2026-12-29 - ECOREX.transferencia.dev: la firma solo ve lo que el cliente envia (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Borradores** (decision del usuario): de un formulario sin enviar la firma ve el avance y la fecha del ultimo cambio. En una

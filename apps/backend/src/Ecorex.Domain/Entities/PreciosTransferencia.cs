@@ -92,6 +92,12 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     /// <summary>Dias habiles que tiene el cliente para entregar sus insumos.</summary>
     public int PlazoInsumos { get; set; }
     public int PlazoCorreccion { get; set; }
+    /// <summary>Dias calendario que la firma se reserva para elaborar antes del vencimiento. Null: los 40 de siempre.</summary>
+    public int? DiasElaboracion { get; set; }
+    /// <summary>Quien declara solo por operaciones con JNC se mide unicamente con el tope JNC. Null: con los dos topes.</summary>
+    public bool? JncSoloTopeJnc { get; set; }
+    /// <summary>Los tipos 61 a 63 con JNC obligan por si solos a declarar. Null: no obligan.</summary>
+    public bool? NoReflejadasJncObligan { get; set; }
     /// <summary>Dias de atraso de un pendiente del cliente que ponen el semaforo en rojo.</summary>
     public int AtrasoRojo { get; set; }
     /// <summary>Holgura minima en dias; por debajo, semaforo amarillo.</summary>

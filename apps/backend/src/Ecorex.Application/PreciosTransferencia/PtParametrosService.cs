@@ -37,6 +37,8 @@ public interface IPtParametrosService
     Task<PtResult> QuitarJncAsync(int ag, long version, string nombre, CancellationToken ct = default);
 
     Task<PtResult> AprobarAsync(int ag, long version, CancellationToken ct = default);
+    /// <summary>Opciones donde la norma admite dos lecturas: tope de quien declara solo por JNC y tipos 61 a 63 con JNC.</summary>
+    Task<PtResult> GuardarCriterioAsync(int ag, long version, PtCriterio criterio, CancellationToken ct = default);
     Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
     Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
@@ -136,7 +138,10 @@ public sealed class PtParametrosService : IPtParametrosService
             log.Select(c => new PtCambioDto(c.Texto, c.UserNombre, c.Fecha)).ToList(),
             reap is null ? null : new PtReaperturaDto(reap.Estado, reap.Motivo, reap.FuenteCambio, reap.PedidaPor, reap.PedidaEn, reap.ImpactoVistoEn),
             new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 }.Select(d => new PtVencimientoDto(d, PtCalendario.Vencimiento(d, p.AnioGravable, p.MesVencimiento, p.DiaHabilInicial, festivos))).ToList(),
-            PtCalendario.VencimientoCbc(p.AnioGravable, p.DiaHabilCbc, festivos));
+            PtCalendario.VencimientoCbc(p.AnioGravable, p.DiaHabilCbc, festivos))
+        {
+            Criterio = PtReglas.De(p).Topes.Criterio,
+        };
     }
 
     // ============================================== Anos ==============================================
@@ -163,7 +168,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -258,6 +263,15 @@ public sealed class PtParametrosService : IPtParametrosService
             if (v == p.Recordatorios) { return Cambio.Nada; }
             p.Recordatorios = v;
             return Cambio.Con($"Recordatorios: {v.Replace(",", ", ")} d\u00edas antes del vencimiento (RN-PT-24)");
+        }, ct);
+
+    public Task<PtResult> GuardarCriterioAsync(int ag, long version, PtCriterio criterio, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var cambios = PtReglas.De(p).Topes.Criterio.Frente(criterio).ToList();
+            if (cambios.Count == 0) { return Cambio.Nada; }
+            (p.JncSoloTopeJnc, p.NoReflejadasJncObligan) = criterio;
+            return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 
     public Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default)
@@ -416,12 +430,13 @@ public sealed class PtParametrosService : IPtParametrosService
         var nombres = await _db.PtClientes.AsNoTracking().Where(c => clientes.Contains(c.Id)).Select(c => new { c.Id, c.Tercero!.Nombre }).ToDictionaryAsync(c => c.Id, c => c.Nombre, ct);
         return encargos.Select(e =>
         {
-            var r = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.Topes);
+            var r = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.TopesDe(e));
             var hoy = e.Obligaciones.Where(o => o.Exigida).Select(o => o.Obligacion).ToHashSet();
             var luego = PtObligaciones.Todas.Where(o => r.De(o).Aplica).ToHashSet();
             return new PtImpactoItemDto($"{e.Codigo} \u00b7 {nombres[e.ClienteId]}", Terminado(e),
                 luego.Except(hoy).Order().Select(PtObligaciones.Corto).ToList(), hoy.Except(luego).Order().Select(PtObligaciones.Corto).ToList(),
-                e.Obligaciones.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, reglas.Vence(PtObligacion.DI, e.Cliente!.Nit, false));
+                e.Obligaciones.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, reglas.Vence(PtObligacion.DI, e.Cliente!.Nit, false))
+            { PorAplicar = PtRecalculo.OpcionPorAplicar(e, reglas) };
         }).ToList();
     }
 
@@ -435,6 +450,11 @@ public sealed class PtParametrosService : IPtParametrosService
         {
             var antes = Vence(e);
             foreach (var t in PtRecalculo.Aplicar(_db, e, e.Cliente!.Nit, reglas, ahora)) { PtRecalculo.Anotar(_db, e, yo, ahora, $"Par\u00e1metros del AG {p.AnioGravable} aprobados. {t}"); }
+            if (PtRecalculo.OpcionPorAplicar(e, reglas) is { Count: > 0 } opcion)
+            {
+                PtRecalculo.Anotar(_db, e, yo, ahora, $"El AG {p.AnioGravable} tiene otra opci\u00f3n de sujeci\u00f3n y este encargo conserva la suya hasta que el gerente la aplique. {string.Join("; ", opcion)}");
+                if (e.GerenteId is Guid ger) { _db.Notifications.Add(PtTareas.Aviso(e, ger, $"{e.Codigo}: opci\u00f3n de sujeci\u00f3n por aplicar", $"Los par\u00e1metros del AG {p.AnioGravable} cambiaron una opci\u00f3n de sujeci\u00f3n. Revise el efecto en el resumen del encargo y decida si la aplica.")); }
+            }
             if (Vence(e) is not DateOnly v || antes == v || e.Estado == PtEncargoEstado.Borrador) { continue; }
             if (e.LimiteInsumos >= v) { PtRecalculo.Anotar(_db, e, yo, ahora, $"La fecha l\u00edmite de insumos ({e.LimiteInsumos:dd/MM/yyyy}) ya no es anterior al vencimiento: c\u00e1mbiela"); }
             if (e.GerenteId is Guid g) { _db.Notifications.Add(PtTareas.Aviso(e, g, $"{e.Codigo}: el vencimiento pasa al {v:dd/MM/yyyy}", $"Se aprobaron par\u00e1metros nuevos del AG {p.AnioGravable}. Las programaciones y las tareas ya tienen la fecha nueva.")); }

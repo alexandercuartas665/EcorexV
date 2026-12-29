@@ -19296,6 +19296,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("decimal(20,2)")
                         .HasColumnName("ingresos_consolidados");
 
+                    b.Property<bool?>("JncSoloTopeJnc")
+                        .HasColumnType("bit")
+                        .HasColumnName("jnc_solo_tope_jnc");
+
                     b.Property<DateOnly?>("LimiteInsumos")
                         .HasColumnType("date")
                         .HasColumnName("limite_insumos");
@@ -19304,6 +19308,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("matriz");
+
+                    b.Property<bool?>("NoReflejadasJncObligan")
+                        .HasColumnType("bit")
+                        .HasColumnName("no_reflejadas_jnc_obligan");
 
                     b.Property<int>("NumeroCorreccion")
                         .HasColumnType("int")
@@ -20439,6 +20447,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("dia_habil_inicial");
 
+                    b.Property<int?>("DiasElaboracion")
+                        .HasColumnType("int")
+                        .HasColumnName("dias_elaboracion");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(20)
@@ -20449,9 +20461,17 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("holgura_amarilla");
 
+                    b.Property<bool?>("JncSoloTopeJnc")
+                        .HasColumnType("bit")
+                        .HasColumnName("jnc_solo_tope_jnc");
+
                     b.Property<int>("MesVencimiento")
                         .HasColumnType("int")
                         .HasColumnName("mes_vencimiento");
+
+                    b.Property<bool?>("NoReflejadasJncObligan")
+                        .HasColumnType("bit")
+                        .HasColumnName("no_reflejadas_jnc_obligan");
 
                     b.Property<int>("PlazoCorreccion")
                         .HasColumnType("int")

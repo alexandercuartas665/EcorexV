@@ -156,12 +156,14 @@ public sealed partial class PtEncargosService
     {
         if (!await db.PtConceptos.AnyAsync(ct)) { return PtResult.Mal("Faltan los flujos de Precios de Transferencia: inst\u00e1lelos en el Programador"); }
         var personas = await DelClienteAsync(id, ct);
-        var r = await EditarAsync(id, version, Gestion, "Activan el encargo el socio o el gerente", true, (e, _) =>
+        var r = await EditarAsync(id, version, Gestion, "Activan el encargo el socio o el gerente", true, (e, reglas) =>
         {
             if (e.Estado != PtEncargoEstado.Borrador) { return Cambio.Mal("El encargo ya est\u00e1 activo"); }
             if (Falta(e) is string falta) { return Cambio.Mal(falta); }
             if (PtLimite.Error(limite, reloj.Hoy(), e.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence)) is string error) { return Cambio.Mal(error); }
             e.Estado = PtEncargoEstado.Activo;
+            // Desde aqui conserva la opcion de sujecion con que se activo.
+            (e.JncSoloTopeJnc, e.NoReflejadasJncObligan) = reglas.Topes.Criterio;
             e.LimiteInsumos = limite;
             e.ActivadoEn = reloj.Ahora();
             return Cambio.Con($"Encargo activado: fecha l\u00edmite de insumos del cliente {limite:dd/MM/yyyy}. {(personas.Count > 0 ? $"Aviso a {personas.Count} persona(s) del cliente, sin cifras ni vinculados (RN-PT-96)" : "El cliente a\u00fan no tiene personas con acceso al portal: no se avis\u00f3 a nadie")}");
@@ -201,6 +203,17 @@ public sealed partial class PtEncargosService
         catch (DbUpdateConcurrencyException) { return PtResult.Mal(Recargar); }
         return PtResult.Mal($"Solo el gerente o el socio cambian la fecha l\u00edmite. El intento qued\u00f3 en la bit\u00e1cora. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}");
     }
+
+    public Task<PtResult> AplicarOpcionAsync(Guid id, long version, string? motivo, CancellationToken ct = default)
+        => EditarAsync(id, version, [PtRol.Gerente], "Solo el gerente aplica la opci\u00f3n de sujeci\u00f3n del a\u00f1o a un encargo activado", true, (e, reglas) =>
+        {
+            if (e.Estado == PtEncargoEstado.Borrador) { return Cambio.Mal("El encargo est\u00e1 en borrador: ya usa la opci\u00f3n del a\u00f1o"); }
+            var cambios = reglas.TopesDe(e).Criterio.Frente(reglas.Topes.Criterio).ToList();
+            if (cambios.Count == 0) { return Cambio.Mal("El encargo ya usa la opci\u00f3n del a\u00f1o"); }
+            if (Clip(motivo, 400) is not string m) { return Cambio.Mal("Escriba el motivo: queda en la bit\u00e1cora del encargo"); }
+            (e.JncSoloTopeJnc, e.NoReflejadasJncObligan) = reglas.Topes.Criterio;
+            return Cambio.Con($"Opci\u00f3n de sujeci\u00f3n del AG {e.AnioGravable} aplicada. {string.Join("; ", cambios)}. Motivo: {m}");
+        }, ct);
 
     public async Task<PtResult> CambiarLimiteAsync(Guid id, long version, DateOnly? fecha, string? motivo, CancellationToken ct = default)
     {
@@ -388,9 +401,6 @@ public sealed partial class PtEncargosService
 /// <summary>Fecha limite de insumos del cliente: propuesta y validacion. Calculo puro.</summary>
 public static class PtLimite
 {
-    /// <summary>Dias calendario que la firma se reserva para elaborar antes del vencimiento legal.</summary>
-    public const int DiasElaboracion = 40;
-
     public static (DateOnly Fecha, string Porque) Proponer(DateOnly hoy, DateOnly? vence, IEnumerable<DateOnly?> disparos, PtReglas r)
     {
         // Los formularios se le piden al cliente cuando sale el primer flujo; si ya toca, hoy.
@@ -400,13 +410,13 @@ public static class PtLimite
         var porque = $"Propuesta: {r.PlazoInsumos} d\u00edas h\u00e1biles desde {desde} (par\u00e1metro del AG {r.AnioGravable}).";
         if (vence is not DateOnly v) { return (p, porque); }
         var tarde = $"Propuesta: {r.PlazoCorreccion} d\u00edas h\u00e1biles desde {desde}. El encargo ya va tarde frente al vencimiento legal.";
-        var tope = v.AddDays(-DiasElaboracion);
+        var tope = v.AddDays(-r.DiasElaboracion);
         while (!PtCalendario.EsHabil(tope, r.Festivos)) { tope = tope.AddDays(-1); }
         if (p > tope)
         {
             var minimo = PtCalendario.SumarHabiles(base_, r.PlazoCorreccion, r.Festivos);
             (p, porque) = tope > minimo
-                ? (tope, $"Propuesta: el \u00faltimo d\u00eda h\u00e1bil que deja {DiasElaboracion} d\u00edas de elaboraci\u00f3n antes del vencimiento legal; los {r.PlazoInsumos} d\u00edas h\u00e1biles del par\u00e1metro se pasaban.")
+                ? (tope, $"Propuesta: el \u00faltimo d\u00eda h\u00e1bil que deja {r.DiasElaboracion} d\u00edas de elaboraci\u00f3n antes del vencimiento legal; los {r.PlazoInsumos} d\u00edas h\u00e1biles del par\u00e1metro se pasaban.")
                 : (minimo, tarde);
         }
         if (p >= v) { (p, porque) = (v.AddDays(-1) >= hoy ? v.AddDays(-1) : hoy, tarde); }

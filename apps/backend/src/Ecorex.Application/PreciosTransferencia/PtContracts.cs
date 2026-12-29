@@ -38,12 +38,17 @@ public sealed record PtAnioDto(
     PtReaperturaDto? Reapertura,
     IReadOnlyList<PtVencimientoDto> Vencimientos, DateOnly? VencimientoCbc)
 {
+    public PtCriterio Criterio { get; init; }
     public int AnioFestivos => AnioGravable + 1;
     public bool Editable => Estado == PtParametroEstado.Borrador;
     public IEnumerable<string> BloquesSinFecha => Fuentes.Where(f => f.ConsultadaEl is null).Select(f => f.Nombre);
 }
 
 /// <summary>Efecto de los parametros sobre los encargos del ano. Los encargos llegan con el modulo de la firma.</summary>
-public sealed record PtImpactoItemDto(string Encargo, bool Presentado, IReadOnlyList<string> Gana, IReadOnlyList<string> Pierde, DateOnly? VenceAntes, DateOnly? VenceDespues);
+public sealed record PtImpactoItemDto(string Encargo, bool Presentado, IReadOnlyList<string> Gana, IReadOnlyList<string> Pierde, DateOnly? VenceAntes, DateOnly? VenceDespues)
+{
+    /// <summary>Opcion de sujecion nueva que este encargo no toma solo: la aplica el gerente.</summary>
+    public IReadOnlyList<string> PorAplicar { get; init; } = [];
+}
 
 public sealed record PtImpactoDto(int AnioGravable, IReadOnlyList<PtImpactoItemDto> Encargos);

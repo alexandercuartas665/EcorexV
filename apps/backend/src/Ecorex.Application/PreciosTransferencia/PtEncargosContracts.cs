@@ -84,6 +84,10 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
 
     /// <summary>Encargo cerrado cuyo calculo guardado ya no coincide con los parametros vigentes: que seria distinto hoy.</summary>
     public IReadOnlyList<string> CambiosTrasCierre { get; init; } = [];
+    /// <summary>Opciones de sujecion con que se calcula este encargo.</summary>
+    public PtCriterio Criterio { get; init; }
+    /// <summary>Encargo activado con una opcion distinta de la del ano: que cambia y que efecto tendria. Vacio si no hay nada por aplicar.</summary>
+    public IReadOnlyList<string> OpcionPorAplicar { get; init; } = [];
     public IReadOnlyList<string> Incompletos => Tipos.Where(t => t.Incompleta).Select(t => t.Tipo).ToList();
 }
 

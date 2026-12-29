@@ -24,6 +24,66 @@ public sealed class PtSujecionTests
 
     private static PtTipoResultado Tipo(PtSujecionResultado r, string t) => Assert.Single(r.Tipos, x => x.Tipo == t);
 
+    private static PtSujecionResultado Con(bool soloJnc, bool noReflejadas, decimal patrimonio, params PtOperacionCalculo[] ops)
+        => PtSujecion.Calcular(new PtCifras(patrimonio * MM, 1000 * MM, true, PtRolCbc.Notifica, 0, ops), Ag2025 with { Criterio = new(soloJnc, noReflejadas) });
+
+    /// <summary>Pequena: declara solo por JNC. El tipo 30 pasa de 45.000 UVT con Chile; con Bahamas apenas 2.008 UVT.</summary>
+    [Theory]
+    [InlineData(false, 1000, true)]
+    [InlineData(true, 1000, false)]
+    [InlineData(true, 9000, true)] // por tamano: siempre los dos topes
+    public void Opcion5_TopeDeQuienDeclaraSoloPorJnc(bool soloJnc, int patrimonio, bool documenta)
+    {
+        var r = Con(soloJnc, false, patrimonio, new("30", "Chile", 2600 * MM), new("30", "Bahamas", 100 * MM));
+        Assert.True(r.Declaracion.Aplica);
+        Assert.Equal(documenta, r.InformeLocal.Aplica);
+        Assert.Equal(documenta, r.InformeMaestro.Aplica);
+    }
+
+    [Fact]
+    public void Opcion5_LaParteJncSobreSuTopeDocumentaIgual()
+    {
+        Assert.True(Con(true, false, 1000, new PtOperacionCalculo("30", "Bahamas", 600 * MM)).InformeLocal.Aplica);
+        // Prestamo sin principal: solo estorba si es con JNC, porque el resto no cuenta.
+        Assert.Empty(Con(true, false, 1000, new PtOperacionCalculo("36", "Bahamas", MM), new PtOperacionCalculo("42", "Chile", MM)).Incompletos);
+        Assert.Equal(["42"], Con(true, false, 1000, new PtOperacionCalculo("36", "Bahamas", MM), new PtOperacionCalculo("42", "Bahamas", MM)).Incompletos);
+    }
+
+    [Fact]
+    public void Opcion6_LosTipos61A63ConJnc()
+    {
+        Assert.False(Con(false, false, 1000, new PtOperacionCalculo("61", "Bahamas", 900 * MM)).Declaracion.Aplica);
+        Assert.False(Con(false, true, 1000, new PtOperacionCalculo("61", "Chile", 900 * MM)).Declaracion.Aplica); // sin JNC no obligan
+        var r = Con(false, true, 1000, new PtOperacionCalculo("61", "Bahamas", 900 * MM));
+        Assert.True(r.Declaracion.Aplica);
+        Assert.Contains("61 a 63", r.Declaracion.Motivo);
+        Assert.False(r.InformeLocal.Aplica); // se declaran, nunca se documentan
+        Assert.True(Tipo(r, "61").Declara);
+    }
+
+    [Fact]
+    public void Opciones5Y6_SeCombinan()
+    {
+        PtOperacionCalculo[] ops = [new("61", "Bahamas", 10 * MM), new("30", "Chile", 2600 * MM)];
+        Assert.False(Con(false, false, 1000, ops).Declaracion.Aplica);
+        Assert.True(Con(false, true, 1000, ops).InformeLocal.Aplica);  // ahora declara, y el tipo 30 supera el tope general
+        var r = Con(true, true, 1000, ops);
+        Assert.True(r.Declaracion.Aplica);
+        Assert.False(r.InformeLocal.Aplica);
+    }
+
+    [Theory]
+    [InlineData(null, "2026-07-31")]
+    [InlineData(20, "2026-08-20")]
+    public void DiasDeElaboracion_SalenDelAno(int? dias, string limite)
+    {
+        var p = PtCatalogo.CrearBase(Guid.NewGuid(), 2025);
+        p.DiasElaboracion = dias;
+        var (fecha, porque) = PtLimite.Proponer(new DateOnly(2026, 7, 15), new DateOnly(2026, 9, 9), [], PtReglas.De(p));
+        Assert.Equal(DateOnly.Parse(limite, System.Globalization.CultureInfo.InvariantCulture), fecha);
+        Assert.Contains($"{dias ?? 40} d\u00edas de elaboraci\u00f3n", porque);
+    }
+
     [Fact]
     public void Catalogo_Tiene63TiposUnicos()
     {

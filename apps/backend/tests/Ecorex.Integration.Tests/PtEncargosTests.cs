@@ -228,6 +228,67 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
     }
 
     [Fact]
+    public async Task OpcionDeSujecion_ElBorradorLaTomaYElActivadoEsperaAlGerente()
+    {
+        var e = await EscenarioAsync("PTE Opciones");
+        // Declara solo por JNC (tipo 33 con Bahamas) y su tipo 30 con Chile supera el tope general: con los dos topes documenta.
+        PtNuevoEncargo Chico(string nit) => Nuevo(nit) with
+        {
+            Patrimonio = 1000 * MM,
+            Ingresos = 1000 * MM,
+            Vinculados = [new("Socio Chile", "Chile", 5, "CL-1"), new("Demo Trading Ltd.", "Bahamas", 5, "BS-1")],
+            Operaciones = [new("30", 0, 2600 * MM), new("33", 1, 100 * MM)],
+        };
+        async Task<bool> Documenta(Guid x) => (await e.Ficha(x)).Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida;
+        var borrador = await e.CrearAsync(Chico("900123456"));
+        var activo = await e.CrearAsync(Chico("900654321"));
+        var entregado = await e.CrearAsync(Chico("900123451"));
+        await e.ActivarAsync(activo);
+        await e.ActivarAsync(entregado, PtEncargoEstado.Entregado);
+        Assert.True(await Documenta(borrador));
+        Assert.True(await Documenta(activo));
+
+        Assert.True((await e.Par(e.Laura, (s, v) => s.PedirReaperturaAsync(2025, v, "Criterio nuevo"))).Ok);
+        Assert.True((await e.Par(e.Sofia, (s, v) => s.AutorizarReaperturaAsync(2025, v))).Ok);
+        Assert.False((await e.Par(e.Sofia, (s, v) => s.GuardarCriterioAsync(2025, v, new(true, false)))).Ok); // la edita metodologia
+        var g = await e.Par(e.Laura, (s, v) => s.GuardarCriterioAsync(2025, v, new(true, false)));
+        Assert.True(g.Ok, g.Mensaje);
+        Assert.Empty((await e.Ficha(activo)).OpcionPorAplicar); // todavia sin aprobar
+        Assert.True((await e.Par(e.Sofia, (s, v) => s.GuardarFuenteReaperturaAsync(2025, v, "Concepto simulado"))).Ok);
+        var imp = (await e.Parametros(e.Sofia, s => s.VerImpactoAsync(2025)))!.Encargos;
+        Assert.Contains("IL", imp[0].Pierde);
+        Assert.Empty(imp[0].PorAplicar);
+        Assert.Empty(imp[1].Pierde);
+        Assert.Contains(imp[1].PorAplicar, x => x.Contains("tipo 30"));
+        Assert.Empty(imp[2].Pierde);
+        Assert.Empty(imp[2].PorAplicar);
+        var r = await e.Par(e.Sofia, (s, v) => s.AprobarAsync(2025, v));
+        Assert.True(r.Ok, r.Mensaje);
+        var ano = (await e.Parametros(e.Sofia, s => s.ListarAsync())).Single(a => a.AnioGravable == 2025);
+        Assert.Contains(ano.Cambios, c => c.Texto == "Tope de quien declara solo por operaciones con JNC: los dos topes -> solo el tope JNC" && c.Por == "Laura");
+
+        Assert.False(await Documenta(borrador));
+        Assert.True(await Documenta(activo));
+        Assert.True(await Documenta(entregado));
+        Assert.Empty((await e.Ficha(entregado)).OpcionPorAplicar);
+        Assert.Empty((await e.Ficha(entregado)).CambiosTrasCierre);
+
+        // Recalcular no la aplica: hace falta el gerente, con motivo.
+        Assert.True((await e.Ger(activo, (s, v) => s.RecalcularAsync(activo, v))).Ok);
+        Assert.True(await Documenta(activo));
+        Assert.Contains("gerente", (await e.Doc(activo, (s, v) => s.AplicarOpcionAsync(activo, v, "x"))).Mensaje);
+        Assert.Contains("motivo", (await e.Ger(activo, (s, v) => s.AplicarOpcionAsync(activo, v, " "))).Mensaje);
+        Assert.Contains("borrador", (await e.Ger(borrador, (s, v) => s.AplicarOpcionAsync(borrador, v, "x"))).Mensaje);
+        Assert.False((await e.Ger(entregado, (s, v) => s.AplicarOpcionAsync(entregado, v, "x"))).Ok);
+        var ok = await e.Ger(activo, (s, v) => s.AplicarOpcionAsync(activo, v, "Se adopta el criterio del a\u00f1o"));
+        Assert.True(ok.Ok, ok.Mensaje);
+        var f = await e.Ficha(activo);
+        Assert.False(f.Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida);
+        Assert.Empty(f.OpcionPorAplicar);
+        Assert.Contains(f.Bitacora, b => b.Texto.Contains("Motivo: Se adopta el criterio"));
+    }
+
+    [Fact]
     public async Task NVE01_LaReaperturaMuestraImpactoYRecalculaAlAprobar()
     {
         var e = await EscenarioAsync("PTE NVE01");

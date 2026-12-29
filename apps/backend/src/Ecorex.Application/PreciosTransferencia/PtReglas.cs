@@ -45,7 +45,10 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
 {
     public static PtReglas De(PtParametroAnio p) => new(p.AnioGravable, p.Estado == PtParametroEstado.Aprobado,
         new PtTopes(p.Uvt, p.TopePatrimonio, p.TopeIngresos, p.TopeTipoOperacion, p.TopeJnc, p.TopeCbc,
-            p.Jurisdicciones.Select(j => j.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase)),
+            p.Jurisdicciones.Select(j => j.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase))
+        {
+            Criterio = new(p.JncSoloTopeJnc ?? false, p.NoReflejadasJncObligan ?? false),
+        },
         p.Festivos.Select(f => f.Fecha).ToHashSet(), p.MesVencimiento, p.DiaHabilInicial, p.DiaHabilCbc,
         p.Fuentes.FirstOrDefault(f => f.Bloque == PtBloque.Uvt)?.Fuente ?? string.Empty,
         p.Fuentes.FirstOrDefault(f => f.Bloque == PtBloque.Topes)?.Fuente ?? string.Empty)
@@ -53,6 +56,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         Recordatorios = p.Recordatorios.Split(',').Select(x => int.TryParse(x, out var n) ? n : -1).Where(n => n >= 0).Distinct().OrderDescending().ToList(),
         PlazoInsumos = p.PlazoInsumos,
         PlazoCorreccion = p.PlazoCorreccion,
+        DiasElaboracion = p.DiasElaboracion ?? PtCatalogo.DiasElaboracionBase,
     };
 
     /// <summary>Dias antes del vencimiento en que se avisa (RN-PT-24), de mayor a menor.</summary>
@@ -60,6 +64,14 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     /// <summary>Dias habiles que tiene el cliente para entregar sus insumos.</summary>
     public int PlazoInsumos { get; init; }
     public int PlazoCorreccion { get; init; }
+    /// <summary>Dias calendario que la firma se reserva para elaborar antes del vencimiento legal.</summary>
+    public int DiasElaboracion { get; init; } = PtCatalogo.DiasElaboracionBase;
+
+    /// <summary>
+    /// Topes para calcular un encargo: el borrador usa la opcion del ano; el activado conserva la suya hasta que el gerente aplique la nueva.
+    /// </summary>
+    public PtTopes TopesDe(PtEncargo e) => e.Estado == PtEncargoEstado.Borrador ? Topes
+        : Topes with { Criterio = new(e.JncSoloTopeJnc ?? false, e.NoReflejadasJncObligan ?? false) };
 
     /// <summary>RN-PT-23: tres dias habiles antes de vencer se verifican el RUT y el instrumento de firma.</summary>
     public DateOnly HitoRut(DateOnly vence) => PtCalendario.SumarHabiles(vence, -3, Festivos);
@@ -145,7 +157,7 @@ public static class PtRecalculo
     public static IReadOnlyList<string> Aplicar(IApplicationDbContext db, PtEncargo e, string nit, PtReglas reglas, DateTimeOffset ahora)
     {
         var nuevo = e.CalculadoEn is null;
-        var r = PtSujecion.Calcular(Cifras(e), reglas.Topes);
+        var r = PtSujecion.Calcular(Cifras(e), reglas.TopesDe(e));
         var log = new List<string>();
         foreach (var o in PtObligaciones.Todas)
         {
@@ -208,6 +220,28 @@ public static class PtRecalculo
         e.TiposDocumentados = string.Join(",", tipos);
         e.CalculadoEn = ahora;
         return log;
+    }
+
+    /// <summary>
+    /// Que cambiaria en un encargo activado si tomara la opcion de sujecion del ano. Vacio si ya la tiene, si esta en borrador (la toma
+    /// solo) o si ya se entrego (no se mueve).
+    /// </summary>
+    public static IReadOnlyList<string> OpcionPorAplicar(PtEncargo e, PtReglas reglas)
+    {
+        if (e.Estado == PtEncargoEstado.Borrador || PtEncargoTextos.SoloLectura(e.Estado)) { return []; }
+        var suya = reglas.TopesDe(e);
+        var cambios = suya.Criterio.Frente(reglas.Topes.Criterio).ToList();
+        if (cambios.Count == 0) { return []; }
+        var cifras = Cifras(e);
+        var (hoy, luego) = (PtSujecion.Calcular(cifras, suya), PtSujecion.Calcular(cifras, reglas.Topes));
+        var efecto = PtObligaciones.Todas.Where(o => hoy.De(o).Aplica != luego.De(o).Aplica)
+            .Select(o => $"{PtObligaciones.Nombre(o)}: {(luego.De(o).Aplica ? "la exigir\u00eda la ley" : "la ley ya no la exigir\u00eda")}").ToList();
+        var (docHoy, docLuego) = (Documentan(hoy), Documentan(luego));
+        if (docLuego.Except(docHoy).ToList() is { Count: > 0 } entran) { efecto.Add($"Pasar\u00eda a documentarse el tipo {string.Join(", ", entran)}"); }
+        if (docHoy.Except(docLuego).ToList() is { Count: > 0 } salen) { efecto.Add($"Dejar\u00eda de documentarse el tipo {string.Join(", ", salen)}"); }
+        return [.. cambios, .. efecto.DefaultIfEmpty("No cambia las obligaciones ni los tipos que se documentan")];
+
+        static List<string> Documentan(PtSujecionResultado r) => r.Tipos.Where(t => t.Documenta).Select(t => t.Tipo).ToList();
     }
 
     /// <summary>Carga encargos rastreados con su detalle, una consulta por tabla (varios Include multiplicarian las filas).</summary>

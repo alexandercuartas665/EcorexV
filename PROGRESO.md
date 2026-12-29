@@ -13,6 +13,11 @@
 - La opcion de sujecion del ano la aplican el gerente o el socio; el intento de otro rol se rechaza y queda en la bitacora.
 - En el expediente, la firma ve "Versiones intermedias no enviadas" cuando el numero de version salta.
 - **Integracion a main en espera** hasta la validacion en pantalla de la coordinacion.
+- **Primera pasada de validacion**, nueve correcciones: marca PROPUESTA repetida en el F5; un formulario sin tocar marca 0 % (el F4 sin
+  prestamos daba 100 %); sin notas internas en lo que lee el cliente; el nombre de la compania sale a todas las personas del portal; los
+  avisos del portal usan el reloj del modulo; el envio incompleto dice cuantos riesgos faltan; titulo de la pestana; hora en la bitacora;
+  "Parametros del ano gravable" con tildes en el menu. La miga de pan esta en MainLayout: queda pedida a ECOREX.desarrollo.
+- **Verificar con asesor**: en que casos exige el art. 118-1 ET la certificacion de la entidad acreedora (F4, bloque 10).
 - **Migracion** `AddPtSuplencias` (PostgreSQL y SQL Server): una tabla nueva, `pt_suplencias`.
 - **Pruebas**: 82 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.
 

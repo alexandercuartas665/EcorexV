@@ -8,8 +8,7 @@
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 @inject IServiceScopeFactory ScopeFactory
 @inject IAuthorizationService AuthZ
-
-<PageTitle>Par&aacute;metros - Precios de Transferencia</PageTitle>
+@inject IJSRuntime Js
 
 <div class="pt" id="tab-params">
     <div class="module-head">
@@ -320,6 +319,9 @@
     private int _rev;
 
     private bool EsMetodologia => _canEdit && _yo?.Rol == PtRol.Metodologia;
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+        => firstRender ? PtPagina.TitularAsync(Js, "Par\u00e1metros") : Task.CompletedTask;
 
     protected override async Task OnInitializedAsync()
     {

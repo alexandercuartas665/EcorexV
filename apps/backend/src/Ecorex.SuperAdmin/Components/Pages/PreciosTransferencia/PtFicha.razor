@@ -219,7 +219,7 @@
                                 <div class="tl" id="f-bit">
                                     @foreach (var b in f.Bitacora)
                                     {
-                                        <div class="tl-it"><span class="tl-dot"></span><div class="tl-h"><b>@b.Por</b>@if (b.Rol is PtRol r) { <span class="pill t-slate">@Rol(r)</span> }<span class="sp"></span><span class="muted">@PtFmt.Fecha(b.Fecha)</span></div><div class="tl-d">@b.Texto</div></div>
+                                        <div class="tl-it"><span class="tl-dot"></span><div class="tl-h"><b>@b.Por</b>@if (b.Rol is PtRol r) { <span class="pill t-slate">@Rol(r)</span> }<span class="sp"></span><span class="muted">@PtFmt.FechaHora(b.Fecha)</span></div><div class="tl-d">@b.Texto</div></div>
                                     }
                                 </div>
                                 break;

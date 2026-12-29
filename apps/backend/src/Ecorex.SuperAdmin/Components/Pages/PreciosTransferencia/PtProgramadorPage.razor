@@ -8,8 +8,6 @@
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 @using Ecorex.SuperAdmin.Components.Shared.Grid
 
-<PageTitle>Programador - Precios de Transferencia</PageTitle>
-
 <div class="pt" id="tab-prog">
     <div class="module-head">
         <div>
@@ -58,6 +56,7 @@
     private bool _cargado, _instalado, _busy;
 
     protected override string Ruta => "pt-programador";
+    protected override string Titulo => "Programador";
     private bool Gestiona => CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio;
     private bool Instala => CanEdit && (Yo?.PuedeAsignarRoles == true || Yo?.Rol == PtRol.Socio);
     private IReadOnlyList<PtProgramaRowDto> Visibles => _kpis.FirstOrDefault(k => k.Clave == _kpi) is { } k ? _filas.Where(k.Filtro).ToList() : _filas;

@@ -3357,8 +3357,12 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
     /// Seccion "Precios de Transferencia" (ADR-0264) SOLO en la empresa indicada: el modulo se activa empresa por empresa,
     /// no viene en el arbol canonico. Idempotente.
     /// </summary>
-    public Task EnsurePreciosTransferenciaMenuAsync(Guid tenantId, CancellationToken cancellationToken = default)
-        => EnsureMenuSectionAsync("pt-sec", "Precios de Transferencia", "briefcase",
+    public async Task EnsurePreciosTransferenciaMenuAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        // Quien activo el modulo antes tiene el nombre sin tildes. Un nombre que la empresa haya cambiado no se toca.
+        await _db.MenuNodes.IgnoreQueryFilters().Where(n => n.TenantId == tenantId && n.Route == "pt-parametros" && n.Name == "Parametros del ano gravable")
+            .ExecuteUpdateAsync(s => s.SetProperty(n => n.Name, PtParametrosMenu), cancellationToken);
+        await EnsureMenuSectionAsync("pt-sec", "Precios de Transferencia", "briefcase",
         [
             ("Encargos", "pt-encargos"),
             ("Clientes de precios de transferencia", "pt-clientes"),
@@ -3366,8 +3370,12 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Calendario de vencimientos", "pt-calendario"),
             ("Cartera de encargos", "pt-cartera"),
             ("Equipo y suplencias", "pt-equipo"),
-            ("Parametros del ano gravable", "pt-parametros"),
+            (PtParametrosMenu, "pt-parametros"),
         ], cancellationToken, tenantId);
+    }
+
+    private const string PtParametrosMenu = "Par\u00e1metros del a\u00f1o gravable";
+
 
     private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken, Guid? soloTenant = null)
     {

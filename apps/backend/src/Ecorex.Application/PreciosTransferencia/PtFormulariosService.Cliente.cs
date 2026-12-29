@@ -218,7 +218,7 @@ public sealed partial class PtFormulariosService
         if (!s.Q.Diligencia(encargoId, k)) { return PtResult.Mal(await BloqueoAsync(s, $"enviar el {k}, asignado a otra persona de su empresa", SinAsignar(s), ct)); }
         if (s.F.Estado == PtFormEstado.Enviado) { return PtResult.Bien($"El {k} ya fue enviado"); }
         if (!PuedeEscribir(s.E, s.F, s.Q)) { return PtResult.Mal($"El {k} est\u00e1 {EstadoTxt(s.F)}: no se puede enviar"); }
-        if (s.F.Errores() is { Count: > 0 } mal) { return PtResult.Mal($"No se puede enviar: {mal.Count} campo(s) con error"); }
+        if (s.F.Errores() is { Count: > 0 } mal) { return PtResult.Mal(PtFormReglas.NoSePuedeEnviar(s.F.Def, s.F.Datos(), mal)); }
         if (!veraz) { return PtResult.Mal("Marque la declaraci\u00f3n de veracidad para enviar"); }
 
         var ahora = reloj.Ahora();

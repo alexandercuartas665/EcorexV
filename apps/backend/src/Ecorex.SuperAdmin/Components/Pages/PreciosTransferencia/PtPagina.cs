@@ -2,6 +2,7 @@ using Ecorex.Application.PreciosTransferencia;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.JSInterop;
 
 namespace Ecorex.SuperAdmin.Components.Pages.PreciosTransferencia;
 
@@ -11,6 +12,7 @@ public abstract class PtPagina : ComponentBase
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
     [Inject] private IServiceScopeFactory ScopeFactory { get; set; } = default!;
     [Inject] private IAuthorizationService AuthZ { get; set; } = default!;
+    [Inject] private IJSRuntime Js { get; set; } = default!;
 
     protected PtRunner Runner { get; private set; } = default!;
     protected PtYoDto? Yo { get; private set; }
@@ -21,7 +23,19 @@ public abstract class PtPagina : ComponentBase
     /// <summary>Clave de menu de la pagina, para el permiso de edicion.</summary>
     protected abstract string Ruta { get; }
 
+    /// <summary>Titulo de la pestana. PageTitle no llega: la pagina no se prerenderiza y el HeadOutlet de la app es estatico.</summary>
+    protected abstract string Titulo { get; }
+
     protected abstract Task CargarAsync();
+
+    protected override Task OnAfterRenderAsync(bool firstRender) => firstRender ? TitularAsync(Js, Titulo) : Task.CompletedTask;
+
+    internal static async Task TitularAsync(IJSRuntime js, string titulo)
+    {
+        try { await js.SetValueAsync("document.title", $"{titulo} - Precios de Transferencia"); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+    }
 
     protected override async Task OnInitializedAsync()
     {

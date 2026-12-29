@@ -24,6 +24,7 @@ public sealed partial class PtEncargosTests_Postgres
         var x = Assert.Single(p.Encargos);
         Assert.Equal((id, false, e.Hoy), (x.Insumos.EncargoId, x.Cerrado, p.Hoy));
         Assert.Empty(p.Avisos); // se activo antes de darle acceso
+        Assert.All(x.Insumos.Formularios.Where(f => f.Estado == PtFormEstado.Pendiente), f => Assert.Equal(0, f.Avance)); // tampoco el F4 sin prestamos
         Assert.Equal(new DateOnly(2026, 9, 9), x.Proxima!.Vence);
         Assert.Contains(p.Eventos, v => v.Fecha == new DateOnly(2026, 9, 9) && v.Texto.StartsWith("Vence: ") && v.Tono == PtPortalTono.Azul);
         Assert.Contains(p.Eventos, v => v.Tono == PtPortalTono.Ambar && v.Fecha == x.Solicitud);
@@ -177,6 +178,7 @@ public sealed partial class PtEncargosTests_Postgres
         var p = await e.Form(mario, s => s.PortalAsync());
         var a = Assert.Single(p.Avisos);
         Assert.Equal((false, id, (PtForm?)PtForm.F1), (a.Leido, a.EncargoId, a.Formulario));
+        Assert.Equal(e.Hoy, DateOnly.FromDateTime(a.Fecha.UtcDateTime)); // el reloj del modulo, no el del equipo
         Assert.Contains("1.800", p.Encargos[0].Insumos.Formularios.Single(f => f.Clave == PtForm.F1).Devolucion);
         // Paula no diligencia el F1: ni aviso ni observacion.
         p = await e.Form(paula, s => s.PortalAsync());

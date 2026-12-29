@@ -63,10 +63,15 @@ public sealed partial class PtFormulariosService
     private async Task<IReadOnlyList<PtPortalAvisoDto>> AvisosPortalAsync(IReadOnlyCollection<Guid> encargos, CancellationToken ct)
     {
         var filas = await MisAvisos().AsNoTracking().OrderByDescending(n => n.CreatedAt).Take(50).ToListAsync(ct);
+        // La fecha es la del reloj del modulo, que guarda el correo hermano: se crean juntos y comparten el sello de auditoria.
+        var desde = filas.Count == 0 ? default : filas[^1].CreatedAt;
+        var yo = filas.Select(n => n.RecipientTenantUserId).Distinct().ToList();
+        var fechas = (await db.PtCorreos.AsNoTracking().Where(c => yo.Contains(c.TenantUserId) && c.CreatedAt >= desde).Select(c => new { c.TenantUserId, c.Ruta, c.CreatedAt, c.Fecha }).ToListAsync(ct))
+            .ToLookup(c => (c.TenantUserId, c.Ruta, c.CreatedAt), c => c.Fecha);
         return filas.Select(n =>
         {
             var q = n.LinkRoute![(PtAvisosCliente.RutaPortal.Length + 1)..].Split('&').Select(p => p.Split('=', 2)).Where(p => p.Length == 2).ToDictionary(p => p[0], p => p[1]);
-            return new PtPortalAvisoDto(n.Id, n.Title, n.Body, n.CreatedAt, n.IsRead, Guid.TryParse(q.GetValueOrDefault("id"), out var id) ? id : Guid.Empty,
+            return new PtPortalAvisoDto(n.Id, n.Title, n.Body, fechas[(n.RecipientTenantUserId, n.LinkRoute!, n.CreatedAt)].DefaultIfEmpty(n.CreatedAt).First(), n.IsRead, Guid.TryParse(q.GetValueOrDefault("id"), out var id) ? id : Guid.Empty,
                 Enum.TryParse<PtForm>(q.GetValueOrDefault("f"), out var k) ? k : null);
         }).Where(a => encargos.Contains(a.EncargoId)).ToList();
     }

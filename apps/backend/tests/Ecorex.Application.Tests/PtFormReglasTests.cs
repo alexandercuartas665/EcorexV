@@ -61,6 +61,16 @@ public sealed class PtFormReglasTests
         d["matriz"] = new JsonObject { ["MER1"] = new JsonObject { ["aplica"] = PtFormCatalogo.Si, ["prob"] = "3", ["imp"] = "2" } };
         Assert.Equal(3, Avance()); // la regla anterior daba 100
         Assert.Contains("39 de 40", Errores(PtForm.F2, d)["matriz"]);
+        Assert.Contains("Faltan 39 riesgos por responder", PtFormReglas.NoSePuedeEnviar(def, d, Errores(PtForm.F2, d)));
+    }
+
+    /// <summary>Las notas internas entre corchetes no van en lo que lee el cliente.</summary>
+    [Fact]
+    public void Catalogo_SinNotasInternas()
+    {
+        var textos = Enum.GetValues<PtForm>().Select(PtFormCatalogo.De).SelectMany(f => new[] { f.Titulo, f.Descripcion }
+            .Concat(f.Secciones.Select(s => s.Nombre)).Concat(f.Campos.SelectMany(c => new[] { c.Nombre, c.Ayuda }))).OfType<string>();
+        Assert.DoesNotContain(textos, t => t.Contains('[') || t.Contains("PROPUESTA") || t.Contains("requerimiento"));
     }
 
     [Theory]

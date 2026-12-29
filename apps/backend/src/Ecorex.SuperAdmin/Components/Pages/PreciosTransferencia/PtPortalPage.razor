@@ -8,8 +8,6 @@
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 
-<PageTitle>Mi expediente - Precios de Transferencia</PageTitle>
-
 <div class="pt" id="pt-portal">
     @if (_abierto is { } ab)
     {
@@ -43,6 +41,7 @@
     private static readonly (string K, string Nombre, string Icono)[] Menu = [(Inicio, "Mis encargos", "form"), (Entregables, "Entregables", "download"), (Calendario, "Calendario", "calendar")];
 
     protected override string Ruta => "pt-portal";
+    protected override string Titulo => "Mi expediente";
 
     [SupplyParameterFromQuery(Name = "id")] public Guid? Id { get; set; }
     [SupplyParameterFromQuery(Name = "f")] public string? F { get; set; }
@@ -61,8 +60,8 @@
 
     private async Task RecargarAsync() => _p = await Runner.Form(s => s.PortalAsync());
 
-    /// <summary>De que empresa es, solo si la persona ve varias.</summary>
-    private RenderFragment Empresa(PtPortalEncargoDto e) => @<text>@if (_p!.VariasEmpresas) { <span class="chip">@MttoSvg.I("building")@e.Insumos.Cliente</span> }</text>;
+    /// <summary>De que empresa es: sale siempre, para que nadie dude de quien es el encargo.</summary>
+    private RenderFragment Empresa(PtPortalEncargoDto e) => @<span class="chip">@MttoSvg.I("building")@e.Insumos.Cliente</span>;
 
     private void Ir(string v) => (_v, Aviso, _mirar) = (v, null, null);
     private void VerEncargo(Guid id) { Ir(Inicio); _mirar = id; }

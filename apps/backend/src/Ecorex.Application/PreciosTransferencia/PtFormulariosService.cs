@@ -150,7 +150,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
     private PtFormItemDto Item(PtEncargo e, PtFormVivo f, Quien q, PtReglas? r)
     {
         var limite = PtSemaforo.Limite(e.Estado, e.LimiteInsumos, f.Estado, f.Fila?.CorreccionDesde, r);
-        var avance = f.Estado switch { PtFormEstado.Aceptado => 100, PtFormEstado.NoAplica => 0, _ => f.AvanceBorrador ?? PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas) };
+        var avance = f.Estado switch { PtFormEstado.Aceptado => 100, PtFormEstado.NoAplica or PtFormEstado.Pendiente => 0, _ => f.AvanceBorrador ?? PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas) };
         return new PtFormItemDto(f.Clave, f.Def.Codigo, f.Def.Titulo, f.Def.Descripcion, f.Def.Propuesta, f.Estado, f.MotivoNoAplica, avance, f.Brechas.Count(),
             f.Estado == PtFormEstado.Aceptado && f.Errores().Count > 0, f.Estado is PtFormEstado.Enviado or PtFormEstado.Aceptado or PtFormEstado.NoAplica || !q.Abre(e.Id, f.Clave) ? null : f.Fila?.UltimaDevolucion, limite,
             limite is DateOnly v ? Math.Max(0, reloj.Hoy().DayNumber - v.DayNumber) : 0, !q.EsCliente || q.Diligencia(e.Id, f.Clave), f.Fila?.Version ?? 0)

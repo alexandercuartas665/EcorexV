@@ -188,6 +188,22 @@ public static partial class PtFormReglas
         return r;
     }
 
+    /// <summary>Por que no se puede enviar, con lo que falta. La matriz de riesgos es un solo campo: se cuentan sus riesgos.</summary>
+    public static string NoSePuedeEnviar(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, string> errores)
+    {
+        var partes = new List<string>();
+        var campos = errores.Keys.Select(k => def.Campo(k)).OfType<PtCampo>().ToList();
+        if (campos.Any(c => c.Tipo == PtCampoTipo.Matriz))
+        {
+            var r = Resumen(d);
+            if (r.SinResponder > 0) { partes.Add($"{(r.SinResponder == 1 ? "Falta 1 riesgo" : $"Faltan {r.SinResponder} riesgos")} por responder: marque S\u00ed o No en cada uno"); }
+            if (r.Incompletos > 0) { partes.Add($"{(r.Incompletos == 1 ? "Hay 1 riesgo marcado" : $"Hay {r.Incompletos} riesgos marcados")} \"S\u00ed\" sin probabilidad o impacto"); }
+        }
+        var otros = campos.Where(c => c.Tipo != PtCampoTipo.Matriz).ToList();
+        if (otros.Count > 0) { partes.Add($"{(otros.Count == 1 ? "Hay 1 campo" : $"Hay {otros.Count} campos")} por completar o corregir: {string.Join(", ", otros.Take(3).Select(c => c.Nombre))}{(otros.Count > 3 ? "\u2026" : "")}"); }
+        return $"No se puede enviar. {string.Join(". ", partes)}";
+    }
+
     private static string? Error(PtFormDef def, JsonObject d, PtCampo c, IReadOnlyDictionary<string, PtBrechaEstado> brechas)
     {
         if (c.Tipo == PtCampoTipo.Matriz)

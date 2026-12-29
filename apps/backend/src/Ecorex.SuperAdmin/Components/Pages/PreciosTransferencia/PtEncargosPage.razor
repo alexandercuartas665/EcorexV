@@ -9,8 +9,6 @@
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 @using Ecorex.SuperAdmin.Components.Shared.Grid
 
-<PageTitle>Encargos - Precios de Transferencia</PageTitle>
-
 <div class="pt" id="tab-encargos">
     <div class="module-head">
         <div>
@@ -76,6 +74,7 @@
     private Guid? _ficha;
 
     protected override string Ruta => "pt-encargos";
+    protected override string Titulo => "Encargos";
     private bool PuedeCrear => CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio;
 
     private IReadOnlyList<PtEncargoRowDto> Visibles => _kpis.FirstOrDefault(k => k.Clave == _kpi) is { } k ? _filas.Where(k.Filtro).ToList() : _filas;

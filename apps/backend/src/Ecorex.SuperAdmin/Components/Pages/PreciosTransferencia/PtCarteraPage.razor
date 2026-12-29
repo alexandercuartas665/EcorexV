@@ -7,8 +7,6 @@
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 
-<PageTitle>Cartera - Precios de Transferencia</PageTitle>
-
 <div class="pt" id="tab-cartera">
     <div class="module-head">
         <div>
@@ -65,6 +63,7 @@
     private bool _cargado;
 
     protected override string Ruta => "pt-cartera";
+    protected override string Titulo => "Cartera";
 
     protected override async Task CargarAsync()
     {

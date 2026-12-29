@@ -45,7 +45,7 @@ public sealed partial class PtEncargosTests_Postgres
         var f1 = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.F1)))!;
         Assert.Equal(PtFormEstado.EnDiligenciamiento, f1.Item.Estado);
         Assert.Equal("Manufactura", PtFormReglas.Texto(f1.Datos, "negocio"));
-        Assert.Contains("campo(s) con error", (await e.Form(mario, s => s.EnviarAsync(id, PtForm.F1, g.Version, true))).Mensaje);
+        Assert.Contains("por completar o corregir", (await e.Form(mario, s => s.EnviarAsync(id, PtForm.F1, g.Version, true))).Mensaje);
 
         await LlenarAsync(e, id, PtForm.F1, mario);
         var v = await VersionAsync(e, id, PtForm.F1);

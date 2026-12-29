@@ -56,13 +56,16 @@ public static class PtFmt
 {
     public static string Fecha(DateOnly? d) => d is DateOnly x ? x.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture) : "\u2014";
 
-    public static string Fecha(DateTimeOffset? d)
+    public static string Fecha(DateTimeOffset? d) => Local(d, "dd/MM/yyyy");
+    public static string FechaHora(DateTimeOffset? d) => Local(d, "dd/MM/yyyy HH:mm");
+
+    private static string Local(DateTimeOffset? d, string formato)
     {
         if (d is not DateTimeOffset x) { return "\u2014"; }
         DateTimeOffset local;
         try { local = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(x, "America/Bogota"); }
         catch (TimeZoneNotFoundException) { local = x.ToOffset(TimeSpan.FromHours(-5)); }
-        return local.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+        return local.ToString(formato, CultureInfo.InvariantCulture);
     }
 
     private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");

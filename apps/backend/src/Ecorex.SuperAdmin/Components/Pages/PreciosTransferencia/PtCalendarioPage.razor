@@ -7,8 +7,6 @@
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 
-<PageTitle>Calendario - Precios de Transferencia</PageTitle>
-
 <div class="pt" id="tab-plan">
     <div class="module-head">
         <div>
@@ -61,6 +59,7 @@
     private bool _cargado;
 
     protected override string Ruta => "pt-calendario";
+    protected override string Titulo => "Calendario";
     /// <summary>Lunes de la primera semana que se ve.</summary>
     private DateOnly Inicio => _mes.AddDays(-(((int)_mes.DayOfWeek + 6) % 7));
     private string Mes { get { var t = _mes.ToString("MMMM yyyy", Co); return char.ToUpper(t[0], Co) + t[1..]; } }

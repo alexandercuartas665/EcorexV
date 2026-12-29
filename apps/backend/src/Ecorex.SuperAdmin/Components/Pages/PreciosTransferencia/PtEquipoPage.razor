@@ -7,8 +7,6 @@
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
 
-<PageTitle>Equipo y suplencias - Precios de Transferencia</PageTitle>
-
 <div class="pt" id="tab-equipo">
     <div class="module-head">
         <div>
@@ -76,6 +74,7 @@
     private DateOnly? _desde, _hasta;
 
     protected override string Ruta => "pt-equipo";
+    protected override string Titulo => "Equipo y suplencias";
     private bool EsSocio => CanEdit && Yo?.Rol == PtRol.Socio;
     private IReadOnlyList<PtIntegranteDto> Otros => _e is null ? [] : _e.Personas.Where(p => p.Rol == PtRol.Socio && p.TenantUserId != _e.MiId).ToList();
 

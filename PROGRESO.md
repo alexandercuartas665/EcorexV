@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.conciliacion: los 65 casos de la maqueta otra vez en el modulo real (ADR-0263)
+
+- **Regrabados y repetidos** con el codigo actual (PostgreSQL, una empresa por caso): la maqueta cumple 65 de 65; en el modulo
+  60 iguales, 3 de pantalla, nv-a01 distinto a proposito y nv-f04 no aplica. 266 comparaciones, ninguna diferencia nueva.
+  Paridad del motor y pruebas de conciliacion: 28 de 28, con las fotos de Bogota, Davivienda y Bancolombia.
+- **En pantalla** (v1, h7, h10): indicadores, filtro con condiciones, orden, grupos, columnas fijas y ocultas, nota y color.
+  La parrilla comun sigue sin renombrar columnas ni cerrar grupos. No se repitieron Excel, filtros guardados ni campo nuevo.
+- Los grabadores quedaron fuera del repo, en `Conciliacion-Bancaria/herramientas/paridad-modulo`.
+- **Siguiente**: prueba del usuario, validacion del contador y poner la rama al dia con la principal. Sin integrar ni desplegar.
+
 ## 2026-12-27 - ECOREX.conciliacion: abril completo en pantalla y correccion del reparto (ADR-0263)
 
 - **Abril simulado de punta a punta** (CB-0005, archivos ficticios 9, 10 y 11): partida de marzo que se cobra, nomina en un

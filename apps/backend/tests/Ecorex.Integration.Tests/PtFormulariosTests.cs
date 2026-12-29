@@ -131,7 +131,17 @@ public sealed partial class PtEncargosTests_Postgres
         async Task<bool> Baja(Escenario x, Usuario p) => await x.Form(p, s => s.ArchivoAsync(a.Id)) is not null;
         var f = (await e.Form(mario, s => s.ArchivoAsync(a.Id)))!;
         Assert.Equal(("contrato.pdf", "application/pdf"), (f.FileName, f.ContentType));
-        Assert.True(await Baja(e, e.Diego));     // la firma, con rol en el modulo
+        Assert.False(await Baja(e, e.Diego));    // la firma no abre lo que el cliente aun no envia
+        await LlenarAsync(e, id, PtForm.MAT, mario);
+        var v = await VersionAsync(e, id, PtForm.MAT);
+        var otra = await e.Form(mario, s => s.AdjuntarAsync(id, PtForm.MAT, v, "contratos", "contrato.pdf", new MemoryStream([1, 2, 3])));
+        Assert.False(await Baja(e, e.Diego));
+        var deAntes = a;
+        a = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["contratos"];
+        var enviado = await e.Form(mario, s => s.EnviarAsync(id, PtForm.MAT, otra.Version, true));
+        Assert.True(enviado.Ok, enviado.Mensaje);
+        Assert.True(await Baja(e, e.Diego));     // enviado: la firma, con rol en el modulo
+        Assert.Null(await e.Form(e.Diego, s => s.ArchivoAsync(deAntes.Id))); // el que cambio antes de enviar
         Assert.False(await Baja(e, vecino));     // otro cliente de la misma firma que conoce el id
         Assert.False(await Baja(e, externa));    // mismo encargo, formulario que no le asignaron
         var ajena = await EscenarioAsync("PTG Descarga ajena");
@@ -166,6 +176,75 @@ public sealed partial class PtEncargosTests_Postgres
         await using var ctx = _fixture.CreateContext(e.Tenant);
         Assert.False(await ctx.PtArchivos.AnyAsync(x => x.EncargoId == otro));
         Assert.False(await ctx.PtFormularios.AnyAsync(x => x.EncargoId == otro && x.GuardadoEn != null));
+    }
+
+    /// <summary>Decision del usuario: de un borrador la firma ve el avance y la fecha; el contenido, cuando llega.</summary>
+    [Fact]
+    public async Task LaFirmaSoloVeLoQueElClienteEnvia()
+    {
+        var (e, id) = await ActivoAsync("PTG Borradores");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        async Task<PtFormularioDto> Ve(Usuario u, PtForm k) => (await e.Form(u, s => s.AbrirAsync(id, k)))!;
+        async Task<string> Todo(Usuario u) => System.Text.Json.JsonSerializer.Serialize(new { F = await Ve(u, PtForm.F3), I = await e.Form(u, s => s.InsumosAsync(id)), B = (await e.Ficha(id)).Bitacora });
+
+        // Nunca enviado: ni un dato, en ningun lado, para ningun rol de la firma.
+        var g = await e.Form(mario, s => s.GuardarAsync(id, PtForm.F3, 0, "mercado", "SECRETO-1"));
+        Assert.True(g.Ok, g.Mensaje);
+        foreach (var u in new[] { e.Diego, e.Gerente, e.Sofia }) { Assert.DoesNotContain("SECRETO", await Todo(u)); }
+        var f = await Ve(e.Diego, PtForm.F3);
+        Assert.Equal((0, PtFormEstado.EnDiligenciamiento), (f.Item.NumeroConocida, f.Item.Estado));
+        Assert.Equal((await Ve(mario, PtForm.F3)).Item.Avance, f.Item.Avance); // el avance si es el real
+        Assert.NotNull(f.Item.GuardadoEn);
+        Assert.Equal("SECRETO-1", PtFormReglas.Texto((await Ve(mario, PtForm.F3)).Datos, "mercado"));
+
+        await EnviarAsync(e, id, PtForm.F3, mario);
+        var enviado = PtFormReglas.Texto((await Ve(e.Diego, PtForm.F3)).Datos, "mercado");
+        Assert.NotEqual("", enviado);
+        Assert.Null((await Ve(e.Diego, PtForm.F3)).Item.NumeroConocida);
+
+        // Devuelto y en correccion: la firma sigue viendo lo ultimo que recibio, sin la respuesta a medio escribir.
+        Assert.True((await Firma(e, id, PtForm.F3, e.Diego, (s, v) => s.ObservarAsync(id, PtForm.F3, v, "mercado", "Falta la fuente"))).Ok);
+        Assert.True((await Firma(e, id, PtForm.F3, e.Diego, (s, v) => s.DevolverAsync(id, PtForm.F3, v, null))).Ok);
+        var v0 = await VersionAsync(e, id, PtForm.F3);
+        g = await e.Form(mario, s => s.GuardarAsync(id, PtForm.F3, v0, "mercado", "SECRETO-2"));
+        g = await e.Form(mario, s => s.ResponderAsync(id, PtForm.F3, g.Version, "mercado", "SECRETO-3"));
+        Assert.True(g.Ok, g.Mensaje);
+        Assert.DoesNotContain("SECRETO", await Todo(e.Gerente));
+        f = await Ve(e.Diego, PtForm.F3);
+        Assert.Equal((1, enviado, PtObservacionEstado.Abierta), (f.Item.NumeroConocida, PtFormReglas.Texto(f.Datos, "mercado"), f.Observaciones["mercado"].Estado));
+
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F3, g.Version, true))).Ok);
+        f = await Ve(e.Diego, PtForm.F3);
+        Assert.Equal(("SECRETO-2", "SECRETO-3"), (PtFormReglas.Texto(f.Datos, "mercado"), f.Observaciones["mercado"].Respuesta));
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("respondida: SECRETO-3"));
+    }
+
+    [Fact]
+    public async Task LaFirmaNoVeLaBrechaHastaQueLlega()
+    {
+        var (e, id) = await ActivoAsync("PTG Borradores brechas");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        await LlenarAsync(e, id, PtForm.MAT, mario);
+        var v = await VersionAsync(e, id, PtForm.MAT);
+        var r = await e.Form(mario, s => s.DeclararBrechaAsync(id, PtForm.MAT, v, "contratos", "SECRETO-1"));
+        Assert.True(r.Ok, r.Mensaje);
+        async Task<PtFormularioDto> Ve() => (await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.MAT)))!;
+        Assert.Empty((await Ve()).Brechas);
+        Assert.Equal(0, (await Ve()).Item.Brechas);
+        Assert.DoesNotContain((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("SECRETO"));
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.MAT, r.Version, true))).Ok);
+        Assert.Equal("SECRETO-1", (await Ve()).Brechas["contratos"].Motivo);
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("brecha propuesta") && b.Texto.Contains("SECRETO-1"));
+
+        // Devuelto: el cliente la reemplaza, y la firma sigue viendo la que rechazo.
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, x) => s.DecidirBrechaAsync(id, PtForm.MAT, x, "contratos", false, "Hay contratos"))).Ok);
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, x) => s.DevolverAsync(id, PtForm.MAT, x, null))).Ok);
+        v = await VersionAsync(e, id, PtForm.MAT);
+        r = await e.Form(mario, s => s.DeclararBrechaAsync(id, PtForm.MAT, v, "contratos", "SECRETO-2"));
+        Assert.True(r.Ok, r.Mensaje);
+        var b0 = (await Ve()).Brechas["contratos"];
+        Assert.Equal(("SECRETO-1", PtBrechaEstado.Rechazada), (b0.Motivo, b0.Estado));
+        Assert.Equal(PtBrechaEstado.Propuesta, (await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Brechas["contratos"].Estado);
     }
 
     [Fact]
@@ -280,6 +359,80 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Equal("An\u00e1lisis", await ColumnaAsync(e, id, PtObligacion.IL));
         Assert.False((await e.AvanzarAsync(Prog(await e.Ficha(id), PtObligacion.IL).Tarea!, e.Diego)).IsOk);
         Assert.Contains("C-ARR bloqueada", (await ArrAsync(e, id, e.Sofia)).Mensaje);
+    }
+
+    [Fact]
+    public async Task M02_LaTablaDeCompetidoresAgregaYQuitaFilas()
+    {
+        var (e, id) = await ActivoAsync("PTG Competidores");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        static JsonObject Fila(string nombre) => new() { ["nombre"] = nombre };
+        var v = 0L;
+        foreach (var filas in new[] { new JsonArray(Fila("Envases Andinos")), new JsonArray(Fila("Envases Andinos"), Fila("")), new JsonArray(Fila("Envases Andinos")) })
+        {
+            var r = await e.Form(mario, s => s.GuardarAsync(id, PtForm.F3, v, "competidores", filas));
+            Assert.True(r.Ok, r.Mensaje);
+            v = r.Version;
+        }
+        var f = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.F3)))!;
+        Assert.Equal("Envases Andinos", Assert.Single(PtFormReglas.Filas(f.Datos, "competidores"))["nombre"]);
+    }
+
+    [Fact]
+    public async Task N02_SinPrestamosElF4SeEnviaCorto()
+    {
+        var (e, id) = await ActivoAsync("PTG F4 corto");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        Assert.True((await Firma(e, id, PtForm.F4, e.Gerente, (s, v) => s.NoAplicaAsync(id, PtForm.F4, v, "Sin financiamiento"))).Ok);
+        Assert.True((await Firma(e, id, PtForm.F4, e.Gerente, (s, v) => s.ReactivarAsync(id, PtForm.F4, v))).Ok);
+        var v0 = await VersionAsync(e, id, PtForm.F4);
+        var r = await e.Form(mario, s => s.GuardarAsync(id, PtForm.F4, v0, "prestamos", JsonValue.Create("No")));
+        Assert.True(r.Ok, r.Mensaje);
+        var f = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.F4)))!;
+        Assert.Equal(["1"], PtFormReglas.Visibles(f.Def, f.Datos).Select(c => c.Seccion).Distinct());
+        Assert.Equal(100, f.Item.Avance);
+        var envio = await e.Form(mario, s => s.EnviarAsync(id, PtForm.F4, r.Version, true));
+        Assert.True(envio.Ok, envio.Mensaje);
+        Assert.Equal(PtFormEstado.Enviado, (await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.F4)))!.Item.Estado);
+    }
+
+    [Fact]
+    public async Task Q01_SinGrupoElF6NoAplica_SeReactivaYSeVuelveAMarcar()
+    {
+        var e = await EscenarioAsync("PTG Sin grupo");
+        Assert.True((await e.InstalarAsync(e.Sofia)).Ok);
+        var id = await e.CrearAsync(Nuevo("900123451") with { GrupoMultinacional = false, Matriz = null });
+        var a = await e.Ger(id, (s, v) => s.ActivarAsync(id, v, new DateOnly(2026, 7, 31)));
+        Assert.True(a.Ok, a.Mensaje);
+        async Task<PtFormItemDto> F6() => (await e.Form(e.Gerente, s => s.InsumosAsync(id)))!.Formularios.Single(f => f.Clave == PtForm.F6);
+        Assert.Equal((PtFormEstado.NoAplica, "La entidad no pertenece a un grupo multinacional"), ((await F6()).Estado, (await F6()).MotivoNoAplica));
+        Assert.True((await Firma(e, id, PtForm.F6, e.Gerente, (s, v) => s.ReactivarAsync(id, PtForm.F6, v))).Ok);
+        Assert.Equal(PtFormEstado.Pendiente, (await F6()).Estado); // lo decidio una persona: el sistema no lo vuelve a quitar
+        Assert.Contains("motivo", (await Firma(e, id, PtForm.F6, e.Gerente, (s, v) => s.NoAplicaAsync(id, PtForm.F6, v, " "))).Mensaje);
+        Assert.True((await Firma(e, id, PtForm.F6, e.Gerente, (s, v) => s.NoAplicaAsync(id, PtForm.F6, v, "No pertenece a un grupo"))).Ok);
+        Assert.Equal((PtFormEstado.NoAplica, "No pertenece a un grupo"), ((await F6()).Estado, (await F6()).MotivoNoAplica));
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto == "F6 marcado No aplica: No pertenece a un grupo" && b.Por == "Gerardo");
+    }
+
+    [Fact]
+    public async Task Q02_ConsolidadosSobreElUmbralAvisanDelPaisPorPais()
+    {
+        var (e, id) = await ActivoAsync("PTG Umbral");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        await LlenarAsync(e, id, PtForm.F6, mario);
+        async Task<PtFormularioDto> Poner(string valor)
+        {
+            var v = await VersionAsync(e, id, PtForm.F6);
+            var r = await e.Form(mario, s => s.GuardarAsync(id, PtForm.F6, v, "ingresosConsol", JsonValue.Create(valor)));
+            Assert.True(r.Ok, r.Mensaje);
+            return (await e.Form(mario, s => s.AbrirAsync(id, PtForm.F6)))!;
+        }
+        Assert.Contains("por debajo del umbral", (await Poner("1000000000000")).Calculos["umbral"]);
+        var f = await Poner("5000000000000");
+        Assert.Contains("superan el umbral", f.Calculos["umbral"]);
+        Assert.DoesNotContain((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("RN-PT-15")); // aun es borrador
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F6, f.Item.Version, true))).Ok);
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("RN-PT-15"));
     }
 
     [Fact]

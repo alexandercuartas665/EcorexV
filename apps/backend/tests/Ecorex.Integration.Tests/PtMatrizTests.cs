@@ -60,14 +60,23 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Equal("4900000000", PtFormReglas.Texto(f1.Datos, "ingresos"));
         Assert.Equal("Arrendamientos", PtFormReglas.Filas(f1.Datos, "otrosIngresos").Single()["concepto"]);
 
+        // Mientras no la envie, la firma no ve nada de esto; el cliente si sigue sobre lo suyo.
         var ficha = await e.Ficha(id);
+        Assert.Equal(1800m * MM, ficha.Operaciones.Single(o => o.Tipo == "42").Principal);
+        Assert.DoesNotContain(ficha.Bitacora, b => b.Texto.Contains("4.400.000.000") || b.Texto.Contains("matriz.xlsx"));
+        await using var ctx = _fixture.CreateContext(e.Tenant);
+        Assert.False(await ctx.Notifications.AnyAsync(n => n.Title.Contains("la matriz del cliente trae")));
+        Assert.Equal(1800m * MM, PtMatrizExcel.Leer(await PlantillaAsync(e, id, e.Diego)).Operaciones.Single(o => o.Tipo == "42").Principal);
+        Assert.Equal(4400m * MM, PtMatrizExcel.Leer(await PlantillaAsync(e, id, mario)).Operaciones.Single(o => o.Tipo == "42").Principal);
+
+        await EnviarAsync(e, id, PtForm.MAT, mario);
+        ficha = await e.Ficha(id);
         var p = ficha.Operaciones.Single(o => o.Tipo == "42");
         Assert.Equal((4400m * MM, 6.8m), (p.Principal, p.Tasa));
         Assert.Equal(antes.Operaciones.Select(o => o.Id).Order(), ficha.Operaciones.Select(o => o.Id).Order()); // son las mismas filas
         Assert.Equal("TU", ficha.Operaciones.Single(o => o.Tipo == "30").Metodo); // lo que puso la firma se conserva
         Assert.True(ficha.Tipos.Single(t => t.Tipo == "42").Documenta);
         Assert.Contains(ficha.Bitacora, b => b.Texto.Contains("10 hojas le\u00eddas") && b.Texto.Contains("4.400.000.000"));
-        await using var ctx = _fixture.CreateContext(e.Tenant);
         Assert.True(await ctx.Notifications.AnyAsync(n => n.RecipientTenantUserId == e.Gerente.TenantUserId && n.Title.Contains("la matriz del cliente trae")));
     }
 
@@ -101,6 +110,8 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains(r.Diferencias, d => d.StartsWith("El archivo no trae: 30", StringComparison.Ordinal));
         Assert.Contains(r.Alertas, a => a.Codigo == "RN-PT-31" && a.Celda == "A3");
         Assert.True((await e.Form(mario, s => s.ConfirmarMatrizAsync(id, 0, "matriz.xlsx", archivo))).Ok);
+        Assert.Equal("30", (await e.Ficha(id)).Operaciones.Single().Tipo);
+        await EnviarAsync(e, id, PtForm.MAT, mario);
         var ficha = await e.Ficha(id);
         Assert.Equal(("36", 500m * MM), ficha.Operaciones.Select(o => (o.Tipo, o.Monto)).Single());
         Assert.Equal(2, ficha.Vinculados.Count); // el que ya estaba no se borra
@@ -167,9 +178,8 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.StartsWith("El libro trae hojas ocultas.", suyo.Archivo.Alertas.Single());
         var campo = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["anexos"];
         foreach (var t in new[] { r.Mensaje, string.Join(' ', campo.Alertas), System.Text.Json.JsonSerializer.Serialize(await e.Form(mario, s => s.InsumosAsync(id))) }) { Assert.DoesNotContain("secreta", t, StringComparison.OrdinalIgnoreCase); }
-        var firma = (await e.Form(e.Diego, s => s.InsumosAsync(id)))!.Expediente.Single().Archivo.Alertas;
-        Assert.Contains(firma, a => a.Contains("otro cliente de la firma: Secreta Industrial S.A.S.", StringComparison.OrdinalIgnoreCase));
-        Assert.Contains(firma, a => a.StartsWith("Hojas ocultas", StringComparison.Ordinal));
+        Assert.Empty((await e.Form(e.Diego, s => s.InsumosAsync(id)))!.Expediente); // aun no lo envia
+        Assert.DoesNotContain((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("Secreta", StringComparison.OrdinalIgnoreCase) || b.Texto.Contains("anexos.xlsx"));
 
         // Si lo unico raro es el nombre de otra empresa, al cliente no se le dice nada y la firma si lo ve (RN-PT-44).
         w.Worksheet("SECRETA INDUSTRIAL").Unhide();
@@ -179,7 +189,18 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.True(r.Ok, r.Mensaje);
         Assert.DoesNotContain("libro trae", r.Mensaje);
         Assert.Empty((await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["anexos"].Alertas);
-        Assert.Contains((await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["anexos"].Alertas, a => a.Contains("Secreta Industrial", StringComparison.OrdinalIgnoreCase));
+        await LlenarAsync(e, id, PtForm.MAT, mario);
+        var v = await VersionAsync(e, id, PtForm.MAT);
+        w.Worksheet("SECRETA INDUSTRIAL").Hide();
+        using var s2 = new MemoryStream();
+        w.SaveAs(s2);
+        r = await e.Form(mario, s => s.AdjuntarAsync(id, PtForm.MAT, v, "anexos", "anexos.xlsx", new MemoryStream(s2.ToArray())));
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.MAT, r.Version, true))).Ok);
+        var firma = (await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["anexos"].Alertas;
+        Assert.Contains(firma, a => a.Contains("otro cliente de la firma: Secreta Industrial S.A.S.", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(firma, a => a.StartsWith("Hojas ocultas", StringComparison.Ordinal));
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("anexos.xlsx") && b.Texto.Contains("Alerta RN-PT-44"));
+        Assert.Single((await e.Form(e.Diego, s => s.InsumosAsync(id)))!.Expediente, x => x.Archivo.Nombre == "anexos.xlsx"); // solo la version que mando
     }
 
     [Fact]
@@ -189,10 +210,16 @@ public sealed partial class PtEncargosTests_Postgres
         var hermana = await Otro("900123452", "Hermana Demo S.A.S.", "GRUPO DEMO.");
         var ajeno = await Otro("900123453", "Ajena S.A.S.", "Otra matriz");
         var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
-        Assert.True((await e.Form(mario, s => s.AdjuntarAsync(id, PtForm.MAT, 0, "eeff", "eeff.pdf", new MemoryStream(Encoding.ASCII.GetBytes("abc"))))).Ok);
-        var a = (await e.Form(e.Gerente, s => s.InsumosAsync(id)))!.Expediente.Single();
+        await LlenarAsync(e, id, PtForm.MAT, mario);
+        var v0 = await VersionAsync(e, id, PtForm.MAT);
+        var carga = await e.Form(mario, s => s.AdjuntarAsync(id, PtForm.MAT, v0, "eeff", "eeff.pdf", new MemoryStream(Encoding.ASCII.GetBytes("abc"))));
+        var borrador = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["eeff"].Id;
+        Assert.Contains("no encontrado", (await e.Form(e.Gerente, s => s.MoverArchivoAsync(borrador, hermana))).Mensaje); // la firma aun no lo conoce
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.MAT, carga.Version, true))).Ok);
+        async Task<PtExpedienteDto> Eeff(Usuario u) => (await e.Form(u, s => s.InsumosAsync(id)))!.Expediente.Single(x => x.Archivo.Nombre == "eeff.pdf");
+        var a = await Eeff(e.Gerente);
         Assert.True(a.PuedeMover);
-        Assert.False((await e.Form(e.Diego, s => s.InsumosAsync(id)))!.Expediente.Single().PuedeMover);
+        Assert.False((await Eeff(e.Diego)).PuedeMover);
         Assert.Empty(await e.Form(mario, s => s.DestinosAsync(id)));
         Assert.Equal(2, (await e.Form(e.Gerente, s => s.DestinosAsync(id))).Count);
 
@@ -206,13 +233,13 @@ public sealed partial class PtEncargosTests_Postgres
 
         var r = await Mover(e.Gerente, hermana);
         Assert.True(r.Ok, r.Mensaje);
-        var origen = (await e.Form(e.Gerente, s => s.InsumosAsync(id)))!.Expediente.Single();
+        var origen = await Eeff(e.Gerente);
         var copia = (await e.Form(e.Gerente, s => s.InsumosAsync(hermana)))!.Expediente.Single();
         Assert.StartsWith("Movido a ENC", origen.Movido);
         Assert.StartsWith("Recibido de ENC", copia.Recibido);
         Assert.Equal((a.Archivo.Referencia, a.Archivo.Sha256), (copia.Archivo.Referencia, copia.Archivo.Sha256));
         Assert.NotNull(await e.Form(e.Gerente, s => s.ArchivoAsync(copia.Archivo.Id)));
-        Assert.DoesNotContain("ENC", (await e.Form(mario, s => s.InsumosAsync(id)))!.Expediente.Single().Movido!);
+        Assert.DoesNotContain("ENC", (await Eeff(mario)).Movido!);
         Assert.Equal("", PtFormReglas.Texto((await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Datos, "eeff")); // hay que cargar el correcto
         Assert.Contains("ya fue movido", (await Mover(e.Gerente, hermana)).Mensaje);
 

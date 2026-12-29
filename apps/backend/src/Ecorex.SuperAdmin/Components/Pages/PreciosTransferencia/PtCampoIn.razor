@@ -51,7 +51,7 @@
                     var x = (D[C.Clave] as JsonObject)?[r.Id] as JsonObject ?? new JsonObject();
                     var si = PtFormReglas.Texto(x, "aplica") == PtFormCatalogo.Si;
                     var cc = si ? PtFormReglas.Riesgo(D, r.Id) : null;
-                    <tr data-riesgo="@r.Id" class="@(si && cc is null ? "inc" : null)"><td class="ro">@r.Nombre</td>
+                    <tr data-riesgo="@r.Id" class="@(si && cc is null ? "inc" : si || PtFormReglas.Texto(x, "aplica") is { Length: > 0 } ? "ok" : null)"><td class="ro">@r.Nombre</td>
                         <td>@Lista(null, $"{r.Nombre}: \u00bfaplica?", SiNo, PtFormReglas.Texto(x, "aplica"), e => RiesgoAsync(r.Id, "aplica", e))</td>
                         @if (si)
                         {

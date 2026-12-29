@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Ecorex.Application.PreciosTransferencia;
 
-/// <summary>Matriz por plantilla Excel: descargarla, ver que trae el archivo y confirmarlo. Al confirmar, las filas del archivo son la matriz.</summary>
+/// <summary>Matriz por plantilla Excel: descargarla, ver que trae el archivo y confirmarlo. Al enviar el formulario, las filas del archivo son la matriz.</summary>
 public sealed partial class PtFormulariosService
 {
     private static readonly System.Globalization.CultureInfo Co = System.Globalization.CultureInfo.GetCultureInfo("es-CO");
@@ -20,12 +20,17 @@ public sealed partial class PtFormulariosService
         if (e is null || await QuienAsync(e.ClienteId, ct) is not { } q) { return null; }
         if (q.EsCliente ? e.Estado == PtEncargoEstado.Borrador || !q.Abre(e.Id, PtForm.MAT) : q.Yo.Rol is null) { return null; }
         e = await ConMatrizAsync(e.Id, ct);
-        var d = (await PtInsumos.CargarAsync(db, encargoId, false, ct))!.De(PtForm.MAT).Datos();
+        var ins = (await PtInsumos.CargarAsync(db, encargoId, false, ct))!;
+        if (!q.EsCliente) { await OcultarBorradoresAsync(ins, ct); }
+        var d = ins.De(PtForm.MAT).Datos();
+        // El cliente que ya cargo su archivo sigue sobre lo suyo, aunque el encargo aun no lo tenga.
+        var mat = ins.De(PtForm.MAT);
+        var borrador = q.EsCliente && EnManosDelCliente(mat.Estado) ? (await MatrizPorAplicarAsync(e, mat, await UltimaVersionAsync(mat, ct), ct)).Libro : null;
         var cuadre = new Dictionary<string, decimal>();
         foreach (var (campo, _) in PtMatrizExcel.Cuadre) { if (PtEncargosService.TryPesos(PtFormReglas.Texto(d, campo), out var n) && n > 0) { cuadre[campo] = n; } }
         var bytes = PtMatrizExcel.Escribir(new PtMatLibro(e.Codigo,
-            e.Vinculados.OrderBy(v => v.Orden).Select(v => new PtMatVinculado(v.Nombre, v.Pais, v.TipoVinculacion, v.TaxId, v.Ciudad)).ToList(),
-            PtMatrizReglas.Filas(e).Zip(e.Operaciones.OrderBy(o => o.Orden).ThenBy(o => o.Id), (f, o) => new PtMatOperacion(f.Fila, o.Id, f.Vinculado, f.Tipo, f.Monto, f.Principal, f.Tasa, f.Deducible)).ToList(),
+            borrador?.Vinculados ?? e.Vinculados.OrderBy(v => v.Orden).Select(v => new PtMatVinculado(v.Nombre, v.Pais, v.TipoVinculacion, v.TaxId, v.Ciudad)).ToList(),
+            borrador?.Operaciones ?? PtMatrizReglas.Filas(e).Zip(e.Operaciones.OrderBy(o => o.Orden).ThenBy(o => o.Id), (f, o) => new PtMatOperacion(f.Fila, o.Id, f.Vinculado, f.Tipo, f.Monto, f.Principal, f.Tasa, f.Deducible)).ToList(),
             PtFormReglas.Filas(d, "otrosIngresos").Select(f => new PtMatConcepto(f.GetValueOrDefault("concepto") ?? "", PtEncargosService.TryPesos(f.GetValueOrDefault("monto"), out var n) ? n : 0)).Where(x => x.Concepto.Length > 0).ToList(),
             cuadre));
         return new FileStorageStream(new MemoryStream(bytes), TipoXlsx, $"plantilla-MAT-{e.Codigo}.xlsx", bytes.Length);
@@ -60,34 +65,6 @@ public sealed partial class PtFormulariosService
         {
             var libro = LeerDe(s.E, archivo);
             if (libro.Errores.Count > 0) { return libro.Errores[0]; }
-            await PtRecalculo.CargarAsync(db, db.PtEncargos.Where(x => x.Id == encargoId), ct); // completa el encargo que ya esta rastreado
-            var e = s.E;
-            var cruce = Cruzar(e, libro);
-            var ids = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
-            foreach (var v in libro.Vinculados)
-            {
-                if (cruce.Vinculado(v) is not { } fila)
-                {
-                    db.PtEncargoVinculados.Add(fila = new PtEncargoVinculado { TenantId = e.TenantId, EncargoId = e.Id, Orden = e.Vinculados.Select(x => x.Orden).DefaultIfEmpty().Max() + 1, TipoVinculacion = 5 });
-                }
-                // Una celda vacia no borra lo que la firma ya tenia del vinculado.
-                (fila.Nombre, fila.Pais, fila.TipoVinculacion, fila.TaxId, fila.Ciudad) = (v.Nombre, v.Pais ?? fila.Pais, v.Tipo ?? fila.TipoVinculacion, v.TaxId ?? fila.TaxId, v.Ciudad ?? fila.Ciudad);
-                ids[v.Nombre.Trim()] = fila.Id;
-            }
-            foreach (var sobra in cruce.Sobran)
-            {
-                sobra.IsDeleted = true;
-                sobra.DeletedAt = reloj.Ahora();
-                sobra.DeletedByTenantUserId = s.Q.TenantUserId;
-            }
-            var orden = 0;
-            foreach (var (o, actual) in cruce.Operaciones)
-            {
-                var fila = actual;
-                if (fila is null) { db.PtEncargoOperaciones.Add(fila = new PtEncargoOperacion { TenantId = e.TenantId, EncargoId = e.Id }); }
-                (fila.Orden, fila.VinculadoId, fila.Tipo, fila.Monto, fila.Principal, fila.Tasa, fila.Deducible) = (++orden, ids[o.Vinculado.Trim()], o.Tipo, o.Monto, o.Principal, o.Tasa, o.Deducible);
-            }
-
             // Lo demas de la plantilla solo entra en los campos que el cliente tiene abiertos.
             var abiertos = await EditablesAsync(s.F, s.F.Datos(), s.F.Errores(), ct);
             void Campo(string campo, JsonNode valor) { if (abiertos.Contains(campo)) { Escribir(s, campo, valor); s.Fila.Version--; } }
@@ -99,15 +76,68 @@ public sealed partial class PtFormulariosService
             Escribir(s, PtFormReglas.HojasLeidas, new JsonArray([.. libro.Hojas.Select(h => (JsonNode)h)]));
             s.Fila.Version--; // todo es un solo cambio: la version sube una vez, al guardar el archivo
 
-            Anotar(s, $"Matriz tomada de la plantilla del cliente: {libro.Hojas.Count} hojas le\u00eddas, {libro.Vinculados.Count} vinculado(s) y {libro.Operaciones.Count} operaci\u00f3n(es). "
-                + (cruce.Diferencias.Count > 0 ? $"Diferencias frente a lo que ten\u00eda el encargo: {string.Join("; ", cruce.Diferencias)}" : "Sin diferencias frente a lo que ten\u00eda el encargo"));
-            var alcance = await RecalcularAsync(s, ct);
-            if (cruce.Diferencias.Count > 0 && e.GerenteId is Guid g)
-            {
-                db.Notifications.Add(PtTareas.Aviso(e, g, $"{e.Codigo}: la matriz del cliente trae {cruce.Diferencias.Count} diferencia(s)", string.Join(". ", cruce.Diferencias.Take(3).Concat(alcance)) is var t && t.Length > 900 ? t[..900] : t));
-            }
+            Anotar(s, "El cliente carg\u00f3 la plantilla de la matriz: pasa al encargo cuando la env\u00ede");
             return null;
         }, ct);
+
+    /// <summary>Plantilla que el cliente cargo despues de su ultimo envio; null si no hay una nueva.</summary>
+    private async Task<(PtMatLibro? Libro, string? Error)> MatrizPorAplicarAsync(PtEncargo e, PtFormVivo f, PtFormularioVersion? previa, CancellationToken ct)
+    {
+        var id = PtFormReglas.Texto(f.Datos(), CampoMatriz);
+        if (!Guid.TryParse(id, out var g) || (previa is not null && PtFormReglas.Texto(PtFormReglas.Leer(previa.DatosJson), CampoMatriz) == id)) { return (null, null); }
+        if (await LibroAsync(e, g, ct) is not { } libro) { return (null, "No se pudo leer la plantilla de la matriz: c\u00e1rguela de nuevo"); }
+        return libro.Errores.Count > 0 ? (null, libro.Errores[0]) : (libro, null);
+    }
+
+    private async Task<PtMatLibro?> LibroAsync(PtEncargo e, Guid archivoId, CancellationToken ct)
+    {
+        var guardado = await db.PtArchivos.AsNoTracking().Where(a => a.Id == archivoId && a.EncargoId == e.Id).Select(a => (Guid?)a.StoredFileId).FirstOrDefaultAsync(ct);
+        if (guardado is not Guid sf || await archivos.OpenReadAsync(sf, ct) is not { } f) { return null; }
+        await using var contenido = f.Content;
+        using var copia = new MemoryStream();
+        await contenido.CopyToAsync(copia, ct);
+        return LeerDe(e, copia.ToArray());
+    }
+
+    /// <summary>Al enviar, las filas de la plantilla son la matriz del encargo. Mientras es borrador la firma no las ve.</summary>
+    private async Task AplicarMatrizAsync(Sesion s, PtMatLibro libro, CancellationToken ct)
+    {
+        await PtRecalculo.CargarAsync(db, db.PtEncargos.Where(x => x.Id == s.E.Id), ct); // completa el encargo que ya esta rastreado
+        var e = s.E;
+        var cruce = Cruzar(e, libro);
+        var ids = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
+        foreach (var v in libro.Vinculados)
+        {
+            if (cruce.Vinculado(v) is not { } fila)
+            {
+                db.PtEncargoVinculados.Add(fila = new PtEncargoVinculado { TenantId = e.TenantId, EncargoId = e.Id, Orden = e.Vinculados.Select(x => x.Orden).DefaultIfEmpty().Max() + 1, TipoVinculacion = 5 });
+            }
+            // Una celda vacia no borra lo que la firma ya tenia del vinculado.
+            (fila.Nombre, fila.Pais, fila.TipoVinculacion, fila.TaxId, fila.Ciudad) = (v.Nombre, v.Pais ?? fila.Pais, v.Tipo ?? fila.TipoVinculacion, v.TaxId ?? fila.TaxId, v.Ciudad ?? fila.Ciudad);
+            ids[v.Nombre.Trim()] = fila.Id;
+        }
+        foreach (var sobra in cruce.Sobran)
+        {
+            sobra.IsDeleted = true;
+            sobra.DeletedAt = reloj.Ahora();
+            sobra.DeletedByTenantUserId = s.Q.TenantUserId;
+        }
+        var orden = 0;
+        foreach (var (o, actual) in cruce.Operaciones)
+        {
+            var fila = actual;
+            if (fila is null) { db.PtEncargoOperaciones.Add(fila = new PtEncargoOperacion { TenantId = e.TenantId, EncargoId = e.Id }); }
+            (fila.Orden, fila.VinculadoId, fila.Tipo, fila.Monto, fila.Principal, fila.Tasa, fila.Deducible) = (++orden, ids[o.Vinculado.Trim()], o.Tipo, o.Monto, o.Principal, o.Tasa, o.Deducible);
+        }
+
+        Anotar(s, $"Matriz tomada de la plantilla del cliente: {libro.Hojas.Count} hojas le\u00eddas, {libro.Vinculados.Count} vinculado(s) y {libro.Operaciones.Count} operaci\u00f3n(es). "
+            + (cruce.Diferencias.Count > 0 ? $"Diferencias frente a lo que ten\u00eda el encargo: {string.Join("; ", cruce.Diferencias)}" : "Sin diferencias frente a lo que ten\u00eda el encargo"));
+        var alcance = await RecalcularAsync(s, ct);
+        if (cruce.Diferencias.Count > 0 && e.GerenteId is Guid g)
+        {
+            db.Notifications.Add(PtTareas.Aviso(e, g, $"{e.Codigo}: la matriz del cliente trae {cruce.Diferencias.Count} diferencia(s)", string.Join(". ", cruce.Diferencias.Take(3).Concat(alcance)) is var t && t.Length > 900 ? t[..900] : t));
+        }
+    }
 
     private static PtMatLibro LeerDe(PtEncargo e, byte[] archivo)
     {

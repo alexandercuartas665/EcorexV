@@ -49,7 +49,8 @@ public sealed partial class PtFormulariosService
                            from o in os.DefaultIfEmpty()
                            orderby a.Numero, a.VersionArchivo
                            select new { A = a, Destino = d == null ? null : d.Encargo!.Codigo, De = o == null ? null : o.Encargo!.Codigo }).ToListAsync(ct);
-        return filas.Where(x => !q.EsCliente || (x.A.Formulario is PtForm k && q.Abre(e.Id, k))).Select(x => new PtExpedienteDto(ArchivoDto(x.A, q.EsCliente), x.A.Formulario,
+        var enviados = q.EsCliente ? null : await ArchivosEnviadosAsync(e.Id, ct);
+        return filas.Where(x => enviados is not null ? LoVeLaFirma(x.A, enviados) : x.A.Formulario is PtForm k && q.Abre(e.Id, k)).Select(x => new PtExpedienteDto(ArchivoDto(x.A, q.EsCliente), x.A.Formulario,
             x.A.Formulario is PtForm k && x.A.Campo is string c ? Lbl(ins.De(k), c) : null,
             x.A.MovidoAArchivoId is not null ? q.EsCliente ? "Retirado por la firma: era de otra entidad" : $"Movido a {x.Destino}" : null,
             x.De is not null ? q.EsCliente ? "Lo carg\u00f3 la firma desde otra entidad de su grupo" : $"Recibido de {x.De}" : null,
@@ -71,7 +72,8 @@ public sealed partial class PtFormulariosService
         db.SoltarRastreo();
         var a = await db.PtArchivos.FirstOrDefaultAsync(x => x.Id == archivoId, ct);
         var e = a is null ? null : await db.PtEncargos.FirstOrDefaultAsync(x => x.Id == a.EncargoId, ct);
-        if (a is null || e is null || await QuienAsync(e.ClienteId, ct) is not { EsCliente: false } q) { return PtResult.Mal("Archivo no encontrado"); }
+        if (a is null || e is null || await QuienAsync(e.ClienteId, ct) is not { EsCliente: false } q
+            || !LoVeLaFirma(a, await ArchivosEnviadosAsync(e.Id, ct))) { return PtResult.Mal("Archivo no encontrado"); }
         if (!q.Es(Gestion)) { return PtResult.Mal($"Los archivos los mueven el gerente y el socio. Usuario actual: {q.RolTexto}"); }
         if (NoEditable(e) is string cerrado) { return PtResult.Mal(cerrado); }
         if (a.MovidoAArchivoId is not null) { return PtResult.Mal("Ese archivo ya fue movido"); }

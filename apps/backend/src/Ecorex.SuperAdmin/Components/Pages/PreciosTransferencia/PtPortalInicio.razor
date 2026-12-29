@@ -13,7 +13,7 @@
         else { <text><b>Acceso de invitado externo hasta el @PtFmt.Fecha(e.AccesoHasta).</b> Solo entra al encargo y a las secciones que le asign&oacute; el administrador de la empresa. Al vencer la fecha el acceso se cierra solo.</text> }</div></div>
 }
 <div class="portal-hero"><span class="prog-ring" style="--p:@(suyos.Count == 0 ? 100 : (suyos.Count - faltan) * 100 / suyos.Count);width:64px;height:64px"><b style="width:50px;height:50px;font-size:16px">@faltan</b></span>
-    <div><div class="big" id="portal-faltan">@(faltan == 0 ? "No tiene formularios pendientes" : faltan == 1 ? "Le falta 1 formulario por entregar" : $"Le faltan {faltan} formularios por entregar")</div><div class="muted">Hola, @D.Nombre.Split(' ')[0]. Cada encargo se cumple en 3 pasos. La firma revisa cada formulario cuando usted lo env&iacute;a.</div></div></div>
+    <div><div class="big" id="portal-faltan">@(faltan == 0 ? "No tiene formularios pendientes" : faltan == 1 ? "Le falta 1 formulario por entregar" : $"Le faltan {faltan} formularios por entregar")</div><div class="muted">Hola, @D.Nombre.Split(' ')[0]. Cada encargo se cumple en 3 pasos. La firma solo ve lo que usted env&iacute;a.</div></div></div>
 @if (D.Avisos.Count > 0)
 {
     var nuevos = D.Avisos.Count(a => !a.Leido);

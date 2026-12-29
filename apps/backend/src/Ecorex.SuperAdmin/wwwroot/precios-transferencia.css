@@ -268,6 +268,7 @@
 .pt .fmat tr.fam td { background: var(--surface-2); font-weight: 800; font-size: 12px; padding: 6px 8px; }
 .pt .fmat tr.inc td { background: var(--t-rose-bg); }
 .pt .fmat select.in { min-width: 64px; }
+.pt .fld.err .fmat tr.ok .in { border-color: var(--line); box-shadow: none; }
 .pt .obs-c { font-size: 11.5px; padding: 6px 8px; border-radius: 8px; background: var(--t-rose-bg); }
 .pt .obs-c.cerrada { background: var(--t-green-bg); }
 .pt .pt-oculto { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }

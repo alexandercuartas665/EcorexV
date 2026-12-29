@@ -24,6 +24,7 @@ else if (_i is { } i)
             <div class="fitem @(na ? "fitem-na" : null)" data-form="@f.Clave" data-estado="@f.Estado"><span class="prog-ring" style="--p:@f.Avance"><b>@(na ? "\u2014" : $"{f.Avance}%")</b></span>
                 <div>@if (na) { <div class="t">@f.Titulo</div> } else { <button class="t" id="form-@f.Clave" @onclick="() => { _k = f.Clave; _aviso = null; }">@f.Titulo</button> } @if (f.Propuesta) { <span class="pill t-violet" title="El requerimiento no define este formulario">PROPUESTA</span> } <span class="code" title="Formulario del constructor">@f.Codigo</span>
                     <div class="s">@(na ? f.MotivoNoAplica ?? "No aplica a este encargo" : f.Descripcion)</div>
+                    @if (f.Falta && f.GuardadoEn is not null) { <div class="s" data-fcambio="@f.Clave">&Uacute;ltimo cambio del cliente: @PtFmt.Fecha(f.GuardadoEn)</div> }
                     @if (f.Devolucion is not null) { <div class="s" style="color:var(--t-rose)">Observaci&oacute;n: @f.Devolucion</div> }</div>
                 <span class="sp"></span>
                 @if (Gestiona && na) { <button class="btn btn-sm btn-ghost" id="fna-@f.Clave" disabled="@_busy" @onclick="() => Hacer(s => s.ReactivarAsync(Id, f.Clave, f.Version))">Reactivar</button> }

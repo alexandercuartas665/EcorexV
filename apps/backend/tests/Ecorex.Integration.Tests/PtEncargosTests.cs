@@ -480,7 +480,8 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
 
     private sealed class Reloj(DateOnly hoy) : TimeProvider
     {
-        public override DateTimeOffset GetUtcNow() => new(hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.Zero);
+        private static long _tic; // cada consulta avanza un milisegundo: el orden de los hechos se compara por fecha
+        public override DateTimeOffset GetUtcNow() => new DateTimeOffset(hoy.ToDateTime(new TimeOnly(15, 0)), TimeSpan.Zero).AddMilliseconds(Interlocked.Increment(ref _tic));
     }
 
     private sealed class Ctx(Guid? tenantId, Guid? userId) : ITenantContext

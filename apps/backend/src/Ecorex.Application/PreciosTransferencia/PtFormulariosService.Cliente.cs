@@ -134,7 +134,8 @@ public sealed partial class PtFormulariosService
             db.SoltarRastreo();
             return await DesecharAsync(guardado.Id, no, ct);
         }
-        Anotar(s, $"{k} \u00b7 archivo RI-{archivo.Numero:00} v{archivo.VersionArchivo} en \"{c.Nombre}\": {nombre}, SHA-256 {archivo.Sha256[..8]}{(alertas.Count > 0 ? ". Alerta RN-PT-44: " + string.Join("; ", alertas) : "")}");
+        // La bitacora la lee la firma: el nombre y las alertas quedan al enviar.
+        Anotar(s, $"{k} \u00b7 el cliente carg\u00f3 RI-{archivo.Numero:00} v{archivo.VersionArchivo} en \"{c.Nombre}\" (borrador), SHA-256 {archivo.Sha256[..8]}");
         var r = await GuardadoAsync(s, $"RI-{archivo.Numero:00} v{archivo.VersionArchivo} cargado: {nombre}{(archivo.AvisoCliente is string av ? ". " + av : "")}", ct);
         return r.Ok ? r : await DesecharAsync(guardado.Id, r.Mensaje, ct);
     }
@@ -182,7 +183,7 @@ public sealed partial class PtFormulariosService
         QuitarBrecha(s, campo);
         Escribir(s, campo, JsonValue.Create(string.Empty));
         db.PtBrechas.Add(new PtBrecha { TenantId = s.E.TenantId, FormularioId = s.Fila.Id, Campo = campo, Motivo = m, Por = s.Q.Yo.Nombre, Fecha = reloj.Ahora() });
-        Anotar(s, $"{k} \u00b7 brecha declarada en \"{c.Nombre}\" (queda propuesta; la firma decide si la admite): {m}");
+        Anotar(s, $"{k} \u00b7 brecha declarada en \"{c.Nombre}\" (borrador)");
         return await GuardadoAsync(s, "Brecha declarada con su motivo: la firma decide si la admite", ct);
     }
 
@@ -200,7 +201,7 @@ public sealed partial class PtFormulariosService
         var fila = Tocar(s);
         if (fila.Estado == PtFormEstado.Devuelto) { fila.Estado = PtFormEstado.EnDiligenciamiento; }
         fila.GuardadoEn = reloj.Ahora();
-        Anotar(s, $"{k} \u00b7 observaci\u00f3n de \"{c!.Nombre}\" respondida: {t}");
+        Anotar(s, $"{k} \u00b7 observaci\u00f3n de \"{c!.Nombre}\" respondida (borrador)");
         return await GuardadoAsync(s, "Respuesta guardada: env\u00ede de nuevo el formulario", ct);
     }
 
@@ -224,6 +225,8 @@ public sealed partial class PtFormulariosService
         var datos = s.F.Datos();
         var brechas = BrechasJson(s.F);
         var previa = await UltimaVersionAsync(s.F, ct);
+        var (libro, malaMatriz) = k == PtForm.MAT ? await MatrizPorAplicarAsync(s.E, s.F, previa, ct) : (null, null);
+        if (malaMatriz is not null) { return PtResult.Mal(malaMatriz); }
         var fila = Tocar(s);
         fila.DatosJson = datos.ToJsonString(); // con lo que trajo el sistema: desde aqui ya no cambia solo
         fila.Estado = PtFormEstado.Enviado;
@@ -254,6 +257,8 @@ public sealed partial class PtFormulariosService
             UserNombre = s.Q.Yo.Nombre,
             Fecha = ahora,
         });
+        await AnotarEntregaAsync(s, previa, ct);
+        if (libro is not null) { await AplicarMatrizAsync(s, libro, ct); }
         if (k == PtForm.F6 && PtFormReglas.SuperaCbc(datos, await ConReglasAsync(s.Ins.Contexto, s.E.AnioGravable, ct)))
         {
             Anotar(s, "F6: los ingresos consolidados superan el umbral: hay informe pa\u00eds por pa\u00eds (RN-PT-15)");

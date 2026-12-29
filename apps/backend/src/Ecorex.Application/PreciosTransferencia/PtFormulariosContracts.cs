@@ -24,6 +24,10 @@ public sealed record PtFormItemDto(PtForm Clave, string Codigo, string Titulo, s
 {
     /// <summary>Quien mira puede abrirlo. Un colaborador ve los demas formularios, pero cerrados.</summary>
     public bool Abre { get; init; } = true;
+    /// <summary>Ultimo cambio del cliente.</summary>
+    public DateTimeOffset? GuardadoEn { get; init; }
+    /// <summary>Para la firma, con un borrador en curso: numero de la version que ve, 0 si nunca se envio. Null si no hay borrador.</summary>
+    public int? NumeroConocida { get; init; }
     /// <summary>Esta en manos del cliente.</summary>
     public bool Falta => Estado is PtFormEstado.Pendiente or PtFormEstado.EnDiligenciamiento or PtFormEstado.Devuelto;
 }

@@ -20,6 +20,11 @@ public sealed class PtFormVivo(PtFormDef def, PtFormContexto contexto)
     public string? MotivoNoAplica => Automatico ?? (Fila?.Estado == PtFormEstado.NoAplica ? Fila.MotivoNoAplica : null);
     public bool Aplica => Estado != PtFormEstado.NoAplica;
 
+    /// <summary>Avance del borrador que la firma no puede leer; null si lo que hay cargado es lo que se ve.</summary>
+    public int? AvanceBorrador { get; set; }
+    /// <summary>Con un borrador en curso, la ultima version que la firma conoce; null si el cliente nunca lo ha enviado.</summary>
+    public PtFormularioVersion? Conocida { get; set; }
+
     public IEnumerable<PtBrecha> Brechas => BrechasFila.Where(b => !b.IsDeleted);
     public IReadOnlyDictionary<string, PtBrechaEstado> EstadoBrechas => Brechas.ToDictionary(b => b.Campo, b => b.Estado);
     public JsonObject Datos() => PtFormReglas.Datos(Def, Fila?.DatosJson, contexto);

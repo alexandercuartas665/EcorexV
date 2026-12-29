@@ -24,7 +24,8 @@ else
         @if (f.Item.Devolucion is not null) { <div class="note red" style="margin-bottom:10px" id="f-devuelto">@MttoSvg.I("alert")<div><b>Devuelto por la firma:</b> @f.Item.Devolucion</div></div> }
         @if (f.SoloEstos is { } solo) { <div class="note blue" style="margin-bottom:10px" id="f-devsolo">@MttoSvg.I("lock")<div>La firma devolvi&oacute; solo @(solo.Count == 1 ? "este campo" : $"estos {solo.Count} campos"): <b>@string.Join(", ", solo)</b>. Lo dem&aacute;s queda como usted lo envi&oacute; y ya fue revisado.</div></div> }
         @if (f.Cambios is { } cam) { <div class="note" style="margin-bottom:10px" id="f-cambios">@MttoSvg.I("history")<div><b>Reenviado tras la devoluci&oacute;n.</b> @(cam.Count > 0 ? $"Cambi\u00f3: {string.Join(", ", cam)}." : "No cambi\u00f3 ning\u00fan dato frente a la versi\u00f3n devuelta.")</div></div> }
-        @if (!cli) { <div class="note" style="margin-bottom:10px">@MttoSvg.I("eye")<div>Vista de revisi&oacute;n de la firma (solo lectura). @(f.Item.Estado == PtFormEstado.Enviado ? "Puede aceptarlo o devolverlo con observaci\u00f3n." : $"Est\u00e1 en estado {PtFormTextos.Estado(f.Item.Estado)}.")</div></div> }
+        @if (!cli) { <div class="note" style="margin-bottom:10px">@MttoSvg.I("eye")<div>Vista de revisi&oacute;n de la firma (solo lectura). @(f.Item.Estado == PtFormEstado.Enviado ? "Puede aceptarlo o devolverlo con observaci\u00f3n." : $"Est\u00e1 en estado {PtFormTextos.Estado(f.Item.Estado)}.")
+            @if (f.Item.NumeroConocida is int n) { <div id="f-borrador"><b>@(n == 0 ? "El cliente a\u00fan no lo ha enviado: aqu\u00ed solo est\u00e1n las preguntas y lo que el sistema ya sab\u00eda." : $"El cliente lo est\u00e1 corrigiendo: aqu\u00ed ve la versi\u00f3n {n}, la \u00faltima que conoce la firma.")</b> Avance del borrador: @f.Item.Avance %.</div> }</div></div> }
     }
     <div class="fx" id="fx-@K">
         @{ var seccion = ""; var datos = _datosVersion ?? f.Datos; }

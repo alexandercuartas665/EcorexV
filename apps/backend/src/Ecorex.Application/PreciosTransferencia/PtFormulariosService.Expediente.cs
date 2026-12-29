@@ -57,7 +57,10 @@ public sealed partial class PtFormulariosService
             x.A.Formulario is PtForm k && x.A.Campo is string c ? Lbl(ins.De(k), c) : null,
             x.A.MovidoAArchivoId is not null ? q.EsCliente ? "Retirado por la firma: era de otra entidad" : $"Movido a {x.Destino}" : null,
             x.De is not null ? q.EsCliente ? "Lo carg\u00f3 la firma desde otra entidad de su grupo" : $"Recibido de {x.De}" : null,
-            Trasladable(x.A) && q.Es(Gestion) && NoEditable(e) is null) { SaltaVersiones = Salto(x.A) }).ToList();
+            Trasladable(x.A) && q.Es(Gestion) && NoEditable(e) is null)
+        {
+            SaltaVersiones = Salto(x.A),
+        }).ToList();
     }
 
     private static bool Trasladable(PtArchivo a) => a.MovidoAArchivoId is null && a.Campo != CampoMatriz;

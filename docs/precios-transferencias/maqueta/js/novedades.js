@@ -239,7 +239,8 @@
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('C-ARR vuelve a Pendiente; nada se borr\u00f3');
   };
 
-  /* NV-B08: devolver una tarjeta a una columna anterior exige motivo (RN-PT-110) */
+  /* NV-B08: devolver una tarea a la etapa anterior exige motivo (RN-PT-110). Se hace desde la tarea, por la salida
+     Devuelto del flujo; arrastrar la tarjeta hacia atras no la mueve. */
   M.novRetroceder = function (t, col) {
     M.F.nvRet = { tid: t.id, col: col };
     M.modal('<div class="modal-head"><h3>Devolver ' + t.codigo + ' a "' + h(M.COLUMNAS[col]) + '"</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
@@ -256,7 +257,7 @@
       M.log(e, 'Tarea ' + t.codigo + ' DEVUELTA de "' + de + '" a "' + M.COLUMNAS[r.col] + '" (RN-PT-110): ' + m + '. Flujo por Devuelto; aviso a ' + M.user(t.responsableId).nombre);
       M.persist(); M.toast(t.codigo + ' devuelta; aviso enviado a ' + M.user(t.responsableId).nombre);
     }
-    M.closeModal(); if (M.refreshAll) { M.refreshAll(); }
+    M.closeModal(); if (M.refreshAll) { M.refreshAll(); } if (M.renderTarea) { M.renderTarea(); }
   };
   function colDeT(t) { if (t.hecho) { return 6; } var fl = M.FLUJOS[t.flujo]; return fl.pasos[Math.min(t.paso, fl.pasos.length - 1)].col; }
   /* NV-B04: una version publicada con error no se edita: nace una version nueva (RN-PT-106) */

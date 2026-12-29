@@ -22,10 +22,10 @@
   /* La propuesta (M.limPropuestaDe) vive en data.js: tambien la usa la semilla */
   M.limPropuesta = function (e) { return M.limPropuestaDe(e).f; };
   M.limPropuestaTxt = function (e) {
-    var q = M.limPropuestaDe(e), rest = e.diasRestantes == null ? 20 : e.diasRestantes;
+    var q = M.limPropuestaDe(e), rest = q.U.elab;
     return (q.r === 'plazo' ? 'Propuesta: ' + q.U.plazo + ' d\u00edas h\u00e1biles desde hoy (par\u00e1metro del AG ' + e.ag + ', RF-RPT-05).' :
       q.r === 'flujo' ? 'Propuesta: ' + q.U.plazo + ' d\u00edas h\u00e1biles desde el ' + M.fd(q.base) + ', el d\u00eda en que el primer flujo le pide los formularios al cliente (par\u00e1metro del AG ' + e.ag + ', RF-RPT-05).' :
-        q.r === 'tope' ? 'Propuesta: el \u00faltimo d\u00eda h\u00e1bil que deja los ' + rest + ' d\u00edas estimados de elaboraci\u00f3n antes del vencimiento legal; los ' + q.U.plazo + ' d\u00edas h\u00e1biles del par\u00e1metro se pasaban.' :
+        q.r === 'tope' ? 'Propuesta: el \u00faltimo d\u00eda h\u00e1bil que deja los ' + rest + ' d\u00edas calendario que la firma se reserva para elaborar antes del vencimiento legal (par\u00e1metro del AG ' + e.ag + '); los ' + q.U.plazo + ' d\u00edas h\u00e1biles del par\u00e1metro se pasaban.' :
           'Propuesta: ' + q.U.corr + ' d\u00edas h\u00e1biles desde ' + (+q.base === +M.TODAY ? 'hoy' : 'el ' + M.fd(q.base)) + '. El encargo ya va tarde frente al vencimiento legal.');
   };
   M.limValida = function (e, iso) {

@@ -292,7 +292,7 @@
     var e = F.e, ps = progsPorDisparar(e), limEl = M.$('#act-lim'), lim = limEl ? limEl.value : M.iso(M.limPropuesta(e)), limErr = M.limValida(e, lim);
     if (limErr) { M.toast(limErr); F.limBloq = (F.limBloq || 0) + 1; return false; }
     M.closeModal(el.closest('.modal-bg'));
-    e.borrador = false; e.bibVer = M.BIB.version; e.activado = { por: M.ME.id, f: M.iso(M.TODAY) }; e.limInsumos = lim;
+    e.borrador = false; e.bibVer = M.BIB.version; e.activado = { por: M.ME.id, f: M.iso(M.TODAY) }; e.limInsumos = lim; e.reglasPt = { solo: !!(L.param(e.ag) || {}).jncSoloTopeJnc, obl: !!(L.param(e.ag) || {}).noReflJncObligan };
     M.log(e, 'Encargo activado por ' + M.ME.nombre + ': biblioteca v' + e.bibVer + ' anclada (RN-PT-04), ' + ps.length + ' flujo(s) disparado(s), fecha l\u00edmite de insumos del cliente ' + M.fd(M.parseIso(lim)) + ', aviso al cliente sin cifras (RN-PT-96, correo simulado)');
     var cli = M.cliente(e.clienteId), nu = null;
     if (!M.USERS.some(function (u) { return u.clienteId === e.clienteId; })) {
@@ -320,9 +320,11 @@
     if (!S) { S = [(M.EJEMPLO[fk] && M.EJEMPLO[fk][k]) || 'soporte.pdf', '0,5 MB']; }
     var al = k === 'anexos' ? ['Alerta RN-PT-44: la hoja "' + (otro ? otro.nombre : 'OTRO CLIENTE') + '" es de otro cliente de la firma', 'Alerta RN-PT-44: 2 v\u00ednculos externos a otros libros (consolidado-grupo.xlsx)'] : [];
     var r = addExp(e, S[0], S[1], al);
-    if (al.length) { r.alertasCli = ['Aviso: el libro trae hojas o v\u00ednculos que no parecen de su empresa. Rev\u00edselo antes de enviarlo; la firma tambi\u00e9n lo revisar\u00e1 (RN-PT-44).']; }
+    /* RN-PT-44: al cliente solo le llegan los avisos tecnicos (macros, vinculos, hojas ocultas). Que una hoja parezca de
+       otra empresa lo ve unicamente la firma: decirselo al cliente dejaria deducir quien mas es cliente. */
+    if (al.length) { r.alertasCli = ['Aviso: el libro trae 2 v\u00ednculos a otros archivos. Rev\u00edselos antes de enviarlo (RN-PT-44).']; }
     M.log(e, 'Archivo ' + r.nombre + ' cargado por ' + M.ME.nombre + ': ' + r.ri + ' v' + r.v + ', ' + r.tam + ', SHA-256 ' + r.sha.slice(0, 8) + '\u2026, antimalware OK (simulado)' + (al.length ? '. ' + al.join('. ') : ''));
-    return { nombre: r.nombre, toast: 'Archivo cargado (simulado): ' + r.nombre + ' \u00b7 ' + r.ri + ' v' + r.v + ' \u00b7 SHA-256 ' + r.sha.slice(0, 8) + '\u2026' + (r.tam === '60 MB' ? ' \u00b7 60 MB subidos por partes' : '') + (al.length ? ' \u00b7 ' + al.length + ' alerta(s) RN-PT-44' : ' \u00b7 antimalware OK') };
+    return { nombre: r.nombre, toast: 'Archivo cargado (simulado): ' + r.nombre + ' \u00b7 ' + r.ri + ' v' + r.v + ' \u00b7 SHA-256 ' + r.sha.slice(0, 8) + '\u2026' + (r.tam === '60 MB' ? ' \u00b7 60 MB subidos por partes' : '') + (M.ME.cara === 'cliente' ? (r.alertasCli ? ' \u00b7 ' + r.alertasCli.length + ' aviso(s)' : ' \u00b7 antimalware OK') : al.length ? ' \u00b7 ' + al.length + ' alerta(s) RN-PT-44' : ' \u00b7 antimalware OK') };
   };
   function esCli(p) { var u = M.user(p); return p === 'cliente' || (u && u.cara === 'cliente'); }
   M.expedienteHtml = function (e) {

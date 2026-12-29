@@ -2,6 +2,42 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 (46) - Precios de Transferencia: maqueta al dia con el modulo real (262 casos)
+
+- **Pedido:** con el tronco ocupado, poner la maqueta y el manual al dia con lo decidido mientras se construye
+  el modulo real. Luego el usuario pidio validar primero el sistema real: el manual queda para despues.
+- **Agentes:** Claude Fable 5.2 (esta sesion). Solo se toco `docs/precios-transferencias/`.
+- **Hecho en la maqueta:**
+  - La tarea del tablero ya no llena el formulario: trae un enlace que lo abre dentro del encargo.
+  - La firma no ve los borradores del cliente: ve el avance y la fecha del ultimo cambio; si el cliente corrige
+    un formulario devuelto, la firma ve la ultima version enviada.
+  - El formulario de riesgos solo queda completo con los 40 respondidos (vale responder No en todos).
+  - El aviso de un Excel al cliente es solo tecnico (vinculos, macros, hojas ocultas); que una hoja parezca de
+    otra empresa lo ve unicamente la firma (RN-PT-44).
+  - "Devuelto por la firma" deja de mostrarse cuando el cliente reenvia.
+  - Una tarea se devuelve por la salida del flujo, con motivo; arrastrar la tarjeta hacia atras no la mueve.
+  - El calendario de la firma muestra la fecha limite de insumos de cada cliente y las programaciones por revisar.
+  - Parametros trae los dias que la firma se reserva para elaborar (40, editables por ano) y dos reglas de la
+    norma como opcion del ano. Un encargo activado conserva su regla; gerente o socia aplican la nueva con motivo.
+  - La matriz cargada por plantilla pasa al encargo cuando el cliente ENVIA la MAT, no al confirmar la carga.
+  - Arreglo de paso: el calendario de la firma recortaba las columnas de la derecha con textos largos.
+- **Casos:** cambian F04, C09, NV-B08 y NR09; nuevos R04, C11, C12, C13, IN-10, PA-01, PA-02 y PA-03. Total 262.
+- **Verificado:** el auditor de pasos no reporta hallazgos en los 262 casos y los 262 cumplen su resultado
+  esperado (corrida completa en navegador a 1440x900). Medidas de pantalla sin desbordes en Parametros, la tarea
+  y el calendario. NO verificado: las pantallas nuevas en celular ni con capturas.
+- **Decisiones del usuario (29-dic):** la holgura del semaforo usa los dias de elaboracion del ano hasta que
+  exista el avance del documento; la regla nueva del ano la aplican gerente y socia; cuenta ficticia de un
+  segundo socio solo en la base local para probar suplencias; el modulo NO se integra al tronco hasta que esta
+  sesion lo valide en pantalla.
+- **Desarrollo (rama `claude/kind-jackson-ff1981`, sin integrar ni desplegar):** formularios del cliente,
+  expediente, portal, borradores, Parametros con las opciones por ano y cartera, semaforo, equipo y suplencias
+  (corte `de808164`). Pruebas reportadas por esa sesion y no repetidas aqui: 82 unitarias y 70 de integracion
+  del modulo en PostgreSQL.
+- **Siguiente:** validar en pantalla el modulo real y devolver correcciones; despues reconstruir el capturador
+  (se perdio con la limpieza de temporales) y regenerar el manual, que sigue en 254 casos con aviso en la portada.
+- **Pendiente:** tasas comparables del prestamo en Parametros (cuando el modulo real tenga esa pantalla); subir
+  la version nueva de la maqueta a PROYECTOS cuando el manual este listo y con OK del usuario.
+
 ## 2026-12-28 (45) - Precios de Transferencia: coordinacion del desarrollo (parametros, encargos y activacion)
 
 - **Pedido:** arrancar el desarrollo del modulo coordinandolo desde esta sesion (no se programa aqui): rama

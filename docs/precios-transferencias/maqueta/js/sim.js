@@ -318,16 +318,17 @@
     ],
     check: function () { var t = M.TAREAS.filter(function (x) { return x.encId === 'enc-1' && x.obl === 'IL'; })[0], b = M.enc('enc-1').bitacora[0].t; return [M.colDe(t) === 1 && /bloqueado/.test(b), 'Columna ' + M.COLUMNAS[M.colDe(t)] + ' \u00b7 ' + b]; } });
 
-  caso({ id: 'F04', g: 'Programador y tablero', t: 'El flujo crea la tarea en el tablero del sistema y se abre con su flujo', actor: 'u-ger', d: 'Se dispara la programaci\u00f3n CbC de EMPRESA DEMO. La tarea cae en el tablero del sistema (Administrar actividades) y se abre en el modal de tarea con el diagrama BPMN y sus formularios vinculados.', esperado: 'Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F6 grupo / maestro (FORX-206) del constructor.',
+  caso({ id: 'F04', g: 'Programador y tablero', t: 'El flujo crea la tarea en el tablero del sistema y se abre con su flujo', actor: 'u-ger', d: 'Se dispara la programaci\u00f3n CbC de EMPRESA DEMO. La tarea cae en el tablero del sistema (Administrar actividades) y se abre en el modal de tarea con el diagrama BPMN y sus formularios vinculados.', esperado: 'Tarjeta nueva en el tablero PRY-0071; la tarea muestra el flujo FLW-PT-CBC con la etapa actual y el formulario F6 grupo / maestro (FORX-206) del constructor, que se abre con un enlace dentro del encargo.',
     pasos: [
       ['Ir al programador', '#p-gridbox tr[data-id="pg-enc-1-CBC"]', function () { X.go('prog'); }],
       ['Abrir la programaci\u00f3n CbC de EMPRESA DEMO', '.modal [data-act="dispararProg"]', function () { X.click('#p-gridbox tr[data-id="pg-enc-1-CBC"]'); }],
       ['Pulsar Disparar ahora', '#p-gridbox tr[data-id="pg-enc-1-CBC"]', function () { X.click('.modal [data-act="dispararProg"]'); }],
       ['Ir al tablero del sistema: la tarjeta nueva', function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0]; return p.tareaId ? M.$('#kb [data-tid="' + p.tareaId + '"]') : null; }, function () { X.go('tablero'); }],
       ['Abrir la tarjeta: diagrama del flujo con la etapa actual', '#sys-tm', function () { X.click(function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0]; return p.tareaId ? M.$('#kb [data-tid="' + p.tareaId + '"]') : null; }); }, function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0]; return p.tareaId ? M.$('#kb [data-tid="' + p.tareaId + '"]') : null; }],
-      ['Pesta\u00f1a Aplicaciones: formularios vinculados del constructor', '.sys-fcards', function () { X.click('[data-act="tmTab"][data-t="app"]'); }]
+      ['Pesta\u00f1a Aplicaciones: formularios vinculados del constructor', '.sys-fcards', function () { X.click('[data-act="tmTab"][data-t="app"]'); M.F.simB = (M.$('#sys-tm .sys-fcards') || {}).textContent || ''; }],
+      ['Abrir los formularios en el encargo: la tarea no guarda respuestas propias', '#f-body .flist', function () { X.click('#tm-fenc'); }]
     ],
-    check: function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0], t = p.tareaId && M.tarea(p.tareaId), fc = M.$('#sys-tm .sys-fcards'); return [!!t && !!fc && /FORX-206/.test(fc.textContent), (t ? t.codigo + ' en ' + M.TABLERO.codigo : 'sin tarea') + ' \u00b7 formularios vinculados: ' + M.$$('#sys-tm .sys-fcard small').map(function (x) { return x.textContent; }).join(', ')]; } });
+    check: function () { var p = M.PROGS.filter(function (x) { return x.id === 'pg-enc-1-CBC'; })[0], t = p.tareaId && M.tarea(p.tareaId), enEnc = !!M.F.e && M.F.e.id === 'enc-1' && M.F.tab === 'formularios' && !M.$('#sys-tm'); return [!!t && /FORX-206/.test(M.F.simB || '') && enEnc, (t ? t.codigo + ' en ' + M.TABLERO.codigo : 'sin tarea') + ' \u00b7 formulario vinculado FORX-206 \u00b7 ' + (enEnc ? 'se abre en la ficha del encargo' : 'no abri\u00f3 el encargo')]; } });
 
   caso({ id: 'F05', g: 'Programador y tablero', t: 'El avance de la tarea respeta la compuerta del flujo', actor: 'u-ger', d: 'Desde el modal de la tarea IL de EMPRESA DEMO se intenta poner el Avance en "An\u00e1lisis" sin que el cliente haya enviado todo.', esperado: 'El sistema rechaza el cambio con el motivo de la compuerta (RN-PT-40 / C-ARR), la tarjeta no se mueve y queda en la bit\u00e1cora.',
     pasos: [
@@ -619,18 +620,18 @@
     ],
     check: function () { var e = M.enc('enc-1'), d = e.forms.MAT.datos, x = M.expDe(e, d.matrizXls || '-'); return [/plantilla-MAT/.test(d.matrizXls) && (d.hojasLeidas || []).length === 10 && !!x, (d.matrizXls || '-') + ' \u00b7 ' + (x ? x.ri : 'sin RI') + ' \u00b7 ' + (d.hojasLeidas || []).length + ' hojas le\u00eddas']; } });
 
-  caso({ id: 'C09', g: 'Formularios del cliente', t: 'EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta', actor: 'c-adm', d: 'Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y v\u00ednculos externos.', esperado: 'Cada archivo recibe RI-nn y huella. Al cliente se le avisa, sin nombres, que el libro trae contenido que no parece suyo; el detalle con el nombre solo lo ve la firma (reserva profesional).',
+  caso({ id: 'C09', g: 'Formularios del cliente', t: 'EEFF de 60 MB y anexos con hoja de otro cliente: RI-nn, SHA-256 y alerta', actor: 'c-adm', d: 'Mario carga los estados financieros (60 MB) y un Excel de anexos que trae una hoja de otra empresa y v\u00ednculos externos.', esperado: 'Cada archivo recibe RI-nn y huella. El cliente solo ve el aviso t\u00e9cnico de los v\u00ednculos a otros archivos; que una hoja parece de otra empresa lo ve \u00fanicamente la firma (reserva profesional).',
     ini: 'La MAT de EMPRESA DEMO fue devuelta con la observaci\u00f3n "Faltan los soportes"; entra Mario (cliente).',
     pre: function () { var f = M.enc('enc-1').forms.MAT; f.estado = 'Devuelto'; f.obs = ['Faltan los soportes']; f.datos.eeff = ''; f.datos.anexos = ''; M.persist(); M.setUser('c-adm'); },
     pasos: [
       ['Abrir la MAT (soportes)', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); }],
       ['Adjuntar los estados financieros (60 MB)', '[data-fk="eeff"]', function () { X.click('[data-act="fileUp"][data-k="eeff"]'); }],
       ['Adjuntar los anexos en Excel', '[data-fk="anexos"]', function () { X.click('[data-act="fileUp"][data-k="anexos"]'); M.F.simB = (M.$('[data-fk="anexos"]') || {}).textContent || ''; }],
-      ['Ver el aviso junto al archivo: sin el nombre de nadie, con su RI-nn y huella', '[data-fk="anexos"]', null],
+      ['Ver el aviso junto al archivo: solo los v\u00ednculos a otros archivos, con su RI-nn y huella', '[data-fk="anexos"]', null],
       ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
       ['Abrir EMPRESA DEMO \u00b7 Formularios: en el expediente la firma s\u00ed ve el detalle', '#exp-sec .exp-al', function () { X.open('enc-1', 'formularios'); }]
     ],
-    check: function () { var e = M.enc('enc-1'), a = M.expDe(e, 'eeff-2025-firmados.pdf'), b = M.expDe(e, 'anexos-eeff-2025.xlsx'); var fx = (M.$('#exp-sec') || {}).textContent || ''; return [!!a && a.tam === '60 MB' && a.sha.length === 64 && !!b && b.alertas.length === 2 && /no parecen de su empresa/.test(M.F.simB) && !/COMERCIAL EJEMPLO/.test(M.F.simB) && /es de otro cliente de la firma/.test(fx), (a ? a.ri + ' ' + a.tam : '-') + ' \u00b7 ' + (b ? b.ri + ' con ' + b.alertas.length + ' alertas' : '-') + ' \u00b7 el cliente ' + (/COMERCIAL EJEMPLO/.test(M.F.simB) ? 'S\u00cd' : 'no') + ' ve el nombre de otro cliente']; } });
+    check: function () { var e = M.enc('enc-1'), a = M.expDe(e, 'eeff-2025-firmados.pdf'), b = M.expDe(e, 'anexos-eeff-2025.xlsx'); var fx = (M.$('#exp-sec') || {}).textContent || ''; return [!!a && a.tam === '60 MB' && a.sha.length === 64 && !!b && b.alertas.length === 2 && /v\u00ednculos a otros archivos/.test(M.F.simB) && !/COMERCIAL EJEMPLO|otro cliente|otra empresa|no parece/.test(M.F.simB) && /es de otro cliente de la firma/.test(fx), (a ? a.ri + ' ' + a.tam : '-') + ' \u00b7 ' + (b ? b.ri + ' con ' + b.alertas.length + ' alertas para la firma' : '-') + ' \u00b7 el cliente ' + (/COMERCIAL EJEMPLO|otro cliente|otra empresa|no parece/.test(M.F.simB) ? 'S\u00cd' : 'no') + ' recibe pistas de otro cliente']; } });
 
   caso({ id: 'C10', g: 'Formularios del cliente', t: 'C-ARR: la socia no aprueba con un F2 vac\u00edo; con todo aceptado s\u00ed', actor: 'u-soc', d: 'EMPRESA DEMO tiene todos los formularios aceptados menos el F2 (riesgos), que lleg\u00f3 vac\u00edo.', esperado: 'Bloqueada (RN-PT-40); el gerente no puede aceptar un F2 vac\u00edo; tras calificarlo, la socia aprueba y el encargo pasa a An\u00e1lisis.',
     ini: 'EMPRESA DEMO tiene F1, F3, F4, F5, F6 y MAT aceptados y un F2 que lleg\u00f3 vac\u00edo; entra la socia.',
@@ -691,6 +692,50 @@
       ['Abrir el F2 enviado: matriz por familias y resumen calculado', '#calc-resumen', function () { X.click('#f-body [data-form="F2"]'); }]
     ],
     check: function () { var r = M.riesgosResumen(M.enc('enc-1').forms.F2.datos), tx = (M.$('#calc-resumen') || {}).textContent || ''; return [r.n === 27 && r.incompletos === 0 && tx.indexOf('familia con mayor residual: ' + r.fam) >= 0, tx]; } });
+
+  caso({ id: 'R04', g: 'Formularios del cliente', t: 'F2 riesgos: con un riesgo sin responder no llega al 100 % ni se env\u00eda; responder No en todos s\u00ed vale', actor: 'c-adm', d: 'Mario respondi\u00f3 "No" en 39 de los 40 riesgos y dej\u00f3 "Ca\u00edda de la demanda" sin responder.', esperado: 'El avance no llega al 100 % y el env\u00edo se bloquea diciendo cu\u00e1ntos riesgos faltan. Al responder el que faltaba, tambi\u00e9n con "No", el F2 queda completo y se env\u00eda.',
+    ini: 'Mario respondi\u00f3 "No" en 39 de los 40 riesgos del F2 de EMPRESA DEMO; "Ca\u00edda de la demanda" qued\u00f3 sin responder; entra Mario (cliente).',
+    pre: function () { var e = M.enc('enc-1'), m = {}; M.fillForm(e, 'F2'); M.RIESGOS.forEach(function (r) { m[r.id] = { aplica: 'No' }; }); delete m.MER1; e.forms.F2.datos.matriz = m; M.persist(); M.setUser('c-adm'); },
+    pasos: [
+      ['Abrir el F2: el avance no llega al 100 %', '#f-pct', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="F2"]'); M.F.simC = (M.$('#f-pct') || {}).textContent || ''; }],
+      ['Intentar enviar: bloqueado, falta 1 riesgo por responder', '[data-fk="matriz"] .msg', function () { X.click('[data-act="formSubmit"]'); M.F.simB = M.enc('enc-1').forms.F2.estado; }],
+      ['Responder "No" en el riesgo que faltaba: el avance llega al 100 %', '#f-pct', function () { X.set('[data-riesgo="MER1"] select[data-f="aplica"]', 'No'); }],
+      ['Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="F2"]', function () { X.veraz(); }]
+    ],
+    check: function () { var f = M.enc('enc-1').forms.F2, n = M.riesgosResp(f.datos); return [M.F.simB !== 'Enviado' && M.F.simC !== '100%' && f.estado === 'Enviado' && n === 40 && M.riesgosResumen(f.datos).n === 0, 'Con 39 de 40: avance ' + M.F.simC + ', primer intento ' + M.F.simB + ' \u00b7 con los 40 en No: ' + f.estado]; } });
+
+  caso({ id: 'C11', g: 'Formularios del cliente', t: 'Al reenviar un formulario devuelto, el aviso de la devoluci\u00f3n deja de mostrarse', actor: 'c-adm', d: 'La firma devolvi\u00f3 la MAT de EMPRESA DEMO. Mario la reenv\u00eda y vuelve a abrirla.', esperado: 'Mientras est\u00e1 devuelta, el formulario muestra la observaci\u00f3n de la firma. Una vez reenviada ya no aparece "Devuelto por la firma"; la devoluci\u00f3n sigue en la bit\u00e1cora.',
+    ini: 'La firma devolvi\u00f3 la MAT de EMPRESA DEMO con la observaci\u00f3n "Revise el total de costos"; entra Mario (cliente).',
+    pre: function () { var e = M.enc('enc-1'), f = e.forms.MAT; M.fillForm(e, 'MAT'); f.estado = 'Devuelto'; f.obs = ['Revise el total de costos']; M.log(e, 'MAT devuelto: Revise el total de costos'); M.persist(); M.setUser('c-adm'); },
+    pasos: [
+      ['Abrir la MAT devuelta: arriba est\u00e1 la observaci\u00f3n de la firma', '#f-devuelto', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); M.F.simC = !!M.$('#f-devuelto'); }],
+      ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.veraz(); }],
+      ['Abrir la MAT enviada: ya no aparece "Devuelto por la firma"', '.form-head', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); M.F.simB = !!M.$('#f-devuelto'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), f = e.forms.MAT, bit = (e.bitacora || []).some(function (b) { return b.t.indexOf('MAT devuelto') >= 0; }); return [M.F.simC === true && M.F.simB === false && f.estado === 'Enviado' && bit, 'Devuelta: aviso ' + (M.F.simC ? 'visible' : 'ausente') + ' \u00b7 reenviada (' + f.estado + '): aviso ' + (M.F.simB ? 'visible' : 'oculto') + ' \u00b7 la devoluci\u00f3n ' + (bit ? 'sigue' : 'no est\u00e1') + ' en la bit\u00e1cora']; } });
+
+  caso({ id: 'C12', g: 'Formularios del cliente', t: 'La firma no ve un formulario que el cliente no ha enviado', actor: 'u-ger', d: 'EMPRESA DEMO ya llen\u00f3 el F3 pero todav\u00eda no lo env\u00eda. El gerente quiere ver c\u00f3mo va.', esperado: 'La firma ve el avance del F3 y la fecha del \u00faltimo cambio, pero no su contenido: lo ve cuando el cliente lo env\u00eda. Es lo que el portal le promete al cliente.',
+    ini: 'El cliente llen\u00f3 el F3 de EMPRESA DEMO y no lo ha enviado; entra el gerente.',
+    pre: function () { M.fillForm(M.enc('enc-1'), 'F3'); M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO \u00b7 Formularios: el F3 muestra su avance', '#f-body [data-form="F3"]', function () { X.open('enc-1', 'formularios'); }],
+      ['Abrir el F3 sin enviar: la firma ve el avance, no el contenido', '#f-borrador', function () { X.click('#f-body [data-form="F3"]'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), p = M.formAvance(e, 'F3'), aviso = !!M.$('#f-borrador'), campos = !!M.$('#fx-F3'); return [aviso && !campos && p > 0 && e.forms.F3.estado === 'En diligenciamiento', 'F3 ' + e.forms.F3.estado + ', avance ' + p + ' % \u00b7 la firma ' + (campos ? 'S\u00cd' : 'no') + ' ve el contenido']; } });
+
+  caso({ id: 'C13', g: 'Formularios del cliente', t: 'Formulario devuelto que el cliente est\u00e1 corrigiendo: la firma ve la \u00faltima versi\u00f3n enviada', actor: 'c-adm', d: 'La firma devolvi\u00f3 la MAT. Mario cambia el total de costos y deja el formulario sin enviar. El gerente abre la MAT.', esperado: 'La firma sigue viendo el total de costos que el cliente envi\u00f3; el cambio en curso solo llega cuando el cliente reenv\u00eda.',
+    ini: 'La firma devolvi\u00f3 la MAT de EMPRESA DEMO con la observaci\u00f3n "Revise el total de costos"; entra Mario (cliente).',
+    pre: function () { var e = M.enc('enc-1'), f = e.forms.MAT; M.fillForm(e, 'MAT'); f.estado = 'Devuelto'; f.obs = ['Revise el total de costos']; M.persist(); M.setUser('c-adm'); },
+    pasos: [
+      ['Abrir la MAT devuelta', '[data-k="costos"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); }],
+      ['Cambiar el total de costos y dejar el formulario sin enviar', '#f-saved', function () { X.type('[data-k="costos"]', '4600000000'); }],
+      ['Entrar como Andr\u00e9s (gerente)', '#top-user', function () { X.user('u-ger'); }],
+      ['Abrir EMPRESA DEMO \u00b7 Formularios', '#f-body [data-form="MAT"]', function () { X.open('enc-1', 'formularios'); }],
+      ['Abrir la MAT: la firma ve la \u00faltima versi\u00f3n enviada, no el cambio en curso', '#f-ultenv', function () { X.click('#f-body [data-form="MAT"]'); M.F.simB = (M.$('#fx-MAT [data-k="costos"]') || {}).value || ''; }]
+    ],
+    check: function () { var f = M.enc('enc-1').forms.MAT; return [M.F.simB === '4563000000' && String(f.datos.costos) === '4600000000' && !!M.$('#f-ultenv') && f.estado === 'En diligenciamiento', 'La firma ve costos ' + M.F.simB + ' \u00b7 el cliente tiene en curso ' + f.datos.costos + ' (' + f.estado + ')']; } });
 
   caso({ id: 'M01', g: 'Formularios del cliente', t: 'F3 competencia: los segmentos no suman 100 % (RN-PT-46, aviso)', actor: 'c-adm', d: 'Mario diligenci\u00f3 el F3 con ventas por segmento 70 % y 20 %. El sistema avisa que suman 90 %; corrige a 30 % y env\u00eda.', esperado: 'El aviso aparece sin bloquear; con 70 + 30 la suma es 100 % y el F3 se env\u00eda.',
     ini: 'Mario diligenci\u00f3 el F3 de EMPRESA DEMO con dos segmentos (Alimentos 70 %, Farmac\u00e9utico 20 %); entra Mario (cliente).',
@@ -1334,20 +1379,22 @@
         'Sin motivo bloqueado: ' + M.F.nvBloq + ' \u00b7 C-ARR: ' + (g.ok ? 'aprobada' : 'pendiente') + ' \u00b7 historial: aprob\u00f3 ' + (h0.aprobo ? M.user(h0.aprobo).nombre : '-') + ', revirti\u00f3 ' + (h0.revirtio ? M.user(h0.revirtio).nombre : '-') + ' \u00b7 etapa: ' + e.etapa + ' \u00b7 tareas devueltas: ' + ts.filter(function (t) { return t.devuelta; }).length + ' de ' + ts.length];
     } });
 
-  caso({ id: 'NV-B08', g: 'Novedades', t: 'Devolver una tarjeta a la etapa anterior exige motivo', actor: 'u-ger', d: 'El borrador de una tarea de COMERCIAL AN\u00c1LISIS se hizo con el rango viejo. El gerente la devuelve una columna.', esperado: 'Al retroceder se pide motivo; sin motivo no se mueve; con motivo la tarea vuelve, el flujo sale por Devuelto y se avisa al responsable. El cliente no puede retroceder tarjetas.',
+  caso({ id: 'NV-B08', g: 'Novedades', t: 'Devolver una tarea a la etapa anterior: por la salida del flujo y con motivo', actor: 'u-ger', d: 'El borrador de una tarea de COMERCIAL AN\u00c1LISIS se hizo con el rango viejo. El gerente la devuelve una etapa.', esperado: 'Arrastrar la tarjeta hacia atr\u00e1s no la mueve. La devoluci\u00f3n se hace desde la tarea, por la salida Devuelto del flujo, y pide motivo; sin motivo no se mueve; con motivo la tarea vuelve y se avisa al responsable. El cliente no puede retroceder tarjetas.',
     pre: function () { M.F.nvBloq = 0; },
     pasos: [
       ['Ir al tablero', '#kb', function () { X.go('tablero'); }],
-      ['Arrastrar la tarjeta de COMERCIAL AN\u00c1LISIS a la columna anterior: pide motivo', '#nv-ret-ok', function () { var t = tAbierta('enc-3'); M.F.simC = { id: t.id, de: nvCol(t) }; X.drag(tarjeta(t.id), nvCol(t) - 1); M.F.simB = !!M.$('#nv-ret-ok'); }, tarjetaDe('enc-3')],
+      ['Arrastrar la tarjeta de COMERCIAL AN\u00c1LISIS a la columna anterior: el tablero no la mueve', '#kb', function () { var t = tAbierta('enc-3'); M.F.simC = { id: t.id, de: nvCol(t) }; X.drag(tarjeta(t.id), nvCol(t) - 1); M.F.simA = nvCol(M.tarea(t.id)); }, tarjetaDe('enc-3')],
+      ['Abrir la tarjeta', '#tm-devolver', function () { X.click(tarjetaDe('enc-3')); }, tarjetaDe('enc-3')],
+      ['Pulsar Devolver a la etapa anterior: pide motivo', '#nv-ret-ok', function () { X.click('#tm-devolver'); M.F.simB = !!M.$('#nv-ret-ok'); }],
       ['Devolver sin motivo: bloqueado', '#nv-ret-ok', function () { X.click('#nv-ret-ok'); M.F.simD = nvCol(M.tarea(M.F.simC.id)); }],
-      ['Escribir el motivo y devolver', '#kb', function () { X.type('#nv-motivo', 'El borrador usa el rango viejo'); X.click('#nv-ret-ok'); }],
+      ['Escribir el motivo y devolver', '#sys-tm', function () { X.type('#nv-motivo', 'El borrador usa el rango viejo'); X.click('#nv-ret-ok'); }],
       ['Entrar como Mario (cliente)', '#tab-portal', function () { X.user('c-adm'); }],
       ['El cliente no tiene tablero; se fuerza la petici\u00f3n de retroceder: rechazada', '#pet-res', function () { X.forzar('Mario (cliente) pide mover la tarjeta ' + M.tarea(M.F.simC.id).codigo + ' a la primera columna', function () { M.F.simE = M.moverTarea(M.tarea(M.F.simC.id), 0); return M.F.simE; }); }]
     ],
     check: function () {
       var t = M.tarea(M.F.simC.id), c = nvCol(t);
-      return [M.F.simB === true && M.F.simD === M.F.simC.de && M.F.nvBloq >= 1 && c === M.F.simC.de - 1 && !!t.devuelta && M.F.simE === false && (M.enc('enc-3').bitacora || []).some(function (b) { return b.t.indexOf('DEVUELTA') >= 0; }),
-        t.codigo + ': pidi\u00f3 motivo ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 sin motivo qued\u00f3 en ' + M.COLUMNAS[M.F.simD] + ' \u00b7 con motivo pas\u00f3 de ' + M.COLUMNAS[M.F.simC.de] + ' a ' + M.COLUMNAS[c] + ' \u00b7 cliente pudo retroceder: ' + M.F.simE];
+      return [M.F.simA === M.F.simC.de && M.F.simB === true && M.F.simD === M.F.simC.de && M.F.nvBloq >= 1 && c === M.F.simC.de - 1 && !!t.devuelta && M.F.simE === false && (M.enc('enc-3').bitacora || []).some(function (b) { return b.t.indexOf('DEVUELTA') >= 0; }),
+        t.codigo + ': arrastrada qued\u00f3 en ' + M.COLUMNAS[M.F.simA] + ' \u00b7 la salida del flujo pidi\u00f3 motivo ' + (M.F.simB ? 's\u00ed' : 'no') + ' \u00b7 sin motivo qued\u00f3 en ' + M.COLUMNAS[M.F.simD] + ' \u00b7 con motivo pas\u00f3 de ' + M.COLUMNAS[M.F.simC.de] + ' a ' + M.COLUMNAS[c] + ' \u00b7 cliente pudo retroceder: ' + M.F.simE];
     } });
 
   caso({ id: 'NV-B07', g: 'Novedades', t: 'Se rechaza un comparable por error y se restaura con motivo', actor: 'u-doc', d: 'Diego rechaza "Comparable Diez Inc." y luego ve que el motivo era equivocado.', esperado: 'Restaurar pide motivo; el rango vuelve al valor original; el comparable guarda los dos movimientos en su historial.',
@@ -2784,15 +2831,17 @@
     ],
     check: function () { var e = M.enc('enc-9'), o = M.sujOrigen(e); return [M.F.simB === 2600 * MM && M.F.simC === true && e.patrimonio === 2900 * MM && !o.firme && o.falta.length === 1 && /F1/.test(o.falta[0]) && bit('enc-9', /Cifras de sujeci\u00f3n tomadas de la matriz del cliente[^:]*: Patrimonio bruto: la firma hab\u00eda estimado/), 'Patrimonio ' + M.money(M.F.simB) + ' (firma) -> ' + M.money(e.patrimonio) + ' (cliente) \u00b7 falta: ' + o.falta.join(', ')]; } });
 
-  caso({ id: 'NR09', g: GN, t: 'La plantilla del cliente trae un dato distinto: manda el archivo y cambia el alcance', actor: 'c-adm', d: 'Mario diligenci\u00f3 la plantilla de la matriz en su Excel con el principal real del pr\u00e9stamo, $ 4.400 millones; la firma hab\u00eda puesto $ 1.800 millones. Mario carga el archivo.', esperado: 'El resumen muestra lo que trae el archivo y la diferencia con el encargo; al confirmar, las filas del archivo pasan a ser la matriz, el tipo 42 pasa a documentarse y se avisa al gerente.',
+  caso({ id: 'NR09', g: GN, t: 'La plantilla del cliente trae un dato distinto: manda el archivo y cambia el alcance', actor: 'c-adm', d: 'Mario diligenci\u00f3 la plantilla de la matriz en su Excel con el principal real del pr\u00e9stamo, $ 4.400 millones; la firma hab\u00eda puesto $ 1.800 millones. Mario carga el archivo y env\u00eda la MAT.', esperado: 'El resumen muestra lo que trae el archivo y la diferencia con el encargo; al confirmar queda en el borrador del cliente y el encargo no cambia; al enviar la MAT, las filas del archivo pasan a ser la matriz, el tipo 42 pasa a documentarse y se avisa al gerente.',
     ini: 'La MAT de EMPRESA DEMO fue devuelta con la observaci\u00f3n "Use la plantilla"; Mario la diligenci\u00f3 fuera de l\u00ednea con el principal real del pr\u00e9stamo ($ 4.400 millones) y entra a cargarla.',
     pre: function () { var e = M.enc('enc-1'); M.fillForm(e, 'MAT'); var f = e.forms.MAT; f.estado = 'Devuelto'; f.obs = ['Use la plantilla']; f.datos.matrizXls = ''; e.matArchivo = M.matLeida(e).map(function (o) { if (o.tipo === '42') { o.principal = 4400 * MM; } return o; }); M.persist(); M.setUser('c-adm'); },
     pasos: [
       ['Abrir la MAT', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.click('#tab-portal [data-penc="enc-1"] [data-form="MAT"]'); }],
       ['Cargar la plantilla diligenciada: el resumen muestra la diferencia', '#f2-dif', function () { X.click('#f2-recargar'); M.F.simB = ((M.$('#f2-dif') || {}).innerText || ''); }],
-      ['Confirmar la carga: manda el archivo', '[data-hoja="02"]', function () { X.click('#f2-conf'); }]
+      ['Confirmar la carga: queda en su borrador', '[data-hoja="02"]', function () { X.click('#f2-conf'); M.F.simC = (M.enc('enc-1').operaciones.filter(function (x) { return x.tipo === '42'; })[0] || {}).principal; }],
+      ['Pulsar Enviar a la firma', '#ver-lbl', function () { X.click('[data-act="formSubmit"]'); }],
+      ['Marcar la declaraci\u00f3n de veracidad y confirmar: manda el archivo', '#tab-portal [data-penc="enc-1"] [data-form="MAT"]', function () { X.veraz(); }]
     ],
-    check: function () { var e = M.enc('enc-1'), o = e.operaciones.filter(function (x) { return x.tipo === '42'; })[0], t = e.suj.tipos.filter(function (x) { return x.tipo === '42'; })[0]; return [/1 diferencia/.test(M.F.simB) && o.principal === 4400 * MM && !e.matArchivo && !!e.opsOrigen && t.documenta && bit('enc-1', /Diferencias frente a lo que ten\u00eda el encargo/) && bit('enc-1', /Cambi\u00f3 el alcance del informe local/), 'Principal ' + M.money(o.principal) + ' tomado del archivo \u00b7 tipo 42: ' + M.num(t.uvt) + ' UVT, documenta']; } });
+    check: function () { var e = M.enc('enc-1'), o = e.operaciones.filter(function (x) { return x.tipo === '42'; })[0], t = e.suj.tipos.filter(function (x) { return x.tipo === '42'; })[0]; return [/1 diferencia/.test(M.F.simB) && M.F.simC === 1800 * MM && o.principal === 4400 * MM && !e.matArchivo && !e.matPend && !!e.opsOrigen && e.forms.MAT.estado === 'Enviado' && t.documenta && bit('enc-1', /Quedan en el borrador del cliente/) && bit('enc-1', /Diferencias frente a lo que ten\u00eda el encargo/) && bit('enc-1', /Cambi\u00f3 el alcance del informe local/), 'Al confirmar el encargo segu\u00eda en ' + M.money(M.F.simC) + '; al enviar, principal ' + M.money(o.principal) + ' tomado del archivo \u00b7 tipo 42: ' + M.num(t.uvt) + ' UVT, documenta']; } });
 
   caso({ id: 'NR10', g: GN, t: 'A\u00f1o gravable 2024: la lista de jurisdicciones no cooperantes es la de ese a\u00f1o', actor: 'u-doc', d: 'Hong Kong sali\u00f3 de la lista desde 2025 (Decreto 1496 de 2024), pero en 2024 todav\u00eda estaba. Diego cambia el pa\u00eds de un vinculado a Hong Kong en un encargo de 2024 y en uno de 2025.', esperado: 'En el encargo del a\u00f1o gravable 2024 el vinculado queda marcado como jurisdicci\u00f3n no cooperante; en el de 2025, no.',
     pasos: [
@@ -3494,6 +3543,44 @@
       ['Cambiar el plazo de insumos del AG 2026 a 20 d\u00edas h\u00e1biles', '[data-on="change:param"][data-ag="2026"][data-k="plazoInsumos"]', function () { X.set('[data-on="change:param"][data-ag="2026"][data-k="plazoInsumos"]', '20'); }]
     ],
     check: function () { var p = M.PARAMS[2026]; return [p.plazoInsumos === 20 && p.estado === 'Borrador' && p.editadoPor === 'u-met' && M.semUmbral(2026).plazo === 20 && M.semUmbral(2025).plazo === 30 && M.semUmbral(2025).atraso === 5, 'AG 2026: ' + p.plazoInsumos + ' d\u00edas h\u00e1biles (' + p.estado + ', editado por ' + M.user(p.editadoPor || 'u-met').nombre + ') \u00b7 AG 2025: ' + M.semUmbral(2025).plazo]; } });
+
+  caso({ id: 'IN-10', g: GI, t: 'El calendario de la firma muestra la fecha l\u00edmite de insumos de cada cliente', actor: 'u-ger', d: 'Andr\u00e9s abre el calendario para ver, junto a los vencimientos legales, cu\u00e1ndo se le acaba el plazo a cada cliente para entregar su informaci\u00f3n.', esperado: 'Cada encargo activo aparece el d\u00eda de su fecha l\u00edmite como "Insumos" con el nombre del cliente; EMPRESA DEMO, el 28/07/2026.',
+    pasos: [
+      ['Ir al calendario: abre en septiembre, el mes de los vencimientos legales', '.cal-h', function () { X.go('plan'); }],
+      ['Ir a agosto: las fechas l\u00edmite de insumos de los clientes que entregan ese mes', '.cal-ev[data-ev="ins"]', function () { X.click('[data-act="calNav"][data-d="-1"]'); }],
+      ['Ir a julio: EMPRESA DEMO debe entregar su informaci\u00f3n el 28', '.cal-ev[data-ev="ins"]', function () { X.click('[data-act="calNav"][data-d="-1"]'); }]
+    ],
+    check: function () { var ev = M.$$('.cal-ev[data-ev="ins"]').map(function (x) { return x.textContent; }), ok = ev.some(function (t) { return t.indexOf('EMPRESA DEMO') >= 0; }); return [ok && M.enc('enc-1').limInsumos === '2026-07-28', ev.length + ' fecha(s) l\u00edmite de insumos en el mes \u00b7 EMPRESA DEMO ' + (ok ? 's\u00ed' : 'no') + ' aparece']; } });
+
+  caso({ id: 'PA-01', g: 'Alta y configuraci\u00f3n', t: 'Dos reglas de la norma se escogen por a\u00f1o en Par\u00e1metros', actor: 'u-met', d: 'La firma todav\u00eda no confirma dos lecturas de la norma: qu\u00e9 topes se aplican a quien declara solo por jurisdicciones no cooperantes, y si las operaciones tipo 61 a 63 con esas jurisdicciones obligan a declarar. Laura deja escogida la regla del AG 2026.', esperado: 'Cada regla es una opci\u00f3n del a\u00f1o, con su explicaci\u00f3n y el efecto de una sobre la otra. El cambio queda en el borrador del AG 2026 con qui\u00e9n lo hizo; el AG 2025, ya aprobado, muestra su regla y no se edita.',
+    pasos: [
+      ['Ir a Par\u00e1metros del a\u00f1o: reglas que fija la firma', '#par-reg-2026', function () { X.go('params'); }],
+      ['AG 2026: quien declara solo por jurisdicciones no cooperantes, solo el tope de 10.000 UVT', '#par-cambios-2026', function () { X.set('#par-jncsolo-2026', '1'); }],
+      ['AG 2026: las operaciones tipo 61 a 63 con esas jurisdicciones obligan a declarar', '#par-cambios-2026', function () { X.set('#par-nr61-2026', '1'); }],
+      ['Leer el efecto cruzado y qu\u00e9 pasa con los encargos ya activados', '#par-reg-src-2026', null],
+      ['El AG 2025, ya aprobado, muestra su regla y no se edita', '#par-jncsolo-2025', null]
+    ],
+    check: function () { var p = M.PARAMS[2026], q = M.PARAMS[2025], ro = (M.$('#par-jncsolo-2025') || {}).tagName === 'B'; return [p.jncSoloTopeJnc === true && p.noReflJncObligan === true && p.estado === 'Borrador' && p.editadoPor === 'u-met' && !q.jncSoloTopeJnc && !q.noReflJncObligan && ro, 'AG 2026 (' + p.estado + '): solo tope 10.000 UVT ' + (p.jncSoloTopeJnc ? 's\u00ed' : 'no') + ', tipos 61 a 63 obligan ' + (p.noReflJncObligan ? 's\u00ed' : 'no') + ' \u00b7 AG 2025 ' + (ro ? 'no se edita' : 'editable')]; } });
+
+  caso({ id: 'PA-02', g: 'Alta y configuraci\u00f3n', t: 'Un encargo activado conserva su regla; el gerente aplica la nueva con motivo', actor: 'u-ger', d: 'La firma cambi\u00f3 una regla del AG 2025 cuando EMPRESA DEMO ya estaba activado. Andr\u00e9s decide aplicarla a ese encargo.', esperado: 'El encargo no se recalcula solo: la ficha avisa que la firma cambi\u00f3 la regla y que el encargo conserva la suya. Al aplicarla se pide motivo, y la bit\u00e1cora guarda qui\u00e9n, por qu\u00e9 y las obligaciones antes y despu\u00e9s.',
+    ini: 'La socia aprob\u00f3 para el AG 2025 que las operaciones tipo 61 a 63 con jurisdicci\u00f3n no cooperante obliguen a declarar. EMPRESA DEMO ya estaba activado con la regla anterior; entra el gerente.',
+    pre: function () { M.PARAMS[2025].noReflJncObligan = true; M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO: la ficha avisa el cambio y que el encargo conserva su regla', '#f-regla', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Aplicar la regla nueva a este encargo: pide motivo', '#pm-in', function () { X.click('#f-regla-btn'); }],
+      ['Escribir el motivo y guardar', '#f-side', function () { X.prompt('La firma confirm\u00f3 la regla para todos los encargos del a\u00f1o'); }],
+      ['Abrir la bit\u00e1cora: qui\u00e9n la aplic\u00f3, el motivo y las obligaciones antes y despu\u00e9s', '#f-body', function () { X.tab('bitacora'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), b = (e.bitacora || []).filter(function (x) { return x.t.indexOf('Regla del AG 2025 aplicada') === 0; })[0]; return [!!e.reglasPt && e.reglasPt.obl === true && !M.$('#f-regla') && !!b && b.t.indexOf('La firma confirm') > 0, b ? b.t : 'sin registro en la bit\u00e1cora']; } });
+
+  caso({ id: 'PA-03', g: 'Alta y configuraci\u00f3n', t: 'Solo el gerente o la socia aplican la regla nueva a un encargo', actor: 'u-doc', d: 'La firma cambi\u00f3 una regla del AG 2025. Diego (documentador) intenta aplicarla al encargo de EMPRESA DEMO.', esperado: 'El sistema no lo deja: la decisi\u00f3n es del gerente o de la socia. El intento queda en la bit\u00e1cora y el encargo conserva su regla.',
+    ini: 'La socia aprob\u00f3 para el AG 2025 que las operaciones tipo 61 a 63 con jurisdicci\u00f3n no cooperante obliguen a declarar. EMPRESA DEMO ya estaba activado con la regla anterior; entra Diego (documentador).',
+    pre: function () { M.PARAMS[2025].noReflJncObligan = true; M.persist(); },
+    pasos: [
+      ['Abrir EMPRESA DEMO: la ficha avisa el cambio de regla', '#f-regla', function () { X.open('enc-1', 'resumen'); }],
+      ['Pulsar Aplicar la regla nueva: el sistema no lo deja', '#f-regla', function () { X.click('#f-regla-btn'); }]
+    ],
+    check: function () { var e = M.enc('enc-1'), b = (e.bitacora || []).some(function (x) { return x.t.indexOf('Intento bloqueado: Diego') === 0 && x.t.indexOf('regla nueva') > 0; }); return [!e.reglasPt && b && !!M.$('#f-regla') && !M.$('#pm-in'), 'El encargo ' + (e.reglasPt ? 'cambi\u00f3' : 'conserva') + ' su regla \u00b7 intento ' + (b ? 'registrado' : 'sin registrar') + ' en la bit\u00e1cora']; } });
 
   /* ---------------- Ejecucion ---------------- */
   var RUN = { c: null, i: 0, auto: false, speed: 900, res: M.load('simres', {}), timer: null, queue: null };

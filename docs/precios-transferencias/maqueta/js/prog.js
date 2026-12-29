@@ -118,7 +118,8 @@
     if (col === cur) { return true; }
     if (M.ME.cara === 'cliente') { M.toast('El cliente no mueve tareas del tablero'); return false; }
     if (t.cancelada) { M.toast('No se puede mover: la tarea fue cancelada con el encargo'); return false; }
-    if (col < cur && M.novRetroceder && !M.F.nvRetOk) { M.novRetroceder(t, col); return false; }
+    /* Mientras el flujo corre la tarjeta no se arrastra hacia atras: devolver es una salida del flujo, con motivo, desde la tarea */
+    if (col < cur && M.novRetroceder && !M.F.nvRetOk) { M.toast('La tarjeta no se arrastra hacia atr\u00e1s mientras el flujo corre: abra la tarea y use Devolver a la etapa anterior'); M.log(e, 'Intento bloqueado de retroceder ' + t.codigo + ' arrastrando la tarjeta: la devoluci\u00f3n va por la salida Devuelto del flujo, con motivo'); M.persist(); return false; }
     if (M.novBloqueo && M.novBloqueo(e)) { M.toast('No se puede mover: ' + M.novBloqueo(e)); M.log(e, 'Intento bloqueado de mover ' + t.codigo + ': ' + M.novBloqueo(e)); M.persist(); return false; }
     if (col > cur) { var err = M.gateParaColumna(e, t, col); if (err) { M.toast('No se puede mover: ' + err); M.log(e, 'Intento bloqueado de mover ' + t.codigo + ' a ' + M.COLUMNAS[col] + ': ' + err); M.persist(); return false; } }
     var fl = M.FLUJOS[t.flujo], idx = 0; fl.pasos.forEach(function (s, i) { if (s.col <= col) { idx = i; } });
@@ -169,13 +170,19 @@
       if (e.alcance.DI || e.alcance.IL) { add(e.vence, { t: 'Vence ' + ['DI', 'IL', 'IM'].filter(function (k) { return e.alcance[k]; }).map(function (k) { return M.OBL_CORTO[k]; }).join('+') + ' \u00b7 ' + c.nombre, c: e.etapa === 'Presentado' ? 'var(--t-green)' : e.sem.c === 'rojo' ? 'var(--t-rose)' : 'var(--t-blue)', id: e.id }); }
       if (e.alcance.CBC) { add(M.venceObl(e, 'CBC'), { t: (M.cbcModo(e) === 'Presenta' ? 'CbC \u00b7 ' : 'Notificaci\u00f3n CbC \u00b7 ') + c.nombre, c: 'var(--t-violet)', id: e.id }); }
     });
-    M.PROGS.forEach(function (p) { if (encs.indexOf(M.enc(p.encId)) >= 0 && p.estado === 'Programada' && p.activa) { add(M.disparoDe(p), { t: 'Dispara ' + p.flujo + ' \u00b7 ' + M.cliente(M.enc(p.encId).clienteId).nombre, c: 'var(--t-amber)', id: p.encId }); } });
+    if (M.ME.cara !== 'cliente') { encs.forEach(function (e) { var lim = M.limDe && M.limDe(e); if (lim && !e.borrador && e.etapa !== 'Presentado') { add(lim, { t: 'Insumos \u00b7 ' + M.cliente(e.clienteId).nombre, c: 'var(--ink-2, #475569)', id: e.id, k: 'ins' }); } }); }
+    M.PROGS.forEach(function (p) {
+      if (encs.indexOf(M.enc(p.encId)) < 0) { return; }
+      var cn = M.cliente(M.enc(p.encId).clienteId).nombre;
+      if (p.estado === 'Programada' && p.activa) { add(M.disparoDe(p), { t: 'Dispara ' + p.flujo + ' \u00b7 ' + cn, c: 'var(--t-amber)', id: p.encId, k: 'disp' }); }
+      else if (p.estado === 'Por revisar') { add(M.disparoDe(p), { t: 'Por revisar ' + p.flujo + ' \u00b7 ' + cn, c: 'var(--t-rose)', id: p.encId, k: 'rev' }); }
+    });
     var first = new Date(CAL.y, CAL.m, 1), start = M.addDays(first, -((first.getDay() + 6) % 7));
-    var html = '<div style="display:grid;grid-template-columns:1fr 300px;gap:14px"><div class="cal"><div class="cal-h"><button class="mini-btn" data-act="calNav" data-d="-1">' + I('chevl') + '</button><b>' + M.MESES_L[CAL.m] + ' ' + CAL.y + '</b><button class="mini-btn" data-act="calNav" data-d="1">' + I('chevr') + '</button><span style="flex:1"></span><span class="pill t-blue">Vencimiento</span><span class="pill t-violet">CbC</span><span class="pill t-amber">Disparo</span></div><div class="cal-g">';
+    var html = '<div style="display:grid;grid-template-columns:1fr 300px;gap:14px"><div class="cal"><div class="cal-h"><button class="mini-btn" data-act="calNav" data-d="-1">' + I('chevl') + '</button><b>' + M.MESES_L[CAL.m] + ' ' + CAL.y + '</b><button class="mini-btn" data-act="calNav" data-d="1">' + I('chevr') + '</button><span style="flex:1"></span><span class="pill t-blue">Vencimiento</span><span class="pill t-violet">CbC</span><span class="pill t-amber">Disparo</span><span class="pill t-slate">Insumos</span></div><div class="cal-g">';
     ['Lun', 'Mar', 'Mi\u00e9', 'Jue', 'Vie', 'S\u00e1b', 'Dom'].forEach(function (d) { html += '<div class="cal-dw">' + d + '</div>'; });
     for (var i = 0; i < 42; i++) {
       var d = M.addDays(start, i), k = M.iso(d), es = ev[k] || [], fest = L.esFestivo(d);
-      html += '<div class="cal-d ' + (d.getMonth() !== CAL.m ? 'out ' : '') + (k === M.iso(M.TODAY) ? 'today' : '') + '"' + (fest ? ' style="background:var(--t-rose-bg)" title="Festivo"' : '') + '><span class="dn">' + d.getDate() + '</span>' + es.slice(0, 3).map(function (x) { return '<span class="cal-ev" style="color:' + x.c + ';background:var(--surface-2)" data-act="openEnc" data-id="' + x.id + '" title="' + h(x.t) + '">' + h(x.t) + '</span>'; }).join('') + (es.length > 3 ? '<span class="cal-more">+' + (es.length - 3) + ' m\u00e1s</span>' : '') + '</div>';
+      html += '<div class="cal-d ' + (d.getMonth() !== CAL.m ? 'out ' : '') + (k === M.iso(M.TODAY) ? 'today' : '') + '"' + (fest ? ' style="background:var(--t-rose-bg)" title="Festivo"' : '') + '><span class="dn">' + d.getDate() + '</span>' + es.slice(0, 3).map(function (x) { return '<span class="cal-ev" style="color:' + x.c + ';background:var(--surface-2)" data-act="openEnc" data-id="' + x.id + '" data-ev="' + (x.k || '') + '" title="' + h(x.t) + '">' + h(x.t) + '</span>'; }).join('') + (es.length > 3 ? '<span class="cal-more">+' + (es.length - 3) + ' m\u00e1s</span>' : '') + '</div>';
     }
     html += '</div></div>';
     var ag = L.param(CAL.y - 1) ? CAL.y - 1 : 2025;
@@ -186,7 +193,24 @@
   };
 
   /* ---------------- Parametros del ano (RF-ADM-04, RN-PT-01) ---------------- */
-  var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato'], ['cbcDia', 'D\u00eda h\u00e1bil de diciembre en que vence el pa\u00eds por pa\u00eds', 'plazos'], ['topeCbc', 'Umbral del pa\u00eds por pa\u00eds (UVT de ingresos consolidados)', 'cbc'], ['uvtSancion', 'UVT con la que se liquidan las sanciones', 'uvtSancion'], ['sancionMin', 'Sanci\u00f3n m\u00ednima (UVT)', 'sancionMin'], ['plazoInsumos', 'Plazo de insumos del cliente (d\u00edas h\u00e1biles desde que se le piden los formularios)', 'sem'], ['plazoCorr', 'Plazo para corregir un formulario devuelto (d\u00edas h\u00e1biles)', 'sem'], ['atrasoRojo', 'Sem\u00e1foro: d\u00edas de atraso de un pendiente del cliente que lo ponen en rojo', 'sem'], ['holguraAmarilla', 'Sem\u00e1foro: holgura m\u00ednima en d\u00edas (por debajo, amarillo)', 'sem']];
+  var PCAMPOS = [['uvt', 'Valor UVT del a\u00f1o', 'uvt'], ['topePatrimonio', 'Tope patrimonio (UVT)', 'topes'], ['topeIngresos', 'Tope ingresos (UVT)', 'topes'], ['topeTipo', 'Tope por tipo de operaci\u00f3n (UVT)', 'topes'], ['topeJnc', 'Tope JNC por tipo (UVT)', 'topes'], ['diaInicio', 'D\u00eda h\u00e1bil inicial (d\u00edgito 1)', 'plazos'], ['version1125', 'Versi\u00f3n del formato 1125', 'formato'], ['cbcDia', 'D\u00eda h\u00e1bil de diciembre en que vence el pa\u00eds por pa\u00eds', 'plazos'], ['topeCbc', 'Umbral del pa\u00eds por pa\u00eds (UVT de ingresos consolidados)', 'cbc'], ['uvtSancion', 'UVT con la que se liquidan las sanciones', 'uvtSancion'], ['sancionMin', 'Sanci\u00f3n m\u00ednima (UVT)', 'sancionMin'], ['plazoInsumos', 'Plazo de insumos del cliente (d\u00edas h\u00e1biles desde que se le piden los formularios)', 'sem'], ['plazoCorr', 'Plazo para corregir un formulario devuelto (d\u00edas h\u00e1biles)', 'sem'], ['atrasoRojo', 'Sem\u00e1foro: d\u00edas de atraso de un pendiente del cliente que lo ponen en rojo', 'sem'], ['holguraAmarilla', 'Sem\u00e1foro: holgura m\u00ednima en d\u00edas (por debajo, amarillo)', 'sem'], ['diasElab', 'D\u00edas calendario que la firma se reserva para elaborar, entre la fecha l\u00edmite de insumos y el vencimiento legal', 'sem']];
+  /* Dos reglas que dependen de como lea la firma la norma: se escogen por ano y siguen el camino de los demas parametros */
+  var REGLAS = [
+    ['jncSoloTopeJnc', 'jncsolo', 'Quien declara solo por operaciones con jurisdicciones no cooperantes', 'Los dos topes: 10.000 UVT por la parte con esas jurisdicciones y 45.000 UVT por tipo de operaci\u00f3n', 'Solo el tope de 10.000 UVT'],
+    ['noReflJncObligan', 'nr61', 'Operaciones tipo 61 a 63 con una jurisdicci\u00f3n no cooperante', 'No obligan a declarar: se declaran y no se documentan', 'Obligan por s\u00ed solas a presentar la declaraci\u00f3n informativa']];
+  function parReglas(ag, p, ed) {
+    var x = '<div class="par-reg" id="par-reg-' + ag + '" style="margin-top:12px"><div class="sec-h" style="margin-top:6px"><h5 style="font-size:13px">Reglas que fija la firma</h5></div><table class="dt"><tbody>' + REGLAS.map(function (r) {
+      return '<tr><td class="ro" style="width:45%">' + r[2] + '</td><td>' + (ed ? '<select class="in" id="par-' + r[1] + '-' + ag + '" data-on="change:parRegla" data-ag="' + ag + '" data-k="' + r[0] + '"><option value="0"' + (p[r[0]] ? '' : ' selected') + '>' + r[3] + '</option><option value="1"' + (p[r[0]] ? ' selected' : '') + '>' + r[4] + '</option></select>' : '<b id="par-' + r[1] + '-' + ag + '">' + (p[r[0]] ? r[4] : r[3]) + '</b>') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    x += '<div class="src-box" id="par-reg-src-' + ag + '">Lectura de la norma por validar con la firma (ET 260-7; DUR 1.2.2.1.2). Efecto cruzado: si los tipos 61 a 63 obligan a declarar, una empresa que no llega a los topes de tama\u00f1o pasa a declarar y sus dem\u00e1s operaciones se miden contra los topes; con &laquo;solo el tope de 10.000 UVT&raquo; eso no ocurre. Los encargos ya activados conservan la regla con la que se activaron: el gerente o la socia la aplican en cada uno, con motivo.</div>';
+    return x + '</div>';
+  }
+  ON.parRegla = function (el) {
+    var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'), r = REGLAS.filter(function (x) { return x[0] === k; })[0], v = el.value === '1';
+    if (!editable(p)) { M.renderParams(); return false; }
+    if (!!p[k] === v) { return false; }
+    p[k] = v; cambio(p, 'Regla \u00ab' + r[2] + '\u00bb: ' + (v ? r[4] : r[3])); return true;
+  };
   /* Fuente de las cifras que no traen la suya en los parametros del ano */
   function fuenteDe(p, k) {
     if (p.fuentes[k]) { return p.fuentes[k]; }
@@ -265,7 +289,7 @@
     [2025, 2026].forEach(function (ag) {
       var p = M.PARAMS[ag], ed = p.estado !== 'Aprobado';
       html += '<div class="sec" data-ag="' + ag + '"><div class="sec-h">' + I('settings') + '<h5>A\u00f1o gravable ' + ag + '</h5><span class="sp"></span><span class="pill ' + (ed ? 't-amber' : 't-green') + '" id="par-est-' + ag + '">' + p.estado + '</span></div>';
-      html += '<table class="dt"><tbody>' + PCAMPOS.map(function (c) { return '<tr><td class="ro" style="width:45%">' + c[1] + '</td><td>' + (ed ? '<input class="in" data-on="change:param" data-ag="' + ag + '" data-k="' + c[0] + '" value="' + h(p[c[0]]) + '">' : '<b>' + h(typeof p[c[0]] === 'number' ? M.num(p[c[0]]) : p[c[0]]) + '</b>') + '<div class="src-box">' + h(fuenteDe(p, c[2])) + '</div></td></tr>'; }).join('') + '</tbody></table>' + parE1(ag, p, ed);
+      html += '<table class="dt"><tbody>' + PCAMPOS.map(function (c) { return '<tr><td class="ro" style="width:45%">' + c[1] + '</td><td>' + (ed ? '<input class="in" data-on="change:param" data-ag="' + ag + '" data-k="' + c[0] + '" value="' + h(p[c[0]]) + '">' : '<b>' + h(typeof p[c[0]] === 'number' ? M.num(p[c[0]]) : p[c[0]]) + '</b>') + '<div class="src-box">' + h(fuenteDe(p, c[2])) + '</div></td></tr>'; }).join('') + '</tbody></table>' + parReglas(ag, p, ed) + parE1(ag, p, ed);
       html += '<div style="display:flex;gap:8px;margin-top:10px;align-items:center">' + (ed ? '<span class="muted" style="font-size:12px">' + (p.editadoPor ? 'Editado por ' + h(M.user(p.editadoPor).nombre) : 'Sin cambios') + '</span><span style="flex:1"></span><button class="btn btn-primary btn-sm" data-act="aprobarParams" data-ag="' + ag + '" id="par-apr-' + ag + '">' + I('check') + 'Aprobar par\u00e1metros</button>' : '<span class="muted" style="font-size:12px">Aprobado por ' + h(p.aprobadoPor) + ' el ' + h(p.aprobadoEl) + '</span>') + '</div></div>';
     });
     html += '</div>';

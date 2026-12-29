@@ -8,6 +8,35 @@
   function pn(v) { return Number(String(v == null ? '' : v).replace(/\./g, '').replace(',', '.')) || 0; }
   function hoy() { return M.iso(M.TODAY); }
 
+  /* ---------------- Reglas que fija la firma por ano ----------------
+     Un encargo activado conserva la regla con la que se activo. Si la firma la cambia despues en Parametros,
+     la ficha lo avisa y el gerente o la socia la aplican en ese encargo, con motivo y registro en la bitacora. */
+  var RTXT = { solo: ['los dos topes (10.000 y 45.000 UVT)', 'solo el tope de 10.000 UVT'], obl: ['los tipos 61 a 63 con jurisdicci\u00f3n no cooperante no obligan a declarar', 'los tipos 61 a 63 con jurisdicci\u00f3n no cooperante obligan a declarar'] };
+  function alcTxt(e) { return Object.keys(e.alcance || {}).filter(function (k) { return e.alcance[k]; }).join(', ') || 'ninguna'; }
+  M.reglaPend = function (e) {
+    if (!e || e.borrador || e.presentado) { return []; }
+    var p = L.param(e.ag) || {}, r = e.reglasPt || { solo: false, obl: false }, out = [];
+    if (!!p.jncSoloTopeJnc !== !!r.solo) { out.push({ k: 'solo', de: RTXT.solo[r.solo ? 1 : 0], a: RTXT.solo[p.jncSoloTopeJnc ? 1 : 0] }); }
+    if (!!p.noReflJncObligan !== !!r.obl) { out.push({ k: 'obl', de: RTXT.obl[r.obl ? 1 : 0], a: RTXT.obl[p.noReflJncObligan ? 1 : 0] }); }
+    return out;
+  };
+  M.reglaPtHtml = function (e) {
+    var pd = M.reglaPend(e); if (!pd.length || M.ME.cara === 'cliente') { return ''; }
+    return '<div class="note" id="f-regla" style="margin-bottom:8px;font-size:12px">' + I('alert') + '<div><b>La firma cambi\u00f3 una regla del AG ' + e.ag + '.</b> Este encargo conserva la regla con la que se activ\u00f3: ' + pd.map(function (x) { return esc(x.de) + ' (la nueva: ' + esc(x.a) + ')'; }).join('; ') + '.<br><button class="btn btn-sm" style="margin-top:6px" data-act="reglaAplicar" id="f-regla-btn">Aplicar la regla nueva a este encargo</button></div></div>';
+  };
+  ACT.reglaAplicar = function () {
+    var e = M.F.e;
+    if (['T-GER', 'T-SOC'].indexOf(M.ME.rol) < 0) { M.log(e, 'Intento bloqueado: ' + M.ME.nombre + ' quiso aplicar la regla nueva del a\u00f1o a este encargo; es del gerente o de la socia'); M.persist(); M.toast('Solo el gerente o la socia aplican la regla nueva a un encargo'); return false; }
+    M.promptModal('Aplicar la regla nueva a ' + e.codigo, 'Motivo (queda en la bit\u00e1cora)', '', function (m) {
+      if (!String(m || '').trim()) { M.toast('Escriba el motivo: sin motivo la regla no se aplica'); return; }
+      var p = L.param(e.ag) || {}, a0 = alcTxt(e);
+      e.reglasPt = { solo: !!p.jncSoloTopeJnc, obl: !!p.noReflJncObligan }; M.recalc(e);
+      M.log(e, 'Regla del AG ' + e.ag + ' aplicada a este encargo por ' + M.ME.nombre + ': ' + m + '. Obligaciones antes: ' + a0 + '; despu\u00e9s: ' + alcTxt(e));
+      M.refreshFicha(); M.toast('Regla aplicada. Obligaciones: ' + alcTxt(e));
+    });
+    return true;
+  };
+
   /* ---------------- Origen de la sujecion ---------------- */
   M.sujOrigen = function (e) {
     var f = e.forms || {}, ok = function (k) { return !!f[k] && f[k].estado === 'Aceptado'; }, falta = [];

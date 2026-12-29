@@ -313,13 +313,13 @@ window.PORQUE = {
    "1": "La MAT abre la secci\u00f3n de soportes porque los EEFF, los anexos y los contratos son insumos de la matriz (hoja 10 y validaci\u00f3n V2).",
    "2": "El PDF de 60 MB se carga por partes y recibe RI-01 porque el requerimiento admite archivos grandes con carga multiparte; la huella SHA-256 garantiza que es el archivo firmado.",
    "3": "El Excel recibe RI-02 y el chequeo RN-PT-44 encuentra una hoja con el nombre de otra empresa y v\u00ednculos externos; es alerta y no bloqueo porque el cliente puede explicar o reemplazar el archivo.",
-   "4": "El aviso al cliente no nombra a nadie porque decirle de qui\u00e9n es la hoja le revelar\u00eda que esa empresa tambi\u00e9n es cliente de la firma: justo lo que la reserva profesional protege.",
+   "4": "Al cliente solo le llega el aviso t\u00e9cnico de los v\u00ednculos a otros archivos porque decirle que una hoja parece de otra empresa, aun sin nombrarla, le dejar\u00eda deducir que esa empresa tambi\u00e9n es cliente de la firma: justo lo que la reserva profesional protege.",
    "5": "Entra Andr\u00e9s porque el detalle del hallazgo es informaci\u00f3n de la firma: ella s\u00ed debe saber de qu\u00e9 otro cliente es la hoja para tratar el residuo.",
    "6": "En el expediente la firma ve la alerta completa con el nombre, junto al RI-nn del archivo, porque cualquier hallazgo posterior debe citar esa evidencia (RN-PT-91)."
   },
   "q": "Que el cliente cargue los estados financieros firmados y sus anexos, y que el sistema detecte de una vez si el Excel trae rastros de otra empresa.",
   "r": "RN-PT-42 (RI-nn, SHA-256, versionado), RN-PT-43 (antimalware), RN-PT-44 (Excel con macros, v\u00ednculos externos, hojas ocultas, #REF! o nombres de otro cliente) y archivos hasta 5 GB por partes (RF-ANX).",
-  "s": "El sistema sube el archivo grande por partes, lo pasa por antimalware y le asigna RI-nn y huella; al Excel le corre el chequeo RN-PT-44 con el diccionario de residuos. Al cliente le avisa, sin nombres, que el libro trae contenido que no parece suyo; el detalle con el nombre queda en el expediente que ve la firma."
+  "s": "El sistema sube el archivo grande por partes, lo pasa por antimalware y le asigna RI-nn y huella; al Excel le corre el chequeo RN-PT-44 con el diccionario de residuos. Al cliente le muestra solo los avisos t\u00e9cnicos (macros, v\u00ednculos a otros archivos, hojas ocultas); que el libro trae una hoja de otra empresa, con su nombre, queda en el expediente que ve la firma."
  },
  "C10": {
   "p": {
@@ -637,11 +637,12 @@ window.PORQUE = {
    "3": "El disparo crea la tarea porque el flujo FLW-PT-CBC empieza con una actividad que el sistema materializa como tarjeta en el tablero.",
    "4": "La tarjeta aparece en el tablero del sistema porque las tareas de PT son tareas comunes de ECOREX (Administrar actividades), no un modulo aparte.",
    "5": "El modal muestra el diagrama con la etapa actual porque la tarea carga la instancia del flujo BPMN y marca en que nodo va.",
-   "6": "Aplicaciones muestra el F6 (FORX-206) porque el flujo CbC lo vincula como formulario del paso; es el mismo catalogo del constructor."
+   "6": "Aplicaciones muestra el F6 (FORX-206) porque el flujo CbC lo vincula como formulario del paso; es el mismo catalogo del constructor.",
+   "7": "El formulario se abre en la ficha del encargo porque all\u00ed viven la revisi\u00f3n campo por campo y las versiones; si la tarea guardara sus propias respuestas habr\u00eda dos copias y una quedar\u00eda sin revisar."
   },
-  "q": "Ver que la tarea que crea el flujo vive en el tablero general del sistema, con su diagrama BPMN y los formularios del constructor.",
+  "q": "Ver que la tarea que crea el flujo vive en el tablero general del sistema, con su diagrama BPMN y su formulario del constructor, y que ese formulario se llena en el encargo.",
   "r": "Regla del producto ECOREX: tarea es igual a actividad; el flujo BPMN y el formulario (FORX-206) se configuran sin codigo y se vinculan a la tarea (nota 11, mapeo a ECOREX).",
-  "s": "Al disparar, el sistema crea la tarea T-PT-0028 en el tablero PRY-0071, le asocia el flujo FLW-PT-CBC con la etapa actual y vincula el F6 (FORX-206) del constructor en la pestana Aplicaciones de la tarea."
+  "s": "Al disparar, el sistema crea la tarea en el tablero PRY-0071, le asocia el flujo FLW-PT-CBC con la etapa actual y muestra el F6 (FORX-206) en la pesta\u00f1a Aplicaciones como un enlace a la ficha del encargo: la tarea no guarda respuestas propias."
  },
  "F05": {
   "p": {
@@ -1259,11 +1260,12 @@ window.PORQUE = {
  "NR09": {
   "p": {
    "2": "El resumen muestra una diferencia: el principal del pr\u00e9stamo es $ 4.400 millones en el archivo y $ 1.800 millones en el encargo. El cliente la ve antes de confirmar.",
-   "3": "Manda el archivo: el principal pasa a $ 4.400 millones, el tipo 42 pasa a documentarse y el gerente recibe el aviso del cambio de alcance."
+   "3": "Queda en el borrador de Mario: la firma todav\u00eda no ve el archivo y el encargo sigue con $ 1.800 millones. La firma solo ve lo que el cliente env\u00eda.",
+   "5": "Con el env\u00edo manda el archivo: el principal pasa a $ 4.400 millones, el tipo 42 pasa a documentarse y el gerente recibe el aviso del cambio de alcance."
   },
   "q": "Que lo que el cliente diligenci\u00f3 en su Excel sea lo que queda en la matriz, y que se vea en qu\u00e9 difiere de lo que ten\u00eda la firma.",
-  "r": "Requerimiento de formularios: la plantilla xlsx se relee y se confirma con un resumen de lo le\u00eddo. RN-PT-12: el principal del pr\u00e9stamo decide si el tipo se documenta.",
-  "s": "El sistema lee las filas del archivo, las compara con las del encargo y muestra las diferencias antes de guardar. Al confirmar, las filas del archivo pasan a ser la matriz, se recalcula la sujeci\u00f3n y, si cambia el alcance del informe local, avisa al gerente."
+  "r": "Requerimiento de formularios: la plantilla xlsx se relee y se confirma con un resumen de lo le\u00eddo. La firma solo ve lo que el cliente env\u00eda. RN-PT-12: el principal del pr\u00e9stamo decide si el tipo se documenta.",
+  "s": "El sistema lee las filas del archivo, las compara con las del encargo y muestra las diferencias antes de guardar. Al confirmar quedan en el borrador del cliente. Cuando el cliente env\u00eda la MAT, las filas del archivo pasan a ser la matriz, se recalcula la sujeci\u00f3n y, si cambia el alcance del informe local, avisa al gerente."
  },
  "NR10": {
   "p": {
@@ -1497,15 +1499,17 @@ window.PORQUE = {
  "NV-B08": {
   "p": {
    "1": "El tablero abre con las columnas del flujo porque la devoluci\u00f3n se hace donde est\u00e1 la tarea, y el sistema distingue avanzar de retroceder.",
-   "2": "Al arrastrar hacia atr\u00e1s el tablero pide motivo porque RN-PT-110 trata el retroceso como marcha atr\u00e1s, distinta de avanzar, que no requiere explicaci\u00f3n.",
-   "3": "Se bloquea la devoluci\u00f3n sin motivo porque el principio P3 exige que quede escrito por qu\u00e9 el trabajo no sirvi\u00f3; el responsable debe saber qu\u00e9 corregir.",
-   "4": "El sistema devuelve la tarea, saca el flujo por Devuelto y avisa al responsable porque RN-PT-110 une tablero y flujo, y el aviso evita que la devoluci\u00f3n pase inadvertida.",
-   "5": "El sistema cambia al administrador del cliente para probar que el l\u00edmite de rol se aplica aunque el cliente no vea el tablero en su portal.",
-   "6": "La petici\u00f3n forzada se rechaza porque RN-PT-110 reserva el retroceso al gerente y RN-PT-95 impide al cliente operar el tablero: la validaci\u00f3n est\u00e1 en el servidor, no s\u00f3lo en la pantalla."
+   "2": "Al arrastrar hacia atr\u00e1s el tablero no mueve la tarjeta porque, mientras el flujo corre, devolver es una salida del flujo con motivo y no un movimiento libre; el intento queda en la bit\u00e1cora.",
+   "3": "Se abre la tarjeta porque la salida Devuelto del flujo est\u00e1 en la tarea, junto al diagrama que muestra en qu\u00e9 etapa va.",
+   "4": "Devolver a la etapa anterior pide motivo porque RN-PT-110 trata el retroceso como marcha atr\u00e1s, distinta de avanzar, que no requiere explicaci\u00f3n.",
+   "5": "Se bloquea la devoluci\u00f3n sin motivo porque el principio P3 exige que quede escrito por qu\u00e9 el trabajo no sirvi\u00f3; el responsable debe saber qu\u00e9 corregir.",
+   "6": "El sistema devuelve la tarea, saca el flujo por Devuelto y avisa al responsable porque RN-PT-110 une tablero y flujo, y el aviso evita que la devoluci\u00f3n pase inadvertida.",
+   "7": "El sistema cambia al administrador del cliente para probar que el l\u00edmite de rol se aplica aunque el cliente no vea el tablero en su portal.",
+   "8": "La petici\u00f3n forzada se rechaza porque RN-PT-110 reserva el retroceso al gerente y RN-PT-95 impide al cliente operar el tablero: la validaci\u00f3n est\u00e1 en el servidor, no s\u00f3lo en la pantalla."
   },
   "q": "El gerente quiere devolver una tarea a la etapa anterior porque el borrador se hizo con el rango viejo, dejando claro el motivo y avisando al responsable.",
-  "r": "RN-PT-110: una tarjeta vuelve a la columna anterior s\u00f3lo por el gerente, con motivo, y el flujo BPMN sale por Devuelto; RN-PT-95 el cliente no opera el tablero.",
-  "s": "El sistema pide motivo al arrastrar hacia atr\u00e1s, bloquea el movimiento sin \u00e9l, registra la devoluci\u00f3n, saca el flujo por Devuelto y avisa al responsable; rechaza cualquier intento del cliente de mover tarjetas."
+  "r": "RN-PT-110: una tarea vuelve a la etapa anterior s\u00f3lo por el gerente, con motivo, por la salida Devuelto del flujo BPMN; la tarjeta no se arrastra hacia atr\u00e1s. RN-PT-95: el cliente no opera el tablero.",
+  "s": "El sistema no mueve la tarjeta que se arrastra hacia atr\u00e1s; ofrece la devoluci\u00f3n dentro de la tarea, pide motivo, la bloquea sin \u00e9l, registra la devoluci\u00f3n, saca el flujo por Devuelto y avisa al responsable; rechaza cualquier intento del cliente de mover tarjetas."
  },
  "NV-C01": {
   "p": {
@@ -3709,5 +3713,79 @@ window.PORQUE = {
   "q": "Que los plazos y umbrales del sem\u00e1foro los fije la firma por a\u00f1o y no queden escritos en el programa.",
   "r": "RF-RPT-05: los umbrales del sem\u00e1foro son configurables. Los cuatro valores (plazo de insumos, plazo de correcci\u00f3n, d\u00edas de atraso para rojo y holgura para amarillo) son de ejemplo, por validar con la firma. Los par\u00e1metros del a\u00f1o los edita metodolog\u00eda y los aprueba la socia.",
   "s": "El sistema muestra los cuatro valores con su fuente, guarda el cambio en el a\u00f1o que est\u00e1 en Borrador y no toca el a\u00f1o ya aprobado."
+ },
+ "R04": {
+  "p": {
+   "1": "El avance marca 98 % porque hay 39 de 40 riesgos respondidos: un riesgo sin respuesta no es lo mismo que un riesgo que no aplica.",
+   "2": "El env\u00edo se bloquea porque la firma necesita saber de cada riesgo si aplica o no; el mensaje dice cu\u00e1ntos faltan para que el cliente no tenga que buscarlos.",
+   "3": "Responder \"No\" completa el formulario porque decir que un riesgo no aplica tambi\u00e9n es informaci\u00f3n: lo que no se admite es dejarlo en blanco."
+  },
+  "q": "Comprobar que el F2 solo se da por completo cuando el cliente respondi\u00f3 los 40 riesgos, y que responder \"No\" en todos es una respuesta v\u00e1lida.",
+  "r": "Regla del producto, por validar con la firma: el F2 llega al 100 % con los 40 riesgos respondidos, sea \"S\u00ed\" con probabilidad e impacto o \"No\"; con riesgos sin responder no se env\u00eda. RN-PT-40: la compuerta C-ARR exige el formulario completo.",
+  "s": "El sistema cuenta los riesgos respondidos sobre 40, muestra el avance proporcional, bloquea el env\u00edo diciendo cu\u00e1ntos faltan y acepta el formulario cuando los 40 tienen respuesta."
+ },
+ "C11": {
+  "p": {
+   "1": "La observaci\u00f3n aparece arriba porque es lo primero que el cliente debe leer para saber qu\u00e9 corregir.",
+   "4": "El aviso ya no aparece porque el formulario est\u00e1 otra vez en manos de la firma: mostrar \"Devuelto\" en algo ya reenviado confundir\u00eda sobre a qui\u00e9n le toca."
+  },
+  "q": "Ver que la observaci\u00f3n de una devoluci\u00f3n acompa\u00f1a al cliente mientras corrige y deja de mostrarse cuando ya reenvi\u00f3.",
+  "r": "Regla de pantalla del portal: el aviso \"Devuelto por la firma\" describe el estado actual del formulario. Una vez reenviado, la devoluci\u00f3n queda en la bit\u00e1cora del encargo.",
+  "s": "El sistema muestra la observaci\u00f3n mientras el formulario est\u00e1 Devuelto o en correcci\u00f3n, la retira al pasar a Enviado y conserva el registro de la devoluci\u00f3n en la bit\u00e1cora."
+ },
+ "C12": {
+  "p": {
+   "1": "La lista muestra el avance del F3 porque saber cu\u00e1nto lleva el cliente le sirve a la firma para hacer seguimiento sin leer lo que todav\u00eda es un borrador.",
+   "2": "La firma no ve los campos porque un borrador no es una respuesta: el cliente a\u00fan puede cambiarlo y no ha declarado que sea veraz."
+  },
+  "q": "Comprobar que la firma no puede leer un formulario que el cliente todav\u00eda no ha enviado.",
+  "r": "Promesa del portal al cliente: \"La firma solo ve lo que usted env\u00eda\". La firma ve el avance y el \u00faltimo cambio; el contenido, solo cuando el cliente lo env\u00eda con su declaraci\u00f3n de veracidad.",
+  "s": "El sistema muestra a la firma el porcentaje de avance y el \u00faltimo guardado del formulario, y no entrega sus campos mientras no haya un env\u00edo."
+ },
+ "C13": {
+  "p": {
+   "2": "El cambio se guarda solo y el formulario pasa a En diligenciamiento porque el cliente ya empez\u00f3 a corregir, pero todav\u00eda no ha reenviado.",
+   "5": "La firma ve el valor anterior porque es el que el cliente envi\u00f3 y declar\u00f3 veraz; el nuevo todav\u00eda es un borrador."
+  },
+  "q": "Ver qu\u00e9 le muestra el sistema a la firma cuando el cliente est\u00e1 corrigiendo un formulario devuelto.",
+  "r": "La firma solo ve lo que el cliente envi\u00f3. Un formulario devuelto conserva su \u00faltima versi\u00f3n enviada; los cambios en curso llegan con el reenv\u00edo, que adem\u00e1s marca qu\u00e9 cambi\u00f3.",
+  "s": "El sistema guarda la \u00faltima versi\u00f3n enviada, se la muestra a la firma con el aviso de que el cliente est\u00e1 corrigiendo y solo la reemplaza cuando el cliente reenv\u00eda."
+ },
+ "IN-10": {
+  "p": {
+   "1": "El calendario abre en septiembre porque es el mes de los vencimientos legales del a\u00f1o gravable 2025.",
+   "3": "EMPRESA DEMO aparece el 28 de julio porque esa es la fecha l\u00edmite que se le fij\u00f3 al activar el encargo, con tiempo para que la firma elabore antes del vencimiento."
+  },
+  "q": "Ver en un solo calendario los vencimientos legales y el d\u00eda en que cada cliente debe entregar su informaci\u00f3n.",
+  "r": "Cada encargo tiene una fecha l\u00edmite de insumos (RF-RPT-05). El calendario de la firma la muestra como aviso \"Insumos\"; el calendario del cliente no cambia.",
+  "s": "El sistema pinta, adem\u00e1s de vencimientos y disparos, un aviso \"Insumos\" con el nombre del cliente el d\u00eda de su fecha l\u00edmite, para los encargos activos sin presentar."
+ },
+ "PA-01": {
+  "p": {
+   "2": "La opci\u00f3n queda en el borrador con el nombre de Laura porque los par\u00e1metros los propone metodolog\u00eda y los aprueba la socia: quien edita no aprueba.",
+   "4": "La pantalla explica el efecto cruzado porque las dos reglas se combinan: si los tipos 61 a 63 obligan a declarar, una empresa peque\u00f1a pasa a declarar y sus dem\u00e1s operaciones se miden contra los topes.",
+   "5": "El AG 2025 no se edita porque ya fue aprobado y con \u00e9l se calcularon obligaciones."
+  },
+  "q": "Dejar escogida, por a\u00f1o, la lectura de dos puntos de la norma que la firma todav\u00eda no confirma.",
+  "r": "Las cifras y criterios legales son par\u00e1metros del a\u00f1o con su fuente (RN-PT-01). Dos lecturas quedan como opci\u00f3n: los topes de quien declara solo por jurisdicciones no cooperantes (ET 260-7; DUR 1.2.2.1.2) y si los tipos 61 a 63 con esas jurisdicciones obligan a declarar. Por validar con la firma.",
+  "s": "El sistema ofrece cada regla como opci\u00f3n del a\u00f1o, explica el efecto de una sobre la otra, registra qui\u00e9n la cambi\u00f3 y la deja en borrador hasta que la socia apruebe; un a\u00f1o aprobado no se edita."
+ },
+ "PA-02": {
+  "p": {
+   "1": "La ficha avisa y no recalcula porque cambiar las obligaciones de un encargo en curso sin que nadie lo decida podr\u00eda mover su alcance sin que el equipo se entere.",
+   "3": "Se pide motivo porque la decisi\u00f3n cambia con qu\u00e9 regla se mide el encargo; quien revise despu\u00e9s debe saber por qu\u00e9.",
+   "4": "La bit\u00e1cora guarda las obligaciones antes y despu\u00e9s porque es la prueba de qu\u00e9 cambi\u00f3 con la regla nueva; aqu\u00ed no cambian porque EMPRESA DEMO no tiene operaciones de los tipos 61 a 63."
+  },
+  "q": "Aplicar a un encargo ya activado una regla que la firma cambi\u00f3 despu\u00e9s, dejando constancia.",
+  "r": "Un encargo activado conserva la regla con la que se activ\u00f3: un cambio de par\u00e1metros no recalcula encargos en silencio. La aplica el gerente o la socia, encargo por encargo, con motivo y registro en la bit\u00e1cora.",
+  "s": "El sistema avisa en la ficha que la regla del a\u00f1o cambi\u00f3, mantiene la del encargo hasta que alguien con autoridad la aplica, pide motivo y registra las obligaciones antes y despu\u00e9s."
+ },
+ "PA-03": {
+  "p": {
+   "2": "El sistema lo rechaza porque la regla define qu\u00e9 obligaciones tiene el cliente: esa decisi\u00f3n es de quien responde por el encargo."
+  },
+  "q": "Comprobar que un documentador no puede cambiar la regla con la que se mide un encargo.",
+  "r": "Aplicar la regla nueva a un encargo es decisi\u00f3n del gerente o de la socia; los dem\u00e1s roles la ven y no la ejecutan. Todo intento bloqueado queda en la bit\u00e1cora.",
+  "s": "El sistema muestra el aviso a todo el equipo, rechaza la acci\u00f3n de quien no es gerente ni socia, registra el intento y deja el encargo con su regla."
  }
 };

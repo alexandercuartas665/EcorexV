@@ -124,7 +124,7 @@
     html += '<div style="display:flex;gap:6px;flex-wrap:wrap">' + L.semHtml(e.sem) + M.estadoPill(e) + '<span class="pill t-violet">AG ' + e.ag + '</span>' + (e.correccion ? '<span class="pill t-amber">Correcci\u00f3n</span>' : '') + '</div>';
     html += '<div class="muted" style="font-size:11.5px" id="f-sem-txt">' + h(e.sem.txt) + ' \u00b7 regla de sem\u00e1foro RN-PT-92</div>';
     html += M.limSideHtml ? M.limSideHtml(e) : '';
-    html += '<h6>Obligaciones y vencimientos</h6>' + (M.sujOrigenHtml ? M.sujOrigenHtml(e) : '') + '<div>';
+    html += '<h6>Obligaciones y vencimientos</h6>' + (M.sujOrigenHtml ? M.sujOrigenHtml(e) : '') + (M.reglaPtHtml ? M.reglaPtHtml(e) : '') + '<div>';
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
       var on = e.alcance[k], st = e.oblEstado[k] || {}, v = M.venceObl(e, k), nt = on && k === 'CBC' && M.cbcModo(e) === 'Notifica' ? ' <span class="src" id="cbc-como" title="Quien solo notifica lo hace en la fecha de la declaraci\u00f3n informativa; diciembre es para quien presenta el informe">' + (e.alcance.DI ? 'va en el F120' : 'por correo') + '</span>' : '';
       html += '<div class="obl-row"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + (on ? M.fd(v) + nt : '<span class="muted">No aplica</span>') + '</span><span class="sp"></span>' + (on ? M.oblEstPill(e, k) : '') + (M.novOblBtn ? M.novOblBtn(e, k) : '') + '</div>';

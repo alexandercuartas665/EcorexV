@@ -26,6 +26,8 @@
   M.RIESGOS = []; FAM.forEach(function (f) { f[2].forEach(function (n, i) { M.RIESGOS.push({ id: f[0] + (i + 1), fam: f[0], famTxt: f[1], n: n }); }); });
   var CTRL = { Ninguno: 1, Parcial: 0.6, Fuerte: 0.3 };
   M.riesgoCalc = function (r) { var inh = (+r.prob || 0) * (+r.imp || 0), res = Math.round(inh * (CTRL[r.ctrl] || 1) * 10) / 10; return { inh: inh, res: res }; };
+  /* Riesgos respondidos: marcado No, o marcado Si con probabilidad e impacto. El F2 solo esta completo con los 40. */
+  M.riesgosResp = function (d) { var m = (d && d.matriz) || {}, n = 0; M.RIESGOS.forEach(function (r) { var x = m[r.id]; if (x && (x.aplica === NO || (x.aplica === SI && x.prob && x.imp))) { n++; } }); return n; };
   M.riesgosResumen = function (d) {
     var m = (d && d.matriz) || {}, n = 0, si = 0, sr = 0, porFam = {}, inc = 0;
     M.RIESGOS.forEach(function (r) { var x = m[r.id]; if (!x || x.aplica !== SI) { return; } if (!x.prob || !x.imp) { inc++; return; } var c = M.riesgoCalc(x); n++; si += c.inh; sr += c.res; porFam[r.famTxt] = (porFam[r.famTxt] || 0) + c.res; });
@@ -157,14 +159,14 @@
   /* Brecha: la propone el cliente y la firma la admite o no (nota 10, P-08). Rechazada no cuenta como respondido. */
   M.brEst = function (f, k) { if (!f.brechas || !f.brechas[k]) { return ''; } var x = f.brechaEst && f.brechaEst[k]; return x ? x.estado : (f.estado === 'Aceptado' ? 'Admitida' : 'Propuesta'); };
   function brOk(f, k) { return !!(f.brechas && f.brechas[k]) && M.brEst(f, k) !== 'Rechazada'; }
-  function lleno(c, d, f) { var v = d[c.k]; if (c.t === 'matriz') { return M.riesgosResumen(d).n > 0; } return !vacio(v) || brOk(f, c.k); }
+  function lleno(c, d, f) { var v = d[c.k]; if (c.t === 'matriz') { return M.riesgosResp(d) === M.RIESGOS.length; } return !vacio(v) || brOk(f, c.k); }
   function sumCol(rows, col) { return (rows || []).reduce(function (a, r) { return a + num(r[col]); }, 0); }
   function validar(e, k) {
     var d = datos(e, k), err = {}, f = e.forms[k], br = f.brechas || {};
     vis(M.FORMS[k], d).forEach(function (c) {
       if (c.t === 'calc' || c.t === 'info') { return; }
       var v = d[c.k];
-      if (c.t === 'matriz') { var r = M.riesgosResumen(d); if (r.incompletos) { err[c.k] = r.incompletos + ' riesgo(s) marcado(s) "S\u00ed" sin probabilidad o impacto'; } else if (req(c, d, e) && !r.n) { err[c.k] = 'Califique al menos un riesgo que aplique'; } return; }
+      if (c.t === 'matriz') { var r = M.riesgosResumen(d); if (r.incompletos) { err[c.k] = r.incompletos + ' riesgo(s) marcado(s) "S\u00ed" sin probabilidad o impacto'; } else if (req(c, d, e) && M.riesgosResp(d) < M.RIESGOS.length) { var fr = M.RIESGOS.length - M.riesgosResp(d); err[c.k] = (fr === 1 ? 'Falta 1 riesgo' : 'Faltan ' + fr + ' riesgos') + ' por responder: marque S\u00ed o No en cada uno'; } return; }
       if (req(c, d, e) && vacio(v) && !brOk(f, c.k)) { err[c.k] = br[c.k] ? 'La firma no admiti\u00f3 la brecha: adjunte el documento' : 'Obligatorio'; return; }
       if (vacio(v)) { return; }
       if (c.t === 'email' && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v)) { err[c.k] = 'Correo inv\u00e1lido'; }
@@ -186,9 +188,9 @@
     });
     return out;
   }
-  function avance(e, k) { var d = datos(e, k), f = e.forms[k], vv = vis(M.FORMS[k], d).filter(function (c) { return c.t !== 'calc' && c.t !== 'info' && !c.pre && req(c, d, e); }), ok = vv.filter(function (c) { return lleno(c, d, f); }); return vv.length ? Math.round(ok.length / vv.length * 100) : 100; }
+  function avance(e, k) { var d = datos(e, k), f = e.forms[k], vv = vis(M.FORMS[k], d).filter(function (c) { return c.t !== 'calc' && c.t !== 'info' && !c.pre && req(c, d, e); }), tot = 0; vv.forEach(function (c) { tot += c.t === 'matriz' ? M.riesgosResp(d) / M.RIESGOS.length : lleno(c, d, f) ? 1 : 0; }); if (!vv.length) { return 100; } return tot < vv.length ? Math.min(99, Math.round(tot / vv.length * 100)) : 100; }
   /* Contenido propio: lo que escribio el cliente. Los datos que el sistema trae del registro (pre) no cuentan (RN-PT-40). */
-  M.formPropio = function (e, k) { var d = datos(e, k); return vis(M.FORMS[k], d).filter(function (c) { if (c.t === 'calc' || c.t === 'info' || c.pre) { return false; } return c.t === 'matriz' ? M.riesgosResumen(d).n > 0 : !vacio(d[c.k]); }).length; };
+  M.formPropio = function (e, k) { var d = datos(e, k); return vis(M.FORMS[k], d).filter(function (c) { if (c.t === 'calc' || c.t === 'info' || c.pre) { return false; } return c.t === 'matriz' ? M.riesgosResp(d) > 0 : !vacio(d[c.k]); }).length; };
   M.formVacio = function (e, k) { return M.formPropio(e, k) === 0 && Object.keys(validar(e, k)).length > 0; };
   M.formFaltas = function (e, k) { return Object.keys(validar(e, k)).map(function (q) { return lbl(k, q); }); };
   /* Formularios que figuran Aceptados pero no tienen completo lo obligatorio: no sirven para C-ARR */
@@ -215,7 +217,7 @@
     html += '<div class="flist">' + M.FORM_KEYS.map(function (k) {
       var f = e.forms[k], na = f.estado === 'No aplica', p = f.estado === 'Aceptado' ? 100 : na ? 0 : avance(e, k), def = M.FORMS[k];
       var acc = !cl && (na || f.estado === 'Pendiente') ? '<button class="btn btn-sm btn-ghost" data-act="' + (na ? 'formAplicar' : 'formNoAplica') + '" data-k="' + k + '" id="fna-' + k + '">' + (na ? 'Reactivar' : 'Marcar No aplica') + '</button>' : '';
-      return '<div class="fitem' + (na ? ' fitem-na' : '') + '" ' + (na ? '' : 'data-act="openForm"') + ' data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + (na ? '\u2014' : p + '%') + '</b></span><div><div class="t">' + h(def.titulo) + (def.propuesta ? ' <span class="pill t-violet" title="El requerimiento deja el F5 sin definir (decisi\u00f3n D1)">PROPUESTA</span>' : '') + ' <span class="sys-code" title="Formulario del constructor del sistema">' + M.FORX[k] + '</span></div><div class="s">' + h(na ? (f.motivoNa || 'No aplica a este encargo') : def.desc) + '</div>' + (f.obs.length ? '<div class="s" style="color:var(--t-rose)">Observaci\u00f3n: ' + h(f.obs[f.obs.length - 1]) + '</div>' : '') + '</div><span class="sp"></span>' + acc + (!na && Object.keys(f.brechas || {}).length ? '<span class="pill t-amber" data-fbr="' + k + '">' + Object.keys(f.brechas).length + ' brecha(s)</span>' : '') + (!cl && f.estado === 'Aceptado' && Object.keys(validar(e, k)).length ? '<span class="pill t-rose" data-fsin="' + k + '">Sin lo obligatorio</span>' : '') + (M.limFormPill ? M.limFormPill(e, k) : '') + M.formPill(f.estado) + '</div>';
+      return '<div class="fitem' + (na ? ' fitem-na' : '') + '" ' + (na ? '' : 'data-act="openForm"') + ' data-k="' + k + '" data-form="' + k + '"><span class="prog-ring" style="--p:' + p + '"><b>' + (na ? '\u2014' : p + '%') + '</b></span><div><div class="t">' + h(def.titulo) + (def.propuesta ? ' <span class="pill t-violet" title="El requerimiento deja el F5 sin definir (decisi\u00f3n D1)">PROPUESTA</span>' : '') + ' <span class="sys-code" title="Formulario del constructor del sistema">' + M.FORX[k] + '</span></div><div class="s">' + h(na ? (f.motivoNa || 'No aplica a este encargo') : def.desc) + '</div>' + (f.obs.length && f.estado !== 'Enviado' && f.estado !== 'Aceptado' ? '<div class="s" style="color:var(--t-rose)">Observaci\u00f3n: ' + h(f.obs[f.obs.length - 1]) + '</div>' : '') + '</div><span class="sp"></span>' + acc + (!na && Object.keys(f.brechas || {}).length ? '<span class="pill t-amber" data-fbr="' + k + '">' + Object.keys(f.brechas).length + ' brecha(s)</span>' : '') + (!cl && f.estado === 'Aceptado' && Object.keys(validar(e, k)).length ? '<span class="pill t-rose" data-fsin="' + k + '">Sin lo obligatorio</span>' : '') + (M.limFormPill ? M.limFormPill(e, k) : '') + M.formPill(f.estado) + '</div>';
     }).join('') + '</div>';
     if (!cl && M.novReabrirHtml) { html += M.novReabrirHtml(e) + M.novContextoHtml(e) + M.novAdmHtml(e) + M.novKdmHtml(e) + M.novLabFgHtml(e) + M.novMoverHtml(e); }
     if (cl && M.novKdmHtml) { html += M.novKdmHtml(e); }
@@ -267,7 +269,7 @@
         var be = M.brEst(f, c.k), bx = (f.brechaEst && f.brechaEst[c.k]) || {};
         return '<div class="fitem" style="padding:6px 10px;flex-wrap:wrap;border-color:var(--t-' + (be === 'Rechazada' ? 'rose' : 'amber') + ')" data-brecha="' + c.k + '" data-brest="' + be + '"><span class="pill ' + (be === 'Admitida' ? 't-green' : be === 'Rechazada' ? 't-rose' : 't-amber') + '">Brecha ' + (be === 'Rechazada' ? 'no admitida' : be.toLowerCase()) + '</span><span style="font-size:12px">' + h(br) + (be === 'Propuesta' ? ' \u00b7 la firma decide si la admite' : bx.por ? ' \u00b7 ' + (be === 'Admitida' ? 'admitida' : 'no admitida') + ' por ' + h(M.user(bx.por).nombre) + (bx.motivo ? ': ' + h(bx.motivo) : '') : '') + '</span><span class="sp"></span>' + (!clv && be === 'Propuesta' && f.estado === 'Enviado' ? '<button class="btn btn-sm" data-act="brechaAdm" data-k="' + c.k + '" id="br-adm-' + c.k + '">' + I('check') + 'Admitir la brecha</button><button class="btn btn-sm btn-ghost" data-act="brechaRech" data-k="' + c.k + '" id="br-rech-' + c.k + '">No admitir</button>' : '') + (!ro && be === 'Rechazada' ? '<button class="btn btn-sm" data-act="fileUp" data-k="' + c.k + '" id="br-up-' + c.k + '">' + I('upload') + 'Adjuntar (simulado)</button>' : '') + (ro ? '' : '<button class="rm" data-act="fileRm" data-k="' + c.k + '">\u00d7</button>') + '</div>';
       }
-      var als = ex ? (clv ? (ex.alertasCli || (ex.alertas.length ? ['Aviso: el archivo trae contenido que no parece de su empresa. Rev\u00edselo antes de enviarlo (RN-PT-44).'] : [])) : ex.alertas) : [];
+      var als = ex ? (clv ? (ex.alertasCli || []) : ex.alertas) : [];
       if (v) { return '<div class="fitem" style="padding:6px 10px;flex-wrap:wrap" data-file="' + c.k + '">' + I('file') + '<span>' + h(v) + '</span>' + (ex ? '<span class="src">' + ex.ri + ' \u00b7 v' + ex.v + ' \u00b7 ' + ex.tam + ' \u00b7 SHA-256 ' + ex.sha.slice(0, 8) + '\u2026 (simulado)</span>' : '') + '<span class="sp"></span>' + (ro ? '' : '<button class="rm" data-act="fileRm" data-k="' + c.k + '">\u00d7</button>') + (als.length ? '<div class="exp-alert" style="width:100%;color:var(--t-rose);font-size:11.5px;margin-top:4px">' + als.map(h).join('<br>') + '</div>' : '') + '</div>'; }
       return '<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-act="fileUp" data-k="' + c.k + '"' + (ro ? ' disabled' : '') + '>' + I('upload') + 'Adjuntar (simulado)</button>' + (ro || !c.brecha ? '' : '<button class="btn btn-sm btn-ghost" data-act="brecha" data-k="' + c.k + '">No existe: declarar brecha</button>') + (c.k === 'matrizXls' && !ro ? '<button class="btn btn-sm" data-act="f2Plantilla" id="f2-plant">' + I('download') + 'Descargar plantilla</button><button class="btn btn-sm" data-act="f2Recargar" id="f2-recargar">' + I('upload') + 'Cargar plantilla diligenciada</button>' : '') + '</div>';
     }
@@ -277,13 +279,18 @@
   }
   function formView(e, k) {
     var def = M.FORMS[k], f = e.forms[k], d = datos(e, k), err = CUR.showErr ? validar(e, k) : {}, av = avisos(e, k), cl = M.ME.cara === 'cliente';
+    if (cl && f.estado === 'Devuelto' && !f.ultEnv) { f.ultEnv = JSON.stringify(d); }
+    var ue = cl ? null : M.formUltEnv(e, k);
+    if (ue === false) { return borradorView(e, k); }
+    if (ue) { d = ue; }
     var ro = cl ? (f.estado === 'Enviado' || f.estado === 'Aceptado' || !M.puedeSeccion(k)) : true;
     var p = f.estado === 'Aceptado' ? 100 : avance(e, k), sec = null;
     var html = '<div class="form-head"><button class="btn btn-sm btn-ghost" data-act="formBack">' + I('chevl') + 'Formularios</button><span class="prog-ring" style="--p:' + p + '"><b id="f-pct">' + p + '%</b></span><div><div style="font-weight:800">' + h(def.titulo) + (def.propuesta ? ' <span class="pill t-violet">PROPUESTA</span>' : '') + '</div><div class="muted" style="font-size:12px">' + h(def.desc) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>';
-    if (f.obs.length) { html += '<div class="note" style="margin-bottom:10px;background:var(--t-rose-bg);color:var(--t-rose)">' + I('alert') + '<div><b>Devuelto por la firma:</b> ' + h(f.obs[f.obs.length - 1]) + '</div></div>'; }
+    if (f.obs.length && f.estado !== 'Enviado' && f.estado !== 'Aceptado') { html += '<div class="note" style="margin-bottom:10px;background:var(--t-rose-bg);color:var(--t-rose)" id="f-devuelto">' + I('alert') + '<div><b>Devuelto por la firma:</b> ' + h(f.obs[f.obs.length - 1]) + '</div></div>'; }
     var soloObs = cl && !ro && f.devCampos && f.devCampos.length ? f.devCampos : null;
     if (soloObs) { html += '<div class="note blue" style="margin-bottom:10px" id="f-devsolo">' + I('lock') + '<div>La firma devolvi\u00f3 solo ' + (soloObs.length === 1 ? 'este campo' : 'estos ' + soloObs.length + ' campos') + ': <b>' + soloObs.map(function (q) { return h(lbl(k, q)); }).join(', ') + '</b>. Lo dem\u00e1s queda como usted lo envi\u00f3 y ya fue revisado.</div></div>'; }
     if (!cl && f.cambios) { html += '<div class="note" style="margin-bottom:10px" id="f-cambios">' + I('history') + '<div><b>Reenviado tras la devoluci\u00f3n.</b> ' + (f.cambios.length ? 'Cambi\u00f3: ' + f.cambios.map(function (q) { return h(lbl(k, q)); }).join(', ') + '.' : 'No cambi\u00f3 ning\u00fan dato frente a la versi\u00f3n devuelta.') + '</div></div>'; }
+    if (ue) { html += '<div class="note blue" style="margin-bottom:10px" id="f-ultenv">' + I('lock') + '<div>El cliente est\u00e1 corrigiendo este formulario. Usted ve la <b>\u00faltima versi\u00f3n que envi\u00f3</b>; los cambios en curso llegan cuando lo reenv\u00ede.</div></div>'; }
     if (!cl) { html += '<div class="note" style="margin-bottom:10px">' + I('eye') + '<div>Vista de revisi\u00f3n de la firma (solo lectura). ' + (f.estado === 'Enviado' ? 'Puede aceptarlo o devolverlo con observaci\u00f3n.' : 'Est\u00e1 en estado ' + h(f.estado) + '.') + '</div></div>'; }
     html += '<div class="fx" id="fx-' + k + '">' + vis(def, d).map(function (c) {
       var pre = '';
@@ -304,6 +311,15 @@
     html += '</div>';
     return html;
   }
+  /* La firma solo ve lo que el cliente envio. Un formulario sin enviar no se abre (false); uno devuelto que el cliente
+     esta corrigiendo muestra la ultima version enviada; en los demas estados lo que hay es lo enviado (null). */
+  M.formUltEnv = function (e, k) { var f = e.forms[k]; if (f.estado === 'Pendiente') { return false; } if (f.estado === 'En diligenciamiento') { return f.ultEnv ? JSON.parse(f.ultEnv) : false; } return null; };
+  function borradorView(e, k) {
+    var def = M.FORMS[k], f = e.forms[k], p = avance(e, k);
+    return '<div class="form-head"><button class="btn btn-sm btn-ghost" data-act="formBack">' + I('chevl') + 'Formularios</button><span class="prog-ring" style="--p:' + p + '"><b id="f-pct">' + p + '%</b></span><div><div style="font-weight:800">' + h(def.titulo) + '</div><div class="muted" style="font-size:12px">' + h(def.desc) + '</div></div><span class="sp"></span>' + M.formPill(f.estado) + '</div>' +
+      '<div class="note blue" id="f-borrador">' + I('lock') + '<div><b>El cliente todav\u00eda no ha enviado este formulario.</b> La firma ve el avance (' + p + ' %' + (f.guardado ? ', \u00faltimo cambio ' + h(f.guardado) : '') + '), no el contenido: lo ver\u00e1 cuando el cliente lo env\u00ede.</div></div>';
+  }
+  M.formAbrir = function (k) { if (M.FORMS[k]) { CUR.k = k; CUR.showErr = false; rerender(); } };
   function rerender() { if (M.F.e && M.F.tab === 'formularios') { M.renderFichaBody(); } }
   ACT.openForm = function (el) { CUR.k = el.getAttribute('data-k'); CUR.showErr = false; rerender(); };
   M.formCur = function () { return CUR.k; };
@@ -370,7 +386,7 @@
   /* Lo que trae el archivo del cliente: sus propias filas (e.matArchivo cuando las diligencio fuera de linea).
      El resumen muestra el archivo, no un eco del encargo, y confirmar guarda esas filas en la matriz. */
   function copiaOps(ops) { return (ops || []).map(function (o) { var c = {}; for (var q in o) { c[q] = o[q]; } return c; }); }
-  M.matLeida = function (e) { return copiaOps(e.matArchivo || e.operaciones).map(function (o) { return M.opDelCliente ? M.opDelCliente(o) : o; }); };
+  M.matLeida = function (e) { return copiaOps(e.matArchivo || (e.matPend && e.matPend.filas) || e.operaciones).map(function (o) { return M.opDelCliente ? M.opDelCliente(o) : o; }); };
   M.matDif = function (e, filas) {
     var act = e.operaciones || [], out = [], nom = function (o) { var v = (e.vinculados || []).filter(function (x) { return x.id === o.vinculadoId; })[0]; return L.tipoTxt(o.tipo) + ' con ' + (v ? v.nombre : '-'); };
     filas.forEach(function (f) {
@@ -385,19 +401,20 @@
   ACT.f2Recargar = function () {
     var e = M.F.e, ops = M.matLeida(e), tmp = {}; for (var q in e) { tmp[q] = e[q]; } tmp.operaciones = ops;
     var v = L.validarMatriz(tmp), dif = M.matDif(e, ops), sum = function (t) { return ops.filter(function (o) { return L.TIPOS[o.tipo] && L.TIPOS[o.tipo][1] === t; }).reduce(function (a, o) { return a + (o.monto || 0); }, 0); };
-    var body = '<p style="margin:0 0 10px">Esto se ley\u00f3 de <b>plantilla-MAT-' + e.codigo + '-diligenciada.xlsx</b> (10 hojas; la prioritaria es <b>Reporte Operaciones</b>). Nada se guarda hasta que confirme; al confirmar, estas filas pasan a ser la matriz del encargo.</p>';
+    var body = '<p style="margin:0 0 10px">Esto se ley\u00f3 de <b>plantilla-MAT-' + e.codigo + '-diligenciada.xlsx</b> (10 hojas; la prioritaria es <b>Reporte Operaciones</b>). Nada se guarda hasta que confirme. Al confirmar quedan en su borrador: pasan a ser la matriz del encargo cuando env\u00ede la MAT a la firma.</p>';
     body += '<div class="kv" id="f2-kv"><div><div class="k">Vinculados</div><div class="v">' + e.vinculados.length + '</div></div><div><div class="k">Operaciones</div><div class="v">' + ops.length + '</div></div><div><div class="k">Ingresos con vinculados</div><div class="v">' + M.money(sum('I')) + '</div></div><div><div class="k">Egresos con vinculados</div><div class="v">' + M.money(sum('E')) + '</div></div></div>';
     body += '<table class="dt" style="margin-top:10px"><thead><tr><th>Fila</th><th>Tipo</th><th>Vinculado</th><th class="num">Monto</th><th class="num">Principal</th><th class="num">Saldo</th><th>Cas. 64 / 66</th></tr></thead><tbody>' + ops.map(function (o, i) { var vv = e.vinculados.filter(function (x) { return x.id === o.vinculadoId; })[0]; return '<tr><td class="ro">' + (i + 2) + '</td><td class="ro">' + h(L.tipoTxt(o.tipo)) + '</td><td class="ro">' + h(vv ? vv.nombre : '-') + '</td><td class="ro num">' + M.money(o.monto) + '</td><td class="ro num">' + (L.esPrestamo(o.tipo) ? (o.principal > 0 ? M.money(o.principal) : '<span class="pill t-amber">falta</span>') : '') + '</td><td class="ro num">' + (L.esPrestamo(o.tipo) && o.saldo != null ? M.money(o.saldo) : '') + '</td><td class="ro">' + (o.ded ? 'Deducible: ' + o.ded : o.nat ? 'Naturaleza: ' + o.nat : '') + '</td></tr>'; }).join('') + '</tbody></table>';
-    body += '<div id="f2-dif" class="note ' + (dif.length ? 'amber' : 'blue') + '" style="margin-top:10px">' + I('alert') + '<div><b>' + (dif.length ? dif.length + ' diferencia(s) frente a lo que hoy tiene el encargo' : 'Sin diferencias frente a lo que hoy tiene el encargo') + '.</b>' + (dif.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + dif.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul>Al confirmar manda el archivo y la sujeci\u00f3n se vuelve a calcular.' : '') + '</div></div>';
+    body += '<div id="f2-dif" class="note ' + (dif.length ? 'amber' : 'blue') + '" style="margin-top:10px">' + I('alert') + '<div><b>' + (dif.length ? dif.length + ' diferencia(s) frente a lo que hoy tiene el encargo' : 'Sin diferencias frente a lo que hoy tiene el encargo') + '.</b>' + (dif.length ? '<ul style="margin:6px 0 0 16px;padding:0">' + dif.map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul>Al enviar la MAT manda el archivo y la sujeci\u00f3n se vuelve a calcular.' : '') + '</div></div>';
     body += '<div id="f2-alertas" style="margin-top:10px">' + (v.length ? v.map(function (x) { return '<div class="obl-row"><span class="pill ' + (x.sev === 'A' ? 't-rose' : 't-amber') + '">' + x.sev + '</span><span class="code">' + x.cod + '</span><span class="muted">' + h(x.celda) + '</span><span>' + h(x.txt) + '</span></div>'; }).join('') : '<div class="muted">Sin alertas.</div>') + '</div>';
     M.modal('<div class="modal-head"><h3>Resumen de la plantilla antes de confirmar</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="f2Conf" id="f2-conf">' + I('check') + 'Confirmar carga</button></div>', 'md');
   };
   ACT.f2Conf = function (el) {
     var e = M.F.e, d = datos(e, 'MAT'), filas = M.matLeida(e), dif = M.matDif(e, filas), r = M.subir(e, 'MAT', 'matrizPlantilla');
-    e.operaciones = filas; delete e.matArchivo; e.opsOrigen = { de: 'Plantilla del cliente', archivo: r.nombre, f: M.iso(M.TODAY), por: M.ME.id };
+    /* La firma solo ve lo que el cliente envia: las filas quedan en el borrador y pasan al encargo al ENVIAR la MAT (formEnviarOk) */
+    e.matPend = { filas: filas, archivo: r.nombre, f: M.iso(M.TODAY), por: M.ME.id }; delete e.matArchivo;
     d.matrizXls = r.nombre; d.hojasLeidas = M.HOJAS_MAT.map(function (n, i) { return ('0' + (i + 1)).slice(-2); }); touch(e, 'MAT');
-    M.log(e, 'Plantilla de la matriz recargada y confirmada por ' + M.ME.nombre + ': 10 hojas le\u00eddas, ' + e.vinculados.length + ' vinculados, ' + filas.length + ' operaciones guardadas en la matriz' + (dif.length ? '. Diferencias frente a lo que ten\u00eda el encargo: ' + dif.join('; ') : '. Sin diferencias frente a lo que ten\u00eda el encargo'));
-    M.recalc(e); M.closeModal(el.closest('.modal-bg')); rerender(); M.toast(r.toast + (dif.length ? '. ' + dif.length + ' diferencia(s): la sujeci\u00f3n se volvi\u00f3 a calcular' : ''));
+    M.log(e, 'Plantilla de la matriz cargada y confirmada por ' + M.ME.nombre + ': 10 hojas le\u00eddas, ' + e.vinculados.length + ' vinculados, ' + filas.length + ' operaciones. Quedan en el borrador del cliente: pasan a la matriz del encargo cuando env\u00ede la MAT');
+    M.persist(); M.closeModal(el.closest('.modal-bg')); rerender(); M.toast(r.toast + (dif.length ? '. ' + dif.length + ' diferencia(s): se aplican cuando env\u00ede la MAT' : ''));
   };
   /* Observaciones por campo: Abierta -> Respondida (cliente) -> Cerrada (firma) */
   ACT.obsCampo = function (el) {
@@ -420,6 +437,7 @@
   /* Llenado de ejemplo (ayuda de la maqueta: representa al cliente escribiendo). Respeta la devolucion acotada. */
   M.fillForm = function (e, k) {
     var d = datos(e, k), ej = M.EJEMPLO[k], f = e.forms[k], solo = f.devCampos && f.devCampos.length ? f.devCampos : null, br = f.brechas || {};
+    if (f.estado === 'Devuelto' && !f.ultEnv) { f.ultEnv = JSON.stringify(d); }
     Object.keys(ej).forEach(function (x) { if ((solo && solo.indexOf(x) < 0) || br[x]) { return; } var v = typeof ej[x] === 'function' ? ej[x](e) : ej[x]; d[x] = typeof v === 'object' ? JSON.parse(JSON.stringify(v)) : v; });
     M.FORMS[k].campos.forEach(function (c) { if (c.est && vacio(d[c.k]) && !(solo && solo.indexOf(c.k) < 0)) { d[c.k] = c.est(e) || c.ej || ''; } });
     touch(e, k);
@@ -438,7 +456,7 @@
     if (!M.$('#ver-chk').checked) { M.$('#ver-lbl').style.color = 'var(--t-rose)'; M.toast('Marque la declaraci\u00f3n de veracidad para enviar'); return false; }
     M.closeModal(el.closest('.modal-bg'));
     e.forms[k].veraz = { por: M.ME.id, f: M.iso(M.TODAY) };
-    e.forms[k].estado = 'Enviado'; e.forms[k].avance = 100; CUR.showErr = false; CUR.k = null;
+    e.forms[k].estado = 'Enviado'; e.forms[k].avance = 100; e.forms[k].ultEnv = JSON.stringify(datos(e, k)); CUR.showErr = false; CUR.k = null;
     var fo = e.forms[k];
     if (fo.snap) {
       var s0 = JSON.parse(fo.snap), dn = datos(e, k), b0 = s0.b || {}, b1 = fo.brechas || {}, v0 = s0.v || {};
@@ -449,6 +467,7 @@
       M.log(e, k + ' reenviado: ' + (fo.cambios.length ? 'cambi\u00f3 ' + fo.cambios.map(function (q) { return '"' + lbl(k, q) + '"'; }).join(', ') : 'no cambi\u00f3 ning\u00fan dato') + ' frente a la versi\u00f3n devuelta');
     }
     var d = e.forms[k].datos;
+    if (k === 'MAT' && e.matPend) { var mp = e.matPend, mdif = M.matDif(e, mp.filas); e.operaciones = mp.filas; e.opsOrigen = { de: 'Plantilla del cliente', archivo: mp.archivo, f: M.iso(M.TODAY), por: M.ME.id }; delete e.matPend; M.log(e, 'Matriz enviada por el cliente: ' + mp.filas.length + ' operaciones de la plantilla pasan a ser la matriz del encargo' + (mdif.length ? '. Diferencias frente a lo que ten\u00eda el encargo: ' + mdif.join('; ') : '. Sin diferencias frente a lo que ten\u00eda el encargo')); M.recalc(e); }
     if (k === 'MAT') { e.eeff = e.eeff || {}; e.eeff.egresosVinc = num(d.egresosVinc); var vn = num(d.ingresos), cs = num(d.costos); if (vn && cs) { e.ventasParte = vn; e.costosParte = cs; if (e.pliParte == null) { e.pliParte = Math.round((vn - cs) / cs * 10000) / 100; M.log(e, 'Indicador de la parte analizada calculado de la hoja 10 de la MAT: MCG = (ingresos - costos) / costos = ' + M.num(e.pliParte, 2) + ' %'); } } }
     if (k === 'F4' && ratio118(d) > 2) { M.log(e, 'F4 bloque 7: relaci\u00f3n deuda / patrimonio ' + M.num(ratio118(d), 2) + ' a 1, supera 2 a 1 (art. 118-1 ET; RN-PT-73)'); }
     if (k === 'F6' && num(d.ingresosConsol) >= umbralCbc(e)) { M.log(e, 'F6: ingresos consolidados sobre el umbral de 81.000.000 UVT; hay informe pa\u00eds por pa\u00eds (RN-PT-15)'); }

@@ -99,7 +99,7 @@
   /* ---- Insumos del cliente: fecha limite por encargo y pendientes vencidos (nota 13, seccion 9; RF-RPT-05) ---- */
   M.semUmbral = function (ag) {
     var p = (L.param && L.param(ag)) || {}, n = function (k, d) { return p[k] == null || isNaN(+p[k]) ? d : +p[k]; };
-    return { plazo: n('plazoInsumos', 30), corr: n('plazoCorr', 5), atraso: n('atrasoRojo', 5), amarilla: n('holguraAmarilla', 5) };
+    return { plazo: n('plazoInsumos', 30), corr: n('plazoCorr', 5), atraso: n('atrasoRojo', 5), amarilla: n('holguraAmarilla', 5), elab: n('diasElab', 40) };
   };
   M.limDe = function (e) { return e && e.limInsumos ? M.parseIso(e.limInsumos) : null; };
   /* Formularios que siguen en manos del cliente. Todos los que aplican son obligatorios: la compuerta C-ARR los exige (RN-PT-40).
@@ -121,11 +121,12 @@
   };
   /* Propuesta de fecha limite: dias habiles (parametro del ano) desde que se piden los formularios, sin pasar del ultimo dia
      habil que deja los dias estimados de elaboracion antes del vencimiento legal. Devuelve la fecha y por que salio esa. */
-  M.limPropuestaDe = function (e, hoy) {
+  M.limPropuestaDe = function (e, hoy, rest) {
     hoy = hoy || M.TODAY;
     var U = M.semUmbral(e.ag), base = M.limBase(e, hoy), p = L.sumarHabiles(base, U.plazo), r = +base === +hoy ? 'plazo' : 'flujo';
     if (e.vence) {
-      var tope = M.addDays(e.vence, -(e.diasRestantes == null ? 20 : e.diasRestantes)); while (!L.esHabil(tope)) { tope = M.addDays(tope, -1); }
+      /* La firma se reserva los dias del parametro del ano para elaborar (40 por defecto); la semilla conserva el estimado con que nacio */
+      var tope = M.addDays(e.vence, -(rest != null ? rest : U.elab)); while (!L.esHabil(tope)) { tope = M.addDays(tope, -1); }
       if (p > tope) { var min = L.sumarHabiles(base, U.corr); if (tope > min) { p = tope; r = 'tope'; } else { p = min; r = 'tarde'; } }
       if (p >= e.vence) { var a = M.addDays(e.vence, -1); p = a >= hoy ? a : hoy; r = 'tarde'; }
     }
@@ -341,7 +342,7 @@
         M.PROGS.push(p);
       });
       if (!e.limInsumos && !e.presentado) {
-        e.limInsumos = M.iso(M.limPropuestaDe(e, M.parseIso('2026-06-03')).f);
+        e.limInsumos = M.iso(M.limPropuestaDe(e, M.parseIso('2026-06-03'), e.diasRestantes == null ? 20 : e.diasRestantes).f);
         (e.bitacora || []).forEach(function (b) { if (b.t.indexOf('Encargo activado: biblioteca') === 0) { b.t += '; fecha l\u00edmite de insumos del cliente: ' + M.fd(M.parseIso(e.limInsumos)); } });
       }
     });

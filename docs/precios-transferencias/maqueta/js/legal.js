@@ -57,6 +57,10 @@
       if (p.plazoCorr == null) { p.plazoCorr = 5; }
       if (p.atrasoRojo == null) { p.atrasoRojo = 5; }
       if (p.holguraAmarilla == null) { p.holguraAmarilla = 5; }
+      /* Dias que la firma reserva para elaborar y dos reglas que dependen de como lea la norma: se fijan por ano */
+      if (p.diasElab == null) { p.diasElab = 40; }
+      if (p.jncSoloTopeJnc == null) { p.jncSoloTopeJnc = false; }
+      if (p.noReflJncObligan == null) { p.noReflJncObligan = false; }
     });
     return ps;
   }
@@ -132,6 +136,9 @@
   L.uvt = function (pesos, ag) { var p = L.param(ag); return p ? pesos / p.uvt : 0; };
   L.pesos = function (uvt, ag) { var p = L.param(ag); return p ? uvt * p.uvt : 0; };
   L.montoBase = function (op) { return L.esPrestamo(op.tipo) ? (op.principal || 0) : (op.monto || 0); }; // RN-PT-12
+  /* Reglas del ano que usa un encargo. Uno ya activado conserva la regla con la que se activo (reglasPt);
+     los activados antes de que existiera la opcion quedaron con la regla de siempre. Un borrador toma la del ano. */
+  L.reglasDe = function (enc, p) { var r = enc.reglasPt || (enc.borrador ? null : { solo: false, obl: false }); return { solo: r ? !!r.solo : !!(p && p.jncSoloTopeJnc), obl: r ? !!r.obl : !!(p && p.noReflJncObligan) }; };
   L.sujecion = function (enc) {
     var ag = enc.ag, p = L.param(ag), out = { ag: ag, reglas: [], tipos: [], obligaciones: {} };
     if (!p) { out.error = 'No hay par\u00e1metros para el AG ' + ag; return out; }
@@ -140,8 +147,12 @@
     var jncOps = ops.filter(function (o) { var v = vincs.filter(function (x) { return x.id === o.vinculadoId; })[0]; return v && L.isJnc(v.pais, ag); });
     var patU = L.uvt(enc.patrimonio || 0, ag), ingU = L.uvt(enc.ingresos || 0, ag);
     var porTamano = patU >= p.topePatrimonio || ingU >= p.topeIngresos;
-    var di = (porTamano && hayVinc) || jncOps.length > 0;
-    out.reglas.push({ id: 'RN-PT-10', txt: 'Patrimonio ' + M.num(patU) + ' UVT (tope ' + M.num(p.topePatrimonio) + ') / ingresos ' + M.num(ingU) + ' UVT (tope ' + M.num(p.topeIngresos) + ')' + (jncOps.length ? ' / ' + jncOps.length + ' operaci\u00f3n(es) con JNC' : ''), ok: di, fuente: 'ET 260-9; ET 260-7' });
+    /* Tipos 61 a 63 (no pasan por resultados) con jurisdiccion no cooperante: obligan a declarar solo si la firma lo fijo asi */
+    var rg = L.reglasDe(enc, p), xJnc = (enc.operaciones || []).filter(function (o) { var v = vincs.filter(function (x) { return x.id === o.vinculadoId; })[0]; return L.TIPOS[o.tipo] && L.TIPOS[o.tipo][1] === 'X' && v && L.isJnc(v.pais, ag); });
+    var porX = rg.obl && xJnc.length > 0, soloJnc = !porTamano && (jncOps.length > 0 || porX);
+    var di = (porTamano && hayVinc) || jncOps.length > 0 || porX;
+    out.reglasPt = rg; out.soloJnc = soloJnc;
+    out.reglas.push({ id: 'RN-PT-10', txt: 'Patrimonio ' + M.num(patU) + ' UVT (tope ' + M.num(p.topePatrimonio) + ') / ingresos ' + M.num(ingU) + ' UVT (tope ' + M.num(p.topeIngresos) + ')' + (jncOps.length ? ' / ' + jncOps.length + ' operaci\u00f3n(es) con JNC' : '') + (porX ? ' / ' + xJnc.length + ' operaci\u00f3n(es) tipo 61 a 63 con JNC, que este a\u00f1o obligan a declarar' : ''), ok: di, fuente: 'ET 260-9; ET 260-7' });
     out.obligaciones.DI = { aplica: di, motivo: di ? (porTamano ? 'Supera tope de patrimonio o ingresos y tiene operaciones con vinculados' : 'Operaciones con jurisdicci\u00f3n no cooperante') : 'No supera topes ni opera con JNC', fuente: 'ET 260-9' };
     // por tipo de operacion
     var map = {};
@@ -154,8 +165,10 @@
     var ilTipos = [], incompletos = [];
     Object.keys(map).sort().forEach(function (k) {
       var t = map[k], tu = L.uvt(t.total, ag), ju = L.uvt(t.jnc, ag);
-      t.uvt = tu; t.jncUvt = ju; t.documenta = di && (tu > p.topeTipo || ju > p.topeJnc);
-      t.motivo = tu > p.topeTipo ? 'Acumulado ' + M.num(tu) + ' UVT > ' + M.num(p.topeTipo) : ju > p.topeJnc ? 'Parte JNC ' + M.num(ju) + ' UVT > ' + M.num(p.topeJnc) : 'Bajo topes: se declara sin documentar';
+      /* Quien declara solo por jurisdicciones no cooperantes: los dos topes, o solo el de la parte con esas jurisdicciones (regla del ano) */
+      var soloJ = rg.solo && soloJnc;
+      t.uvt = tu; t.jncUvt = ju; t.documenta = di && ((!soloJ && tu > p.topeTipo) || ju > p.topeJnc);
+      t.motivo = tu > p.topeTipo && !soloJ ? 'Acumulado ' + M.num(tu) + ' UVT > ' + M.num(p.topeTipo) : ju > p.topeJnc ? 'Parte JNC ' + M.num(ju) + ' UVT > ' + M.num(p.topeJnc) : soloJ && tu > p.topeTipo ? 'Declara solo por jurisdicciones no cooperantes: este a\u00f1o la firma aplica \u00fanicamente el tope de ' + M.num(p.topeJnc) + ' UVT' : 'Bajo topes: se declara sin documentar';
       /* RN-PT-12: un prestamo sin principal no permite concluir; no es lo mismo que un prestamo pequeno */
       t.incompleta = !t.documenta && t.sinPrincipal > 0;
       if (t.incompleta) { t.motivo = 'Falta el principal de ' + t.sinPrincipal + ' pr\u00e9stamo(s): con ese dato en blanco no se puede concluir (RN-PT-12)'; incompletos.push(k); }

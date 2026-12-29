@@ -382,7 +382,7 @@ public sealed class TaskStageService : ITaskStageService
     // ---- Comunes ----
 
     /// <summary>Mismas reglas del tablero: restringido a usuarios, y "solo mis tareas" si hay alcance por usuario.</summary>
-    private static async Task<bool> CanSeeAsync(IApplicationDbContext db, TaskItem task, Guid boardId, Guid? actorTenantUserId, CancellationToken cancellationToken)
+    internal static async Task<bool> CanSeeAsync(IApplicationDbContext db, TaskItem task, Guid boardId, Guid? actorTenantUserId, CancellationToken cancellationToken)
     {
         var board = await db.TaskBoards.AsNoTracking().Where(b => b.Id == boardId)
             .Select(b => new { b.AllowedUserIdsJson, b.SeeAllUserIdsJson }).FirstOrDefaultAsync(cancellationToken);

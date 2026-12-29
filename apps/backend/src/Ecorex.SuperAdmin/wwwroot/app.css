@@ -1729,6 +1729,20 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .tk-flow-nodelabel { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 5px; text-align: center; white-space: nowrap; pointer-events: none; display: flex; flex-direction: column; gap: 1px; }
 .tk-flow-nodelabel .nm { font-size: 11.5px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; color: var(--ink); }
 .tk-flow-nodelabel .sub { font-size: 9.5px; font-weight: 500; line-height: 1.1; color: var(--ink-3); }
+/* Tarea creada por un fin que salta a otro flujo: tarjeta a la derecha del aro, pildora del encabezado y fila en Detalle. */
+.tk-flowlink-box { position: absolute; left: 100%; top: 50%; transform: translateY(-50%); z-index: 3; display: flex; flex-direction: column; gap: 6px; }
+.tk-flowlink { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; width: 232px; padding: 7px 10px; text-align: left; border: 1.5px solid var(--t-green); border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: var(--sh-sm); cursor: pointer; appearance: none; }
+.tk-flowlink:hover { background: var(--surface-2); }
+.tk-flowlink .nm { font-size: 12.5px; font-weight: 800; line-height: 1.2; }
+.tk-flowlink .sub { grid-column: 1; font-size: 10.5px; line-height: 1.25; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-flowlink .go { grid-column: 2; grid-row: 1 / span 2; font-size: 15px; color: var(--t-green); }
+.tk-flowlink.noaccess { border-style: dashed; border-color: var(--line-2); cursor: default; }
+.tk-flowlink.noaccess:hover { background: var(--surface); }
+.tk-flowlink-row { width: 100%; box-shadow: none; }
+.tk-flowlink-head { margin-left: 8px; border: 0; }
+button.tk-flowlink-head { cursor: pointer; }
+.tk-flowlink-head .sub { margin-left: 5px; font-weight: 500; opacity: .8; }
+.tk-flowlink-head .go { margin-left: 5px; }
 .tk-flow-node-body { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 /* NIVEL 1 -- encabezado: icono de tipo + titulo (flex) + badge de estado + menu. */
 .tk-flow-node-head { display: flex; align-items: center; gap: 6px; }

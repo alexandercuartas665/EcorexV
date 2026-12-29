@@ -24,7 +24,7 @@
 }
 else if (BoardIdOrNull is Guid boardId)
 {
-    <ActivityBoardDetail BoardId="boardId" PresetSubcategoriaId="_resolvedSubId" OnBack="BackToIndex" />
+    <ActivityBoardDetail BoardId="boardId" PresetSubcategoriaId="_resolvedSubId" OnBack="BackToIndex" OnReady="OpenDeepTaskAsync" />
 }
 else
 {
@@ -50,14 +50,9 @@ else
 
     private Task NoopChangedAsync() => Task.CompletedTask;
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        // En un tablero, al primer render. En el indice se espera su OnReady: su carga inicial usa el DbContext
-        // del circuito y abrir el detalle a la vez tumbaba la pagina ("a second operation was started").
-        if (BoardIdOrNull is not null) { await OpenDeepTaskAsync(); }
-    }
-
-    /// <summary>Si el deep-link trae ?task={id}, abre el detalle de esa tarea (una sola vez).</summary>
+    /// <summary>Si el deep-link trae ?task={id}, abre el detalle de esa tarea (una sola vez). Lo dispara el OnReady del
+    /// indice o del tablero: su carga inicial usa el DbContext del circuito y abrir a la vez choca ("a second operation
+    /// was started"), con lo que la tarea no abria.</summary>
     private async Task OpenDeepTaskAsync()
     {
         if (!_deepTaskOpened && _deepTaskDetail is not null && Guid.TryParse(TaskParam, out var taskId))

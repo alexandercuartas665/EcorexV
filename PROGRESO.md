@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.desarrollo: v0.16.546, enlace entre la tarea y la que creo su salto de flujo (ADR-0076)
+
+- La tarea terminada muestra que tarea creo en el otro flujo (numero, etapa y tablero) en el fin del flujo, junto al numero y
+  en Detalle; la creada muestra "Viene de". Al abrir se va al otro tablero con la tarea abierta. Si el tablero es restringido
+  y la persona no entra, ve numero y etapa sin abrir. Esa tarea ya no sale repetida en Subtareas ni en Copias.
+- Los enlaces `?board=&task=` a veces no abrian la tarea: chocaban con la carga del tablero. Ahora esperan a que termine.
+- `TaskFlowLinkService`, sin migracion; sirve para las tareas ya creadas. 13 pruebas de integracion PG.
+
 ## 2026-12-29 - ECOREX.desarrollo: v0.16.545, periodo y dias en los libros de indicadores (ADR-0158, ADR-0206)
 
 - Editor de widgets: al agrupar por una fecha se elige dia, semana, mes, trimestre o anio. Antes, abrir y guardar un widget

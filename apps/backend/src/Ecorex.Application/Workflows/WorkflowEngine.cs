@@ -1350,8 +1350,10 @@ public sealed class WorkflowEngine : IWorkflowEngine
             var childId = await starter.StartChildFromJumpAsync(task.Id, jumpDefId, cancellationToken);
             if (childId is not null)
             {
+                var childNumber = await _db.TaskItems.AsNoTracking().Where(t => t.Id == childId)
+                    .Select(t => t.Number).FirstOrDefaultAsync(cancellationToken);
                 AddTaskActivity(task, null, "Sistema",
-                    "salto de flujo: se creo la tarea hija que corre el flujo destino");
+                    $"salto de flujo: se creo la tarea {childNumber} que corre el flujo destino");
             }
         }
         steps.Add(AddStep(instance, endNode, cycleIndex, isCycleStart: false, WorkflowStepStatus.Completed, isCurrent: false));

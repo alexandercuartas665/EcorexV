@@ -1518,6 +1518,10 @@
     [Parameter] public Guid BoardId { get; set; }
     [Parameter] public EventCallback OnBack { get; set; }
 
+    /// <summary>Avisa cuando termino la carga inicial (usa el DbContext del circuito): el deep-link ?task= de la pagina
+    /// espera esta senal para no abrir la tarea con una consulta en vuelo. No avisa si el tablero no es visible.</summary>
+    [Parameter] public EventCallback OnReady { get; set; }
+
     /// <summary>Concepto preseleccionado al llegar desde "Mis Procesos" (?sub=): incluye el concepto
     /// (aunque sea de proceso) en el modal rapido y lo AUTO-ABRE precargado al aterrizar (paso corto).</summary>
     [Parameter] public Guid? PresetSubcategoriaId { get; set; }
@@ -1837,6 +1841,7 @@
         // @ref del wizard ya existe.
         _openWizardPending = PresetSubcategoriaId is not null;
         await EnsureHubAsync();
+        if (_detail is not null) { await OnReady.InvokeAsync(); }
     }
 
     private async Task ResolveTenantAsync()

@@ -2,6 +2,12 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.desarrollo: v0.16.544, la orden de trabajo solo muestra los formularios vigentes (ADR-0076)
+
+- La tarea que nace de un salto de flujo mostraba todos los formularios del padre, tambien las versiones descartadas. Ahora
+  muestra el activo; si nadie marco uno, el que origino otro registro; y de los derivados, los que salieron de ese.
+  La tarea de origen sigue mostrando todos. Regla en `ParentFormSelection`. Sin migracion.
+
 ## 2026-12-29 - ECOREX.desarrollo: v0.16.543, archivos y documentos impresos piden ingreso (ADR-0272)
 
 - Archivos subidos, cotizaciones, plantillas de formulario y documentos de tarea: solo los abre quien es de la empresa. Siguen

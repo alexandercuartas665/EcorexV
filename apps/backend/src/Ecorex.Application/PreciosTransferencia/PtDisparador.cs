@@ -181,8 +181,9 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
     /// </summary>
     private async Task EnlazarAsync(Guid tarea, Guid encargo, string codigo, PtObligacion o, PtYoDto quien, CancellationToken ct)
     {
+        // La tarea muestra como texto del enlace el ultimo tramo de la direccion: por eso dice a donde lleva.
         var f = o is PtObligacion.IM or PtObligacion.CBC ? $"&f={PtForm.F6}" : "";
-        if (enlaces.ToAbsoluteUrl($"/pt-encargos?id={encargo}&t=formularios{f}") is not string url) { return; }
+        if (enlaces.ToAbsoluteUrl($"/pt-encargos/Abrir-{(f.Length > 0 ? "el-F6" : "los-formularios")}-de-{Uri.EscapeDataString(codigo)}?id={encargo}&t=formularios{f}") is not string url) { return; }
         try { await tareas.AddCommentAsync(tarea, $"{(f.Length > 0 ? "Formulario F6" : "Formularios")} del encargo {codigo}, para abrir con este enlace:\n{url}", quien.UserId, quien.Nombre, ct); }
         catch (Exception ex) when (ex is not OperationCanceledException) { log.LogWarning(ex, "PT: la tarea {Tarea} quedo sin el enlace a los formularios.", tarea); }
     }
@@ -239,7 +240,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
                 }
             }
             if (vence[e.Id].FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence is DateOnly vd && r.HitoRut(vd) <= hoy && hoy <= vd
-                && !enviados.Contains((e.Id, PtAvisoTipo.RutIfe, vd, 0)) && await RutAsync(e, vd, ct))
+                && !enviados.Contains((e.Id, PtAvisoTipo.RutIfe, vd, 0)) && await RutAsync(e, vd, r.DiasRutIfe, ct))
             {
                 hechos.Add($"{e.Codigo}: tarea de RUT e IFE");
             }
@@ -276,7 +277,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
         return false;
     }
 
-    private async Task<bool> RutAsync(PtEncargo e, DateOnly vence, CancellationToken ct)
+    private async Task<bool> RutAsync(PtEncargo e, DateOnly vence, int dias, CancellationToken ct)
     {
         db.SoltarRastreo();
         var concepto = await db.PtConceptos.AsNoTracking().Where(c => c.Clave == PtKitService.ClaveRut).Select(c => (Guid?)c.SubcategoriaId).FirstOrDefaultAsync(ct);
@@ -288,7 +289,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
         catch (DbUpdateException) { return false; }
         var tercero = await db.PtClientes.AsNoTracking().Where(c => c.Id == e.ClienteId).Select(c => c.TerceroId).FirstAsync(ct);
         var (t, _) = await TareaAsync(new CreateTaskItemRequest($"{e.Codigo} \u00b7 Verificar RUT e IFE del representante", null,
-            $"Tres d\u00edas h\u00e1biles antes de presentar (RN-PT-23): el RUT debe estar al d\u00eda y el instrumento de firma electr\u00f3nica del representante, vigente. La declaraci\u00f3n vence el {vence:dd/MM/yyyy}.",
+            $"{dias} d\u00edas h\u00e1biles antes de presentar (RN-PT-23): el RUT debe estar al d\u00eda y el instrumento de firma electr\u00f3nica del representante, vigente. La declaraci\u00f3n vence el {vence:dd/MM/yyyy}.",
             AssigneeTenantUserId: e.GerenteId, DueDate: PtZona.Fin(vence), SubcategoriaId: sub, TerceroId: tercero), Proceso, ct);
         db.SoltarRastreo();
         if (t is null)
@@ -298,7 +299,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
         }
         await db.PtEncargoAvisos.Where(a => a.Id == aviso.Id).ExecuteUpdateAsync(s => s.SetProperty(a => a.TaskItemId, t.Id).SetProperty(a => a.TaskNumber, t.Number), ct);
         var prog = await db.PtEncargoProgramaciones.AsNoTracking().Where(p => p.EncargoId == e.Id).Select(p => (Guid?)p.Id).FirstOrDefaultAsync(ct);
-        if (prog is Guid pid) { await AnotarAsync(pid, Proceso, $"Tarea {t.Number}: verificar RUT e IFE del representante, tres d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23)", false, ct); }
+        if (prog is Guid pid) { await AnotarAsync(pid, Proceso, $"Tarea {t.Number}: verificar RUT e IFE del representante, {dias} d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23)", false, ct); }
         return true;
     }
 

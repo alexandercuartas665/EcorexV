@@ -185,7 +185,7 @@ public static class PtFormCatalogo
             new("8", "interesesRec", "Intereses recibidos de vinculados", PtCampoTipo.Pesos) { Si = ("prestamos", "S\u00ed") },
             new("9", "coberturas", "\u00bfHay coberturas o derivados con vinculados?", PtCampoTipo.Lista) { Ancho = 2, Obligatorio = true, Opciones = ["S\u00ed", "No"], Si = ("prestamos", "S\u00ed") },
             new("9", "coberturasDesc", "Describa las coberturas", PtCampoTipo.Parrafo) { Ancho = 4, Si = ("coberturas", "S\u00ed") },
-            new("10", "cert118", "Certificaci\u00f3n de la entidad acreedora (art. 118-1)", PtCampoTipo.Archivo) { Ancho = 6, Si = ("prestamos", "S\u00ed"), Ayuda = "El art. 118-1 pide la certificaci\u00f3n de quien presta. El sistema la exige cuando la relaci\u00f3n pasa de 2 a 1" },
+            new("10", "cert118", "Certificaci\u00f3n de la entidad acreedora (art. 118-1)", PtCampoTipo.Archivo) { Ancho = 6, Si = ("prestamos", "S\u00ed"), Ayuda = "El art. 118-1 pide la certificaci\u00f3n de quien presta. Es obligatoria cuando aparece con asterisco" },
         ]),
         new(PtForm.F5, "F5 \u00b7 Intangibles y servicios intragrupo", "Servicios recibidos del grupo (RN-PT-72) e intangibles.",
         [

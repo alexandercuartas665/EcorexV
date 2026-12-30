@@ -20821,6 +20821,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 
+                    b.Property<string>("TiposArchivo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("tipos_archivo");
+
                     b.Property<decimal?>("ToleranciaEeff")
                         .HasPrecision(9, 2)
                         .HasColumnType("numeric(9,2)")

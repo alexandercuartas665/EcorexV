@@ -25,6 +25,8 @@ public sealed partial class PtEjemplos
         ["ENC-25-007"] = [De, Pe, Pe, Pe, Pe, Pe, Ac],
         ["ENC-25-008"] = [Ac, Ac, Ac, Ac, Ac, Ac, Ac],
         ["ENC-25-009"] = [En, Pe, Pe, Pe, Pe, Pe, Pe],
+        // Un solo formulario por aceptar: el F3 ya esta enviado. Es de la otra empresa que administra Mario.
+        ["ENC-25-013"] = [Ac, Ac, En, Ac, Ac, Ac, Ac],
         ["ENC-24-011"] = [Ac, Ac, Ac, Ac, Ac, Ac, Ac],
     };
 

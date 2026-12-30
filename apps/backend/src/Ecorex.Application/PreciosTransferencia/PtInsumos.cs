@@ -29,7 +29,8 @@ public sealed class PtFormVivo(PtFormDef def, PtFormContexto contexto)
     public IReadOnlyDictionary<string, PtBrechaEstado> EstadoBrechas => Brechas.ToDictionary(b => b.Campo, b => b.Estado);
     public JsonObject Datos() => PtFormReglas.Datos(Def, Fila?.DatosJson, contexto);
     /// <summary>Lo que impide aceptarlo: datos obligatorios o mal escritos.</summary>
-    public IReadOnlyDictionary<string, string> Errores() => PtFormReglas.Validar(Def, Datos(), EstadoBrechas);
+    public IReadOnlyDictionary<string, string> Errores() => PtFormReglas.Validar(Def, Datos(), EstadoBrechas, Estado == PtFormEstado.Aceptado ? Control.YaAceptado() : Control);
+    public PtControl Control => contexto.Control;
     public bool LlegoVacio() => PtFormReglas.Propios(Def, Datos()) == 0 && Errores().Count > 0;
 }
 
@@ -88,11 +89,17 @@ public sealed class PtInsumos
             x.Ingresos,
             x.Patrimonio,
             x.IngresosConsolidados,
+            Encargo = x,
+            Anio = db.PtParametrosAnio.FirstOrDefault(p => p.AnioGravable == x.AnioGravable),
             Vinculados = db.PtEncargoVinculados.Count(v => v.EncargoId == x.Id),
         }).FirstOrDefaultAsync(ct);
         if (e is null) { return null; }
         var tipos = await db.PtEncargoOperaciones.AsNoTracking().Where(o => o.EncargoId == encargoId).Select(o => o.Tipo).ToListAsync(ct);
-        var x0 = new PtFormContexto(e.Cliente, e.Nit, e.Actividad, e.AdminCorreo, e.GrupoMultinacional, e.Matriz, tipos, e.Vinculados, e.Ingresos, e.Patrimonio, e.IngresosConsolidados, 0, 0);
+        var x0 = new PtFormContexto(e.Cliente, e.Nit, e.Actividad, e.AdminCorreo, e.GrupoMultinacional, e.Matriz, tipos, e.Vinculados, e.Ingresos, e.Patrimonio, e.IngresosConsolidados, 0, 0)
+        {
+            Control = e.Anio is null ? PtControl.Base : new(e.Encargo.Estado == PtEncargoEstado.Borrador ? PtCriterio.De(e.Anio) : PtCriterio.De(e.Encargo),
+                e.Anio.TasaAlerta ?? PtControl.TasaAlertaBase, e.Anio.ToleranciaEeff ?? PtControl.ToleranciaBase),
+        };
 
         IQueryable<T> Q<T>(IQueryable<T> q) where T : class => rastrear ? q : q.AsNoTracking();
         var filas = await Q(db.PtFormularios.Where(f => f.EncargoId == encargoId)).ToListAsync(ct);

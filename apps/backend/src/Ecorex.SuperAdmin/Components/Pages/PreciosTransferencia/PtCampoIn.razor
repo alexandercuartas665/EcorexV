@@ -147,5 +147,5 @@
         @<select class="in" id="@id" aria-label="@nombre" value="@valor" disabled="@Ro" @onchange="cambio"><option value="">Seleccione...</option>@foreach (var o in opciones) { <option value="@o">@o</option> }</select>;
 
     private RenderFragment Adjuntar =>
-        @<text>@if (EsMatriz) { <a class="btn btn-sm btn-ghost" id="mat-plantilla" href="@($"/pt-portal/plantilla/{Encargo}")" target="_blank" rel="noopener">Descargar la plantilla</a> }<label class="btn btn-sm">@MttoSvg.I("up")@(EsMatriz ? "Cargar la plantilla" : "Adjuntar")<InputFile class="pt-oculto" id="@Dom" aria-label="@($"Adjuntar {C.Nombre}")" accept="@(EsMatriz ? ".xlsx" : null)" OnChange="Subir" /></label></text>;
+        @<text>@if (EsMatriz) { <a class="btn btn-sm btn-ghost" id="mat-plantilla" href="@($"/pt-portal/plantilla/{Encargo}")" target="_blank" rel="noopener">Descargar la plantilla</a> }<label class="btn btn-sm">@MttoSvg.I("up")@(EsMatriz ? "Cargar la plantilla" : "Adjuntar")<InputFile class="pt-oculto" id="@Dom" aria-label="@($"Adjuntar {C.Nombre}")" accept="@(EsMatriz ? ".xlsx" : string.Join(',', F.Tipos.Select(t => t == "jpg" ? ".jpg,.jpeg" : $".{t}")))" OnChange="Subir" /></label></text>;
 }

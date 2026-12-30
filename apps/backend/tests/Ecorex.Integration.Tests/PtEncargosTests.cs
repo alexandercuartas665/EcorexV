@@ -253,6 +253,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         Assert.False((await e.Par(e.Sofia, (s, v) => s.GuardarCriterioAsync(2025, v, new(true, false)))).Ok); // la edita metodologia
         var g = await e.Par(e.Laura, (s, v) => s.GuardarCriterioAsync(2025, v, new(true, false)));
         Assert.True(g.Ok, g.Mensaje);
+        Assert.True((await e.Par(e.Laura, (s, v) => s.GuardarCriterioAsync(2025, v, new(true, false) { Cert118Siempre = true }))).Ok);
         Assert.Empty((await e.Ficha(activo)).OpcionPorAplicar); // todavia sin aprobar
         Assert.True((await e.Par(e.Sofia, (s, v) => s.GuardarFuenteReaperturaAsync(2025, v, "Concepto simulado"))).Ok);
         var imp = (await e.Parametros(e.Sofia, s => s.VerImpactoAsync(2025)))!.Encargos;
@@ -277,14 +278,16 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         Assert.True((await e.Ger(activo, (s, v) => s.RecalcularAsync(activo, v))).Ok);
         Assert.True(await Documenta(activo));
         Assert.Contains("gerente", (await e.Doc(activo, (s, v) => s.AplicarOpcionAsync(activo, v, "x"))).Mensaje);
-        Assert.Contains((await e.Ficha(activo)).Bitacora, b => b.Texto.StartsWith("Intento de aplicar la opci\u00f3n"));
+        Assert.Contains((await e.Ficha(activo)).Bitacora, b => b.Texto.StartsWith("Intento de aplicar las opciones"));
         Assert.Contains("motivo", (await e.Ger(activo, (s, v) => s.AplicarOpcionAsync(activo, v, " "))).Mensaje);
         Assert.Contains("borrador", (await e.Ger(borrador, (s, v) => s.AplicarOpcionAsync(borrador, v, "x"))).Mensaje);
         Assert.False((await e.Ger(entregado, (s, v) => s.AplicarOpcionAsync(entregado, v, "x"))).Ok);
         var version = (await e.Ficha(activo)).Version;
+        Assert.Equal(default, (await e.Ficha(activo)).Criterio); // conserva las suyas
         var ok = await e.Como(e.Sofia, s => s.AplicarOpcionAsync(activo, version, "Se adopta el criterio del a\u00f1o")); // tambien puede el socio
         Assert.True(ok.Ok, ok.Mensaje);
         var f = await e.Ficha(activo);
+        Assert.Equal(new PtCriterio(true, false) { Cert118Siempre = true }, f.Criterio);
         Assert.False(f.Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida);
         Assert.Empty(f.OpcionPorAplicar);
         Assert.Contains(f.Bitacora, b => b.Texto.Contains("Motivo: Se adopta el criterio"));

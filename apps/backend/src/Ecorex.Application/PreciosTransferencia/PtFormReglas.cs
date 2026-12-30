@@ -12,6 +12,7 @@ namespace Ecorex.Application.PreciosTransferencia;
 public sealed record PtFormContexto(string Cliente, string Nit, string? Actividad, string? Contacto, bool Grupo, string? Matriz,
     IReadOnlyList<string> TiposOperacion, int Vinculados, decimal Ingresos, decimal Patrimonio, decimal Consolidados, decimal Uvt, decimal TopeCbc)
 {
+    public PtControl Control { get; init; } = PtControl.Base;
     private static readonly string[] Servicio = ["04", "05", "33", "34", "36"];
     private static readonly string[] Intangible = ["25", "26", "54", "55"];
 
@@ -107,8 +108,9 @@ public static partial class PtFormReglas
 
     public static IEnumerable<PtCampo> Visibles(PtFormDef def, JsonObject d) => def.Campos.Where(c => Visible(def, d, c));
 
-    /// <summary>La certificacion del bloque 10 se exige cuando la deuda pasa de 2 a 1 (art. 118-1 ET).</summary>
-    public static bool Obligatorio(PtFormDef def, JsonObject d, PtCampo c) => c.Obligatorio || (def.Clave == PtForm.F4 && c.Clave == "cert118" && Relacion(d) > 2);
+    /// <summary>La certificacion del bloque 10 se exige cuando la deuda pasa la relacion del art. 118-1 ET, o siempre si la firma lo eligio.</summary>
+    public static bool Obligatorio(PtFormDef def, JsonObject d, PtCampo c, PtControl? x = null)
+        => c.Obligatorio || (def.Clave == PtForm.F4 && c.Clave == "cert118" && ((x ?? PtControl.Base).Criterio is var cr && (cr.Cert118Siempre || Relacion(d) > cr.Relacion118)));
 
     /// <summary>Valor de un campo como texto comparable: vacio y ausente son lo mismo.</summary>
     public static string Valor(JsonObject d, PtCampo c) => Vacio(d, c) ? string.Empty : d[c.Clave]!.ToJsonString();
@@ -178,12 +180,12 @@ public static partial class PtFormReglas
     // ============================================== Validacion ==============================================
 
     /// <summary>Errores que impiden enviar y aceptar. <paramref name="brechas"/>: campos con brecha y si la firma la rechazo.</summary>
-    public static IReadOnlyDictionary<string, string> Validar(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, PtBrechaEstado> brechas)
+    public static IReadOnlyDictionary<string, string> Validar(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, PtBrechaEstado> brechas, PtControl? x = null)
     {
         var r = new Dictionary<string, string>();
         foreach (var c in Visibles(def, d).Where(c => c.Tipo != PtCampoTipo.Calculo))
         {
-            if (Error(def, d, c, brechas) is string e) { r[c.Clave] = e; }
+            if (Error(def, d, c, brechas, x ?? PtControl.Base) is string e) { r[c.Clave] = e; }
         }
         return r;
     }
@@ -204,7 +206,7 @@ public static partial class PtFormReglas
         return $"No se puede enviar. {string.Join(". ", partes)}";
     }
 
-    private static string? Error(PtFormDef def, JsonObject d, PtCampo c, IReadOnlyDictionary<string, PtBrechaEstado> brechas)
+    private static string? Error(PtFormDef def, JsonObject d, PtCampo c, IReadOnlyDictionary<string, PtBrechaEstado> brechas, PtControl x)
     {
         if (c.Tipo == PtCampoTipo.Matriz)
         {
@@ -214,7 +216,7 @@ public static partial class PtFormReglas
         }
         if (Vacio(d, c))
         {
-            if (!Obligatorio(def, d, c)) { return null; }
+            if (!Obligatorio(def, d, c, x)) { return null; }
             return !brechas.TryGetValue(c.Clave, out var b) ? "Obligatorio" : b == PtBrechaEstado.Rechazada ? "La firma no admiti\u00f3 la brecha: adjunte el documento" : null;
         }
         if (c.Tipo == PtCampoTipo.Tabla)
@@ -225,20 +227,20 @@ public static partial class PtFormReglas
                 n++;
                 foreach (var col in c.Columnas)
                 {
-                    if (f.GetValueOrDefault(col.Clave) is { Length: > 0 } v && Formato(col.Tipo, v, d) is string e) { return $"Fila {n}, {col.Nombre}: {char.ToLower(e[0], Co)}{e[1..]}"; }
+                    if (f.GetValueOrDefault(col.Clave) is { Length: > 0 } v && Formato(col.Tipo, v, d, x) is string e) { return $"Fila {n}, {col.Nombre}: {char.ToLower(e[0], Co)}{e[1..]}"; }
                 }
             }
             return null;
         }
-        return Formato(c.Tipo, Texto(d, c.Clave), d);
+        return Formato(c.Tipo, Texto(d, c.Clave), d, x);
     }
 
-    private static string? Formato(PtCampoTipo tipo, string v, JsonObject d) => tipo switch
+    private static string? Formato(PtCampoTipo tipo, string v, JsonObject d, PtControl x) => tipo switch
     {
         PtCampoTipo.Correo when !CorreoRegex().IsMatch(v) => "Correo inv\u00e1lido",
         PtCampoTipo.Nit when v.Length is < 6 or > 10 || !v.All(char.IsAsciiDigit) => "Solo d\u00edgitos (6 a 10)",
         PtCampoTipo.Dv when PtCalendario.DigitoVerificacion(Texto(d, "nit")) is int dv && v != dv.ToString(CultureInfo.InvariantCulture) => $"DV no corresponde: deber\u00eda ser {dv}",
-        PtCampoTipo.Tasa => Decimal(v) is not decimal t ? "N\u00famero inv\u00e1lido" : t is > 100 or < 0.001m ? "Escala sospechosa (x1.000): RN-PT-51" : null,
+        PtCampoTipo.Tasa => Decimal(v) is not decimal t ? "N\u00famero inv\u00e1lido" : t > x.TasaAlerta || t < 0.001m ? "Escala sospechosa (x1.000): RN-PT-51" : null,
         PtCampoTipo.Porcentaje when Decimal(v) is not (>= 0 and <= 100) => "Porcentaje entre 0 y 100",
         PtCampoTipo.Pesos when !PtEncargosService.TryPesos(v, out _) => "Solo n\u00fameros",
         PtCampoTipo.Entero when v.Length > 9 || !v.All(char.IsAsciiDigit) => "Entero positivo",
@@ -246,13 +248,14 @@ public static partial class PtFormReglas
     };
 
     /// <summary>Avisos que no impiden enviar: suma distinta de 100 % y relacion deuda / patrimonio.</summary>
-    public static IReadOnlyDictionary<string, string> Avisos(PtFormDef def, JsonObject d)
+    public static IReadOnlyDictionary<string, string> Avisos(PtFormDef def, JsonObject d, PtControl? x = null)
     {
         var r = new Dictionary<string, string>();
+        var tope = (x ?? PtControl.Base).Criterio.Relacion118;
         foreach (var c in Visibles(def, d))
         {
             if (c.Suma100 is string col && !Vacio(d, c) && Suma(d, c) is var s && Math.Abs(s - 100) > 0.01m) { r[c.Clave] = $"Las participaciones suman {s.ToString("0.#", Co)} %; deben sumar 100 % (RN-PT-46)"; }
-            if (def.Clave == PtForm.F4 && c.Clave == "ratio118" && Relacion(d) > 2) { r[c.Clave] = "Supera 2 a 1: los intereses del exceso no son deducibles (art. 118-1 ET; RN-PT-73). Adjunte la certificaci\u00f3n del bloque 10."; }
+            if (def.Clave == PtForm.F4 && c.Clave == "ratio118" && Relacion(d) > tope) { r[c.Clave] = $"Supera {PtCriterio.TextoRelacion(tope)}: los intereses del exceso no son deducibles (art. 118-1 ET; RN-PT-73). Adjunte la certificaci\u00f3n del bloque 10."; }
         }
         return r;
     }
@@ -261,9 +264,9 @@ public static partial class PtFormReglas
 
     /// <summary>Porcentaje de obligatorios que ya lleno el cliente. Lo que trae el sistema no cuenta. La matriz de riesgos cuenta por
     /// la parte resuelta: solo esta completa cuando cada riesgo quedo calificado o marcado "No".</summary>
-    public static int Avance(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, PtBrechaEstado> brechas)
+    public static int Avance(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, PtBrechaEstado> brechas, PtControl? x = null)
     {
-        var pide = Visibles(def, d).Where(c => c.Tipo != PtCampoTipo.Calculo && !c.Previo && Obligatorio(def, d, c)).ToList();
+        var pide = Visibles(def, d).Where(c => c.Tipo != PtCampoTipo.Calculo && !c.Previo && Obligatorio(def, d, c, x)).ToList();
         var listos = pide.Sum(c => brechas.TryGetValue(c.Clave, out var b) && b != PtBrechaEstado.Rechazada ? 1m
             : c.Tipo == PtCampoTipo.Matriz ? ParteResuelta(d) : Vacio(d, c) ? 0m : 1m);
         if (pide.Count == 0 || listos == pide.Count) { return 100; }

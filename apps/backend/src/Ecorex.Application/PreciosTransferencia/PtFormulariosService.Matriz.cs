@@ -57,7 +57,7 @@ public sealed partial class PtFormulariosService
         var otros = PtMatrizReglas.Cruce(formularios) with { EgresosEeff = libro.Cuadre.GetValueOrDefault("egresosVinc") };
         var filas = libro.Operaciones.Select(o => new PtMatFila(o.Fila, o.Tipo, null, o.Vinculado, cruce.TaxId(o.Vinculado), o.Monto, o.Principal, o.Tasa, o.Deducible, null, null)).ToList();
         return new PtMatResumenDto(null, [], libro.Vinculados.Count, libro.Operaciones, PtMatrizReglas.Total(filas, PtNaturaleza.Ingreso), PtMatrizReglas.Total(filas, PtNaturaleza.Egreso),
-            cruce.Diferencias, PtMatrizReglas.Validar(filas, libro.Vinculados.Count, otros, delCliente: true), libro.Hojas);
+            cruce.Diferencias, PtMatrizReglas.Validar(filas, libro.Vinculados.Count, otros, delCliente: true, s.F.Control), libro.Hojas);
     }
 
     public Task<PtGuardado> ConfirmarMatrizAsync(Guid encargoId, long version, string nombre, byte[] archivo, CancellationToken ct = default)

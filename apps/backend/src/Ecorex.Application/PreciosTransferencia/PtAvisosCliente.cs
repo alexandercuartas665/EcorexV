@@ -24,10 +24,12 @@ internal static class PtAvisosCliente
     /// <summary>Tiene algo que diligenciar en ese encargo. Al lector no se le avisa.</summary>
     public static bool Participa(PtAcceso a, Guid encargo) => a.Rol == PtAccesoRol.Administrador || a.Formularios.Any(f => f.EncargoId == encargo);
 
+    public static string Ruta(Guid encargo, PtForm? k) => $"{RutaPortal}?id={encargo}{(k is null ? "" : $"&f={k}")}";
+
     /// <summary>No guarda.</summary>
     public static void Avisar(IApplicationDbContext db, PtEncargo e, IEnumerable<PtAcceso> personas, PtForm? k, string titulo, string texto, DateTimeOffset ahora)
     {
-        var ruta = $"{RutaPortal}?id={e.Id}{(k is null ? "" : $"&f={k}")}";
+        var ruta = Ruta(e.Id, k);
         foreach (var a in personas)
         {
             var n = PtTareas.Aviso(e, a.TenantUserId, titulo, texto);

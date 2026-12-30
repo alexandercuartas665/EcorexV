@@ -25,7 +25,7 @@ public sealed partial class PtFormulariosService
         var brechas = (await db.PtBrechas.AsNoTracking().IgnoreQueryFilters().Where(b => b.TenantId == tenantId && ids.Contains(b.FormularioId)).ToListAsync(ct)).ToLookup(b => b.FormularioId);
         foreach (var f in borradores)
         {
-            f.AvanceBorrador = PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas);
+            f.AvanceBorrador = PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas, f.Control);
             var v = f.Conocida = versiones[f.Fila!.Id].MaxBy(x => x.Numero);
             f.Fila.DatosJson = v?.DatosJson ?? "{}";
             f.BrechasFila.Clear();

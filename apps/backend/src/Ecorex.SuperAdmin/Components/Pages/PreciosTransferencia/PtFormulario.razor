@@ -35,13 +35,13 @@ else
             {
                 seccion = c.Seccion;
                 var s = f.Def.Secciones.First(x => x.Codigo == c.Seccion);
-                <div class="fsec" data-sec="@s.Codigo"><span>@s.Nombre</span><span class="sp"></span><span class="cod" title="@("C\u00f3digo estable de la secci\u00f3n")">@K.@s.Codigo</span>@if (s.Destino is not null) { <span class="dst" title="Nodo del documento que alimenta">&rarr; @s.Destino</span> }</div>
+                <div class="fsec" data-sec="@s.Codigo"><span>@s.Nombre</span><span class="sp"></span>@if (!cli) { <span class="cod" title="@("C\u00f3digo estable de la secci\u00f3n")">@K.@s.Codigo</span> }@if (!cli && s.Destino is not null) { <span class="dst" title="Nodo del documento que alimenta">&rarr; @s.Destino</span> }</div>
             }
             var error = cli && _version is null && f.Errores.TryGetValue(c.Clave, out var e0) && (_errores || !PtFormReglas.Vacio(datos, c)) ? e0 : null;
             var aviso = _version is null ? f.Avisos.GetValueOrDefault(c.Clave) : null;
             var o = _version is null ? f.Observaciones.GetValueOrDefault(c.Clave) : null;
             <div class="fld w@(c.Ancho) @(error is null ? null : "err")" data-fk="@c.Clave" @key="@($"{c.Clave}-{_rev}-{_version?.Numero}")">
-                <div class="lb"><label for="fc-@c.Clave">@c.Nombre @if (PtFormReglas.Obligatorio(f.Def, datos, c)) { <span class="req">*</span> }</label>
+                <div class="lb"><label for="fc-@c.Clave">@c.Nombre @if (PtFormReglas.Obligatorio(f.Def, datos, c, f.Control)) { <span class="req">*</span> }</label>
                     @if (revisa && c.Tipo != PtCampoTipo.Calculo && o is null or { Estado: PtObservacionEstado.Cerrada }) { <button class="btn btn-ghost" id="obs-@c.Clave" @onclick="@(() => Pedir("Observaci\u00f3n en el campo", c.Nombre, "Observar", "Observaci\u00f3n", t => Firma((s, v) => s.ObservarAsync(Id, K, v, c.Clave, t))))">Observar</button> }</div>
                 <PtCampoIn F="f" C="c" D="datos" Encargo="Id" Ro="@(_version is not null || !f.Editables.Contains(c.Clave))" Cambiar="x => GuardarAsync(c, x)" Subir="a => SubirAsync(c, a)" Quitar="() => Cliente((s, v) => s.QuitarAdjuntoAsync(Id, K, v, c.Clave))"
                            Declarar="@(() => Pedir($"Declarar brecha en \"{c.Nombre}\"", "Declare que el documento no existe. La firma decide si admite la brecha.", "Declarar", "Por qu\u00e9 el documento no existe", t => Cliente((s, v) => s.DeclararBrechaAsync(Id, K, v, c.Clave, t))))">
@@ -138,6 +138,7 @@ else
         try
         {
             var (ok, mensaje) = await accion(_f?.Item.Version ?? 0);
+            if (_f?.Quien.EsCliente == true) { mensaje = PtTextoCliente.SinCodigos(mensaje); }
             // La ventana se cierra al guardar, sin esperar a que se recargue la ficha.
             if (ok) { (_pide, _envio) = (null, false); } else { _rev++; }
             if (!ok || !callado) { (_aviso, _avisoOk) = (mensaje, ok); } else if (!_avisoOk) { _aviso = null; }

@@ -154,6 +154,7 @@ public sealed partial class PtFormulariosService
                 $"RN-PT-40: al {k} le faltan {faltan.Count} dato(s) obligatorio(s) ({string.Join(", ", nombres.Take(3))}{(nombres.Count > 3 ? "\u2026" : "")}). No se acepta incompleto: devu\u00e9lvalo.", ct));
         }
         var fila = Tocar(s);
+        await CerrarAvisosAsync(s.E.Id, k, ct);
         fila.Estado = PtFormEstado.Aceptado;
         fila.AceptadoEn = reloj.Ahora();
         fila.AceptadoPor = s.Q.Yo.Nombre;

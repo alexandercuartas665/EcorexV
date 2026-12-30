@@ -31,7 +31,7 @@
         <div class="pv-row">@foreach (var x in prox)
             {
                 <button class="pv-item @(x.Dias <= 10 ? "t-rose" : "t-blue")" data-pv="@x.E.Insumos.Codigo" title="Abrir el encargo" @onclick="() => IrAAsync(x.E.Insumos.EncargoId)"><span class="pv-f"><b>@x.Fecha.Day</b><span>@x.Fecha.ToString("MMM", PtPortalCalendario.Co)</span></span>
-                    <span><span class="pv-t">@x.Que</span><span class="pv-s">@x.E.Titulo@(D.VariasEmpresas ? $" \u00b7 {x.E.Insumos.Cliente}" : null)</span><span class="pv-s"><b>@x.Dias d&iacute;as h&aacute;biles</b></span></span></button>
+                    <span><span class="pv-t">@x.Que</span><span class="pv-s">@x.E.Titulo &middot; @x.E.Insumos.Cliente</span><span class="pv-s"><b>@x.Dias d&iacute;as h&aacute;biles</b></span></span></button>
             }</div>
     }
     else { <div class="muted" style="font-size:12.5px">No tiene vencimientos pendientes.</div> }</div>
@@ -60,8 +60,8 @@
                 }
             </div>
             @if (i.Expediente.Count > 0) { <details class="p-arch"><summary>Archivos que su empresa ha enviado (@i.Expediente.Count)</summary><PtExpediente Archivos="i.Expediente" Cliente="true" /></details> }</div></div>
-        <div class="p-step lock"><span class="p-num">2</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">La firma los publica aqu&iacute; cuando termine el an&aacute;lisis.</div></div>@if (e.VeEntregables) { <button class="btn btn-sm btn-ghost" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("eye")Ver el paso</button> }</div>
-        <div class="p-step lock"><span class="p-num">3</span><div><div class="p-t">Confirme la presentaci&oacute;n</div><div class="p-s">Se habilita cuando la firma apruebe el informe.</div></div></div>
+        <div class="p-step lock"><span class="p-num">2</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">@(e.VeEntregables ? "La firma los publica aqu\u00ed cuando termine el an\u00e1lisis." : "Los recibe la empresa que le dio el acceso: usted solo entrega su parte.")</div></div>@if (e.VeEntregables) { <button class="btn btn-sm btn-ghost" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("eye")Ver el paso</button> }</div>
+        <div class="p-step lock"><span class="p-num">3</span><div><div class="p-t">Confirme la presentaci&oacute;n</div><div class="p-s">@(e.VeEntregables ? "Se habilita cuando la firma apruebe el informe." : "La confirma la empresa que le dio el acceso.")</div></div></div>
     </div>
 }
 @if (D.Anteriores.Any())

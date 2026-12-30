@@ -14,8 +14,9 @@ public sealed record PtMatCruce(decimal? EgresosEeff, int? VinculadosF1, int? Op
 /// <summary>Validaciones de la matriz: V1 estructura, V2 contra los estados financieros, V3 contra el F1 y reglas del 1125. Calculo puro.</summary>
 public static class PtMatrizReglas
 {
-    public static IReadOnlyList<PtMatAlerta> Validar(IReadOnlyList<PtMatFila> filas, int vinculados, PtMatCruce cruce, bool delCliente)
+    public static IReadOnlyList<PtMatAlerta> Validar(IReadOnlyList<PtMatFila> filas, int vinculados, PtMatCruce cruce, bool delCliente, PtControl? control = null)
     {
+        var x = control ?? PtControl.Base;
         var r = new List<PtMatAlerta>();
         var vistos = new HashSet<(string, string)>();
         foreach (var o in filas)
@@ -30,7 +31,7 @@ public static class PtMatrizReglas
             if (tipo.EsPrestamo)
             {
                 if (o.Principal is not > 0) { A(true, "R1125-05", 'D', "Pr\u00e9stamo sin principal (casilla 67)"); }
-                if (o.Tasa is > 100 or < 0.001m) { A(false, "RN-PT-51", 'E', $"Tasa {o.Tasa:0.####} %: posible error de escala"); }
+                if (o.Tasa > x.TasaAlerta || o.Tasa < 0.001m) { A(false, "RN-PT-51", 'E', $"Tasa {o.Tasa:0.####} %: posible error de escala"); }
             }
             if (tipo.Naturaleza == PtNaturaleza.Egreso && o.Deducible is null) { A(true, "R1125-03", 'F', "Egreso sin indicar si se pidi\u00f3 como costo o deducci\u00f3n en renta (casilla 66)"); }
             if (delCliente) { continue; } // el metodo lo pone la firma
@@ -38,7 +39,7 @@ public static class PtMatrizReglas
             if (o.Metodo is not (null or "PC" or "PU") && o.Pli is null) { A(true, "R1125-07", 'G', $"Con {o.Metodo} falta el indicador"); }
         }
         var egresos = Total(filas, PtNaturaleza.Egreso);
-        if (cruce.EgresosEeff is > 0 and decimal eeff && Math.Abs(egresos - eeff) > eeff * 0.01m)
+        if (cruce.EgresosEeff is > 0 and decimal eeff && Math.Abs(egresos - eeff) > eeff * x.ToleranciaEeff / 100)
         {
             r.Add(new PtMatAlerta(false, "V2", "Total egresos", $"Los egresos con vinculados de la matriz ({PtEncargosService.Pesos(egresos)}) difieren de los estados financieros ({PtEncargosService.Pesos(eeff)})"));
         }

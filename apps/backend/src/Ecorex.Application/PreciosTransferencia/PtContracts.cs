@@ -39,6 +39,8 @@ public sealed record PtAnioDto(
     IReadOnlyList<PtVencimientoDto> Vencimientos, DateOnly? VencimientoCbc)
 {
     public PtCriterio Criterio { get; init; }
+    public bool MoverSoloMismoCliente { get; init; }
+    public string TiposArchivo { get; init; } = PtTiposArchivo.Base;
     public int AnioFestivos => AnioGravable + 1;
     public bool Editable => Estado == PtParametroEstado.Borrador;
     public IEnumerable<string> BloquesSinFecha => Fuentes.Where(f => f.ConsultadaEl is null).Select(f => f.Nombre);

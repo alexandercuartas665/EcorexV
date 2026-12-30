@@ -97,6 +97,19 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains("tope de 1 MB", (await Subir(0, "grande.zip", new byte[1024 * 1024 + 1])).Mensaje);
         Assert.Contains("vac\u00edo", (await Subir(0, "nada.zip", [])).Mensaje);
         Assert.Contains("no recibe archivos", (await e.Form(mario, s => s.AdjuntarAsync(id, PtForm.F1, 0, "negocio", "a.pdf", new MemoryStream([1])))).Mensaje);
+        // Solo entra lo que esta en la lista, y un programa no entra ni con otro nombre ni dentro de un .zip.
+        Assert.Contains("ejecutables ni scripts (.exe)", (await Subir(0, "informe.pdf.EXE", [1])).Mensaje);
+        Assert.Contains("No se reciben archivos .html. Puede cargar: pdf, xlsx", (await Subir(0, "contratos.html", [1])).Mensaje);
+        Assert.Contains("no tiene extensi\u00f3n", (await Subir(0, "contratos", [1])).Mensaje);
+        Assert.Empty(e.Archivos.Tipos.Where(t => t == "application/octet-stream")); // se rechaza antes de subir
+        Assert.Contains("contenido es el de un programa", (await Subir(0, "contrato.pdf", [(byte)'M', (byte)'Z', 1, 2, 3])).Mensaje);
+        using var zip = new MemoryStream();
+        using (var z = new System.IO.Compression.ZipArchive(zip, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true)) { z.CreateEntry("carpeta/leame.txt"); z.CreateEntry("carpeta/instalar.bat"); }
+        Assert.Contains("\"instalar.bat\"", (await Subir(0, "soportes.zip", zip.ToArray())).Mensaje);
+
+        // La firma cambia la lista en los parametros del ano y rige enseguida.
+        await using (var par = _fixture.CreateContext(e.Tenant)) { await par.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.TiposArchivo, "pdf, html, zip")); }
+        Assert.Equal(["pdf", "html", "zip"], (await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Tipos);
         var r = await Subir(0, @"C:\carpeta\contratos.html", Encoding.ASCII.GetBytes("abc"));
         Assert.True(r.Ok, r.Mensaje);
         var a = (await e.Form(mario, s => s.AbrirAsync(id, PtForm.MAT)))!.Archivos["contratos"];

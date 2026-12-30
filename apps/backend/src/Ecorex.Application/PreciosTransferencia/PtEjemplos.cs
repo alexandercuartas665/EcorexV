@@ -73,7 +73,7 @@ public sealed partial class PtEjemplos(IApplicationDbContext db, ITenantContext 
         new("ENC-24-011", "999000001", 2024, PtEncargoEstado.Entregado, 8400, 4300, true, Holding,
             [VHolding, VTrading, new("Demo Envases M\u00e9xico", "M\u00e9xico", 5, "MX-DEM-440912", "Monterrey")],
             [new("30", 1, 2400, "TU", "MCG"), new("01", 2, 2250, "TU", "MCG"), new("55", 0, 110, "TU", "MCG")], 860000),
-        new("ENC-25-013", "999000012", 2025, PtEncargoEstado.EnRecoleccion, 5400, 3900, true, Holding,
+        new("ENC-25-013", "999000012", 2025, PtEncargoEstado.EnValidacion, 5400, 3900, true, Holding,
             [VHolding, new("Demo Envases M\u00e9xico", "M\u00e9xico", 5, null, "Monterrey")], [new("01", 1, 2300, "TU", "MO"), new("33", 0, 180, "TU", "MCG")]),
     ];
 

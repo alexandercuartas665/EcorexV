@@ -224,7 +224,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.True(a.PuedeMover);
         Assert.False((await Eeff(e.Diego)).PuedeMover);
         Assert.Empty(await e.Form(mario, s => s.DestinosAsync(id)));
-        Assert.Equal(2, (await e.Form(e.Gerente, s => s.DestinosAsync(id))).Count);
+        Assert.Equal(hermana, (await e.Form(e.Gerente, s => s.DestinosAsync(id))).Single().EncargoId); // el ajeno no se ofrece
 
         Task<PtResult> Mover(Usuario u, Guid destino) => e.Form(u, s => s.MoverArchivoAsync(a.Archivo.Id, destino));
         Assert.Contains("no encontrado", (await Mover(mario, hermana)).Mensaje);
@@ -233,6 +233,15 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains("es otro cliente", (await Mover(e.Gerente, ajeno)).Mensaje);
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.StartsWith("Intento bloqueado", StringComparison.Ordinal) && b.Texto.Contains("otro cliente"));
         Assert.Empty((await e.Form(e.Gerente, s => s.InsumosAsync(ajeno)))!.Expediente);
+
+        // Opcion del ano: solo entre encargos del mismo cliente.
+        await using (var ctx = _fixture.CreateContext(e.Tenant))
+        {
+            await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.MoverSoloMismoCliente, (bool?)true));
+            Assert.Empty(await e.Form(e.Gerente, s => s.DestinosAsync(id)));
+            Assert.Contains("solo permiten mover", (await Mover(e.Gerente, hermana)).Mensaje);
+            await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.MoverSoloMismoCliente, (bool?)null));
+        }
 
         var r = await Mover(e.Gerente, hermana);
         Assert.True(r.Ok, r.Mensaje);

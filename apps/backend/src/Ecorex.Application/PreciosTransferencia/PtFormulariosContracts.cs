@@ -79,6 +79,9 @@ public sealed record PtFormularioDto(Guid EncargoId, string EncargoCodigo, PtFor
     IReadOnlyList<PtFormVersionDto> Versiones, DateTimeOffset? GuardadoEn, string? EnviadoPor, DateTimeOffset? EnviadoEn, int MaxMb)
 {
     public bool Escribe => Editables.Count > 0;
+    public PtControl Control { get; init; } = PtControl.Base;
+    /// <summary>Extensiones que se pueden cargar.</summary>
+    public IReadOnlyList<string> Tipos { get; init; } = [];
 }
 
 /// <summary>Lo que trae la plantilla de la matriz, antes de confirmar. Con <paramref name="Error"/> no se puede cargar.</summary>

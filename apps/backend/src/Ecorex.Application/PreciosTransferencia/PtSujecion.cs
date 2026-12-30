@@ -22,22 +22,53 @@ public sealed record PtTipoOperacion(string Codigo, string Nombre, PtNaturaleza 
 
 /// <summary>
 /// Opciones de la firma donde la norma admite dos lecturas. El valor por defecto es la opcion inicial: los dos topes para todos y
-/// los tipos 61 a 63 no obligan.
+/// los tipos 61 a 63 no obligan; la certificacion del art. 118-1 se pide solo si la deuda pasa de 2 a 1. Un encargo activado conserva las suyas.
 /// </summary>
 public readonly record struct PtCriterio(bool SoloTopeJnc, bool NoReflejadasObligan)
 {
     public const string NombreTope = "Tope de quien declara solo por operaciones con JNC";
     public const string NombreNoReflejadas = "Tipos 61 a 63 con JNC";
+    public const string NombreCert118 = "Certificaci\u00f3n del art. 118-1";
+    public const string NombreRelacion118 = "Relaci\u00f3n deuda a patrimonio del art. 118-1";
+    public const decimal Relacion118Base = 2;
+
+    private readonly decimal _relacion; // cero equivale a la base: asi dos criterios iguales lo son tambien al compararlos
+
+    /// <summary>La certificacion se pide siempre que haya prestamos con vinculados, y no solo al pasar la relacion.</summary>
+    public bool Cert118Siempre { get; init; }
+    public decimal Relacion118 { get => _relacion == 0 ? Relacion118Base : _relacion; init => _relacion = value == Relacion118Base ? 0 : value; }
+
+    public static PtCriterio De(PtParametroAnio p) => De(p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118);
+    /// <summary>Las opciones con que se activo el encargo.</summary>
+    public static PtCriterio De(PtEncargo e) => De(e.JncSoloTopeJnc, e.NoReflejadasJncObligan, e.Cert118Siempre, e.Relacion118);
+
+    private static PtCriterio De(bool? soloJnc, bool? noReflejadas, bool? cert, decimal? relacion)
+        => new(soloJnc ?? false, noReflejadas ?? false) { Cert118Siempre = cert ?? false, Relacion118 = relacion ?? Relacion118Base };
+
+    public void Fijar(PtEncargo e) => (e.JncSoloTopeJnc, e.NoReflejadasJncObligan, e.Cert118Siempre, e.Relacion118) = (SoloTopeJnc, NoReflejadasObligan, Cert118Siempre, Relacion118);
 
     public static string TextoTope(bool soloJnc) => soloJnc ? "solo el tope JNC" : "los dos topes";
     public static string TextoNoReflejadas(bool obligan) => obligan ? "obligan por s\u00ed solos a declarar" : "no obligan a declarar";
+    public static string TextoCert118(bool siempre) => siempre ? "siempre que haya pr\u00e9stamos con vinculados" : "solo si se supera la relaci\u00f3n";
+    public static string TextoRelacion(decimal r) => $"{PtCatalogo.Numero(r)} a 1";
 
     /// <summary>En que se diferencia esta opcion de otra, en palabras.</summary>
     public IEnumerable<string> Frente(PtCriterio otra)
     {
         if (SoloTopeJnc != otra.SoloTopeJnc) { yield return $"{NombreTope}: {TextoTope(SoloTopeJnc)} -> {TextoTope(otra.SoloTopeJnc)}"; }
         if (NoReflejadasObligan != otra.NoReflejadasObligan) { yield return $"{NombreNoReflejadas}: {TextoNoReflejadas(NoReflejadasObligan)} -> {TextoNoReflejadas(otra.NoReflejadasObligan)}"; }
+        if (Cert118Siempre != otra.Cert118Siempre) { yield return $"{NombreCert118}: {TextoCert118(Cert118Siempre)} -> {TextoCert118(otra.Cert118Siempre)}"; }
+        if (Relacion118 != otra.Relacion118) { yield return $"{NombreRelacion118}: {TextoRelacion(Relacion118)} -> {TextoRelacion(otra.Relacion118)}"; }
     }
+}
+
+/// <summary>Lo que miran las validaciones de los formularios y de la matriz: opciones del encargo y umbrales del ano.</summary>
+public sealed record PtControl(PtCriterio Criterio, decimal TasaAlerta, decimal ToleranciaEeff)
+{
+    public const decimal TasaAlertaBase = 100, ToleranciaBase = 1;
+    public static readonly PtControl Base = new(default, TasaAlertaBase, ToleranciaBase);
+    /// <summary>Para lo que la firma ya acepto: un umbral que cambio despues no lo vuelve incompleto.</summary>
+    public PtControl YaAceptado() => this with { Criterio = Criterio with { Cert118Siempre = false, Relacion118 = decimal.MaxValue }, TasaAlerta = decimal.MaxValue };
 }
 
 /// <summary>Topes del ano gravable, en UVT, y su lista de jurisdicciones. Salen de los parametros aprobados.</summary>

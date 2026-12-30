@@ -68,7 +68,11 @@ public sealed partial class PtFormulariosService
     public async Task<IReadOnlyList<PtDestinoDto>> DestinosAsync(Guid encargoId, CancellationToken ct = default)
     {
         if (await db.PtEncargos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == encargoId, ct) is not { } e || await QuienAsync(e.ClienteId, ct) is not { } q || !q.Es(Gestion)) { return []; }
-        return (await db.PtEncargos.AsNoTracking().Where(x => x.Id != encargoId).OrderBy(x => x.Codigo).Select(x => new { x.Id, x.Codigo, x.Estado, Cliente = x.Cliente!.Tercero!.Nombre }).ToListAsync(ct))
+        var grupo = await ClientesDelGrupoAsync(e, ct);
+        var estrictos = await db.PtParametrosAnio.AsNoTracking().Where(p => p.MoverSoloMismoCliente == true).Select(p => p.AnioGravable).ToListAsync(ct);
+        return (await db.PtEncargos.AsNoTracking().Where(x => x.Id != encargoId && grupo.Contains(x.ClienteId)).OrderBy(x => x.Codigo)
+                .Select(x => new { x.Id, x.Codigo, x.Estado, x.ClienteId, x.AnioGravable, Cliente = x.Cliente!.Tercero!.Nombre }).ToListAsync(ct))
+            .Where(x => x.ClienteId == e.ClienteId || !(estrictos.Contains(e.AnioGravable) || estrictos.Contains(x.AnioGravable)))
             .Where(x => x.Estado != PtEncargoEstado.Borrador && !PtEncargoTextos.SoloLectura(x.Estado)).Select(x => new PtDestinoDto(x.Id, x.Codigo, x.Cliente)).ToList();
     }
 
@@ -88,14 +92,17 @@ public sealed partial class PtFormulariosService
         if (d is null) { return PtResult.Mal("Elija el encargo de destino"); }
         if (NoEditable(d) is string no) { return PtResult.Mal($"{d.Codigo}: {char.ToLowerInvariant(no[0])}{no[1..]}"); }
         var ri = $"RI-{a.Numero:00} v{a.VersionArchivo}";
-        if (!(await ClientesDelGrupoAsync(e, ct)).Contains(d.ClienteId))
+        // Opcion del ano; si los dos encargos son de anos con opcion distinta, manda la mas estricta.
+        var soloCliente = await db.PtParametrosAnio.AsNoTracking().AnyAsync(p => (p.AnioGravable == e.AnioGravable || p.AnioGravable == d.AnioGravable) && p.MoverSoloMismoCliente == true, ct);
+        if (soloCliente ? d.ClienteId != e.ClienteId : !(await ClientesDelGrupoAsync(e, ct)).Contains(d.ClienteId))
         {
             var cliente = d.Cliente!.Tercero!.Nombre;
             db.SoltarRastreo();
             var otra = await db.PtEncargos.FirstAsync(x => x.Id == e.Id, ct);
             PtRecalculo.Anotar(db, otra, q.Yo, reloj.Ahora(), $"Intento bloqueado: {q.Yo.Nombre} quiso mover {ri} {a.Nombre} a {d.Codigo}, que es de otro cliente");
             await GuardarCambiosAsync(ct);
-            return PtResult.Mal($"Solo se mueve entre entidades del mismo cliente o grupo (misma matriz controlante): {cliente} es otro cliente");
+            return PtResult.Mal(soloCliente ? $"Los par\u00e1metros del a\u00f1o solo permiten mover archivos entre encargos del mismo cliente: {cliente} es otro cliente"
+                : $"Solo se mueve entre entidades del mismo cliente o grupo (misma matriz controlante): {cliente} es otro cliente");
         }
         var f = a.Formulario is PtForm k ? await db.PtFormularios.FirstOrDefaultAsync(x => x.EncargoId == e.Id && x.Clave == k, ct) : null;
         var datos = PtFormReglas.Leer(f?.DatosJson);

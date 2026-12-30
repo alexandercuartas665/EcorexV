@@ -30,7 +30,7 @@ public static partial class PtAnexoExcel
         if (alertas.Contains(Macros)) { r.Add("macros"); }
         if (alertas.Any(a => a.Contains(Vinculos, StringComparison.Ordinal))) { r.Add("v\u00ednculos a otros libros"); }
         if (alertas.Any(a => a.StartsWith(Ocultas, StringComparison.Ordinal))) { r.Add("hojas ocultas"); }
-        return r.Count == 0 ? null : $"El libro trae {(r.Count == 3 ? $"{r[0]}, {r[1]} y {r[2]}" : string.Join(" y ", r))}. Rev\u00edselo antes de enviarlo (RN-PT-44).";
+        return r.Count == 0 ? null : $"El libro trae {(r.Count == 3 ? $"{r[0]}, {r[1]} y {r[2]}" : string.Join(" y ", r))}. Rev\u00edselo antes de enviarlo.";
     }
 
     public static bool EsExcel(string nombre) => Path.GetExtension(nombre).ToLowerInvariant() is ".xlsx" or ".xlsm" or ".xltx" or ".xltm" or ".xlsb" or ".xls";

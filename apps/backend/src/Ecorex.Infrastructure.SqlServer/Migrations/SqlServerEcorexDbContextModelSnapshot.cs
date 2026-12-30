@@ -20824,6 +20824,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");
 
+                    b.Property<string>("TiposArchivo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("tipos_archivo");
+
                     b.Property<decimal?>("ToleranciaEeff")
                         .HasPrecision(9, 2)
                         .HasColumnType("decimal(9,2)")

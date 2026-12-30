@@ -104,6 +104,8 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public decimal? Relacion118 { get; set; }
     /// <summary>Un archivo solo se mueve entre encargos del mismo cliente. Null: tambien entre los de la misma matriz controlante.</summary>
     public bool? MoverSoloMismoCliente { get; set; }
+    /// <summary>Extensiones que el cliente puede cargar, separadas por coma. Null: la lista inicial.</summary>
+    public string? TiposArchivo { get; set; }
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>
     public decimal? ToleranciaEeff { get; set; }
     /// <summary>Tasa en % desde la que se avisa un posible error de escala. Null: 100.</summary>

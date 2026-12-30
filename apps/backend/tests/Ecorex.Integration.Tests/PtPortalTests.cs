@@ -101,7 +101,7 @@ public sealed partial class PtEncargosTests_Postgres
 
         Task<PtResult> Invita(Usuario u, PtInvitar i) => e.Form(u, s => s.InvitarAsync(id, i));
         foreach (var u in new[] { e.Gerente, paula, helga }) { Assert.Contains("Solo el administrador", (await Invita(u, elena with { Hasta = e.Hoy.AddDays(9) })).Mensaje); }
-        Assert.Contains("RN-PT-98", (await Invita(mario, elena)).Mensaje);
+        Assert.Equal("Un invitado externo necesita fecha de vencimiento del acceso", (await Invita(mario, elena)).Mensaje); // sin codigos internos
         Assert.Contains("posterior a hoy", (await Invita(mario, elena with { Hasta = e.Hoy })).Mensaje);
         Assert.Contains("al menos una", (await Invita(mario, elena with { Hasta = e.Hoy.AddDays(9), Formularios = [] })).Mensaje);
         Assert.Contains("correo v\u00e1lido", (await Invita(mario, elena with { Hasta = e.Hoy.AddDays(9), Correo = "elena" })).Mensaje);
@@ -208,6 +208,13 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Null((await e.Form(mario, s => s.AbrirAsync(id, PtForm.F1)))!.Item.Devolucion);
         Assert.Null((await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.F1)))!.Item.Devolucion);
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("1.800")); // el historial la conserva
+
+        // Un aviso que nadie abrio queda atendido al reenviar: ya se hizo lo que pedia.
+        Assert.True((await Firma(e, id, PtForm.F1, e.Diego, (s, v) => s.DevolverAsync(id, PtForm.F1, v, "Otra correccion"))).Ok);
+        Assert.Single((await e.Form(mario, s => s.PortalAsync())).Avisos.Where(x => !x.Leido));
+        var v2 = await VersionAsync(e, id, PtForm.F1);
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F1, v2, true))).Ok);
+        Assert.DoesNotContain((await e.Form(mario, s => s.PortalAsync())).Avisos, x => !x.Leido);
     }
 
     [Fact]
@@ -278,7 +285,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.NotEmpty((await e.ProcesoAsync()).Disparadas);
         var tarea = Prog(await e.Ficha(id), PtObligacion.DI).TareaId;
         await using var ctx = _fixture.CreateContext(e.Tenant);
-        Assert.Single(await ctx.TaskItemActivities.Where(a => a.TaskItemId == tarea && a.Type == TaskActivityType.Comment && a.Text.Contains($"https://app.test/pt-encargos?id={id}&t=formularios")).ToListAsync());
+        Assert.Single(await ctx.TaskItemActivities.Where(a => a.TaskItemId == tarea && a.Type == TaskActivityType.Comment && a.Text.Contains($"/Abrir-los-formularios-de-") && a.Text.Contains($"?id={id}&t=formularios")).ToListAsync());
 
         var ev = await e.Como(e.Gerente, s => s.CalendarioAsync(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 31)));
         Assert.Contains(ev, x => x.Tipo == PtEventoTipo.Aviso && x.Fecha == new DateOnly(2026, 7, 31) && x.Texto.StartsWith("Insumos \u00b7 ", StringComparison.Ordinal));

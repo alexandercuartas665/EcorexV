@@ -88,6 +88,11 @@ public sealed partial class PtFormulariosService
         if (c!.Tipo != PtCampoTipo.Archivo) { return Mal("Ese campo no recibe archivos"); }
         nombre = Path.GetFileName((nombre ?? string.Empty).Replace('\\', '/')).Trim();
         if (nombre.Length is 0 or > 200) { return Mal("El nombre del archivo debe tener entre 1 y 200 caracteres"); }
+        // La matriz va siempre en su plantilla de Excel, diga lo que diga la lista de la firma.
+        var ag = s.E.AnioGravable;
+        var tipos = campo == CampoMatriz && k == PtForm.MAT ? ["xlsx"]
+            : PtTiposArchivo.Lista(await db.PtParametrosAnio.AsNoTracking().Where(p => p.AnioGravable == ag).Select(p => p.TiposArchivo).FirstOrDefaultAsync(ct));
+        if (PtTiposArchivo.Rechazo(nombre, tipos) is string rechazo) { return Mal(rechazo); }
 
         // El archivo fluye al almacenamiento sin cargarse en memoria; la huella se calcula de paso.
         db.SoltarRastreo();
@@ -99,6 +104,9 @@ public sealed partial class PtFormulariosService
         }
         catch (PtArchivoGrandeException) { return Mal($"El archivo supera el tope de {opciones.MaxMb} MB"); }
         if (medido.Bytes == 0) { return await DesecharAsync(guardado.Id, "El archivo est\u00e1 vac\u00edo", ct); }
+
+        if (PtTiposArchivo.EsPrograma(medido.Inicio)) { return await DesecharAsync(guardado.Id, "El contenido es el de un programa o un script, aunque el nombre diga otra cosa: no se recibe", ct); }
+        if (await ProgramaEnZipAsync(guardado.Id, nombre, ct) is string dentro) { return await DesecharAsync(guardado.Id, $"El .zip trae un ejecutable o un script (\"{dentro}\"): qu\u00edtelo y vuelva a cargarlo", ct); }
 
         var alertas = await RevisarExcelAsync(encargoId, guardado.Id, nombre, medido.Bytes, ct);
 
@@ -140,6 +148,13 @@ public sealed partial class PtFormulariosService
         return r.Ok ? r : await DesecharAsync(guardado.Id, r.Mensaje, ct);
     }
 
+    private async Task<string?> ProgramaEnZipAsync(Guid storedFileId, string nombre, CancellationToken ct)
+    {
+        if (!nombre.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || await archivos.OpenReadAsync(storedFileId, ct) is not { } f) { return null; }
+        await using var zip = f.Content;
+        return PtTiposArchivo.ProgramaEnZip(zip);
+    }
+
     private async Task<PtGuardado> DesecharAsync(Guid storedFileId, string mensaje, CancellationToken ct)
     {
         await archivos.DeleteAsync(storedFileId, ct);
@@ -154,6 +169,7 @@ public sealed partial class PtFormulariosService
         ".xls" => "application/vnd.ms-excel",
         ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         ".doc" => "application/msword",
+        ".pptx" => "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         ".zip" => "application/zip",
         ".png" => "image/png",
         ".jpg" or ".jpeg" => "image/jpeg",
@@ -246,6 +262,7 @@ public sealed partial class PtFormulariosService
             }
             Anotar(s, $"{k} reenviado: " + (cambios.Count > 0 ? "cambi\u00f3 " + string.Join(", ", cambios.Select(c => $"\"{c.Nombre}\"")) : "no cambi\u00f3 ning\u00fan dato") + " frente a la versi\u00f3n devuelta");
         }
+        await CerrarAvisosAsync(s.E.Id, k, ct);
         db.PtFormularioVersiones.Add(new PtFormularioVersion
         {
             TenantId = s.E.TenantId,
@@ -267,13 +284,20 @@ public sealed partial class PtFormulariosService
         {
             Anotar(s, $"Indicador de la parte analizada con las cifras de la MAT: MCG = (ingresos - costos) / costos = {Math.Round((ing - cos) / cos * 100, 2):0.00} %");
         }
-        foreach (var (campo, aviso) in PtFormReglas.Avisos(s.F.Def, datos)) { Anotar(s, $"{k} \u00b7 aviso en \"{Lbl(s.F, campo)}\": {aviso}"); }
+        foreach (var (campo, aviso) in PtFormReglas.Avisos(s.F.Def, datos, s.F.Control)) { Anotar(s, $"{k} \u00b7 aviso en \"{Lbl(s.F, campo)}\": {aviso}"); }
         Anotar(s, $"{s.F.Def.Titulo} enviado con declaraci\u00f3n de veracidad");
         foreach (var u in new[] { s.E.GerenteId, s.E.DocumentadorId }.OfType<Guid>().Distinct())
         {
             db.Notifications.Add(PtTareas.Aviso(s.E, u, $"{s.E.Codigo}: el cliente envi\u00f3 el {k}", "Rev\u00edselo en la ficha: ac\u00e9ptelo o devu\u00e9lvalo con observaciones."));
         }
         return await CerrarAsync($"{k} enviado. La firma ya tiene el aviso", ct);
+    }
+
+    /// <summary>Los avisos sin leer de ese formulario quedan atendidos para todos: lo que pedian ya se hizo. No guarda.</summary>
+    private async Task CerrarAvisosAsync(Guid encargoId, PtForm k, CancellationToken ct)
+    {
+        var ruta = PtAvisosCliente.Ruta(encargoId, k);
+        foreach (var n in await db.Notifications.Where(n => n.LinkRoute == ruta && !n.IsRead).ToListAsync(ct)) { (n.IsRead, n.ReadAt) = (true, reloj.Ahora()); }
     }
 
     /// <summary>Aviso a quienes diligencian ese formulario.</summary>
@@ -287,11 +311,15 @@ public sealed class PtArchivoGrandeException : IOException;
 public sealed class PtFlujoMedido(Stream origen, long tope) : Stream
 {
     private readonly IncrementalHash _hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+    private readonly byte[] _inicio = new byte[4];
     public long Bytes { get; private set; }
+    /// <summary>Los primeros bytes: dicen que es el archivo aunque el nombre diga otra cosa.</summary>
+    public ReadOnlySpan<byte> Inicio => _inicio.AsSpan(0, (int)Math.Min(Bytes, _inicio.Length));
     public string Huella() => Convert.ToHexStringLower(_hash.GetCurrentHash());
 
     private int Medir(ReadOnlySpan<byte> leido)
     {
+        if (Bytes < _inicio.Length) { leido[..Math.Min(leido.Length, _inicio.Length - (int)Bytes)].CopyTo(_inicio.AsSpan((int)Bytes)); }
         Bytes += leido.Length;
         if (Bytes > tope) { throw new PtArchivoGrandeException(); }
         _hash.AppendData(leido);

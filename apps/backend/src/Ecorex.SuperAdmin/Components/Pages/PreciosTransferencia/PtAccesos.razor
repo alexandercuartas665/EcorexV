@@ -31,7 +31,7 @@
 @if (_renueva is { } rn)
 {
     <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Renovar acceso" style="width:min(480px,100%)"><div class="pt-mh"><h3>Renovar el acceso de @rn.Nombre</h3><button class="pt-x" title="Cerrar" @onclick="() => _renueva = null">&times;</button></div>
-        <div class="pt-mb"><p class="muted" style="margin:0 0 10px">Venci&oacute; el @PtFmt.Fecha(rn.VenceEl). Un invitado externo siempre entra con fecha de vencimiento (RN-PT-98).</p><div class="fld @(_error is null ? null : "err")"><label for="eqr-f">Acceso hasta <span class="req">*</span></label><input class="in" type="date" id="eqr-f" min="@Hoy.AddDays(1).ToString("yyyy-MM-dd")" @bind="_hasta" />@if (_error is not null) { <span class="msg">@_error</span> }</div></div>
+        <div class="pt-mb"><p class="muted" style="margin:0 0 10px">Venci&oacute; el @PtFmt.Fecha(rn.VenceEl). Un invitado externo siempre entra con fecha de vencimiento.</p><div class="fld @(_error is null ? null : "err")"><label for="eqr-f">Acceso hasta <span class="req">*</span></label><input class="in" type="date" id="eqr-f" min="@Hoy.AddDays(1).ToString("yyyy-MM-dd")" @bind="_hasta" />@if (_error is not null) { <span class="msg">@_error</span> }</div></div>
         <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _renueva = null">Cancelar</button><button class="btn btn-sm btn-primary" id="eqr-ok" disabled="@_busy" @onclick="RenovarAsync">Renovar</button></div></div></div>
 }
 @if (_invita)
@@ -41,7 +41,7 @@
             <div class="fld w3"><label for="eq-nom">Nombre <span class="req">*</span></label><input class="in" id="eq-nom" maxlength="200" @bind="_nombre" /></div>
             <div class="fld w3"><label for="eq-mail">Correo <span class="req">*</span></label><input class="in" id="eq-mail" type="email" maxlength="200" @bind="_correo" /></div>
             <div class="fld w3"><label for="eq-tipo">Tipo</label><select class="in" id="eq-tipo" @bind="_tipo"><option value="Colaborador">Colaborador de la empresa</option><option value="Externo">Invitado externo (asesor, revisor)</option></select></div>
-            <div class="fld w3"><label for="eq-vence">Acceso hasta @if (_tipo == "Externo") { <span class="req">*</span> }</label><input class="in" id="eq-vence" type="date" min="@Hoy.AddDays(1).ToString("yyyy-MM-dd")" @bind="_hasta" /><span class="help">Obligatorio para externos (RN-PT-98)</span></div>
+            <div class="fld w3"><label for="eq-vence">Acceso hasta @if (_tipo == "Externo") { <span class="req">*</span> }</label><input class="in" id="eq-vence" type="date" min="@Hoy.AddDays(1).ToString("yyyy-MM-dd")" @bind="_hasta" /><span class="help">Obligatorio para externos</span></div>
             <div class="fld w6"><label>Encargo al que entra</label><div class="in fijo">@Que</div><span class="help">El acceso es por encargo: no ve los dem&aacute;s a&ntilde;os ni las otras sociedades del grupo.</span></div>
             <div class="fld w6"><label>Secciones que puede diligenciar <span class="req">*</span></label><div class="eq-secs">@foreach (var f in Formularios.Where(f => f.Estado != PtFormEstado.NoAplica)) { <label><input type="checkbox" class="eq-s" value="@f.Clave" checked="@_secs.Contains(f.Clave)" @onchange="x => Marcar(f.Clave, x.Value is true)" /> @f.Titulo</label> }</div></div></div>
             @if (_error is not null) { <div class="note red" id="eq-error" style="margin-top:10px">@MttoSvg.I("alert")<div>@_error</div></div> }</div>

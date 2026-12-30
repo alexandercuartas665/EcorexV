@@ -150,8 +150,8 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
     private PtFormItemDto Item(PtEncargo e, PtFormVivo f, Quien q, PtReglas? r)
     {
         var limite = PtSemaforo.Limite(e.Estado, e.LimiteInsumos, f.Estado, f.Fila?.CorreccionDesde, r);
-        var avance = f.Estado switch { PtFormEstado.Aceptado => 100, PtFormEstado.NoAplica or PtFormEstado.Pendiente => 0, _ => f.AvanceBorrador ?? PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas) };
-        return new PtFormItemDto(f.Clave, f.Def.Codigo, f.Def.Titulo, f.Def.Descripcion, f.Def.Propuesta, f.Estado, f.MotivoNoAplica, avance, f.Brechas.Count(),
+        var avance = f.Estado switch { PtFormEstado.Aceptado => 100, PtFormEstado.NoAplica or PtFormEstado.Pendiente => 0, _ => f.AvanceBorrador ?? PtFormReglas.Avance(f.Def, f.Datos(), f.EstadoBrechas, f.Control) };
+        return new PtFormItemDto(f.Clave, f.Def.Codigo, f.Def.Titulo, q.EsCliente ? PtTextoCliente.SinCodigos(f.Def.Descripcion) : f.Def.Descripcion, f.Def.Propuesta, f.Estado, f.MotivoNoAplica, avance, f.Brechas.Count(),
             f.Estado == PtFormEstado.Aceptado && f.Errores().Count > 0, f.Estado is PtFormEstado.Enviado or PtFormEstado.Aceptado or PtFormEstado.NoAplica || !q.Abre(e.Id, f.Clave) ? null : f.Fila?.UltimaDevolucion, limite,
             limite is DateOnly v ? Math.Max(0, reloj.Hoy().DayNumber - v.DayNumber) : 0, !q.EsCliente || q.Diligencia(e.Id, f.Clave), f.Fila?.Version ?? 0)
         {
@@ -230,7 +230,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
         var def = await ConEtiquetasAsync(f.Def, ct);
         var x = await ConReglasAsync(ins.Contexto, e.AnioGravable, ct);
         var datos = f.Datos();
-        var errores = f.Errores();
+        IReadOnlyDictionary<string, string> errores = f.Errores();
         var fila = f.Fila;
         var obs = (await ObservacionesAsync(f, ct)).GroupBy(o => o.Campo).ToDictionary(g => g.Key, g => q.EsCliente ? ObsDto(g.Last()) : ParaLaFirma(f, ObsDto(g.Last()), g.Last().RespondidaEn));
         List<string> Nombres(string csv) => csv.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(c => def.Campo(c)?.Nombre ?? c).ToList();
@@ -252,12 +252,17 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
         var reglas = (await PtReglas.TodasAsync(db, ct)).FirstOrDefault(r => r.AnioGravable == e.AnioGravable);
         var versiones = q.EsCliente || fila is null ? [] : await db.PtFormularioVersiones.AsNoTracking().Where(v => v.FormularioId == fila.Id).OrderByDescending(v => v.Numero)
             .Select(v => new PtFormVersionDto(v.Id, v.Numero, v.Motivo, v.UserNombre, v.Fecha, v.Nota)).ToListAsync(ct);
-        return new PtFormularioDto(e.Id, e.Codigo, Item(e, f, q, reglas), def, QuienDto(q, e), datos, editables, errores, PtFormReglas.Avisos(f.Def, datos),
+        IReadOnlyDictionary<string, string> avisos = PtFormReglas.Avisos(f.Def, datos, f.Control);
+        IReadOnlyDictionary<string, string> calculos = f.Def.Campos.Where(c => c.Tipo == PtCampoTipo.Calculo).ToDictionary(c => c.Clave, c => PtFormReglas.Calcular(k, c.Clave, datos, x));
+        if (q.EsCliente) { (def, errores, avisos, calculos) = (PtTextoCliente.SinCodigos(def), PtTextoCliente.SinCodigos(errores), PtTextoCliente.SinCodigos(avisos), PtTextoCliente.SinCodigos(calculos)); }
+        var tipos = PtTiposArchivo.Lista(await db.PtParametrosAnio.AsNoTracking().Where(p => p.AnioGravable == e.AnioGravable).Select(p => p.TiposArchivo).FirstOrDefaultAsync(ct));
+        return new PtFormularioDto(e.Id, e.Codigo, Item(e, f, q, reglas), def, QuienDto(q, e), datos, editables, errores, avisos,
             f.Brechas.ToDictionary(b => b.Campo, b => BrechaDto(f, b)), obs, adjuntos,
-            f.Def.Campos.Where(c => c.Tipo == PtCampoTipo.Calculo).ToDictionary(c => c.Clave, c => PtFormReglas.Calcular(k, c.Clave, datos, x)), difs,
+            calculos, difs,
             editables.Count > 0 && fila?.CamposAbiertos is { Length: > 0 } ab ? Nombres(ab) : null,
             !q.EsCliente && fila is { Estado: PtFormEstado.Enviado, CamposCambiados: string cc } ? Nombres(cc) : null,
-            versiones, fila?.GuardadoEn, fila?.EnviadoPor, fila?.EnviadoEn, opciones.MaxMb);
+            versiones, fila?.GuardadoEn, fila?.EnviadoPor, fila?.EnviadoEn, opciones.MaxMb)
+        { Control = f.Control, Tipos = tipos };
     }
 
     private static bool Igual(PtCampo c, string a, string b) => c.Tipo == PtCampoTipo.Pesos && PtEncargosService.TryPesos(a, out var x) && PtEncargosService.TryPesos(b, out var y) ? x == y : a == b;

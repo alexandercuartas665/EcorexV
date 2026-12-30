@@ -64,6 +64,42 @@ public sealed class PtFormReglasTests
         Assert.Contains("Faltan 39 riesgos por responder", PtFormReglas.NoSePuedeEnviar(def, d, Errores(PtForm.F2, d)));
     }
 
+    /// <summary>Opciones de la firma sobre el art. 118-1 y la tasa: el valor inicial es el comportamiento de siempre.</summary>
+    [Fact]
+    public void Opciones_Certificacion118YTasa()
+    {
+        var def = PtFormCatalogo.De(PtForm.F4);
+        var d = Ejemplo(PtForm.F4);
+        d.Remove("cert118");
+        PtControl Con(bool siempre, decimal relacion) => PtControl.Base with { Criterio = new PtCriterio { Cert118Siempre = siempre, Relacion118 = relacion } };
+        bool Exige(PtControl? x) => PtFormReglas.Validar(def, d, SinBrechas, x).ContainsKey("cert118");
+        void Deuda(string q) { d["patrimonioLiq"] = "1000"; d["deudaProm"] = q; }
+
+        Deuda("2000"); // exactamente 2 a 1
+        Assert.False(Exige(null));
+        Assert.True(Exige(Con(true, 2)));
+        Assert.True(Exige(Con(false, 1.5m)));
+        Assert.True(PtFormReglas.Avance(def, d, SinBrechas, Con(true, 2)) < 100);
+        Deuda("2500");
+        Assert.True(Exige(null));
+        Assert.Contains("2 a 1", PtFormReglas.Avisos(def, d)["ratio118"]);
+        Assert.False(Exige(Con(false, 3)));
+        Assert.DoesNotContain("ratio118", PtFormReglas.Avisos(def, d, Con(false, 3)).Keys);
+        Assert.False(Exige(Con(true, 2).YaAceptado())); // lo aceptado no se vuelve incompleto
+        d["prestamos"] = PtFormCatalogo.No;
+        Assert.False(Exige(Con(true, 2)));
+
+        Assert.Equal(default, new PtCriterio { Relacion118 = 2 });
+        Assert.Equal(2, default(PtCriterio).Relacion118);
+        Assert.Equal(2, default(PtCriterio).Frente(new PtCriterio { Cert118Siempre = true, Relacion118 = 1.5m }).Count());
+
+        IEnumerable<string> Mat(decimal tasa, decimal eeff, PtControl? x) => PtMatrizReglas.Validar([new(2, "42", null, "V", "T-1", 100, 1000, tasa, true, null, null)], 1, new(eeff, null, null), true, x).Select(a => a.Codigo);
+        Assert.Empty(Mat(100, 101, null));
+        Assert.Equal(["RN-PT-51", "V2"], Mat(100.5m, 102, null));
+        Assert.Empty(Mat(100.5m, 102, PtControl.Base with { TasaAlerta = 200, ToleranciaEeff = 5 }));
+        Assert.Contains("RN-PT-51", Mat(40, 100, PtControl.Base with { TasaAlerta = 30 }));
+    }
+
     /// <summary>Las notas internas entre corchetes no van en lo que lee el cliente.</summary>
     [Fact]
     public void Catalogo_SinNotasInternas()
@@ -94,6 +130,23 @@ public sealed class PtFormReglasTests
         Assert.Contains("suman 90 %", PtFormReglas.Avisos(PtFormCatalogo.De(PtForm.F1), d)["ventasCiudad"]);
         d["dv"] = PtCalendario.DigitoVerificacion("999000001") == 1 ? "2" : "1";
         Assert.Contains("DV no corresponde", Errores(PtForm.F1, d)["dv"]);
+    }
+
+    [Fact]
+    public void AlCliente_NoLeLleganCodigosInternos()
+    {
+        foreach (var d in PtFormCatalogo.Todos.Select(PtTextoCliente.SinCodigos))
+        {
+            foreach (var t in d.Campos.Select(c => c.Ayuda).OfType<string>().Append(d.Descripcion))
+            {
+                Assert.DoesNotMatch(@"RN-|\bV[1-3]\b|\(\)|\( |  ", t);
+                Assert.False(char.IsLower(t[0]), t);
+            }
+        }
+        Assert.Equal("Escala sospechosa (x1.000)", PtTextoCliente.SinCodigos("Escala sospechosa (x1.000): RN-PT-51"));
+        Assert.Equal("No son deducibles (art. 118-1 ET). Adjunte", PtTextoCliente.SinCodigos("No son deducibles (art. 118-1 ET; RN-PT-73). Adjunte"));
+        Assert.Equal("La entidad analizada", PtTextoCliente.SinCodigos("RN-PT-34: la entidad analizada"));
+        Assert.Equal("Se compara con la matriz", PtTextoCliente.SinCodigos("V3 lo compara con la matriz (RN-PT-49)"));
     }
 
     [Fact]

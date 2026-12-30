@@ -1,4 +1,5 @@
 @page "/pt-encargos"
+@page "/pt-encargos/{Rotulo}"
 @attribute [Authorize(Policy = "Perm:pt-encargos:View")]
 @* ENCARGOS de Precios de Transferencia (ADR-0266). Replica la grilla, el asistente y la ficha de la maqueta aprobada; los id
    de los elementos son los mismos para poder correr aqui sus casos simulados. Solo ASCII. *@
@@ -51,6 +52,8 @@
 
 @code {
     /// <summary>Abre la ficha de este encargo al entrar.</summary>
+    /// <summary>Solo da texto al enlace que queda en la tarea; el encargo lo dice el id.</summary>
+    [Parameter] public string? Rotulo { get; set; }
     [SupplyParameterFromQuery(Name = "id")] private Guid? IdUrl { get; set; }
     /// <summary>Pestana y formulario de esa ficha: es el enlace que lleva cada tarea.</summary>
     [SupplyParameterFromQuery(Name = "t")] private string? TabUrl { get; set; }

@@ -12,8 +12,8 @@ namespace Ecorex.Application.PreciosTransferencia;
 /// </summary>
 public sealed partial class PtFormulariosService
 {
-    private const string SoloAdministrador = "Solo el administrador de la empresa invita a su equipo (RN-PT-98)";
-    private const string FechaExterno = "Un invitado externo necesita fecha de vencimiento del acceso (RN-PT-98)";
+    private const string SoloAdministrador = "Solo el administrador de la empresa invita a su equipo";
+    private const string FechaExterno = "Un invitado externo necesita fecha de vencimiento del acceso";
 
     public async Task<IReadOnlyList<PtAccesoDto>> AccesosAsync(Guid encargoId, CancellationToken ct = default)
     {
@@ -94,7 +94,7 @@ public sealed partial class PtFormulariosService
         if (a is null || await QuienAsync(a.ClienteId, ct) is not { } q) { return PtResult.Mal("Persona no encontrada."); }
         if (q.Acceso?.Rol != PtAccesoRol.Administrador) { return PtResult.Mal(SoloAdministrador); }
         if (a.Rol != PtAccesoRol.Externo) { return PtResult.Mal("Solo el acceso de un invitado externo tiene vencimiento"); }
-        if (hasta is not DateOnly h || h <= reloj.Hoy()) { return PtResult.Mal("Ponga una fecha de vencimiento posterior a hoy (RN-PT-98)"); }
+        if (hasta is not DateOnly h || h <= reloj.Hoy()) { return PtResult.Mal("Ponga una fecha de vencimiento posterior a hoy"); }
         a.VenceEl = h;
         // La cuenta puede tener su propio cierre (ADR-0270); si es anterior, se corre con el acceso.
         var fin = PtZona.Fin(h).AddMinutes(1);

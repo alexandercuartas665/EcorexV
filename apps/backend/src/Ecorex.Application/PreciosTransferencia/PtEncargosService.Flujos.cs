@@ -162,9 +162,8 @@ public sealed partial class PtEncargosService
             if (Falta(e) is string falta) { return Cambio.Mal(falta); }
             if (PtLimite.Error(limite, reloj.Hoy(), e.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence)) is string error) { return Cambio.Mal(error); }
             e.Estado = PtEncargoEstado.Activo;
-            // Desde aqui conserva la opcion de sujecion con que se activo.
-            e.JncSoloTopeJnc = reglas.Topes.Criterio.SoloTopeJnc;
-            e.NoReflejadasJncObligan = reglas.Topes.Criterio.NoReflejadasObligan;
+            // Desde aqui conserva las opciones con que se activo.
+            reglas.Topes.Criterio.Fijar(e);
             e.LimiteInsumos = limite;
             e.ActivadoEn = reloj.Ahora();
             return Cambio.Con($"Encargo activado: fecha l\u00edmite de insumos del cliente {limite:dd/MM/yyyy}. {(personas.Count > 0 ? $"Aviso a {personas.Count} persona(s) del cliente, sin cifras ni vinculados (RN-PT-96)" : "El cliente a\u00fan no tiene personas con acceso al portal: no se avis\u00f3 a nadie")}");
@@ -207,27 +206,26 @@ public sealed partial class PtEncargosService
 
     public async Task<PtResult> AplicarOpcionAsync(Guid id, long version, string? motivo, CancellationToken ct = default)
     {
-        const string Solo = "Solo el gerente o el socio aplican la opci\u00f3n de sujeci\u00f3n del a\u00f1o a un encargo activado";
+        const string Solo = "Solo el gerente o el socio aplican las opciones del a\u00f1o a un encargo activado";
         var yo = await YoAsync(ct);
         if (!Puede(yo, Gestion))
         {
             var x = await db.PtEncargos.FirstOrDefaultAsync(x => x.Id == id, ct);
             if (x is null) { return PtResult.Mal("Encargo no encontrado."); }
             if (yo.Rol is null || x.Estado == PtEncargoEstado.Borrador || PtEncargoTextos.SoloLectura(x.Estado)) { return PtResult.Mal(Solo); }
-            PtRecalculo.Anotar(db, x, yo, reloj.Ahora(), $"Intento de aplicar la opci\u00f3n de sujeci\u00f3n del a\u00f1o: solo el gerente o el socio pueden ({PtParametrosService.RolTexto(yo.Rol)})");
+            PtRecalculo.Anotar(db, x, yo, reloj.Ahora(), $"Intento de aplicar las opciones del a\u00f1o: solo el gerente o el socio pueden ({PtParametrosService.RolTexto(yo.Rol)})");
             try { await db.SaveChangesAsync(ct); }
             catch (DbUpdateConcurrencyException) { return PtResult.Mal(Recargar); }
             return PtResult.Mal($"{Solo}. El intento qued\u00f3 en la bit\u00e1cora. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}");
         }
         return await EditarAsync(id, version, Gestion, Solo, true, (e, reglas) =>
         {
-            if (e.Estado == PtEncargoEstado.Borrador) { return Cambio.Mal("El encargo est\u00e1 en borrador: ya usa la opci\u00f3n del a\u00f1o"); }
+            if (e.Estado == PtEncargoEstado.Borrador) { return Cambio.Mal("El encargo est\u00e1 en borrador: ya usa las opciones del a\u00f1o"); }
             var cambios = reglas.TopesDe(e).Criterio.Frente(reglas.Topes.Criterio).ToList();
-            if (cambios.Count == 0) { return Cambio.Mal("El encargo ya usa la opci\u00f3n del a\u00f1o"); }
+            if (cambios.Count == 0) { return Cambio.Mal("El encargo ya usa las opciones del a\u00f1o"); }
             if (Clip(motivo, 400) is not string m) { return Cambio.Mal("Escriba el motivo: queda en la bit\u00e1cora del encargo"); }
-            e.JncSoloTopeJnc = reglas.Topes.Criterio.SoloTopeJnc;
-            e.NoReflejadasJncObligan = reglas.Topes.Criterio.NoReflejadasObligan;
-            return Cambio.Con($"Opci\u00f3n de sujeci\u00f3n del AG {e.AnioGravable} aplicada. {string.Join("; ", cambios)}. Motivo: {m}");
+            reglas.Topes.Criterio.Fijar(e);
+            return Cambio.Con($"Opciones del AG {e.AnioGravable} aplicadas. {string.Join("; ", cambios)}. Motivo: {m}");
         }, ct);
     }
 

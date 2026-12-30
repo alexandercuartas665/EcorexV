@@ -47,7 +47,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         new PtTopes(p.Uvt, p.TopePatrimonio, p.TopeIngresos, p.TopeTipoOperacion, p.TopeJnc, p.TopeCbc,
             p.Jurisdicciones.Select(j => j.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase))
         {
-            Criterio = new(p.JncSoloTopeJnc ?? false, p.NoReflejadasJncObligan ?? false),
+            Criterio = PtCriterio.De(p),
         },
         p.Festivos.Select(f => f.Fecha).ToHashSet(), p.MesVencimiento, p.DiaHabilInicial, p.DiaHabilCbc,
         p.Fuentes.FirstOrDefault(f => f.Bloque == PtBloque.Uvt)?.Fuente ?? string.Empty,
@@ -59,6 +59,9 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         AtrasoRojo = p.AtrasoRojo,
         HolguraAmarilla = p.HolguraAmarilla,
         DiasElaboracion = p.DiasElaboracion ?? PtCatalogo.DiasElaboracionBase,
+        TasaAlerta = p.TasaAlerta ?? PtControl.TasaAlertaBase,
+        ToleranciaEeff = p.ToleranciaEeff ?? PtControl.ToleranciaBase,
+        DiasRutIfe = p.DiasRutIfe ?? PtCatalogo.DiasRutIfeBase,
     };
 
     /// <summary>Dias antes del vencimiento en que se avisa (RN-PT-24), de mayor a menor.</summary>
@@ -72,15 +75,23 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public int HolguraAmarilla { get; init; }
     /// <summary>Dias calendario que la firma se reserva para elaborar antes del vencimiento legal.</summary>
     public int DiasElaboracion { get; init; } = PtCatalogo.DiasElaboracionBase;
+    /// <summary>Tasa en % desde la que se avisa un posible error de escala (RN-PT-51).</summary>
+    public decimal TasaAlerta { get; init; } = PtControl.TasaAlertaBase;
+    /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros (RN-PT-48).</summary>
+    public decimal ToleranciaEeff { get; init; } = PtControl.ToleranciaBase;
+    /// <summary>Dias habiles antes de vencer en que se verifican el RUT y el instrumento de firma; la norma pide al menos 3.</summary>
+    public int DiasRutIfe { get; init; } = PtCatalogo.DiasRutIfeBase;
 
     /// <summary>
     /// Topes para calcular un encargo: el borrador usa la opcion del ano; el activado conserva la suya hasta que el gerente o el socio aplique la nueva.
     /// </summary>
     public PtTopes TopesDe(PtEncargo e) => e.Estado == PtEncargoEstado.Borrador ? Topes
-        : Topes with { Criterio = new(e.JncSoloTopeJnc ?? false, e.NoReflejadasJncObligan ?? false) };
+        : Topes with { Criterio = PtCriterio.De(e) };
 
-    /// <summary>RN-PT-23: tres dias habiles antes de vencer se verifican el RUT y el instrumento de firma.</summary>
-    public DateOnly HitoRut(DateOnly vence) => PtCalendario.SumarHabiles(vence, -3, Festivos);
+    public PtControl Control(PtEncargo e) => new(TopesDe(e).Criterio, TasaAlerta, ToleranciaEeff);
+
+    /// <summary>RN-PT-23: unos dias habiles antes de vencer se verifican el RUT y el instrumento de firma.</summary>
+    public DateOnly HitoRut(DateOnly vence) => PtCalendario.SumarHabiles(vence, -DiasRutIfe, Festivos);
 
     /// <summary>Todos los anos de la empresa, del mas viejo al mas nuevo.</summary>
     public static async Task<IReadOnlyList<PtReglas>> TodasAsync(IApplicationDbContext db, CancellationToken ct = default)
@@ -229,7 +240,7 @@ public static class PtRecalculo
     }
 
     /// <summary>
-    /// Que cambiaria en un encargo activado si tomara la opcion de sujecion del ano. Vacio si ya la tiene, si esta en borrador (la toma
+    /// Que cambiaria en un encargo activado si tomara las opciones del ano. Vacio si ya la tiene, si esta en borrador (la toma
     /// solo) o si ya se entrego (no se mueve).
     /// </summary>
     public static IReadOnlyList<string> OpcionPorAplicar(PtEncargo e, PtReglas reglas)

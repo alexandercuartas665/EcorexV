@@ -20,8 +20,12 @@ public static partial class PtCatalogo
     public const string Version1125Clave = "version1125";
     /// <summary>Reserva de la firma para elaborar cuando el ano no dice otra.</summary>
     public const int DiasElaboracionBase = 40;
+    /// <summary>La norma pide verificar el RUT y la firma al menos tres dias habiles antes.</summary>
+    public const int DiasRutIfeBase = 3;
     private const decimal MaxCifra = 1_000_000_000_000m;
     private const string FuenteSemaforo = "RF-RPT-05: umbral que fija la firma (valor de ejemplo, por validar)";
+
+    private const string FuentePorValidar = "Criterio de la firma (valor inicial, por validar): rige al guardarlo";
 
     public static readonly IReadOnlyList<PtCifraDef> Cifras =
     [
@@ -41,6 +45,10 @@ public static partial class PtCatalogo
         new("diasElab", "D\u00edas de elaboraci\u00f3n que la firma se reserva antes del vencimiento (calendario)", null, "Criterio de la firma: al guardarlo se mueve enseguida el sem\u00e1foro de los encargos activos; las fechas l\u00edmite ya fijadas no cambian", true, 1, 180, p => p.DiasElaboracion ?? DiasElaboracionBase, (p, v) => p.DiasElaboracion = (int)v),
         new("atrasoRojo", "Sem\u00e1foro: d\u00edas de atraso de un pendiente del cliente que lo ponen en rojo", null, FuenteSemaforo, true, 1, 365, p => p.AtrasoRojo, (p, v) => p.AtrasoRojo = (int)v),
         new("holguraAmarilla", "Sem\u00e1foro: holgura m\u00ednima en d\u00edas (por debajo, amarillo)", null, FuenteSemaforo, true, 1, 365, p => p.HolguraAmarilla, (p, v) => p.HolguraAmarilla = (int)v),
+        new("relacion118", "Relaci\u00f3n deuda a patrimonio del art. 118-1 (veces)", null, "ET 118-1 [Verificar con asesor]: los encargos activados conservan la suya hasta aplicar las opciones del a\u00f1o", false, 0.1m, 100, p => p.Relacion118 ?? PtCriterio.Relacion118Base, (p, v) => p.Relacion118 = v),
+        new("toleranciaEeff", "Diferencia aceptada entre la matriz y los estados financieros (%)", null, FuentePorValidar, false, 0.01m, 100, p => p.ToleranciaEeff ?? PtControl.ToleranciaBase, (p, v) => p.ToleranciaEeff = v),
+        new("tasaAlerta", "Tasa desde la que se avisa un posible error de escala (%)", null, FuentePorValidar, false, 1, 1000, p => p.TasaAlerta ?? PtControl.TasaAlertaBase, (p, v) => p.TasaAlerta = v),
+        new("diasRutIfe", "D\u00edas h\u00e1biles antes del vencimiento para verificar RUT e IFE", null, "RN-PT-23: la norma pide al menos 3 [Verificar con asesor]", true, DiasRutIfeBase, 30, p => p.DiasRutIfe ?? DiasRutIfeBase, (p, v) => p.DiasRutIfe = (int)v),
     ];
 
     public static readonly IReadOnlyDictionary<PtBloque, string> Bloques = new Dictionary<PtBloque, string>

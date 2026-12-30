@@ -177,11 +177,23 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
     public async Task NuevoAnio_CopiaCifrasSinFechasDeConsulta()
     {
         var e = await EscenarioAsync("PT Nuevo");
+        var criterio = new PtCriterio(true, true) { Cert118Siempre = true, Relacion118 = 1.5m };
         Assert.True((await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, new(true, true)))).Ok);
         Assert.Equal("Sin cambios", (await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, new(true, true)))).Mensaje);
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, criterio with { Relacion118 = 2 }))).Ok);
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "relacion118", "1,5"))).Ok);
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarMoverAsync(2026, v, true))).Ok);
+        Assert.Contains("quite exe, ps1", (await e.Met(2026, (s, v) => s.GuardarTiposArchivoAsync(2026, v, "pdf, .exe; ps1"))).Mensaje);
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarTiposArchivoAsync(2026, v, "PDF, .xlsx; jpeg jpg"))).Ok);
+        Assert.False((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasRutIfe", "2"))).Ok); // la norma pide al menos 3
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasRutIfe", "5"))).Ok);
+        Assert.Contains((await e.Anio(2026)).Cambios, c => c.Texto == "Certificaci\u00f3n del art. 118-1: solo si se supera la relaci\u00f3n -> siempre que haya pr\u00e9stamos con vinculados");
         Assert.True((await e.Como(e.Laura, s => s.NuevoAnioAsync())).Ok);
         var a = await e.Anio(2027);
-        Assert.Equal(new PtCriterio(true, true), a.Criterio);
+        Assert.Equal(criterio, a.Criterio);
+        Assert.True(a.MoverSoloMismoCliente);
+        Assert.Equal("pdf, xlsx, jpg", a.TiposArchivo);
+        Assert.Equal("5", a.Cifras.Single(c => c.Clave == "diasRutIfe").Valor);
         Assert.Equal(PtParametroEstado.Borrador, a.Estado);
         Assert.Equal(7, a.BloquesSinFecha.Count());
         Assert.All(a.Festivos, f => Assert.Equal(2028, f.Year));

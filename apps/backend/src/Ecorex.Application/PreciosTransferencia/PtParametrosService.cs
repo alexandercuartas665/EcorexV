@@ -37,8 +37,12 @@ public interface IPtParametrosService
     Task<PtResult> QuitarJncAsync(int ag, long version, string nombre, CancellationToken ct = default);
 
     Task<PtResult> AprobarAsync(int ag, long version, CancellationToken ct = default);
-    /// <summary>Opciones donde la norma admite dos lecturas: tope de quien declara solo por JNC y tipos 61 a 63 con JNC.</summary>
+    /// <summary>Opciones donde la norma admite dos lecturas: tope de quien declara solo por JNC, tipos 61 a 63 con JNC y certificacion del art. 118-1.</summary>
     Task<PtResult> GuardarCriterioAsync(int ag, long version, PtCriterio criterio, CancellationToken ct = default);
+    /// <summary>Un archivo solo se mueve entre encargos del mismo cliente, y no entre los de la misma matriz controlante.</summary>
+    Task<PtResult> GuardarMoverAsync(int ag, long version, bool soloMismoCliente, CancellationToken ct = default);
+    /// <summary>Tipos de archivo que el cliente puede cargar. Ejecutables y scripts, nunca.</summary>
+    Task<PtResult> GuardarTiposArchivoAsync(int ag, long version, string? tipos, CancellationToken ct = default);
     Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
     Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
@@ -140,7 +144,9 @@ public sealed class PtParametrosService : IPtParametrosService
             new[] { 1, 2, 3, 4, 5, 6, 7, 8, 9, 0 }.Select(d => new PtVencimientoDto(d, PtCalendario.Vencimiento(d, p.AnioGravable, p.MesVencimiento, p.DiaHabilInicial, festivos))).ToList(),
             PtCalendario.VencimientoCbc(p.AnioGravable, p.DiaHabilCbc, festivos))
         {
-            Criterio = PtReglas.De(p).Topes.Criterio,
+            Criterio = PtCriterio.De(p),
+            MoverSoloMismoCliente = p.MoverSoloMismoCliente ?? false,
+            TiposArchivo = p.TiposArchivo ?? PtTiposArchivo.Base,
         };
     }
 
@@ -168,7 +174,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -202,7 +208,7 @@ public sealed class PtParametrosService : IPtParametrosService
             if (!PtCatalogo.TryCifra(valor, out var n) || n < def.Min || n > def.Max || (def.Entera && n != decimal.Truncate(n)) || decimal.Round(n, 2) != n)
             {
                 return Cambio.Mal($"Valor inv\u00e1lido para {def.Etiqueta}: " + (def.Entera
-                    ? $"debe ser un n\u00famero entero entre {def.Min:0} y {def.Max:0}" : "debe ser un n\u00famero mayor que cero, con coma para los decimales (m\u00e1ximo 2)"));
+                    ? $"debe ser un n\u00famero entero entre {def.Min:0} y {def.Max:0}" : def.Max <= 1000 ? $"debe estar entre {PtCatalogo.Numero(def.Min)} y {PtCatalogo.Numero(def.Max)}, con coma para los decimales (m\u00e1ximo 2)" : "debe ser un n\u00famero mayor que cero, con coma para los decimales (m\u00e1ximo 2)"));
             }
             var a = def.Leer(p);
             if (a == n) { return Cambio.Nada; }
@@ -268,10 +274,31 @@ public sealed class PtParametrosService : IPtParametrosService
     public Task<PtResult> GuardarCriterioAsync(int ag, long version, PtCriterio criterio, CancellationToken ct = default)
         => EditarAsync(ag, version, p =>
         {
-            var cambios = PtReglas.De(p).Topes.Criterio.Frente(criterio).ToList();
+            var cambios = PtCriterio.De(p).Frente(criterio).ToList();
             if (cambios.Count == 0) { return Cambio.Nada; }
-            (p.JncSoloTopeJnc, p.NoReflejadasJncObligan) = criterio;
+            (p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118) = (criterio.SoloTopeJnc, criterio.NoReflejadasObligan, criterio.Cert118Siempre, criterio.Relacion118);
             return Cambio.Con(string.Join("; ", cambios));
+        }, ct);
+
+    public Task<PtResult> GuardarMoverAsync(int ag, long version, bool soloMismoCliente, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var antes = p.MoverSoloMismoCliente ?? false;
+            if (antes == soloMismoCliente) { return Cambio.Nada; }
+            p.MoverSoloMismoCliente = soloMismoCliente;
+            return Cambio.Con($"Mover un archivo entre encargos: {Texto(antes)} -> {Texto(soloMismoCliente)}");
+            static string Texto(bool solo) => solo ? "solo del mismo cliente" : "del mismo cliente o de la misma matriz controlante";
+        }, ct);
+
+    public Task<PtResult> GuardarTiposArchivoAsync(int ag, long version, string? tipos, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var (error, lista) = PtTiposArchivo.Normalizar(tipos);
+            if (error is not null) { return Cambio.Mal(error); }
+            var antes = p.TiposArchivo ?? PtTiposArchivo.Base;
+            if (antes == lista) { return Cambio.Nada; }
+            p.TiposArchivo = lista;
+            return Cambio.Con($"Tipos de archivo que carga el cliente: {antes} -> {lista}");
         }, ct);
 
     public Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default)
@@ -452,8 +479,8 @@ public sealed class PtParametrosService : IPtParametrosService
             foreach (var t in PtRecalculo.Aplicar(_db, e, e.Cliente!.Nit, reglas, ahora)) { PtRecalculo.Anotar(_db, e, yo, ahora, $"Par\u00e1metros del AG {p.AnioGravable} aprobados. {t}"); }
             if (PtRecalculo.OpcionPorAplicar(e, reglas) is { Count: > 0 } opcion)
             {
-                PtRecalculo.Anotar(_db, e, yo, ahora, $"El AG {p.AnioGravable} tiene otra opci\u00f3n de sujeci\u00f3n y este encargo conserva la suya hasta que el gerente o el socio la aplique. {string.Join("; ", opcion)}");
-                if (e.GerenteId is Guid ger) { _db.Notifications.Add(PtTareas.Aviso(e, ger, $"{e.Codigo}: opci\u00f3n de sujeci\u00f3n por aplicar", $"Los par\u00e1metros del AG {p.AnioGravable} cambiaron una opci\u00f3n de sujeci\u00f3n. Revise el efecto en el resumen del encargo y decida si la aplica.")); }
+                PtRecalculo.Anotar(_db, e, yo, ahora, $"El AG {p.AnioGravable} tiene otras opciones y este encargo conserva las suyas hasta que el gerente o el socio las aplique. {string.Join("; ", opcion)}");
+                if (e.GerenteId is Guid ger) { _db.Notifications.Add(PtTareas.Aviso(e, ger, $"{e.Codigo}: opciones del a\u00f1o por aplicar", $"Los par\u00e1metros del AG {p.AnioGravable} cambiaron alguna opci\u00f3n. Revise el efecto en el resumen del encargo y decida si la aplica.")); }
             }
             if (Vence(e) is not DateOnly v || antes == v || e.Estado == PtEncargoEstado.Borrador) { continue; }
             if (e.LimiteInsumos >= v) { PtRecalculo.Anotar(_db, e, yo, ahora, $"La fecha l\u00edmite de insumos ({e.LimiteInsumos:dd/MM/yyyy}) ya no es anterior al vencimiento: c\u00e1mbiela"); }

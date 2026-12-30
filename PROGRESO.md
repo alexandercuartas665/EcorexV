@@ -22,16 +22,22 @@
   (sale como enlace desde el detalle de la tarea, sin tocar ese modulo); las tareas creadas antes de ese cambio no lo tienen.
   El invitado externo ya no ve Entregables (decision del 29-dic): ni la pestana ni sus botones; los demas roles del cliente si.
 - **Por validar con la firma** (regla del usuario, 29-dic: una duda no frena, se vuelve opcion configurable y conserva lo de hoy por defecto).
-  Columnas creadas con la migracion de E5; falta su pantalla y su uso:
+  Todas se cambian en Parametros y dejan rastro en el registro de cambios:
   - Certificacion del art. 118-1 en el F4: solo si se supera la relacion (hoy) o siempre que haya prestamos con vinculados.
   - Relacion del art. 118-1: 2.
   - Mover un archivo: mismo cliente o misma controlante (hoy), o solo mismo cliente.
   - Tolerancia de la V2 entre matriz y estados financieros: 1 %.
   - Tasa desde la que se avisa un posible error de escala: 100 %.
   - Dias habiles antes del vencimiento para la tarea de RUT e IFE: 3 (la norma pide al menos 3).
+  - Tipos de archivo que carga el cliente: pdf, xlsx, xls, docx, doc, pptx, jpg, png y zip. El requerimiento no da la lista.
   - Sin opcion aun: maximo de 60 dias de una suplencia del socio (no depende de un ano gravable).
+- **Tercera pasada de validacion**: la carga rechaza en el servidor lo que no esta en la lista; ejecutables y scripts no entran nunca, ni con
+  otro nombre ni dentro de un .zip. Lo que lee el cliente va sin codigos internos. El destino al mover un archivo ofrece solo encargos
+  validos. El aviso de una devolucion queda atendido al reenviar o aceptar el formulario. Textos propios para el invitado externo. El
+  enlace de la tarea dice a donde lleva. ENC-25-013 queda en los ejemplos con un solo formulario por aceptar.
+- **Migracion** `AddPtTiposArchivo` (PostgreSQL y SQL Server): una columna anulable, `tipos_archivo` en `pt_parametros_anio`.
 - **Migracion** `AddPtSuplencias` (PostgreSQL y SQL Server): una tabla nueva, `pt_suplencias`.
-- **Pruebas**: 82 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.
+- **Pruebas**: 85 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.
 
 ## 2026-12-29 - ECOREX.transferencia.dev: opciones de sujecion por ano (ADR-0266, rama claude/kind-jackson-ff1981)
 

@@ -1,0 +1,5 @@
+# Falsas alarmas revisadas, por huella exacta (commit:archivo:regla:linea). No agregar archivos ni reglas completas.
+# Textos inventados de una prueba (EAAcorto-..., EAAlargo-..., EAApagina-uno-...), ya retirados de la version actual.
+a57fc5845238f89b403ffa14d512dd04989b89c1:apps/backend/tests/Ecorex.Integration.Tests/MarketingMetaAdsTests.cs:generic-api-key:91
+a57fc5845238f89b403ffa14d512dd04989b89c1:apps/backend/tests/Ecorex.Integration.Tests/MarketingMetaAdsTests.cs:generic-api-key:92
+a57fc5845238f89b403ffa14d512dd04989b89c1:apps/backend/tests/Ecorex.Integration.Tests/MarketingMetaAdsTests.cs:generic-api-key:93

@@ -7,6 +7,7 @@
 - Une `feat/conciliacion-bancaria` (0a84a6b1). **Lleva tres migraciones duales** (AddConciliacionBancaria, CbanCuentasDeAsiento,
   CbanTareas). Precios de Transferencia queda por fuera hasta que este completo.
 - El menu nuevo llega a todas las empresas, menos las que lo excluyan con la clave `menu.secciones_excluidas`.
+- `.gitleaksignore`: tres falsas alarmas de una prueba vieja (textos inventados), por huella exacta. Con OK del usuario.
 - Los 65 casos del manual repetidos sobre la union: iguales a la corrida anterior. Quedan pendientes la prueba del usuario y la
   validacion de las cuentas por un contador (las de fabrica son ejemplos); el usuario decidio hacerlas despues.
 

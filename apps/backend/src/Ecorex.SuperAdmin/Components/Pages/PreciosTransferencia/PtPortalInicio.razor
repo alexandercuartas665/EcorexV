@@ -30,7 +30,7 @@
     {
         <div class="pv-row">@foreach (var x in prox)
             {
-                <button class="pv-item @(x.Dias <= 10 ? "t-rose" : "t-blue")" data-pv="@x.E.Insumos.Codigo" title="Abrir el encargo" @onclick="() => IrAAsync(x.E.Insumos.EncargoId)"><span class="pv-f"><b>@x.Fecha.Day</b><span>@x.Fecha.ToString("MMM", PtPortalCalendario.Co)</span></span>
+                <button class="pv-item @(x.Dias <= 10 ? "t-rose" : "t-blue")" data-pv="@x.E.Insumos.Codigo" title="Abrir el encargo" @onclick="() => IrAAsync(x.E.Insumos.EncargoId)"><span class="pv-f"><b>@x.Fecha.Day</b><span>@x.Fecha.ToString(x.Fecha.Year == D.Hoy.Year ? "MMM" : "MMM yyyy", PtPortalCalendario.Co)</span></span>
                     <span><span class="pv-t">@x.Que</span><span class="pv-s">@x.E.Titulo &middot; @x.E.Insumos.Cliente</span><span class="pv-s"><b>@x.Dias d&iacute;as h&aacute;biles</b></span></span></button>
             }</div>
     }

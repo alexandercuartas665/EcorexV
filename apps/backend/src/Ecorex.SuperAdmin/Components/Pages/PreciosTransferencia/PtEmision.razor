@@ -31,7 +31,7 @@
         {
             <details data-version="@p.Numero" open="@(!p.Reemplazada)" style="font-size:13px;padding:6px 0" @key="p.Numero"><summary><b>Versi&oacute;n @p.Numero</b> <span class="pill @(p.Reemplazada ? "t-slate" : "t-green")">@(p.Reemplazada ? "Reemplazada" : "Vigente")</span> <span class="src">aprob&oacute; @p.AprobadaPor &middot; public&oacute; @p.Por, @PtFmt.FechaHora(p.Fecha)</span></summary>
                 @if (p.Motivo is not null) { <div class="src">Motivo: @p.Motivo</div> }
-                <PtBajar P="p" Runner="Runner" />
+                <PtBajar P="p" Runner="Runner" Firma="true" />
                 @if (p.Ajuste > 0) { <div class="src">Ajuste total @PtFmt.Pesos(p.Ajuste): @(p.AjusteVistoEn is null ? "el cliente a\u00fan no confirma que lo vio" : $"lo vio {p.AjusteVistoPor}, {PtFmt.FechaHora(p.AjusteVistoEn)}")</div> }</details>
         }</div>
 

@@ -235,13 +235,14 @@ public sealed partial class PtFormulariosService
         return await CerrarRevisandoEmiAsync(s, $"{k} reabierto" + (reaprobar ? ": C-ARR requiere re-aprobaci\u00f3n" : ""), ct);
     }
 
-    private string? _emiSinEfecto;
+    private string? _emiSinEfecto, _amSinEfecto;
 
     private async Task<PtResult> CerrarRevisandoEmiAsync(Sesion s, string ok, CancellationToken ct)
     {
-        if (_emiSinEfecto is not string motivo) { return await CerrarAsync(ok, ct); }
-        _emiSinEfecto = null;
-        try { return await flujos.GuardarYMoverAsync(s.E.Id, s.Q.TenantUserId, null, ct, motivo) is string error ? PtResult.Mal(error) : PtResult.Bien(ok + ". C-EMI vuelve a Pendiente"); }
+        var (emi, am) = (_emiSinEfecto, _amSinEfecto);
+        if (emi is null && am is null) { return await CerrarAsync(ok, ct); }
+        (_emiSinEfecto, _amSinEfecto) = (null, null);
+        try { return await flujos.GuardarYMoverAsync(s.E.Id, s.Q.TenantUserId, null, ct, emi, emi is null ? am : null) is string error ? PtResult.Mal(error) : PtResult.Bien(ok + (emi is null ? "" : ". C-EMI vuelve a Pendiente") + (am is null ? "" : ". C-AM vuelve a Pendiente")); }
         catch (DbUpdateException) { db.SoltarRastreo(); return PtResult.Mal(Recargar); }
     }
 
@@ -256,6 +257,12 @@ public sealed partial class PtFormulariosService
             db.PtCompuertaEventos.Add(new PtCompuertaEvento { TenantId = s.E.TenantId, EncargoId = s.E.Id, Compuerta = PtCompuerta.EMI, Orden = db.PtCompuertaEventos.Where(x => x.EncargoId == s.E.Id && x.Compuerta == PtCompuerta.EMI).Max(x => x.Orden) + 1, Accion = PtCompuertaAccion.RequiereReaprobacion, Nota = Clip(nota, 1000), UserId = s.Q.Yo.UserId, UserNombre = s.Q.Yo.Nombre, Fecha = reloj.Ahora() });
             Anotar(s, $"C-EMI vuelve a Pendiente (RN-PT-105): {nota}");
             if (s.E.SocioId is Guid socio) { db.Notifications.Add(PtTareas.Aviso(s.E, socio, $"{s.E.Codigo}: hay que volver a aprobar la emisi\u00f3n", $"La aprobaci\u00f3n C-EMI qued\u00f3 sin efecto: {nota}.")); }
+        }
+        if (s.F.Clave == PtForm.F6 && s.Ins.AmAprobada)
+        {
+            _amSinEfecto = "C-AM sin efecto: " + nota;
+            db.PtCompuertaEventos.Add(new PtCompuertaEvento { TenantId = s.E.TenantId, EncargoId = s.E.Id, Compuerta = PtCompuerta.AM, Orden = s.Ins.Am[^1].Orden + 1, Accion = PtCompuertaAccion.RequiereReaprobacion, Nota = Clip(nota, 1000), UserId = s.Q.Yo.UserId, UserNombre = s.Q.Yo.Nombre, Fecha = reloj.Ahora() });
+            Anotar(s, $"C-AM vuelve a Pendiente: {nota}");
         }
         if (!s.Ins.ArrAprobada) { return false; }
         Decidir(s.E, s.Ins, s.Q, PtCompuertaAccion.RequiereReaprobacion, nota);

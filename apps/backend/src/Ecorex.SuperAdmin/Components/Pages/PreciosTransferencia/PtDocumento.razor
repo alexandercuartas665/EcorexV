@@ -4,18 +4,18 @@
 @* Informe local del encargo: secciones de la biblioteca, borrador, marcas de validacion, aprobacion y verificacion cruzada. Solo ASCII. *@
 @if (_d is { } d)
 {
-    if (d.Estado == PtDocumentoEstado.NoAplica) { <div class="note" id="doc-vacio">@MttoSvg.I("alert")<div>Este encargo no est&aacute; obligado a informe local ni se contrat&oacute;.</div></div> }
+    if (d.Estado == PtDocumentoEstado.NoAplica) { <div class="note" id="doc-vacio">@MttoSvg.I("alert")<div>Este encargo no est&aacute; obligado a @(Maestro ? "informe maestro" : "informe local") ni se contrat&oacute;.</div></div> }
     else
     {
         var (tono, estado) = d.Estado switch { PtDocumentoEstado.Candidato => ("t-green", "Candidato"), PtDocumentoEstado.ListoParaVerificar => ("t-blue", "Listo para verificar"), _ => ("t-amber", "En construcci\u00f3n") };
-        <div class="sec" id="doc-cab" style="margin-bottom:12px"><div class="sec-h">@MttoSvg.I("file")<h5>Informe local</h5><span class="pill @tono" id="doc-estado" data-estado="@d.Estado">@estado</span><span class="src" id="doc-avance">@d.Avance % aprobado</span><span class="sp"></span>
-                @if (Edita && d.Secciones.Any(s => s.Estado == PtSeccionEstado.Pendiente)) { <button class="btn btn-sm" id="doc-todas" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.RedactarAsync(Id, null, 0))">Redactar las pendientes</button> }
-                @if (Edita && d.Secciones.Any(s => s.Residuos.Count > 0)) { <button class="btn btn-sm" id="doc-residuos" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.QuitarResiduosAsync(Id))">Quitar residuos</button> }
-                @if (d.Secciones.Any(s => s.Texto.Length > 0)) { <a class="btn btn-sm" id="doc-word" href="@($"/precios-transferencia/documento/{Id}")" target="_blank" rel="noopener">@MttoSvg.I("download")Word (borrador)</a> }
-                @if (Verifica && d.Estado != PtDocumentoEstado.Candidato) { <button class="btn btn-sm btn-primary" id="doc-verificar" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.VerificarDocumentoAsync(Id))">Verificar</button> }</div>
-            <div class="src">Biblioteca metodol&oacute;gica versi&oacute;n @d.Biblioteca @(d.Anclada ? "(fija desde la activaci\u00f3n)" : "(quedar\u00e1 fija al activar el encargo)")@if (d.VerificadoPor is not null) { <text>. Verific&oacute; @d.VerificadoPor, @PtFmt.FechaHora(d.VerificadoEn)</text> }</div>
+        <div class="sec" id="doc-cab" style="margin-bottom:12px"><div class="sec-h">@MttoSvg.I("file")<h5>@(Maestro ? "Informe maestro" : "Informe local")</h5><span class="pill @tono" id="doc-estado" data-estado="@d.Estado">@estado</span><span class="src" id="doc-avance">@d.Avance % aprobado</span><span class="sp"></span>
+                @if (Edita && d.Secciones.Any(s => s.Estado == PtSeccionEstado.Pendiente)) { <button class="btn btn-sm" id="doc-todas" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.RedactarAsync(Id, null, 0, maestro: Maestro))">Redactar las pendientes</button> }
+                @if (Edita && d.Secciones.Any(s => s.Residuos.Count > 0)) { <button class="btn btn-sm" id="doc-residuos" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.QuitarResiduosAsync(Id, maestro: Maestro))">Quitar residuos</button> }
+                @if (d.Secciones.Any(s => s.Texto.Length > 0)) { <a class="btn btn-sm" id="doc-word" href="@($"/precios-transferencia/documento/{Id}{(Maestro ? "?maestro=true" : "")}")" target="_blank" rel="noopener">@MttoSvg.I("download")Word (borrador)</a> }
+                @if (Verifica && d.Estado != PtDocumentoEstado.Candidato) { <button class="btn btn-sm btn-primary" id="doc-verificar" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.VerificarDocumentoAsync(Id, maestro: Maestro))">Verificar</button> }</div>
+            <div class="src">@if (Maestro) { <text>Cinco secciones del DUR 1625 de 2016, arts. 1.2.2.2.2.1 a 1.2.2.2.2.6. Puede ir en ingl&eacute;s</text> } else { <text>Biblioteca metodol&oacute;gica versi&oacute;n @d.Biblioteca @(d.Anclada ? "(fija desde la activaci\u00f3n)" : "(quedar\u00e1 fija al activar el encargo)")</text> }@if (d.VerificadoPor is not null) { <text>. Verific&oacute; @d.VerificadoPor, @PtFmt.FechaHora(d.VerificadoEn)</text> }</div>
             @if (d.Faltas.Count > 0) { <div class="note amber" id="doc-faltas" style="margin-top:8px">@MttoSvg.I("alert")<div><b>Para quedar en Candidato falta:</b>@foreach (var f in d.Faltas) { <div>@f</div> }</div></div> }
-            <div class="src-box">El borrador lo escribe el sistema con la plantilla de la biblioteca y los datos del encargo, sin inteligencia artificial. Ning&uacute;n borrador cuenta hasta que una persona lo acepta y se aprueba.</div></div>
+            <div class="src-box">El borrador lo escribe el sistema con la plantilla y los datos del encargo, sin inteligencia artificial. Ning&uacute;n borrador cuenta hasta que una persona lo acepta y se aprueba.</div></div>
 
         <div class="an-tabs" id="doc-tabs" role="tablist">
             @foreach (var s in d.Secciones)
@@ -92,6 +92,8 @@
     [Parameter, EditorRequired] public Guid Id { get; set; }
     /// <summary>Version del encargo: al cambiar se vuelve a leer.</summary>
     [Parameter, EditorRequired] public long Version { get; set; }
+    /// <summary>True: el informe maestro del grupo.</summary>
+    [Parameter] public bool Maestro { get; set; }
     /// <summary>Documentador o gerente.</summary>
     [Parameter] public bool Edita { get; set; }
     /// <summary>Documentador, gerente o socio.</summary>
@@ -117,7 +119,7 @@
         await LeerAsync();
     }
 
-    private async Task LeerAsync() => _d = await Runner.Enc(s => s.DocumentoAsync(Id));
+    private async Task LeerAsync() => _d = await Runner.Enc(s => s.DocumentoAsync(Id, maestro: Maestro));
 
     private void Elegir(string codigo)
     {

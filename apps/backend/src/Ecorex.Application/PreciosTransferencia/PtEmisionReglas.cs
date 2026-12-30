@@ -29,14 +29,16 @@ public static class PtEmisionReglas
     public const int Repeticiones = 3;
     public const int MinimoAceptar = 20;
     public static readonly TimeSpan VidaEnlace = TimeSpan.FromMinutes(15);
-    private const string DeCalidad = "calidad", DeAcuse = "acuse";
+    private const string DeCalidad = "calidad", DeAcuse = "acuse", DeNoAplica = "no aplica";
     private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
 
     public const string CampoInforme = DeCalidad + " informe", CampoHallazgos = DeCalidad + " hallazgos";
+    public const string CampoMatriz = "propiedad del grupo";
+    public static string CampoNoAplica(PtObligacion o) => $"{DeNoAplica} {o}";
     public static string CampoAcuse(PtObligacion o) => $"{DeAcuse} {o}";
 
-    /// <summary>Papeles de calidad y acuses: estan en el expediente, pero no son insumo del informe local.</summary>
-    public static bool Interno(PtArchivo a) => a.Formulario is null && a.Campo is string c && (c.StartsWith(DeCalidad + " ", StringComparison.Ordinal) || EsAcuse(a));
+    /// <summary>Papeles de calidad, acuses y soportes del encargo: estan en el expediente, pero no son insumo del informe local.</summary>
+    public static bool Interno(PtArchivo a) => a.Formulario is null && a.Campo is string c && (c.StartsWith(DeCalidad + " ", StringComparison.Ordinal) || c.StartsWith(DeNoAplica + " ", StringComparison.Ordinal) || c == CampoMatriz || EsAcuse(a));
     public static bool EsAcuse(PtArchivo a) => a.Formulario is null && a.Campo?.StartsWith(DeAcuse + " ", StringComparison.Ordinal) == true;
 
     // ============================================== Textos ==============================================
@@ -77,10 +79,10 @@ public static class PtEmisionReglas
 
     /// <summary>Con que se hizo una ronda de calidad: el contenido revisado y como iba cada hallazgo.</summary>
     public static string HuellaRevision(IReadOnlyDictionary<string, string> contenido, IEnumerable<PtHallazgo> hs)
-        => Sha(JsonSerializer.Serialize(contenido.Where(x => x.Key is not (Paquete or Arranque)).OrderBy(x => x.Key, StringComparer.Ordinal))
+        => Sha(JsonSerializer.Serialize(contenido.Where(x => x.Key is not (Paquete or Arranque or Grupo)).OrderBy(x => x.Key, StringComparer.Ordinal))
             + "\u001e" + string.Join('\u001f', hs.OrderBy(h => h.Id).Select(h => $"{h.Id:N}:{h.Capa}:{h.Severidad}:{h.Estado}")));
 
-    public const string Paquete = "el paquete 1125", Arranque = "el arranque (C-ARR)";
+    public const string Paquete = "el paquete 1125", Arranque = "el arranque (C-ARR)", Grupo = "los insumos del grupo (C-AM)";
 
     public static IReadOnlyDictionary<string, string> LeerHuella(string? json) => json is null ? new Dictionary<string, string>() : JsonSerializer.Deserialize<Dictionary<string, string>>(json)!;
 
@@ -89,14 +91,18 @@ public static class PtEmisionReglas
         => antes.Keys.Union(hoy.Keys).Where(k => antes.GetValueOrDefault(k) != hoy.GetValueOrDefault(k)).Order(StringComparer.Ordinal).ToList();
 
     /// <summary>Cambio de fondo frente a lo publicado: volver a generar el mismo paquete no es una correccion.</summary>
-    public static bool Corrige(IReadOnlyDictionary<string, string> publicado, IReadOnlyDictionary<string, string> hoy) => Cambios(publicado, hoy).Any(k => k is not (Paquete or Arranque));
+    public static bool Corrige(IReadOnlyDictionary<string, string> publicado, IReadOnlyDictionary<string, string> hoy) => Cambios(publicado, hoy).Any(k => k is not (Paquete or Arranque or Grupo));
 
     // ============================================== Acuses ==============================================
 
     public const string PorCorreo = "CORREO";
+    /// <summary>Respuesta a un requerimiento: su constancia no es un formulario.</summary>
+    public const string Respuesta = "RESP";
+    /// <summary>Constancias sin numero de formulario.</summary>
+    public static bool SinNumero(string? codigo) => codigo is PorCorreo or Respuesta;
 
     /// <summary>Que soporte se espera. Null: la notificacion del pais por pais que va dentro del Formulario 120 no lleva acuse aparte.</summary>
-    public static (string Codigo, string Nombre)? Formulario(PtObligacion o, bool presenta, bool declara) => o switch
+    public static (string Codigo, string Nombre)? Formulario(PtObligacion o, bool presenta, bool declara, bool respuesta = false) => respuesta ? (Respuesta, "Constancia de la respuesta al requerimiento de la DIAN") : o switch
     {
         PtObligacion.DI => ("120", "Formulario 120 (declaraci\u00f3n informativa)"),
         PtObligacion.IL => ("1729", "Formato 1729 (informe local)"),
@@ -108,7 +114,7 @@ public static class PtEmisionReglas
     public static IReadOnlyList<string> Revisar(PtAcuseNuevo a, string formulario, string nit, int ag, DateOnly publicada, DateOnly hoy)
     {
         var r = new List<string>();
-        var correo = formulario == PorCorreo;
+        var correo = SinNumero(formulario);
         if (!correo && (a.Numero?.Trim() is not { Length: > 0 and <= 30 } n || !n.All(char.IsAsciiDigit))) { r.Add("escriba el n\u00famero del formulario como aparece en el acuse, solo d\u00edgitos"); }
         var suNit = new string((a.Nit ?? "").Where(char.IsAsciiDigit).ToArray());
         if (suNit != nit && suNit != nit + PtCalendario.DigitoVerificacion(nit)) { r.Add($"NIT {(suNit.Length == 0 ? "sin escribir" : suNit)}: la obligaci\u00f3n es del {nit}"); }

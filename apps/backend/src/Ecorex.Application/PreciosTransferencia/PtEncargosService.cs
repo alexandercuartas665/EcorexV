@@ -171,6 +171,11 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
 
         var vencidos = await PtSemaforo.VencidosAsync(db, new Dictionary<int, PtReglas> { [e.AnioGravable] = reglas }, reloj.Hoy(), id, ct);
         var obligaciones = Obligaciones(e.Obligaciones);
+        var derivados = await DerivadosAsync(db, id, ct);
+        var escribieron = await db.PtDocumentoTextos.AsNoTracking().Where(t => t.Seccion!.EncargoId == id).Select(t => t.Por).Distinct().OrderBy(n => n).ToListAsync(ct);
+        var revisaron = await db.PtRevisionesCalidad.AsNoTracking().Where(q => q.EncargoId == id).Select(q => q.Por).Distinct().OrderBy(n => n).ToListAsync(ct);
+        var noAplica = new Dictionary<PtObligacion, PtNoAplicaDto>();
+        foreach (var o in e.Obligaciones.Where(o => o.NaPedidaEn is not null)) { noAplica[o.Obligacion] = new(o.NaMotivo!, await NombreRiAsync(o.NaArchivoId, ct), o.NaPedidaPor!, o.NaPedidaEn, o.NaAprobadaPor, o.NaAprobadaEn); }
         var hoy = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.TopesDe(e));
         return new PtEncargoFichaDto(e.Id, e.Version, e.Codigo, e.Cliente!.Tercero!.Nombre, e.Cliente.Nit, e.Cliente.Tercero.Ciudad, e.AnioGravable, e.Estado,
             e.Patrimonio, e.Ingresos, e.GrupoMultinacional, e.RolCbc, e.IngresosConsolidados, e.Matriz, reglas, obligaciones,
@@ -192,11 +197,20 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                 .Select(p => ToDto(p, obligaciones.First(o => o.Obligacion == p.Obligacion).Vence, e.Estado, Nombre(p.ResponsableId), cerradas, p.TaskItemId is Guid t ? pasos[t].ToList() : [])).ToList(),
             [
                 new(PtRol.Gerente, e.GerenteId, Nombre(e.GerenteId)), new(PtRol.Socio, e.SocioId, Nombre(e.SocioId)),
-                new(PtRol.Documentador, e.DocumentadorId, Nombre(e.DocumentadorId)), new(PtRol.Calidad, e.CalidadId, Nombre(e.CalidadId)),
+                new(PtRol.Documentador, e.DocumentadorId, Nombre(e.DocumentadorId)) { Actuaron = escribieron.Where(n => n != Nombre(e.DocumentadorId)).ToList() },
+                new(PtRol.Calidad, e.CalidadId, Nombre(e.CalidadId)) { Actuaron = revisaron.Where(n => n != Nombre(e.CalidadId)).ToList() },
             ],
             bit.Select(b => new PtBitacoraDto(b.Texto, b.UserNombre, b.Rol, b.Fecha)).ToList())
         {
             Semaforo = PtSemaforo.Calcular(e.Estado, Primera(obligaciones), reloj.Hoy(), reglas, vencidos[id].ToList()),
+            NoAplica = noAplica,
+            Derivados = derivados,
+            Derivado = e.Derivado,
+            SoloObligacion = e.SoloObligacion,
+            Situacion = e.Situacion,
+            Notificado = e.Notificado,
+            Plazo = e.Plazo,
+            Origen = e.OrigenId is Guid g ? (g, await db.PtEncargos.AsNoTracking().Where(x => x.Id == g).Select(x => x.Codigo).FirstAsync(ct)) : null,
             LimiteInsumos = e.LimiteInsumos,
             ActivadoEn = e.ActivadoEn,
             ActivadoPor = e.ActivadoPor,
@@ -206,22 +220,22 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             FaltaFirme = new[] { PtForm.F1, PtForm.MAT }.Where(k => !formularios.Any(x => x.Clave == k && x.Estado == PtFormEstado.Aceptado)).ToList(),
             Criterio = reglas.TopesDe(e).Criterio,
             OpcionPorAplicar = reglas.Aprobado ? PtRecalculo.OpcionPorAplicar(e, reglas) : [],
-            CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e.Obligaciones, hoy, reglas, e.Cliente.Nit) : [],
+            CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e, hoy, reglas) : [],
         };
     }
 
     /// <summary>Un encargo cerrado conserva lo que se calculo al entregarlo. Aqui se dice que daria distinto con los parametros vigentes.</summary>
-    private static List<string> Cambios(IEnumerable<PtEncargoObligacion> guardadas, PtSujecionResultado hoy, PtReglas reglas, string nit)
+    private static List<string> Cambios(PtEncargo e, PtSujecionResultado hoy, PtReglas reglas)
     {
         var r = new List<string>();
-        foreach (var o in guardadas.OrderBy(o => o.Obligacion))
+        foreach (var o in e.Obligaciones.Where(o => e.SoloObligacion is null && !PtRecalculo.Fuera(e, o.Obligacion)).OrderBy(o => o.Obligacion))
         {
             var nombre = PtObligaciones.Nombre(o.Obligacion);
             var exigida = hoy.De(o.Obligacion).Aplica;
             var presenta = o.Obligacion == PtObligacion.CBC && hoy.PresentaPaisPorPais;
             if (exigida != o.Exigida) { r.Add($"{nombre}: {(exigida ? "hoy la exigir\u00eda la ley" : "hoy la ley no la exigir\u00eda")}"); }
             else if (presenta != o.Presenta) { r.Add($"{nombre}: {(presenta ? "hoy presentar\u00eda el informe, no solo notificar\u00eda" : "hoy solo notificar\u00eda")}"); }
-            var vence = reglas.Vence(o.Obligacion, nit, presenta);
+            var vence = reglas.Vence(o.Obligacion, e.Cliente!.Nit, presenta);
             if ((o.Aplica || exigida) && vence != o.Vence) { r.Add($"{nombre}: el vencimiento ser\u00eda {vence:dd/MM/yyyy}, no {o.Vence:dd/MM/yyyy}"); }
         }
         return r;
@@ -388,17 +402,13 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
 
     public async Task<PtResult> GuardarCifraAsync(Guid id, long version, string campo, string? valor, CancellationToken ct = default)
     {
+        if (campo == "matriz") { return await GuardarGrupoAsync(id, version, campo, valor, ct); }
         PtCifra? clave = campo switch { "patrimonio" => PtCifra.Patrimonio, "ingresos" => PtCifra.Ingresos, _ => null };
         var fila = clave is null ? null : await db.PtEncargoCifras.FirstOrDefaultAsync(x => x.EncargoId == id && x.Clave == clave, ct);
         return await EditarAsync(id, version, Gestion, "Solo el gerente o el socio cambian las cifras y el grupo", true, (e, _) =>
         {
             switch (campo)
             {
-                case "matriz":
-                    var m = Clip(valor, 200);
-                    if (m == e.Matriz) { return Cambio.Nada; }
-                    e.Matriz = m;
-                    return Cambio.Con($"Matriz controlante: {m ?? "sin dato"}");
                 case "grupo":
                     var g = valor == "true";
                     if (g == e.GrupoMultinacional) { return Cambio.Nada; }
@@ -435,6 +445,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             if (o is null) { return Cambio.Mal("Obligaci\u00f3n desconocida."); }
             if (!contratada && o.Exigida) { return Cambio.Mal($"{PtObligaciones.Nombre(obligacion)}: lo exige la ley, no se puede quitar del alcance"); }
             if (o.Contratada == contratada) { return Cambio.Nada; }
+            if (contratada && PtRecalculo.Fuera(e, obligacion)) { return Cambio.Mal(e.SoloObligacion is null ? "El socio aprob\u00f3 que no aplica: primero debe revertirlo (RN-PT-108)" : "Este encargo se abri\u00f3 por una sola obligaci\u00f3n"); }
             if (!contratada && PtEncargoTextos.Lista(o.Estado)) { return Cambio.Mal("Esa obligaci\u00f3n ya se present\u00f3"); }
             o.Contratada = contratada;
             var alerta = contratada && !o.Exigida ? ". La sujeci\u00f3n calculada no lo exige: alerta al gerente (RN-PT-17)" : string.Empty;

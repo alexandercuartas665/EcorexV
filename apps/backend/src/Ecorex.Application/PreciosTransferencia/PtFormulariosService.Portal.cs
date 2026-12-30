@@ -11,11 +11,13 @@ public sealed partial class PtFormulariosService
         var hoy = reloj.Hoy();
         var reglas = await PtReglas.TodasAsync(db, ct);
         var festivos = reglas.SelectMany(r => r.Festivos).ToHashSet();
-        var insumos = await MisEncargosAsync(ct);
+        // Una correccion o un requerimiento abiertos por error no le dicen nada al cliente.
+        var anulados = await db.PtEncargos.AsNoTracking().Where(e => e.Derivado != null && e.Estado == PtEncargoEstado.Cancelado).Select(e => e.Id).ToListAsync(ct);
+        var insumos = (await MisEncargosAsync(ct)).Where(i => !anulados.Contains(i.EncargoId)).ToList();
         var ids = insumos.Select(i => i.EncargoId).ToList();
         var userId = tenant.UserId;
         var accesos = await Vigentes().Where(a => a.TenantUser!.PlatformUserId == userId).ToListAsync(ct);
-        var clientes = await db.PtEncargos.AsNoTracking().Where(e => ids.Contains(e.Id)).ToDictionaryAsync(e => e.Id, e => e.ClienteId, ct);
+        var clientes = await db.PtEncargos.AsNoTracking().Where(e => ids.Contains(e.Id)).ToDictionaryAsync(e => e.Id, e => (e.ClienteId, e.Derivado), ct);
         var obligaciones = (await db.PtEncargoObligaciones.AsNoTracking().Where(o => ids.Contains(o.EncargoId) && (o.Exigida || o.Contratada) && o.Vence != null).ToListAsync(ct)).ToLookup(o => o.EncargoId);
         var programas = (await db.PtEncargoProgramaciones.AsNoTracking().Where(p => ids.Contains(p.EncargoId) && p.Activa && p.OmitidaEn == null).ToListAsync(ct)).ToLookup(p => p.EncargoId);
         var limites = (await db.PtEncargoLimites.AsNoTracking().Where(l => ids.Contains(l.EncargoId)).ToListAsync(ct)).ToLookup(l => l.EncargoId);
@@ -26,7 +28,7 @@ public sealed partial class PtFormulariosService
         var encargos = new List<PtPortalEncargoDto>();
         foreach (var i in insumos)
         {
-            var acceso = accesos.First(a => a.ClienteId == clientes[i.EncargoId]);
+            var acceso = accesos.First(a => a.ClienteId == clientes[i.EncargoId].ClienteId);
             var cerrado = PtEncargoTextos.SoloLectura(i.Estado);
             var os = obligaciones[i.EncargoId].OrderBy(o => o.Vence).ThenBy(o => o.Obligacion).Select(o =>
             {
@@ -39,7 +41,8 @@ public sealed partial class PtFormulariosService
             encargos.Add(new PtPortalEncargoDto(i, acceso.Rol, acceso.VenceEl, os, disparos.Min(), limites[i.EncargoId].MaxBy(l => l.Fecha)?.Motivo)
             {
                 Publicaciones = ve ? publicaciones[i.EncargoId].Select(PtEncargosService.PublicacionDto).ToList() : [],
-                Acuses = ve ? PtEncargosService.Acuses(obligaciones[i.EncargoId].ToList(), acuses[i.EncargoId].ToList(), publicaciones[i.EncargoId].Any(), false) : [],
+                Acuses = ve ? PtEncargosService.Acuses(obligaciones[i.EncargoId].ToList(), acuses[i.EncargoId].ToList(), publicaciones[i.EncargoId].Any(), false, clientes[i.EncargoId].Derivado == PtDerivado.Requerimiento) : [],
+                Derivado = clientes[i.EncargoId].Derivado,
                 CargaAcuses = acceso.Rol is PtAccesoRol.Administrador or PtAccesoRol.Colaborador && i.Estado == PtEncargoEstado.Entregado && publicaciones[i.EncargoId].Any(),
             });
         }

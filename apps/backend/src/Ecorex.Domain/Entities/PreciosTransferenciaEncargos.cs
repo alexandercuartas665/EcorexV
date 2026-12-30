@@ -89,6 +89,28 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     /// <summary>Ingresos consolidados del grupo en el ano anterior al gravable, en pesos.</summary>
     public decimal IngresosConsolidados { get; set; }
     public string? Matriz { get; set; }
+    /// <summary>Matriz directa: la que tiene la participacion en el cliente. Puede ser la misma controlante.</summary>
+    public string? MatrizDirecta { get; set; }
+    /// <summary>Archivo del expediente que soporta las dos matrices (RN-PT-33).</summary>
+    public Guid? MatrizSoporteId { get; set; }
+
+    /// <summary>Quien presenta el informe pais por pais por el grupo (casillas 37 a 44 del Formulario 120).</summary>
+    public string? CbcEntidad { get; set; }
+    public string? CbcPais { get; set; }
+    public string? CbcTaxId { get; set; }
+    /// <summary>Moneda en que se diligencia el informe pais por pais.</summary>
+    public string? CbcMoneda { get; set; }
+
+    /// <summary>Encargo presentado del que sale este, y por que. Null: encargo original.</summary>
+    public Guid? OrigenId { get; set; }
+    public PtDerivado? Derivado { get; set; }
+    /// <summary>La unica obligacion que trabaja un encargo derivado.</summary>
+    public PtObligacion? SoloObligacion { get; set; }
+    public PtSituacion? Situacion { get; set; }
+    /// <summary>Solo requerimientos: cuando lo notifico la DIAN.</summary>
+    public DateOnly? Notificado { get; set; }
+    /// <summary>Ultimo dia para corregir o para responder. Reemplaza el vencimiento de la obligacion.</summary>
+    public DateOnly? Plazo { get; set; }
 
     /// <summary>Tipos de operacion que se documentan segun el ultimo calculo ("30,42"): permite avisar si cambian.</summary>
     public string TiposDocumentados { get; set; } = string.Empty;
@@ -114,6 +136,10 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public string? DocumentoHuella { get; set; }
     public string? DocumentoVerificadoPor { get; set; }
     public DateTimeOffset? DocumentoVerificadoEn { get; set; }
+    /// <summary>Lo mismo para el informe maestro.</summary>
+    public string? MaestroHuella { get; set; }
+    public string? MaestroVerificadoPor { get; set; }
+    public DateTimeOffset? MaestroVerificadoEn { get; set; }
 
     /// <summary>Con que contenido se aprobo la emision (C-EMI). Null: sin aprobar. Si algo cambia, la aprobacion se pierde (RN-PT-105).</summary>
     public string? EmisionHuellaJson { get; set; }
@@ -163,6 +189,15 @@ public sealed class PtEncargoObligacion : TenantEntity
     public string Cifra { get; set; } = string.Empty;
     public string Fuente { get; set; } = string.Empty;
     public DateOnly? Vence { get; set; }
+
+    /// <summary>Pedido de pasarla a No aplica con soporte (RN-PT-108). Null: nadie lo ha pedido.</summary>
+    public string? NaMotivo { get; set; }
+    public Guid? NaArchivoId { get; set; }
+    public string? NaPedidaPor { get; set; }
+    public DateTimeOffset? NaPedidaEn { get; set; }
+    /// <summary>Decision del socio del encargo. Con fecha, la obligacion no aplica aunque el calculo la exija.</summary>
+    public string? NaAprobadaPor { get; set; }
+    public DateTimeOffset? NaAprobadaEn { get; set; }
 
     public bool Aplica => Exigida || Contratada;
 }

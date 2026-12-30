@@ -80,7 +80,11 @@ public sealed record PtActivacionDto(string Codigo, int AnioGravable, string? Co
 
 public sealed record PtBitacoraDto(string Texto, string Por, PtRol? Rol, DateTimeOffset Fecha);
 
-public sealed record PtPersonaDto(PtRol Rol, Guid? TenantUserId, string? Nombre);
+public sealed record PtPersonaDto(PtRol Rol, Guid? TenantUserId, string? Nombre)
+{
+    /// <summary>Quienes hicieron el trabajo de ese rol sin ser la persona asignada.</summary>
+    public IReadOnlyList<string> Actuaron { get; init; } = [];
+}
 
 public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, string Cliente, string Nit, string? Ciudad, int AnioGravable, PtEncargoEstado Estado,
     decimal Patrimonio, decimal Ingresos, bool GrupoMultinacional, PtRolCbc RolCbc, decimal IngresosConsolidados, string? Matriz,
@@ -89,6 +93,19 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
     IReadOnlyList<PtProgramacionDto> Programaciones, IReadOnlyList<PtPersonaDto> Equipo, IReadOnlyList<PtBitacoraDto> Bitacora)
 {
     public bool SoloLectura => PtEncargoTextos.SoloLectura(Estado);
+
+    /// <summary>Obligaciones con un pedido de No aplica, decidido o por decidir (RN-PT-108).</summary>
+    public IReadOnlyDictionary<PtObligacion, PtNoAplicaDto> NoAplica { get; init; } = new Dictionary<PtObligacion, PtNoAplicaDto>();
+    /// <summary>Correcciones y requerimientos abiertos a partir de este encargo.</summary>
+    public IReadOnlyList<PtDerivadoDto> Derivados { get; init; } = [];
+    /// <summary>Requerimiento sin responder que congela el expediente.</summary>
+    public PtDerivadoDto? Congela => Derivados.FirstOrDefault(d => d is { Tipo: PtDerivado.Requerimiento, Abierto: true });
+    public PtDerivado? Derivado { get; init; }
+    public PtObligacion? SoloObligacion { get; init; }
+    public PtSituacion? Situacion { get; init; }
+    public DateOnly? Notificado { get; init; }
+    public DateOnly? Plazo { get; init; }
+    public (Guid Id, string Codigo)? Origen { get; init; }
 
     public DateOnly? LimiteInsumos { get; init; }
     public DateTimeOffset? ActivadoEn { get; init; }

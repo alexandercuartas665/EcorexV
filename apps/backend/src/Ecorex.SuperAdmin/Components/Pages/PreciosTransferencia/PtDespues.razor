@@ -1,0 +1,179 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Microsoft.AspNetCore.Components.Forms
+@* Despues de presentar: No aplica (RN-PT-108), correccion (RN-PT-107), requerimiento de la DIAN y calculadora de sanciones. Solo ASCII. *@
+@if (Exigidas.Count > 0)
+{
+    <div class="sec" id="na-sec"><div class="sec-h">@MttoSvg.I("alert")<h5>Obligaci&oacute;n exigida que no aplica (RN-PT-108)</h5></div>
+        @foreach (var o in Exigidas)
+        {
+            var n = F.NoAplica.GetValueOrDefault(o.Obligacion);
+            <div class="obl-row" data-na="@o.Obligacion" data-estado="@(n is null ? "" : n.AprobadaEn is null ? "pedida" : "aprobada")" style="flex-wrap:wrap"><span class="k">@PtObligaciones.Corto(o.Obligacion)</span>
+                @if (n is null)
+                {
+                    <span class="muted">Se trabaja</span><span class="sp"></span>
+                    @if (Vivo && Rol == PtRol.Gerente) { <button class="btn btn-sm" id="na-pedir-@o.Obligacion" disabled="@Ocupado" @onclick="() => Abrir(1, o.Obligacion)">Pedir que no aplique</button> }
+                }
+                else
+                {
+                    <span class="pill @(n.AprobadaEn is null ? "t-amber" : "t-slate")">@(n.AprobadaEn is null ? "Por decidir" : "No aplica")</span><span>@n.Motivo</span><span class="src">@n.Soporte &middot; pidi&oacute; @n.PedidaPor, @PtFmt.Fecha(n.PedidaEn)@(n.AprobadaPor is null ? null : $" \u00b7 aprob\u00f3 {n.AprobadaPor}, {PtFmt.Fecha(n.AprobadaEn)}")</span><span class="sp"></span>
+                    @if (Vivo && Rol == PtRol.Socio)
+                    {
+                        <button class="btn btn-sm" id="na-quitar-@o.Obligacion" disabled="@Ocupado" @onclick="() => Abrir(2, o.Obligacion)">@(n.AprobadaEn is null ? "No aceptar" : "Revertir")</button>
+                        @if (n.AprobadaEn is null) { <button class="btn btn-sm btn-primary" id="na-aprobar-@o.Obligacion" disabled="@Ocupado" @onclick="() => Accion((s, v) => s.AprobarNoAplicaAsync(Id, v, o.Obligacion), false)">Aprobar que no aplica</button> }
+                    }
+                }</div>
+        }
+        <div class="src-box">Lo pide el gerente con motivo y soporte, y lo decide el socio del encargo. Al aprobarlo se pausa su programaci&oacute;n y se cierra su tarea.</div></div>
+}
+@if (F.Derivado is not null || F.Derivados.Count > 0 || Presentadas.Count > 0)
+{
+    <div class="sec" id="dp-sec"><div class="sec-h">@MttoSvg.I("repeat")<h5>Despu&eacute;s de presentar</h5><span class="sp"></span>
+            @if (F.Derivado is not null && Vivo && Rol == PtRol.Socio) { <button class="btn btn-sm" id="dp-cancelar" disabled="@Ocupado" @onclick="() => Abrir(5, default)">Cancelar este encargo</button> }</div>
+        @if (F.Derivado is PtDerivado tipo)
+        {
+            <div class="note blue" id="dp-origen" style="margin-bottom:8px">@MttoSvg.I("file")<div><b>@(tipo == PtDerivado.Correccion ? "Correcci\u00f3n" : "Respuesta a un requerimiento")</b> de @(F.SoloObligacion is PtObligacion so ? PtObligaciones.Nombre(so) : null)@if (F.Origen is { } og) { <text>, del encargo <a href="@($"/pt-encargos?id={og.Id}")">@og.Codigo</a></text> }. @(F.Situacion is PtSituacion si ? PtEncargosService.Situaciones[si] + ". " : null)@(F.Notificado is DateOnly nt ? $"Notificado el {PtFmt.Fecha(nt)}. " : null)Plazo: <b id="dp-plazo">@PtFmt.Fecha(F.Plazo)</b>.
+                @if (Sancion is { } sa) { <div>Exposici&oacute;n si toca todas las operaciones: <b id="dp-sancion">@PtFmt.Pesos(sa.Valor)</b> <span class="src">(estimaci&oacute;n, no es una liquidaci&oacute;n oficial)</span></div> }</div></div>
+        }
+        @foreach (var d in F.Derivados)
+        {
+            <div class="obl-row" data-derivado="@d.Codigo" style="flex-wrap:wrap"><span class="k">@PtObligaciones.Corto(d.Obligacion)</span><span>@(d.Tipo == PtDerivado.Correccion ? "Correcci\u00f3n" : "Requerimiento") <a href="@($"/pt-encargos?id={d.Id}")">@d.Codigo</a></span><span class="pill @(d.Estado == PtEncargoEstado.Cancelado ? "t-slate" : d.Presentado ? "t-green" : "t-amber")">@(d.Estado == PtEncargoEstado.Cancelado ? "Cancelado" : d.Presentado ? d.Tipo == PtDerivado.Correccion ? "Presentada" : "Respondido" : "Abierto")</span><span class="sp"></span><span class="src">Plazo @PtFmt.Fecha(d.Plazo)</span></div>
+        }
+        @foreach (var o in Presentadas)
+        {
+            <div class="obl-row" data-presentada="@o.Obligacion" style="flex-wrap:wrap"><span class="k">@PtObligaciones.Corto(o.Obligacion)</span><span class="pill t-green">@o.Estado</span><span class="sp"></span>
+                @if (Rol is PtRol.Gerente or PtRol.Socio) { <button class="btn btn-sm" id="dp-req-@o.Obligacion" disabled="@Ocupado" @onclick="() => Abrir(4, o.Obligacion)">Registrar requerimiento</button> }
+                @if (Rol == PtRol.Socio) { <button class="btn btn-sm" id="dp-corregir-@o.Obligacion" disabled="@Ocupado" @onclick="() => Abrir(3, o.Obligacion)">Corregir</button> }</div>
+        }</div>
+}
+<details class="sec" id="sanc"><summary class="sec-h" style="cursor:pointer">@MttoSvg.I("calc")<h5>Calculadora de exposici&oacute;n (no es una liquidaci&oacute;n oficial)</h5></summary>
+    <div class="fx">
+        <div class="fld w4"><label for="sanc-cond">Conducta</label><select class="in" id="sanc-cond" @bind="_conducta">@foreach (var c in PtSanciones.Conductas) { <option value="@c.Clave">@c.Nombre</option> }</select></div>
+        <div class="fld w3"><label for="sanc-base">Valor de las operaciones afectadas (COP)</label><input class="in num" id="sanc-base" inputmode="numeric" value="@PtFmt.Campo(_base ?? Total)" @onchange="BaseAsync" /></div>
+        @if (Conducta.Extemporanea)
+        {
+            <div class="fld w2"><label for="sanc-vence">Venc&iacute;a el</label><input class="in" type="date" id="sanc-vence" value="@VenceSancion?.ToString("yyyy-MM-dd")" @onchange="@(e => _vence = DateOnly.TryParse((string?)e.Value, out var d) ? d : null)" /></div>
+            <div class="fld w2"><label for="sanc-pres">Se present&oacute; el</label><input class="in" type="date" id="sanc-pres" @bind="_presentada" /></div>
+        }
+        @if (Conducta.Reducible) { <div class="fld w4"><label for="sanc-red">&iquest;Se subsana antes de requerimiento, pliego o resoluci&oacute;n?</label><select class="in" id="sanc-red" @bind="_reducida"><option value="false">No</option><option value="true">S&iacute;: reducci&oacute;n del @F.Reglas.Despues.Reduccion.ToString("0.##") %</option></select></div> }
+    </div>
+    @{ var r = PtSanciones.Calcular(F.Reglas, Conducta, _base ?? Total, Total, VenceSancion, _presentada, _reducida); }
+    <div class="note blue" id="sanc-res" style="margin-top:10px">@MttoSvg.I("calc")<div><b id="sanc-valor">@PtFmt.Pesos(r.Valor)</b>@if (r.Limite is not null) { <span class="pill t-amber" id="sanc-limite" style="margin-left:8px">Limitada: @r.Limite</span> }
+        @foreach (var p in r.Pasos) { <div class="src">@p</div> }</div></div>
+    <div class="src-box">Tarifas y topes del art. 260-11 del Estatuto Tributario, tomados de los par&aacute;metros del a&ntilde;o. UVT usada: @PtFmt.Uvt(F.Reglas.UvtSancion); cu&aacute;l corresponde lo confirma el asesor. Si la DIAN liquida la sanci&oacute;n de la declaraci&oacute;n, sube 30 %. Omitir operaciones o no presentar la documentaci&oacute;n puede llevar adem&aacute;s al desconocimiento de los costos y deducciones de esas operaciones. No incluye alivios temporales.</div>
+</details>
+
+@if (_pide == 1)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Pedir que no aplique" style="width:min(520px,100%)">
+        <div class="pt-mh"><h3>@PtObligaciones.Nombre(_o): pedir que no aplique</h3><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+        <div class="pt-mb"><div class="fld"><label for="na-motivo">&iquest;Por qu&eacute; no aplica, si el c&aacute;lculo la exige? <span class="req">*</span></label><textarea class="in" id="na-motivo" rows="3" maxlength="500" style="height:auto;padding:8px 10px" @bind="_motivo"></textarea></div>
+            <div class="fld" style="margin-top:10px"><label for="na-archivo">Soporte <span class="req">*</span></label><InputFile id="na-archivo" style="font-size:13px" OnChange="e => _archivo = e.File" /></div>
+            @if (_error is not null) { <span class="msg" id="dp-error">@_error</span> }</div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="Cerrar">Cancelar</button><button class="btn btn-sm btn-primary" id="dp-ok" disabled="@(Ocupado || _sube)" @onclick="PedirAsync">Pedir al socio</button></div>
+    </div></div>
+}
+@if (_pide == 2) { <PtMotivo Titulo="@($"{PtObligaciones.Nombre(_o)}: s\u00ed aplica")" Texto="@("La obligaci\u00f3n sigue exigida y el gerente recibe el motivo.")" Boton="Confirmar" Ocupado="Ocupado" Error="@_error" Si="@(m => ConMotivo((s, v) => s.QuitarNoAplicaAsync(Id, v, _o, m)))" No="Cerrar" /> }
+@if (_pide == 5) { <PtMotivo Titulo="Cancelar este encargo" Texto="@("Se cierra su tarea y el encargo original queda como estaba. No se puede deshacer.")" Boton="Cancelar el encargo" Ocupado="Ocupado" Error="@_error" Si="@(m => ConMotivo((s, v) => s.CancelarDerivadoAsync(Id, v, m)))" No="Cerrar" /> }
+@if (_pide is 3 or 4)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@(_pide == 3 ? "Corregir" : "Registrar un requerimiento")" style="width:min(560px,100%)">
+        <div class="pt-mh"><h3>@(_pide == 3 ? "Corregir" : "Requerimiento de la DIAN") &middot; @PtObligaciones.Nombre(_o)</h3><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+        <div class="pt-mb">
+            @if (_pide == 3)
+            {
+                <div class="fld"><label for="dp-situacion">&iquest;En qu&eacute; momento se corrige? <span class="req">*</span></label><select class="in" id="dp-situacion" @bind="_situacion"><option value="">Elija&hellip;</option>@foreach (var s in PtEncargosService.Situaciones) { <option value="@s.Key">@s.Value</option> }</select></div>
+                <div class="fld" style="margin-top:10px"><label for="dp-motivo">&iquest;Qu&eacute; se corrige y por qu&eacute;? <span class="req">*</span></label><textarea class="in" id="dp-motivo" rows="3" maxlength="500" style="height:auto;padding:8px 10px" @bind="_motivo"></textarea></div>
+                @if (_situacion is PtSituacion sx and not PtSituacion.TrasLiquidacion)
+                {
+                    var (co, red) = PtSanciones.DeCorreccion(_o, sx);
+                    <div class="note blue" id="dp-estima" style="margin-top:10px">@MttoSvg.I("calc")<div>Exposici&oacute;n si toca todas las operaciones: <b>@PtFmt.Pesos(PtSanciones.Calcular(F.Reglas, co, Total, Total, null, null, red).Valor)</b>. Es una estimaci&oacute;n, no una liquidaci&oacute;n oficial.</div></div>
+                }
+                <div class="src-box">Se abre un encargo nuevo con una copia de la matriz, el an&aacute;lisis y el texto. El original no cambia hasta que se cargue el acuse de la correcci&oacute;n.</div>
+            }
+            else
+            {
+                <div class="fld"><label for="dp-notificado">&iquest;Cu&aacute;ndo lo notific&oacute; la DIAN? <span class="req">*</span></label><input class="in" type="date" id="dp-notificado" @bind="_notificado" /></div>
+                <div class="fld" style="margin-top:10px"><label for="dp-motivo">N&uacute;mero o asunto <span class="req">*</span></label><input class="in" id="dp-motivo" maxlength="200" @bind="_motivo" /></div>
+                @if (_notificado is DateOnly n) { <div class="src" id="dp-hasta" style="margin-top:8px">Se responde a m&aacute;s tardar el @PtFmt.Fecha(n.AddMonths(F.Reglas.Despues.MesesRequerimiento)).</div> }
+                <div class="src-box">Se abre un encargo para preparar la respuesta. Mientras tanto el original queda congelado: sin versiones nuevas, sin acuses y sin correcci&oacute;n voluntaria.</div>
+            }
+            @if (_error is not null) { <span class="msg" id="dp-error">@_error</span> }</div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="Cerrar">Volver</button><button class="btn btn-sm btn-primary" id="dp-ok" disabled="@Ocupado" @onclick="DerivarAsync">@(_pide == 3 ? "Abrir la correcci\u00f3n" : "Registrar")</button></div>
+    </div></div>
+}
+@code {
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public PtEncargoFichaDto F { get; set; } = default!;
+    [Parameter] public DateOnly Hoy { get; set; }
+    /// <summary>Null si la persona solo consulta.</summary>
+    [Parameter] public PtRol? Rol { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    /// <summary>Ejecuta el cambio desde la ficha. Devuelve el mensaje si no se pudo.</summary>
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+    /// <summary>Se abrio un encargo a partir de este.</summary>
+    [Parameter] public EventCallback<PtCrearResult> Creado { get; set; }
+
+    private int _pide;
+    private PtObligacion _o;
+    private string? _error, _motivo;
+    private IBrowserFile? _archivo;
+    private bool _sube, _reducida;
+    private PtSituacion? _situacion;
+    private DateOnly? _notificado, _vence, _presentada;
+    private string _conducta = "B1";
+    private decimal? _base;
+
+    private bool Vivo => !F.SoloLectura && F.Reglas.Aprobado;
+    private IReadOnlyList<PtObligacionDto> Exigidas => F.Derivado is not null ? [] : F.Obligaciones.Where(o => F.NoAplica.ContainsKey(o.Obligacion) || (Vivo && Rol == PtRol.Gerente && o is { Exigida: true, Estado: PtObligacionEstado.Pendiente })).ToList();
+    private IReadOnlyList<PtObligacionDto> Presentadas => F.Derivado == PtDerivado.Requerimiento ? [] : F.Obligaciones.Where(o => o.Obligacion is PtObligacion.DI or PtObligacion.IL && PtEncargoTextos.Lista(o.Estado)).ToList();
+    private decimal Total => PtSanciones.Base(F.Operaciones.Select(o => (o.Tipo, o.Monto, o.Principal)));
+    private PtConducta Conducta => PtSanciones.De(_conducta);
+    private DateOnly? VenceSancion => _vence ?? F.Obligaciones.FirstOrDefault(o => o.Obligacion == (Conducta.Declaracion ? PtObligacion.DI : PtObligacion.IL))?.Vence;
+    private PtSancionResultado? Sancion
+    {
+        get
+        {
+            if (F is not { Derivado: PtDerivado.Correccion, SoloObligacion: PtObligacion o, Situacion: PtSituacion s }) { return null; }
+            var (c, r) = PtSanciones.DeCorreccion(o, s);
+            return PtSanciones.Calcular(F.Reglas, c, Total, Total, null, null, r);
+        }
+    }
+
+    private void Abrir(int que, PtObligacion o) => (_pide, _o, _error, _motivo, _archivo, _situacion, _notificado) = (que, o, null, null, null, null, que == 4 ? Hoy : null);
+    private void Cerrar() => _pide = 0;
+    private void BaseAsync(ChangeEventArgs e) { var t = new string(((string?)e.Value ?? "").Where(char.IsAsciiDigit).ToArray()); _base = decimal.TryParse(t, out var n) && t.Length <= 17 ? n : null; }
+
+    private async Task ConMotivo(Func<IPtEncargosService, long, Task<PtResult>> accion) { if ((_error = await Accion(accion, true)) is null) { _pide = 0; } }
+
+    private async Task PedirAsync()
+    {
+        if (_archivo is not { } a) { _error = "Adjunte el soporte: sin \u00e9l el socio no puede decidir"; return; }
+        if (a.Size > PtEncargosService.MaxSoporte) { _error = $"El archivo pasa de {PtEncargosService.MaxSoporte / 1024 / 1024} MB"; return; }
+        _sube = true;
+        try
+        {
+            using var copia = new MemoryStream();
+            await using (var contenido = a.OpenReadStream(PtEncargosService.MaxSoporte)) { await contenido.CopyToAsync(copia); }
+            await ConMotivo((s, v) => s.PedirNoAplicaAsync(Id, v, _o, _motivo, a.Name, copia.ToArray()));
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or Microsoft.JSInterop.JSException) { _error = "La carga se interrumpi\u00f3: int\u00e9ntelo de nuevo"; }
+        finally { _sube = false; }
+    }
+
+    private async Task DerivarAsync()
+    {
+        PtCrearResult? r = null;
+        var corrige = _pide == 3;
+        _error = null;
+        _error = await Accion(async (s, v) =>
+        {
+            r = corrige ? await s.CorregirAsync(Id, v, _o, _situacion, _motivo) : await s.RequerimientoAsync(Id, v, _o, _notificado, _motivo);
+            return new PtResult(r.Ok, r.Mensaje);
+        }, true);
+        if (_error is not null) { return; }
+        _pide = 0;
+        await Creado.InvokeAsync(r!);
+    }
+}

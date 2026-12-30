@@ -81,7 +81,7 @@ public sealed class PtPublicacion : TenantEntity
     public ICollection<PtEntregable> Entregables { get; set; } = new List<PtEntregable>();
 }
 
-public enum PtEntregableTipo { InformeWord = 1, InformePdf = 2, Matriz = 3, Paquete1125 = 4 }
+public enum PtEntregableTipo { InformeWord = 1, InformePdf = 2, Matriz = 3, Paquete1125 = 4, MaestroWord = 5, MaestroPdf = 6, PaisPorPais = 7 }
 
 public sealed class PtEntregable : TenantEntity
 {

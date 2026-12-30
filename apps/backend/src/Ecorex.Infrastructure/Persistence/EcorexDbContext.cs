@@ -464,6 +464,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtEntregable> PtEntregables => Set<PtEntregable>();
     public DbSet<PtDescarga> PtDescargas => Set<PtDescarga>();
     public DbSet<PtAcuse> PtAcuses => Set<PtAcuse>();
+    public DbSet<PtCbcJurisdiccion> PtCbcJurisdicciones => Set<PtCbcJurisdiccion>();
+    public DbSet<PtCbcEntidad> PtCbcEntidades => Set<PtCbcEntidad>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4623,6 +4625,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.TiposArchivo).HasMaxLength(200);
             b.Property(x => x.CodigosPais).HasMaxLength(4000);
             b.Property(x => x.Version1125).HasMaxLength(80).IsRequired();
+            b.Property(x => x.ReduccionSancion).HasPrecision(9, 2);
+            b.Property(x => x.UmbralTopeMenor).HasPrecision(18, 2);
             b.Property(x => x.Recordatorios).HasMaxLength(60).IsRequired();
             b.Property(x => x.AprobadoPor).HasMaxLength(200);
             b.Property(x => x.Version).IsConcurrencyToken();
@@ -4691,6 +4695,17 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.MatrizConfirmadaPor).HasMaxLength(200);
             b.Property(x => x.DocumentoHuella).HasMaxLength(64);
             b.Property(x => x.DocumentoVerificadoPor).HasMaxLength(200);
+            b.Property(x => x.MaestroHuella).HasMaxLength(64);
+            b.Property(x => x.MaestroVerificadoPor).HasMaxLength(200);
+            b.Property(x => x.MatrizDirecta).HasMaxLength(200);
+            b.Property(x => x.CbcEntidad).HasMaxLength(200);
+            b.Property(x => x.CbcPais).HasMaxLength(60);
+            b.Property(x => x.CbcTaxId).HasMaxLength(40);
+            b.Property(x => x.CbcMoneda).HasMaxLength(10);
+            b.Property(x => x.Derivado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.SoloObligacion).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Situacion).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => x.OrigenId);
             b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
             b.Property(x => x.RolCbc).HasConversion<string>().HasMaxLength(30);
@@ -4718,6 +4733,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
             b.Property(x => x.Cifra).HasMaxLength(2000).IsRequired();
             b.Property(x => x.Fuente).HasMaxLength(200).IsRequired();
+            b.Property(x => x.NaMotivo).HasMaxLength(500);
+            b.Property(x => x.NaPedidaPor).HasMaxLength(200);
+            b.Property(x => x.NaAprobadaPor).HasMaxLength(200);
             b.HasIndex(x => new { x.EncargoId, x.Obligacion }).IsUnique();
             b.HasOne(x => x.Encargo).WithMany(e => e.Obligaciones).HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });
@@ -5097,6 +5115,22 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.HasIndex(x => new { x.EncargoId, x.Obligacion, x.Orden }).IsUnique();
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
             b.HasOne(x => x.Archivo).WithMany().HasForeignKey(x => x.ArchivoId).OnDelete(DeleteBehavior.NoAction);
+        });
+        modelBuilder.Entity<PtCbcJurisdiccion>(b =>
+        {
+            b.Property(x => x.Pais).HasMaxLength(60).IsRequired();
+            foreach (var p in b.Metadata.GetProperties().Where(p => p.ClrType == typeof(decimal?)).Select(p => p.Name).ToList()) { b.Property(p).HasPrecision(24, 2); }
+            b.HasIndex(x => new { x.EncargoId, x.Pais }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtCbcEntidad>(b =>
+        {
+            b.Property(x => x.Pais).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.TaxId).HasMaxLength(40);
+            b.Property(x => x.Actividades).HasMaxLength(40).IsRequired();
+            b.HasIndex(x => x.EncargoId);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y

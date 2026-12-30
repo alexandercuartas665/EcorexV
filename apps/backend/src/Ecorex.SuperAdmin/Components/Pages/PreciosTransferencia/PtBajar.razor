@@ -5,13 +5,15 @@
 @* Archivos de una version publicada. Cada descarga pide su enlace personal de 15 minutos (RN-PT-97). Solo ASCII. *@
 @foreach (var a in P.Entregables)
 {
-    <div class="obl-row" data-entregable="@a.Tipo" style="flex-wrap:wrap"><span style="overflow-wrap:anywhere">@a.Nombre</span><span class="sp"></span><span class="src" title="@a.Sha256">@PtFmt.Num(Math.Max(1, a.Bytes / 1024m)) KB &middot; SHA-256 @a.Sha256[..8]</span>
+    <div class="obl-row" data-entregable="@a.Tipo" style="flex-wrap:wrap"><span style="overflow-wrap:anywhere">@a.Nombre</span><span class="sp"></span><span class="src" title="@(Firma ? a.Sha256 : null)">@PtFmt.Num(Math.Max(1, a.Bytes / 1024m)) KB@(Firma ? $" \u00b7 SHA-256 {a.Sha256[..8]}" : null)</span>
         <button class="btn btn-sm" data-bajar="@a.Tipo" disabled="@_busy" @onclick="() => BajarAsync(a)">@MttoSvg.I("download")Descargar</button></div>
 }
 @if (_error is not null) { <div class="note red" style="margin-top:6px">@MttoSvg.I("alert")<div>@_error</div></div> }
 @code {
     [Parameter, EditorRequired] public PtPublicacionDto P { get; set; } = default!;
     [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    /// <summary>La firma ve la huella del archivo; para el cliente no dice nada.</summary>
+    [Parameter] public bool Firma { get; set; }
     private string? _error;
     private bool _busy;
 

@@ -123,12 +123,28 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
     completa ese paso. El guarda impide aprobar C-EMI o completar Presentar desde el tablero.
 49. **El archivo es automatico** a los dias que diga el ano, dentro del proceso diario. Nada se borra al vencer los anos de conservacion: solo se
     muestra la fecha.
+50. **C-AM guarda su propio historial, como C-ARR.** Exige el F6 aceptado, matriz ultima, matriz directa y soporte. Cambiar la propiedad del
+    grupo o reabrir el F6 la deja sin efecto y regresa la tarea del informe maestro a la compuerta (RN-PT-33).
+51. **El informe maestro usa las mismas tablas y pantallas que el informe local.** Sus cinco secciones llevan el prefijo `IM-`, tienen su propia
+    verificacion y su plantilla esta en el codigo, no en la biblioteca: la estructura la fija el decreto. "No aplica" sin motivo no se aprueba.
+52. **Pais por pais:** si presenta otra entidad del grupo, solo se piden los datos de la notificacion; si presenta el cliente, las dos tablas por
+    jurisdiccion. Se publica en Excel; no se genera el XML de la OCDE.
+53. **Una obligacion exigida deja de trabajarse solo con dos personas** (RN-PT-108): la pide el gerente con motivo y soporte y la decide el socio.
+    El calculo no cambia: la decision se guarda aparte y se puede revertir. Su tarea se cierra; al revertir sale una nueva.
+54. **Corregir y responder un requerimiento abren otro encargo** (RN-PT-107), enlazado al original y con una sola obligacion. Se copian las filas y
+    se comparten los archivos guardados. Conserva C-ARR porque los insumos son los mismos; el texto se vuelve a aprobar y siempre pasa por
+    calidad y C-EMI. El original solo cambia el estado de la obligacion, a Corregida, cuando la correccion tiene acuse.
+55. **Un requerimiento sin responder congela el original**: sin versiones nuevas, sin acuses y sin correccion voluntaria. Los intentos quedan en
+    la bitacora. Se responde con constancia, no con un formulario, y no genera otro paquete 1125.
+56. **Una correccion o un requerimiento abiertos por error los cancela el socio**, con motivo y solo si no se publico nada.
+57. **La sancion es una calculadora, no un dato del encargo.** Usa las tarifas y la UVT de sancion del ano, muestra cada paso y el tope que la limito,
+    y dice que no es una liquidacion oficial. No incluye alivios temporales.
 
 ## Pendiente o provisional
 
 - No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.
 - El F5 no esta definido en el requerimiento: se muestra como PROPUESTA.
-- Un encargo con informe maestro o que presenta el pais por pais no se puede emitir hasta la entrega que los construye: C-EMI lo dice.
-- El requerimiento de la DIAN y la correccion enlazada (RN-PT-107) llegan con las sanciones.
+- Por validar con la firma: anos para corregir, meses para responder un requerimiento, reduccion por subsanar, umbral del tope menor y que UVT
+  se usa en la sancion. Son parametros del ano.
 - La maqueta deja cargar un archivo suelto para la firma. Aqui los archivos se adjuntan dentro de cada formulario.
 - No hay antivirus: la maqueta lo muestra como simulado y el sistema no tiene uno.

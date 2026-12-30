@@ -396,3 +396,5 @@
 .pt .doc-txt p { margin: 0 0 10px; overflow-wrap: anywhere; }
 .pt .doc-txt .tbl-wrap { overflow-x: auto; margin: 0 0 12px; }
 .pt .doc-txt mark { background: var(--t-amber-bg); color: var(--t-amber); border-radius: 5px; padding: 1px 5px; font-weight: 600; }
+/* El aviso de error de Blazor queda oculto hasta que haya uno. :where no gana a los estilos de otros layouts. */
+:where(#blazor-error-ui) { display: none; position: fixed; left: 0; bottom: 0; z-index: 1000; width: 100%; box-sizing: border-box; padding: .6rem 1.25rem; background: lightyellow; color: #1f2937; box-shadow: 0 -1px 2px rgba(0, 0, 0, .2); }

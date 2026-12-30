@@ -108,14 +108,14 @@ public sealed partial class PtFormulariosService
         if (error is not null) { return await Desechar(error); }
         var todas = await db.PtEncargoObligaciones.Where(x => x.EncargoId == encargoId && (x.Exigida || x.Contratada)).ToListAsync(ct);
         fila = todas.Single(x => x.Obligacion == o);
-        var formulario = PtEmisionReglas.Formulario(o, fila!.Presenta, todas.Any(x => x.Obligacion == PtObligacion.DI))!.Value.Codigo;
+        var formulario = PtEmisionReglas.Formulario(o, fila!.Presenta, todas.Any(x => x.Obligacion == PtObligacion.DI), e!.Derivado == PtDerivado.Requerimiento)!.Value.Codigo;
         var campo = PtEmisionReglas.CampoAcuse(o);
         var previos = await db.PtArchivos.AsNoTracking().Where(x => x.EncargoId == encargoId).Select(x => new { x.Numero, x.VersionArchivo, x.Formulario, x.Campo }).ToListAsync(ct);
         var mismo = previos.Where(x => x.Formulario == null && x.Campo == campo).MaxBy(x => x.VersionArchivo);
         var ahora = reloj.Ahora();
         var archivo = new PtArchivo
         {
-            TenantId = e!.TenantId,
+            TenantId = e.TenantId,
             EncargoId = encargoId,
             Numero = mismo?.Numero ?? previos.Select(x => x.Numero).DefaultIfEmpty().Max() + 1,
             VersionArchivo = (mismo?.VersionArchivo ?? 0) + 1,
@@ -129,12 +129,12 @@ public sealed partial class PtFormulariosService
             Fecha = ahora,
         };
         var orden = (await db.PtAcuses.Where(x => x.EncargoId == encargoId && x.Obligacion == o).MaxAsync(x => (int?)x.Orden, ct) ?? 0) + 1;
-        var correo = formulario == PtEmisionReglas.PorCorreo;
+        var correo = PtEmisionReglas.SinNumero(formulario);
         var tarde = fila.Vence is DateOnly v && a.Fecha > v;
         db.PtArchivos.Add(archivo);
         db.PtAcuses.Add(new PtAcuse { TenantId = e.TenantId, EncargoId = encargoId, Obligacion = o, Orden = orden, VersionPublicada = pub!.Numero, Formulario = formulario, Numero = correo ? null : a.Numero!.Trim(), Presentada = a.Fecha!.Value, Extemporanea = tarde, ArchivoId = archivo.Id, PorUserId = q.Yo.UserId, Por = q.Yo.Nombre, Fecha = ahora });
         PtObligacionEstado Nuevo(PtEncargoObligacion x, PtObligacionEstado primera) => PtEncargoTextos.Lista(x.Estado) ? PtObligacionEstado.Corregida : primera;
-        fila.Estado = Nuevo(fila, correo ? PtObligacionEstado.Notificada : PtObligacionEstado.Presentada);
+        fila.Estado = Nuevo(fila, formulario == PtEmisionReglas.PorCorreo ? PtObligacionEstado.Notificada : PtObligacionEstado.Presentada);
         var ademas = "";
         if (o == PtObligacion.DI && todas.FirstOrDefault(x => x is { Obligacion: PtObligacion.CBC, Presenta: false }) is { } cbc)
         {
@@ -142,8 +142,13 @@ public sealed partial class PtFormulariosService
             cbc.Estado = Nuevo(cbc, PtObligacionEstado.Notificada);
             ademas = "; con \u00e9l queda notificado el pa\u00eds por pa\u00eds";
         }
-        var texto = $"Acuse de {PtObligaciones.Nombre(o)}: {(correo ? "constancia de correo" : $"{formulario} n.\u00ba {a.Numero!.Trim()}")} del {a.Fecha:dd/MM/yyyy}{(tarde ? $", extempor\u00e1neo (venc\u00eda el {fila.Vence:dd/MM/yyyy})" : "")}, versi\u00f3n {pub.Numero}, RI-{archivo.Numero:00} v{archivo.VersionArchivo}{ademas}";
+        var texto = $"Acuse de {PtObligaciones.Nombre(o)}: {(correo ? formulario == PtEmisionReglas.Respuesta ? "constancia de la respuesta" : "constancia de correo" : $"{formulario} n.\u00ba {a.Numero!.Trim()}")} del {a.Fecha:dd/MM/yyyy}{(tarde ? $", extempor\u00e1neo (venc\u00eda el {fila.Vence:dd/MM/yyyy})" : "")}, versi\u00f3n {pub.Numero}, RI-{archivo.Numero:00} v{archivo.VersionArchivo}{ademas}";
         PtRecalculo.Anotar(db, e, q.Yo, ahora, texto);
+        if (e.OrigenId is Guid origen && await db.PtEncargos.FirstOrDefaultAsync(x => x.Id == origen, ct) is { } de)
+        {
+            if (e.Derivado == PtDerivado.Correccion && await db.PtEncargoObligaciones.FirstOrDefaultAsync(x => x.EncargoId == origen && x.Obligacion == o, ct) is { } suya) { suya.Estado = PtObligacionEstado.Corregida; }
+            PtRecalculo.Anotar(db, de, q.Yo, ahora, e.Derivado == PtDerivado.Correccion ? $"{PtObligaciones.Nombre(o)} corregida con {e.Codigo}, presentada el {a.Fecha:dd/MM/yyyy}" : $"Requerimiento respondido el {a.Fecha:dd/MM/yyyy} con {e.Codigo}: el expediente deja de estar congelado");
+        }
         foreach (var u in new[] { e.GerenteId, e.SocioId }.OfType<Guid>().Distinct()) { db.Notifications.Add(PtTareas.Aviso(e, u, $"{e.Codigo}: acuse cargado", $"{q.Yo.Nombre} carg\u00f3 el acuse de {PtObligaciones.Nombre(o)}{(tarde ? ", presentado fuera de plazo" : "")}.")); }
         PtResult r;
         try { r = await CerrarConFlujosAsync(e, q, $"Acuse registrado{(tarde ? ". Se present\u00f3 fuera de plazo: hable con el gerente de su encargo en la firma" : "")}", null, ct); }
@@ -158,13 +163,19 @@ public sealed partial class PtFormulariosService
         var e = await db.PtEncargos.FirstOrDefaultAsync(x => x.Id == encargoId, ct);
         if (e is null || await QuienAsync(e.ClienteId, ct) is not { } q || (q.EsCliente && !q.Entra(encargoId))) { return Mala("Encargo no encontrado."); }
         if (!Carga(q, encargoId)) { return Mala(q.EsCliente ? NoCarga : "El acuse lo carga el cliente despu\u00e9s de presentar ante la DIAN: la firma no presenta ni registra acuses"); }
+        if (await PtEncargosService.CongeladoAsync(db, encargoId, ct) is { } req)
+        {
+            PtRecalculo.Anotar(db, e, q.Yo, reloj.Ahora(), $"Intento de cargar el acuse de {PtObligaciones.Nombre(o)} bloqueado. {PtEncargosService.Congelado(req)}");
+            await db.SaveChangesAsync(ct);
+            return Mala($"Hay un requerimiento de la DIAN sobre este a\u00f1o: el expediente est\u00e1 congelado hasta responderlo en {req.Codigo}");
+        }
         var pub = await db.PtPublicaciones.AsNoTracking().Where(p => p.EncargoId == encargoId).OrderByDescending(p => p.Numero).FirstOrDefaultAsync(ct);
         if (pub is null) { return Mala("A\u00fan no hay entregables publicados: el acuse se carga despu\u00e9s de recibirlos y presentarlos"); }
         if (e.Estado is PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado) { return Mala($"El encargo est\u00e1 {PtEncargoTextos.Estado(e.Estado).ToLowerInvariant()}"); }
         if (e.Estado != PtEncargoEstado.Entregado) { return Mala("La firma est\u00e1 preparando una versi\u00f3n nueva: espere a que la publique para presentar"); }
         var os = await db.PtEncargoObligaciones.AsNoTracking().Where(x => x.EncargoId == encargoId && (x.Exigida || x.Contratada)).ToListAsync(ct);
         if (os.FirstOrDefault(x => x.Obligacion == o) is not { } fila) { return Mala("Esa obligaci\u00f3n no aplica a este encargo"); }
-        if (PtEmisionReglas.Formulario(o, fila.Presenta, os.Any(x => x.Obligacion == PtObligacion.DI)) is not { } f) { return Mala("La notificaci\u00f3n del pa\u00eds por pa\u00eds va dentro del Formulario 120: queda notificada con el acuse de la declaraci\u00f3n"); }
+        if (PtEmisionReglas.Formulario(o, fila.Presenta, os.Any(x => x.Obligacion == PtObligacion.DI), e.Derivado == PtDerivado.Requerimiento) is not { } f) { return Mala("La notificaci\u00f3n del pa\u00eds por pa\u00eds va dentro del Formulario 120: queda notificada con el acuse de la declaraci\u00f3n"); }
         var nit = await db.PtClientes.AsNoTracking().Where(c => c.Id == e.ClienteId).Select(c => c.Nit).FirstAsync(ct);
         return PtEmisionReglas.Revisar(a, f.Codigo, nit, e.AnioGravable, PtZona.Local(pub.PublicadaEn), reloj.Hoy()) is { Count: > 0 } no
             ? Mala($"El acuse no corresponde: {string.Join("; ", no)}") : (e, q, fila, pub, null);

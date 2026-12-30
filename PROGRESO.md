@@ -2,6 +2,28 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: informe maestro, pais por pais, correccion y sanciones (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 9, la ultima del plan. Pestana **Maestro y pais por pais**: compuerta C-AM del socio (propiedad del grupo con soporte), informe maestro de
+  cinco secciones con su Word, y los datos de la notificacion o las dos tablas del pais por pais con su Excel. Entran a C-EMI y a lo publicado.
+- **No aplica** (RN-PT-108): lo pide el gerente con motivo y soporte y lo decide el socio; se puede revertir.
+- **Correccion** (RN-PT-107) y **requerimiento de la DIAN**: abren otro encargo, copia del original, con su plazo, su tarea, su calidad y su C-EMI. Un
+  requerimiento sin responder congela el original. El socio puede cancelar uno abierto por error.
+- **Calculadora de exposicion** del art. 260-11 en el resumen de la ficha, con cada paso; no es una liquidacion oficial.
+- **Puntos 37 a 41 de la revision**: lo aprobado y desactualizado sale entre lo que falta; el portal ya no muestra el aviso de error permanente ni
+  la huella SHA-256; la ficha dice quien escribio y quien reviso cuando no es la persona asignada.
+- **Por validar con la firma**, opciones nuevas en Parametros: anos para corregir (3), meses para responder un requerimiento (3), reduccion de la
+  sancion al subsanar (50 %) y operaciones bajo las que rige el tope menor (80.000 UVT). Tambien que UVT se usa en la sancion.
+- **Migracion** `AddPtGrupoYDespues` (PostgreSQL y SQL Server), solo agrega: tablas `pt_cbc_jurisdicciones` y `pt_cbc_entidades`; en `pt_encargos`,
+  `origen_id`, `derivado`, `solo_obligacion`, `situacion`, `notificado`, `plazo`, `matriz_directa`, `matriz_soporte_id`, `maestro_huella`,
+  `maestro_verificado_por`, `maestro_verificado_en`, `cbc_entidad`, `cbc_pais`, `cbc_tax_id` y `cbc_moneda`; en `pt_encargo_obligaciones`, `na_motivo`,
+  `na_archivo_id`, `na_pedida_por`, `na_pedida_en`, `na_aprobada_por` y `na_aprobada_en`; en `pt_parametros_anio`, `anios_correccion`,
+  `meses_requerimiento`, `reduccion_sancion` y `umbral_tope_menor`. Todas las columnas agregadas son anulables.
+- **Pruebas**: 135 unitarias y 88 de integracion del modulo en PostgreSQL. En pantalla: C-AM, borrador y Word del maestro, notificacion del pais por
+  pais, No aplica, correccion, requerimiento y su cancelacion, calculadora, parametros y portal.
+- **Sin verificar en pantalla**: las tablas del pais por pais con datos, revertir un No aplica y una correccion hasta su acuse (los cubren las
+  pruebas); abrir los archivos en Word y Excel.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: calidad, emision, entregables y cierre (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - Entrega 8. Pestana **Calidad**: hallazgos con soporte obligatorio, capa y severidad; cierre con evidencia, correccion en parte o aceptacion del

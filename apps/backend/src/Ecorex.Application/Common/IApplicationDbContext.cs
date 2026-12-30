@@ -121,6 +121,8 @@ public interface IApplicationDbContext
     DbSet<PtEntregable> PtEntregables => throw new NotSupportedException();
     DbSet<PtDescarga> PtDescargas => throw new NotSupportedException();
     DbSet<PtAcuse> PtAcuses => throw new NotSupportedException();
+    DbSet<PtCbcJurisdiccion> PtCbcJurisdicciones => throw new NotSupportedException();
+    DbSet<PtCbcEntidad> PtCbcEntidades => throw new NotSupportedException();
 
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();

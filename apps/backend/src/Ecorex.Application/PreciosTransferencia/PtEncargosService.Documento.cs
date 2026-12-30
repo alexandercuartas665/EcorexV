@@ -31,20 +31,21 @@ public sealed record PtBibliotecaDto(int Vigente, IReadOnlyList<PtNodo> Nodos, I
 
 public partial interface IPtEncargosService
 {
-    Task<PtDocumentoDto?> DocumentoAsync(Guid id, CancellationToken ct = default);
+    /// <param name="maestro">True: el informe maestro, con sus cinco secciones fijas. False: el informe local.</param>
+    Task<PtDocumentoDto?> DocumentoAsync(Guid id, CancellationToken ct = default, bool maestro = false);
     /// <summary>Escribe el borrador desde la plantilla (RN-PT-84 y 85). Sin codigo: todas las pendientes que tengan sus insumos.</summary>
-    Task<PtResult> RedactarAsync(Guid id, string? codigo, long version, CancellationToken ct = default);
+    Task<PtResult> RedactarAsync(Guid id, string? codigo, long version, CancellationToken ct = default, bool maestro = false);
     /// <param name="version">Version de la seccion que se estaba editando: si otra persona guardo antes, no se pisa.</param>
     Task<PtResult> EditarSeccionAsync(Guid id, string codigo, long version, string? texto, CancellationToken ct = default);
     /// <summary>Cierra una marca con el dato y su soporte del expediente (RN-PT-82).</summary>
     Task<PtResult> ValidarMarcaAsync(Guid id, string codigo, long version, int indice, string? dato, Guid? archivoId, CancellationToken ct = default);
     Task<PtResult> AceptarSeccionAsync(Guid id, string codigo, long version, CancellationToken ct = default);
     Task<PtResult> AprobarSeccionAsync(Guid id, string codigo, long version, CancellationToken ct = default);
-    Task<PtResult> QuitarResiduosAsync(Guid id, CancellationToken ct = default);
+    Task<PtResult> QuitarResiduosAsync(Guid id, CancellationToken ct = default, bool maestro = false);
     /// <summary>Verificacion cruzada (RN-PT-86 a 88). Sin diferencias, el documento queda en Candidato.</summary>
-    Task<PtResult> VerificarDocumentoAsync(Guid id, CancellationToken ct = default);
-    /// <summary>El informe local en Word, con marca de agua (RN-PT-89). Null si no hay nada escrito o quien pide no es de la firma.</summary>
-    Task<FileStorageStream?> DocumentoWordAsync(Guid id, CancellationToken ct = default);
+    Task<PtResult> VerificarDocumentoAsync(Guid id, CancellationToken ct = default, bool maestro = false);
+    /// <summary>El informe en Word, con marca de agua (RN-PT-89). Null si no hay nada escrito o quien pide no es de la firma.</summary>
+    Task<FileStorageStream?> DocumentoWordAsync(Guid id, CancellationToken ct = default, bool maestro = false);
 
     Task<PtBibliotecaDto?> BibliotecaAsync(CancellationToken ct = default);
     /// <summary>Prepara una version nueva con esta seccion agregada o cambiada. Rige cuando el socio la apruebe.</summary>
@@ -154,7 +155,18 @@ public sealed partial class PtEncargosService
 
     // ============================================== Lectura del documento ==============================================
 
-    private sealed record Doc(PtDocContexto X, IReadOnlyList<PtNodo> Nodos, IReadOnlyDictionary<string, string> Datos, IReadOnlyList<string> Otros, int Biblioteca, bool Aplica, PtOpcionesDocumento Opciones, string? PaqueteViejo, Foto F);
+    private sealed record Doc(PtDocContexto X, IReadOnlyList<PtNodo> Nodos, IReadOnlyDictionary<string, string> Datos, IReadOnlyList<string> Otros, int Biblioteca, bool Aplica, PtOpcionesDocumento Opciones, string? PaqueteViejo, Foto F)
+    {
+        public bool Maestro { get; init; }
+        public bool AplicaMaestro { get; init; }
+        public string Nombre => Maestro ? "informe maestro" : "informe local";
+        /// <summary>El mismo encargo visto desde el informe maestro: sus secciones no salen de la biblioteca.</summary>
+        public Doc DelMaestro() => this with { Maestro = true, Nodos = PtMaestro.Nodos, Aplica = AplicaMaestro, PaqueteViejo = null };
+        /// <summary>Las secciones guardadas de este informe: los dos viven en la misma tabla.</summary>
+        public IReadOnlyList<PtDocumentoSeccion> Suyas(IEnumerable<PtDocumentoSeccion> filas) => filas.Where(s => PtMaestro.Es(s.Codigo) == Maestro).ToList();
+    }
+
+    private async Task<Doc?> DocAsync(Guid id, bool maestro, CancellationToken ct) => await DocAsync(id, ct) is { } d ? maestro ? d.DelMaestro() : d : null;
 
     private async Task<Doc?> DocAsync(Guid id, CancellationToken ct)
     {
@@ -166,11 +178,16 @@ public sealed partial class PtEncargosService
             .Where(a => a.Formulario is null || aceptados.Contains(a.Formulario)).GroupBy(a => a.Numero).Select(g => g.MaxBy(a => a.VersionArchivo)!).OrderBy(a => a.Numero).ToList();
         var nombres = expediente.ToDictionary(a => a.Id, a => $"RI-{a.Numero:00} {a.Nombre}");
         var soportes = await db.PtSoportesJnc.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct);
-        var x = new PtDocContexto(f.E, cliente.Nombre, cliente.Nit, cliente.Actividad, ins, f.Analisis, Jnc(f.E, f.Reglas, soportes, nombres), nombres.Values.ToList());
+        var x = new PtDocContexto(f.E, cliente.Nombre, cliente.Nit, cliente.Actividad, ins, f.Analisis, Jnc(f.E, f.Reglas, soportes, nombres), nombres.Values.ToList())
+        {
+            MatrizSoporte = await NombreRiAsync(f.E.MatrizSoporteId, ct),
+            DelGrupo = expediente.Where(a => a.Formulario == PtForm.F6 && a.Campo is not null).GroupBy(a => a.Campo!).ToDictionary(g => g.Key, g => string.Join(", ", g.Select(a => nombres[a.Id]))),
+        };
         var numero = await AncladaAsync(f.E, ct);
+        var aplican = await db.PtEncargoObligaciones.Where(o => o.EncargoId == id && (o.Exigida || o.Contratada)).Select(o => o.Obligacion).ToListAsync(ct);
         return new Doc(x, await NodosAsync(numero, ct), PtDocumentoReglas.Datos(x), await OtrosClientesAsync(f.E, ct), numero,
-            await db.PtEncargoObligaciones.AnyAsync(o => o.EncargoId == id && o.Obligacion == PtObligacion.IL && (o.Exigida || o.Contratada), ct), f.Reglas.Documento,
-            await PaqueteViejoAsync(id, f, ct), f);
+            aplican.Contains(PtObligacion.IL), f.Reglas.Documento, await PaqueteViejoAsync(id, f, ct), f)
+        { AplicaMaestro = aplican.Contains(PtObligacion.IM) };
     }
 
     private async Task<string?> PaqueteViejoAsync(Guid id, Foto f, CancellationToken ct)
@@ -210,45 +227,47 @@ public sealed partial class PtEncargosService
     {
         var r = new List<string>();
         void Lista(string que, IEnumerable<PtSeccionDto> xs) { if (xs.Select(s => s.Nodo.Codigo).ToList() is { Count: > 0 } cs) { r.Add($"{que}: {string.Join(", ", cs)}"); } }
-        Lista("Faltan por aprobar", ss.Where(s => s.Estado != PtSeccionEstado.Aprobada));
+        if (ss.Where(s => s.Estado != PtSeccionEstado.Aprobada || s.Desactualizada).Select(s => s.Nodo.Codigo + (s.Estado == PtSeccionEstado.Aprobada ? " (hay que volver a aprobarla)" : "")).ToList() is { Count: > 0 } pend) { r.Add($"Faltan por aprobar: {string.Join(", ", pend)}"); }
         Lista("Desactualizadas (RN-PT-81)", ss.Where(s => s.Desactualizada));
         if (ss.SelectMany(s => s.Faltan).Select(i => i.Texto).Distinct().ToList() is { Count: > 0 } ins) { r.Add($"Insumos: {string.Join("; ", ins)}"); }
         if (ss.Sum(s => s.Marcas.Count) is > 0 and var m) { r.Add($"{m} marca(s) de validaci\u00f3n sin resolver (RN-PT-82)"); }
         if (ss.Sum(s => s.Residuos.Count) is > 0 and var q) { r.Add($"{q} residuo(s) en el texto (RN-PT-88)"); }
+        if (d.Maestro) { Lista("Dicen \"No aplica\" sin motivo (RN-PT-90)", ss.Where(s => PtMaestro.SinMotivo(s.Texto))); }
         if (d.PaqueteViejo is not null) { r.Add(d.PaqueteViejo); }
         if (r.Count == 0) { r.AddRange(PtDocumentoReglas.Cotejo(d.Nodos, ss.ToDictionary(s => s.Nodo.Codigo, s => s.Texto), d.X).Select(c => $"Cotejo con la declaraci\u00f3n (RN-PT-87): {c}")); }
         return r;
     }
 
-    public async Task<PtDocumentoDto?> DocumentoAsync(Guid id, CancellationToken ct = default)
+    public async Task<PtDocumentoDto?> DocumentoAsync(Guid id, CancellationToken ct = default, bool maestro = false)
     {
-        if ((await YoAsync(ct)).Rol is null || await DocAsync(id, ct) is not { } d) { return null; }
+        if ((await YoAsync(ct)).Rol is null || await DocAsync(id, maestro, ct) is not { } d) { return null; }
         var e = d.X.E;
         if (!d.Aplica) { return new PtDocumentoDto(PtDocumentoEstado.NoAplica, d.Biblioteca, e.BibliotecaVersion is not null, 0, [], [], [], null, null, d.Opciones.ApruebaQuienEscribe); }
-        var filas = await db.PtDocumentoSecciones.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct);
+        var filas = d.Suyas(await db.PtDocumentoSecciones.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct));
+        var (verificada, por, en) = maestro ? (e.MaestroHuella, e.MaestroVerificadoPor, e.MaestroVerificadoEn) : (e.DocumentoHuella, e.DocumentoVerificadoPor, e.DocumentoVerificadoEn);
         var textos = (await db.PtDocumentoTextos.AsNoTracking().Where(t => t.Seccion!.EncargoId == id).ToListAsync(ct)).ToLookup(t => t.SeccionId);
         var ss = Secciones(d, filas, textos);
         var faltas = Faltas(d, ss);
-        var vale = faltas.Count == 0 && e.DocumentoHuella is not null && e.DocumentoHuella == PtDocumentoReglas.Huella(filas);
+        var vale = faltas.Count == 0 && verificada is not null && verificada == PtDocumentoReglas.Huella(filas);
         var total = ss.Sum(s => s.Nodo.Peso);
         var soportes = await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == id && a.MovidoAArchivoId == null).Select(a => new { a.Id, a.Numero, a.VersionArchivo, a.Nombre }).ToListAsync(ct);
         return new PtDocumentoDto(vale ? PtDocumentoEstado.Candidato : ss.All(s => s.Lista) ? PtDocumentoEstado.ListoParaVerificar : PtDocumentoEstado.EnConstruccion,
             d.Biblioteca, e.Estado != PtEncargoEstado.Borrador, total == 0 ? 0 : (int)Math.Round(100m * ss.Where(s => s.Lista).Sum(s => s.Nodo.Peso) / total, MidpointRounding.AwayFromZero), ss, faltas,
             soportes.Where(a => d.X.Archivos.Contains($"RI-{a.Numero:00} {a.Nombre}")).GroupBy(a => a.Numero).Select(g => g.MaxBy(a => a.VersionArchivo)!).OrderBy(a => a.Numero).Select(a => (a.Id, $"RI-{a.Numero:00} {a.Nombre}")).ToList(),
-            vale ? e.DocumentoVerificadoPor : null, vale ? e.DocumentoVerificadoEn : null, d.Opciones.ApruebaQuienEscribe);
+            vale ? por : null, vale ? en : null, d.Opciones.ApruebaQuienEscribe);
     }
 
     // ============================================== Escribir ==============================================
 
     /// <summary>Cambio sobre el documento. Cada seccion lleva su propia version: dos personas pueden trabajar secciones distintas a la vez.</summary>
-    private async Task<PtResult> EnDocumentoAsync(Guid id, PtRol[] roles, string quien, Func<Doc, List<PtDocumentoSeccion>, PtYoDto, Cambio> aplicar, CancellationToken ct, Action<PtEncargo, PtYoDto>? alGuardar = null)
+    private async Task<PtResult> EnDocumentoAsync(Guid id, PtRol[] roles, string quien, Func<Doc, IReadOnlyList<PtDocumentoSeccion>, PtYoDto, Cambio> aplicar, CancellationToken ct, Action<PtEncargo, PtYoDto>? alGuardar = null, bool maestro = false)
     {
         var yo = await YoAsync(ct);
         if (!Puede(yo, roles)) { return PtResult.Mal($"{quien}. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}"); }
-        if (await DocAsync(id, ct) is not { } d) { return PtResult.Mal("Encargo no encontrado."); }
+        if (await DocAsync(id, maestro, ct) is not { } d) { return PtResult.Mal("Encargo no encontrado."); }
         if (d.X.E.Estado == PtEncargoEstado.Borrador) { return PtResult.Mal("Active el encargo antes de escribir el documento"); }
-        if (!d.Aplica) { return PtResult.Mal("Este encargo no est\u00e1 obligado a informe local"); }
-        var filas = await db.PtDocumentoSecciones.Where(s => s.EncargoId == id).ToListAsync(ct);
+        if (!d.Aplica) { return PtResult.Mal($"Este encargo no est\u00e1 obligado a {d.Nombre}"); }
+        var filas = d.Suyas(await db.PtDocumentoSecciones.Where(s => s.EncargoId == id).ToListAsync(ct));
         return await EditarAsync(id, d.X.E.Version, roles, quien, false, (_, _) => aplicar(d, filas, yo), ct, alGuardar, matriz: false);
     }
 
@@ -259,7 +278,7 @@ public sealed partial class PtEncargosService
             var s = filas.FirstOrDefault(x => x.Codigo == codigo);
             if ((s?.Numero ?? 0) != version) { return Cambio.Mal(OtroGuardo + (s is null ? "" : $". Guard\u00f3 {s.Por}")); }
             return s is null ? Cambio.Mal("Primero redacte la secci\u00f3n") : aplicar(d, n, s, yo);
-        }, ct);
+        }, ct, maestro: PtMaestro.Es(codigo));
 
     private void Escribir(PtDocumentoSeccion s, PtSeccionEstado estado, string texto, string accion, PtYoDto yo, bool escribe = true)
     {
@@ -273,7 +292,7 @@ public sealed partial class PtEncargosService
     private const string Redactan = "Solo el documentador o el gerente escriben el documento";
     private static readonly PtRol[] ApruebanSeccion = [PtRol.Documentador, PtRol.Gerente, PtRol.Socio];
 
-    public Task<PtResult> RedactarAsync(Guid id, string? codigo, long version, CancellationToken ct = default)
+    public Task<PtResult> RedactarAsync(Guid id, string? codigo, long version, CancellationToken ct = default, bool maestro = false)
         => EnDocumentoAsync(id, Captura, Redactan, (d, filas, yo) =>
         {
             var (hechas, sin) = (new List<string>(), new List<string>());
@@ -296,9 +315,9 @@ public sealed partial class PtEncargosService
                 Escribir(s, PtSeccionEstado.Borrador, PtDocumentoReglas.Redactar(x.Nodo, d.Datos), x.Desactualizada ? "Redactada de nuevo desde la plantilla" : "Redactada desde la plantilla", yo);
                 hechas.Add(x.Nodo.Codigo);
             }
-            if (hechas.Count > 0) { return Cambio.Con($"Documento: borrador autom\u00e1tico de {string.Join(", ", hechas)} con la biblioteca v{d.Biblioteca}" + (sin.Count > 0 ? $". Sin insumos (RN-PT-85): {string.Join(", ", sin)}" : "")); }
+            if (hechas.Count > 0) { return Cambio.Con($"Documento: borrador autom\u00e1tico de {string.Join(", ", hechas)}{(d.Maestro ? " del informe maestro" : $" con la biblioteca v{d.Biblioteca}")}" + (sin.Count > 0 ? $". Sin insumos (RN-PT-85): {string.Join(", ", sin)}" : "")); }
             return codigo is not null ? Cambio.Mal(SinSeccion) : Cambio.Mal(sin.Count > 0 ? $"Ninguna secci\u00f3n se pudo redactar: les faltan insumos a {string.Join(", ", sin)} (RN-PT-85)" : "No quedan secciones pendientes");
-        }, ct);
+        }, ct, maestro: maestro || (codigo is not null && PtMaestro.Es(codigo)));
 
     public Task<PtResult> EditarSeccionAsync(Guid id, string codigo, long version, string? texto, CancellationToken ct = default)
         => EnSeccionAsync(id, codigo, version, Captura, Redactan, (d, n, s, yo) =>
@@ -345,13 +364,14 @@ public sealed partial class PtEncargosService
             if (x.Desactualizada) { return Cambio.Mal($"La secci\u00f3n {codigo} no se aprueba (RN-PT-81): cambi\u00f3 {string.Join("; ", x.Cambios)}"); }
             if (x.Faltan.Select(i => i.Texto).ToList() is { Count: > 0 } f) { return Cambio.Mal($"La secci\u00f3n {codigo} no se aprueba (RN-PT-85): {string.Join("; ", f)}"); }
             if (x.Marcas.Count > 0) { return Cambio.Mal($"La secci\u00f3n {codigo} no se aprueba (RN-PT-82): tiene {x.Marcas.Count} marca(s) de validaci\u00f3n sin resolver"); }
+            if (d.Maestro && PtMaestro.SinMotivo(s.Texto)) { return Cambio.Mal($"La secci\u00f3n {codigo} no se aprueba (RN-PT-90): diga por qu\u00e9 no aplica"); }
             if (x.Residuos.Count > 0) { return Cambio.Mal($"La secci\u00f3n {codigo} no se aprueba (RN-PT-88): tiene {x.Residuos.Count} residuo(s)"); }
             if (!d.Opciones.ApruebaQuienEscribe && s.EscritaPorUserId == yo.UserId) { return Cambio.Mal($"Usted escribi\u00f3 la secci\u00f3n {codigo}: la aprueba otra persona, seg\u00fan los par\u00e1metros del AG {d.X.E.AnioGravable}"); }
             Escribir(s, PtSeccionEstado.Aprobada, s.Texto, "Aprobada", yo, escribe: false);
             return Cambio.Con($"Documento: secci\u00f3n {codigo} aprobada");
         }, ct);
 
-    public Task<PtResult> QuitarResiduosAsync(Guid id, CancellationToken ct = default)
+    public Task<PtResult> QuitarResiduosAsync(Guid id, CancellationToken ct = default, bool maestro = false)
         => EnDocumentoAsync(id, Captura, Redactan, (d, filas, yo) =>
         {
             var tocadas = new List<string>();
@@ -361,17 +381,17 @@ public sealed partial class PtEncargosService
                 tocadas.Add(s.Codigo);
             }
             return tocadas.Count == 0 ? Cambio.Nada : Cambio.Con($"Documento: residuos retirados en {string.Join(", ", tocadas)} (RN-PT-88)");
-        }, ct);
+        }, ct, maestro: maestro);
 
-    public async Task<PtResult> VerificarDocumentoAsync(Guid id, CancellationToken ct = default)
+    public async Task<PtResult> VerificarDocumentoAsync(Guid id, CancellationToken ct = default, bool maestro = false)
     {
         string? mal = null, diferencias = null;
         var abiertos = await db.PtHallazgos.AsNoTracking().Where(h => h.EncargoId == id && h.Estado != PtHallazgoEstado.Cerrado && h.Estado != PtHallazgoEstado.Aceptado).ToListAsync(ct);
         var r = await EnDocumentoAsync(id, [PtRol.Documentador, PtRol.Gerente, PtRol.Calidad], "Verifican el documento el documentador, el gerente o calidad", (d, filas, _) =>
         {
             var faltas = Faltas(d, Secciones(d, filas));
-            if (faltas.Count == 0) { return Cambio.Con("Verificaci\u00f3n cruzada sin diferencias: cotejo con la declaraci\u00f3n, marcas y residuos en cero. El documento queda en Candidato (RN-PT-86)"); }
-            mal = $"El documento no pasa a Candidato. {string.Join(". ", faltas.Take(4))}{(faltas.Count > 4 ? $". Y {faltas.Count - 4} m\u00e1s" : "")}";
+            if (faltas.Count == 0) { return Cambio.Con(d.Maestro ? "Informe maestro verificado: cinco secciones aprobadas, sin marcas ni residuos. Queda en Candidato (RN-PT-86)" : "Verificaci\u00f3n cruzada sin diferencias: cotejo con la declaraci\u00f3n, marcas y residuos en cero. El documento queda en Candidato (RN-PT-86)"); }
+            mal = $"El {d.Nombre} no pasa a Candidato. {string.Join(". ", faltas.Take(4))}{(faltas.Count > 4 ? $". Y {faltas.Count - 4} m\u00e1s" : "")}";
             if (faltas.Any(f => f.Contains("RN-PT-87", StringComparison.Ordinal))) { diferencias = string.Join("; ", faltas); }
             // Solo deja rastro un cotejo con diferencias: lo demas es trabajo pendiente que ya se ve en pantalla. Sin nombres de otros clientes.
             return faltas.Any(f => f.Contains("RN-PT-87", StringComparison.Ordinal)) ? Cambio.Con($"Verificaci\u00f3n cruzada con diferencias: {string.Join("; ", faltas)}"[..Math.Min(900, $"Verificaci\u00f3n cruzada con diferencias: {string.Join("; ", faltas)}".Length)]) : Cambio.Mal(mal);
@@ -379,18 +399,22 @@ public sealed partial class PtEncargosService
         {
             if (diferencias is not null) { AbrirCotejo(e, abiertos, diferencias); }
             if (mal is not null) { return; }
-            (e.DocumentoHuella, e.DocumentoVerificadoPor, e.DocumentoVerificadoEn) = (PtDocumentoReglas.Huella(db.PtDocumentoSecciones.Local.Where(s => s.EncargoId == id)), yo.Nombre, reloj.Ahora());
-        });
+            var huella = PtDocumentoReglas.Huella(db.PtDocumentoSecciones.Local.Where(s => s.EncargoId == id && PtMaestro.Es(s.Codigo) == maestro));
+            if (maestro) { (e.MaestroHuella, e.MaestroVerificadoPor, e.MaestroVerificadoEn) = (huella, yo.Nombre, reloj.Ahora()); }
+            else { (e.DocumentoHuella, e.DocumentoVerificadoPor, e.DocumentoVerificadoEn) = (huella, yo.Nombre, reloj.Ahora()); }
+        }, maestro);
         return mal is null ? r : PtResult.Mal(mal);
     }
 
-    public async Task<FileStorageStream?> DocumentoWordAsync(Guid id, CancellationToken ct = default)
+    public async Task<FileStorageStream?> DocumentoWordAsync(Guid id, CancellationToken ct = default, bool maestro = false)
     {
-        if ((await YoAsync(ct)).Rol is null || await DocAsync(id, ct) is not { Aplica: true } d) { return null; }
+        if ((await YoAsync(ct)).Rol is null || await DocAsync(id, maestro, ct) is not { Aplica: true } d) { return null; }
         var ss = Secciones(d, await db.PtDocumentoSecciones.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct));
         if (ss.All(s => s.Texto.Length == 0)) { return null; }
-        var bytes = PtDocumentoWord.Crear("Informe local de precios de transferencia", $"{d.X.Cliente} \u00b7 NIT {PtEncargoTextos.NitConDv(d.X.Nit)} \u00b7 A\u00f1o gravable {d.X.E.AnioGravable} \u00b7 {d.X.E.Codigo}",
+        var bytes = PtDocumentoWord.Crear(Titulo(d), $"{d.X.Cliente} \u00b7 NIT {PtEncargoTextos.NitConDv(d.X.Nit)} \u00b7 A\u00f1o gravable {d.X.E.AnioGravable} \u00b7 {d.X.E.Codigo}",
             ss.Select(s => (s.Nodo.Titulo, s.Texto.Length == 0 ? "Secci\u00f3n sin redactar" : s.Desactualizada ? "Desactualizada" : s.Lista ? "" : s.Estado == PtSeccionEstado.Borrador ? "Borrador autom\u00e1tico sin aceptar" : "En revisi\u00f3n", s.Texto)), "BORRADOR");
-        return new FileStorageStream(new MemoryStream(bytes), PtDocumentoWord.Tipo, $"Informe local {d.X.E.Codigo} BORRADOR.docx", bytes.Length);
+        return new FileStorageStream(new MemoryStream(bytes), PtDocumentoWord.Tipo, $"{(d.Maestro ? "Informe maestro" : "Informe local")} {d.X.E.Codigo} BORRADOR.docx", bytes.Length);
     }
+
+    private static string Titulo(Doc d) => d.Maestro ? "Informe maestro del grupo" : "Informe local de precios de transferencia";
 }

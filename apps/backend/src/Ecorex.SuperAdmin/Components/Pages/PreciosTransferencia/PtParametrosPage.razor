@@ -155,6 +155,11 @@
                         @Cierre(a, "conservar", "A\u00f1os que se conserva el expediente", a.Emision.Anios, n => a.Emision with { Anios = n })
                         <div class="fld" style="margin-top:8px"><label for="par-ultima-@ag">&iquest;Cerrar exige que los acuses sean de la &uacute;ltima versi&oacute;n publicada?</label><select class="in" id="par-ultima-@ag" disabled="@(!ed || _busy)" value="@(a.Emision.CierreUltima ? "1" : "0")" @key="@($"cult{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesEmisionAsync(ag, v, a.Emision with { CierreUltima = (string?)e.Value == "1" })))">
                             <option value="0">No (inicial)</option><option value="1">S&iacute;</option></select></div>
+                        <div class="sec-h" style="margin-top:10px"><h5>Correcci&oacute;n, requerimiento y sanciones (por validar)</h5></div>
+                        @Despues(a, "correccion", "A\u00f1os para corregir, desde el vencimiento", a.Despues.AniosCorreccion, n => a.Despues with { AniosCorreccion = (int)n })
+                        @Despues(a, "requerimiento", "Meses para responder un requerimiento, desde su notificaci\u00f3n", a.Despues.MesesRequerimiento, n => a.Despues with { MesesRequerimiento = (int)n })
+                        @Despues(a, "reduccion", "Reducci\u00f3n de la sanci\u00f3n al subsanar a tiempo, en %", a.Despues.Reduccion, n => a.Despues with { Reduccion = n })
+                        @Despues(a, "topemenor", "Operaciones del a\u00f1o, en UVT, bajo las que rige el tope menor por omisi\u00f3n", a.Despues.UmbralMenor, n => a.Despues with { UmbralMenor = n })
                         <div class="src-box">La regla del art. 118-1 y su relaci&oacute;n siguen el mismo camino que las de sujeci&oacute;n: un encargo activado conserva las suyas hasta que el gerente o el socio aplique las del a&ntilde;o, y un F4 ya aceptado no se reabre. La de mover archivos rige al guardarla; entre a&ntilde;os con opci&oacute;n distinta manda la m&aacute;s estricta.</div>
                     </div>
 
@@ -329,6 +334,9 @@
 @code {
     private RenderFragment Cierre(PtAnioDto a, string id, string etiqueta, int valor, Func<int, PtOpcionesEmision> con) =>
         @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><input class="in num" type="number" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || _busy)" value="@valor" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesEmisionAsync(a.AnioGravable, v, con(int.TryParse((string?)e.Value, out var n) ? n : 0))))" /></div>;
+
+    private RenderFragment Despues(PtAnioDto a, string id, string etiqueta, decimal valor, Func<decimal, PtOpcionesDespues> con) =>
+        @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><input class="in num" type="number" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || _busy)" value="@valor.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesDespuesAsync(a.AnioGravable, v, con(decimal.TryParse((string?)e.Value, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var n) && n < 1_000_000_000 ? n : 0))))" /></div>;
 
     private RenderFragment Opcion(PtAnioDto a, string id, string etiqueta, bool valor, string si, string no, Func<bool, PtOpcionesAnalisis> con) =>
         @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><select class="in" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || _busy)" value="@(valor ? "1" : "0")" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesAnalisisAsync(a.AnioGravable, v, con((string?)e.Value == "1"))))"><option value="1">@si</option><option value="0">@no</option></select></div>;

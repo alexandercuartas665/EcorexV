@@ -26,6 +26,8 @@ public interface IPtDisparador
     Task<PtDisparo> DispararAsync(Guid programacionId, PtYoDto quien, CancellationToken ct = default);
     /// <summary>Dispara lo que ya llego a su fecha en estos encargos.</summary>
     Task<PtRevision> DispararVencidasAsync(IReadOnlyCollection<Guid> encargos, PtYoDto quien, CancellationToken ct = default);
+    /// <summary>Cierra la tarea de una obligacion que ya no se trabaja; con ella se cancela su flujo. Devuelve el error, o null.</summary>
+    Task<string?> CerrarTareaAsync(Guid tareaId, string motivo, PtYoDto quien, CancellationToken ct = default);
     /// <summary>Proceso diario de la empresa: disparos, recordatorios, RUT e IFE y fecha limite vencida.</summary>
     Task<PtRevision> RevisarAsync(CancellationToken ct = default);
 }
@@ -46,6 +48,27 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
     private sealed record Vencida(Guid Id, string Codigo, PtEncargoEstado Estado, PtObligacion Obligacion, DateOnly Dispara);
 
     public Task<PtDisparo> DispararAsync(Guid programacionId, PtYoDto quien, CancellationToken ct = default) => CrearAsync(programacionId, quien, null, ct);
+
+    public async Task<string?> CerrarTareaAsync(Guid tareaId, string motivo, PtYoDto quien, CancellationToken ct = default)
+    {
+        try
+        {
+            for (var i = 0; i < 4; i++)
+            {
+                db.SoltarRastreo();
+                if (await db.TaskItems.AsNoTracking().Where(t => t.Id == tareaId).Select(t => (TaskItemStatus?)t.Status).FirstOrDefaultAsync(ct) is not TaskItemStatus s || s == TaskItemStatus.Closed) { return null; }
+                var sigue = s switch { TaskItemStatus.Pending or TaskItemStatus.Suspended => TaskItemStatus.InProgress, TaskItemStatus.Done => TaskItemStatus.Closed, _ => TaskItemStatus.Done };
+                var r = await tareas.ChangeStatusAsync(tareaId, sigue, motivo, quien.UserId, quien.Nombre, ct);
+                if (!r.IsOk) { return r.Error ?? "no se pudo cerrar"; }
+            }
+            return null;
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            log.LogError(ex, "PT: no se pudo cerrar la tarea {Tarea}.", tareaId);
+            return "ci\u00e9rrela en el tablero";
+        }
+    }
 
     public Task<PtRevision> DispararVencidasAsync(IReadOnlyCollection<Guid> encargos, PtYoDto quien, CancellationToken ct = default) => VencidasAsync(encargos, quien, false, ct);
 
@@ -152,7 +175,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
         var titulo = $"{d.Codigo} \u00b7 {PtObligaciones.Nombre(d.Obligacion)} \u00b7 {d.Cliente}";
         var prefijo = $"{d.Codigo} \u00b7 {PtObligaciones.Nombre(d.Obligacion)} \u00b7 ";
         // Si un proceso anterior se corto justo despues de crear la tarea, se enlaza esa en vez de crear otra.
-        var tarea = await db.TaskItems.AsNoTracking().Where(t => t.SubcategoriaId == sub && t.Title.StartsWith(prefijo)).Select(t => new { t.Id, t.Number }).FirstOrDefaultAsync(ct);
+        var tarea = await db.TaskItems.AsNoTracking().Where(t => t.SubcategoriaId == sub && t.Title.StartsWith(prefijo) && t.Status != TaskItemStatus.Closed).Select(t => new { t.Id, t.Number }).FirstOrDefaultAsync(ct);
         var (tareaId, numero) = (tarea?.Id, tarea?.Number);
         if (tareaId is null)
         {

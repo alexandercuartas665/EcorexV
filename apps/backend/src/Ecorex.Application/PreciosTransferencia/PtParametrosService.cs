@@ -52,6 +52,7 @@ public interface IPtParametrosService
     Task<PtResult> GuardarOpcionesDocumentoAsync(int ag, long version, PtOpcionesDocumento opciones, CancellationToken ct = default);
     /// <summary>Cierre, archivo y conservacion del expediente.</summary>
     Task<PtResult> GuardarOpcionesEmisionAsync(int ag, long version, PtOpcionesEmision opciones, CancellationToken ct = default);
+    Task<PtResult> GuardarOpcionesDespuesAsync(int ag, long version, PtOpcionesDespues opciones, CancellationToken ct = default);
     Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
     Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
@@ -146,7 +147,7 @@ public sealed class PtParametrosService : IPtParametrosService
             PtCatalogo.Bloques.Select(b => new PtFuenteDto(b.Key, b.Value, fuentes.GetValueOrDefault(b.Key)?.Fuente ?? string.Empty, fuentes.GetValueOrDefault(b.Key)?.ConsultadaEl)).ToList(),
             festivos.Order().ToList(),
             p.Jurisdicciones.Select(j => j.Nombre).Order(StringComparer.InvariantCultureIgnoreCase).ToList(),
-            p.Tarifas.ToDictionary(t => t.Clave, t => t.Valor), p.TarifasSinFuente, p.Recordatorios,
+            PtCatalogo.TarifasDe(p), p.TarifasSinFuente, p.Recordatorios,
             log.FirstOrDefault(c => c.EsEdicion && c.Ciclo == p.Ciclo)?.UserNombre, p.AprobadoPor, p.AprobadoEn,
             log.Select(c => new PtCambioDto(c.Texto, c.UserNombre, c.Fecha)).ToList(),
             reap is null ? null : new PtReaperturaDto(reap.Estado, reap.Motivo, reap.FuenteCambio, reap.PedidaPor, reap.PedidaEn, reap.ImpactoVistoEn),
@@ -161,6 +162,7 @@ public sealed class PtParametrosService : IPtParametrosService
             Analisis = PtOpcionesAnalisis.De(p),
             Documento = PtOpcionesDocumento.De(p),
             Emision = PtOpcionesEmision.De(p),
+            Despues = PtOpcionesDespues.De(p),
         };
     }
 
@@ -188,7 +190,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -234,11 +236,12 @@ public sealed class PtParametrosService : IPtParametrosService
         => EditarAsync(ag, version, p =>
         {
             var fila = p.Tarifas.FirstOrDefault(t => t.Clave == clave);
-            if (fila is null || !PtCatalogo.Tarifas.TryGetValue(clave, out var def)) { return Cambio.Mal("Tarifa desconocida."); }
+            if (!PtCatalogo.Tarifas.TryGetValue(clave, out var def)) { return Cambio.Mal("Tarifa desconocida."); }
             var ok = PtCatalogo.EsPorcentaje(clave) ? PtCatalogo.TryPorcentaje(valor, out var n) && n <= 100 : PtCatalogo.TryCifra(valor, out n);
             if (!ok || n <= 0) { return Cambio.Mal($"Valor inv\u00e1lido para {def.Nombre}: debe ser un n\u00famero mayor que cero"); }
-            if (fila.Valor == n) { return Cambio.Nada; }
-            var a = fila.Valor;
+            var a = fila?.Valor ?? def.Base;
+            if (a == n) { return Cambio.Nada; }
+            if (fila is null) { _db.PtParametroTarifas.Add(fila = new PtParametroTarifa { TenantId = p.TenantId, ParametroAnioId = p.Id, Clave = clave }); }
             fila.Valor = n;
             p.TarifasSinFuente = true;
             return Cambio.Con($"Tarifa {def.Nombre}: {PtCatalogo.Numero(a)} -> {PtCatalogo.Numero(n)}");
@@ -372,6 +375,24 @@ public sealed class PtParametrosService : IPtParametrosService
             if (antes.Anios != opciones.Anios) { cambios.Add($"A\u00f1os de conservaci\u00f3n del expediente: {antes.Anios} -> {opciones.Anios}"); }
             if (antes.CierreUltima != opciones.CierreUltima) { cambios.Add($"Cerrar exige los acuses de la \u00faltima versi\u00f3n: {(antes.CierreUltima ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
             (p.DiasParaArchivar, p.AniosConservacion, p.CierreExigeUltima) = (opciones.DiasArchivo, opciones.Anios, opciones.CierreUltima);
+            return Cambio.Con(string.Join("; ", cambios));
+        }, ct);
+
+    public Task<PtResult> GuardarOpcionesDespuesAsync(int ag, long version, PtOpcionesDespues opciones, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if (opciones.AniosCorreccion is < 1 or > 10) { return Cambio.Mal("El plazo para corregir va de 1 a 10 a\u00f1os"); }
+            if (opciones.MesesRequerimiento is < 1 or > 12) { return Cambio.Mal("El plazo para responder un requerimiento va de 1 a 12 meses"); }
+            if (opciones.Reduccion is < 0 or > 100) { return Cambio.Mal("La reducci\u00f3n va de 0 a 100 %"); }
+            if (opciones.UmbralMenor is < 0 or > 10_000_000) { return Cambio.Mal("El umbral va de 0 a 10.000.000 de UVT"); }
+            var antes = PtOpcionesDespues.De(p);
+            if (antes == opciones) { return Cambio.Nada; }
+            var cambios = new List<string>();
+            if (antes.AniosCorreccion != opciones.AniosCorreccion) { cambios.Add($"A\u00f1os para corregir lo presentado: {antes.AniosCorreccion} -> {opciones.AniosCorreccion}"); }
+            if (antes.MesesRequerimiento != opciones.MesesRequerimiento) { cambios.Add($"Meses para responder un requerimiento: {antes.MesesRequerimiento} -> {opciones.MesesRequerimiento}"); }
+            if (antes.Reduccion != opciones.Reduccion) { cambios.Add($"Reducci\u00f3n de la sanci\u00f3n al subsanar (%): {PtCatalogo.Numero(antes.Reduccion)} -> {PtCatalogo.Numero(opciones.Reduccion)}"); }
+            if (antes.UmbralMenor != opciones.UmbralMenor) { cambios.Add($"Operaciones bajo las que rige el tope menor por omisi\u00f3n (UVT): {PtCatalogo.Numero(antes.UmbralMenor)} -> {PtCatalogo.Numero(opciones.UmbralMenor)}"); }
+            (p.AniosCorreccion, p.MesesRequerimiento, p.ReduccionSancion, p.UmbralTopeMenor) = (opciones.AniosCorreccion, opciones.MesesRequerimiento, opciones.Reduccion, opciones.UmbralMenor);
             return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 
@@ -533,10 +554,10 @@ public sealed class PtParametrosService : IPtParametrosService
         {
             var r = PtSujecion.Calcular(PtRecalculo.Cifras(e), reglas.TopesDe(e));
             var hoy = e.Obligaciones.Where(o => o.Exigida).Select(o => o.Obligacion).ToHashSet();
-            var luego = PtObligaciones.Todas.Where(o => r.De(o).Aplica).ToHashSet();
+            var luego = PtObligaciones.Todas.Where(o => r.De(o).Aplica && !PtRecalculo.Fuera(e, o)).ToHashSet();
             return new PtImpactoItemDto($"{e.Codigo} \u00b7 {nombres[e.ClienteId]}", Terminado(e),
                 luego.Except(hoy).Order().Select(PtObligaciones.Corto).ToList(), hoy.Except(luego).Order().Select(PtObligaciones.Corto).ToList(),
-                e.Obligaciones.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, reglas.Vence(PtObligacion.DI, e.Cliente!.Nit, false))
+                e.Obligaciones.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, PtRecalculo.Vence(e, reglas, PtObligacion.DI, e.Cliente!.Nit, false))
             { PorAplicar = PtRecalculo.OpcionPorAplicar(e, reglas) };
         }).ToList();
     }

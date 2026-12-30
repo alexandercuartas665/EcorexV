@@ -68,10 +68,19 @@ public static partial class PtCatalogo
         new("B1", "DI extempor\u00e1nea, m\u00e1s de 5 d\u00edas (por mes)", "b1Larga", "b1LargaTope", "b1LargaTotal"),
         new("A1", "Documentaci\u00f3n extempor\u00e1nea, hasta 5 d\u00edas h\u00e1biles", "a1Corta", "a1CortaTope", null),
         new("A1", "Documentaci\u00f3n extempor\u00e1nea, m\u00e1s de 5 d\u00edas (por mes)", "a1Larga", "a1LargaTope", "a1LargaTotal"),
+        new("B2", "DI con inconsistencias o corregida", "b2", "b2Tope", null),
         new("B3", "Omisi\u00f3n de informaci\u00f3n (operaciones bajo el tope)", "b3", "b3TopeMenor", null),
         new("B3", "Omisi\u00f3n de informaci\u00f3n (operaciones sobre el tope)", null, "b3TopeMayor", null),
         new("B3", "Omisi\u00f3n de informaci\u00f3n con JNC", "b3Jnc", "b3TopeJnc", null),
         new("B5", "No presentar la DI (tras emplazamiento)", "b5", "b5Tope", null),
+        new("A2", "Documentaci\u00f3n con inconsistencias", "a2", "a2Tope", null),
+        new("A3", "No presentar la documentaci\u00f3n", "a3", "a3Tope", null),
+        new("A3", "No presentar la documentaci\u00f3n, con JNC", "a3Jnc", "a3JncTope", null),
+        new("A4", "Documentaci\u00f3n que omite operaciones (bajo el tope)", "a4", "a4TopeMenor", null),
+        new("A4", "Documentaci\u00f3n que omite operaciones (sobre el tope)", null, "a4TopeMayor", null),
+        new("A5", "Documentaci\u00f3n que omite operaciones con JNC", "a4Jnc", "a4JncTope", null),
+        new("A7", "Corregir la documentaci\u00f3n antes de requerimiento", "a7", "a7Tope", null),
+        new("A7", "Corregir la documentaci\u00f3n despu\u00e9s de requerimiento", "a7Post", "a7PostTope", null),
     ];
 
     /// <summary>Clave -> (nombre para la bitacora, valor base). Las que contienen "Tope" o "Total" van en UVT; las demas en %.</summary>
@@ -94,7 +103,31 @@ public static partial class PtCatalogo
         ["b3TopeJnc"] = ("B3 tope JNC (UVT)", 6000m),
         ["b5"] = ("B5 (%)", 4m),
         ["b5Tope"] = ("B5 tope (UVT)", 20000m),
+        ["b2"] = ("B2 (%)", 0.6m),
+        ["b2Tope"] = ("B2 tope (UVT)", 2280m),
+        ["a2"] = ("A2 (%)", 1m),
+        ["a2Tope"] = ("A2 tope (UVT)", 5000m),
+        ["a3"] = ("A3 (%)", 4m),
+        ["a3Tope"] = ("A3 tope (UVT)", 25000m),
+        ["a3Jnc"] = ("A3 con JNC (%)", 6m),
+        ["a3JncTope"] = ("A3 tope JNC (UVT)", 30000m),
+        ["a4"] = ("A4 (%)", 2m),
+        ["a4TopeMenor"] = ("A4 tope bajo (UVT)", 1400m),
+        ["a4TopeMayor"] = ("A4 tope alto (UVT)", 5000m),
+        ["a4Jnc"] = ("A5 con JNC (%)", 4m),
+        ["a4JncTope"] = ("A5 tope JNC (UVT)", 10000m),
+        ["a7"] = ("A7 antes de requerimiento (%)", 1m),
+        ["a7Tope"] = ("A7 antes de requerimiento (tope UVT)", 5000m),
+        ["a7Post"] = ("A7 despu\u00e9s de requerimiento (%)", 4m),
+        ["a7PostTope"] = ("A7 despu\u00e9s de requerimiento (tope UVT)", 20000m),
     };
+
+    /// <summary>Tarifas de un ano. Una conducta agregada despues de crear el ano vale lo inicial hasta que alguien la cambie.</summary>
+    public static IReadOnlyDictionary<string, decimal> TarifasDe(PtParametroAnio p)
+    {
+        var suyas = p.Tarifas.ToDictionary(t => t.Clave, t => t.Valor);
+        return Tarifas.ToDictionary(t => t.Key, t => suyas.GetValueOrDefault(t.Key, t.Value.Base));
+    }
 
     public static bool EsPorcentaje(string claveTarifa)
         => !claveTarifa.Contains("Tope", StringComparison.Ordinal) && !claveTarifa.EndsWith("Total", StringComparison.Ordinal);

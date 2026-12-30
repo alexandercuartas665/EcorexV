@@ -47,6 +47,21 @@ public sealed class PtInsumos
     /// <summary>Decisiones de C-ARR, de la primera a la ultima.</summary>
     public required List<PtCompuertaEvento> Arr { get; init; }
 
+    /// <summary>Decisiones de C-AM, de la primera a la ultima.</summary>
+    public IReadOnlyList<PtCompuertaEvento> Am { get; init; } = [];
+    public bool AmAprobada => Am.Count > 0 && Am[^1].Accion == PtCompuertaAccion.Aprobada;
+
+    /// <summary>Lo que falta para que el socio apruebe C-AM: el F6 y la propiedad del grupo (RN-PT-33).</summary>
+    public IReadOnlyList<string> FaltasAm(PtEncargo e)
+    {
+        var r = new List<string>();
+        if (De(PtForm.F6) is { Aplica: true } f && f.Estado != PtFormEstado.Aceptado) { r.Add("el F6 (grupo) est\u00e1 sin aceptar"); }
+        if (string.IsNullOrWhiteSpace(e.Matriz)) { r.Add("falta la matriz \u00faltima del grupo (RN-PT-33)"); }
+        if (string.IsNullOrWhiteSpace(e.MatrizDirecta)) { r.Add("falta la matriz directa (RN-PT-33)"); }
+        if (e.MatrizSoporteId is null) { r.Add("falta el soporte de la propiedad (RN-PT-33)"); }
+        return r;
+    }
+
     public PtFormVivo De(PtForm k) => Formularios[(int)k - 1];
     public IEnumerable<PtFormVivo> Aplican => Formularios.Where(f => f.Aplica);
     public IReadOnlyList<PtFormVivo> SinAceptar => Aplican.Where(f => f.Estado != PtFormEstado.Aceptado).ToList();
@@ -110,11 +125,13 @@ public sealed class PtInsumos
             if (f.Fila is not null) { f.BrechasFila.AddRange(brechas[f.Fila.Id]); }
             return f;
         }).ToList();
+        var eventos = await db.PtCompuertaEventos.AsNoTracking().Where(v => v.EncargoId == encargoId && (v.Compuerta == PtCompuerta.ARR || v.Compuerta == PtCompuerta.AM)).OrderBy(v => v.Orden).ToListAsync(ct);
         return new PtInsumos
         {
             Contexto = x0,
             Formularios = formularios,
-            Arr = await db.PtCompuertaEventos.AsNoTracking().Where(v => v.EncargoId == encargoId && v.Compuerta == PtCompuerta.ARR).OrderBy(v => v.Orden).ToListAsync(ct),
+            Arr = eventos.Where(v => v.Compuerta == PtCompuerta.ARR).ToList(),
+            Am = eventos.Where(v => v.Compuerta == PtCompuerta.AM).ToList(),
         };
     }
 }

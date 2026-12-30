@@ -26,7 +26,8 @@ public sealed record PtPortalEncargoDto(PtInsumosDto Insumos, PtAccesoRol Rol, D
     public IReadOnlyList<PtObligacionAcuseDto> Acuses { get; init; } = [];
     public bool CargaAcuses { get; init; }
     public bool Presentado => Obligaciones.Count > 0 && Obligaciones.All(o => o.Lista);
-    public string Titulo => $"A\u00f1o gravable {Insumos.AnioGravable}";
+    public PtDerivado? Derivado { get; init; }
+    public string Titulo => $"A\u00f1o gravable {Insumos.AnioGravable}{(Derivado switch { PtDerivado.Correccion => ", correcci\u00f3n", PtDerivado.Requerimiento => ", respuesta a un requerimiento", _ => "" })}";
     /// <summary>La primera obligacion sin presentar.</summary>
     public PtPortalObligacionDto? Proxima => Obligaciones.Where(o => !o.Lista).MinBy(o => o.Vence);
 }

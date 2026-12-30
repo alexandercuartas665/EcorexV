@@ -21,8 +21,10 @@ public static class PreciosTransferenciaEndpoints
         // Fuera de /pt-portal: es de la firma y el invitado externo no lo alcanza. El servicio exige ademas un rol del modulo.
         app.MapGet("/precios-transferencia/paquete/{id:guid}", async (Guid id, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
             => Entregar(http, await encargos.PaqueteArchivoAsync(id, ct))).RequireAuthorization("TenantMember");
-        app.MapGet("/precios-transferencia/documento/{id:guid}", async (Guid id, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
-            => Entregar(http, await encargos.DocumentoWordAsync(id, ct))).RequireAuthorization("TenantMember");
+        app.MapGet("/precios-transferencia/documento/{id:guid}", async (Guid id, bool? maestro, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
+            => Entregar(http, await encargos.DocumentoWordAsync(id, ct, maestro == true))).RequireAuthorization("TenantMember");
+        app.MapGet("/precios-transferencia/pais-por-pais/{id:guid}", async (Guid id, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
+            => Entregar(http, await encargos.CbcExcelAsync(id, ct))).RequireAuthorization("TenantMember");
     }
 
     private static IResult Entregar(HttpContext http, FileStorageStream? f, string? siNo = null)

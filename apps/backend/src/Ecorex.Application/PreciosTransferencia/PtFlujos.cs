@@ -17,7 +17,8 @@ public interface IPtFlujos
     /// </summary>
     /// <param name="devolverArr">Motivo para regresar a C-ARR los flujos que ya la pasaron; null = solo avanzar.</param>
     /// <param name="devolverEmi">Motivo para regresar a C-EMI los flujos que ya la pasaron.</param>
-    Task<string?> GuardarYMoverAsync(Guid encargoId, Guid? actor, string? devolverArr = null, CancellationToken ct = default, string? devolverEmi = null);
+    /// <param name="devolverAm">Motivo para regresar a C-AM el flujo del informe maestro.</param>
+    Task<string?> GuardarYMoverAsync(Guid encargoId, Guid? actor, string? devolverArr = null, CancellationToken ct = default, string? devolverEmi = null, string? devolverAm = null);
 }
 
 public sealed class PtFlujos(IApplicationDbContext db, IWorkflowEngine motor) : IPtFlujos
@@ -25,10 +26,11 @@ public sealed class PtFlujos(IApplicationDbContext db, IWorkflowEngine motor) : 
     public const string Insumos = "Insumos";
     public const string CArr = "C_ARR";
     public const string CEmi = "C_EMI";
+    public const string CAm = "C_AM";
     public const string Presentar = "Presentar";
     public const string Aprobado = "Aprobado";
 
-    public async Task<string?> GuardarYMoverAsync(Guid encargoId, Guid? actor, string? devolverArr = null, CancellationToken ct = default, string? devolverEmi = null)
+    public async Task<string?> GuardarYMoverAsync(Guid encargoId, Guid? actor, string? devolverArr = null, CancellationToken ct = default, string? devolverEmi = null, string? devolverAm = null)
     {
         // Los avisos de llegada a un paso leen en otra conexion: salen despues de confirmar.
         motor.BeginDeferNotifications();
@@ -37,7 +39,7 @@ public sealed class PtFlujos(IApplicationDbContext db, IWorkflowEngine motor) : 
             await using (var tx = db.HasActiveTransaction ? null : await db.BeginTransactionAsync(ct))
             {
                 await db.SaveChangesAsync(ct);
-                if (await MoverAsync(encargoId, actor, devolverArr, devolverEmi, ct) is string error)
+                if (await MoverAsync(encargoId, actor, devolverArr, devolverEmi, devolverAm, ct) is string error)
                 {
                     if (tx is not null) { await tx.RollbackAsync(ct); }
                     motor.DiscardDeferredNotifications();
@@ -56,7 +58,7 @@ public sealed class PtFlujos(IApplicationDbContext db, IWorkflowEngine motor) : 
         return null;
     }
 
-    private async Task<string?> MoverAsync(Guid encargoId, Guid? actor, string? devolverArr, string? devolverEmi, CancellationToken ct)
+    private async Task<string?> MoverAsync(Guid encargoId, Guid? actor, string? devolverArr, string? devolverEmi, string? devolverAm, CancellationToken ct)
     {
         PtEncargoEstado[] vivos = [.. PtDisparador.EnCurso, PtEncargoEstado.Entregado];
         var estado = await db.PtEncargos.AsNoTracking().Where(e => e.Id == encargoId).Select(e => e.Estado).FirstAsync(ct);
@@ -95,12 +97,22 @@ public sealed class PtFlujos(IApplicationDbContext db, IWorkflowEngine motor) : 
                     if (t.Obligacion == PtObligacion.CBC || paso.BpmnElementId != Presentar) { break; }
                     r = await motor.RestartInstanceAsync(t.Instancia, CEmi, null, actor, devolverEmi, ct);
                 }
+                else if (devolverAm is not null)
+                {
+                    if (t.Obligacion != PtObligacion.IM || paso.BpmnElementId is Insumos or CAm) { break; }
+                    r = await motor.RestartInstanceAsync(t.Instancia, CAm, null, actor, devolverAm, ct);
+                }
                 else if (paso.BpmnElementId == Insumos && ins.Completos) { r = await motor.CompleteStepAsync(t.Instancia, paso.Id, actor, null, "Insumos del cliente completos y aceptados", null, ct); }
                 else if (paso.BpmnElementId == CArr && ins.ArrAprobada)
                 {
                     r = await RutaAsync(paso.NodeId, paso.Id, "C-ARR aprobada en la ficha del encargo");
                 }
-                else if (paso.BpmnElementId is CEmi or "C_AM" && emitida) { r = await RutaAsync(paso.NodeId, paso.Id, "C-EMI aprobada en la ficha del encargo"); }
+                else if (paso.BpmnElementId == CAm)
+                {
+                    if (!ins.AmAprobada) { break; }
+                    r = await RutaAsync(paso.NodeId, paso.Id, "C-AM aprobada en la ficha del encargo");
+                }
+                else if (paso.BpmnElementId == CEmi && emitida) { r = await RutaAsync(paso.NodeId, paso.Id, "C-EMI aprobada en la ficha del encargo"); }
                 else if (paso.BpmnElementId == Presentar)
                 {
                     if (!PtEncargoTextos.Lista(t.Estado)) { break; }

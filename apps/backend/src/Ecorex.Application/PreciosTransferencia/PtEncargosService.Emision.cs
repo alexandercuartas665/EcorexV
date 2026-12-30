@@ -62,11 +62,16 @@ public sealed partial class PtEncargosService
     private sealed record Emi(Doc D, IReadOnlyList<PtDocumentoSeccion> Secciones, IReadOnlyList<PtHallazgo> Hallazgos, IReadOnlyList<PtRevisionCalidad> Rondas, IReadOnlyList<PtPublicacion> Publicaciones,
         PtPaquete1125? Paquete, IReadOnlyList<PtEncargoObligacion> Obligaciones, IReadOnlyList<PtConsultaExterna> Consultas, IReadOnlyDictionary<string, string> Huella, IReadOnlyList<PtCompuertaEvento> Decisiones)
     {
+        /// <summary>Lo que falta del pais por pais; vacio si esta completo o no aplica.</summary>
+        public IReadOnlyList<string> FaltasCbc { get; init; } = [];
+        /// <summary>La respuesta a un requerimiento no vuelve a presentar la declaracion.</summary>
+        public bool LlevaPaquete => Aplica(PtObligacion.DI) && E.Derivado != PtDerivado.Requerimiento;
+        public bool Presenta => Obligaciones.Any(o => o is { Obligacion: PtObligacion.CBC, Presenta: true });
         public PtEncargo E => D.X.E;
         public int Siguiente => (Publicaciones.Count == 0 ? 0 : Publicaciones[^1].Numero) + (PtEncargoTextos.Terminado(E.Estado) ? 0 : 1);
         public bool Aplica(PtObligacion o) => Obligaciones.Any(x => x.Obligacion == o);
         /// <summary>La primera version solo la exige con informe local; una correccion, siempre (RN-PT-106).</summary>
-        public bool ExigeRevision => Aplica(PtObligacion.IL) || Siguiente > 1;
+        public bool ExigeRevision => Aplica(PtObligacion.IL) || Siguiente > 1 || E.Derivado is not null;
         public string HuellaRevision => PtEmisionReglas.HuellaRevision(Huella, Hallazgos);
         public bool RevisionVigente => Rondas.Count > 0 && Rondas[^1].ParaVersion == Siguiente && Rondas[^1].Huella == HuellaRevision;
         public IReadOnlyList<string> Vencio => E.EmisionHuellaJson is null ? [] : PtEmisionReglas.Cambios(PtEmisionReglas.LeerHuella(E.EmisionHuellaJson), Huella);
@@ -84,18 +89,32 @@ public sealed partial class PtEncargosService
             ["la matriz de operaciones"] = PtEmisionReglas.Sha(Pt1125.Huella(d.F.Registros()) + JsonSerializer.Serialize(e.Operaciones.OrderBy(o => o.Id).Select(o => new { o.Tipo, o.VinculadoId, o.Monto, o.Principal, o.Tasa, o.Saldo, o.Metodo, o.Pli, o.Deducible, o.Naturaleza }))),
             ["los vinculados"] = PtEmisionReglas.Sha(JsonSerializer.Serialize(e.Vinculados.OrderBy(v => v.Id).Select(v => new { v.Nombre, v.Pais, v.TipoVinculacion, v.TaxId, v.Ciudad }))),
             ["el an\u00e1lisis econ\u00f3mico"] = PtEmisionReglas.Sha(JsonSerializer.Serialize(d.F.Analisis.OrderBy(z => z.Clave, StringComparer.Ordinal).Select(z => new { z.Clave, z.R.Rango, z.R.Comparado, z.R.Confirmado, z.Analisis?.Metodo, z.Analisis?.Pli, z.Analisis?.AjusteMonto, C = z.Analisis?.Comparables.OrderBy(c => c.Id).Select(c => new { c.Nombre, c.Valor, c.Estado }) }))),
-            ["el informe local"] = d.Aplica ? PtDocumentoReglas.Huella(secciones) : "",
+            ["el informe local"] = d.Aplica ? PtDocumentoReglas.Huella(d.Suyas(secciones)) : "",
             ["los datos del cliente"] = PtEmisionReglas.Sha($"{d.X.Cliente}|{d.X.Nit}|{e.Patrimonio}|{e.Ingresos}|{e.GrupoMultinacional}|{e.Matriz}"),
             ["las obligaciones"] = string.Join(",", os.Select(o => $"{o.Obligacion}{(o.Presenta ? "+" : "")}")),
             [PtEmisionReglas.Paquete] = paquete is null ? "" : $"{paquete.Numero}:{paquete.Estado}",
             [PtEmisionReglas.Arranque] = $"{d.X.Ins.UltimoArr?.Orden}:{d.X.Ins.UltimoArr?.Accion}",
         };
+        // Estas claves solo entran cuando aplican: una aprobacion anterior a ellas sigue valiendo.
+        if (d.AplicaMaestro)
+        {
+            huella["el informe maestro"] = PtDocumentoReglas.Huella(d.DelMaestro().Suyas(secciones));
+            huella[PtEmisionReglas.Grupo] = d.X.Ins.Am.Count == 0 ? "" : $"{d.X.Ins.Am[^1].Orden}:{d.X.Ins.Am[^1].Accion}";
+        }
+        IReadOnlyList<string> faltasCbc = [];
+        if (os.FirstOrDefault(o => o.Obligacion == PtObligacion.CBC) is { } cbc)
+        {
+            var (js, es) = await CbcAsync(id, ct);
+            huella["el pa\u00eds por pa\u00eds"] = PtCbc.Huella(e, cbc.Presenta, js, es);
+            faltasCbc = PtCbc.Faltas(e, cbc.Presenta, js, es);
+        }
         return new Emi(d, secciones,
             await db.PtHallazgos.AsNoTracking().Where(h => h.EncargoId == id).OrderBy(h => h.Fecha).ThenBy(h => h.Id).ToListAsync(ct),
             await db.PtRevisionesCalidad.AsNoTracking().Where(r => r.EncargoId == id).OrderBy(r => r.Ronda).ToListAsync(ct),
             await db.PtPublicaciones.AsNoTracking().Include(p => p.Entregables).Where(p => p.EncargoId == id).OrderBy(p => p.Numero).ToListAsync(ct),
             paquete, os, await db.PtConsultasExternas.AsNoTracking().Where(c => c.EncargoId == id).ToListAsync(ct), huella,
-            await db.PtCompuertaEventos.AsNoTracking().Where(c => c.EncargoId == id && c.Compuerta == PtCompuerta.EMI).OrderBy(c => c.Orden).ToListAsync(ct));
+            await db.PtCompuertaEventos.AsNoTracking().Where(c => c.EncargoId == id && c.Compuerta == PtCompuerta.EMI).OrderBy(c => c.Orden).ToListAsync(ct))
+        { FaltasCbc = faltasCbc };
     }
 
     /// <summary>Lo que falta para emitir. Vacio: el socio puede aprobar.</summary>
@@ -108,29 +127,38 @@ public sealed partial class PtEncargosService
         if (d.F.Alertas.Count(a => a.Alta) is > 0 and var altas) { r.Add($"{altas} {(altas == 1 ? "validaci\u00f3n" : "validaciones")} de la matriz por corregir"); }
         if (e.MatrizConfirmadaEn is null) { r.Add("Falta confirmar la matriz"); }
         if (x.Consultas.Any(c => c.Estado == PtConsultaEstado.Pedida)) { r.Add("Hay una consulta externa (C-EXT) sin decidir"); }
-        if (x.Aplica(PtObligacion.DI))
+        if (x.LlevaPaquete)
         {
             if (x.Paquete is null) { r.Add("Falta generar el paquete 1125"); }
             else if (x.D.PaqueteViejo is string viejo) { r.Add(viejo); }
         }
         if (x.Aplica(PtObligacion.IL))
         {
-            var fs = Faltas(d, Secciones(d, x.Secciones));
-            if (fs.Count > 0) { r.Add($"El informe local no es Candidato (RN-PT-86): {string.Join("; ", fs.Take(3))}{(fs.Count > 3 ? $"; y {fs.Count - 3} m\u00e1s" : "")}"); }
-            else if (e.DocumentoHuella is null || e.DocumentoHuella != PtDocumentoReglas.Huella(x.Secciones)) { r.Add("Falta verificar el informe local para que quede en Candidato (RN-PT-86)"); }
+            Candidato(d, e.DocumentoHuella);
         }
-        if (x.Aplica(PtObligacion.IM)) { r.Add("El informe maestro est\u00e1 sin terminar"); }
-        if (x.Obligaciones.Any(o => o is { Obligacion: PtObligacion.CBC, Presenta: true })) { r.Add("El informe pa\u00eds por pa\u00eds est\u00e1 sin terminar"); }
+        if (x.Aplica(PtObligacion.IM))
+        {
+            if (!d.X.Ins.AmAprobada) { r.Add("Compuerta C-AM: falta la aprobaci\u00f3n del socio a los insumos del grupo"); }
+            Candidato(d.DelMaestro(), e.MaestroHuella);
+        }
+        if (x.FaltasCbc.Count > 0) { r.Add($"Pa\u00eds por pa\u00eds, falta {string.Join(", ", x.FaltasCbc.Take(4))}{(x.FaltasCbc.Count > 4 ? $" y {x.FaltasCbc.Count - 4} m\u00e1s" : "")}"); }
         if (x.Publicaciones.Count > 0 && !PtEmisionReglas.Corrige(PtEmisionReglas.LeerHuella(x.Publicaciones[^1].HuellaJson), x.Huella)) { r.Add($"No hay ninguna correcci\u00f3n frente a la versi\u00f3n {x.Publicaciones[^1].Numero} (RN-PT-106)"); }
         if (x.ExigeRevision && !x.RevisionVigente) { r.Add(x.Rondas.Any(q => q.ParaVersion == x.Siguiente) ? "La revisi\u00f3n de calidad perdi\u00f3 efecto: hubo cambios despu\u00e9s de la \u00faltima ronda" : x.Siguiente > 1 ? "Falta la revisi\u00f3n de calidad de la correcci\u00f3n (RN-PT-106)" : "Falta la revisi\u00f3n de calidad"); }
         return r;
+
+        void Candidato(Doc z, string? verificada)
+        {
+            var fs = Faltas(z, Secciones(z, x.Secciones));
+            if (fs.Count > 0) { r.Add($"El {z.Nombre} no es Candidato (RN-PT-86): {string.Join("; ", fs.Take(3))}{(fs.Count > 3 ? $"; y {fs.Count - 3} m\u00e1s" : "")}"); }
+            else if (verificada is null || verificada != PtDocumentoReglas.Huella(z.Suyas(x.Secciones))) { r.Add($"Falta verificar el {z.Nombre} para que quede en Candidato (RN-PT-86)"); }
+        }
     }
 
     private static List<string> FaltasRevision(Emi x)
     {
         var r = new List<string>();
         if (!x.ExigeRevision) { return ["Este encargo no lleva informe local: su primera versi\u00f3n no exige revisi\u00f3n de calidad"]; }
-        if (x.D.Aplica && x.Secciones.All(s => s.Texto.Length == 0)) { r.Add("El informe local no se ha redactado"); }
+        if (x.D.Aplica && x.D.Suyas(x.Secciones).All(s => s.Texto.Length == 0)) { r.Add("El informe local no se ha redactado"); }
         if (x.Hallazgos.Count(h => h.Capa is null) is > 0 and var n) { r.Add($"{n} {(n == 1 ? "hallazgo" : "hallazgos")} sin capa: as\u00edgnela primero"); }
         if (x.RevisionVigente) { r.Add($"Nada cambi\u00f3 desde la ronda {x.Rondas[^1].Ronda}"); }
         return r;
@@ -161,8 +189,12 @@ public sealed partial class PtEncargosService
 
     /// <summary>C-EMI: el socio del encargo o su suplente vigente, y nunca quien documento.</summary>
     private async Task<string?> NoFirmaAsync(PtEncargo e, IEnumerable<PtDocumentoSeccion> ss, PtYoDto yo, CancellationToken ct)
+        => await NoSocioAsync(e, yo, "decide la emisi\u00f3n (C-EMI)", ct) is string no ? no : e.DocumentadorId == await MiIdAsync(yo, ct) || Escribio(ss, yo) ? Segregacion : null;
+
+    /// <summary>Null si es el socio del encargo o su suplente vigente.</summary>
+    private async Task<string?> NoSocioAsync(PtEncargo e, PtYoDto yo, string que, CancellationToken ct)
     {
-        if (yo.Rol != PtRol.Socio) { return $"Solo el socio del encargo decide la emisi\u00f3n (C-EMI). Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}"; }
+        if (yo.Rol != PtRol.Socio) { return $"Solo el socio del encargo {que}. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}"; }
         if (e.SocioId is not Guid socio) { return "Asigne primero el socio del encargo"; }
         var mi = await MiIdAsync(yo, ct);
         if (mi != socio)
@@ -172,10 +204,10 @@ public sealed partial class PtEncargosService
             if (!suple)
             {
                 var nombre = (await parametros.MiembrosAsync(ct)).FirstOrDefault(m => m.TenantUserId == socio)?.Nombre ?? "el socio asignado";
-                return $"Solo {nombre}, socio de este encargo, o su suplente vigente decide la emisi\u00f3n (C-EMI)";
+                return $"Solo {nombre}, socio de este encargo, o su suplente vigente {que}";
             }
         }
-        return e.DocumentadorId == mi || Escribio(ss, yo) ? Segregacion : null;
+        return null;
     }
 
     // ============================================== Lectura ==============================================
@@ -198,7 +230,7 @@ public sealed partial class PtEncargosService
             x.Rondas.OrderByDescending(r => r.Ronda).Select(r => new PtRondaDto(r.Ronda, r.ParaVersion, r.Conclusion, r.Por, r.Fecha, r.InformeId, r.MatrizId, x.RevisionVigente && r.Ronda == x.Rondas[^1].Ronda)).ToList(),
             x.ExigeRevision, FaltasRevision(x), terminado ? [] : FaltasEmision(x), e.EmisionHuellaJson is not null, terminado ? [] : x.Vencio, x.Decisiones.Reverse().ToList(),
             await NoFirmaAsync(e, x.Secciones, yo, ct), await NoRevisaAsync(e, x.Secciones, yo, ct), x.Siguiente, e.MotivoVersion,
-            x.Publicaciones.Reverse().Select(PublicacionDto).ToList(), Acuses(x.Obligaciones, acuses, x.Publicaciones.Count > 0, e.EmisionHuellaJson is not null),
+            x.Publicaciones.Reverse().Select(PublicacionDto).ToList(), Acuses(x.Obligaciones, acuses, x.Publicaciones.Count > 0, e.EmisionHuellaJson is not null, e.Derivado == PtDerivado.Requerimiento),
             FaltasCierre(x, op, acuses), e.CerradoEn, e.CerradoPor,
             e.CerradoEn is DateTimeOffset c ? PtZona.Local(c).AddDays(op.DiasArchivo) : null, e.CerradoEn is DateTimeOffset k ? PtZona.Local(k).AddYears(op.Anios) : null, soportes, x.Consultas.Count > 0);
     }
@@ -206,14 +238,14 @@ public sealed partial class PtEncargosService
     internal static PtPublicacionDto PublicacionDto(PtPublicacion p) => new(p.Numero, p.Motivo, p.AprobadaPor, p.PublicadaPor, p.PublicadaEn, p.ReemplazadaEn is not null,
         p.Entregables.OrderBy(a => a.Tipo).Select(a => new PtEntregableDto(a.Id, a.Tipo, a.Nombre, a.Bytes, a.Sha256)).ToList(), p.Ajuste, p.AjusteVistoPor, p.AjusteVistoEn);
 
-    internal static IReadOnlyList<PtObligacionAcuseDto> Acuses(IReadOnlyList<PtEncargoObligacion> os, IReadOnlyList<PtAcuse> acuses, bool publicada, bool aprobada) => os.OrderBy(o => o.Obligacion).Select(o =>
+    internal static IReadOnlyList<PtObligacionAcuseDto> Acuses(IReadOnlyList<PtEncargoObligacion> os, IReadOnlyList<PtAcuse> acuses, bool publicada, bool aprobada, bool respuesta = false) => os.OrderBy(o => o.Obligacion).Select(o =>
     {
         var declara = os.Any(x => x.Obligacion == PtObligacion.DI);
-        var f = PtEmisionReglas.Formulario(o.Obligacion, o.Presenta, declara);
+        var f = PtEmisionReglas.Formulario(o.Obligacion, o.Presenta, declara, respuesta);
         var u = acuses.Where(a => a.Obligacion == o.Obligacion).MaxBy(a => a.Orden);
         return new PtObligacionAcuseDto(o.Obligacion, o is { Obligacion: PtObligacion.CBC, Presenta: false } ? "Notificaci\u00f3n del pa\u00eds por pa\u00eds" : PtObligaciones.Nombre(o.Obligacion), f?.Nombre, f?.Codigo, PtEncargoTextos.Lista(o.Estado),
             o.Estado != PtObligacionEstado.Pendiente ? o.Estado.ToString() : publicada ? "Entregada al cliente" : aprobada ? "Documentada" : "Pendiente",
-            u is null ? null : new PtAcuseDto(u.Numero is null ? "Constancia de correo" : $"{u.Formulario} n.\u00ba {u.Numero}", u.Presentada, u.Extemporanea, u.VersionPublicada, $"RI-{u.Archivo!.Numero:00} v{u.Archivo.VersionArchivo} {u.Archivo.Nombre}", u.ArchivoId, u.Por));
+            u is null ? null : new PtAcuseDto(u.Numero is null ? respuesta ? "Constancia de la respuesta" : "Constancia de correo" : $"{u.Formulario} n.\u00ba {u.Numero}", u.Presentada, u.Extemporanea, u.VersionPublicada, $"RI-{u.Archivo!.Numero:00} v{u.Archivo.VersionArchivo} {u.Archivo.Nombre}", u.ArchivoId, u.Por));
     }).ToList();
 
     public async Task<IReadOnlyList<PtRepetidoDto>> RepetidosAsync(CancellationToken ct = default)
@@ -434,7 +466,7 @@ public sealed partial class PtEncargosService
     // ============================================== C-EMI ==============================================
 
     /// <summary>Cambio de estado del encargo que ademas mueve sus flujos. Relee el encargo con rastreo.</summary>
-    private async Task<PtResult> MoverAsync(Guid id, long version, PtYoDto yo, Func<PtEncargo, Cambio> aplicar, string? devolverEmi, CancellationToken ct)
+    private async Task<PtResult> MoverAsync(Guid id, long version, PtYoDto yo, Func<PtEncargo, Cambio> aplicar, string? devolverEmi, CancellationToken ct, string? devolverAm = null)
     {
         db.SoltarRastreo();
         if (await db.PtEncargos.FirstOrDefaultAsync(x => x.Id == id, ct) is not { } e) { return PtResult.Mal("Encargo no encontrado."); }
@@ -442,7 +474,7 @@ public sealed partial class PtEncargosService
         var c = aplicar(e);
         if (c.Error is not null) { return PtResult.Mal(c.Error); }
         PtRecalculo.Anotar(db, e, yo, reloj.Ahora(), c.Texto!);
-        try { return await flujos.GuardarYMoverAsync(id, await MiIdAsync(yo, ct), null, ct, devolverEmi) is string error ? PtResult.Mal(error) : PtResult.Bien(c.Texto!); }
+        try { return await flujos.GuardarYMoverAsync(id, await MiIdAsync(yo, ct), null, ct, devolverEmi, devolverAm) is string error ? PtResult.Mal(error) : PtResult.Bien(c.Texto!); }
         catch (DbUpdateException) { db.SoltarRastreo(); return PtResult.Mal(Recargar); }
     }
 
@@ -527,19 +559,24 @@ public sealed partial class PtEncargosService
         var (numero, ahora) = (x.Siguiente, reloj.Ahora());
         var sufijo = $"{NombreArchivo(x.D.X.Cliente)}_{e0.AnioGravable}_v{numero}";
         var salida = new List<(PtEntregableTipo Tipo, string Nombre, string Mime, byte[] Bytes)>();
-        if (x.D.Aplica)
+        foreach (var d in new[] { x.D, x.D.DelMaestro() }.Where(d => d.Aplica))
         {
-            var ss = Secciones(x.D, x.Secciones).Select(s => (s.Nodo.Titulo, s.Texto)).ToList();
-            const string titulo = "Informe local de precios de transferencia";
+            var ss = Secciones(d, x.Secciones).Select(s => (s.Nodo.Titulo, s.Texto)).ToList();
+            var (titulo, archivo) = (Titulo(d), d.Maestro ? "Informe_maestro" : "Informe_local");
             var sub = $"{x.D.X.Cliente} \u00b7 NIT {PtEncargoTextos.NitConDv(x.D.X.Nit)} \u00b7 A\u00f1o gravable {e0.AnioGravable} \u00b7 Versi\u00f3n {numero}";
-            salida.Add((PtEntregableTipo.InformeWord, $"Informe_local_{sufijo}.docx", PtDocumentoWord.Tipo, PtDocumentoWord.Crear(titulo, sub, ss.Select(s => (s.Titulo, "", s.Texto)), null)));
+            salida.Add((d.Maestro ? PtEntregableTipo.MaestroWord : PtEntregableTipo.InformeWord, $"{archivo}_{sufijo}.docx", PtDocumentoWord.Tipo, PtDocumentoWord.Crear(titulo, sub, ss.Select(s => (s.Titulo, "", s.Texto)), null)));
             byte[] impreso;
             try { impreso = await pdf.RenderHtmlToPdfAsync(PtEmisionReglas.Html(titulo, sub, ss), ct); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { return PtResult.Mal("No se pudo generar el PDF del informe local: nada se public\u00f3. Intente de nuevo y, si se repite, av\u00edsele al administrador"); }
-            salida.Add((PtEntregableTipo.InformePdf, $"Informe_local_{sufijo}.pdf", "application/pdf", impreso));
+            catch (Exception ex) when (ex is not OperationCanceledException) { return PtResult.Mal($"No se pudo generar el PDF del {d.Nombre}: nada se public\u00f3. Intente de nuevo y, si se repite, av\u00edsele al administrador"); }
+            salida.Add((d.Maestro ? PtEntregableTipo.MaestroPdf : PtEntregableTipo.InformePdf, $"{archivo}_{sufijo}.pdf", "application/pdf", impreso));
+        }
+        if (x.Presenta)
+        {
+            var (js, es) = await CbcAsync(id, ct);
+            salida.Add((PtEntregableTipo.PaisPorPais, $"Pais_por_pais_{sufijo}.xlsx", TipoExcel, PtCbc.Excel(x.D.X.Cliente, PtEncargoTextos.NitConDv(x.D.X.Nit), e0, js, es)));
         }
         salida.Add((PtEntregableTipo.Matriz, $"Matriz_y_rango_{sufijo}.xlsx", TipoExcel, PtEmisionReglas.MatrizYRango(e0, x.D.F.Analisis)));
-        if (x.Aplica(PtObligacion.DI))
+        if (x.LlevaPaquete)
         {
             if (x.Paquete?.StoredFileId is not Guid xml || await archivos.OpenReadAsync(xml, ct) is not { } f) { return PtResult.Mal("El archivo del paquete 1125 no est\u00e1 disponible: gen\u00e9relo de nuevo"); }
             using var ms = new MemoryStream();
@@ -594,6 +631,12 @@ public sealed partial class PtEncargosService
         if (x.E.Estado != PtEncargoEstado.Entregado) { return PtResult.Mal($"El encargo est\u00e1 {PtEncargoTextos.Estado(x.E.Estado).ToLower(Co)}: solo se corrige lo entregado y sin cerrar"); }
         if (x.Publicaciones.Count == 0) { return PtResult.Mal("No tiene entregables publicados en el sistema"); }
         if (Clip(motivo, 500) is not string m) { return PtResult.Mal("Escriba el motivo de la versi\u00f3n nueva"); }
+        if (await CongeladoAsync(db, id, ct) is { } req)
+        {
+            PtRecalculo.Anotar(db, await db.PtEncargos.FirstAsync(z => z.Id == id, ct), yo, reloj.Ahora(), $"Intento de abrir una versi\u00f3n nueva bloqueado. {Congelado(req)}");
+            await db.SaveChangesAsync(ct);
+            return PtResult.Mal(Congelado(req));
+        }
         return await MoverAsync(id, version, yo, e =>
         {
             (e.Estado, e.EmisionHuellaJson, e.MotivoVersion) = (PtEncargoEstado.EnElaboracion, null, m);

@@ -124,6 +124,14 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public int? AniosConservacion { get; set; }
     /// <summary>El encargo solo se cierra si cada acuse es de la ultima version publicada. Null: no, basta uno por obligacion.</summary>
     public bool? CierreExigeUltima { get; set; }
+    /// <summary>Anos que hay para corregir lo presentado, desde su vencimiento. Null: 3.</summary>
+    public int? AniosCorreccion { get; set; }
+    /// <summary>Meses para responder un requerimiento, desde su notificacion. Null: 3.</summary>
+    public int? MesesRequerimiento { get; set; }
+    /// <summary>Reduccion de la sancion al subsanar a tiempo, en %. Null: 50.</summary>
+    public decimal? ReduccionSancion { get; set; }
+    /// <summary>Operaciones, en UVT, bajo las que rige el tope menor de la sancion por omision. Null: 80.000.</summary>
+    public decimal? UmbralTopeMenor { get; set; }
     /// <summary>Codigos de pais del 1125 que cambian o completan los iniciales: "Panama=591; Qatar=634".</summary>
     public string? CodigosPais { get; set; }
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>

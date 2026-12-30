@@ -11,7 +11,7 @@
         @if (!Correo) { <div class="fld" style="margin-top:10px"><label for="ac-numero">N&uacute;mero del formulario <span class="req">*</span></label><input class="in" id="ac-numero" inputmode="numeric" maxlength="30" @bind="_numero" /></div> }
         <div class="fld" style="margin-top:10px"><label for="ac-nit">NIT que aparece <span class="req">*</span></label><input class="in" id="ac-nit" inputmode="numeric" maxlength="20" @bind="_nit" /></div>
         <div class="fld" style="margin-top:10px"><label for="ac-ag">A&ntilde;o gravable que aparece <span class="req">*</span></label><input class="in" id="ac-ag" type="number" @bind="_anio" /></div>
-        <div class="fld" style="margin-top:10px"><label for="ac-fecha">Fecha @(Correo ? "del correo" : "de presentaci\u00f3n") <span class="req">*</span></label><input class="in" id="ac-fecha" type="date" @bind="_fecha" /></div></div>
+        <div class="fld" style="margin-top:10px"><label for="ac-fecha">Fecha @(O.Codigo == PtEmisionReglas.Respuesta ? "de la respuesta" : Correo ? "del correo" : "de presentaci\u00f3n") <span class="req">*</span></label><input class="in" id="ac-fecha" type="date" @bind="_fecha" /></div></div>
     <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => Cerrar.InvokeAsync(null)">Cancelar</button><button class="btn btn-sm btn-primary" id="ac-ok" disabled="@_busy" @onclick="CargarAsync">@(_busy ? "Cargando\u2026" : "Cargar el acuse")</button></div>
 </div></div>
 @code {
@@ -27,7 +27,7 @@
     private int? _anio;
     private DateOnly? _fecha;
     private bool _busy;
-    private bool Correo => O.Codigo == PtEmisionReglas.PorCorreo;
+    private bool Correo => PtEmisionReglas.SinNumero(O.Codigo);
 
     private async Task CargarAsync()
     {

@@ -227,6 +227,7 @@ public sealed partial class PtEncargosService
         if (numeroEnvio is < 1 or > 99_999_999) { return PtResult.Mal("El n\u00famero de env\u00edo va de 1 a 99.999.999"); }
         if (!Puede(await YoAsync(ct), Captura)) { return PtResult.Mal("Solo el documentador o el gerente generan el paquete 1125"); }
         if (await FotoAsync(id, ct) is not { } f) { return PtResult.Mal("Encargo no encontrado."); }
+        if (f.E.Derivado == PtDerivado.Correccion && concepto != 2) { return PtResult.Mal("Una correcci\u00f3n se env\u00eda con concepto 2, reemplazo (RN-PT-107)"); }
         if (f.E.Version != version) { return PtResult.Mal(Recargar); }
         if (PtEncargoTextos.SoloLectura(f.E.Estado)) { return PtResult.Mal($"El encargo est\u00e1 {PtEncargoTextos.Estado(f.E.Estado).ToLower(Co)}: queda en solo consulta"); }
         var rs = f.Registros();

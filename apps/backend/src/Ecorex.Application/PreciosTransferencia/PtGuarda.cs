@@ -68,6 +68,10 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
         {
             return TaskAdvanceVerdict.Deny("La emisi\u00f3n (C-EMI) est\u00e1 aprobada: para volver atr\u00e1s, el socio la devuelve o el gerente abre una versi\u00f3n nueva en la ficha del encargo");
         }
+        if (t.Obligacion == PtObligacion.IM && r is { Kind: TaskAdvanceKind.RestartFlow, TargetBpmnElementId: PtFlujos.CAm })
+        {
+            return ins.AmAprobada ? TaskAdvanceVerdict.Deny("C-AM est\u00e1 aprobada: para volver atr\u00e1s, el socio la devuelve en la ficha del encargo") : TaskAdvanceVerdict.Allow;
+        }
         switch (r.Kind)
         {
             case TaskAdvanceKind.RestartFlow:
@@ -85,6 +89,7 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
         }
         var motivo = r.BpmnElementId == PtFlujos.Insumos
             ? ins.Completos ? null : ins.FaltaCliente() ?? $"Faltan aceptar: {string.Join(", ", ins.SinAceptar.Select(f => f.Clave))}. Rev\u00edselos en la ficha del encargo"
+            : t.Obligacion == PtObligacion.IM ? ins.AmAprobada ? null : "Compuerta C-AM: falta la aprobaci\u00f3n del socio a los insumos del grupo. Se decide en Maestro y pa\u00eds por pa\u00eds, en la ficha del encargo"
             : ins.MotivoArr() is string arr ? "Compuerta C-ARR: " + arr + (r.BpmnElementId == PtFlujos.CArr && ins.Completos ? ". Se aprueba en la ficha del encargo" : "") : null;
         if (motivo is null && !t.Emitida)
         {
@@ -93,6 +98,7 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
                 PtFlujos.CEmi => "Compuerta C-EMI: falta la aprobaci\u00f3n del socio. Se decide en Calidad y emisi\u00f3n, en la ficha del encargo",
                 "Formato" when !await db.PtPaquetes1125.AnyAsync(p => p.EncargoId == t.EncargoId && p.Estado == PtPaqueteEstado.Generado, ct) => "Falta generar el paquete 1125 en la Matriz de operaciones",
                 "Documento" when t.Obligacion == PtObligacion.IL && !await db.PtEncargos.AnyAsync(e => e.Id == t.EncargoId && e.DocumentoHuella != null, ct) => "El informe local no ha llegado a Candidato (RN-PT-86)",
+                "Documento" when t.Obligacion == PtObligacion.IM && !await db.PtEncargos.AnyAsync(e => e.Id == t.EncargoId && e.MaestroHuella != null, ct) => "El informe maestro no ha llegado a Candidato (RN-PT-86)",
                 _ => null,
             };
         }

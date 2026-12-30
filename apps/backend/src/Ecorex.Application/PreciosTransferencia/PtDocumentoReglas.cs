@@ -15,7 +15,12 @@ public sealed record PtOpcionesDocumento(bool ApruebaQuienEscribe = true)
 }
 
 /// <summary>Lo que el documento toma del encargo.</summary>
-public sealed record PtDocContexto(PtEncargo E, string Cliente, string Nit, string? Actividad, PtInsumos Ins, IReadOnlyList<PtAnalizado> Analisis, IReadOnlyList<PtJncDto> Jnc, IReadOnlyList<string> Archivos);
+public sealed record PtDocContexto(PtEncargo E, string Cliente, string Nit, string? Actividad, PtInsumos Ins, IReadOnlyList<PtAnalizado> Analisis, IReadOnlyList<PtJncDto> Jnc, IReadOnlyList<string> Archivos)
+{
+    public string? MatrizSoporte { get; init; }
+    /// <summary>Archivos del F6 aceptado: campo y referencia en el expediente.</summary>
+    public IReadOnlyDictionary<string, string> DelGrupo { get; init; } = new Dictionary<string, string>();
+}
 
 public sealed record PtInsumoDoc(string Clave, bool Ok, string Texto);
 
@@ -80,7 +85,7 @@ public static partial class PtDocumentoReglas
         var (f1, f2, f3, f4, f6) = (Respuestas(x, PtForm.F1), Respuestas(x, PtForm.F2), Respuestas(x, PtForm.F3), Respuestas(x, PtForm.F4), Respuestas(x, PtForm.F6));
         string Tabla(string titulo, IEnumerable<string> filas, string cabeza) => filas.ToList() is { Count: > 0 } xs ? $"{titulo}\n{cabeza}\n{string.Join('\n', xs)}" : "";
 
-        return new Dictionary<string, string>
+        var r = new Dictionary<string, string>
         {
             ["cliente"] = x.Cliente,
             ["nit"] = PtEncargoTextos.NitConDv(x.Nit),
@@ -117,6 +122,8 @@ public static partial class PtDocumentoReglas
             ["conclusion"] = Unir("\n\n", x.Analisis.Select(z => Conclusion(x, z))) is { Length: > 0 } tco ? tco : SinAnalisis,
             ["anexos"] = Tabla("Anexos que reposan en el expediente:", x.Archivos.Select(a => Fila(a[..a.IndexOf(' ')], a[(a.IndexOf(' ') + 1)..])), Fila("Referencia", "Archivo")) is { Length: > 0 } ta ? ta : "Anexos: [[validacion: relacionar los anexos del informe]].",
         };
+        foreach (var (clave, valor) in PtMaestro.Datos(x, f6)) { r[clave] = valor; }
+        return r;
     }
 
     private const string SinAnalisis = "Ning\u00fan tipo de operaci\u00f3n supera el tope de documentaci\u00f3n del a\u00f1o.";
@@ -203,6 +210,7 @@ public static partial class PtDocumentoReglas
     {
         switch (k)
         {
+            case "AM": return x.Ins.AmAprobada ? new(k, true, "C-AM aprobada") : new(k, false, "Falta C-AM: insumos del grupo sin aprobar");
             case "MTX": return x.E.MatrizConfirmadaEn is null ? new(k, false, "Matriz sin confirmar") : new(k, true, "Matriz confirmada");
             case "FC3":
                 var sin = x.Analisis.Count(z => !z.EsPrestamo && z.Analisis?.MetodoEn is null);

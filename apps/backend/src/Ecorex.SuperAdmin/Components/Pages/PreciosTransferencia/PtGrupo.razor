@@ -1,0 +1,123 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Compuerta C-AM del informe maestro y datos del informe pais por pais. Solo ASCII. *@
+@if (_d is { } d)
+{
+    @if (d.Maestro)
+    {
+        <div class="sec" id="am-cab" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("lock")<h5>Compuerta C-AM: insumos del grupo</h5><span class="pill @(d.AmAprobada ? "t-green" : "t-amber")" id="am-estado" data-aprobada="@(d.AmAprobada ? "1" : "0")">@(d.AmAprobada ? "Aprobada" : "Pendiente")</span><span class="sp"></span>
+                @if (Puede && d.NoDecide is null)
+                {
+                    <button class="btn btn-sm" id="am-devolver" disabled="@Ocupado" @onclick="() => (_devolver, _error) = (true, null)">Devolver</button>
+                    @if (!d.AmAprobada) { <button class="btn btn-sm btn-primary" id="am-aprobar" disabled="@(Ocupado || d.Bloqueo.Count > 0)" @onclick="() => Hacer((s, v) => s.AprobarAmAsync(Id, v))">Aprobar C-AM</button> }
+                }</div>
+            <div class="fx" @key="_rev">
+                <div class="fld w3"><label for="am-ultima">Matriz &uacute;ltima del grupo</label><input class="in" id="am-ultima" maxlength="200" value="@Matriz" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("matriz", e))" /></div>
+                <div class="fld w3"><label for="am-directa">Matriz directa del cliente</label><input class="in" id="am-directa" maxlength="200" value="@d.MatrizDirecta" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("matrizDirecta", e))" /></div>
+            </div>
+            <div class="obl-row" id="am-soporte" style="flex-wrap:wrap"><b>Soporte de la propiedad</b><span>@(d.MatrizSoporte ?? "Sin cargar")</span><span class="sp"></span>@if (Captura) { <PtSoporte Titulo="@(d.MatrizSoporte is null ? "Cargar" : "Reemplazar")" Clave="matriz" Ocupado="Ocupado" Cargar="(n, b) => Hacer((s, v) => s.SoporteMatrizAsync(Id, v, n, b))" /> }</div>
+            @if (d.Bloqueo.Count > 0) { <div class="note amber" id="am-faltas" style="margin-top:8px">@MttoSvg.I("alert")<div><b>Para aprobar C-AM:</b>@foreach (var f in d.Bloqueo) { <div>@f</div> }</div></div> }
+            @if (Puede && Rol == PtRol.Socio && d.NoDecide is string no) { <div class="src" id="am-no" style="margin-top:6px">@no</div> }
+            @foreach (var x in d.Decisiones) { <div class="obl-row" data-am="@x.Accion" style="flex-wrap:wrap"><span class="pill @(x.Accion == PtCompuertaAccion.Aprobada ? "t-green" : "t-rose")">@(x.Accion switch { PtCompuertaAccion.Aprobada => "Aprobada", PtCompuertaAccion.RequiereReaprobacion => "Sin efecto", _ => "Devuelta" })</span><span>@x.Nota</span><span class="sp"></span><span class="src">@x.UserNombre, @PtFmt.FechaHora(x.Fecha)</span></div> }
+            <div class="src-box">Autoriza redactar el informe maestro. Cambiar la propiedad del grupo o reabrir el F6 deja la aprobaci&oacute;n sin efecto (RN-PT-33).</div></div>
+    }
+    @if (d.Cbc)
+    {
+        <div class="sec" id="cbc-datos" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("sheet")<h5>@(d.Presenta ? "Tablas del pa\u00eds por pa\u00eds" : "Notificaci\u00f3n del pa\u00eds por pa\u00eds")</h5><span class="pill @(d.FaltasCbc.Count == 0 ? "t-green" : "t-amber")" id="cbc-estado">@(d.FaltasCbc.Count == 0 ? "Completo" : "Incompleto")</span><span class="sp"></span>
+                @if (d.Presenta && d.Jurisdicciones.Count > 0) { <a class="btn btn-sm" id="cbc-excel" href="@($"/precios-transferencia/pais-por-pais/{Id}")" target="_blank" rel="noopener">@MttoSvg.I("download")Excel (borrador)</a> }</div>
+            @if (d.FaltasCbc.Count > 0) { <div class="note amber" id="cbc-faltas" style="margin-bottom:10px">@MttoSvg.I("alert")<div>Falta @string.Join("; ", d.FaltasCbc).</div></div> }
+            @if (!d.Presenta)
+            {
+                <div class="fx" @key="_rev">
+                    <div class="fld w3"><label for="cbc-ent">Entidad del grupo que presenta</label><input class="in" id="cbc-ent" maxlength="200" value="@d.CbcEntidad" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("cbcEntidad", e))" /></div>
+                    <div class="fld w2"><label for="cbc-pais">Pa&iacute;s</label><select class="in" id="cbc-pais" value="@d.CbcPais" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("cbcPais", e))"><option value="">Elija&hellip;</option>@foreach (var p in PtAsistente.Paises(Reglas, d.CbcPais).Prepend("Colombia").Distinct()) { <option value="@p">@p</option> }</select></div>
+                    <div class="fld w2"><label for="cbc-tin">Identificaci&oacute;n fiscal</label><input class="in" id="cbc-tin" maxlength="40" value="@d.CbcTaxId" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("cbcTaxId", e))" /></div>
+                </div>
+                <div class="src-box">Son los datos de las casillas 37 a 44 del Formulario 120. Si no se presenta declaraci&oacute;n, van en el correo a la DIAN.</div>
+            }
+            else
+            {
+                <div class="fx" @key="@($"m{_rev}")" style="margin-bottom:8px"><div class="fld w2"><label for="cbc-moneda">Moneda del informe</label><input class="in" id="cbc-moneda" maxlength="10" value="@(d.CbcMoneda ?? "COP")" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("cbcMoneda", e))" /></div></div>
+                <div style="overflow-x:auto"><table class="dt mtx" id="cbc-t1"><thead><tr><th>Jurisdicci&oacute;n</th>@foreach (var c in PtCbc.Cifras) { <th>@c.Nombre</th> }<th></th></tr></thead><tbody>
+                    @foreach (var j in d.Jurisdicciones)
+                    {
+                        <tr data-pais="@j.Pais" @key="@($"{j.Id}-{_rev}")"><td class="ro"><b>@j.Pais</b></td>
+                            @foreach (var c in PtCbc.Cifras) { <td class="@(j.Cifras[c.Campo] is null ? "cell-bad" : null)"><input class="in num" data-f="@c.Campo" aria-label="@($"{c.Nombre}, {j.Pais}")" value="@(j.Cifras[c.Campo] is decimal n ? PtFmt.Num(n) : null)" disabled="@(!Captura || Ocupado)" @onchange="@(e => Hacer((s, v) => s.GuardarJurisdiccionAsync(Id, v, j.Id, c.Campo, (string?)e.Value)))" /></td> }
+                            <td class="ro">@if (Captura) { <button class="btn btn-sm btn-ghost" title="@($"Quitar {j.Pais}")" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.QuitarJurisdiccionAsync(Id, v, j.Id))">&times;</button> }</td></tr>
+                    }
+                </tbody></table></div>
+                @if (Captura)
+                {
+                    <div style="display:flex;gap:8px;align-items:end;margin:8px 0 14px"><div class="fld" style="min-width:220px"><label for="cbc-nueva">Agregar jurisdicci&oacute;n</label><select class="in" id="cbc-nueva" @bind="_pais"><option value="">Elija&hellip;</option>@foreach (var p in PtAsistente.Paises(Reglas, null).Prepend("Colombia").Distinct().Where(p => d.Jurisdicciones.All(j => j.Pais != p))) { <option value="@p">@p</option> }</select></div>
+                        <button class="btn btn-sm" id="cbc-agregar" disabled="@(Ocupado || string.IsNullOrEmpty(_pais))" @onclick="AgregarAsync">Agregar</button></div>
+                }
+                <div class="sec-h"><h5>Entidades por jurisdicci&oacute;n</h5><span class="sp"></span>@if (Captura && d.Jurisdicciones.Count > 0) { <button class="btn btn-sm" id="cbc-entidad" disabled="@Ocupado" @onclick="() => Abrir(null)">@MttoSvg.I("plus")Entidad</button> }</div>
+                @foreach (var x in d.Entidades)
+                {
+                    <div class="obl-row" data-entidad="@x.Id" style="flex-wrap:wrap"><span class="k">@x.Pais</span><span><b>@x.Nombre</b> @x.TaxId</span><span class="src">@string.Join("; ", x.Actividades.Select(a => PtCbc.Actividades[a - 1]))</span><span class="sp"></span>
+                        @if (Captura) { <button class="btn btn-sm" disabled="@Ocupado" @onclick="() => Abrir(x)">Editar</button> <button class="btn btn-sm btn-ghost" title="@($"Quitar {x.Nombre}")" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.QuitarEntidadCbcAsync(Id, v, x.Id))">&times;</button> }</div>
+                }
+                <div class="src-box">Una p&eacute;rdida se escribe con signo menos. Cero es un dato v&aacute;lido; vac&iacute;o es un dato que falta.</div>
+            }</div>
+    }
+    @if (_devolver) { <PtMotivo Titulo="Devolver los insumos del grupo" Texto="El gerente y el documentador reciben el motivo." Boton="Devolver" Ocupado="Ocupado" Error="@_error" Si="DevolverAsync" No="() => _devolver = false" /> }
+    @if (_entidad)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Entidad del pa\u00eds por pa\u00eds")" style="width:min(560px,100%)">
+            <div class="pt-mh"><h3>Entidad del pa&iacute;s por pa&iacute;s</h3><button class="pt-x" title="Cerrar" @onclick="() => _entidad = false">&times;</button></div>
+            <div class="pt-mb"><div class="fld"><label for="ce-pais">Jurisdicci&oacute;n <span class="req">*</span></label><select class="in" id="ce-pais" @bind="_ePais"><option value="">Elija&hellip;</option>@foreach (var j in d.Jurisdicciones) { <option value="@j.Pais">@j.Pais</option> }</select></div>
+                <div class="fld" style="margin-top:10px"><label for="ce-nombre">Nombre <span class="req">*</span></label><input class="in" id="ce-nombre" maxlength="200" @bind="_eNombre" /></div>
+                <div class="fld" style="margin-top:10px"><label for="ce-tin">Identificaci&oacute;n fiscal</label><input class="in" id="ce-tin" maxlength="40" @bind="_eTin" /></div>
+                <fieldset style="border:0;padding:0;margin:12px 0 0"><legend style="font-size:12.5px">Actividades principales <span class="req">*</span></legend>
+                    @for (var i = 1; i <= PtCbc.Actividades.Count; i++) { var a = i; <label class="pt-chk" style="display:block"><input type="checkbox" id="ce-act-@a" checked="@_eActividades.Contains(a)" @onchange="@(e => { if (e.Value is true) { _eActividades.Add(a); } else { _eActividades.Remove(a); } })" /> @PtCbc.Actividades[a - 1]</label> }</fieldset>
+                @if (_error is not null) { <span class="msg" id="ce-error">@_error</span> }</div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _entidad = false">Cancelar</button><button class="btn btn-sm btn-primary" id="ce-ok" disabled="@Ocupado" @onclick="GuardarEntidadAsync">Guardar</button></div>
+        </div></div>
+    }
+}
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    /// <summary>Version del encargo: al cambiar se vuelve a leer.</summary>
+    [Parameter, EditorRequired] public long Version { get; set; }
+    [Parameter, EditorRequired] public PtReglas Reglas { get; set; } = default!;
+    [Parameter] public string? Matriz { get; set; }
+    [Parameter] public PtRol? Rol { get; set; }
+    /// <summary>El encargo admite cambios y la persona edita.</summary>
+    [Parameter] public bool Puede { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    /// <summary>Ejecuta el cambio desde la ficha. Devuelve el mensaje si no se pudo.</summary>
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+
+    private PtGrupoDto? _d;
+    private long _leida = -1;
+    private int _rev;
+    private bool _devolver, _entidad;
+    private string? _error, _pais, _ePais, _eNombre, _eTin;
+    private Guid? _eId;
+    private HashSet<int> _eActividades = [];
+
+    private bool Captura => Puede && Rol is PtRol.Documentador or PtRol.Gerente;
+    private bool Escribe => Captura || (Puede && Rol == PtRol.Socio);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_leida == Version) { return; }
+        _leida = Version;
+        _d = await Runner.Enc(s => s.GrupoAsync(Id));
+    }
+
+    private async Task<string?> Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion)
+    {
+        var error = await Accion(accion, false);
+        if (error is not null) { _rev++; }
+        return error;
+    }
+
+    private Task Dato(string campo, ChangeEventArgs e) => Hacer((s, v) => s.GuardarGrupoAsync(Id, v, campo, (string?)e.Value));
+    private async Task AgregarAsync() { if (await Hacer((s, v) => s.AgregarJurisdiccionAsync(Id, v, _pais)) is null) { _pais = null; } }
+    private async Task DevolverAsync(string m) { if ((_error = await Accion((s, v) => s.DevolverAmAsync(Id, v, m), true)) is null) { _devolver = false; } }
+    private void Abrir(PtCbcEntidadDto? x) => (_entidad, _error, _eId, _ePais, _eNombre, _eTin, _eActividades) = (true, null, x?.Id, x?.Pais, x?.Nombre, x?.TaxId, [.. x?.Actividades ?? []]);
+    private async Task GuardarEntidadAsync() { if ((_error = await Accion((s, v) => s.GuardarEntidadCbcAsync(Id, v, _eId, _ePais, _eNombre, _eTin, _eActividades.ToList()), true)) is null) { _entidad = false; } }
+}

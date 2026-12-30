@@ -50,6 +50,13 @@ public static partial class PtBiblioteca
     public static readonly IReadOnlyDictionary<string, string> Datos = new Dictionary<string, string>
     {
         ["cliente"] = "Nombre del cliente",
+        ["imPropiedad"] = "Matriz \u00faltima y directa",
+        ["imOrganigrama"] = "Organigrama del grupo",
+        ["imReestructuracion"] = "Reestructuraciones del grupo",
+        ["imIntangibles"] = "Intangibles del grupo",
+        ["imFinanciacion"] = "Financiaci\u00f3n del grupo",
+        ["imPolitica"] = "Pol\u00edtica de precios del grupo",
+        ["imConsolidado"] = "Ingresos consolidados y pa\u00eds por pa\u00eds",
         ["nit"] = "NIT",
         ["ag"] = "A\u00f1o gravable",
         ["actividad"] = "Actividad econ\u00f3mica",
@@ -116,6 +123,7 @@ public static partial class PtBiblioteca
     public static decimal Orden(string codigo)
     {
         if (codigo == "RE") { return -1; }
+        if (PtMaestro.Es(codigo)) { return 1000 + int.Parse(codigo[PtMaestro.Prefijo.Length..], System.Globalization.CultureInfo.InvariantCulture); }
         if (codigo.Length == 0 || !char.IsDigit(codigo[0])) { return 9999; }
         var p = codigo.Split('.');
         return int.Parse(p[0], System.Globalization.CultureInfo.InvariantCulture) + (p.Length > 1 ? int.Parse(p[1], System.Globalization.CultureInfo.InvariantCulture) / 1000m : 0);

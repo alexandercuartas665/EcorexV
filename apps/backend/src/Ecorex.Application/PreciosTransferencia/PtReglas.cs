@@ -68,6 +68,10 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         Analisis = PtOpcionesAnalisis.De(p),
         Documento = PtOpcionesDocumento.De(p),
         Emision = PtOpcionesEmision.De(p),
+        Despues = PtOpcionesDespues.De(p),
+        Tarifas = PtCatalogo.TarifasDe(p),
+        UvtSancion = p.UvtSancion,
+        SancionMinima = p.SancionMinima,
         Version1125 = p.Version1125,
     };
 
@@ -95,6 +99,12 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public PtOpcionesAnalisis Analisis { get; init; } = new();
     public PtOpcionesDocumento Documento { get; init; } = new();
     public PtOpcionesEmision Emision { get; init; } = new();
+    public PtOpcionesDespues Despues { get; init; } = new();
+    /// <summary>Tarifas y topes del art. 260-11, por clave.</summary>
+    public IReadOnlyDictionary<string, decimal> Tarifas { get; init; } = PtCatalogo.Tarifas.ToDictionary(t => t.Key, t => t.Value.Base);
+    /// <summary>UVT con que se liquidan las sanciones.</summary>
+    public decimal UvtSancion { get; init; }
+    public decimal SancionMinima { get; init; }
 
     /// <summary>
     /// Topes para calcular un encargo: el borrador usa la opcion del ano; el activado conserva la suya hasta que el gerente o el socio aplique la nueva.
@@ -114,8 +124,10 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         var fuentes = (await db.PtParametroFuentes.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
         var festivos = (await db.PtParametroFestivos.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
         var jnc = (await db.PtParametroJurisdicciones.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
+        var tarifas = (await db.PtParametroTarifas.AsNoTracking().ToListAsync(ct)).ToLookup(x => x.ParametroAnioId);
         foreach (var p in anios)
         {
+            p.Tarifas = tarifas[p.Id].ToList();
             p.Fuentes = fuentes[p.Id].ToList();
             p.Festivos = festivos[p.Id].ToList();
             p.Jurisdicciones = jnc[p.Id].ToList();
@@ -181,6 +193,12 @@ public static class PtRecalculo
                 .Select(o => new PtOperacionCalculo(o.Tipo, paises.GetValueOrDefault(o.VinculadoId), o.Monto, o.Principal, o.Deducible)).ToList());
     }
 
+    /// <summary>La obligacion no se trabaja en este encargo aunque el calculo la exija: el socio aprobo su No aplica, o el encargo deriva de otro por una sola.</summary>
+    public static bool Fuera(PtEncargo e, PtObligacion o) => (e.SoloObligacion is PtObligacion sola && sola != o) || e.Obligaciones.Any(x => x.Obligacion == o && x.NaAprobadaEn is not null);
+
+    /// <summary>En un encargo derivado manda el plazo para corregir o responder.</summary>
+    public static DateOnly? Vence(PtEncargo e, PtReglas reglas, PtObligacion o, string? nit, bool presenta) => e.SoloObligacion == o ? e.Plazo : reglas.Vence(o, nit, presenta);
+
     /// <summary>
     /// Actualiza obligaciones, vencimientos y programaciones de un encargo rastreado por <paramref name="db"/>. No guarda.
     /// Devuelve los textos de lo que cambio, para la bitacora.
@@ -197,13 +215,15 @@ public static class PtRecalculo
             if (fila is null) { db.PtEncargoObligaciones.Add(fila = new PtEncargoObligacion { TenantId = e.TenantId, EncargoId = e.Id, Obligacion = o }); }
             var antes = fila.Exigida;
             var venceAntes = fila.Vence;
-            fila.Exigida = c.Aplica;
+            var fuera = Fuera(e, o);
+            fila.Exigida = !fuera && (c.Aplica || e.SoloObligacion == o);
+            if (fuera) { fila.Contratada = false; }
             fila.Presenta = o == PtObligacion.CBC && r.PresentaPaisPorPais;
             fila.Regla = c.Regla;
             fila.Motivo = Corta(c.Motivo, 500);
             fila.Cifra = Corta(c.Cifra, 2000);
             fila.Fuente = c.Fuente;
-            fila.Vence = reglas.Vence(o, nit, fila.Presenta);
+            fila.Vence = Vence(e, reglas, o, nit, fila.Presenta);
             if (fila.Aplica && fila.Estado == PtObligacionEstado.NoAplica) { fila.Estado = PtObligacionEstado.Pendiente; }
             if (!fila.Aplica && fila.Estado == PtObligacionEstado.Pendiente) { fila.Estado = PtObligacionEstado.NoAplica; }
             if (fila.Aplica && e.Programaciones.All(p => p.Obligacion != o))
@@ -218,8 +238,8 @@ public static class PtRecalculo
                 });
             }
             if (nuevo) { continue; }
-            if (antes != fila.Exigida) { log.Add($"{PtObligaciones.Nombre(o)}: {(fila.Exigida ? "ahora la exige la ley" : "la ley ya no la exige")}. {c.Motivo} ({c.Regla})"); }
-            if (antes && !fila.Aplica && e.Programaciones.FirstOrDefault(p => p.Obligacion == o)?.TaskNumber is string abierta)
+            if (antes != fila.Exigida && !fuera) { log.Add($"{PtObligaciones.Nombre(o)}: {(fila.Exigida ? "ahora la exige la ley" : "la ley ya no la exige")}. {c.Motivo} ({c.Regla})"); }
+            if (antes && !fila.Aplica && fila.NaAprobadaEn is null && e.Programaciones.FirstOrDefault(p => p.Obligacion == o)?.TaskNumber is string abierta)
             {
                 log.Add($"La tarea {abierta} ({PtObligaciones.Flujo(o)}) sigue en el tablero: el gerente decide si la cierra");
             }

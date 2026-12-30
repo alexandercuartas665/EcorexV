@@ -27,6 +27,25 @@ public abstract class MockupBrainTestsBase
     protected MockupBrainTestsBase(TenantIsolationDbFixture fixture) => _fixture = fixture;
 
     [Fact]
+    public async Task Grafo_CadaNotaTraeSuCarpeta_ParaElMapa()
+    {
+        var tenantId = await SeedTenantAsync("Cerebro Mapa");
+        await using var ctx = _fixture.CreateContext(tenantId);
+        var slug = await CreateProjectAsync(ctx, tenantId);
+        var brain = new MockupBrainService(ctx, new AuditWriter(ctx), new BrainFiles());
+        var ana = Actor(tenantId, "Ana", admin: false);
+
+        var note = await brain.SaveNoteAsync(slug, null, "En carpeta", "Ver [[Suelta]] y [[Pendiente]] #ux", null, ana, default, "Docs/Capa 1");
+        Assert.True(note.IsOk, note.Error);
+        Assert.True((await brain.SaveNoteAsync(slug, null, "Suelta", "x", null, ana)).IsOk);
+
+        var graph = (await brain.GetGraphAsync(slug))!;
+        Assert.Equal("Docs/Capa 1", graph.Nodes.Single(n => n.NoteId == note.Value!.Id).Folder);
+        Assert.All(graph.Nodes.Where(n => n.NoteId != note.Value!.Id), n => Assert.Null(n.Folder));
+        Assert.Contains("\"nodos\":4,\"enlaces\":3,\"notas\":2", MockupBrainMap.Lines(graph).First());
+    }
+
+    [Fact]
     public async Task Notas_Backlinks_Fantasmas_Renombrar_YGrafo()
     {
         var tenantId = await SeedTenantAsync("Cerebro A");

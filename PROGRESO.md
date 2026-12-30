@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.desarrollo: v0.16.549, mapa 3D del cerebro (ADR-0274)
+
+- **`/cerebros/{slug}` abre en un mapa 3D/2D** portado de VISAL con los colores de ECOREX: cada nota es un punto, cada carpeta
+  un color; buscador, leyenda, pantalla completa y la nota al lado. Boton Mapa / Notas; el editor no cambia.
+- En las maquetas el mapa reemplaza la ventana de grafo. Datos por partes en `/maqueta-cerebro/{slug}/mapa`. Sin migracion.
+- Probado en local con 271 notas y 599 enlaces (escritorio y celular). Falta verlo en produccion con un cerebro real.
+
 ## 2026-12-29 - ECOREX.desarrollo: v0.16.548, integra Conciliacion bancaria sin Precios de Transferencia (ADR-0263)
 
 - Une `feat/conciliacion-bancaria` (0a84a6b1). **Lleva tres migraciones duales** (AddConciliacionBancaria, CbanCuentasDeAsiento,

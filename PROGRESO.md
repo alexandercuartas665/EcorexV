@@ -1849,7 +1849,7 @@
 - **Hecho**: cerebro de precios de transferencia en el vault de tareas, carpeta
   `01. Requerimiento/Capa 12 Precios y Transferencias/` (19 notas, commit a589b4d LOCAL en el vault, sin
   push porque el vault sigue divergido). Marco juridico (ET 260-1 a 260-11, DUR 1625, D. 2229/2023,
-  Res. 227/2025, formato 1125 v13, sanciones, doctrina y sentencias), resumen del ERS-PT-01 de TP&T y de
+  Res. 227/2025, formato 1125 v13, sanciones, doctrina y sentencias), resumen del ERS-PT-01 de la firma y de
   la especificacion hermana de revisoria fiscal, proceso del encargo en clave BPMN, mapeo a ECOREX,
   modelo de datos, reglas RN-PT, plan por 8 olas y hand-off (ficha del kit + prompt) para la sesion que
   construira la maqueta y el manual simulado en `docs/precios-transferencias/`.

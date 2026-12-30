@@ -13,10 +13,13 @@ public sealed record TaskFlowLinkDto(
     Guid TaskId, string Number, string Title, TaskItemStatus Status, bool IsArchived,
     Guid? BoardId, string? BoardName, string? StageName, bool CanOpen, Guid? EndNodeId = null);
 
-/// <summary>Continuidad entre flujos: las tareas que esta creo en otro flujo y la tarea de la que viene.</summary>
-public sealed record TaskFlowLinksDto(IReadOnlyList<TaskFlowLinkDto> Next, TaskFlowLinkDto? Origin)
+/// <summary>
+/// Continuidad de una tarea: las que creo en otro flujo, la tarea de la que viene y los enlaces fijos al modulo que la creo.
+/// </summary>
+public sealed record TaskFlowLinksDto(
+    IReadOnlyList<TaskFlowLinkDto> Next, TaskFlowLinkDto? Origin, IReadOnlyList<TaskModuleLinkDto> Modules)
 {
-    public static readonly TaskFlowLinksDto Empty = new([], null);
+    public static readonly TaskFlowLinksDto Empty = new([], null, []);
 }
 
 public interface ITaskFlowLinkService
@@ -60,7 +63,7 @@ public sealed class TaskFlowLinkService : ITaskFlowLinkService
                 origin = await ToLinkAsync(db, parent, null, actorTenantUserId, cancellationToken);
             }
         }
-        return new TaskFlowLinksDto(next, origin);
+        return new TaskFlowLinksDto(next, origin, await TaskModuleLinks.LoadAsync(db, taskId, cancellationToken));
     }
 
     /// <summary>

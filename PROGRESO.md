@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.desarrollo: enlace fijo de la tarea a su modulo y ajustes del portal externo (ADR-0176, ADR-0270)
+
+- El detalle de la tarea muestra siempre el enlace a la pantalla del modulo que la creo, junto al numero y en Detalle. El modulo lo
+  entrega como `ExternalTaskLink` con Source "modulo:{nombre}" y MetadataJson {"enlace","titulo"}; solo rutas internas. Sin migracion.
+- Portal externo: el aviso de error queda oculto hasta que haya un error, y el encabezado usa la razon social (o el nombre).
+- Titulos de las pantallas pt-* en la ruta superior. Falta ver el portal externo en pantalla con un portal registrado.
+
 ## 2026-12-29 - Marketing: v0.16.547, publico por perfil en las promociones de Meta (ADR-0273)
 
 - "Promocionar" ahora deja elegir el perfil de quien ve el anuncio: intereses, cargos, industrias y comportamientos de

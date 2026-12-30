@@ -59,7 +59,8 @@
         if (Guid.TryParse(user.FindFirst("tenant_id")?.Value, out var tenantId))
         {
             await using var scope = ScopeFactory.CreateAsyncScope();
-            _tenantName = (await scope.ServiceProvider.GetRequiredService<ITenantAdminService>().GetAsync(tenantId))?.Name;
+            var tenant = await scope.ServiceProvider.GetRequiredService<ITenantAdminService>().GetAsync(tenantId);
+            _tenantName = string.IsNullOrWhiteSpace(tenant?.LegalName) ? tenant?.Name : tenant.LegalName;
         }
     }
 

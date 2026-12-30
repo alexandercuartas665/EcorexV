@@ -60,6 +60,10 @@
                         {
                             @FlowLinkPill(nx, "Cre\u00f3", "tk-status st-info tk-flowlink-head")
                         }
+                        @foreach (var ml in _flowLinks.Modules)
+                        {
+                            <a class="tk-status st-info tk-flowlink-head" href="@ml.Url" title="Abrir @ml.Title"><span class="nm">@ml.Title</span><span class="go" aria-hidden="true">&#8594;</span></a>
+                        }
                         @if (_flowLinks.Origin is null && _detail.SourceTaskId is Guid copyOf)
                         {
                             <button type="button" class="tk-status st-info" style="margin-left:8px;cursor:pointer;border:0;"
@@ -988,6 +992,19 @@
                             </div>
                         }
                     </div>
+                    @* Enlace fijo al modulo que creo la tarea (ej. su encargo): no depende del historial. *@
+                    @if (_flowLinks.Modules.Count > 0)
+                    {
+                        <div class="tk-card tk-subtasks">
+                            <div class="tk-card-head"><h3>Abrir en el m&oacute;dulo</h3></div>
+                            <div style="display:flex;flex-direction:column;gap:8px;">
+                                @foreach (var ml in _flowLinks.Modules)
+                                {
+                                    <a class="tk-flowlink tk-flowlink-row" href="@ml.Url"><span class="nm">@ml.Title</span><span class="go" aria-hidden="true">&#8594;</span></a>
+                                }
+                            </div>
+                        </div>
+                    }
                     @* Tareas que esta creo al terminar su flujo: ni subtareas ni copias, van aparte. *@
                     @if (_flowLinks.Next.Count > 0)
                     {

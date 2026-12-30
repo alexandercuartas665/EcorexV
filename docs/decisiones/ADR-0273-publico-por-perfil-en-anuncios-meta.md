@@ -48,3 +48,18 @@ Hechos de la Marketing API (documentacion de targeting, v27.0, leida 2026-12-29)
 - Si Meta retira un interes, la creacion puede fallar con el error de Meta; se busca de nuevo y se reemplaza.
 - No hay estimado de tamano del publico completo (endpoint de reach estimate sin verificar); queda para despues.
 - Permisos: buscar y guardar publicos van con el permiso de editar del Estudio de contenido, igual que "Promocionar".
+
+## Ajuste 2026-12-30: filtro de relevancia en "Sugerir con IA"
+
+La prueba en produccion (v0.16.549, BITCODE) mostro ruido: Meta empareja por palabra y para "clinica" o "director"
+trae perfiles de otro tema ("Gobierno del Reino Unido", "Director general of police", "Medico Veterinario") o
+demasiado generales ("Dieta saludable", ~188 M personas).
+
+Decision: la sugerencia junta hasta 4 candidatos por termino (maximo 40) y hace una **segunda llamada a la IA** con la
+descripcion del cliente y la lista numerada (tipo, nombre, ruta de Meta y tamano). La IA responde `{"quedan":[...]}`
+y solo esos se muestran (maximo 18). Si el filtro falla o no deja ninguno, se vuelve a lo de antes: los 2 primeros
+de cada busqueda. Las dos llamadas quedan en `AiUsageLog` con la misma fuente. El buscador manual no se filtra: muestra
+lo que devuelve Meta. Sin migracion.
+
+Al integrar se repartio el cupo: cada tipo (industrias, cargos, intereses) tiene su parte de los 40 candidatos y de los 18
+que se muestran, para que los primeros no dejen a los intereses sin buscar.

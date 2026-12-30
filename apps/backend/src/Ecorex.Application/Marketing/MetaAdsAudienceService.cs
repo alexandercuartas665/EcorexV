@@ -163,32 +163,81 @@ public sealed class MetaAdsAudienceService : IMetaAdsAudienceService
         var sug = resp.Ok ? MetaAdsRules.LeerSugerenciaIa(resp.Text) : null;
         if (sug is null) { return Mal("La IA no devolvio una propuesta clara. Describe al cliente con otras palabras e intenta de nuevo."); }
 
-        // Cada termino se busca en Meta: solo quedan perfiles que existen (con id), los primeros de cada busqueda.
-        var hallados = new List<MetaPerfilHallado>();
+        // Cada termino se busca en Meta: solo quedan perfiles que existen (con id). Meta empareja por palabra y trae
+        // ruido (ej. "clinica" -> "Gobierno del Reino Unido"), asi que se juntan varios candidatos por termino y una
+        // segunda pasada de la IA descarta los que no describen al cliente ideal.
+        var candidatos = new List<(MetaPerfilHallado Perfil, int Puesto)>();
         string? errorMeta = null;
-        async Task Buscar(IEnumerable<string> terminos, MetaAdsPerfilTipo tipo, int porTermino)
+        async Task Buscar(IEnumerable<string> terminos, MetaAdsPerfilTipo tipo, int tope)
         {
             foreach (var t in terminos)
             {
-                if (hallados.Count >= MaxSugeridos) { return; }
+                if (candidatos.Count >= tope) { return; }
                 var r = await _ads.BuscarPerfilesAsync(adAccountId, t, tipo, ct);
                 errorMeta ??= r.Error;
-                foreach (var h in r.Perfiles.Take(porTermino))
+                var puesto = 0;
+                foreach (var h in r.Perfiles.Take(PorTermino))
                 {
-                    if (hallados.Count >= MaxSugeridos) { return; }
-                    if (!hallados.Any(x => x.Tipo == h.Tipo && x.Id == h.Id)) { hallados.Add(h); }
+                    if (candidatos.Count >= tope) { return; }
+                    if (!candidatos.Any(x => x.Perfil.Tipo == h.Tipo && x.Perfil.Id == h.Id)) { candidatos.Add((h, puesto++)); }
                 }
             }
         }
-        await Buscar(sug.Industrias, MetaAdsPerfilTipo.Industria, 2);
-        await Buscar(sug.Cargos, MetaAdsPerfilTipo.Cargo, 2);
-        await Buscar(sug.Intereses, MetaAdsPerfilTipo.Interes, 2);
-        if (hallados.Count == 0 && errorMeta is not null) { return Mal("Meta no dejo buscar: " + errorMeta); }
-        if (hallados.Count == 0)
+        // Tope acumulado por tipo: sin el, industrias y cargos llenan el cupo y los intereses no se buscan.
+        const int max = MetaAdsRules.MaxCandidatosFiltro;
+        await Buscar(sug.Industrias, MetaAdsPerfilTipo.Industria, max / 3);
+        await Buscar(sug.Cargos, MetaAdsPerfilTipo.Cargo, max * 2 / 3);
+        await Buscar(sug.Intereses, MetaAdsPerfilTipo.Interes, max);
+        if (candidatos.Count == 0 && errorMeta is not null) { return Mal("Meta no dejo buscar: " + errorMeta); }
+        if (candidatos.Count == 0)
         {
             return Mal("Meta no encontro perfiles para lo que propuso la IA. Prueba el buscador con palabras como \"clinica\" o \"gerente\".");
         }
+
+        var lista = candidatos.Select(x => x.Perfil).ToList();
+        var quedan = await FiltrarAsync(agent.Id, agent.Provider, apiKey, cfg.BaseUrl, model, texto, lista, ct);
+        // Respaldo si el filtro falla o no deja nada: los primeros de cada busqueda, como antes.
+        var hallados = quedan is { Count: > 0 }
+            ? MetaAdsRules.RepartirPorTipo(quedan.Select(i => lista[i]), MaxSugeridos)
+            : MetaAdsRules.RepartirPorTipo(candidatos.Where(x => x.Puesto < 2).Select(x => x.Perfil), MaxSugeridos);
         return new SugerenciaPublicoDto(true, null, hallados, sug.EdadMin, sug.EdadMax, sug.Explicacion);
+    }
+
+    /// <summary>Candidatos que se toman de cada busqueda en Meta antes del filtro de la IA.</summary>
+    private const int PorTermino = 4;
+
+    /// <summary>Segunda pasada: la IA deja solo los perfiles que describen al cliente. Null si no se pudo filtrar.</summary>
+    private async Task<IReadOnlyList<int>?> FiltrarAsync(Guid agentId, Ecorex.Domain.Enums.AiProvider provider, string apiKey,
+        string? baseUrl, string model, string cliente, IReadOnlyList<MetaPerfilHallado> candidatos, CancellationToken ct)
+    {
+        AiChatResult resp;
+        try
+        {
+            resp = await _ai.CompleteAsync(provider, apiKey, baseUrl, model, PromptFiltro(),
+                [new AiChatTurn("user", "CLIENTE IDEAL:\n" + cliente + "\n\nPERFILES DE META:\n" + MetaAdsRules.ListaParaFiltro(candidatos))], ct);
+        }
+        catch (Exception)
+        {
+            await Registrar(agentId, provider, model, 0, 0, false, ct);
+            return null;
+        }
+        await Registrar(agentId, provider, model, resp.InputTokens, resp.OutputTokens, resp.Ok, ct);
+        return resp.Ok ? MetaAdsRules.LeerFiltroIa(resp.Text, candidatos.Count) : null;
+    }
+
+    internal static string PromptFiltro()
+    {
+        var sb = new StringBuilder();
+        sb.AppendLine("Eres experto en publicidad de Meta (Facebook e Instagram) para empresas de Colombia y Latinoamerica.");
+        sb.AppendLine("Te paso el CLIENTE IDEAL de una empresa y una lista numerada de PERFILES DE META (segmentacion detallada).");
+        sb.AppendLine("Meta los encontro buscando por palabras, asi que muchos no tienen que ver con el cliente.");
+        sb.AppendLine("Quedate SOLO con los perfiles que de verdad describen a ese cliente: su cargo, su sector o sus intereses de trabajo.");
+        sb.AppendLine("DESCARTA:");
+        sb.AppendLine("- Los que solo coinciden por una palabra pero son de otro tema, otro pais u otra profesion (mira la ruta entre corchetes).");
+        sb.AppendLine("- Los temas de consumo masivo que no distinguen a ese cliente (ej. dieta, bienestar personal).");
+        sb.AppendLine("- Los que tocan datos sensibles (condiciones de salud, religion, politica, orientacion sexual).");
+        sb.AppendLine("Responde SOLO un JSON, sin texto antes ni despues: {\"quedan\":[1,4,7]} con los numeros de los que se quedan.");
+        return sb.ToString();
     }
 
     // ------------------------------------------------------------------ apoyo

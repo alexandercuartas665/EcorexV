@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ecorex.Domain.Entities;
@@ -246,6 +247,61 @@ public static class MetaAdsRules
         }
         catch (JsonException) { return null; }
     }
+
+    /// <summary>Maximo de candidatos que se le pasan a la IA para el filtro de relevancia.</summary>
+    public const int MaxCandidatosFiltro = 40;
+
+    /// <summary>
+    /// Lista numerada (desde 1) de perfiles hallados en Meta para que la IA elija cuales describen al cliente ideal.
+    /// Lleva la ruta de Meta porque ahi se ve si el perfil es de otro tema (ej. "Derecho y gobierno").
+    /// </summary>
+    public static string ListaParaFiltro(IReadOnlyList<MetaPerfilHallado> candidatos)
+    {
+        var sb = new StringBuilder();
+        for (var i = 0; i < candidatos.Count; i++)
+        {
+            var c = candidatos[i];
+            sb.Append(i + 1).Append(". ").Append(NombreTipoPerfil(c.Tipo)).Append(": ").Append(c.Nombre);
+            if (!string.IsNullOrWhiteSpace(c.Ruta)) { sb.Append(" [").Append(c.Ruta).Append(']'); }
+            if (c.Tamano is long t) { sb.Append(" (~").Append(t.ToString(CultureInfo.InvariantCulture)).Append(" personas)"); }
+            sb.Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Lee la respuesta del filtro: <c>{"quedan":[1,4,7]}</c>. Devuelve los indices (desde 0) validos y sin repetir,
+    /// en el orden de la lista original. Null si la respuesta no se entiende (el llamador decide el respaldo).
+    /// </summary>
+    public static IReadOnlyList<int>? LeerFiltroIa(string? texto, int total)
+    {
+        if (string.IsNullOrWhiteSpace(texto) || total <= 0) { return null; }
+        var ini = texto.IndexOf('{');
+        var fin = texto.LastIndexOf('}');
+        if (ini < 0 || fin <= ini) { return null; }
+        try
+        {
+            using var doc = JsonDocument.Parse(texto[ini..(fin + 1)]);
+            if (!doc.RootElement.TryGetProperty("quedan", out var a) || a.ValueKind != JsonValueKind.Array) { return null; }
+            var set = new SortedSet<int>();
+            foreach (var x in a.EnumerateArray())
+            {
+                if (x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out var n) && n >= 1 && n <= total) { set.Add(n - 1); }
+            }
+            return set.ToList();
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// Recorta a <paramref name="max"/> sin que un tipo deje por fuera a los demas: toma por turnos el primero de cada
+    /// tipo, luego el segundo, etc. Conserva el orden original.
+    /// </summary>
+    public static IReadOnlyList<MetaPerfilHallado> RepartirPorTipo(IEnumerable<MetaPerfilHallado> perfiles, int max)
+        => perfiles.Select((p, i) => (p, i)).GroupBy(x => x.p.Tipo)
+            .SelectMany(g => g.Select((x, turno) => (x.p, x.i, turno)))
+            .OrderBy(x => x.turno).ThenBy(x => x.i).Take(max)
+            .OrderBy(x => x.i).Select(x => x.p).ToList();
 
     /// <summary>Nombre corto del tipo de perfil para la UI.</summary>
     public static string NombreTipoPerfil(MetaAdsPerfilTipo t) => t switch

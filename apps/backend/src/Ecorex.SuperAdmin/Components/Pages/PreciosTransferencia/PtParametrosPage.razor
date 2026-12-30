@@ -147,6 +147,9 @@
                         @Opcion(a, "cext", "\u00bfCargar una b\u00fasqueda externa exige la autorizaci\u00f3n C-EXT?", a.Analisis.ConsultaAntes, "S\u00ed, del socio o el gerente (inicial)", "No", x => a.Analisis with { ConsultaAntes = x })
                         @Opcion(a, "reparte", "Casilla 86 cuando el tipo tiene varias filas", a.Analisis.AjusteRepartido, "Repartida entre las filas del tipo, seg\u00fan su monto", "Toda en la fila de mayor monto (inicial)", x => a.Analisis with { AjusteRepartido = x })
                         @Opcion(a, "rangoprest", "\u00bfLos pr\u00e9stamos llevan su rango de tasas en el XML 1125?", a.Analisis.RangoPrestamos, "S\u00ed, casillas 76 a 85", "No, solo la tasa pactada (inicial)", x => a.Analisis with { RangoPrestamos = x })
+                        <div class="sec-h" style="margin-top:10px"><h5>Informe local (por validar)</h5></div>
+                        <div class="fld" style="margin-top:8px"><label for="par-aprueba-@ag">&iquest;Quien escribe una secci&oacute;n puede aprobarla?</label><select class="in" id="par-aprueba-@ag" disabled="@(!ed || _busy)" value="@(a.Documento.ApruebaQuienEscribe ? "1" : "0")" @key="@($"capr{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesDocumentoAsync(ag, v, new((string?)e.Value == "1"))))">
+                            <option value="1">S&iacute; (inicial)</option><option value="0">No, la aprueba otra persona</option></select></div>
                         <div class="src-box">La regla del art. 118-1 y su relaci&oacute;n siguen el mismo camino que las de sujeci&oacute;n: un encargo activado conserva las suyas hasta que el gerente o el socio aplique las del a&ntilde;o, y un F4 ya aceptado no se reabre. La de mover archivos rige al guardarla; entre a&ntilde;os con opci&oacute;n distinta manda la m&aacute;s estricta.</div>
                     </div>
 

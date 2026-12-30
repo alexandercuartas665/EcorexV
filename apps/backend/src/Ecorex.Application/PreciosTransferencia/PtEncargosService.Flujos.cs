@@ -156,6 +156,7 @@ public sealed partial class PtEncargosService
     {
         if (!await db.PtConceptos.AnyAsync(ct)) { return PtResult.Mal("Faltan los flujos de Precios de Transferencia: inst\u00e1lelos en el Programador"); }
         var personas = await DelClienteAsync(id, ct);
+        var biblioteca = await VigenteAsync(ct);
         var r = await EditarAsync(id, version, Gestion, "Activan el encargo el socio o el gerente", true, (e, reglas) =>
         {
             if (e.Estado != PtEncargoEstado.Borrador) { return Cambio.Mal("El encargo ya est\u00e1 activo"); }
@@ -165,8 +166,9 @@ public sealed partial class PtEncargosService
             // Desde aqui conserva las opciones con que se activo.
             reglas.Topes.Criterio.Fijar(e);
             e.LimiteInsumos = limite;
+            e.BibliotecaVersion = biblioteca;
             e.ActivadoEn = reloj.Ahora();
-            return Cambio.Con($"Encargo activado: fecha l\u00edmite de insumos del cliente {limite:dd/MM/yyyy}. {(personas.Count > 0 ? $"Aviso a {personas.Count} persona(s) del cliente, sin cifras ni vinculados (RN-PT-96)" : "El cliente a\u00fan no tiene personas con acceso al portal: no se avis\u00f3 a nadie")}");
+            return Cambio.Con($"Encargo activado con la biblioteca v{biblioteca} (RN-PT-04): fecha l\u00edmite de insumos del cliente {limite:dd/MM/yyyy}. {(personas.Count > 0 ? $"Aviso a {personas.Count} persona(s) del cliente, sin cifras ni vinculados (RN-PT-96)" : "El cliente a\u00fan no tiene personas con acceso al portal: no se avis\u00f3 a nadie")}");
         }, ct, (e, yo) =>
         {
             e.ActivadoPor = yo.Nombre;

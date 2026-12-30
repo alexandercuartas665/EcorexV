@@ -21,6 +21,8 @@ public sealed record PtJncDto(Guid VinculadoId, string Nombre, string Pais, deci
 
 public sealed record PtAnalisisEncargoDto(IReadOnlyList<PtAnalisisDto> Analisis, IReadOnlyList<PtConsultaExterna> Consultas, IReadOnlyList<PtJncDto> Jnc, PtOpcionesAnalisis Opciones, long Version)
 {
+    /// <summary>El ultimo paquete 1125 ya no vale, aunque el ajuste siga confirmado. Null: vale o no hay.</summary>
+    public string? PaqueteViejo { get; init; }
     public bool PuedeCargar => !Opciones.ConsultaAntes || Consultas.Any(c => c.Estado == PtConsultaEstado.Aprobada);
 }
 
@@ -71,7 +73,7 @@ public sealed partial class PtEncargosService
         var archivosDe = await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == id && a.Formulario == null).ToDictionaryAsync(a => a.Id, a => $"RI-{a.Numero:00} {a.Nombre}", ct);
         var consultas = await db.PtConsultasExternas.AsNoTracking().Where(c => c.EncargoId == id).OrderByDescending(c => c.Numero).ToListAsync(ct);
         var soportes = await db.PtSoportesJnc.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct);
-        return new PtAnalisisEncargoDto(f.Analisis.Select(z => new PtAnalisisDto(z, Titulo(f.E, z), archivosDe)).ToList(), consultas, Jnc(f.E, f.Reglas, soportes, archivosDe), f.Reglas.Analisis, f.E.Version);
+        return new PtAnalisisEncargoDto(f.Analisis.Select(z => new PtAnalisisDto(z, Titulo(f.E, z), archivosDe)).ToList(), consultas, Jnc(f.E, f.Reglas, soportes, archivosDe), f.Reglas.Analisis, f.E.Version) { PaqueteViejo = await PaqueteViejoAsync(id, f, ct) };
     }
 
     /// <summary>Vinculados en jurisdiccion no cooperante con egresos: sin este soporte no se redacta el 3.1 del informe local.</summary>

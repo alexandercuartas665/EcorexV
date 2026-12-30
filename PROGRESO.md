@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: biblioteca metodologica e informe local (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 7, pestana Documento de la ficha: las secciones del informe local con sus insumos, el borrador desde la plantilla, la edicion, las
+  marcas de validacion con soporte del expediente, la aprobacion por seccion, los residuos y la verificacion cruzada con la declaracion.
+  Al cambiar un dato, la seccion que lo usa queda Desactualizada y dice cual cambio.
+- El borrador sale de la plantilla y los datos del encargo, **sin inteligencia artificial**; la pantalla lo dice.
+- Word del informe con marca de agua BORRADOR. La publicacion, los entregables del cliente y los acuses son la entrega 8.
+- Pagina **Biblioteca metodologica** (`/pt-biblioteca`): metodologia prepara un cambio y el socio lo aprueba o lo devuelve con motivo. Cada
+  encargo termina con la version con que se activo (RN-PT-04). La mejora continua desde hallazgos llega con los hallazgos de calidad.
+- **Validacion en pantalla de la entrega 6**: la lentitud (punto 34) era la compilacion en la misma maquina, el guardado tarda menos de 0,3 s;
+  un solo formato de cifras en la tabla y los pasos del rango (35); el analisis avisa si el paquete 1125 quedo desactualizado (36).
+- **Por validar con la firma**, una opcion nueva en Parametros: quien escribe una seccion del informe local puede aprobarla (hoy, si).
+- **Migracion** `AddPtDocumento` (PostgreSQL y SQL Server), solo agrega: tablas `pt_biblioteca_versiones`, `pt_documento_secciones` y
+  `pt_documento_textos`; en `pt_encargos`, `biblioteca_version`, `documento_huella`, `documento_verificado_por` y `documento_verificado_en`; en
+  `pt_parametros_anio`, `aprueba_quien_escribe`. Todas las columnas son anulables.
+- **Pruebas**: 113 unitarias y 81 de integracion del modulo en PostgreSQL.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: analisis economico (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - Entrega 6, pestana Analisis economico de la ficha: F-C3 (metodo, cuatro criterios y descarte de los demas), comparables con fuente y

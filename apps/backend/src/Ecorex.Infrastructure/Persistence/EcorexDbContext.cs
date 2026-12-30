@@ -455,6 +455,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtComparableCambio> PtComparableCambios => Set<PtComparableCambio>();
     public DbSet<PtConsultaExterna> PtConsultasExternas => Set<PtConsultaExterna>();
     public DbSet<PtSoporteJnc> PtSoportesJnc => Set<PtSoporteJnc>();
+    public DbSet<PtBibliotecaVersion> PtBibliotecaVersiones => Set<PtBibliotecaVersion>();
+    public DbSet<PtDocumentoSeccion> PtDocumentoSecciones => Set<PtDocumentoSeccion>();
+    public DbSet<PtDocumentoTexto> PtDocumentoTextos => Set<PtDocumentoTexto>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4678,6 +4681,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Cert118Siempre).HasColumnName("cert118_siempre");
             b.Property(x => x.Relacion118).HasPrecision(9, 2);
             b.Property(x => x.MatrizConfirmadaPor).HasMaxLength(200);
+            b.Property(x => x.DocumentoHuella).HasMaxLength(64);
+            b.Property(x => x.DocumentoVerificadoPor).HasMaxLength(200);
             b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
             b.Property(x => x.RolCbc).HasConversion<string>().HasMaxLength(30);
@@ -4991,6 +4996,36 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             foreach (var texto in new[] { nameof(PtSoporteJnc.Funciones), nameof(PtSoporteJnc.Activos), nameof(PtSoporteJnc.Riesgos), nameof(PtSoporteJnc.Costos) }) { b.Property(texto).HasMaxLength(2000); }
             b.HasIndex(x => new { x.EncargoId, x.VinculadoId }).IsUnique();
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtBibliotecaVersion>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Cambio).HasMaxLength(500).IsRequired();
+            b.Property(x => x.SeccionesJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.PreparadaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.DecididaPor).HasMaxLength(200);
+            b.Property(x => x.Nota).HasMaxLength(500);
+            b.HasIndex(x => new { x.TenantId, x.Numero }).IsUnique();
+        });
+        modelBuilder.Entity<PtDocumentoSeccion>(b =>
+        {
+            b.Property(x => x.Codigo).HasMaxLength(10).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Texto).IsRequired();
+            b.Property(x => x.DatosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Numero).IsConcurrencyToken();
+            b.HasIndex(x => new { x.EncargoId, x.Codigo }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtDocumentoTexto>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Texto).IsRequired();
+            b.Property(x => x.Accion).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.SeccionId, x.Numero }).IsUnique();
+            b.HasOne(x => x.Seccion).WithMany().HasForeignKey(x => x.SeccionId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ADR-0232: Historico de gran volumen (Pronosticos). El registro no tiene FK a la carga (sobrevive a ella) y

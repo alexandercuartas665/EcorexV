@@ -116,6 +116,8 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? AjusteRepartido { get; set; }
     /// <summary>Los prestamos analizados llevan en el XML su rango de tasas. Null: no.</summary>
     public bool? RangoPrestamos1125 { get; set; }
+    /// <summary>Quien escribio una seccion del informe local puede aprobarla. Null: si.</summary>
+    public bool? ApruebaQuienEscribe { get; set; }
     /// <summary>Codigos de pais del 1125 que cambian o completan los iniciales: "Panama=591; Qatar=634".</summary>
     public string? CodigosPais { get; set; }
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>

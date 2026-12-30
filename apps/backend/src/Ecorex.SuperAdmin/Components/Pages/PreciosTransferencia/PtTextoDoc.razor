@@ -1,0 +1,20 @@
+@using Ecorex.Application.PreciosTransferencia
+@* Texto de una seccion: parrafos, tablas y marcas de validacion resaltadas. Solo ASCII. *@
+<div class="doc-txt">
+    @foreach (var b in PtDocumentoWord.Bloques(Texto))
+    {
+        @if (PtDocumentoWord.EsFila(b[0]))
+        {
+            <div class="tbl-wrap"><table class="dt"><thead><tr>@foreach (var c in PtDocumentoWord.Celdas(b[0])) { <th>@c</th> }</tr></thead><tbody>
+                @foreach (var f in b.Skip(1)) { <tr>@foreach (var c in PtDocumentoWord.Celdas(f)) { <td class="ro">@c</td> }</tr> }
+            </tbody></table></div>
+        }
+        else
+        {
+            <p>@foreach (var (marca, t) in PtDocumentoReglas.Trozos(b[0])) { if (marca) { <mark>@t</mark> } else { @t } }</p>
+        }
+    }
+</div>
+@code {
+    [Parameter, EditorRequired] public string Texto { get; set; } = "";
+}

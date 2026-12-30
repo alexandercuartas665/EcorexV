@@ -27,7 +27,7 @@
         }
         <div class="src-box">La piden el documentador o calidad y la deciden el socio o el gerente. Los comparables que se escriben a mano no la necesitan.</div></div>
 
-    @if (Sel is { } sel) { <PtAnalisisUno @key="sel.Z.Clave" D="sel" PuedeCargar="d.PuedeCargar" Runner="Runner" Id="Id" Edita="Edita" Ocupado="Ocupado" Accion="Accion" /> }
+    @if (Sel is { } sel) { <PtAnalisisUno @key="sel.Z.Clave" D="sel" PaqueteViejo="@d.PaqueteViejo" PuedeCargar="d.PuedeCargar" Runner="Runner" Id="Id" Edita="Edita" Ocupado="Ocupado" Accion="Accion" /> }
 
     @if (d.Jnc.Count > 0)
     {

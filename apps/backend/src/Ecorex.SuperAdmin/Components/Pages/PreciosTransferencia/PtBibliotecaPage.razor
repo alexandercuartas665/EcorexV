@@ -1,0 +1,135 @@
+@page "/pt-biblioteca"
+@attribute [Authorize(Policy = "Perm:pt-biblioteca:View")]
+@* BIBLIOTECA METODOLOGICA de Precios de Transferencia: secciones del informe local por version. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="pt" id="tab-biblioteca">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("layers")</div><span>Precios de Transferencia</span></div>
+            <h1 class="page-title">Biblioteca metodol&oacute;gica</h1>
+            <p class="page-sub" style="margin-bottom:0;">Secciones, protocolos y plantillas con que se escribe el informe local.</p>
+        </div>
+    </div>
+    <PtAviso Texto="@Aviso" Ok="AvisoOk" Cerrar="() => Aviso = null" />
+
+    @if (_b is { } b)
+    {
+        @if (b.Pendiente is { } p)
+        {
+            <div class="note amber" id="bib-pendiente" style="margin-bottom:12px">@MttoSvg.I("alert")<div><b>Versi&oacute;n @p.Numero por aprobar.</b> @p.Cambio. La prepar&oacute; @p.PreparadaPor, @PtFmt.FechaHora(p.PreparadaEn). Mientras tanto rige la @b.Vigente.
+                @if (Cambiada(p) is { } n) { <details style="margin-top:6px"><summary>Ver la secci&oacute;n propuesta</summary>@Detalle(n)</details> }
+                @if (CanEdit && Yo?.Rol == PtRol.Socio) { <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-sm btn-primary" id="bib-aprobar" disabled="@_busy" @onclick="() => DecidirAsync(p.Numero, true, null)">Aprobar</button><button class="btn btn-sm" id="bib-devolver" disabled="@_busy" @onclick="() => (_devolver, _error) = (p, null)">Devolver</button></div> }</div></div>
+        }
+        <div class="sec" id="bib-secciones"><div class="sec-h">@MttoSvg.I("layers")<h5>Versi&oacute;n @b.Vigente, vigente</h5><span class="src">@b.Nodos.Count secciones</span><span class="sp"></span>
+                @if (Prepara) { <button class="btn btn-sm btn-primary" id="bib-nueva" disabled="@_busy" @onclick="() => Abrir(null)">@MttoSvg.I("plus")Nueva secci&oacute;n</button> }</div>
+            @foreach (var n in b.Nodos)
+            {
+                <details data-nodo="@n.Codigo" style="border-bottom:1px dashed var(--line-2);padding:7px 0"><summary><b>@n.Titulo</b> <span class="src">peso @n.Peso &middot; desde la versi&oacute;n @n.Desde</span></summary>
+                    @Detalle(n)
+                    @if (Prepara) { <button class="btn btn-sm" data-editar="@n.Codigo" disabled="@_busy" @onclick="() => Abrir(n)">Cambiar esta secci&oacute;n</button> }
+                </details>
+            }
+            <div class="src-box">Un cambio crea una versi&oacute;n nueva que aprueba el socio. Rige para los encargos que se activen despu&eacute;s; los activos terminan con la suya (RN-PT-04).</div></div>
+
+        <div class="sec" id="bib-versiones" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("history")<h5>Versiones</h5></div>
+            @foreach (var v in b.Versiones)
+            {
+                <div class="obl-row" data-version="@v.Numero"><span class="pill @(v.Estado switch { PtBibliotecaEstado.Aprobada => "t-green", PtBibliotecaEstado.Devuelta => "t-rose", _ => "t-amber" })">@(v.Estado == PtBibliotecaEstado.EnAprobacion ? "Por aprobar" : v.Estado.ToString())</span><b>v@(v.Numero)</b><span>@v.Cambio</span>
+                    <span class="src">Prepar&oacute; @v.PreparadaPor, @PtFmt.Fecha(v.PreparadaEn)@(v.DecididaPor is null ? "" : $". Decidi\u00f3 {v.DecididaPor}, {PtFmt.Fecha(v.DecididaEn)}")@(v.Nota is null ? "" : $": {v.Nota}")</span></div>
+            }
+            <div class="obl-row" data-version="1"><span class="pill t-green">Aprobada</span><b>v1</b><span>Biblioteca inicial del sistema</span></div>
+            <div class="src-box" id="bib-anclados">Encargos: @string.Join(" \u00b7 ", b.Anclados.Select(a => a.Version is int v ? $"{a.Encargos} con la v{v}" : $"{a.Encargos} en borrador, sin fijar"))</div></div>
+    }
+
+    @if (_abierta)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Secci&oacute;n de la biblioteca" style="width:min(820px,100%)">
+            <div class="pt-mh"><h3>@(_nueva ? "Nueva secci\u00f3n" : $"Cambiar la secci\u00f3n {_cod}")</h3><button class="pt-x" title="Cerrar" @onclick="() => _abierta = false">&times;</button></div>
+            <div class="pt-mb">
+                <PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+                <div class="fx">
+                    <div class="fld w3"><label for="bn-cod">C&oacute;digo <span class="req">*</span></label><input class="in" id="bn-cod" maxlength="10" disabled="@(!_nueva)" @bind="_cod" /></div>
+                    <div class="fld w3"><label for="bn-peso">Peso en el avance <span class="req">*</span></label><input class="in num" id="bn-peso" type="number" min="1" max="50" @bind="_peso" /></div>
+                    <div class="fld w6"><label for="bn-tit">T&iacute;tulo <span class="req">*</span></label><input class="in" id="bn-tit" maxlength="150" @bind="_tit" /></div>
+                    <div class="fld w6"><label for="bn-norma">Normas <span class="req">*</span></label><input class="in" id="bn-norma" maxlength="500" @bind="_norma" /></div>
+                    <div class="fld w6"><label for="bn-prot">Protocolo <span class="req">*</span></label><textarea class="in" id="bn-prot" rows="2" maxlength="2000" @bind="_prot"></textarea></div>
+                    <div class="fld w6"><label for="bn-plan">Plantilla del borrador <span class="req">*</span></label><textarea class="in" id="bn-plan" rows="8" maxlength="8000" @bind="_plan"></textarea>
+                        <details><summary class="src">Datos que puede usar entre llaves</summary><div class="src">@foreach (var (k, v) in PtBiblioteca.Datos) { <div><b>@("{" + k + "}")</b> @v</div> }</div></details></div>
+                    <div class="fld w6"><label>Insumos que exige</label><div style="display:flex;gap:10px;flex-wrap:wrap">@foreach (var i in PtBiblioteca.Insumos) { <label style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-ins="@i" checked="@_ins.Contains(i)" @onchange="@(e => Marcar(_ins, i, e))" />@i</label> }</div></div>
+                    <div class="fld w6"><label>Contenido m&iacute;nimo que cubre (RN-PT-90)</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 12px">@foreach (var (k, v) in PtBiblioteca.Numerales) { <label style="display:flex;gap:4px;align-items:flex-start;font-weight:400"><input type="checkbox" data-num="@k" checked="@_nums.Contains(k)" @onchange="@(e => Marcar(_nums, k, e))" /><span><b>@k</b> @v</span></label> }</div></div>
+                </div>
+            </div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _abierta = false">Cancelar</button><button class="btn btn-sm btn-primary" id="bn-ok" disabled="@_busy" @onclick="PrepararAsync">Enviar al socio</button></div>
+        </div></div>
+    }
+    @if (_devolver is { } dv) { <PtMotivo Titulo="@($"Devolver la versi\u00f3n {dv.Numero}")" Texto="@dv.Cambio" Boton="Devolver" Error="@_error" Ocupado="_busy" No="() => _devolver = null" Si="m => DecidirAsync(dv.Numero, false, m)" /> }
+</div>
+
+@code {
+    private PtBibliotecaDto? _b;
+    private PtBibliotecaVersion? _devolver;
+    private bool _abierta, _nueva, _busy;
+    private string? _error, _cod, _tit, _norma, _prot, _plan;
+    private int _peso;
+    private readonly HashSet<string> _ins = [], _nums = [];
+
+    protected override string Ruta => "pt-biblioteca";
+    protected override string Titulo => "Biblioteca metodol\u00f3gica";
+    private bool Prepara => CanEdit && Yo?.Rol == PtRol.Metodologia && _b is { Pendiente: null };
+
+    protected override async Task CargarAsync() => _b = await Runner.Enc(s => s.BibliotecaAsync());
+
+    private static PtNodo? Cambiada(PtBibliotecaVersion v) => PtBiblioteca.Leer(v.SeccionesJson).FirstOrDefault(n => n.Desde == v.Numero);
+    private static void Marcar(HashSet<string> xs, string k, ChangeEventArgs e) { if (e.Value is true) { xs.Add(k); } else { xs.Remove(k); } }
+
+    private void Abrir(PtNodo? n)
+    {
+        (_cod, _tit, _peso, _norma, _prot, _plan) = (n?.Codigo, n?.Titulo, n?.Peso ?? 5, n?.Norma, n?.Protocolo, n?.Plantilla);
+        _ins.Clear();
+        _nums.Clear();
+        _ins.UnionWith(n?.Insumos ?? []);
+        _nums.UnionWith(n?.Numerales ?? []);
+        (_nueva, _error, _abierta) = (n is null, null, true);
+    }
+
+    private async Task PrepararAsync()
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var nodo = new PtNodo(_cod ?? "", _tit ?? "", _peso, PtBiblioteca.Insumos.Where(_ins.Contains).ToList(), PtBiblioteca.Numerales.Select(n => n.Clave).Where(_nums.Contains).ToList(), _norma ?? "", _prot ?? "", _plan ?? "");
+            var r = await Runner.Enc(s => s.PrepararSeccionAsync(nodo, _nueva));
+            if (!r.Ok) { _error = r.Mensaje; return; }
+            _abierta = false;
+            Avisar(true, r.Mensaje);
+            await CargarAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task DecidirAsync(int numero, bool aprobar, string? nota)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Enc(s => s.DecidirBibliotecaAsync(numero, aprobar, nota));
+            if (!r.Ok && _devolver is not null) { _error = r.Mensaje; return; }
+            _devolver = null;
+            Avisar(r.Ok, r.Mensaje);
+            await CargarAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private static RenderFragment Detalle(PtNodo n) =>
+        @<div class="src" style="padding:6px 0 8px"><div><b>Normas:</b> @n.Norma</div><div><b>Protocolo:</b> @n.Protocolo</div>
+            <div><b>Insumos:</b> @(n.Insumos.Count == 0 ? "ninguno" : string.Join(", ", n.Insumos)) &middot; <b>Cubre:</b> @(n.Numerales.Count == 0 ? "ninguno" : string.Join(", ", n.Numerales))</div>
+            <pre style="white-space:pre-wrap;font-family:inherit;margin:6px 0 0;padding:8px 10px;background:var(--surface-2);border-radius:8px">@n.Plantilla</pre></div>;
+}

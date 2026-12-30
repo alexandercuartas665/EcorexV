@@ -49,6 +49,7 @@ public interface IPtParametrosService
     Task<PtResult> GuardarCodigosPaisAsync(int ag, long version, string? codigos, CancellationToken ct = default);
     /// <summary>Opciones del analisis economico y de como llega al XML 1125.</summary>
     Task<PtResult> GuardarOpcionesAnalisisAsync(int ag, long version, PtOpcionesAnalisis opciones, CancellationToken ct = default);
+    Task<PtResult> GuardarOpcionesDocumentoAsync(int ag, long version, PtOpcionesDocumento opciones, CancellationToken ct = default);
     Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
     Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
@@ -156,6 +157,7 @@ public sealed class PtParametrosService : IPtParametrosService
             Total1125PorPais = p.Total1125PorPais ?? false,
             CodigosPais = p.CodigosPais,
             Analisis = PtOpcionesAnalisis.De(p),
+            Documento = PtOpcionesDocumento.De(p),
         };
     }
 
@@ -183,7 +185,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125 };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -345,6 +347,14 @@ public sealed class PtParametrosService : IPtParametrosService
             if (antes.RangoPrestamos != opciones.RangoPrestamos) { cambios.Add($"Rango de tasas de los pr\u00e9stamos en el XML 1125: {Si(antes.RangoPrestamos)} -> {Si(opciones.RangoPrestamos)}"); }
             (p.MinimoComparables, p.ConsultaAntesDeCargar, p.AjusteRepartido, p.RangoPrestamos1125) = (opciones.Minimo, opciones.ConsultaAntes, opciones.AjusteRepartido, opciones.RangoPrestamos);
             return Cambio.Con(string.Join("; ", cambios));
+        }, ct);
+
+    public Task<PtResult> GuardarOpcionesDocumentoAsync(int ag, long version, PtOpcionesDocumento opciones, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if (PtOpcionesDocumento.De(p) == opciones) { return Cambio.Nada; }
+            p.ApruebaQuienEscribe = opciones.ApruebaQuienEscribe;
+            return Cambio.Con($"Quien escribe una secci\u00f3n del informe local puede aprobarla: {(opciones.ApruebaQuienEscribe ? "no -> s\u00ed" : "s\u00ed -> no")}");
         }, ct);
 
     public Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default)

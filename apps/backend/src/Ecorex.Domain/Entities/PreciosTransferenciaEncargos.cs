@@ -106,6 +106,13 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public DateTimeOffset? MatrizConfirmadaEn { get; set; }
     public string? MatrizConfirmadaPor { get; set; }
 
+    /// <summary>Version de la biblioteca metodologica con que se activo (RN-PT-04). Null: la inicial.</summary>
+    public int? BibliotecaVersion { get; set; }
+    /// <summary>Con que texto y datos se verifico el informe local; si cambian, deja de ser Candidato.</summary>
+    public string? DocumentoHuella { get; set; }
+    public string? DocumentoVerificadoPor { get; set; }
+    public DateTimeOffset? DocumentoVerificadoEn { get; set; }
+
     /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
     public DateOnly? LimiteInsumos { get; set; }
     public DateTimeOffset? ActivadoEn { get; set; }

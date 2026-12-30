@@ -129,6 +129,7 @@ else
             @if (r.Propuesto == 0) { <div class="src-box">El resultado se sale del rango a favor de Colombia: no se propone ajuste, pero hay que explicarlo.</div> }
         }
         @if (r.Confirmado) { <div class="obl-row" id="an-confirmado"><span class="pill t-green">Confirmado</span>@if (!Prestamo) { <b>@PtFmt.Pesos(A?.AjusteMonto ?? 0)</b> }<span>@A?.ConfirmadoPor, @PtFmt.Fecha(A?.ConfirmadoEn)</span>@if (A?.ConfirmadoSoporte is { } so) { <span>@so</span> }</div> }
+        @if (PaqueteViejo is not null) { <div class="note amber" id="an-paquete" style="margin-top:8px">@MttoSvg.I("alert")<div>@PaqueteViejo.</div></div> }
         @if (Edita)
         {
             <div class="fx" style="margin-top:8px">@if (!Prestamo) { <div class="fld"><label for="an-monto">Ajuste en pesos</label><input class="in num" id="an-monto" inputmode="numeric" @bind="_monto" /></div> }
@@ -159,6 +160,8 @@ else
     [Parameter] public bool PuedeCargar { get; set; }
     [Parameter] public bool Edita { get; set; }
     [Parameter] public bool Ocupado { get; set; }
+    /// <summary>Aviso de que el ultimo paquete 1125 ya no vale. Null: vale o no hay.</summary>
+    [Parameter] public string? PaqueteViejo { get; set; }
     [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
 
     private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
@@ -200,7 +203,7 @@ else
     }
 
     private static string May(string s) => char.ToUpperInvariant(s[0]) + s[1..];
-    private static string? Num(decimal? n) => n?.ToString("#,##0.00##", Co);
+    private static string? Num(decimal? n) => n is decimal v ? PtAnalisisReglas.N(v) : null;
     private static string? Cif(decimal? n) => n is decimal x ? PtFmt.Num(x) : null;
     private static string? Hoja(decimal? propia, decimal? enUso) => propia is null && enUso is decimal x ? $"Hoja de datos: {PtFmt.Pesos(x)}" : null;
     private bool Tiene(int t) => A?.TiposAjuste?.Split(',').Contains(t.ToString(CultureInfo.InvariantCulture)) == true;

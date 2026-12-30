@@ -112,6 +112,9 @@ public interface IApplicationDbContext
     DbSet<PtComparableCambio> PtComparableCambios => throw new NotSupportedException();
     DbSet<PtConsultaExterna> PtConsultasExternas => throw new NotSupportedException();
     DbSet<PtSoporteJnc> PtSoportesJnc => throw new NotSupportedException();
+    DbSet<PtBibliotecaVersion> PtBibliotecaVersiones => throw new NotSupportedException();
+    DbSet<PtDocumentoSeccion> PtDocumentoSecciones => throw new NotSupportedException();
+    DbSet<PtDocumentoTexto> PtDocumentoTextos => throw new NotSupportedException();
 
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();

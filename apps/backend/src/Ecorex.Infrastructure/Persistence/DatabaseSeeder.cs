@@ -3370,6 +3370,7 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Calendario de vencimientos", "pt-calendario"),
             ("Cartera de encargos", "pt-cartera"),
             ("Equipo y suplencias", "pt-equipo"),
+            ("Biblioteca metodol\u00f3gica", "pt-biblioteca"),
             (PtParametrosMenu, "pt-parametros"),
         ], cancellationToken, tenantId);
     }

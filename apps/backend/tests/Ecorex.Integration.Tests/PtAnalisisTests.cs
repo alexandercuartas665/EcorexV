@@ -91,6 +91,7 @@ public sealed partial class PtEncargosTests_Postgres
         await Bien((s, v) => s.DecidirComparableAsync(id, v, diez, true, "Se revisaron sus notas"));
         a = (await Analisis(e, id)).Analisis.Single();
         Assert.Equal((PtAnalisisEstado.Completo, 2), (a.Z.R.Estado, a.Z.Analisis!.Comparables.Single(c => c.Id == diez).Cambios.Count));
+        Assert.Contains("desactualizado", (await Analisis(e, id)).PaqueteViejo); // el ajuste vuelve a valer, el paquete no
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("RN-PT-109", StringComparison.Ordinal));
     }
 

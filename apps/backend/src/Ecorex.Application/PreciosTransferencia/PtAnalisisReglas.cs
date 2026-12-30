@@ -128,7 +128,8 @@ public static class PtAnalisisReglas
         return r;
     }
 
-    public static string N(decimal v) => Math.Round(v, 2, MidpointRounding.AwayFromZero).ToString("N2", Co);
+    /// <summary>Con dos decimales, o hasta cuatro si los tiene: el mismo formato en pantalla, pasos, mensajes e informe.</summary>
+    public static string N(decimal v) => v.ToString("#,##0.00##", Co);
 
     // ============================================== Rango ==============================================
 

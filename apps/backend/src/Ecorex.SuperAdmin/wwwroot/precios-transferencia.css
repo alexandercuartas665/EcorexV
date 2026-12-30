@@ -391,3 +391,8 @@
 .pt .rng .me { position: absolute; top: 20px; width: 16px; height: 16px; border-radius: 50%; background: var(--t-rose); transform: translateX(-8px); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--t-rose); }
 .pt .rng .lb { position: absolute; top: 48px; font-size: 10.5px; font-weight: 700; color: var(--ink-2); transform: translateX(-50%); white-space: nowrap; }
 .pt .rng .lt { position: absolute; top: 0; font-size: 10.5px; font-weight: 800; color: var(--t-rose); transform: translateX(-50%); white-space: nowrap; }
+/* Informe local */
+.pt .doc-txt { font-size: 13px; line-height: 1.6; color: var(--ink); }
+.pt .doc-txt p { margin: 0 0 10px; overflow-wrap: anywhere; }
+.pt .doc-txt .tbl-wrap { overflow-x: auto; margin: 0 0 12px; }
+.pt .doc-txt mark { background: var(--t-amber-bg); color: var(--t-amber); border-radius: 5px; padding: 1px 5px; font-weight: 600; }

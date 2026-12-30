@@ -96,6 +96,16 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 35. **Un prestamo fuera de rango no calcula ajuste**: exige un sustento escrito. Sin formula (parte analizada del exterior, PU u otro
     indicador), el ajuste y su explicacion los escribe una persona.
 36. **Un comparable no se borra**: se rechaza o se restaura con motivo y queda su historial (RN-PT-109).
+37. **La biblioteca metodologica se versiona entera** (`pt_biblioteca_versiones`). La version 1 vive en el codigo (`PtBiblioteca.Base`) y no
+    tiene fila. Metodologia prepara una version a la vez y el socio la aprueba o la devuelve con motivo. El encargo fija su version al
+    activarse (RN-PT-04); uno activado antes de esta entrega usa la 1. Ninguna version puede dejar sin cubrir el contenido minimo (RN-PT-90).
+38. **El borrador del informe local sale de la plantilla, sin inteligencia artificial**, y la pantalla lo dice. Lo que el sistema no sabe queda
+    como marca de validacion, que solo se cierra con un dato y su soporte del expediente (RN-PT-82).
+39. **"Desactualizada" no se guarda.** Cada seccion guarda los datos con que se escribio y al leer se comparan con los de hoy, asi que
+    ningun modulo tiene que avisar al documento. "Candidato" sale igual: huella del texto verificado y cero faltas al leer.
+40. **Cada seccion tiene su propia concurrencia** (`numero`): dos personas trabajan secciones distintas a la vez y, en la misma, la segunda ve
+    los dos textos antes de guardar. Cada texto y cada decision quedan en `pt_documento_textos`.
+41. **El Word se arma con Open XML al pedirlo y no se guarda.** Hasta la emision lleva la marca de agua BORRADOR (RN-PT-89).
 
 ## Pendiente o provisional
 

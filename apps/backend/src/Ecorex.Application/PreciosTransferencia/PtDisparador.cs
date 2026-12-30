@@ -54,7 +54,26 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
         var r = await VencidasAsync(null, Proceso, true, ct);
         var avisos = new List<string>();
         await AvisosAsync(avisos, ct);
+        await ArchivarAsync(avisos, ct);
         return r with { Avisos = avisos };
+    }
+
+    /// <summary>Un encargo cerrado se archiva solo cuando pasan los dias del ano. Nunca se borra.</summary>
+    private async Task ArchivarAsync(List<string> hechos, CancellationToken ct)
+    {
+        db.SoltarRastreo();
+        var cerrados = await db.PtEncargos.Where(e => e.Estado == PtEncargoEstado.Cerrado && e.CerradoEn != null).ToListAsync(ct);
+        if (cerrados.Count == 0) { return; }
+        var reglas = await PtReglas.TodasAsync(db, ct);
+        foreach (var e in cerrados)
+        {
+            var dias = (reglas.FirstOrDefault(r => r.AnioGravable == e.AnioGravable)?.Emision ?? new()).DiasArchivo;
+            if (PtZona.Local(e.CerradoEn!.Value).AddDays(dias) > reloj.Hoy()) { continue; }
+            e.Estado = PtEncargoEstado.Archivado;
+            PtRecalculo.Anotar(db, e, Proceso, reloj.Ahora(), $"Encargo archivado: pasaron {dias} d\u00edas desde el cierre");
+            hechos.Add($"{e.Codigo} archivado");
+        }
+        await db.SaveChangesAsync(ct);
     }
 
     // ============================================== Disparos ==============================================
@@ -315,7 +334,7 @@ public interface IPtEmpresas
 public sealed class PtEmpresas(IApplicationDbContext db) : IPtEmpresas
 {
     public async Task<IReadOnlyList<Guid>> ConEncargosEnCursoAsync(CancellationToken ct = default)
-        => await db.PtEncargos.IgnoreQueryFilters().Where(e => PtDisparador.EnCurso.Contains(e.Estado)).Select(e => e.TenantId).Distinct().ToListAsync(ct);
+        => await db.PtEncargos.IgnoreQueryFilters().Where(e => PtDisparador.EnCurso.Contains(e.Estado) || e.Estado == PtEncargoEstado.Cerrado).Select(e => e.TenantId).Distinct().ToListAsync(ct);
 }
 
 /// <summary>Efecto de un cambio de fechas sobre las tareas ya creadas.</summary>

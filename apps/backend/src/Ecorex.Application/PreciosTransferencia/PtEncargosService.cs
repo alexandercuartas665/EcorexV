@@ -79,7 +79,7 @@ public partial interface IPtEncargosService
 }
 
 public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantContext tenant, IPtParametrosService parametros, ITerceroService terceros, IPtReloj reloj, IPtDisparador disparador,
-    IFileStorageService archivos)
+    IFileStorageService archivos, IPtFlujos flujos, IQuotePdfRenderer pdf)
     : IPtEncargosService
 {
     private const string Recargar = "Otra persona modific\u00f3 este encargo. Se recarg\u00f3 la ficha: revise y repita el cambio.";
@@ -435,7 +435,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             if (o is null) { return Cambio.Mal("Obligaci\u00f3n desconocida."); }
             if (!contratada && o.Exigida) { return Cambio.Mal($"{PtObligaciones.Nombre(obligacion)}: lo exige la ley, no se puede quitar del alcance"); }
             if (o.Contratada == contratada) { return Cambio.Nada; }
-            if (!contratada && o.Estado is (PtObligacionEstado.Presentada or PtObligacionEstado.Notificada)) { return Cambio.Mal("Esa obligaci\u00f3n ya se present\u00f3"); }
+            if (!contratada && PtEncargoTextos.Lista(o.Estado)) { return Cambio.Mal("Esa obligaci\u00f3n ya se present\u00f3"); }
             o.Contratada = contratada;
             var alerta = contratada && !o.Exigida ? ". La sujeci\u00f3n calculada no lo exige: alerta al gerente (RN-PT-17)" : string.Empty;
             return Cambio.Con($"Alcance contratado: {PtObligaciones.Corto(obligacion)} {(contratada ? "agregado" : "retirado")}{alerta}");
@@ -725,9 +725,10 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         try
         {
             await db.SaveChangesAsync(ct);
-            return PtResult.Bien(string.Join(". ", avisos.Prepend(c.Texto)));
         }
         catch (DbUpdateConcurrencyException) { return PtResult.Mal(Recargar); }
+        if (e.EmisionHuellaJson is not null && await RevocarSiCambioAsync(id, yo, ct) is string revocada) { avisos.Add(revocada); }
+        return PtResult.Bien(string.Join(". ", avisos.Prepend(c.Texto)));
     }
 
     private void Borrar(ISoftDeletable fila)

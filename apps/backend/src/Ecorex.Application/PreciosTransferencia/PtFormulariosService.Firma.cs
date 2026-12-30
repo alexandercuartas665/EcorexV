@@ -199,7 +199,7 @@ public sealed partial class PtFormulariosService
         var reaprobar = ReaprobarSi(s, $"{k} reactivado");
         Anotar(s, $"{k} reactivado: vuelve a exigirse para C-ARR" + (reaprobar ? ", que requiere re-aprobaci\u00f3n" : ""));
         await AvisarClienteAsync(s.E, k, $"{s.E.Codigo}: el {k} ahora aplica", "La firma necesita que lo diligencie.", ct);
-        return await CerrarAsync($"{k} vuelve a aplicar: el cliente debe diligenciarlo", ct);
+        return await CerrarRevisandoEmiAsync(s, $"{k} vuelve a aplicar: el cliente debe diligenciarlo", ct);
     }
 
     public async Task<PtResult> ReabrirAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default)
@@ -232,12 +232,31 @@ public sealed partial class PtFormulariosService
         var reaprobar = ReaprobarSi(s, $"Reapertura de {k}: {m}");
         Anotar(s, $"{k} REABIERTO (RN-PT-104): {m}. La versi\u00f3n aceptada queda en el historial" + (reaprobar ? "; C-ARR requiere re-aprobaci\u00f3n" : ""));
         await AvisarClienteAsync(s.E, k, $"{s.E.Codigo}: la firma reabri\u00f3 el {k}", "\u00c1bralo para ver qu\u00e9 debe corregir.", ct);
-        return await CerrarAsync($"{k} reabierto" + (reaprobar ? ": C-ARR requiere re-aprobaci\u00f3n" : ""), ct);
+        return await CerrarRevisandoEmiAsync(s, $"{k} reabierto" + (reaprobar ? ": C-ARR requiere re-aprobaci\u00f3n" : ""), ct);
     }
 
-    /// <summary>Cambio un insumo despues de aprobar el arranque: la aprobacion deja de valer, las tareas no se mueven.</summary>
+    private string? _emiSinEfecto;
+
+    private async Task<PtResult> CerrarRevisandoEmiAsync(Sesion s, string ok, CancellationToken ct)
+    {
+        if (_emiSinEfecto is not string motivo) { return await CerrarAsync(ok, ct); }
+        _emiSinEfecto = null;
+        try { return await flujos.GuardarYMoverAsync(s.E.Id, s.Q.TenantUserId, null, ct, motivo) is string error ? PtResult.Mal(error) : PtResult.Bien(ok + ". C-EMI vuelve a Pendiente"); }
+        catch (DbUpdateException) { db.SoltarRastreo(); return PtResult.Mal(Recargar); }
+    }
+
+    /// <summary>Cambio un insumo despues de aprobar el arranque o la emision: esas aprobaciones dejan de valer.</summary>
     private bool ReaprobarSi(Sesion s, string nota)
     {
+        if (s.E.EmisionHuellaJson is not null && !PtEncargoTextos.SoloLectura(s.E.Estado))
+        {
+            // RN-PT-105.
+            _emiSinEfecto = "C-EMI sin efecto: " + nota;
+            (s.E.EmisionHuellaJson, s.E.Estado) = (null, PtEncargoEstado.EnRevisionCalidad);
+            db.PtCompuertaEventos.Add(new PtCompuertaEvento { TenantId = s.E.TenantId, EncargoId = s.E.Id, Compuerta = PtCompuerta.EMI, Orden = db.PtCompuertaEventos.Where(x => x.EncargoId == s.E.Id && x.Compuerta == PtCompuerta.EMI).Max(x => x.Orden) + 1, Accion = PtCompuertaAccion.RequiereReaprobacion, Nota = Clip(nota, 1000), UserId = s.Q.Yo.UserId, UserNombre = s.Q.Yo.Nombre, Fecha = reloj.Ahora() });
+            Anotar(s, $"C-EMI vuelve a Pendiente (RN-PT-105): {nota}");
+            if (s.E.SocioId is Guid socio) { db.Notifications.Add(PtTareas.Aviso(s.E, socio, $"{s.E.Codigo}: hay que volver a aprobar la emisi\u00f3n", $"La aprobaci\u00f3n C-EMI qued\u00f3 sin efecto: {nota}.")); }
+        }
         if (!s.Ins.ArrAprobada) { return false; }
         Decidir(s.E, s.Ins, s.Q, PtCompuertaAccion.RequiereReaprobacion, nota);
         return true;

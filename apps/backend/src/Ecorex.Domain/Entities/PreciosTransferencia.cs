@@ -118,6 +118,12 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? RangoPrestamos1125 { get; set; }
     /// <summary>Quien escribio una seccion del informe local puede aprobarla. Null: si.</summary>
     public bool? ApruebaQuienEscribe { get; set; }
+    /// <summary>Dias entre el cierre del encargo y su archivo automatico. Null: 30.</summary>
+    public int? DiasParaArchivar { get; set; }
+    /// <summary>Anos que se conserva el expediente despues del cierre. Null: 10.</summary>
+    public int? AniosConservacion { get; set; }
+    /// <summary>El encargo solo se cierra si cada acuse es de la ultima version publicada. Null: no, basta uno por obligacion.</summary>
+    public bool? CierreExigeUltima { get; set; }
     /// <summary>Codigos de pais del 1125 que cambian o completan los iniciales: "Panama=591; Qatar=634".</summary>
     public string? CodigosPais { get; set; }
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>

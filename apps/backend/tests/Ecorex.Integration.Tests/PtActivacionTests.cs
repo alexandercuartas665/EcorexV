@@ -344,11 +344,11 @@ public sealed partial class PtEncargosTests_Postgres
     private static PtProgramacionDto Prog(PtEncargoFichaDto f, PtObligacion o) => f.Programaciones.Single(p => p.Obligacion == o);
 
     /// <summary>Encargo de digito 1 (vence el 09/09/2026) activado el 15/07/2026 con limite 31/07.</summary>
-    private async Task<(Escenario E, Guid Id)> ActivoAsync(string nombre)
+    private async Task<(Escenario E, Guid Id)> ActivoAsync(string nombre, PtNuevoEncargo? nuevo = null)
     {
         var e = await EscenarioAsync(nombre);
         Assert.True((await e.InstalarAsync(e.Sofia)).Ok);
-        var id = await e.CrearAsync(Nuevo("900123451"));
+        var id = await e.CrearAsync(nuevo ?? Nuevo("900123451"));
         var r = await e.Ger(id, (s, v) => s.ActivarAsync(id, v, new DateOnly(2026, 7, 31)));
         Assert.True(r.Ok, r.Mensaje);
         return (e, id);

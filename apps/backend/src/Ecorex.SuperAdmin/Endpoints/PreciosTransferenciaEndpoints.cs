@@ -15,6 +15,9 @@ public static class PreciosTransferenciaEndpoints
             => Entregar(http, await formularios.ArchivoAsync(id, http.Connection.RemoteIpAddress?.ToString(), ct))).RequireAuthorization("TenantMember");
         app.MapGet("/pt-portal/plantilla/{encargoId:guid}", async (Guid encargoId, HttpContext http, IPtFormulariosService formularios, CancellationToken ct)
             => Entregar(http, await formularios.PlantillaAsync(encargoId, ct))).RequireAuthorization("TenantMember");
+        // Enlace personal de 15 minutos: el servicio comprueba persona, encargo y vencimiento, y lo anota antes de entregar (RN-PT-97).
+        app.MapGet("/pt-portal/entregable/{id:guid}", async (Guid id, HttpContext http, IPtFormulariosService formularios, CancellationToken ct)
+            => Entregar(http, await formularios.DescargarAsync(id, http.Connection.RemoteIpAddress?.ToString(), ct), "El enlace venci\u00f3 o no es suyo. Vuelva al portal y pida otro.")).RequireAuthorization("TenantMember");
         // Fuera de /pt-portal: es de la firma y el invitado externo no lo alcanza. El servicio exige ademas un rol del modulo.
         app.MapGet("/precios-transferencia/paquete/{id:guid}", async (Guid id, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
             => Entregar(http, await encargos.PaqueteArchivoAsync(id, ct))).RequireAuthorization("TenantMember");
@@ -22,10 +25,10 @@ public static class PreciosTransferenciaEndpoints
             => Entregar(http, await encargos.DocumentoWordAsync(id, ct))).RequireAuthorization("TenantMember");
     }
 
-    private static IResult Entregar(HttpContext http, FileStorageStream? f)
+    private static IResult Entregar(HttpContext http, FileStorageStream? f, string? siNo = null)
     {
         // Sin permiso responde igual que si no existiera: no confirma que el id es de otro cliente.
-        if (f is null) { return Results.NotFound(); }
+        if (f is null) { return siNo is null ? Results.NotFound() : Results.Text(siNo, "text/plain", System.Text.Encoding.UTF8, StatusCodes.Status404NotFound); }
         http.Response.Headers.CacheControl = "private, no-store";
         http.Response.Headers.XContentTypeOptions = "nosniff";
         return Results.File(f.Content, f.ContentType, f.FileName);

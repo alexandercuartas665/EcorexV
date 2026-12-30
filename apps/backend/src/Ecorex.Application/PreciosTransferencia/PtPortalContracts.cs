@@ -18,8 +18,14 @@ public sealed record PtPortalDto(string Nombre, DateOnly Hoy, IReadOnlyList<PtPo
 /// <param name="MotivoLimite">Por que se movio la fecha limite; null si sigue la primera.</param>
 public sealed record PtPortalEncargoDto(PtInsumosDto Insumos, PtAccesoRol Rol, DateOnly? AccesoHasta, IReadOnlyList<PtPortalObligacionDto> Obligaciones, DateOnly? Solicitud, string? MotivoLimite)
 {
-    public bool Cerrado => PtEncargoTextos.SoloLectura(Insumos.Estado);
+    /// <summary>Un encargo entregado sigue en curso hasta que la empresa presente lo que recibio.</summary>
+    public bool Cerrado => PtEncargoTextos.SoloLectura(Insumos.Estado) && (Insumos.Estado != PtEncargoEstado.Entregado || Publicaciones.Count == 0 || Presentado);
     public bool VeEntregables => Rol != PtAccesoRol.Externo;
+    /// <summary>Versiones publicadas, de la mas nueva a la mas vieja. Vacia para el invitado externo.</summary>
+    public IReadOnlyList<PtPublicacionDto> Publicaciones { get; init; } = [];
+    public IReadOnlyList<PtObligacionAcuseDto> Acuses { get; init; } = [];
+    public bool CargaAcuses { get; init; }
+    public bool Presentado => Obligaciones.Count > 0 && Obligaciones.All(o => o.Lista);
     public string Titulo => $"A\u00f1o gravable {Insumos.AnioGravable}";
     /// <summary>La primera obligacion sin presentar.</summary>
     public PtPortalObligacionDto? Proxima => Obligaciones.Where(o => !o.Lista).MinBy(o => o.Vence);

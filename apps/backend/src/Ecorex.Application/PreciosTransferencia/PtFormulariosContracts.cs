@@ -95,6 +95,9 @@ public sealed record PtMatResumenDto(string? Error, IReadOnlyList<string> Errore
 public sealed record PtGuardado(bool Ok, string Mensaje, long Version);
 
 /// <summary>Formularios de captura, su revision y la compuerta C-ARR (ADR-0269).</summary>
+/// <param name="Ruta">Null si no se pudo.</param>
+public sealed record PtEnlaceDto(string? Ruta, string Mensaje);
+
 public interface IPtFormulariosService
 {
     Task<PtInsumosDto?> InsumosAsync(Guid encargoId, CancellationToken ct = default);
@@ -111,6 +114,14 @@ public interface IPtFormulariosService
 
     /// <summary>Todo lo que muestra el portal a la persona del cliente que esta en sesion.</summary>
     Task<PtPortalDto> PortalAsync(CancellationToken ct = default);
+    /// <summary>Deja en la bitacora que la persona abrio sus entregables, una vez al dia por encargo.</summary>
+    Task RegistrarVistaAsync(CancellationToken ct = default);
+    /// <summary>Enlace personal de 15 minutos (RN-PT-97).</summary>
+    Task<PtEnlaceDto> EnlazarAsync(Guid entregableId, CancellationToken ct = default);
+    /// <summary>Null si el enlace vencio, es de otra persona o el acceso ya no vale.</summary>
+    Task<FileStorageStream?> DescargarAsync(Guid enlaceId, string? ip, CancellationToken ct = default);
+    Task<PtResult> VerAjusteAsync(Guid encargoId, CancellationToken ct = default);
+    Task<PtResult> CargarAcuseAsync(Guid encargoId, PtObligacion o, PtAcuseNuevo a, string nombre, Stream contenido, CancellationToken ct = default);
     /// <summary>Marca como leido un aviso del portal, o todos.</summary>
     Task MarcarLeidosAsync(Guid? avisoId, CancellationToken ct = default);
 

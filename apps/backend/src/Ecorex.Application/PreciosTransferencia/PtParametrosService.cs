@@ -50,6 +50,8 @@ public interface IPtParametrosService
     /// <summary>Opciones del analisis economico y de como llega al XML 1125.</summary>
     Task<PtResult> GuardarOpcionesAnalisisAsync(int ag, long version, PtOpcionesAnalisis opciones, CancellationToken ct = default);
     Task<PtResult> GuardarOpcionesDocumentoAsync(int ag, long version, PtOpcionesDocumento opciones, CancellationToken ct = default);
+    /// <summary>Cierre, archivo y conservacion del expediente.</summary>
+    Task<PtResult> GuardarOpcionesEmisionAsync(int ag, long version, PtOpcionesEmision opciones, CancellationToken ct = default);
     Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
     Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
@@ -158,6 +160,7 @@ public sealed class PtParametrosService : IPtParametrosService
             CodigosPais = p.CodigosPais,
             Analisis = PtOpcionesAnalisis.De(p),
             Documento = PtOpcionesDocumento.De(p),
+            Emision = PtOpcionesEmision.De(p),
         };
     }
 
@@ -185,7 +188,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -355,6 +358,21 @@ public sealed class PtParametrosService : IPtParametrosService
             if (PtOpcionesDocumento.De(p) == opciones) { return Cambio.Nada; }
             p.ApruebaQuienEscribe = opciones.ApruebaQuienEscribe;
             return Cambio.Con($"Quien escribe una secci\u00f3n del informe local puede aprobarla: {(opciones.ApruebaQuienEscribe ? "no -> s\u00ed" : "s\u00ed -> no")}");
+        }, ct);
+
+    public Task<PtResult> GuardarOpcionesEmisionAsync(int ag, long version, PtOpcionesEmision opciones, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if (opciones.DiasArchivo is < 1 or > 365) { return Cambio.Mal("Los d\u00edas para archivar van de 1 a 365"); }
+            if (opciones.Anios is < 5 or > 30) { return Cambio.Mal("La conservaci\u00f3n va de 5 a 30 a\u00f1os"); }
+            var antes = PtOpcionesEmision.De(p);
+            if (antes == opciones) { return Cambio.Nada; }
+            var cambios = new List<string>();
+            if (antes.DiasArchivo != opciones.DiasArchivo) { cambios.Add($"D\u00edas entre el cierre y el archivo: {antes.DiasArchivo} -> {opciones.DiasArchivo}"); }
+            if (antes.Anios != opciones.Anios) { cambios.Add($"A\u00f1os de conservaci\u00f3n del expediente: {antes.Anios} -> {opciones.Anios}"); }
+            if (antes.CierreUltima != opciones.CierreUltima) { cambios.Add($"Cerrar exige los acuses de la \u00faltima versi\u00f3n: {(antes.CierreUltima ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
+            (p.DiasParaArchivar, p.AniosConservacion, p.CierreExigeUltima) = (opciones.DiasArchivo, opciones.Anios, opciones.CierreUltima);
+            return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 
     public Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default)

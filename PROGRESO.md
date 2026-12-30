@@ -2,6 +2,26 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: calidad, emision, entregables y cierre (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 8. Pestana **Calidad**: hallazgos con soporte obligatorio, capa y severidad; cierre con evidencia, correccion en parte o aceptacion del
+  socio; semaforo y rondas, cada una con su informe en Word y su matriz en Excel en el expediente. El cotejo con diferencias abre un hallazgo
+  critico. Un tipo repetido en tres encargos avisa a metodologia en la Biblioteca (RN-PT-94).
+- Pestana **Emision y entregables**: C-EMI del socio o su suplente, que se cae sola si algo cambia (RN-PT-105); publicacion del gerente (Word sin
+  marca, PDF, matriz y rango, y XML 1125, con SHA-256); version nueva con motivo y correccion real (RN-PT-106); cierre del socio y archivo
+  automatico en el proceso diario.
+- **Portal del cliente**: entregables con enlace personal de 15 minutos y descarga registrada, "Enterado" del ajuste y carga del acuse, comparado con
+  el NIT, el ano y la fecha de la obligacion. El invitado externo no ve nada de esto; el lector descarga y no carga.
+- **Tareas**: C-EMI aprobada las lleva a Presentar, el acuse completa ese paso y una revocacion las regresa a C-EMI.
+- **Por validar con la firma**, tres opciones nuevas en Parametros: dias para archivar (30), anos de conservacion (10) y si cerrar exige que los
+  acuses sean de la ultima version publicada (hoy, no). El nombre de cuatro capas de calidad sigue pendiente.
+- **Migracion** `AddPtEmision` (PostgreSQL y SQL Server), solo agrega: tablas `pt_hallazgos`, `pt_revisiones_calidad`, `pt_publicaciones`,
+  `pt_entregables`, `pt_descargas` y `pt_acuses`; en `pt_encargos`, `emision_huella_json`, `motivo_version`, `cerrado_en` y `cerrado_por`; en
+  `pt_parametros_anio`, `dias_para_archivar`, `anios_conservacion` y `cierre_exige_ultima`. Todas las columnas agregadas son anulables.
+- **Pruebas**: 124 unitarias y 83 de integracion del modulo en PostgreSQL. En pantalla, un encargo completo hasta el primer acuse.
+- **Sin verificar en pantalla**: version nueva, revocacion de C-EMI, cierre y movimiento de tareas (los cubren las pruebas). Un encargo con informe
+  maestro o que presenta el pais por pais no se puede emitir hasta la entrega 9.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: biblioteca metodologica e informe local (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - Entrega 7, pestana Documento de la ficha: las secciones del informe local con sus insumos, el borrador desde la plantilla, la edicion, las

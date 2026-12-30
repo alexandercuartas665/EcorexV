@@ -154,7 +154,7 @@ public sealed partial class PtEncargosService
 
     // ============================================== Lectura del documento ==============================================
 
-    private sealed record Doc(PtDocContexto X, IReadOnlyList<PtNodo> Nodos, IReadOnlyDictionary<string, string> Datos, IReadOnlyList<string> Otros, int Biblioteca, bool Aplica, PtOpcionesDocumento Opciones, string? PaqueteViejo);
+    private sealed record Doc(PtDocContexto X, IReadOnlyList<PtNodo> Nodos, IReadOnlyDictionary<string, string> Datos, IReadOnlyList<string> Otros, int Biblioteca, bool Aplica, PtOpcionesDocumento Opciones, string? PaqueteViejo, Foto F);
 
     private async Task<Doc?> DocAsync(Guid id, CancellationToken ct)
     {
@@ -162,7 +162,7 @@ public sealed partial class PtEncargosService
         var cliente = await db.PtClientes.AsNoTracking().Where(c => c.Id == f.E.ClienteId).Select(c => new { c.Tercero!.Nombre, c.Nit, c.Actividad }).FirstAsync(ct);
         // Un archivo del cliente entra cuando la firma acepta el formulario con que llego.
         var aceptados = ins.Formularios.Where(x => x.Estado == PtFormEstado.Aceptado).Select(x => (PtForm?)x.Clave).ToHashSet();
-        var expediente = (await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == id && a.MovidoAArchivoId == null).ToListAsync(ct))
+        var expediente = (await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == id && a.MovidoAArchivoId == null).ToListAsync(ct)).Where(a => !PtEmisionReglas.Interno(a))
             .Where(a => a.Formulario is null || aceptados.Contains(a.Formulario)).GroupBy(a => a.Numero).Select(g => g.MaxBy(a => a.VersionArchivo)!).OrderBy(a => a.Numero).ToList();
         var nombres = expediente.ToDictionary(a => a.Id, a => $"RI-{a.Numero:00} {a.Nombre}");
         var soportes = await db.PtSoportesJnc.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct);
@@ -170,7 +170,7 @@ public sealed partial class PtEncargosService
         var numero = await AncladaAsync(f.E, ct);
         return new Doc(x, await NodosAsync(numero, ct), PtDocumentoReglas.Datos(x), await OtrosClientesAsync(f.E, ct), numero,
             await db.PtEncargoObligaciones.AnyAsync(o => o.EncargoId == id && o.Obligacion == PtObligacion.IL && (o.Exigida || o.Contratada), ct), f.Reglas.Documento,
-            await PaqueteViejoAsync(id, f, ct));
+            await PaqueteViejoAsync(id, f, ct), f);
     }
 
     private async Task<string?> PaqueteViejoAsync(Guid id, Foto f, CancellationToken ct)
@@ -365,16 +365,19 @@ public sealed partial class PtEncargosService
 
     public async Task<PtResult> VerificarDocumentoAsync(Guid id, CancellationToken ct = default)
     {
-        string? mal = null;
+        string? mal = null, diferencias = null;
+        var abiertos = await db.PtHallazgos.AsNoTracking().Where(h => h.EncargoId == id && h.Estado != PtHallazgoEstado.Cerrado && h.Estado != PtHallazgoEstado.Aceptado).ToListAsync(ct);
         var r = await EnDocumentoAsync(id, [PtRol.Documentador, PtRol.Gerente, PtRol.Calidad], "Verifican el documento el documentador, el gerente o calidad", (d, filas, _) =>
         {
             var faltas = Faltas(d, Secciones(d, filas));
             if (faltas.Count == 0) { return Cambio.Con("Verificaci\u00f3n cruzada sin diferencias: cotejo con la declaraci\u00f3n, marcas y residuos en cero. El documento queda en Candidato (RN-PT-86)"); }
             mal = $"El documento no pasa a Candidato. {string.Join(". ", faltas.Take(4))}{(faltas.Count > 4 ? $". Y {faltas.Count - 4} m\u00e1s" : "")}";
+            if (faltas.Any(f => f.Contains("RN-PT-87", StringComparison.Ordinal))) { diferencias = string.Join("; ", faltas); }
             // Solo deja rastro un cotejo con diferencias: lo demas es trabajo pendiente que ya se ve en pantalla. Sin nombres de otros clientes.
             return faltas.Any(f => f.Contains("RN-PT-87", StringComparison.Ordinal)) ? Cambio.Con($"Verificaci\u00f3n cruzada con diferencias: {string.Join("; ", faltas)}"[..Math.Min(900, $"Verificaci\u00f3n cruzada con diferencias: {string.Join("; ", faltas)}".Length)]) : Cambio.Mal(mal);
         }, ct, (e, yo) =>
         {
+            if (diferencias is not null) { AbrirCotejo(e, abiertos, diferencias); }
             if (mal is not null) { return; }
             (e.DocumentoHuella, e.DocumentoVerificadoPor, e.DocumentoVerificadoEn) = (PtDocumentoReglas.Huella(db.PtDocumentoSecciones.Local.Where(s => s.EncargoId == id)), yo.Nombre, reloj.Ahora());
         });

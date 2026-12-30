@@ -25,6 +25,10 @@
                 @if (Cambiada(p) is { } n) { <details style="margin-top:6px"><summary>Ver la secci&oacute;n propuesta</summary>@Detalle(n)</details> }
                 @if (CanEdit && Yo?.Rol == PtRol.Socio) { <div style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-sm btn-primary" id="bib-aprobar" disabled="@_busy" @onclick="() => DecidirAsync(p.Numero, true, null)">Aprobar</button><button class="btn btn-sm" id="bib-devolver" disabled="@_busy" @onclick="() => (_devolver, _error) = (p, null)">Devolver</button></div> }</div></div>
         }
+        @if (_rep.Count > 0)
+        {
+            <div class="note amber" id="bib-repetidos" style="margin-bottom:12px">@MttoSvg.I("alert")<div><b>Hallazgos de calidad que se repiten (RN-PT-94).</b>@foreach (var r in _rep) { <div data-repetido="@r.Tipo">@PtEmisionReglas.Tipo(r.Tipo): @string.Join(", ", r.Encargos)</div> }Revise si hay que cambiar el protocolo de alguna secci&oacute;n.</div></div>
+        }
         <div class="sec" id="bib-secciones"><div class="sec-h">@MttoSvg.I("layers")<h5>Versi&oacute;n @b.Vigente, vigente</h5><span class="src">@b.Nodos.Count secciones</span><span class="sp"></span>
                 @if (Prepara) { <button class="btn btn-sm btn-primary" id="bib-nueva" disabled="@_busy" @onclick="() => Abrir(null)">@MttoSvg.I("plus")Nueva secci&oacute;n</button> }</div>
             @foreach (var n in b.Nodos)
@@ -82,7 +86,12 @@
     protected override string Titulo => "Biblioteca metodol\u00f3gica";
     private bool Prepara => CanEdit && Yo?.Rol == PtRol.Metodologia && _b is { Pendiente: null };
 
-    protected override async Task CargarAsync() => _b = await Runner.Enc(s => s.BibliotecaAsync());
+    private IReadOnlyList<PtRepetidoDto> _rep = [];
+    protected override async Task CargarAsync()
+    {
+        _b = await Runner.Enc(s => s.BibliotecaAsync());
+        _rep = await Runner.Enc(s => s.RepetidosAsync());
+    }
 
     private static PtNodo? Cambiada(PtBibliotecaVersion v) => PtBiblioteca.Leer(v.SeccionesJson).FirstOrDefault(n => n.Desde == v.Numero);
     private static void Marcar(HashSet<string> xs, string k, ChangeEventArgs e) { if (e.Value is true) { xs.Add(k); } else { xs.Remove(k); } }

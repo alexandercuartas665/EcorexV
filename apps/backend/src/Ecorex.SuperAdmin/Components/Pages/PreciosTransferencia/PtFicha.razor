@@ -189,6 +189,12 @@
                             case "documento":
                                 <PtDocumento Runner="Runner" Id="Id" Version="f.Version" Edita="Captura" Aprueba="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Socio)" Verifica="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Calidad)" Ocupado="_busy" Accion="DeclararAsync" />
                                 break;
+                            case "calidad":
+                                <PtCalidad Runner="Runner" Id="Id" Version="f.Version" Puede="@(CanEdit && !f.SoloLectura)" Rol="Yo?.Rol" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
+                            case "emision":
+                                <PtEmision Runner="Runner" Id="Id" Version="f.Version" Estado="f.Estado" Puede="CanEdit" Rol="Yo?.Rol" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
                             case "maestro":
                                 var cbc = f.Obligaciones.First(o => o.Obligacion == PtObligacion.CBC);
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("globe")<h5>Pa&iacute;s por pa&iacute;s</h5><span class="sp"></span><span class="pill @(cbc.Presenta ? "t-blue" : "t-slate")" id="cbc-modo">@(!cbc.Aplica ? "No aplica" : cbc.Presenta ? "Presenta" : "Notifica")</span></div>
@@ -292,7 +298,7 @@
 
     private static readonly (string K, string Nombre, string Icono)[] Tabs =
     [
-        ("resumen", "Resumen", "eye"), ("vinculados", "Vinculados", "users"), ("matriz", "Matriz de operaciones", "sheet"), ("analisis", "An\u00e1lisis econ\u00f3mico", "chart"), ("documento", "Documento", "file"),
+        ("resumen", "Resumen", "eye"), ("vinculados", "Vinculados", "users"), ("matriz", "Matriz de operaciones", "sheet"), ("analisis", "An\u00e1lisis econ\u00f3mico", "chart"), ("documento", "Documento", "file"), ("calidad", "Calidad", "check"), ("emision", "Emisi\u00f3n y entregables", "download"),
         ("maestro", "Pa\u00eds por pa\u00eds", "globe"), ("formularios", "Formularios", "form"), ("flujos", "Flujos y tareas", "repeat"), ("bitacora", "Bit\u00e1cora", "history"),
     ];
 

@@ -275,7 +275,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
         if (a is null) { return null; }
         var q = await QuienAsync(a.ClienteId, ct);
         // El cliente baja lo de los formularios que puede ver; de la firma, solo quien tiene un rol en el modulo y solo lo que el cliente envio.
-        var puede = q is not null && (q.EsCliente ? a.Estado != PtEncargoEstado.Borrador && a.Formulario is PtForm k && q.Abre(a.EncargoId, k)
+        var puede = q is not null && (q.EsCliente ? a.Estado != PtEncargoEstado.Borrador && (PtEmisionReglas.EsAcuse(a.A) ? VeEntregables(q, a.EncargoId) : a.Formulario is PtForm k && q.Abre(a.EncargoId, k))
             : q.Yo.Rol is not null && LoVeLaFirma(a.A, await ArchivosEnviadosAsync(a.EncargoId, ct)));
         if (!puede)
         {

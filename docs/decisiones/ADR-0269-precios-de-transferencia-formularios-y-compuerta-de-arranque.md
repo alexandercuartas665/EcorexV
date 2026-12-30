@@ -106,11 +106,29 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 40. **Cada seccion tiene su propia concurrencia** (`numero`): dos personas trabajan secciones distintas a la vez y, en la misma, la segunda ve
     los dos textos antes de guardar. Cada texto y cada decision quedan en `pt_documento_textos`.
 41. **El Word se arma con Open XML al pedirlo y no se guarda.** Hasta la emision lleva la marca de agua BORRADOR (RN-PT-89).
+42. **C-EMI guarda la huella de lo aprobado**, separada en partes con nombre (matriz, analisis, informe, paquete, arranque...). La aprobacion vale
+    mientras la huella sea la misma y no aparezca ninguna falta: cada cambio lo revisa y, si hace falta, la revoca y regresa las tareas a la
+    compuerta. Ademas se compara al leer y al publicar, asi que un cambio por otra via tampoco se publica (RN-PT-105).
+43. **La revision de calidad es otra huella** (contenido revisado y estado de los hallazgos). Si algo cambia, la ronda queda sin efecto y hace
+    falta otra. La exigen el informe local y toda version nueva (RN-PT-106).
+44. **Segregacion por lo que cada quien hizo, no solo por su rol** (RN-PT-93): no revisa ni aprueba el documentador asignado ni quien escribio
+    una seccion vigente. Decide C-EMI el socio del encargo o su suplente vigente.
+45. **Al publicar se guardan los archivos y su SHA-256.** Lo publicado no se vuelve a generar: una correccion es otra version, con motivo y con un
+    cambio de contenido, y la anterior sigue disponible como reemplazada.
+46. **Cada descarga usa un enlace de la persona, de 15 minutos**, y queda anotada antes de entregar el archivo (RN-PT-97). El acceso se comprueba
+    al crear el enlace y al usarlo. Las consultas del cliente se anotan sin subir la version del encargo.
+47. **El acuse lo carga la empresa**: la firma no presenta ni registra acuses. No hay lector de PDF, asi que la persona copia NIT, ano, numero y
+    fecha, y el sistema los compara con la obligacion. La notificacion del pais por pais que va en el Formulario 120 queda con su acuse.
+48. **Las tareas siguen a la ficha.** Con C-EMI aprobada se cierran los pasos de elaboracion pendientes y la tarea queda en Presentar; el acuse
+    completa ese paso. El guarda impide aprobar C-EMI o completar Presentar desde el tablero.
+49. **El archivo es automatico** a los dias que diga el ano, dentro del proceso diario. Nada se borra al vencer los anos de conservacion: solo se
+    muestra la fecha.
 
 ## Pendiente o provisional
 
 - No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.
 - El F5 no esta definido en el requerimiento: se muestra como PROPUESTA.
-- Entregables, acuses y el paso 3 del portal muestran su estado; se llenan con las entregas del informe y la presentacion.
+- Un encargo con informe maestro o que presenta el pais por pais no se puede emitir hasta la entrega que los construye: C-EMI lo dice.
+- El requerimiento de la DIAN y la correccion enlazada (RN-PT-107) llegan con las sanciones.
 - La maqueta deja cargar un archivo suelto para la firma. Aqui los archivos se adjuntan dentro de cada formulario.
 - No hay antivirus: la maqueta lo muestra como simulado y el sistema no tiene uno.

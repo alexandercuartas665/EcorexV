@@ -437,8 +437,16 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
             var terceros = new TerceroService(ctx, fixture.CreateFactory(tenant), t, new DirectoryVariantService(ctx, t), lookup, new TerceroDefaultsService(ctx, lookup));
             var reloj = new PtReloj(new Reloj(Hoy), []);
             var par = new PtParametrosService(ctx, t, new PtReloj(new Reloj(Hoy), []));
-            var enc = new PtEncargosService(ctx, t, par, terceros, reloj, Disparador(ctx, t, reloj), Archivos);
+            var enc = new PtEncargosService(ctx, t, par, terceros, reloj, Disparador(ctx, t, reloj), Archivos, new PtFlujos(ctx, Motor(ctx, t)), new PdfFalso());
             return await f(par, enc, new PtEjemplos(ctx, t, terceros, enc, reloj, new PtKitService(ctx, t, par), Archivos));
+        }
+
+        /// <summary>El PDF real lo hace un navegador: aqui basta saber que recibio el informe.</summary>
+        private sealed class PdfFalso : IQuotePdfRenderer
+        {
+            public Task<byte[]> RenderUrlToPdfAsync(string url, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            public Task<byte[]> RenderUrlToImageAsync(string url, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            public Task<byte[]> RenderHtmlToPdfAsync(string html, CancellationToken ct = default) => Task.FromResult(System.Text.Encoding.UTF8.GetBytes("%PDF-1.7 " + html));
         }
 
         public Task<T> Como<T>(Usuario u, Func<IPtEncargosService, Task<T>> f) => Con(u, (_, s, _) => f(s));

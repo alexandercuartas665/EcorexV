@@ -16,14 +16,18 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
 {
     private const string Mueve = "La tarjeta la mueve el flujo: complete el paso o devu\u00e9lvalo desde la tarea";
 
-    private sealed record Tarea(Guid EncargoId, PtEncargoEstado Estado, PtObligacion Obligacion, bool Aplica, string? Numero);
+    private sealed record Tarea(Guid EncargoId, PtEncargoEstado Estado, PtObligacion Obligacion, bool Aplica, string? Numero, PtObligacionEstado Obl)
+    {
+        public bool Emitida => Estado is PtEncargoEstado.EmisionAprobada or PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado;
+    }
 
     public async Task<TaskAdvanceVerdict> CheckAsync(TaskAdvanceRequest r, CancellationToken cancellationToken)
     {
         var t = await (from p in db.PtEncargoProgramaciones.AsNoTracking()
                        where p.TaskItemId == r.TaskItemId
                        select new Tarea(p.EncargoId, p.Encargo!.Estado, p.Obligacion,
-                           db.PtEncargoObligaciones.Any(o => o.EncargoId == p.EncargoId && o.Obligacion == p.Obligacion && (o.Exigida || o.Contratada)), p.TaskNumber))
+                           db.PtEncargoObligaciones.Any(o => o.EncargoId == p.EncargoId && o.Obligacion == p.Obligacion && (o.Exigida || o.Contratada)), p.TaskNumber,
+                           db.PtEncargoObligaciones.Where(o => o.EncargoId == p.EncargoId && o.Obligacion == p.Obligacion).Select(o => o.Estado).FirstOrDefault()))
             .FirstOrDefaultAsync(cancellationToken);
         if (t is null) { return TaskAdvanceVerdict.Allow; }
 
@@ -40,13 +44,13 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
 
             case TaskAdvanceKind.MoveColumn:
                 if (cancelada || !await EnMarchaAsync(r.TaskItemId, cancellationToken)) { return TaskAdvanceVerdict.Allow; }
-                var motivo = r.ToColumnOrder > r.FromColumnOrder && t.Obligacion != PtObligacion.CBC ? ParaColumna(await InsumosAsync(t, cancellationToken), r.ToColumnOrder.Value) : null;
+                var motivo = r.ToColumnOrder > r.FromColumnOrder && t.Obligacion != PtObligacion.CBC ? ParaColumna(await InsumosAsync(t, cancellationToken), r.ToColumnOrder.Value, t.Emitida) : null;
                 return await NegarAsync(t, r, $"mover {t.Numero} a {await ColumnaAsync(r.ToColumnId, cancellationToken)}", motivo ?? Mueve, cancellationToken);
 
             case TaskAdvanceKind.CompleteStep or TaskAdvanceKind.ChooseRoute or TaskAdvanceKind.RejectStep or TaskAdvanceKind.ReopenStep or TaskAdvanceKind.RestartFlow:
                 if (cancelada) { return TaskAdvanceVerdict.Deny(t.Aplica ? "El encargo fue cancelado: la tarea solo se puede cerrar" : "La obligaci\u00f3n ya no aplica a este encargo: la tarea solo se puede cerrar"); }
                 if (t.Estado == PtEncargoEstado.Suspendido) { return TaskAdvanceVerdict.Deny("El encargo est\u00e1 suspendido"); }
-                return t.Obligacion == PtObligacion.CBC ? TaskAdvanceVerdict.Allow : await PasoAsync(t, r, cancellationToken);
+                return t.Obligacion == PtObligacion.CBC && r.BpmnElementId != PtFlujos.Presentar ? TaskAdvanceVerdict.Allow : await PasoAsync(t, r, cancellationToken);
 
             default: return TaskAdvanceVerdict.Allow;
         }
@@ -60,6 +64,10 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
         static bool Antes(string? nodo) => nodo is null or "Inicio" or PtFlujos.Insumos or PtFlujos.CArr;
         const string Revierta = "C-ARR est\u00e1 aprobada: para volver atr\u00e1s, el socio la revierte en la ficha del encargo";
 
+        if (t.Emitida && r.Kind is TaskAdvanceKind.RestartFlow or TaskAdvanceKind.ReopenStep or TaskAdvanceKind.RejectStep)
+        {
+            return TaskAdvanceVerdict.Deny("La emisi\u00f3n (C-EMI) est\u00e1 aprobada: para volver atr\u00e1s, el socio la devuelve o el gerente abre una versi\u00f3n nueva en la ficha del encargo");
+        }
         switch (r.Kind)
         {
             case TaskAdvanceKind.RestartFlow:
@@ -71,15 +79,29 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
                 return ins.ArrAprobada && r.BpmnElementId is "Matriz" or "Analisis" ? TaskAdvanceVerdict.Deny(Revierta) : TaskAdvanceVerdict.Allow;
         }
         if (devuelve) { return TaskAdvanceVerdict.RequireReason("Escriba el motivo de la devoluci\u00f3n: queda en la tarea"); }
+        if (r.BpmnElementId == PtFlujos.Presentar)
+        {
+            return PtEncargoTextos.Lista(t.Obl) ? TaskAdvanceVerdict.Allow : await NegarAsync(t, r, $"completar \"{r.NodeName}\" en {t.Numero}", "Falta el acuse: lo carga el cliente en su portal despu\u00e9s de presentar ante la DIAN", ct);
+        }
         var motivo = r.BpmnElementId == PtFlujos.Insumos
             ? ins.Completos ? null : ins.FaltaCliente() ?? $"Faltan aceptar: {string.Join(", ", ins.SinAceptar.Select(f => f.Clave))}. Rev\u00edselos en la ficha del encargo"
             : ins.MotivoArr() is string arr ? "Compuerta C-ARR: " + arr + (r.BpmnElementId == PtFlujos.CArr && ins.Completos ? ". Se aprueba en la ficha del encargo" : "") : null;
+        if (motivo is null && !t.Emitida)
+        {
+            motivo = r.BpmnElementId switch
+            {
+                PtFlujos.CEmi => "Compuerta C-EMI: falta la aprobaci\u00f3n del socio. Se decide en Calidad y emisi\u00f3n, en la ficha del encargo",
+                "Formato" when !await db.PtPaquetes1125.AnyAsync(p => p.EncargoId == t.EncargoId && p.Estado == PtPaqueteEstado.Generado, ct) => "Falta generar el paquete 1125 en la Matriz de operaciones",
+                "Documento" when t.Obligacion == PtObligacion.IL && !await db.PtEncargos.AnyAsync(e => e.Id == t.EncargoId && e.DocumentoHuella != null, ct) => "El informe local no ha llegado a Candidato (RN-PT-86)",
+                _ => null,
+            };
+        }
         return motivo is null ? TaskAdvanceVerdict.Allow : await NegarAsync(t, r, $"completar \"{r.NodeName}\" en {t.Numero}", motivo, ct);
     }
 
     /// <summary>Compuerta que exige entrar a cada columna del tablero.</summary>
-    private static string? ParaColumna(PtInsumos ins, int columna)
-        => (columna >= 2 ? ins.FaltaCliente() : null) ?? (columna >= 3 && ins.MotivoArr() is string arr ? "Compuerta C-ARR: " + arr : null);
+    private static string? ParaColumna(PtInsumos ins, int columna, bool emitida)
+        => (columna >= 2 ? ins.FaltaCliente() : null) ?? (columna >= 3 && ins.MotivoArr() is string arr ? "Compuerta C-ARR: " + arr : null) ?? (columna >= 6 && !emitida ? "Compuerta C-EMI: falta la aprobaci\u00f3n del socio" : null);
 
     private async Task<PtInsumos> InsumosAsync(Tarea t, CancellationToken ct) => (await PtInsumos.CargarAsync(db, t.EncargoId, false, ct))!;
 

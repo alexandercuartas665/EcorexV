@@ -52,7 +52,9 @@ public enum PtObligacionEstado
     NoAplica = 1,
     Pendiente = 2,
     Presentada = 3,
-    Notificada = 4
+    Notificada = 4,
+    /// <summary>Se presento de nuevo despues de la primera vez.</summary>
+    Corregida = 5
 }
 
 /// <summary>Cliente de la firma: extiende al tercero del Directorio con lo propio de PT.</summary>
@@ -112,6 +114,13 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public string? DocumentoHuella { get; set; }
     public string? DocumentoVerificadoPor { get; set; }
     public DateTimeOffset? DocumentoVerificadoEn { get; set; }
+
+    /// <summary>Con que contenido se aprobo la emision (C-EMI). Null: sin aprobar. Si algo cambia, la aprobacion se pierde (RN-PT-105).</summary>
+    public string? EmisionHuellaJson { get; set; }
+    /// <summary>Por que se abrio la version que se esta preparando. Null en la primera.</summary>
+    public string? MotivoVersion { get; set; }
+    public DateTimeOffset? CerradoEn { get; set; }
+    public string? CerradoPor { get; set; }
 
     /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
     public DateOnly? LimiteInsumos { get; set; }

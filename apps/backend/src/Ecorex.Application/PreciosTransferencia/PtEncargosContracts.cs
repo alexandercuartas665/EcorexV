@@ -195,6 +195,8 @@ public static class PtEncargoTextos
         return $"{s}-{PtCalendario.DigitoVerificacion(nit)}";
     }
 
+    /// <summary>La obligacion ya se presento, se notifico o se corrigio.</summary>
+    public static bool Lista(PtObligacionEstado e) => e is PtObligacionEstado.Presentada or PtObligacionEstado.Notificada or PtObligacionEstado.Corregida;
     public static bool Terminado(PtEncargoEstado e) => e is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado;
 
     public static bool SoloLectura(PtEncargoEstado e) => e is PtEncargoEstado.Entregado or PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado

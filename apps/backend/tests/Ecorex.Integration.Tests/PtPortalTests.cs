@@ -1,5 +1,6 @@
 using Ecorex.Application.Common;
 using Ecorex.Application.PreciosTransferencia;
+using Ecorex.Application.Tenancy;
 using Ecorex.Application.Workflows;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
@@ -280,14 +281,17 @@ public sealed partial class PtEncargosTests_Postgres
     }
 
     [Fact]
-    public async Task LaTareaLlevaElEnlaceALosFormularios()
+    public async Task LaTareaLlevaElBotonDelEncargo()
     {
         var (e, id) = await ActivoAsync("PTP Enlace");
         e.Hoy = new DateOnly(2026, 8, 20);
         Assert.NotEmpty((await e.ProcesoAsync()).Disparadas);
         var tarea = Prog(await e.Ficha(id), PtObligacion.DI).TareaId;
         await using var ctx = _fixture.CreateContext(e.Tenant);
-        Assert.Single(await ctx.TaskItemActivities.Where(a => a.TaskItemId == tarea && a.Type == TaskActivityType.Comment && a.Text.Contains($"/Abrir-los-formularios-de-") && a.Text.Contains($"?id={id}&t=formularios")).ToListAsync());
+        var codigo = (await e.Ficha(id)).Codigo;
+        var links = new TaskFlowLinkService(_fixture.CreateFactory(e.Tenant));
+        Assert.Equal([new TaskModuleLinkDto($"/pt-encargos?id={id}&t=formularios", $"{codigo} \u00b7 Formularios")], (await links.GetAsync(tarea!.Value, e.Gerente.TenantUserId)).Modules);
+        Assert.False(await ctx.TaskItemActivities.AnyAsync(a => a.TaskItemId == tarea && a.Type == TaskActivityType.Comment)); // el boton reemplaza al comentario
 
         var ev = await e.Como(e.Gerente, s => s.CalendarioAsync(new DateOnly(2026, 7, 1), new DateOnly(2026, 7, 31)));
         Assert.Contains(ev, x => x.Tipo == PtEventoTipo.Aviso && x.Fecha == new DateOnly(2026, 7, 31) && x.Texto.StartsWith("Insumos \u00b7 ", StringComparison.Ordinal));

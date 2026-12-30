@@ -240,6 +240,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Equal(PtAvisoEstado.Pendiente, f.Avisos[^1].Estado);
 
         await using var ctx = _fixture.CreateContext(e.Tenant);
+        Assert.Single(await ctx.ExternalTaskLinks.Where(l => l.MetadataJson!.Contains($"?id={id}&t=resumen") || l.MetadataJson!.Contains($"?id={id}\\u0026t=resumen")).ToListAsync());
         var rec = await ctx.Notifications.Where(n => n.Title.StartsWith("Recordatorio")).ToListAsync();
         Assert.Equal(2, rec.Count); // gerente y documentador
         Assert.All(rec, n => Assert.Equal($"pt-encargos?id={id}", n.LinkRoute));

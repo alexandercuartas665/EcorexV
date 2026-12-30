@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: union con la principal y boton fijo de tarea a encargo (rama claude/kind-jackson-ff1981)
+
+- **Union** de fase-0/clon-backbone (e8662d26, v0.16.552) en la rama del modulo. Siete choques resueltos conservando los dos lados; el NIT del
+  asistente cumple ADR-0275. EF sin cambios pendientes en los dos motores. Sin integrar a la principal.
+- **Boton fijo**: la tarea de un flujo abre los formularios del encargo (el F6 en informe maestro y pais por pais) y la de RUT e IFE, el resumen.
+  Usa `ExternalTaskLink`, sin migracion. Reemplaza al comentario con la direccion; las tareas anteriores lo conservan.
+- **Pruebas**: suite completa de 56e8b779 en PostgreSQL, 820 sin fallos (2 h 38 min). Union: 503 de la consola, 3.298 unitarias y aislamiento entre
+  empresas. Boton: 136 unitarias y 88 de integracion del modulo. En pantalla: tarea T00032 con su boton hacia el F6.
+- **Sin verificar en pantalla**: el boton de la tarea de RUT e IFE (lo cubre una prueba).
+
 ## 2026-12-30 - ECOREX.transferencia.dev: ajustes de la revision de la entrega 9 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Puntos 42 a 45 de la revision.** C-AM muestra el pais de la matriz que dio el cliente en el F6 y avisa si no coincide; el informe maestro usa solo

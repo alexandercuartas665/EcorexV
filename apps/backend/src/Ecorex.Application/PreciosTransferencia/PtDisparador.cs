@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ecorex.Application.Common;
 using Ecorex.Application.Tenancy;
 using Ecorex.Application.Workflows;
@@ -33,7 +34,7 @@ public interface IPtDisparador
 }
 
 public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant, ITaskItemService tareas, IWorkflowStartService inicio, IPtReloj reloj,
-    IPtFlujos flujos, INotifyLinkBuilder enlaces, ILogger<PtDisparador> log) : IPtDisparador
+    IPtFlujos flujos, ILogger<PtDisparador> log) : IPtDisparador
 {
     /// <summary>Una reserva mas vieja que esto quedo de un proceso que se corto: otro puede retomarla.</summary>
     private static readonly TimeSpan ReservaVence = TimeSpan.FromMinutes(10);
@@ -145,6 +146,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
             .ExecuteUpdateAsync(s => s.SetProperty(p => p.ReservadaEn, ahora), ct);
         var d = await db.PtEncargoProgramaciones.AsNoTracking().Where(p => p.Id == id).Select(p => new
         {
+            p.TenantId,
             p.EncargoId,
             p.Obligacion,
             p.TaskNumber,
@@ -187,8 +189,10 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
                 DueDate: PtZona.Fin(v), StartDate: ahora, SubcategoriaId: sub, TerceroId: d.TerceroId), quien, ct);
             if (nueva is null) { return await SoltarAsync(id, error!, ct); }
             (tareaId, numero) = (nueva.Id, nueva.Number);
-            await EnlazarAsync(nueva.Id, d.EncargoId, d.Codigo, d.Obligacion, quien, ct);
         }
+        // Fuera del bloque: una tarea que quedo de un proceso cortado tambien recibe su boton.
+        var f6 = d.Obligacion is PtObligacion.IM or PtObligacion.CBC;
+        await EnlazarAsync(d.TenantId, tareaId.Value, d.EncargoId, $"{d.Codigo} \u00b7 {(f6 ? "Formulario F6" : "Formularios")}", "formularios" + (f6 ? $"&f={PtForm.F6}" : ""), ct);
         await db.PtEncargoProgramaciones.Where(p => p.Id == id).ExecuteUpdateAsync(s => s
             .SetProperty(p => p.TaskItemId, tareaId).SetProperty(p => p.TaskNumber, numero).SetProperty(p => p.DisparadaEn, ahora)
             .SetProperty(p => p.LeTocaba, leTocaba).SetProperty(p => p.PorRevisarEn, (DateTimeOffset?)null).SetProperty(p => p.ReservadaEn, (DateTimeOffset?)null), ct);
@@ -218,16 +222,28 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
     }
 
     /// <summary>
-    /// Deja en la tarea el enlace a los formularios del encargo. Es un comentario porque la tarea ya convierte sus direcciones en
-    /// enlaces; asi las respuestas siguen en un solo sitio. Si falla, la tarea sirve igual.
+    /// Deja en la tarea el boton fijo que abre el encargo (ExternalTaskLink, lo muestra el modulo de tareas). Las respuestas siguen en
+    /// un solo sitio y el permiso lo decide la pantalla del encargo. Si falla, la tarea sirve igual.
     /// </summary>
-    private async Task EnlazarAsync(Guid tarea, Guid encargo, string codigo, PtObligacion o, PtYoDto quien, CancellationToken ct)
+    private async Task EnlazarAsync(Guid empresa, Guid tarea, Guid encargo, string titulo, string pestana, CancellationToken ct)
     {
-        // La tarea muestra como texto del enlace el ultimo tramo de la direccion: por eso dice a donde lleva.
-        var f = o is PtObligacion.IM or PtObligacion.CBC ? $"&f={PtForm.F6}" : "";
-        if (enlaces.ToAbsoluteUrl($"/pt-encargos/Abrir-{(f.Length > 0 ? "el-F6" : "los-formularios")}-de-{Uri.EscapeDataString(codigo)}?id={encargo}&t=formularios{f}") is not string url) { return; }
-        try { await tareas.AddCommentAsync(tarea, $"{(f.Length > 0 ? "Formulario F6" : "Formularios")} del encargo {codigo}, para abrir con este enlace:\n{url}", quien.UserId, quien.Nombre, ct); }
-        catch (Exception ex) when (ex is not OperationCanceledException) { log.LogWarning(ex, "PT: la tarea {Tarea} quedo sin el enlace a los formularios.", tarea); }
+        try
+        {
+            db.SoltarRastreo();
+            var (origen, clave) = (TaskModuleLinks.SourcePrefix + PtFormulariosService.Modulo, $"tarea:{tarea}");
+            if (await db.ExternalTaskLinks.AsNoTracking().AnyAsync(l => l.Source == origen && l.ExternalKey == clave, ct)) { return; }
+            db.ExternalTaskLinks.Add(new ExternalTaskLink
+            {
+                TenantId = empresa,
+                Source = origen,
+                ExternalKey = clave,
+                TaskItemId = tarea,
+                MetadataJson = JsonSerializer.Serialize(new { enlace = $"/pt-encargos?id={encargo}&t={pestana}", titulo }),
+            });
+            await db.SaveChangesAsync(ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { log.LogWarning(ex, "PT: la tarea {Tarea} quedo sin el enlace al encargo.", tarea); }
+        finally { db.SoltarRastreo(); }
     }
 
     private async Task<PtDisparo> SoltarAsync(Guid id, string error, CancellationToken ct)
@@ -340,6 +356,7 @@ public sealed class PtDisparador(IApplicationDbContext db, ITenantContext tenant
             return false;
         }
         await db.PtEncargoAvisos.Where(a => a.Id == aviso.Id).ExecuteUpdateAsync(s => s.SetProperty(a => a.TaskItemId, t.Id).SetProperty(a => a.TaskNumber, t.Number), ct);
+        await EnlazarAsync(e.TenantId, t.Id, e.Id, $"Encargo {e.Codigo}", "resumen", ct);
         var prog = await db.PtEncargoProgramaciones.AsNoTracking().Where(p => p.EncargoId == e.Id).Select(p => (Guid?)p.Id).FirstOrDefaultAsync(ct);
         if (prog is Guid pid) { await AnotarAsync(pid, Proceso, $"Tarea {t.Number}: verificar RUT e IFE del representante, {dias} d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23)", false, ct); }
         return true;

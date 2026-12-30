@@ -62,8 +62,9 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
     del encargo, sin tildes ni signos). Lo hacen el gerente y el socio. El destino recibe una copia del registro con la misma
     huella, y el mismo RI-nn si esta libre; el origen queda como Movido y el campo que respondia queda vacio. Si el formulario
     esta aceptado, primero se reabre.
-19. **La tarea lleva un enlace a los formularios del encargo**, no una copia (decision del usuario). Es un comentario de la tarea,
-    que ya convierte direcciones en enlaces: `/pt-encargos?id=..&t=formularios&f=..`. El modulo de tareas no cambia.
+19. **La tarea lleva un enlace a los formularios del encargo**, no una copia (decision del usuario). Es el boton fijo del modulo de tareas
+    (`ExternalTaskLink`, 2026-12-30; antes era un comentario):
+    `/pt-encargos?id=..&t=formularios&f=..`. La tarea de RUT e IFE abre el resumen. Las tareas anteriores conservan su comentario.
 20. **Saber que un formulario existe no es poder abrirlo.** El colaborador ve cerrados los que llena otra persona: ni respuestas,
     ni archivos, ni observaciones. El externo ni los ve. Pedir un archivo ajeno responde 404 y el intento, con persona e IP, queda
     en la bitacora del encargo dueno.

@@ -455,7 +455,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         {
             var motor = new WorkflowEngine(ctx, t, new NoOpWorkflowRuleHook(), new NoOpTaskBroadcaster());
             var tareas = new TaskItemService(ctx, t, new SequenceService(ctx, t), motor, new NoOpEmailSender(), new NodeAssigneeResolver(ctx));
-            return new PtDisparador(ctx, t, tareas, new WorkflowStartService(ctx, new NodeAssigneeResolver(ctx)), reloj, new PtFlujos(ctx, motor), new Enlaces(), NullLogger<PtDisparador>.Instance);
+            return new PtDisparador(ctx, t, tareas, new WorkflowStartService(ctx, new NodeAssigneeResolver(ctx)), reloj, new PtFlujos(ctx, motor), NullLogger<PtDisparador>.Instance);
         }
 
         public async Task<PtResult> InstalarAsync(Usuario u)

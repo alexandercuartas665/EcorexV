@@ -2,6 +2,7 @@ using Ecorex.Application.Admin;
 using Ecorex.Application.Common;
 using Ecorex.Application.Marketing;
 using Ecorex.Application.Storage;
+using Ecorex.Application.Tenancy;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Ecorex.Infrastructure.Persistence;
@@ -577,6 +578,99 @@ public abstract class MarketingMetaAdsTestsBase
         }
         await ctx.SaveChangesAsync();
         return (cuenta.Id, camp.Id);
+    }
+
+    /// <summary>
+    /// ADR-0276: "Mensajes por WhatsApp" toma el numero de una linea de LA MISMA empresa (la de otra no existe para
+    /// esta), lo manda en el conjunto y el boton en el creativo; el mensaje que llega desde el anuncio marca el hilo
+    /// una sola vez y la tarjeta cuenta las conversaciones de ese anuncio.
+    /// </summary>
+    [Fact]
+    public async Task MensajesWhatsApp_LineaDelTenant_OrigenUnaVez_YConteo()
+    {
+        var t = await SeedTenantAsync("Ads WhatsApp");
+        var otro = await SeedTenantAsync("Ads WhatsApp otro");
+        var ana = await SeedUserAsync(t, "ana", TenantRole.Owner);
+        var pubId = await SeedPublicacionAsync(t);
+        Guid lineaId, lineaAjena;
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var l = new WhatsAppLine { TenantId = t, InstanceName = "ventas", PhoneNumber = "+57 315 550 0493", Status = WhatsAppLineStatus.Connected };
+            ctx.WhatsAppLines.Add(l);
+            ctx.WhatsAppLines.Add(new WhatsAppLine { TenantId = t, InstanceName = "sin numero", Status = WhatsAppLineStatus.Connected });
+            await ctx.SaveChangesAsync();
+            lineaId = l.Id;
+        }
+        await using (var ctx = _fixture.CreateContext(otro))
+        {
+            var l = new WhatsAppLine { TenantId = otro, InstanceName = "ajena", PhoneNumber = "573000000001", Status = WhatsAppLineStatus.Connected };
+            ctx.WhatsAppLines.Add(l);
+            await ctx.SaveChangesAsync();
+            lineaAjena = l.Id;
+        }
+
+        var graph = new FakeGraph();
+        graph.On(V("act_555"), _ => Ok(CuentaJson));
+        graph.On(V("act_555/campaigns"), _ => Ok("""{"id":"c1"}"""));
+        graph.On(V("act_555/adsets"), _ => Ok("""{"id":"s1"}"""));
+        graph.On(V("act_555/adcreatives"), _ => Ok("""{"id":"cr1"}"""));
+        graph.On(V("act_555/ads"), _ => Ok("""{"id":"a-wa-1"}"""));
+
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, Ahora);
+            Assert.True((await svc.ConectarCuentaManualAsync(new ConectarCuentaAdsManualRequest("act_555", AdsToken, null, null))).Ok);
+            var c = Assert.Single(await svc.ListarCuentasAsync());
+            Assert.True((await svc.GuardarTopesAsync(new GuardarTopesAdsRequest(c.Id, c.Version, 50000m, 100000m, c.MetaConnectionId))).Ok);
+            // Solo la linea de esta empresa con numero.
+            var lineas = await svc.LineasWhatsAppAsync();
+            Assert.Equal("573155500493", Assert.Single(lineas).Numero);
+
+            var pedido = new PromocionarRequest(pubId, c.Id, MarketingAdObjective.MensajesWhatsApp, MarketingAdBudgetType.Diario, 20000m,
+                Ahora.AddHours(1), Ahora.AddDays(8), MetaAdsPublico.Colombia, lineaAjena, "Hola");
+            Assert.False((await svc.SimularAsync(pedido)).Ok);
+            Assert.False((await svc.SimularAsync(pedido with { WhatsAppLineId = null })).Ok);
+
+            var r = await svc.CrearAsync(pedido with { WhatsAppLineId = lineaId });
+            Assert.True(r.Ok, r.Error);
+            var camp = await ctx.MarketingAdCampaigns.SingleAsync();
+            Assert.Equal(("573155500493", "Hola", (Guid?)lineaId), (camp.WhatsAppNumero, camp.MensajeBienvenida, camp.WhatsAppLineId));
+        }
+        var set = graph.Requests.Single(x => x.Path == V("act_555/adsets"));
+        Assert.Equal("WHATSAPP", set.Fields!["destination_type"]);
+        Assert.Contains("573155500493", set.Fields["promoted_object"]);
+        Assert.Contains("WHATSAPP_MESSAGE", graph.Requests.Single(x => x.Path == V("act_555/adcreatives")).Fields!["call_to_action"]);
+
+        // Llegan mensajes: el primero desde el anuncio marca el hilo; uno posterior desde otro anuncio no lo pisa.
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var ingest = new ChatIngestService(ctx, null!, new NoOpBroadcaster(), new NoOpAgentReplyQueue(), new FixedClock(Ahora));
+            await ingest.IngestTrustedAsync(t, new IngestMessageRequest("573001112233", "Cliente", "M1", "Hola, vi el anuncio",
+                WhatsAppLineId: lineaId, AdSourceId: "a-wa-1", AdTitle: "AXON"));
+            await ingest.IngestTrustedAsync(t, new IngestMessageRequest("573001112233", "Cliente", "M2", "otro",
+                WhatsAppLineId: lineaId, AdSourceId: "otro-anuncio", AdTitle: "Otro"));
+            await ingest.IngestTrustedAsync(t, new IngestMessageRequest("573004445566", "Sin anuncio", "M3", "hola", WhatsAppLineId: lineaId));
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var conv = await ctx.Conversations.SingleAsync(x => x.ContactPhone == "573001112233");
+            Assert.Equal(("a-wa-1", "AXON"), (conv.OrigenAnuncioId, conv.OrigenAnuncioTitulo));
+            Assert.Null((await ctx.Conversations.SingleAsync(x => x.ContactPhone == "573004445566")).OrigenAnuncioId);
+            var dto = Assert.Single(await Ads(ctx, t, ana, graph, Ahora).ListarAsync());
+            Assert.Equal(1, dto.ConversacionesEcorex);
+            Assert.Equal("573155500493", dto.WhatsAppNumero);
+        }
+        // La otra empresa no ve nada de esto.
+        await using (var ctx = _fixture.CreateContext(otro))
+        {
+            Assert.Empty(await ctx.Conversations.ToListAsync());
+            Assert.Empty(await ctx.MarketingAdCampaigns.ToListAsync());
+        }
+    }
+
+    private sealed class NoOpBroadcaster : IChatBroadcaster
+    {
+        public Task MessageAddedAsync(Guid tenantId, Guid conversationId, MessageDto message, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 
     private async Task<Guid> SeedTenantAsync(string name)

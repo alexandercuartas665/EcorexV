@@ -92,10 +92,55 @@ public static class EvolutionWebhookParser
         // mensaje (externalId = key.id) y la ingerira como adjunto, para que el agente pueda analizarla
         // (el documento lo LEE Gemini nativo; el audio se transcribe).
         var messageType = isImage ? "image" : isAudio ? "audio" : isDocument ? "document" : "text";
+        var (adId, adTitle) = LeerAnuncio(data);
         return new ParsedInbound(tenantId.Value,
             new IngestMessageRequest(phone, name2, externalId, body!, messageType, sentAt, lineId,
-                RemoteJid: jid, MediaFileName: isDocument ? docFileName : null));
+                RemoteJid: jid, MediaFileName: isDocument ? docFileName : null, AdSourceId: adId, AdTitle: adTitle));
     }
+
+    /// <summary>
+    /// ADR-0276: si el cliente escribio desde un anuncio "Clic a WhatsApp", WhatsApp adjunta al mensaje un
+    /// <c>contextInfo.externalAdReply</c> con el id del anuncio (<c>sourceId</c>) y su titulo. Se busca en
+    /// <c>data.contextInfo</c>, <c>data.message.contextInfo</c> y en el contextInfo de cada tipo de mensaje
+    /// (<c>extendedTextMessage</c>, <c>imageMessage</c>...). Sin anuncio devuelve (null, null).
+    /// </summary>
+    public static (string? Id, string? Titulo) LeerAnuncio(JsonElement data)
+    {
+        if (data.ValueKind != JsonValueKind.Object) { return (null, null); }
+        foreach (var ctx in Contextos(data))
+        {
+            if (!ctx.TryGetProperty("externalAdReply", out var ad) || ad.ValueKind != JsonValueKind.Object) { continue; }
+            var id = Texto(ad, "sourceId");
+            var tipo = Texto(ad, "sourceType");
+            var conversion = Texto(ctx, "conversionSource");
+            var esAnuncio = id is not null
+                || string.Equals(tipo, "ad", StringComparison.OrdinalIgnoreCase)
+                || (conversion?.Contains("ads", StringComparison.OrdinalIgnoreCase) ?? false);
+            if (!esAnuncio) { continue; }
+            // Sin id no se puede cruzar con la promocion, pero el origen igual queda marcado.
+            return (id ?? "anuncio", Texto(ad, "title") ?? Texto(ad, "body"));
+        }
+        return (null, null);
+    }
+
+    private static IEnumerable<JsonElement> Contextos(JsonElement data)
+    {
+        if (data.TryGetProperty("contextInfo", out var c0) && c0.ValueKind == JsonValueKind.Object) { yield return c0; }
+        if (!data.TryGetProperty("message", out var msg) || msg.ValueKind != JsonValueKind.Object) { yield break; }
+        if (msg.TryGetProperty("contextInfo", out var c1) && c1.ValueKind == JsonValueKind.Object) { yield return c1; }
+        foreach (var prop in msg.EnumerateObject())
+        {
+            if (prop.Value.ValueKind == JsonValueKind.Object
+                && prop.Value.TryGetProperty("contextInfo", out var c2) && c2.ValueKind == JsonValueKind.Object)
+            {
+                yield return c2;
+            }
+        }
+    }
+
+    private static string? Texto(JsonElement e, string campo)
+        => e.TryGetProperty(campo, out var v) && v.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(v.GetString())
+            ? v.GetString()!.Trim() : null;
 
     private static bool IsImageMessage(JsonElement data) =>
         data.TryGetProperty("message", out var msg) && msg.ValueKind == JsonValueKind.Object

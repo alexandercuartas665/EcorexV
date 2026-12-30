@@ -99,6 +99,16 @@ public sealed class ChatIngestService : IChatIngestService
             }
         }
 
+        // ADR-0276: el primer anuncio por el que llega el cliente queda como origen del hilo (no se pisa).
+        if (conversation.OrigenAnuncioId is null && !string.IsNullOrWhiteSpace(payload.AdSourceId))
+        {
+            var ad = payload.AdSourceId.Trim();
+            conversation.OrigenAnuncioId = ad.Length > 64 ? ad[..64] : ad;
+            var titulo = payload.AdTitle?.Trim();
+            conversation.OrigenAnuncioTitulo = string.IsNullOrEmpty(titulo) ? null : titulo.Length > 200 ? titulo[..200] : titulo;
+            conversation.OrigenAnuncioAtUtc = sentAt;
+        }
+
         var message = new Message
         {
             TenantId = tenantId,

@@ -484,7 +484,13 @@ public enum MarketingAdObjective
     Interaccion = 2,
 
     /// <summary>Clics al enlace de la publicacion (OUTCOME_TRAFFIC / LINK_CLICKS).</summary>
-    Trafico = 3
+    Trafico = 3,
+
+    /// <summary>
+    /// ADR-0276: boton "Enviar mensaje" que abre un chat de WhatsApp con una linea de la empresa
+    /// (OUTCOME_ENGAGEMENT / CONVERSATIONS, destino WHATSAPP). Opcional: los demas objetivos no piden numero.
+    /// </summary>
+    MensajesWhatsApp = 4
 }
 
 /// <summary>Presupuesto por dia o total de la campana.</summary>
@@ -643,6 +649,15 @@ public sealed class MarketingAdCampaign : TenantEntity, ISoftDeletable, IVersion
     public DateTimeOffset? SincronizadaAtUtc { get; set; }
 
     public string? CreatedByName { get; set; }
+
+    /// <summary>ADR-0276: linea de WhatsApp a la que lleva el anuncio (solo objetivo MensajesWhatsApp).</summary>
+    public Guid? WhatsAppLineId { get; set; }
+
+    /// <summary>Copia del numero (solo digitos, con indicativo) que se envio a Meta al crear.</summary>
+    public string? WhatsAppNumero { get; set; }
+
+    /// <summary>Texto que el cliente ve escrito al abrir el chat (opcional).</summary>
+    public string? MensajeBienvenida { get; set; }
 
     public long Version { get; set; }
 

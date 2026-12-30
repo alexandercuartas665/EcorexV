@@ -172,6 +172,32 @@ public sealed class MarketingMetaAdsPublicoTests
     }
 
     [Fact]
+    public void El_filtro_de_la_IA_recibe_lista_numerada_con_ruta_y_tamano()
+    {
+        var lista = MetaAdsRules.ListaParaFiltro([
+            new MetaPerfilHallado(MetaAdsPerfilTipo.Interes, "1", "Gobierno del Reino Unido", "Intereses > Derecho y gobierno", 1000000),
+            new MetaPerfilHallado(MetaAdsPerfilTipo.Cargo, "2", "Gerente Propietario", null, null)
+        ]);
+        Assert.Contains("1. Interes: Gobierno del Reino Unido [Intereses > Derecho y gobierno] (~1000000 personas)", lista);
+        Assert.Contains("2. Cargo: Gerente Propietario\n", lista);
+
+        var prompt = MetaAdsAudienceService.PromptFiltro();
+        Assert.Contains("\"quedan\"", prompt);
+        Assert.Contains("datos sensibles", prompt);
+    }
+
+    [Fact]
+    public void Lee_el_filtro_de_la_IA()
+    {
+        Assert.Equal([0, 2], MetaAdsRules.LeerFiltroIa("```json\n{\"quedan\":[3,1,3]}\n```", 3));
+        Assert.Equal([1], MetaAdsRules.LeerFiltroIa("{\"quedan\":[0,2,9,\"x\"]}", 3));
+        Assert.Empty(MetaAdsRules.LeerFiltroIa("{\"quedan\":[]}", 3)!);
+        Assert.Null(MetaAdsRules.LeerFiltroIa("{\"industrias\":[\"salud\"]}", 3));
+        Assert.Null(MetaAdsRules.LeerFiltroIa("no se", 3));
+        Assert.Null(MetaAdsRules.LeerFiltroIa("{\"quedan\":[1]}", 0));
+    }
+
+    [Fact]
     public void Valida_el_publico_guardado()
     {
         Assert.Null(MetaAdsAudienceService.ValidarPublico(ConPerfiles(Clinica)));

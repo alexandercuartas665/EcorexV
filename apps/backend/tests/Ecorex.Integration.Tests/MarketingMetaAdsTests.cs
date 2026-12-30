@@ -447,7 +447,20 @@ public abstract class MarketingMetaAdsTestsBase
             Assert.Equal(30, sug.EdadMin);
             Assert.Equal("Directivos de clinicas.", sug.Explicacion);
             Assert.Contains("CLIENTE IDEAL", ia.Recibido);
+            // Si el filtro no se entiende (aqui la IA repite la sugerencia) quedan los primeros de cada busqueda.
+            Assert.Equal(2, ia.Recibidos.Count);
+            Assert.Contains("PERFILES DE META", ia.Recibidos[1]);
             Assert.False((await aud.SugerirAsync(cuentaId, "corto")).Ok);
+
+            // Con filtro valido solo queda lo que la IA deja (candidatos: 1 industria, 2 cargo, 3 interes).
+            var iaFiltro = new IaPublico(
+                """{"industrias":["salud"],"cargos":["gerente"],"intereses":["clinica"],"edad_min":30,"edad_max":60}""",
+                """{"quedan":[2]}""");
+            var filtrada = await Audiencias(ctx, tA, ana, ads, iaFiltro).SugerirAsync(cuentaId, "Duenos y gerentes de clinicas en Colombia");
+            Assert.True(filtrada.Ok, filtrada.Error);
+            var solo = Assert.Single(filtrada.Perfiles);
+            Assert.Equal("Gerente general", solo.Nombre);
+            Assert.Contains("1. Industria: Servicios de salud y medicos", iaFiltro.Recibidos[1]);
 
             var publico = new MetaAdsPublico(["CO"], [], sug.EdadMin!.Value, sug.EdadMax!.Value, 0, sug.Perfiles.Select(x => x.AlPublico()).ToList());
             var r = await aud.GuardarAsync(new GuardarPublicoAdsRequest(null, 0, "Duenos de clinicas", "Duenos y gerentes de clinicas", publico));
@@ -649,14 +662,18 @@ public abstract class MarketingMetaAdsTestsBase
     }
 
     /// <summary>IA falsa: devuelve siempre el mismo texto y guarda lo que recibio.</summary>
-    private sealed class IaPublico(string respuesta) : Ecorex.Application.Tenancy.IAiProviderClient
+    /// <summary>IA falsa: responde en orden (la ultima respuesta se repite) y guarda lo que recibio en cada llamada.</summary>
+    private sealed class IaPublico(params string[] respuestas) : Ecorex.Application.Tenancy.IAiProviderClient
     {
-        public string Recibido { get; private set; } = string.Empty;
+        public List<string> Recibidos { get; } = [];
+
+        public string Recibido => Recibidos.Count == 0 ? string.Empty : Recibidos[0];
 
         public Task<Ecorex.Application.Tenancy.AiChatResult> CompleteAsync(AiProvider provider, string apiKey, string? baseUrl, string model,
             string systemPrompt, IReadOnlyList<Ecorex.Application.Tenancy.AiChatTurn> turns, CancellationToken cancellationToken = default)
         {
-            Recibido = turns[^1].Text;
+            Recibidos.Add(turns[^1].Text);
+            var respuesta = respuestas[Math.Min(Recibidos.Count - 1, respuestas.Length - 1)];
             return Task.FromResult(new Ecorex.Application.Tenancy.AiChatResult(true, "```json\n" + respuesta + "\n```", null, 50, 20));
         }
 

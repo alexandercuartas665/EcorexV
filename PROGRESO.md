@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - Marketing: "Sugerir con IA" descarta perfiles de Meta que no encajan (ajuste ADR-0273)
+
+- Prueba en produccion (BITCODE, sin gasto): busqueda, Sugerir con IA y Simular funcionan; la IA traia ruido de Meta
+  ("Gobierno del Reino Unido", "Director general of police").
+- Ahora la sugerencia junta hasta 4 candidatos por termino y una segunda llamada a la IA deja solo los que describen al
+  cliente (`MetaAdsRules.ListaParaFiltro` / `LeerFiltroIa`, `PromptFiltro`). Si el filtro falla, se usa lo de antes.
+- Tests: 2 unitarios nuevos + caso de filtro en `MarketingMetaAdsTests`. Sin migracion. Rama `feat/marketing-publico-filtro-ia`.
+
 ## 2026-12-30 - ECOREX.desarrollo: v0.16.549, mapa 3D del cerebro (ADR-0274)
 
 - **`/cerebros/{slug}` abre en un mapa 3D/2D** portado de VISAL con los colores de ECOREX: cada nota es un punto, cada carpeta

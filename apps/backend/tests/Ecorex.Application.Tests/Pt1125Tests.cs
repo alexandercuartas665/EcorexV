@@ -175,6 +175,6 @@ public sealed class Pt1125Tests
         Assert.Equal(("077", "999", "076"), (Pt1125.Paises(normal)["atlantida"], Pt1125.Paises(normal)["Suiza"], Pt1125.Paises(normal)["Brasil"]));
         Assert.Equal((null, null), Pt1125.NormalizarPaises("  "));
         foreach (var malo in new[] { "Suiza", "Suiza=", "Suiza=abc", "Suiza=000", "=12", "Suiza=1234" }) { Assert.NotNull(Pt1125.NormalizarPaises(malo).Error); }
-        Assert.Empty(PtEncargoTextos.Paises.Where(p => !Pt1125.PaisesBase.ContainsKey(p)));
+        Assert.All(PtEncargoTextos.Paises, p => Assert.True(Pt1125.PaisesBase.ContainsKey(p), p));
     }
 }

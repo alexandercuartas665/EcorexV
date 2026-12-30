@@ -98,6 +98,7 @@
                             case "resumen":
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("calc")<h5>&iquest;Por qu&eacute; tiene estas obligaciones?</h5><span class="sp"></span><span class="src" id="f-uvt" title="@f.Reglas.FuenteUvt">UVT @f.AnioGravable = @PtFmt.Uvt(f.Reglas.Topes.Uvt)@(_vigente is { } u && u.AnioGravable != f.AnioGravable ? $" \u00b7 vigente hoy ({u.AnioGravable}): {PtFmt.Uvt(u.Topes.Uvt)}, solo de referencia" : null)</span></div>
                                     <div class="fx" style="margin-bottom:12px">@Cifra("patrimonio", "Patrimonio bruto (COP)", f.Patrimonio, true)@Cifra("ingresos", "Ingresos brutos (COP)", f.Ingresos, true)</div>
+                                    @if (f.SoloObligacion is PtObligacion unica) { <div class="note blue" id="obl-unica" style="margin-bottom:12px">@MttoSvg.I("alert")<div>Este encargo solo trabaja la obligaci&oacute;n <b>@PtObligaciones.Nombre(unica)</b>. Las dem&aacute;s se muestran como referencia: se atienden en el encargo original.</div></div> }
                                     <div class="obl-grid" id="obl-grid">
                                         @foreach (var o in f.Obligaciones)
                                         {
@@ -116,7 +117,7 @@
                                     <div class="src-box">El gerente marca lo contratado; lo que la ley exige no se puede desmarcar. Cualquier diferencia queda como alerta y en la bit&aacute;cora.</div></div>
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("sheet")<h5>Sujeci&oacute;n por tipo de operaci&oacute;n (tope @PtFmt.Num(f.Reglas.Topes.TipoOperacion) UVT; parte JNC @PtFmt.Num(f.Reglas.Topes.Jnc) UVT)</h5></div>
                                     <PtTipos Tipos="f.Tipos" />
-                                    <div class="src-box" id="f-criterio">@PtCriterio.NombreTope: <b>@PtCriterio.TextoTope(f.Criterio.SoloTopeJnc)</b> &middot; @PtCriterio.NombreNoReflejadas: <b>@PtCriterio.TextoNoReflejadas(f.Criterio.NoReflejadasObligan)</b> &middot; @PtCriterio.NombreCert118: <b>@PtCriterio.TextoCert118(f.Criterio.Cert118Siempre) (@PtCriterio.TextoRelacion(f.Criterio.Relacion118))</b></div>
+                                    <div class="src-box" id="f-criterio">@PtCriterio.NombreTope: <b>@PtCriterio.TextoTope(f.Criterio.SoloTopeJnc)</b> &middot; @PtCriterio.NombreNoReflejadas: <b>@PtCriterio.TextoNoReflejadas(f.Criterio.NoReflejadasObligan)</b> &middot; @PtCriterio.NombreCert118: <b>@PtCriterio.TextoCert118(f.Criterio.Cert118Siempre) (@PtCriterio.TextoRelacion(f.Criterio.Relacion118))</b> &middot; @PtCriterio.NombreCbc: <b>@PtCriterio.TextoCbc(f.Criterio.CbcSoloSobreTope)</b></div>
                                     @if (f.Tipos.Any(t => PtSujecion.Tipo(t.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada) || f.Operaciones.Any(o => o.Deducible == false)) { <div class="src-box" id="rg-13">Los tipos 61 a 63 y los egresos no deducibles (casilla 66 = NO) se declaran en la DI y no se documentan; el informe local solo los menciona (RN-PT-13).</div> }</div>
                                 break;
                             case "vinculados":
@@ -207,7 +208,7 @@
                                         @if (!f.Obligaciones.Any(o => o is { Obligacion: PtObligacion.IM, Aplica: true })) { <div class="fld w3"><label for="cif-matriz">Matriz controlante</label><input class="in" id="cif-matriz" value="@f.Matriz" maxlength="200" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, "matriz", (string?)e.Value)))" /></div> }
                                     </div>
                                     <div class="note blue" id="cbc-motivo" style="margin-top:12px">@MttoSvg.I("calc")<div>@cbc.Motivo<div class="src-box">@cbc.Cifra &middot; Regla @cbc.Regla &middot; @cbc.Fuente</div></div></div></div>
-                                <PtGrupo Runner="Runner" Id="Id" Version="f.Version" Reglas="f.Reglas" Matriz="@f.Matriz" Rol="Yo?.Rol" Puede="@(CanEdit && !f.SoloLectura && f.Reglas.Aprobado)" Ocupado="_busy" Accion="DeclararAsync" />
+                                <PtGrupo Runner="Runner" Id="Id" Version="f.Version" Reglas="f.Reglas" Matriz="@f.Matriz" Consolidados="f.IngresosConsolidados" Rol="Yo?.Rol" Puede="@(CanEdit && !f.SoloLectura && f.Reglas.Aprobado)" Ocupado="_busy" Accion="DeclararAsync" />
                                 @if (f.Obligaciones.Any(o => o is { Obligacion: PtObligacion.IM, Aplica: true }))
                                 {
                                     <div style="margin-top:12px"><PtDocumento Runner="Runner" Id="Id" Version="f.Version" Maestro="true" Edita="Captura" Aprueba="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Socio)" Verifica="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Calidad)" Ocupado="_busy" Accion="DeclararAsync" /></div>

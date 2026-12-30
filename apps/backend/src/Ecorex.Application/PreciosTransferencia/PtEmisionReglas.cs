@@ -12,9 +12,10 @@ namespace Ecorex.Application.PreciosTransferencia;
 /// <param name="DiasArchivo">Dias entre el cierre y el archivo automatico.</param>
 /// <param name="Anios">Anos que se conserva el expediente.</param>
 /// <param name="CierreUltima">Cerrar exige que cada acuse sea de la ultima version publicada.</param>
-public sealed record PtOpcionesEmision(int DiasArchivo = 30, int Anios = 10, bool CierreUltima = false)
+/// <param name="DevolverExigeCambio">Tras devolver la emision hace falta un cambio o una ronda nueva de calidad para aprobarla.</param>
+public sealed record PtOpcionesEmision(int DiasArchivo = 30, int Anios = 10, bool CierreUltima = false, bool DevolverExigeCambio = false)
 {
-    public static PtOpcionesEmision De(PtParametroAnio p) => new(p.DiasParaArchivar ?? 30, p.AniosConservacion ?? 10, p.CierreExigeUltima ?? false);
+    public static PtOpcionesEmision De(PtParametroAnio p) => new(p.DiasParaArchivar ?? 30, p.AniosConservacion ?? 10, p.CierreExigeUltima ?? false, p.DevolverExigeCambio ?? false);
 }
 
 /// <summary>Como quedo un hallazgo al emitir una ronda de calidad.</summary>

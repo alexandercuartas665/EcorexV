@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: ajustes de la revision de la entrega 9 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Puntos 42 a 45 de la revision.** C-AM muestra el pais de la matriz que dio el cliente en el F6 y avisa si no coincide; el informe maestro usa solo
+  la matriz de C-AM. El pais por pais dice "sin dato" cuando faltan los ingresos consolidados, y avisa si el cliente los informo en el F6. La
+  calculadora de una correccion abre en su conducta y no propone el plazo como vencimiento. Un encargo de correccion dice que solo trabaja su
+  obligacion.
+- **Por validar con la firma**, dos opciones nuevas en Parametros: si el integrante de un grupo que no llega al umbral del pais por pais notifica (hoy, si); y
+  si una emision devuelta por el socio exige un cambio o una ronda nueva de calidad antes de aprobarla (hoy, no).
+- La **UVT de la sancion** ya es un parametro del ano; por defecto, la del ano siguiente al gravable (52.374 para 2025). La firma confirma cual usa.
+- **Migraciones** (PostgreSQL y SQL Server), solo agregan columnas anulables: `AddPtCbcSoloSobreTope` (`cbc_solo_sobre_tope` en `pt_parametros_anio` y
+  `pt_encargos`) y `AddPtDevolverExigeCambio` (`devolver_exige_cambio` en `pt_parametros_anio` y `devuelta_huella_json` en `pt_encargos`).
+- **Pruebas**: 136 unitarias y 88 de integracion del modulo en PostgreSQL, y formato en verde. Se corrigieron tres avisos de estilo de las pruebas que
+  el CI habria rechazado. En pantalla: puntos 42 a 46 y las dos opciones en Parametros. La suite completa del repo corre sobre el commit anterior.
+- **Sin verificar en pantalla**: devolver y aprobar con la opcion nueva activa (lo cubre una prueba).
+
 ## 2026-12-30 - ECOREX.transferencia.dev: informe maestro, pais por pais, correccion y sanciones (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - Entrega 9, la ultima del plan. Pestana **Maestro y pais por pais**: compuerta C-AM del socio (propiedad del grupo con soporte), informe maestro de

@@ -16,6 +16,7 @@
                 <div class="fld w3"><label for="am-ultima">Matriz &uacute;ltima del grupo</label><input class="in" id="am-ultima" maxlength="200" value="@Matriz" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("matriz", e))" /></div>
                 <div class="fld w3"><label for="am-directa">Matriz directa del cliente</label><input class="in" id="am-directa" maxlength="200" value="@d.MatrizDirecta" disabled="@(!Escribe || Ocupado)" @onchange="@(e => Dato("matrizDirecta", e))" /></div>
             </div>
+            @if (d.PaisF6 is string pais) { <div class="@(d.PaisDistinto ? "note amber" : "src")" id="am-pais" data-distinto="@(d.PaisDistinto ? "1" : "0")" style="margin:6px 0 8px"><div>Pa&iacute;s de la matriz seg&uacute;n el F6 del cliente: <b>@pais</b>.@(d.PaisDistinto ? " No coincide con el de la matriz \u00faltima: acl\u00e1relo con el cliente. El informe usa el de la matriz \u00faltima y deja una marca por validar." : null)</div></div> }
             <div class="obl-row" id="am-soporte" style="flex-wrap:wrap"><b>Soporte de la propiedad</b><span>@(d.MatrizSoporte ?? "Sin cargar")</span><span class="sp"></span>@if (Captura) { <PtSoporte Titulo="@(d.MatrizSoporte is null ? "Cargar" : "Reemplazar")" Clave="matriz" Ocupado="Ocupado" Cargar="(n, b) => Hacer((s, v) => s.SoporteMatrizAsync(Id, v, n, b))" /> }</div>
             @if (d.Bloqueo.Count > 0) { <div class="note amber" id="am-faltas" style="margin-top:8px">@MttoSvg.I("alert")<div><b>Para aprobar C-AM:</b>@foreach (var f in d.Bloqueo) { <div>@f</div> }</div></div> }
             @if (Puede && Rol == PtRol.Socio && d.NoDecide is string no) { <div class="src" id="am-no" style="margin-top:6px">@no</div> }
@@ -26,6 +27,7 @@
     {
         <div class="sec" id="cbc-datos" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("sheet")<h5>@(d.Presenta ? "Tablas del pa\u00eds por pa\u00eds" : "Notificaci\u00f3n del pa\u00eds por pa\u00eds")</h5><span class="pill @(d.FaltasCbc.Count == 0 ? "t-green" : "t-amber")" id="cbc-estado">@(d.FaltasCbc.Count == 0 ? "Completo" : "Incompleto")</span><span class="sp"></span>
                 @if (d.Presenta && d.Jurisdicciones.Count > 0) { <a class="btn btn-sm" id="cbc-excel" href="@($"/precios-transferencia/pais-por-pais/{Id}")" target="_blank" rel="noopener">@MttoSvg.I("download")Excel (borrador)</a> }</div>
+            @if (d.ConsolidadosF6 is decimal cf && cf != Consolidados) { <div class="note amber" id="cbc-f6" style="margin-bottom:10px">@MttoSvg.I("alert")<div>El cliente inform&oacute; en el F6 ingresos consolidados del grupo por <b>@PtFmt.Pesos(cf)</b> y el encargo @(Consolidados > 0 ? $"tiene {PtFmt.Pesos(Consolidados)}" : "no tiene el dato"). Escr&iacute;balo arriba para que el c&aacute;lculo lo use.</div></div> }
             @if (d.FaltasCbc.Count > 0) { <div class="note amber" id="cbc-faltas" style="margin-bottom:10px">@MttoSvg.I("alert")<div>Falta @string.Join("; ", d.FaltasCbc).</div></div> }
             @if (!d.Presenta)
             {
@@ -83,6 +85,7 @@
     [Parameter, EditorRequired] public long Version { get; set; }
     [Parameter, EditorRequired] public PtReglas Reglas { get; set; } = default!;
     [Parameter] public string? Matriz { get; set; }
+    [Parameter] public decimal Consolidados { get; set; }
     [Parameter] public PtRol? Rol { get; set; }
     /// <summary>El encargo admite cambios y la persona edita.</summary>
     [Parameter] public bool Puede { get; set; }

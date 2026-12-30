@@ -34,7 +34,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Equal("Documento", await PasoActualAsync(e, id, PtObligacion.IM));
 
         // Cambiar la propiedad despues exige volver a aprobar.
-        r = await Con(e, id, e.Diego, (s, v) => s.GuardarCifraAsync(id, v, "matriz", "Otro Grupo Inc."));
+        r = await Con(e, id, e.Diego, (s, v) => s.GuardarCifraAsync(id, v, "matriz", "Otro Grupo Inc. (Suiza)"));
         Assert.Contains("C-AM", r.Mensaje);
         Assert.False((await Grupo(e, id)).AmAprobada);
         Assert.Equal("C_AM", await PasoActualAsync(e, id, PtObligacion.IM));
@@ -45,7 +45,11 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.True(r.Ok, r.Mensaje);
         var m = await Maestro(e, id);
         Assert.Equal(["IM-1", "IM-2", "IM-3", "IM-4", "IM-5"], m.Secciones.Select(s => s.Nodo.Codigo));
-        Assert.Contains("Otro Grupo Inc.", m.Secciones[0].Texto);
+        // La matriz sale de C-AM; el pais distinto que dio el cliente en el F6 se avisa y queda por validar, no pegado al nombre.
+        g = await Grupo(e, id);
+        Assert.True(g.PaisDistinto);
+        Assert.NotNull(g.ConsolidadosF6);
+        Assert.Contains($"Otro Grupo Inc. (Suiza) [[validacion: el F6 dice que la matriz es de {g.PaisF6}]]", m.Secciones[0].Texto);
         Assert.All(m.Secciones, s => Assert.DoesNotMatch(@"\{\w+\}", s.Texto));
         Assert.DoesNotContain((await Documento(e, id)).Secciones, s => s.Nodo.Codigo.StartsWith("IM-", StringComparison.Ordinal));
         async Task<PtResult> En(string codigo, Func<IPtEncargosService, long, Task<PtResult>> f) { var v = (await Maestro(e, id)).Secciones.Single(s => s.Nodo.Codigo == codigo).Version; return await e.Como(e.Diego, s => f(s, v)); }

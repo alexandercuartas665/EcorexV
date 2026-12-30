@@ -56,7 +56,7 @@
             <div class="fld w2"><label for="sanc-vence">Venc&iacute;a el</label><input class="in" type="date" id="sanc-vence" value="@VenceSancion?.ToString("yyyy-MM-dd")" @onchange="@(e => _vence = DateOnly.TryParse((string?)e.Value, out var d) ? d : null)" /></div>
             <div class="fld w2"><label for="sanc-pres">Se present&oacute; el</label><input class="in" type="date" id="sanc-pres" @bind="_presentada" /></div>
         }
-        @if (Conducta.Reducible) { <div class="fld w4"><label for="sanc-red">&iquest;Se subsana antes de requerimiento, pliego o resoluci&oacute;n?</label><select class="in" id="sanc-red" @bind="_reducida"><option value="false">No</option><option value="true">S&iacute;: reducci&oacute;n del @F.Reglas.Despues.Reduccion.ToString("0.##") %</option></select></div> }
+        @if (Conducta.Reducible) { <div class="fld w4"><label for="sanc-red">&iquest;Se subsana antes de requerimiento, pliego o resoluci&oacute;n?</label><select class="in" id="sanc-red" value="@(_reducida ? "true" : "false")" @onchange="@(e => _reducida = (string?)e.Value == "true")"><option value="false">No</option><option value="true">S&iacute;: reducci&oacute;n del @F.Reglas.Despues.Reduccion.ToString("0.##") %</option></select></div> }
     </div>
     @{ var r = PtSanciones.Calcular(F.Reglas, Conducta, _base ?? Total, Total, VenceSancion, _presentada, _reducida); }
     <div class="note blue" id="sanc-res" style="margin-top:10px">@MttoSvg.I("calc")<div><b id="sanc-valor">@PtFmt.Pesos(r.Valor)</b>@if (r.Limite is not null) { <span class="pill t-amber" id="sanc-limite" style="margin-left:8px">Limitada: @r.Limite</span> }
@@ -125,12 +125,18 @@
     private string _conducta = "B1";
     private decimal? _base;
 
+    /// <summary>En una correccion, la calculadora abre en la conducta que dio la exposicion de la cabecera.</summary>
+    protected override void OnInitialized()
+    {
+        if (F is { Derivado: PtDerivado.Correccion, SoloObligacion: PtObligacion o, Situacion: PtSituacion s }) { var (c, r) = PtSanciones.DeCorreccion(o, s); (_conducta, _reducida) = (c.Clave, r); }
+    }
+
     private bool Vivo => !F.SoloLectura && F.Reglas.Aprobado;
     private IReadOnlyList<PtObligacionDto> Exigidas => F.Derivado is not null ? [] : F.Obligaciones.Where(o => F.NoAplica.ContainsKey(o.Obligacion) || (Vivo && Rol == PtRol.Gerente && o is { Exigida: true, Estado: PtObligacionEstado.Pendiente })).ToList();
     private IReadOnlyList<PtObligacionDto> Presentadas => F.Derivado == PtDerivado.Requerimiento ? [] : F.Obligaciones.Where(o => o.Obligacion is PtObligacion.DI or PtObligacion.IL && PtEncargoTextos.Lista(o.Estado)).ToList();
     private decimal Total => PtSanciones.Base(F.Operaciones.Select(o => (o.Tipo, o.Monto, o.Principal)));
     private PtConducta Conducta => PtSanciones.De(_conducta);
-    private DateOnly? VenceSancion => _vence ?? F.Obligaciones.FirstOrDefault(o => o.Obligacion == (Conducta.Declaracion ? PtObligacion.DI : PtObligacion.IL))?.Vence;
+    private DateOnly? VenceSancion => _vence ?? (F.Derivado is not null ? null : F.Obligaciones.FirstOrDefault(o => o.Obligacion == (Conducta.Declaracion ? PtObligacion.DI : PtObligacion.IL))?.Vence); // en un derivado esa fecha es el plazo, no el vencimiento
     private PtSancionResultado? Sancion
     {
         get

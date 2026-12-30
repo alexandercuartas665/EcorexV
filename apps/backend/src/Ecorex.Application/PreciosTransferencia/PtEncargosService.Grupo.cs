@@ -13,7 +13,15 @@ public sealed record PtCbcEntidadDto(Guid Id, string Pais, string Nombre, string
 /// <param name="NoDecide">Por que quien mira no puede decidir C-AM; null si puede.</param>
 /// <param name="FaltasCbc">Lo que falta del pais por pais, o de su notificacion.</param>
 public sealed record PtGrupoDto(bool Maestro, bool AmAprobada, IReadOnlyList<string> Bloqueo, string? NoDecide, IReadOnlyList<PtCompuertaEvento> Decisiones, string? MatrizDirecta, string? MatrizSoporte,
-    bool Cbc, bool Presenta, string? CbcEntidad, string? CbcPais, string? CbcTaxId, string? CbcMoneda, IReadOnlyList<PtCbcJurisdiccionDto> Jurisdicciones, IReadOnlyList<PtCbcEntidadDto> Entidades, IReadOnlyList<string> FaltasCbc);
+    bool Cbc, bool Presenta, string? CbcEntidad, string? CbcPais, string? CbcTaxId, string? CbcMoneda, IReadOnlyList<PtCbcJurisdiccionDto> Jurisdicciones, IReadOnlyList<PtCbcEntidadDto> Entidades, IReadOnlyList<string> FaltasCbc)
+{
+    /// <summary>Pais de la matriz que dio el cliente en el F6 aceptado; null si no hay.</summary>
+    public string? PaisF6 { get; init; }
+    /// <summary>El pais del F6 no es el que la firma escribio junto a la matriz: lo aclara una persona.</summary>
+    public bool PaisDistinto { get; init; }
+    /// <summary>Ingresos consolidados del grupo que dio el cliente en el F6 aceptado.</summary>
+    public decimal? ConsolidadosF6 { get; init; }
+}
 
 public partial interface IPtEncargosService
 {
@@ -43,11 +51,18 @@ public sealed partial class PtEncargosService
         var os = await db.PtEncargoObligaciones.AsNoTracking().Where(o => o.EncargoId == id && (o.Exigida || o.Contratada)).ToListAsync(ct);
         var (js, es) = await CbcAsync(id, ct);
         var cbc = os.FirstOrDefault(o => o.Obligacion == PtObligacion.CBC);
+        var f6 = ins.De(PtForm.F6) is { Estado: PtFormEstado.Aceptado } f ? f.Datos() : null;
+        var pais = f6 is null ? null : Clip(PtFormReglas.Texto(f6, "paisMatriz"), 60);
         return new PtGrupoDto(os.Any(o => o.Obligacion == PtObligacion.IM), ins.AmAprobada, ins.FaltasAm(e), await NoSocioAsync(e, yo, "decide el informe maestro (C-AM)", ct), ins.Am.AsEnumerable().Reverse().ToList(), e.MatrizDirecta, await NombreRiAsync(e.MatrizSoporteId, ct),
             cbc is not null, cbc?.Presenta == true, e.CbcEntidad, e.CbcPais, e.CbcTaxId, e.CbcMoneda,
             js.Select(j => new PtCbcJurisdiccionDto(j.Id, j.Pais, PtCbc.Cifras.ToDictionary(c => c.Campo, c => PtCbc.Valor(j, c.Campo)))).ToList(),
             es.Select(x => new PtCbcEntidadDto(x.Id, x.Pais, x.Nombre, x.TaxId, PtCbc.Codigos(x.Actividades))).ToList(),
-            cbc is null ? [] : PtCbc.Faltas(e, cbc.Presenta, js, es));
+            cbc is null ? [] : PtCbc.Faltas(e, cbc.Presenta, js, es))
+        {
+            PaisF6 = pais,
+            PaisDistinto = pais is not null && (e.Matriz ?? "").Contains('(') && !PtAnexoExcel.Plano(e.Matriz!).Contains(PtAnexoExcel.Plano(pais), StringComparison.Ordinal),
+            ConsolidadosF6 = f6 is not null && TryPesos(PtFormReglas.Texto(f6, "ingresosConsol"), out var c) && c > 0 ? c : null,
+        };
     }
 
     private async Task<(List<PtCbcJurisdiccion> J, List<PtCbcEntidad> E)> CbcAsync(Guid id, CancellationToken ct)

@@ -192,7 +192,7 @@ public sealed partial class PtEjemplos
         },
         PtForm.F6 => new()
         {
-            ["paisMatriz"] = "Panam\u00e1",
+            ["paisMatriz"] = x.Matriz is { } m && m.IndexOf('(') is var i and > 0 ? m[(i + 1)..].TrimEnd(')') : "Panam\u00e1",
             ["organigrama"] = "organigrama-grupo.pdf",
             ["reestrGrupo"] = PtFormCatalogo.No,
             ["cbc"] = x.Matriz ?? "Grupo Demo Holdings (Panam\u00e1)",

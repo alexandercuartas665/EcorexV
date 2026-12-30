@@ -100,6 +100,8 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? NoReflejadasJncObligan { get; set; }
     /// <summary>La certificacion del art. 118-1 se pide siempre que haya prestamos con vinculados. Null: solo si se supera la relacion.</summary>
     public bool? Cert118Siempre { get; set; }
+    /// <summary>El integrante de un grupo que no llega al umbral del pais por pais tampoco notifica. Null: no, notifica igual.</summary>
+    public bool? CbcSoloSobreTope { get; set; }
     /// <summary>Relacion entre deuda con vinculados y patrimonio liquido del art. 118-1. Null: 2.</summary>
     public decimal? Relacion118 { get; set; }
     /// <summary>Un archivo solo se mueve entre encargos del mismo cliente. Null: tambien entre los de la misma matriz controlante.</summary>
@@ -124,6 +126,8 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public int? AniosConservacion { get; set; }
     /// <summary>El encargo solo se cierra si cada acuse es de la ultima version publicada. Null: no, basta uno por obligacion.</summary>
     public bool? CierreExigeUltima { get; set; }
+    /// <summary>Despues de devolver la emision, el socio solo aprueba si algo cambio o hay una ronda nueva de calidad. Null: no lo exige.</summary>
+    public bool? DevolverExigeCambio { get; set; }
     /// <summary>Anos que hay para corregir lo presentado, desde su vencimiento. Null: 3.</summary>
     public int? AniosCorreccion { get; set; }
     /// <summary>Meses para responder un requerimiento, desde su notificacion. Null: 3.</summary>

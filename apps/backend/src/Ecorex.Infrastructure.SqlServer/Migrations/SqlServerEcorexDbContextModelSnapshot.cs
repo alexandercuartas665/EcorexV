@@ -20301,6 +20301,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(60)")
                         .HasColumnName("cbc_pais");
 
+                    b.Property<bool?>("CbcSoloSobreTope")
+                        .HasColumnType("bit")
+                        .HasColumnName("cbc_solo_sobre_tope");
+
                     b.Property<string>("CbcTaxId")
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)")
@@ -20345,6 +20349,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("nvarchar(15)")
                         .HasColumnName("derivado");
+
+                    b.Property<string>("DevueltaHuellaJson")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("devuelta_huella_json");
 
                     b.Property<Guid?>("DocumentadorId")
                         .HasColumnType("uniqueidentifier")
@@ -22113,6 +22121,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("atraso_rojo");
 
+                    b.Property<bool?>("CbcSoloSobreTope")
+                        .HasColumnType("bit")
+                        .HasColumnName("cbc_solo_sobre_tope");
+
                     b.Property<bool?>("Cert118Siempre")
                         .HasColumnType("bit")
                         .HasColumnName("cert118_siempre");
@@ -22141,6 +22153,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("created_by");
+
+                    b.Property<bool?>("DevolverExigeCambio")
+                        .HasColumnType("bit")
+                        .HasColumnName("devolver_exige_cambio");
 
                     b.Property<int>("DiaHabilCbc")
                         .HasColumnType("int")

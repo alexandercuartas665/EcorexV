@@ -101,7 +101,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains("ejecutables ni scripts (.exe)", (await Subir(0, "informe.pdf.EXE", [1])).Mensaje);
         Assert.Contains("No se reciben archivos .html. Puede cargar: pdf, xlsx", (await Subir(0, "contratos.html", [1])).Mensaje);
         Assert.Contains("no tiene extensi\u00f3n", (await Subir(0, "contratos", [1])).Mensaje);
-        Assert.Empty(e.Archivos.Tipos.Where(t => t == "application/octet-stream")); // se rechaza antes de subir
+        Assert.DoesNotContain("application/octet-stream", e.Archivos.Tipos); // se rechaza antes de subir
         Assert.Contains("contenido es el de un programa", (await Subir(0, "contrato.pdf", [(byte)'M', (byte)'Z', 1, 2, 3])).Mensaje);
         using var zip = new MemoryStream();
         using (var z = new System.IO.Compression.ZipArchive(zip, System.IO.Compression.ZipArchiveMode.Create, leaveOpen: true)) { z.CreateEntry("carpeta/leame.txt"); z.CreateEntry("carpeta/instalar.bat"); }

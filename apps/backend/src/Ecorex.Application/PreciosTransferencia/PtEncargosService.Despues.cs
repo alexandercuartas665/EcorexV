@@ -207,7 +207,7 @@ public sealed partial class PtEncargosService
         n.NumeroCorreccion = otros.Max(x => x.NumeroCorreccion) + 1;
         (n.OrigenId, n.Derivado, n.SoloObligacion, n.Situacion, n.Notificado, n.Plazo) = (id, tipo, o, situacion, notificado, plazo);
         (n.Estado, n.ActivadoEn, n.ActivadoPor, n.CalculadoEn) = (PtEncargoEstado.ArranqueAprobado, ahora, yo.Nombre, null);
-        (n.EmisionHuellaJson, n.MotivoVersion, n.CerradoEn, n.CerradoPor, n.LimiteInsumos) = (null, null, null, null, null);
+        (n.EmisionHuellaJson, n.DevueltaHuellaJson, n.MotivoVersion, n.CerradoEn, n.CerradoPor, n.LimiteInsumos) = (null, null, null, null, null, null);
         (n.DocumentoHuella, n.DocumentoVerificadoPor, n.DocumentoVerificadoEn, n.MaestroHuella, n.MaestroVerificadoPor, n.MaestroVerificadoEn) = (null, null, null, null, null, null);
         db.PtEncargos.Add(n);
 

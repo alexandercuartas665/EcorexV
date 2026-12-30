@@ -122,6 +122,8 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     /// <summary>Opciones del art. 118-1 con que se activo; null equivale a la opcion inicial.</summary>
     public bool? Cert118Siempre { get; set; }
     public decimal? Relacion118 { get; set; }
+    /// <summary>Opcion del pais por pais con que se activo; null equivale a la opcion inicial.</summary>
+    public bool? CbcSoloSobreTope { get; set; }
 
     /// <summary>Casilla 87 del formato 1125: reestructuracion empresarial en el ano. Null: sin responder.</summary>
     public bool? Reestructuracion { get; set; }
@@ -143,6 +145,8 @@ public sealed class PtEncargo : TenantEntity, IVersioned
 
     /// <summary>Con que contenido se aprobo la emision (C-EMI). Null: sin aprobar. Si algo cambia, la aprobacion se pierde (RN-PT-105).</summary>
     public string? EmisionHuellaJson { get; set; }
+    /// <summary>Que contenido y que ronda de calidad habia cuando el socio devolvio la emision. Null: no esta devuelta.</summary>
+    public string? DevueltaHuellaJson { get; set; }
     /// <summary>Por que se abrio la version que se esta preparando. Null en la primera.</summary>
     public string? MotivoVersion { get; set; }
     public DateTimeOffset? CerradoEn { get; set; }

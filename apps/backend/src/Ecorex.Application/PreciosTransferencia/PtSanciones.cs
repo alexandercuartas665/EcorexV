@@ -85,7 +85,7 @@ public static class PtSanciones
         decimal s;
         if (c.Extemporanea)
         {
-            if (vence is not DateOnly v || presentada is not DateOnly p) { return new(0, ["Escriba la fecha en que se present\u00f3"], null); }
+            if (vence is not DateOnly v || presentada is not DateOnly p) { return new(0, [vence is null ? "Escriba la fecha en que venc\u00eda y la fecha en que se present\u00f3" : "Escriba la fecha en que se present\u00f3"], null); }
             if (p <= v) { return new(0, [$"Venc\u00eda el {v:dd/MM/yyyy} y se present\u00f3 el {p:dd/MM/yyyy}: sin retraso"], null); }
             var dias = PtCalendario.HabilesEntre(v, p, r.Festivos);
             if (dias <= 5)

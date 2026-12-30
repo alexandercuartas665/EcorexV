@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ecorex.Application.Common;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -74,6 +75,10 @@ public sealed partial class PtEncargosService
         public bool ExigeRevision => Aplica(PtObligacion.IL) || Siguiente > 1 || E.Derivado is not null;
         public string HuellaRevision => PtEmisionReglas.HuellaRevision(Huella, Hallazgos);
         public bool RevisionVigente => Rondas.Count > 0 && Rondas[^1].ParaVersion == Siguiente && Rondas[^1].Huella == HuellaRevision;
+        /// <summary>Contenido y ronda de calidad: lo que se compara despues de una devolucion.</summary>
+        public IReadOnlyDictionary<string, string> HuellaDevuelta => new Dictionary<string, string>(Huella) { ["la ronda de calidad"] = Rondas.Count.ToString(CultureInfo.InvariantCulture) };
+        /// <summary>El socio devolvio la emision, nada cambio desde entonces y el ano exige que cambie.</summary>
+        public bool SigueDevuelta => D.F.Reglas.Emision.DevolverExigeCambio && E.DevueltaHuellaJson is not null && !PtEmisionReglas.Corrige(PtEmisionReglas.LeerHuella(E.DevueltaHuellaJson), HuellaDevuelta);
         public IReadOnlyList<string> Vencio => E.EmisionHuellaJson is null ? [] : PtEmisionReglas.Cambios(PtEmisionReglas.LeerHuella(E.EmisionHuellaJson), Huella);
     }
 
@@ -144,6 +149,7 @@ public sealed partial class PtEncargosService
         if (x.FaltasCbc.Count > 0) { r.Add($"Pa\u00eds por pa\u00eds, falta {string.Join(", ", x.FaltasCbc.Take(4))}{(x.FaltasCbc.Count > 4 ? $" y {x.FaltasCbc.Count - 4} m\u00e1s" : "")}"); }
         if (x.Publicaciones.Count > 0 && !PtEmisionReglas.Corrige(PtEmisionReglas.LeerHuella(x.Publicaciones[^1].HuellaJson), x.Huella)) { r.Add($"No hay ninguna correcci\u00f3n frente a la versi\u00f3n {x.Publicaciones[^1].Numero} (RN-PT-106)"); }
         if (x.ExigeRevision && !x.RevisionVigente) { r.Add(x.Rondas.Any(q => q.ParaVersion == x.Siguiente) ? "La revisi\u00f3n de calidad perdi\u00f3 efecto: hubo cambios despu\u00e9s de la \u00faltima ronda" : x.Siguiente > 1 ? "Falta la revisi\u00f3n de calidad de la correcci\u00f3n (RN-PT-106)" : "Falta la revisi\u00f3n de calidad"); }
+        if (x.SigueDevuelta) { r.Add($"El socio devolvi\u00f3 la emisi\u00f3n y nada ha cambiado: haga la correcci\u00f3n{(x.ExigeRevision ? " o emita una ronda nueva de calidad" : "")}"); }
         return r;
 
         void Candidato(Doc z, string? verificada)
@@ -160,7 +166,7 @@ public sealed partial class PtEncargosService
         if (!x.ExigeRevision) { return ["Este encargo no lleva informe local: su primera versi\u00f3n no exige revisi\u00f3n de calidad"]; }
         if (x.D.Aplica && x.D.Suyas(x.Secciones).All(s => s.Texto.Length == 0)) { r.Add("El informe local no se ha redactado"); }
         if (x.Hallazgos.Count(h => h.Capa is null) is > 0 and var n) { r.Add($"{n} {(n == 1 ? "hallazgo" : "hallazgos")} sin capa: as\u00edgnela primero"); }
-        if (x.RevisionVigente) { r.Add($"Nada cambi\u00f3 desde la ronda {x.Rondas[^1].Ronda}"); }
+        if (x.RevisionVigente && !x.SigueDevuelta) { r.Add($"Nada cambi\u00f3 desde la ronda {x.Rondas[^1].Ronda}"); }
         return r;
     }
 
@@ -503,7 +509,7 @@ public sealed partial class PtEncargosService
         if (FaltasEmision(x) is { Count: > 0 } faltas) { return PtResult.Mal($"C-EMI bloqueada: {string.Join(". ", faltas)}"); }
         return await MoverAsync(id, version, yo, e =>
         {
-            (e.EmisionHuellaJson, e.Estado) = (JsonSerializer.Serialize(x.Huella), PtEncargoEstado.EmisionAprobada);
+            (e.EmisionHuellaJson, e.DevueltaHuellaJson, e.Estado) = (JsonSerializer.Serialize(x.Huella), null, PtEncargoEstado.EmisionAprobada);
             DecidirEmi(e, x.Decisiones, yo, PtCompuertaAccion.Aprobada, $"Versi\u00f3n {x.Siguiente}");
             AvisarA(e, [e.GerenteId], $"{e.Codigo}: emisi\u00f3n aprobada", $"{yo.Nombre} aprob\u00f3 la emisi\u00f3n (C-EMI). Ya se pueden publicar los entregables.");
             return Cambio.Con($"Compuerta C-EMI aprobada para la versi\u00f3n {x.Siguiente}. Si algo cambia antes de publicar, la aprobaci\u00f3n se pierde (RN-PT-105)");
@@ -520,6 +526,7 @@ public sealed partial class PtEncargosService
         return await MoverAsync(id, version, yo, e =>
         {
             if (e.EmisionHuellaJson is not null) { (e.EmisionHuellaJson, e.Estado) = (null, PtEncargoEstado.EnRevisionCalidad); }
+            e.DevueltaHuellaJson = JsonSerializer.Serialize(x.HuellaDevuelta);
             DecidirEmi(e, x.Decisiones, yo, PtCompuertaAccion.Rechazada, m);
             AvisarA(e, [e.GerenteId, e.DocumentadorId], $"{e.Codigo}: emisi\u00f3n devuelta", $"{yo.Nombre} devolvi\u00f3 la emisi\u00f3n: {m}");
             return Cambio.Con($"Compuerta C-EMI devuelta por el socio: {m}");

@@ -140,11 +140,19 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 57. **La sancion es una calculadora, no un dato del encargo.** Usa las tarifas y la UVT de sancion del ano, muestra cada paso y el tope que la limito,
     y dice que no es una liquidacion oficial. No incluye alivios temporales.
 
+58. **Sin los ingresos consolidados no se concluye que el grupo este bajo el umbral**: la cifra dice "sin dato". Con el dato y por debajo, el
+    integrante notifica igual, salvo que la opcion del ano diga lo contrario. La opcion se fija al activar, como las demas de sujecion.
+59. **El informe maestro toma la matriz ultima de C-AM, una sola fuente.** Si el F6 del cliente dice otro pais, C-AM lo muestra y el texto queda
+    con una marca por validar.
+60. **Devolver la emision no obliga a cambiar algo antes de aprobarla**, salvo que la opcion del ano lo pida. Entonces hace falta un cambio de
+    contenido o una ronda nueva de calidad: al devolver se guarda con que contenido y ronda se hizo.
+
 ## Pendiente o provisional
 
 - No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.
 - El F5 no esta definido en el requerimiento: se muestra como PROPUESTA.
-- Por validar con la firma: anos para corregir, meses para responder un requerimiento, reduccion por subsanar, umbral del tope menor y que UVT
-  se usa en la sancion. Son parametros del ano.
+- Por validar con la firma: anos para corregir, meses para responder un requerimiento, reduccion por subsanar, umbral del tope menor, que UVT
+  se usa en la sancion (por defecto, la del ano siguiente al gravable) y si notifica el pais por pais quien no llega al umbral;
+  y si una emision devuelta exige un cambio antes de aprobarla. Son parametros del ano.
 - La maqueta deja cargar un archivo suelto para la firma. Aqui los archivos se adjuntan dentro de cada formulario.
 - No hay antivirus: la maqueta lo muestra como simulado y el sistema no tiene uno.

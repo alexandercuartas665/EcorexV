@@ -128,6 +128,10 @@
                         <div class="fld" style="margin-bottom:8px"><label for="par-cert118-@ag">Certificaci&oacute;n de la entidad acreedora (art. 118-1) en el F4, &iquest;cu&aacute;ndo se exige?</label>
                             <select class="in" id="par-cert118-@ag" disabled="@(!ed || _busy)" value="@(a.Criterio.Cert118Siempre ? "1" : "0")" @key="@($"c118{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCriterioAsync(ag, v, a.Criterio with { Cert118Siempre = (string?)e.Value == "1" })))">
                                 <option value="0">Solo si la deuda supera @PtCriterio.TextoRelacion(a.Criterio.Relacion118) (inicial)</option><option value="1">Siempre que haya pr&eacute;stamos con vinculados</option></select></div>
+                        <div class="fld" style="margin-bottom:8px"><label for="par-cbc-@ag">Integrante de un grupo que no llega al umbral del pa&iacute;s por pa&iacute;s, &iquest;notifica?</label>
+                            <select class="in" id="par-cbc-@ag" disabled="@(!ed || _busy)" value="@(a.Criterio.CbcSoloSobreTope ? "1" : "0")" @key="@($"ccbc{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCriterioAsync(ag, v, a.Criterio with { CbcSoloSobreTope = (string?)e.Value == "1" })))">
+                                <option value="0">Notifica igual (inicial)</option><option value="1">No notifica</option></select>
+                            <span class="help info">Si faltan los ingresos consolidados del grupo, la obligaci&oacute;n se mantiene hasta tener el dato.</span></div>
                         <div class="fld"><label for="par-mover-@ag">&iquest;Entre qu&eacute; encargos se puede mover un archivo?</label>
                             <select class="in" id="par-mover-@ag" disabled="@(!ed || _busy)" value="@(a.MoverSoloMismoCliente ? "1" : "0")" @key="@($"cmov{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarMoverAsync(ag, v, (string?)e.Value == "1")))">
                                 <option value="0">Del mismo cliente o de la misma matriz controlante (inicial)</option><option value="1">Solo del mismo cliente</option></select></div>
@@ -155,12 +159,14 @@
                         @Cierre(a, "conservar", "A\u00f1os que se conserva el expediente", a.Emision.Anios, n => a.Emision with { Anios = n })
                         <div class="fld" style="margin-top:8px"><label for="par-ultima-@ag">&iquest;Cerrar exige que los acuses sean de la &uacute;ltima versi&oacute;n publicada?</label><select class="in" id="par-ultima-@ag" disabled="@(!ed || _busy)" value="@(a.Emision.CierreUltima ? "1" : "0")" @key="@($"cult{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesEmisionAsync(ag, v, a.Emision with { CierreUltima = (string?)e.Value == "1" })))">
                             <option value="0">No (inicial)</option><option value="1">S&iacute;</option></select></div>
+                        <div class="fld" style="margin-top:8px"><label for="par-devuelta-@ag">Si el socio devuelve la emisi&oacute;n, &iquest;hace falta un cambio o una ronda nueva de calidad para aprobarla?</label><select class="in" id="par-devuelta-@ag" disabled="@(!ed || _busy)" value="@(a.Emision.DevolverExigeCambio ? "1" : "0")" @key="@($"cdev{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesEmisionAsync(ag, v, a.Emision with { DevolverExigeCambio = (string?)e.Value == "1" })))">
+                            <option value="0">No (inicial)</option><option value="1">S&iacute;</option></select></div>
                         <div class="sec-h" style="margin-top:10px"><h5>Correcci&oacute;n, requerimiento y sanciones (por validar)</h5></div>
                         @Despues(a, "correccion", "A\u00f1os para corregir, desde el vencimiento", a.Despues.AniosCorreccion, n => a.Despues with { AniosCorreccion = (int)n })
                         @Despues(a, "requerimiento", "Meses para responder un requerimiento, desde su notificaci\u00f3n", a.Despues.MesesRequerimiento, n => a.Despues with { MesesRequerimiento = (int)n })
                         @Despues(a, "reduccion", "Reducci\u00f3n de la sanci\u00f3n al subsanar a tiempo, en %", a.Despues.Reduccion, n => a.Despues with { Reduccion = n })
                         @Despues(a, "topemenor", "Operaciones del a\u00f1o, en UVT, bajo las que rige el tope menor por omisi\u00f3n", a.Despues.UmbralMenor, n => a.Despues with { UmbralMenor = n })
-                        <div class="src-box">La regla del art. 118-1 y su relaci&oacute;n siguen el mismo camino que las de sujeci&oacute;n: un encargo activado conserva las suyas hasta que el gerente o el socio aplique las del a&ntilde;o, y un F4 ya aceptado no se reabre. La de mover archivos rige al guardarla; entre a&ntilde;os con opci&oacute;n distinta manda la m&aacute;s estricta.</div>
+                        <div class="src-box">Las reglas del art. 118-1 y del pa&iacute;s por pa&iacute;s siguen el mismo camino que las de sujeci&oacute;n: un encargo activado conserva las suyas hasta que el gerente o el socio aplique las del a&ntilde;o, y un F4 ya aceptado no se reabre. La de mover archivos rige al guardarla; entre a&ntilde;os con opci&oacute;n distinta manda la m&aacute;s estricta.</div>
                     </div>
 
                     <div class="sec-h" style="margin-top:10px"><h5>Tarifas de sanci&oacute;n</h5></div>

@@ -115,6 +115,12 @@ public sealed partial class PtEncargosTests_Postgres
         await DejarListoAsync(e, id, carla);
         Assert.False((await Con(e, id, e.Sofia, (s, v) => s.DevolverEmisionAsync(id, v, " "))).Ok);
         await Bien(e, id, e.Sofia, (s, v) => s.DevolverEmisionAsync(id, v, "Revisar el anexo"));
+        // Por defecto se puede aprobar sin cambios; con la opcion del ano hace falta un cambio o una ronda nueva.
+        Assert.Empty((await Emision(e, id)).Faltas);
+        Assert.Contains("Nada cambi", (await Con(e, id, carla, (s, v) => s.EmitirRevisionAsync(id, v, "Otra"))).Mensaje);
+        await using (var ctx = _fixture.CreateContext(e.Tenant)) { await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.DevolverExigeCambio, (bool?)true)); }
+        Assert.Contains("nada ha cambiado", (await Con(e, id, e.Sofia, (s, v) => s.AprobarEmisionAsync(id, v))).Mensaje);
+        await Bien(e, id, carla, (s, v) => s.EmitirRevisionAsync(id, v, "Anexo revisado"));
         await Bien(e, id, e.Sofia, (s, v) => s.AprobarEmisionAsync(id, v));
 
         // Publicar: cuatro archivos con huella, y el encargo queda en solo lectura.

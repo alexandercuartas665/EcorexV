@@ -213,7 +213,7 @@ public sealed partial class PtEncargosTests_Postgres
 
         // Un aviso que nadie abrio queda atendido al reenviar: ya se hizo lo que pedia.
         Assert.True((await Firma(e, id, PtForm.F1, e.Diego, (s, v) => s.DevolverAsync(id, PtForm.F1, v, "Otra correccion"))).Ok);
-        Assert.Single((await e.Form(mario, s => s.PortalAsync())).Avisos.Where(x => !x.Leido));
+        Assert.Single((await e.Form(mario, s => s.PortalAsync())).Avisos, x => !x.Leido);
         var v2 = await VersionAsync(e, id, PtForm.F1);
         Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F1, v2, true))).Ok);
         Assert.DoesNotContain((await e.Form(mario, s => s.PortalAsync())).Avisos, x => !x.Leido);

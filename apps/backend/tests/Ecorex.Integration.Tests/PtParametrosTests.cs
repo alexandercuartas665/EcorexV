@@ -177,7 +177,7 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
     public async Task NuevoAnio_CopiaCifrasSinFechasDeConsulta()
     {
         var e = await EscenarioAsync("PT Nuevo");
-        var criterio = new PtCriterio(true, true) { Cert118Siempre = true, Relacion118 = 1.5m };
+        var criterio = new PtCriterio(true, true) { Cert118Siempre = true, Relacion118 = 1.5m, CbcSoloSobreTope = true };
         Assert.True((await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, new(true, true)))).Ok);
         Assert.Equal("Sin cambios", (await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, new(true, true)))).Mensaje);
         Assert.True((await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, criterio with { Relacion118 = 2 }))).Ok);
@@ -187,7 +187,7 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         Assert.True((await e.Met(2026, (s, v) => s.GuardarTiposArchivoAsync(2026, v, "PDF, .xlsx; jpeg jpg"))).Ok);
         Assert.False((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasRutIfe", "2"))).Ok); // la norma pide al menos 3
         Assert.True((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasRutIfe", "5"))).Ok);
-        Assert.Contains((await e.Anio(2026)).Cambios, c => c.Texto == "Certificaci\u00f3n del art. 118-1: solo si se supera la relaci\u00f3n -> siempre que haya pr\u00e9stamos con vinculados");
+        Assert.Contains((await e.Anio(2026)).Cambios, c => c.Texto == "Certificaci\u00f3n del art. 118-1: solo si se supera la relaci\u00f3n -> siempre que haya pr\u00e9stamos con vinculados; Integrante de un grupo que no llega al umbral del pa\u00eds por pa\u00eds: notifica igual -> no notifica");
         Assert.True((await e.Como(e.Laura, s => s.NuevoAnioAsync())).Ok);
         var a = await e.Anio(2027);
         Assert.Equal(criterio, a.Criterio);

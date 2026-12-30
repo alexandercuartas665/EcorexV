@@ -20298,6 +20298,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(60)")
                         .HasColumnName("cbc_pais");
 
+                    b.Property<bool?>("CbcSoloSobreTope")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cbc_solo_sobre_tope");
+
                     b.Property<string>("CbcTaxId")
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
@@ -20342,6 +20346,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(15)
                         .HasColumnType("character varying(15)")
                         .HasColumnName("derivado");
+
+                    b.Property<string>("DevueltaHuellaJson")
+                        .HasColumnType("text")
+                        .HasColumnName("devuelta_huella_json");
 
                     b.Property<Guid?>("DocumentadorId")
                         .HasColumnType("uuid")
@@ -22110,6 +22118,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("atraso_rojo");
 
+                    b.Property<bool?>("CbcSoloSobreTope")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cbc_solo_sobre_tope");
+
                     b.Property<bool?>("Cert118Siempre")
                         .HasColumnType("boolean")
                         .HasColumnName("cert118_siempre");
@@ -22138,6 +22150,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("CreatedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
+
+                    b.Property<bool?>("DevolverExigeCambio")
+                        .HasColumnType("boolean")
+                        .HasColumnName("devolver_exige_cambio");
 
                     b.Property<int>("DiaHabilCbc")
                         .HasColumnType("integer")

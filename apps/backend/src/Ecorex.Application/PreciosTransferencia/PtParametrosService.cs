@@ -190,7 +190,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, CbcSoloSobreTope = u.CbcSoloSobreTope, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, DevolverExigeCambio = u.DevolverExigeCambio, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -293,7 +293,7 @@ public sealed class PtParametrosService : IPtParametrosService
         {
             var cambios = PtCriterio.De(p).Frente(criterio).ToList();
             if (cambios.Count == 0) { return Cambio.Nada; }
-            (p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118) = (criterio.SoloTopeJnc, criterio.NoReflejadasObligan, criterio.Cert118Siempre, criterio.Relacion118);
+            (p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118, p.CbcSoloSobreTope) = (criterio.SoloTopeJnc, criterio.NoReflejadasObligan, criterio.Cert118Siempre, criterio.Relacion118, criterio.CbcSoloSobreTope);
             return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 
@@ -374,7 +374,8 @@ public sealed class PtParametrosService : IPtParametrosService
             if (antes.DiasArchivo != opciones.DiasArchivo) { cambios.Add($"D\u00edas entre el cierre y el archivo: {antes.DiasArchivo} -> {opciones.DiasArchivo}"); }
             if (antes.Anios != opciones.Anios) { cambios.Add($"A\u00f1os de conservaci\u00f3n del expediente: {antes.Anios} -> {opciones.Anios}"); }
             if (antes.CierreUltima != opciones.CierreUltima) { cambios.Add($"Cerrar exige los acuses de la \u00faltima versi\u00f3n: {(antes.CierreUltima ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
-            (p.DiasParaArchivar, p.AniosConservacion, p.CierreExigeUltima) = (opciones.DiasArchivo, opciones.Anios, opciones.CierreUltima);
+            if (antes.DevolverExigeCambio != opciones.DevolverExigeCambio) { cambios.Add($"Aprobar una emisi\u00f3n devuelta exige un cambio o una ronda nueva: {(antes.DevolverExigeCambio ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
+            (p.DiasParaArchivar, p.AniosConservacion, p.CierreExigeUltima, p.DevolverExigeCambio) = (opciones.DiasArchivo, opciones.Anios, opciones.CierreUltima, opciones.DevolverExigeCambio);
             return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 

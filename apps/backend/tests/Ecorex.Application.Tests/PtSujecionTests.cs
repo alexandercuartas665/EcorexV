@@ -144,6 +144,25 @@ public sealed class PtSujecionTests
         Assert.True(r.PaisPorPais.Aplica);
     }
 
+    /// <summary>Sin la cifra no se concluye nada; por debajo del umbral, notificar o no es opcion del ano.</summary>
+    [Fact]
+    public void B04_BajoElUmbral_NotificaSegunLaOpcion_YSinDatoNoDiceCero()
+    {
+        PtConclusion Cbc(decimal consolidados, bool soloSobreTope, PtRolCbc rol = PtRolCbc.Notifica) => PtSujecion.Calcular(new PtCifras(12000 * MM, 9000 * MM, true, rol, consolidados * MM, [new("30", "Suiza", 5000 * MM)]),
+            Ag2025 with { Criterio = new PtCriterio { CbcSoloSobreTope = soloSobreTope } }).PaisPorPais;
+        Assert.True(Cbc(900_000, false).Aplica);
+        Assert.False(Cbc(900_000, true).Aplica);
+        Assert.Contains("opci\u00f3n del a\u00f1o", Cbc(900_000, true).Motivo);
+        Assert.True(Cbc(4_400_000, true).Aplica);
+        Assert.True(Cbc(0, true).Aplica);
+        Assert.StartsWith("ingresos consolidados sin dato frente a", Cbc(0, false).Cifra);
+        Assert.Contains("Faltan los ingresos consolidados", Cbc(0, false, PtRolCbc.MatrizResidente).Motivo);
+        Assert.Single(default(PtCriterio).Frente(new PtCriterio { CbcSoloSobreTope = true }));
+        var e = new PtEncargo();
+        new PtCriterio { CbcSoloSobreTope = true }.Fijar(e);
+        Assert.True(PtCriterio.De(e).CbcSoloSobreTope);
+    }
+
     [Fact]
     public void S03_Tipo61_NoCuentaParaLaSujecion()
     {

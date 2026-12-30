@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - Marketing: anuncios "Clic a WhatsApp" y origen de la conversacion (ADR-0276)
+
+- Objetivo OPCIONAL "Mensajes por WhatsApp" en Promocionar (los de antes no cambian; Alcance sigue por defecto): se
+  elige una linea de WhatsApp del tenant y un mensaje de bienvenida opcional. Meta recibe ENGAGEMENT + CONVERSATIONS,
+  destino WHATSAPP, el numero en `promoted_object` y el boton WHATSAPP_MESSAGE en el creativo. Resultados = chats iniciados.
+- Evolution: si el mensaje trae `externalAdReply` (anuncio), la conversacion queda con `OrigenAnuncio*` la primera vez;
+  la tarjeta cuenta las conversaciones por anuncio y Conversaciones muestra la etiqueta "Anuncio".
+- Al integrar (v0.16.553): un anuncio con datos danados no pierde el mensaje del cliente, y las lineas que no son de
+  Evolution avisan que ECOREX no cuenta sus conversaciones en vez de mostrar 0.
+- **Lleva migracion dual `AddMarketingAdWhatsApp`** (solo ADD: 6 columnas + 1 indice). Rama `feat/marketing-anuncios-whatsapp`.
+- Siguiente: tras el deploy, vincular la linea a la pagina de Facebook de BITCODE y probar "Crear en pausa" (IG y FB,
+  sin gasto); confirmar con un mensaje real la forma del payload del anuncio.
+
 ## 2026-12-30 - Marketing: "Sugerir con IA" trae industrias e intereses (ajuste 2 ADR-0273)
 
 - Prueba en prod v0.16.550 (BITCODE, sin gasto): sin ruido y ~19 s, pero solo cargos (0 industrias, 0-1 interes).

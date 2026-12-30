@@ -89,4 +89,14 @@ public class Conversation : TenantEntity
     /// soportes sin tarea. NUNCA se adjunta a una tarea cerrada. Null = sin dueña fijada (holds/hilos viejos).
     /// </summary>
     public Guid? CurrentTaskItemId { get; set; }
+
+    /// <summary>
+    /// ADR-0276: anuncio de Meta ("Clic a WhatsApp") por el que llego el cliente: id del anuncio (sourceId que trae
+    /// WhatsApp en el mensaje), titulo y cuando. Lo fija el PRIMER mensaje que lo trae; no se pisa.
+    /// </summary>
+    public string? OrigenAnuncioId { get; set; }
+
+    public string? OrigenAnuncioTitulo { get; set; }
+
+    public DateTimeOffset? OrigenAnuncioAtUtc { get; set; }
 }

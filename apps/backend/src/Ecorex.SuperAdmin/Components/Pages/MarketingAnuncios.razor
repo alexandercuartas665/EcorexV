@@ -74,6 +74,10 @@ else
                     @(camp.PresupuestoTipo == MarketingAdBudgetType.Diario ? "Hasta " + MetaAdsRules.Formato(camp.Presupuesto, camp.Moneda) + " por dia" : MetaAdsRules.Formato(camp.Presupuesto, camp.Moneda) + " en total"),
                     del @Local(camp.InicioUtc).ToString("dd/MM/yyyy HH:mm") @(camp.FinUtc is DateTimeOffset f ? "al " + Local(f).ToString("dd/MM/yyyy HH:mm") : "sin fecha de fin").
                     Publico: @camp.PublicoTexto.
+                    @if (camp.WhatsAppNumero is not null)
+                    {
+                        <span> Lleva a WhatsApp +@camp.WhatsAppNumero; @(camp.CuentaConversaciones ? Cifra(camp.ConversacionesEcorex) + " conversacion(es) llegaron a ECOREX por este anuncio." : "ECOREX no cuenta las conversaciones de esta linea (solo las conectadas por QR).")</span>
+                    }
                 </div>
                 <div class="mk-card-meta">
                     <span class="mk-tag">@camp.EstadoMetaTexto</span>
@@ -179,8 +183,30 @@ else
                                 <option value="@MarketingAdObjective.Alcance">Alcance: llegar a mas personas</option>
                                 <option value="@MarketingAdObjective.Interaccion">Interaccion: reacciones y comentarios</option>
                                 <option value="@MarketingAdObjective.Trafico" disabled="@(!PubElegida?.TieneEnlace ?? true)">Visitas al enlace@(PubElegida?.TieneEnlace == true ? null : " (la publicacion no tiene enlace)")</option>
+                                <option value="@MarketingAdObjective.MensajesWhatsApp" disabled="@(_lineasWa.Count == 0)">Mensajes por WhatsApp@(_lineasWa.Count == 0 ? " (no hay lineas con numero)" : null)</option>
                             </select>
                         </label>
+                        @if (_form.Objetivo == MarketingAdObjective.MensajesWhatsApp)
+                        {
+                            <label>Linea de WhatsApp
+                                <select class="form-control form-control-sm" @bind="_form.WhatsAppLineId" @bind:after="LimpiarSimulacion">
+                                    <option value="">Elige la linea...</option>
+                                    @foreach (var l in _lineasWa)
+                                    {
+                                        <option value="@l.Id">@l.Nombre (+@l.Numero)@(l.Conectada ? null : " - desconectada")@(l.CuentaConversaciones ? null : " - ECOREX no cuenta sus conversaciones")</option>
+                                    }
+                                </select>
+                            </label>
+                            <label style="grid-column:1 / -1;">Mensaje que el cliente envia (opcional)
+                                <input class="form-control form-control-sm" maxlength="@MetaAdsRules.MaxBienvenida" placeholder="Ej. Hola, vi el anuncio y quiero mas informacion"
+                                       @bind="_form.MensajeBienvenida" @bind:after="LimpiarSimulacion" />
+                            </label>
+                            <div class="mk-muted" style="grid-column:1 / -1;">
+                                <i class="fa-brands fa-whatsapp" style="color:#25D366;"></i>
+                                El anuncio tendra el boton "Enviar mensaje" y abrira un chat con esa linea. La linea debe estar vinculada a la
+                                pagina de Facebook (Configuracion de la pagina &gt; WhatsApp). Las conversaciones que lleguen quedan marcadas con el anuncio.
+                            </div>
+                        }
                         <label>Presupuesto
                             <select class="form-control form-control-sm" @bind="_form.Tipo" @bind:after="LimpiarSimulacion">
                                 <option value="@MarketingAdBudgetType.Diario">Por dia</option>
@@ -435,7 +461,12 @@ else
         public string? Paises { get; set; } = "CO";
         public List<MetaAdsCiudad> Ciudades { get; } = new();
         public List<MetaAdsPerfil> Perfiles { get; set; } = new();
+        public Guid? WhatsAppLineId { get; set; }
+        public string? MensajeBienvenida { get; set; }
     }
+
+    // ADR-0276: lineas de WhatsApp con numero para "Mensajes por WhatsApp" (opcional).
+    private List<MetaAdsLineaWhatsAppDto> _lineasWa = new();
 
     private bool _cargando = true;
     private bool _busy;
@@ -617,6 +648,15 @@ else
         {
             _publicos = new();
         }
+        try
+        {
+            _lineasWa = (await Run(s => s.LineasWhatsAppAsync())).ToList();
+            if (_lineasWa.Count == 1) { _form.WhatsAppLineId = _lineasWa[0].Id; }
+        }
+        catch (Exception)
+        {
+            _lineasWa = new();
+        }
         if (publicacion is Guid p2 && _form.PublicacionId.Length == 0)
         {
             _formError = "Esa publicacion no se puede promocionar (debe estar publicada en Facebook o Instagram, en el muro o como reel).";
@@ -689,8 +729,11 @@ else
         if (_form.Monto is not decimal monto || monto <= 0) { _formError = "Escribe el monto."; return null; }
         if (_form.Inicio is not DateTime ini) { _formError = "Escribe cuando empieza."; return null; }
         var publico = PublicoDelForm();
+        var wa = _form.Objetivo == MarketingAdObjective.MensajesWhatsApp;
+        if (wa && _form.WhatsAppLineId is null) { _formError = "Elige la linea de WhatsApp."; return null; }
         return new PromocionarRequest(pub.PublicationId, _form.CuentaId, _form.Objetivo, _form.Tipo, monto, AUtc(ini),
-            _form.Fin is DateTime fin ? AUtc(fin) : null, publico);
+            _form.Fin is DateTime fin ? AUtc(fin) : null, publico,
+            wa ? _form.WhatsAppLineId : null, wa ? _form.MensajeBienvenida : null);
     }
 
     private MetaAdsPublico PublicoDelForm()
@@ -955,6 +998,7 @@ else
     {
         MarketingAdObjective.Interaccion => "Interaccion",
         MarketingAdObjective.Trafico => "Visitas al enlace",
+        MarketingAdObjective.MensajesWhatsApp => "Mensajes por WhatsApp",
         _ => "Alcance"
     };
 
@@ -962,6 +1006,7 @@ else
     {
         MarketingAdObjective.Interaccion => "Interacciones",
         MarketingAdObjective.Trafico => "Visitas al enlace",
+        MarketingAdObjective.MensajesWhatsApp => "Chats iniciados",
         _ => "Personas alcanzadas"
     };
 

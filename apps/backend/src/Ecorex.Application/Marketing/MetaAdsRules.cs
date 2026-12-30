@@ -84,7 +84,13 @@ public sealed record MetaAdsCuenta(
 /// <summary>Datos de la promocion tal como los pide el usuario.</summary>
 public sealed record MetaAdsPedido(
     MarketingAdObjective Objetivo, MarketingAdBudgetType PresupuestoTipo, decimal Presupuesto, DateTimeOffset InicioUtc,
-    DateTimeOffset? FinUtc, MetaAdsPublico Publico);
+    DateTimeOffset? FinUtc, MetaAdsPublico Publico, MetaAdsWhatsApp? WhatsApp = null);
+
+/// <summary>
+/// ADR-0276: a que WhatsApp lleva el anuncio (solo objetivo MensajesWhatsApp). Numero con indicativo, solo digitos;
+/// Bienvenida es el texto que el cliente ve escrito al abrir el chat (opcional).
+/// </summary>
+public sealed record MetaAdsWhatsApp(string Numero, string? Bienvenida = null);
 
 /// <summary>Cuenta publicitaria tal como la devuelve Meta.</summary>
 public sealed record MetaCuentaLeida(string Id, string Nombre, string Moneda, string? Zona, int Estado, bool MedioPago, long? MinimoDiario);
@@ -445,6 +451,11 @@ public static class MetaAdsRules
         {
             return "El objetivo \"Visitas al enlace\" necesita que la publicacion tenga un enlace. Elige Alcance o Interaccion.";
         }
+        if (p.Objetivo == MarketingAdObjective.MensajesWhatsApp)
+        {
+            var errWa = ValidarWhatsApp(p.WhatsApp);
+            if (errWa is not null) { return errWa; }
+        }
         if (p.Presupuesto <= 0) { return "Escribe el presupuesto."; }
         if (p.InicioUtc < ahora.AddMinutes(-10)) { return "La fecha de inicio ya paso."; }
         if (p.PresupuestoTipo == MarketingAdBudgetType.Total && p.FinUtc is null)
@@ -484,6 +495,25 @@ public static class MetaAdsRules
         if (PublicoAJson(pub).Length > MaxPublicoJson) { return "El publico es demasiado grande: quita algunas ciudades o perfiles."; }
         return null;
     }
+
+    /// <summary>Maximo del mensaje de bienvenida del chat de WhatsApp.</summary>
+    public const int MaxBienvenida = 300;
+
+    /// <summary>ADR-0276: el objetivo "Mensajes por WhatsApp" necesita una linea con numero valido.</summary>
+    public static string? ValidarWhatsApp(MetaAdsWhatsApp? wa)
+    {
+        if (wa is null || string.IsNullOrWhiteSpace(wa.Numero))
+        {
+            return "Elige la linea de WhatsApp a la que llegan los mensajes (debe tener numero).";
+        }
+        var n = SoloDigitos(wa.Numero);
+        if (n.Length is < 8 or > 15) { return "El numero de la linea de WhatsApp no es valido: debe llevar el indicativo del pais (ej. 57...)."; }
+        if (wa.Bienvenida is { Length: > MaxBienvenida }) { return $"El mensaje de bienvenida es muy largo (maximo {MaxBienvenida} letras)."; }
+        return null;
+    }
+
+    /// <summary>Solo los digitos de un telefono (Meta pide el numero con indicativo, sin + ni espacios).</summary>
+    public static string SoloDigitos(string? numero) => new((numero ?? string.Empty).Where(char.IsDigit).ToArray());
 
     /// <summary>Si la cuenta puede crear o activar campanas.</summary>
     public static string? ValidarCuenta(MetaAdsCuenta cuenta)
@@ -596,6 +626,8 @@ public static class MetaAdsRules
     {
         MarketingAdObjective.Interaccion => ("OUTCOME_ENGAGEMENT", "POST_ENGAGEMENT", "IMPRESSIONS", "ON_POST"),
         MarketingAdObjective.Trafico => ("OUTCOME_TRAFFIC", "LINK_CLICKS", "IMPRESSIONS", null),
+        // ADR-0276: Clic a WhatsApp (doc click-to-whatsapp: ENGAGEMENT + CONVERSATIONS + destino WHATSAPP).
+        MarketingAdObjective.MensajesWhatsApp => ("OUTCOME_ENGAGEMENT", "CONVERSATIONS", "IMPRESSIONS", "WHATSAPP"),
         _ => ("OUTCOME_AWARENESS", "REACH", "IMPRESSIONS", null)
     };
 
@@ -687,16 +719,37 @@ public static class MetaAdsRules
         else { campos["daily_budget"] = minor; }
         if (p.FinUtc is DateTimeOffset fin) { campos["end_time"] = Unix(fin); }
         if (destino is not null) { campos["destination_type"] = destino; }
-        if (p.Objetivo != MarketingAdObjective.Trafico)
+        if (p.Objetivo == MarketingAdObjective.MensajesWhatsApp)
+        {
+            var po = new Dictionary<string, string> { ["page_id"] = pageId };
+            var numero = SoloDigitos(p.WhatsApp?.Numero);
+            if (numero.Length > 0) { po["whatsapp_phone_number"] = numero; }
+            campos["promoted_object"] = JsonSerializer.Serialize(po);
+        }
+        else if (p.Objetivo != MarketingAdObjective.Trafico)
         {
             campos["promoted_object"] = JsonSerializer.Serialize(new Dictionary<string, string> { ["page_id"] = pageId });
         }
         return new("Conjunto de anuncios", MetaGraph.Path(version, $"{act}/adsets"), campos);
     }
 
-    public static MetaAdsPaso PasoCreativo(string version, string act, string nombre, MetaAdsPieza pieza)
+    public static MetaAdsPaso PasoCreativo(string version, string act, string nombre, MetaAdsPieza pieza, MetaAdsPedido? p = null)
     {
         var campos = new Dictionary<string, string> { ["name"] = nombre };
+        if (p?.Objetivo == MarketingAdObjective.MensajesWhatsApp)
+        {
+            // ADR-0276: boton "Enviar mensaje" que abre WhatsApp. Documentado para publicaciones de Instagram; en
+            // Facebook se envia igual sobre el object_story_id y Meta dira si lo acepta (se prueba creando en pausa).
+            campos["call_to_action"] = JsonSerializer.Serialize(new Dictionary<string, object>
+            {
+                ["type"] = "WHATSAPP_MESSAGE",
+                ["value"] = new Dictionary<string, string> { ["link"] = "https://api.whatsapp.com/send", ["app_destination"] = "WHATSAPP" }
+            });
+            if (!string.IsNullOrWhiteSpace(p.WhatsApp?.Bienvenida))
+            {
+                campos["page_welcome_message"] = BienvenidaWhatsApp(p.WhatsApp.Bienvenida!);
+            }
+        }
         if (pieza.Canal == MarketingChannel.Instagram)
         {
             // Publicacion existente de Instagram: la pagina, la cuenta de Instagram y el id del medio.
@@ -726,7 +779,7 @@ public static class MetaAdsRules
         {
             PasoCampana(version, act, nombre, p.Objetivo),
             PasoConjunto(version, act, nombre, "{id de la campana}", p, moneda, pieza.Canal, pieza.PageId),
-            PasoCreativo(version, act, nombre, pieza),
+            PasoCreativo(version, act, nombre, pieza, p),
             PasoAnuncio(version, act, nombre, "{id del conjunto}", "{id del creativo}")
         };
 
@@ -780,8 +833,38 @@ public static class MetaAdsRules
     {
         MarketingAdObjective.Interaccion => "post_engagement",
         MarketingAdObjective.Trafico => "link_click",
+        MarketingAdObjective.MensajesWhatsApp => AccionConversacionIniciada,
         _ => null
     };
+
+    /// <summary>Accion de /insights que cuenta las conversaciones abiertas desde el anuncio (Clic a WhatsApp).</summary>
+    public const string AccionConversacionIniciada = "onsite_conversion.messaging_conversation_started_7d";
+
+    /// <summary>
+    /// page_welcome_message de la doc click-to-whatsapp: el texto queda escrito en el chat del cliente (autofill) y
+    /// tambien se muestra como saludo.
+    /// </summary>
+    public static string BienvenidaWhatsApp(string texto)
+    {
+        var t = texto.Trim();
+        if (t.Length > MaxBienvenida) { t = t[..MaxBienvenida]; }
+        return JsonSerializer.Serialize(new Dictionary<string, object>
+        {
+            ["type"] = "VISUAL_EDITOR",
+            ["version"] = 2,
+            ["landing_screen_type"] = "welcome_message",
+            ["media_type"] = "text",
+            ["text_format"] = new Dictionary<string, object>
+            {
+                ["customer_action_type"] = "autofill_message",
+                ["message"] = new Dictionary<string, object>
+                {
+                    ["autofill_message"] = new Dictionary<string, string> { ["content"] = t },
+                    ["text"] = t
+                }
+            }
+        });
+    }
 
     /// <summary>Lee el primer renglon de /insights. Null si no hay datos (aun no gasta) o el JSON no sirve.</summary>
     public static MetaAdsCifras? LeerCifras(string? json, MarketingAdObjective objetivo)
@@ -874,11 +957,21 @@ public static class MetaAdsRules
             270 => "La app de Meta aun no tiene acceso a anuncios para esta cuenta (permiso ads_management o revision de Meta pendiente). ",
             190 => "El acceso a la cuenta publicitaria vencio o se revoco: reconectala. ",
             // Publicacion hecha con una app de Meta en modo desarrollo (visto con Instagram en la prueba real de BITCODE).
+            _ when EsErrorDeWhatsAppNoVinculado(r) => "El numero de WhatsApp no esta vinculado a la pagina de Facebook: vinculalo en Configuracion de la pagina > WhatsApp (Meta manda un codigo a ese WhatsApp) y vuelve a intentar. ",
             _ when r.ErrorSubcode == AppEnDesarrolloSubcode => "Meta no deja promocionar una publicacion hecha con una app en modo desarrollo: hay que publicar la app de Meta (modo Live). ",
             _ when kind == PublishErrorKind.Transitorio => "Meta no respondio o pidio bajar el ritmo; intenta de nuevo en unos minutos. ",
             _ => string.Empty
         };
         return pre + r.Describe();
+    }
+
+    /// <summary>Meta rechazo el numero de WhatsApp del promoted_object (no vinculado a la pagina).</summary>
+    public static bool EsErrorDeWhatsAppNoVinculado(MetaResult r)
+    {
+        var d = r.Describe().ToLowerInvariant();
+        return d.Contains("whatsapp", StringComparison.Ordinal)
+            && (d.Contains("link", StringComparison.Ordinal) || d.Contains("vincul", StringComparison.Ordinal)
+                || d.Contains("connect", StringComparison.Ordinal) || d.Contains("phone", StringComparison.Ordinal));
     }
 
     private static decimal Dec(JsonElement e, string p)

@@ -148,10 +148,17 @@ public sealed class MetaAdsAudienceService : IMetaAdsAudienceService
         var model = !string.IsNullOrWhiteSpace(agent.Model) ? agent.Model!
             : !string.IsNullOrWhiteSpace(cfg.Model) ? cfg.Model! : AiProviderCatalog.For(agent.Provider).DefaultModel;
 
+        // Industrias: Meta entrega la lista completa y las nombra a su manera ("Servicios de asistencia medica y
+        // sanitaria", no "salud"). Va numerada en el prompt y la IA elige por numero; si la lista no llega, la IA propone
+        // terminos y se buscan como antes. Si Meta rechaza la cuenta (token vencido...) se avisa sin gastar IA.
+        var cat = await _ads.ListarCategoriasAsync(adAccountId, MetaAdsPerfilTipo.Industria, ct);
+        if (cat.Error is not null) { return Mal("Meta no dejo buscar: " + cat.Error); }
+        var industrias = cat.Perfiles;
+
         AiChatResult resp;
         try
         {
-            resp = await _ai.CompleteAsync(agent.Provider, apiKey, cfg.BaseUrl, model, PromptSistema(),
+            resp = await _ai.CompleteAsync(agent.Provider, apiKey, cfg.BaseUrl, model, PromptSistema(industrias.Select(x => x.Nombre).ToList()),
                 [new AiChatTurn("user", "CLIENTE IDEAL:\n" + texto)], ct);
         }
         catch (Exception)
@@ -165,29 +172,45 @@ public sealed class MetaAdsAudienceService : IMetaAdsAudienceService
 
         // Cada termino se busca en Meta: solo quedan perfiles que existen (con id). Meta empareja por palabra y trae
         // ruido (ej. "clinica" -> "Gobierno del Reino Unido"), asi que se juntan varios candidatos por termino y una
-        // segunda pasada de la IA descarta los que no describen al cliente ideal.
+        // segunda pasada de la IA descarta los que no describen al cliente ideal. Las busquedas van en paralelo (con
+        // limite bajo) y luego se arman en orden fijo: industrias, cargos, intereses.
+        const int max = MetaAdsRules.MaxCandidatosFiltro;
         var candidatos = new List<(MetaPerfilHallado Perfil, int Puesto)>();
-        string? errorMeta = null;
-        async Task Buscar(IEnumerable<string> terminos, MetaAdsPerfilTipo tipo, int tope)
+        void Agregar(MetaPerfilHallado h, int puesto)
         {
-            foreach (var t in terminos)
+            if (!candidatos.Any(x => x.Perfil.Tipo == h.Tipo && x.Perfil.Id == h.Id)) { candidatos.Add((h, puesto)); }
+        }
+
+        var busquedas = new List<(string Texto, MetaAdsPerfilTipo Tipo)>();
+        if (industrias.Count > 0)
+        {
+            var elegidas = MetaAdsRules.ElegirPorNumero(industrias, sug.IndustriasNumerosOVacio);
+            if (elegidas.Count == 0) { elegidas = MetaAdsRules.ElegirCategorias(industrias, sug.Industrias); }
+            foreach (var h in elegidas.Take(max / 3)) { Agregar(h, 0); }
+        }
+        else
+        {
+            busquedas.AddRange(sug.Industrias.Select(t => (t, MetaAdsPerfilTipo.Industria)));
+        }
+        busquedas.AddRange(sug.Cargos.Select(t => (t, MetaAdsPerfilTipo.Cargo)));
+        busquedas.AddRange(sug.Intereses.Select(t => (t, MetaAdsPerfilTipo.Interes)));
+        var resultados = await _ads.BuscarVariosAsync(adAccountId, busquedas, PorTermino, ct);
+        var errorMeta = resultados.Select(r => r.Error).FirstOrDefault(e => e is not null);
+
+        // Tope acumulado por tipo: sin el, industrias y cargos llenan el cupo y no quedan intereses.
+        foreach (var (tipo, tope) in new[] { (MetaAdsPerfilTipo.Industria, max / 3), (MetaAdsPerfilTipo.Cargo, max * 2 / 3), (MetaAdsPerfilTipo.Interes, max) })
+        {
+            for (var i = 0; i < busquedas.Count && candidatos.Count < tope; i++)
             {
-                if (candidatos.Count >= tope) { return; }
-                var r = await _ads.BuscarPerfilesAsync(adAccountId, t, tipo, ct);
-                errorMeta ??= r.Error;
+                if (busquedas[i].Tipo != tipo) { continue; }
                 var puesto = 0;
-                foreach (var h in r.Perfiles.Take(PorTermino))
+                foreach (var h in resultados[i].Perfiles.Take(PorTermino))
                 {
-                    if (candidatos.Count >= tope) { return; }
-                    if (!candidatos.Any(x => x.Perfil.Tipo == h.Tipo && x.Perfil.Id == h.Id)) { candidatos.Add((h, puesto++)); }
+                    if (candidatos.Count >= tope) { break; }
+                    Agregar(h, puesto++);
                 }
             }
         }
-        // Tope acumulado por tipo: sin el, industrias y cargos llenan el cupo y los intereses no se buscan.
-        const int max = MetaAdsRules.MaxCandidatosFiltro;
-        await Buscar(sug.Industrias, MetaAdsPerfilTipo.Industria, max / 3);
-        await Buscar(sug.Cargos, MetaAdsPerfilTipo.Cargo, max * 2 / 3);
-        await Buscar(sug.Intereses, MetaAdsPerfilTipo.Interes, max);
         if (candidatos.Count == 0 && errorMeta is not null) { return Mal("Meta no dejo buscar: " + errorMeta); }
         if (candidatos.Count == 0)
         {
@@ -256,7 +279,8 @@ public sealed class MetaAdsAudienceService : IMetaAdsAudienceService
             ? "El publico es demasiado grande: quita algunas ciudades o perfiles." : null;
     }
 
-    internal static string PromptSistema()
+    /// <param name="industrias">Nombres exactos de las industrias de Meta; vacio si Meta no entrego la lista.</param>
+    internal static string PromptSistema(IReadOnlyList<string>? industrias = null)
     {
         var sb = new StringBuilder();
         sb.AppendLine("Eres experto en publicidad de Meta (Facebook e Instagram) para empresas de Colombia y Latinoamerica.");
@@ -264,11 +288,20 @@ public sealed class MetaAdsAudienceService : IMetaAdsAudienceService
         sb.AppendLine("Responde SOLO un JSON, sin texto antes ni despues, con esta forma:");
         sb.AppendLine("{\"industrias\":[...],\"cargos\":[...],\"intereses\":[...],\"edad_min\":30,\"edad_max\":60,\"explicacion\":\"...\"}");
         sb.AppendLine("REGLAS:");
-        sb.AppendLine("- Cada lista: de 2 a 6 TERMINOS DE BUSQUEDA cortos (1 a 3 palabras), no frases.");
-        sb.AppendLine("- industrias: sectores laborales como los nombra Meta (ej. \"salud\", \"servicios medicos\", \"administracion\").");
-        sb.AppendLine("- cargos: puestos de trabajo (ej. \"gerente\", \"director medico\", \"propietario\", \"medico\").");
-        sb.AppendLine("- intereses: temas que le interesan a ese cliente (ej. \"clinica\", \"hospital\", \"gestion empresarial\").");
-        sb.AppendLine("- Escribe los terminos en espanol; si un termino es mas comun en ingles en Meta, agregalo tambien en ingles.");
+        if (industrias is { Count: > 0 })
+        {
+            sb.AppendLine("- industrias: de 1 a 4 NUMEROS de esta lista de industrias de Meta (solo las que de verdad son el sector");
+            sb.AppendLine("  del cliente), ej. \"industrias\":[3,12]. No inventes nombres:");
+            for (var i = 0; i < industrias.Count; i++) { sb.Append("  ").Append(i + 1).Append(". ").AppendLine(industrias[i]); }
+        }
+        else
+        {
+            sb.AppendLine("- industrias: de 2 a 6 terminos cortos del sector laboral (ej. \"medica\", \"sanitaria\", \"administrativos\").");
+        }
+        sb.AppendLine("- cargos: de 2 a 6 TERMINOS DE BUSQUEDA cortos (1 a 3 palabras) en espanol: puestos de trabajo");
+        sb.AppendLine("  (ej. \"gerente\", \"director medico\", \"propietario\", \"medico\"). Si es comun en ingles, agregalo tambien (ej. \"CEO\").");
+        sb.AppendLine("- intereses: de 3 a 8 TERMINOS DE BUSQUEDA cortos, la mitad en espanol y la mitad EN INGLES (Meta tiene muchos");
+        sb.AppendLine("  intereses solo en ingles), ej. \"gestion hospitalaria\", \"healthcare\", \"medical practice\". No frases.");
         sb.AppendLine("- No uses condiciones de salud, religion, politica, orientacion sexual ni datos sensibles de las personas.");
         sb.AppendLine("- edad_min y edad_max entre 18 y 65, segun la edad tipica de ese cliente.");
         sb.AppendLine("- explicacion: una o dos frases en espanol sencillo de por que ese publico.");

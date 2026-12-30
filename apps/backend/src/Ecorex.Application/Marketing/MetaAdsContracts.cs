@@ -98,6 +98,20 @@ public interface IMetaAdsService
     /// </summary>
     Task<MetaBusquedaPerfiles> BuscarPerfilesAsync(Guid adAccountId, string texto, MetaAdsPerfilTipo? tipo, CancellationToken ct = default);
 
+    /// <summary>
+    /// Lista completa de una categoria de Meta (industrias o comportamientos), que llega entera y sin busqueda por texto.
+    /// "Sugerir con IA" se la pasa a la IA para que elija por nombre exacto. Otro tipo devuelve vacio.
+    /// </summary>
+    Task<MetaBusquedaPerfiles> ListarCategoriasAsync(Guid adAccountId, MetaAdsPerfilTipo tipo, CancellationToken ct = default);
+
+    /// <summary>
+    /// Varias busquedas de un tipo cada una, en paralelo con un limite bajo (la cuenta se resuelve una sola vez, sin usar
+    /// la BD en paralelo). Devuelve un resultado por busqueda, en el mismo orden; cada una trae como maximo
+    /// <paramref name="maxPorBusqueda"/> perfiles.
+    /// </summary>
+    Task<IReadOnlyList<MetaBusquedaPerfiles>> BuscarVariosAsync(Guid adAccountId, IReadOnlyList<(string Texto, MetaAdsPerfilTipo Tipo)> busquedas,
+        int maxPorBusqueda, CancellationToken ct = default);
+
     /// <summary>Valida y arma las llamadas sin enviar nada.</summary>
     Task<SimulacionAdsDto> SimularAsync(PromocionarRequest req, CancellationToken ct = default);
 

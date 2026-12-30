@@ -62,7 +62,11 @@ public sealed record MetaBusquedaPerfiles(IReadOnlyList<MetaPerfilHallado> Perfi
 /// <summary>Lo que la IA propone buscar en Meta para un cliente ideal (terminos, no ids).</summary>
 public sealed record MetaSugerenciaIa(
     IReadOnlyList<string> Intereses, IReadOnlyList<string> Cargos, IReadOnlyList<string> Industrias, int? EdadMin, int? EdadMax,
-    string? Explicacion);
+    string? Explicacion, IReadOnlyList<int>? IndustriasNumeros = null)
+{
+    /// <summary>Numeros (desde 1) de la lista de industrias de Meta que eligio la IA; vacio si eligio por nombre.</summary>
+    public IReadOnlyList<int> IndustriasNumerosOVacio => IndustriasNumeros ?? Array.Empty<int>();
+}
 
 /// <summary>Un paso de la creacion en Meta: nombre legible, ruta relativa y campos (sin token).</summary>
 public sealed record MetaAdsPaso(string Nombre, string Path, IReadOnlyDictionary<string, string> Campos);
@@ -240,12 +244,47 @@ public static class MetaAdsRules
                 => r.TryGetProperty(campo, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n)
                     ? Math.Clamp(n, EdadMinima, EdadMaxima) : null;
             var expl = r.TryGetProperty("explicacion", out var ex) && ex.ValueKind == JsonValueKind.String ? ex.GetString()?.Trim() : null;
+            // Con la lista de Meta en el prompt, "industrias" llega como numeros de esa lista.
+            var numeros = r.TryGetProperty("industrias", out var ni) && ni.ValueKind == JsonValueKind.Array
+                ? ni.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out _)).Select(x => x.GetInt32())
+                    .Where(x => x > 0).Distinct().Take(8).ToList()
+                : new List<int>();
             var s = new MetaSugerenciaIa(Lista(r, "intereses"), Lista(r, "cargos"), Lista(r, "industrias"), Edad(r, "edad_min"), Edad(r, "edad_max"),
-                string.IsNullOrWhiteSpace(expl) ? null : expl.Length > 600 ? expl[..600] : expl);
+                string.IsNullOrWhiteSpace(expl) ? null : expl.Length > 600 ? expl[..600] : expl, numeros);
             if (s is { EdadMin: int a, EdadMax: int b } && a > b) { s = s with { EdadMin = b, EdadMax = a }; }
-            return s.Intereses.Count + s.Cargos.Count + s.Industrias.Count == 0 ? null : s;
+            return s.Intereses.Count + s.Cargos.Count + s.Industrias.Count + numeros.Count == 0 ? null : s;
         }
         catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// Industrias elegidas por numero (desde 1) de la lista de Meta que vio la IA. Solo valen los numeros que existen en
+    /// la lista; sin repetir, en el orden de la IA.
+    /// </summary>
+    public static List<MetaPerfilHallado> ElegirPorNumero(IReadOnlyList<MetaPerfilHallado> lista, IEnumerable<int> numeros)
+        => numeros.Where(n => n >= 1 && n <= lista.Count).Distinct().Select(n => lista[n - 1]).ToList();
+
+    /// <summary>
+    /// Cruza los nombres que eligio la IA con la lista completa de una categoria de Meta (industrias). Primero el nombre
+    /// exacto (sin tildes ni mayusculas); si no, hasta 2 nombres que contengan el termino. Sin repetir, en el orden de la IA.
+    /// </summary>
+    public static List<MetaPerfilHallado> ElegirCategorias(IReadOnlyList<MetaPerfilHallado> lista, IEnumerable<string> elegidos)
+    {
+        var res = new List<MetaPerfilHallado>();
+        foreach (var e in elegidos)
+        {
+            var k = SinTildes(e);
+            if (k.Length < 2) { continue; }
+            var exacto = lista.FirstOrDefault(x => SinTildes(x.Nombre) == k);
+            var hallados = exacto is not null
+                ? new[] { exacto }
+                : lista.Where(x => SinTildes(x.Nombre).Contains(k, StringComparison.Ordinal)).Take(2).ToArray();
+            foreach (var h in hallados)
+            {
+                if (!res.Any(x => x.Id == h.Id)) { res.Add(h); }
+            }
+        }
+        return res;
     }
 
     /// <summary>Maximo de candidatos que se le pasan a la IA para el filtro de relevancia.</summary>

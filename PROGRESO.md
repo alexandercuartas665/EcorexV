@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - Marketing: "Sugerir con IA" trae industrias e intereses (ajuste 2 ADR-0273)
+
+- Prueba en prod v0.16.550 (BITCODE, sin gasto): sin ruido y ~19 s, pero solo cargos (0 industrias, 0-1 interes).
+- La IA recibe la lista de industrias de Meta numerada y elige por numero (`ListarCategoriasAsync`, `ElegirPorNumero`);
+  intereses en espanol e ingles; busquedas en Meta en paralelo (max 3, `BuscarVariosAsync`). Boton "Buscando...".
+- Tests: 1 unitario nuevo + aserto en `MarketingMetaAdsTests`. Sin migracion. Rama `feat/marketing-publico-industrias-ia`.
+
 ## 2026-12-30 - Marketing: "Sugerir con IA" descarta perfiles de Meta que no encajan (ajuste ADR-0273)
 
 - Prueba en produccion (BITCODE, sin gasto): busqueda, Sugerir con IA y Simular funcionan; la IA traia ruido de Meta

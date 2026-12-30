@@ -108,6 +108,14 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public string? TiposArchivo { get; set; }
     /// <summary>Valor total del encabezado del XML 1125: true, la suma de la casilla "pais" que describe el anexo. Null: la suma de los montos.</summary>
     public bool? Total1125PorPais { get; set; }
+    /// <summary>Comparables aceptados que exige un analisis economico. Null: 2.</summary>
+    public int? MinimoComparables { get; set; }
+    /// <summary>Cargar el archivo de una busqueda externa exige antes la autorizacion C-EXT. Null: si.</summary>
+    public bool? ConsultaAntesDeCargar { get; set; }
+    /// <summary>La casilla 86 se reparte entre las filas del tipo segun su monto. Null: va toda en la de mayor monto.</summary>
+    public bool? AjusteRepartido { get; set; }
+    /// <summary>Los prestamos analizados llevan en el XML su rango de tasas. Null: no.</summary>
+    public bool? RangoPrestamos1125 { get; set; }
     /// <summary>Codigos de pais del 1125 que cambian o completan los iniciales: "Panama=591; Qatar=634".</summary>
     public string? CodigosPais { get; set; }
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>

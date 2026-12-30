@@ -65,6 +65,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         DiasRutIfe = p.DiasRutIfe ?? PtCatalogo.DiasRutIfeBase,
         Total1125PorPais = p.Total1125PorPais ?? false,
         CodigosPais = Pt1125.Paises(p.CodigosPais),
+        Analisis = PtOpcionesAnalisis.De(p),
         Version1125 = p.Version1125,
     };
 
@@ -89,6 +90,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public bool Total1125PorPais { get; init; }
     public IReadOnlyDictionary<string, string> CodigosPais { get; init; } = Pt1125.PaisesBase;
     public string Version1125 { get; init; } = string.Empty;
+    public PtOpcionesAnalisis Analisis { get; init; } = new();
 
     /// <summary>
     /// Topes para calcular un encargo: el borrador usa la opcion del ano; el activado conserva la suya hasta que el gerente o el socio aplique la nueva.

@@ -59,7 +59,7 @@ public sealed partial class PtEjemplos
                 var datos = Datos(f.Def, ins.Contexto);
                 foreach (var c in f.Def.Campos.Where(c => c.Tipo == PtCampoTipo.Archivo && datos.ContainsKey(c.Clave)))
                 {
-                    soporte ??= await archivos.SaveAsync(new FileStorageSaveRequest(PtFormulariosService.Modulo, "ejemplos", null, "documento-ficticio.pdf", "application/pdf", Pdf), ct);
+                    soporte ??= await archivos.SaveAsync(new FileStorageSaveRequest(PtFormulariosService.Modulo, "ejemplos", PtFormulariosService.RefUnica(), "documento-ficticio.pdf", "application/pdf", Pdf), ct);
                     var a = new PtArchivo
                     {
                         TenantId = tenantId,

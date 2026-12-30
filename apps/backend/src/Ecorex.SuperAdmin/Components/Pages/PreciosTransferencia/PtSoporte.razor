@@ -1,0 +1,31 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Microsoft.AspNetCore.Components.Forms
+@* Boton que carga un archivo de la firma. Solo ASCII. *@
+<label class="btn btn-sm @(Ocupado || _sube ? "off" : null)">@(_sube ? "Cargando\u2026" : Titulo)<InputFile class="pt-oculto" id="@($"sop-{Clave}")" accept="@Acepta" aria-label="@Titulo" disabled="@(Ocupado || _sube)" OnChange="SubirAsync" /></label>
+@if (_error is not null) { <span class="msg">@_error</span> }
+@code {
+    /// <summary>Nombre del soporte JNC en el servicio.</summary>
+    public const string Jnc = "jnc";
+    [Parameter, EditorRequired] public string Titulo { get; set; } = "";
+    [Parameter, EditorRequired] public string Clave { get; set; } = "";
+    [Parameter] public string? Acepta { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    /// <summary>Recibe el nombre y el contenido. Devuelve el mensaje si no se pudo.</summary>
+    [Parameter, EditorRequired] public Func<string, byte[], Task<string?>> Cargar { get; set; } = default!;
+    private bool _sube;
+    private string? _error;
+
+    private async Task SubirAsync(InputFileChangeEventArgs a)
+    {
+        if (a.File.Size > PtEncargosService.MaxSoporte) { _error = $"Pasa de {PtEncargosService.MaxSoporte / 1024 / 1024} MB"; return; }
+        (_sube, _error) = (true, null);
+        try
+        {
+            using var copia = new MemoryStream();
+            await using (var contenido = a.File.OpenReadStream(PtEncargosService.MaxSoporte)) { await contenido.CopyToAsync(copia); }
+            await Cargar(a.File.Name, copia.ToArray());
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or Microsoft.JSInterop.JSException) { _error = "La carga se interrumpi\u00f3: int\u00e9ntelo de nuevo"; }
+        finally { _sube = false; }
+    }
+}

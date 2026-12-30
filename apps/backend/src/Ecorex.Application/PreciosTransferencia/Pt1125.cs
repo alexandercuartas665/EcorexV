@@ -27,7 +27,7 @@ public sealed record Pt1125Cabeza(int Concepto, int NumeroEnvio, DateTime Envio,
 
 /// <summary>
 /// Hoja 2 del Formulario 120 (formato 1125 version 13): registros, totales, reglas R1125 y XML segun el Anexo T6.3. Calculo puro.
-/// El analisis (casillas 69 a 86, salvo la tasa de los prestamos) entra con el modulo de analisis economico.
+/// Las casillas 71 a 86 salen del analisis economico de cada tipo que se documenta.
 /// </summary>
 public static class Pt1125
 {
@@ -42,6 +42,7 @@ public static class Pt1125
         ("med", "80"), ("limsup", "81"), ("liminn", "82"), ("medn", "83"), ("limsun", "84"), ("paranlz", "85"), ("ajuste", "86"), ("reest", "87"), ("accost", "88"),
     ];
     internal static readonly string[] Porcentajes = ["spos", "sneg", "apos", "aneg", "vaco", "liminp", "med", "limsup", "liminn", "medn", "limsun"];
+    private static readonly string[] De78A84 = ["tiprang", "liminp", "med", "limsup", "liminn", "medn", "limsun"];
     internal static readonly string[] De67A86 = [.. Columnas.Where(c => int.Parse(c.Casilla, CultureInfo.InvariantCulture) is >= 67 and <= 86).Select(c => c.Atributo)];
 
     // ============================================== Paises ==============================================
@@ -134,8 +135,10 @@ public static class Pt1125
     private static IReadOnlyList<PtEncargoOperacion> Operaciones(PtEncargo e) => e.Operaciones.Where(o => !o.IsDeleted).OrderBy(o => o.Orden).ThenBy(o => o.Id).ToList();
 
     /// <summary>Un registro por fila de la matriz. <paramref name="cas87"/> es la respuesta del F1 o, si no hay, la de la firma.</summary>
-    public static IReadOnlyList<Pt1125Registro> Registros(PtEncargo e, bool? cas87, IReadOnlyDictionary<string, string> paises)
+    public static IReadOnlyList<Pt1125Registro> Registros(PtEncargo e, bool? cas87, IReadOnlyDictionary<string, string> paises,
+        IReadOnlyList<PtAnalizado>? analisis = null, PtOpcionesAnalisis? opciones = null)
     {
+        opciones ??= new PtOpcionesAnalisis();
         var vs = e.Vinculados.Where(v => !v.IsDeleted).ToDictionary(v => v.Id);
         return Operaciones(e).Select((o, i) =>
         {
@@ -165,6 +168,7 @@ public static class Pt1125
                 }
                 P("met", o.Metodo);
                 if (o.Metodo != "PC") { P("indrent", o.Pli); }
+                if (analisis?.FirstOrDefault(z => z.Operaciones.Any(x => x.Id == o.Id)) is { } z) { PtAnalisisReglas.Casillas(z, o, opciones.AjusteRepartido, opciones.RangoPrestamos, P); }
             }
             P("reest", SiNo(cas87));
             P("accost", SiNo(e.CostosCompartidos));
@@ -193,11 +197,22 @@ public static class Pt1125
         return new Pt1125Totales(rs.Count, De(PtNaturaleza.Ingreso), De(PtNaturaleza.Egreso), De(PtNaturaleza.Aporte), De(PtNaturaleza.NoReflejada), Saldo("42"), Saldo("13"));
     }
 
-    /// <summary>Tipos que se documentan y cuyos registros aun no llevan rango: mientras falten, el XML es un borrador.</summary>
-    public static IReadOnlyList<string> SinAnalisis(PtEncargo e, IReadOnlyList<Pt1125Registro> rs)
-        => e.TiposDocumentados.Split(',', StringSplitOptions.RemoveEmptyEntries).Where(t => rs.Any(r => r["top"] == t && r["cosdedren"] != "NO" && r["tiprang"].Length + r["vaco"].Length == 0)).ToList();
+    /// <summary>Tipos que se documentan y cuyo analisis no esta completo: mientras falten, el XML es un borrador. Un tipo sin nada deducible no lleva casillas del analisis.</summary>
+    public static IReadOnlyList<string> SinAnalisis(IReadOnlyList<PtAnalizado> analisis)
+        => analisis.Where(z => !z.R.Completo && z.Operaciones.Any(o => o.Deducible != false)).Select(z => z.Tipo).Distinct().ToList();
 
     public static string Json(IReadOnlyList<Pt1125Registro> rs) => JsonSerializer.Serialize(rs.Select(r => new { fila = r.Fila, at = Columnas.Where(c => r.At.ContainsKey(c.Atributo)).ToDictionary(c => c.Atributo, c => r[c.Atributo]) }));
+
+    /// <summary>En que se apartan los registros de hoy de los que guardo un paquete.</summary>
+    public static IReadOnlyList<string> Diferencias(string tablaJson, IReadOnlyList<Pt1125Registro> hoy)
+    {
+        using var doc = JsonDocument.Parse(tablaJson);
+        var antes = doc.RootElement.EnumerateArray().Select(r => new Pt1125Registro(r.GetProperty("fila").GetInt32(), r.GetProperty("at").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString() ?? ""))).ToList();
+        if (antes.Count != hoy.Count) { return [$"el paquete tiene {antes.Count} registro(s) y la matriz, {hoy.Count}"]; }
+        static string V(string s) => s.Length == 0 ? "sin dato" : s;
+        return antes.Zip(hoy).SelectMany(x => Columnas.Where(c => x.First[c.Atributo] != x.Second[c.Atributo])
+            .Select(c => $"fila {x.Second.Fila}, casilla {c.Casilla}: el paquete dice {V(x.First[c.Atributo])} y hoy es {V(x.Second[c.Atributo])}")).ToList();
+    }
 
     /// <summary>Identifica los datos con que se genera: si cambia, el paquete ya no corresponde a la matriz.</summary>
     public static string Huella(IReadOnlyList<Pt1125Registro> rs) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(Json(rs))));
@@ -205,7 +220,7 @@ public static class Pt1125
     // ============================================== Reglas sobre la matriz ==============================================
 
     /// <summary>Lista de chequeo RN-PT-50 sobre lo capturado. Una regla que no se puede probar lo dice.</summary>
-    public static IReadOnlyList<PtChequeoDto> Chequear(PtEncargo e, IReadOnlyList<Pt1125Registro> rs, IReadOnlyList<PtMatAlerta> alertas, IReadOnlyDictionary<string, string> paises)
+    public static IReadOnlyList<PtChequeoDto> Chequear(PtEncargo e, IReadOnlyList<Pt1125Registro> rs, IReadOnlyList<PtMatAlerta> alertas, IReadOnlyDictionary<string, string> paises, IReadOnlyList<PtAnalizado>? analisis = null)
     {
         var r = new List<PtChequeoDto>();
         var ops = Operaciones(e);
@@ -239,9 +254,24 @@ public static class Pt1125
         Regla("R1125-05", "Pr\u00e9stamos (13 y 42) con principal, saldo y tasa; el monto es el inter\u00e9s", prestamos, "Sin pr\u00e9stamos", $"{prestamos} pr\u00e9stamo(s) completos");
         Regla("R1125-06", "Con PC el indicador va vac\u00edo (RN-PT-64)", ops.Count(o => o.Metodo == "PC"), "Ninguna operaci\u00f3n con PC", "PC sin indicador");
         Regla("R1125-07", "Con PR, CA o TU el indicador es obligatorio (RN-PT-64)", ops.Count(o => o.Metodo is "PR" or "CA" or "TU"), "Ninguna operaci\u00f3n con PR, CA o TU", "Todas con indicador");
-        Add("R1125-08", "Sin ajustes de comparabilidad, casillas 73 y 74 iguales a 71 y 72", PtChequeoEstado.NoEvaluada, "Se prueba con el an\u00e1lisis econ\u00f3mico");
-        Add("R1125-09", "El valor del comparable (75) excluye el rango (78 a 84)", PtChequeoEstado.NoEvaluada, "Se prueba con el an\u00e1lisis econ\u00f3mico");
-        Add("R1125-10", "Resultado fuera del rango con su ajuste confirmado (casilla 86)", PtChequeoEstado.NoEvaluada, "Se prueba con el an\u00e1lisis econ\u00f3mico");
+        var zs = analisis ?? [];
+        string Filas(IEnumerable<Pt1125Registro> xs) => string.Join(", ", xs.Select(x => $"fila {x.Fila}"));
+        var con = rs.Where(x => x["spos"].Length + x["sneg"].Length > 0).ToList();
+        var desigual = con.Where(x => x["tipajus"].Length == 0 && (x["spos"], x["sneg"]) != (x["apos"], x["aneg"])).ToList();
+        Add("R1125-08", "Sin ajustes de comparabilidad, casillas 73 y 74 iguales a 71 y 72", desigual.Count > 0 ? PtChequeoEstado.Incumple : con.Count == 0 ? PtChequeoEstado.NoAplica : PtChequeoEstado.Cumple,
+            desigual.Count > 0 ? $"Corrija: {Filas(desigual)}" : con.Count == 0 ? "Ning\u00fan registro lleva a\u00fan las casillas 71 a 74" : $"{con.Count} registro(s) con precio o margen");
+        var (uno, rango) = (rs.Where(x => x["vaco"].Length > 0).ToList(), rs.Count(x => x["tiprang"].Length > 0));
+        var ambos = uno.Where(x => De78A84.Any(k => x[k].Length > 0)).ToList();
+        Add("R1125-09", "El valor del comparable (75) excluye el rango (78 a 84)", ambos.Count > 0 ? PtChequeoEstado.Incumple : uno.Count + rango == 0 ? PtChequeoEstado.NoAplica : PtChequeoEstado.Cumple,
+            ambos.Count > 0 ? $"Corrija: {Filas(ambos)}" : uno.Count + rango == 0 ? "Ning\u00fan registro lleva a\u00fan comparable ni rango" : $"{rango} registro(s) con rango y {uno.Count} con comparable \u00fanico");
+        var fuera = zs.Where(z => !z.EsPrestamo && z.R.Dentro == false && z.Operaciones.Any(o => o.Deducible != false)).ToList();
+        var sin = fuera.Where(z => !z.R.Confirmado).ToList();
+        Add("R1125-10", "Resultado fuera del rango con su ajuste confirmado (casilla 86)", sin.Count > 0 ? PtChequeoEstado.Incumple : fuera.Count == 0 ? PtChequeoEstado.NoAplica : PtChequeoEstado.Cumple,
+            sin.Count > 0 ? string.Join("; ", sin.Select(z => $"tipo {z.Tipo}: {PtAnalisisReglas.N(z.R.Comparado!.Value)} fuera de {z.R.Rango?.Texto ?? PtAnalisisReglas.N(z.R.Unico!.Value)}, falta que una persona confirme el ajuste{(z.R.Estado == PtAnalisisEstado.Desactualizado ? " otra vez: cambiaron las cifras" : "")}"))
+                : fuera.Count == 0 ? "Ning\u00fan resultado fuera del rango" : string.Join("; ", fuera.Select(z => $"tipo {z.Tipo}: {PtEncargosService.Pesos(z.Analisis!.AjusteMonto ?? 0)}")));
+        var incompletos = zs.Where(z => !z.R.Completo).ToList();
+        Add("V-ANA", "An\u00e1lisis econ\u00f3mico completo en cada tipo que se documenta", incompletos.Count > 0 ? PtChequeoEstado.Revisar : zs.Count == 0 ? PtChequeoEstado.NoAplica : PtChequeoEstado.Cumple,
+            incompletos.Count > 0 ? string.Join("; ", incompletos.Select(z => $"tipo {z.Tipo}: {z.R.Faltas.FirstOrDefault() ?? "falta confirmar el resultado"}")) : zs.Count == 0 ? "Ning\u00fan tipo supera el tope" : $"{zs.Count} an\u00e1lisis completos");
 
         var exterior = usados.Where(v => v.TipoVinculacion != 6).ToList();
         var sinId = exterior.Where(v => Documento(v) is null).ToList();

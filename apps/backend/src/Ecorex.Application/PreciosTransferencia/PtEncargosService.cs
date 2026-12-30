@@ -645,11 +645,13 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                 case "metodo":
                     if (s is not null && !PtEncargoTextos.Metodos.ContainsKey(s)) { return Cambio.Mal("M\u00e9todo desconocido"); }
                     if (o.Metodo == s) { return Cambio.Nada; }
+                    if (Analizado(e, o)) { return Cambio.Mal(DelAnalisis); }
                     o.Metodo = s;
                     return Cambio.Con(fila + $"m\u00e9todo = {s ?? "sin dato"}");
                 case "pli":
                     if (s is not null && !PtEncargoTextos.Indicadores.ContainsKey(s)) { return Cambio.Mal("Indicador desconocido"); }
                     if (o.Pli == s) { return Cambio.Nada; }
+                    if (Analizado(e, o)) { return Cambio.Mal(DelAnalisis); }
                     o.Pli = s;
                     return Cambio.Con(fila + $"indicador = {s ?? "sin dato"}");
                 case "deducible":
@@ -685,7 +687,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
     private Task<PtResult> CapturaAsync(Guid id, long version, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, bool calcula = true, Action<PtEncargo, PtYoDto>? alGuardar = null)
         => EditarAsync(id, version, Captura, "Solo el documentador o el gerente cambian los vinculados y la matriz", calcula, aplicar, ct, alGuardar);
 
-    private async Task<PtResult> EditarAsync(Guid id, long version, PtRol[] roles, string quien, bool calcula, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, Action<PtEncargo, PtYoDto>? alGuardar = null)
+    private async Task<PtResult> EditarAsync(Guid id, long version, PtRol[] roles, string quien, bool calcula, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, Action<PtEncargo, PtYoDto>? alGuardar = null, bool matriz = true)
     {
         var yo = await YoAsync(ct);
         if (!Puede(yo, roles)) { return PtResult.Mal($"{quien}. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}"); }
@@ -696,11 +698,14 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         var reglas = (await ReglasAsync(ct)).FirstOrDefault(r => r.AnioGravable == e.AnioGravable);
         if (reglas is null || (calcula && !reglas.Aprobado)) { return PtResult.Mal(SinAprobar(e.AnioGravable)); }
 
-        var antes = e.MatrizConfirmadaEn is null ? null : Pt1125.Huella(Pt1125.Registros(e, null, reglas.CodigosPais));
+        await PtPaquetes.CargarAnalisisAsync(db, id, ct);
+        var firmes = PtPaquetes.Analizados(db, e, reglas).Where(z => z.R.Confirmado).Select(z => z.Clave).ToHashSet();
+        var antes = !matriz || e.MatrizConfirmadaEn is null ? null : Pt1125.Huella(Pt1125.Registros(e, null, reglas.CodigosPais));
         var c = aplicar(e, reglas);
         if (c.Error is not null) { return PtResult.Mal(c.Error); }
         if (c.Texto is null) { return PtResult.Bien("Sin cambios"); }
         Pt1125.Numerar(e);
+        PtAnalisisReglas.Sincronizar(e, db.PtAnalisisEconomicos.Local.Where(a => a.EncargoId == id));
         alGuardar?.Invoke(e, yo);
         var ahora = reloj.Ahora();
         PtRecalculo.Anotar(db, e, yo, ahora, c.Texto);
@@ -709,6 +714,10 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         {
             (e.MatrizConfirmadaEn, e.MatrizConfirmadaPor) = (null, null);
             avisos.Add("La matriz queda otra vez sin confirmar");
+        }
+        foreach (var z in PtPaquetes.Analizados(db, e, reglas).Where(z => z.R.Estado == PtAnalisisEstado.Desactualizado && firmes.Contains(z.Clave)))
+        {
+            avisos.Add($"El an\u00e1lisis de {Titulo(e, z)} se confirm\u00f3 con otras cifras: hay que confirmarlo de nuevo");
         }
         if (await PtPaquetes.RevisarAsync(db, e, reglas, ahora, c.Texto, ct) is string viejo) { avisos.Add(viejo); }
         foreach (var a in avisos) { PtRecalculo.Anotar(db, e, yo, ahora, a); }

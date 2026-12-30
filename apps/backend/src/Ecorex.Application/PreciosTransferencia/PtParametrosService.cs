@@ -47,6 +47,8 @@ public interface IPtParametrosService
     Task<PtResult> GuardarTotal1125Async(int ag, long version, bool porPais, CancellationToken ct = default);
     /// <summary>Codigos de pais del 1125 propios del ano: "Pais=123" separados por punto y coma.</summary>
     Task<PtResult> GuardarCodigosPaisAsync(int ag, long version, string? codigos, CancellationToken ct = default);
+    /// <summary>Opciones del analisis economico y de como llega al XML 1125.</summary>
+    Task<PtResult> GuardarOpcionesAnalisisAsync(int ag, long version, PtOpcionesAnalisis opciones, CancellationToken ct = default);
     Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
     Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
@@ -153,6 +155,7 @@ public sealed class PtParametrosService : IPtParametrosService
             TiposArchivo = p.TiposArchivo ?? PtTiposArchivo.Base,
             Total1125PorPais = p.Total1125PorPais ?? false,
             CodigosPais = p.CodigosPais,
+            Analisis = PtOpcionesAnalisis.De(p),
         };
     }
 
@@ -180,7 +183,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125 };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -326,6 +329,22 @@ public sealed class PtParametrosService : IPtParametrosService
             var (antes, texto) = (p.CodigosPais ?? "los iniciales", lista ?? "los iniciales");
             p.CodigosPais = lista;
             return Cambio.Con($"C\u00f3digos de pa\u00eds del 1125: {(antes.Length > 200 ? antes[..200] + "..." : antes)} -> {(texto.Length > 200 ? texto[..200] + "..." : texto)}");
+        }, ct);
+
+    public Task<PtResult> GuardarOpcionesAnalisisAsync(int ag, long version, PtOpcionesAnalisis opciones, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if (opciones.Minimo is < 2 or > 20) { return Cambio.Mal("El m\u00ednimo de comparables va de 2 a 20: con uno solo no hay rango"); }
+            var antes = PtOpcionesAnalisis.De(p);
+            if (antes == opciones) { return Cambio.Nada; }
+            static string Si(bool b) => b ? "s\u00ed" : "no";
+            var cambios = new List<string>();
+            if (antes.Minimo != opciones.Minimo) { cambios.Add($"Comparables m\u00ednimos por an\u00e1lisis: {antes.Minimo} -> {opciones.Minimo}"); }
+            if (antes.ConsultaAntes != opciones.ConsultaAntes) { cambios.Add($"Autorizaci\u00f3n C-EXT antes de cargar una b\u00fasqueda: {Si(antes.ConsultaAntes)} -> {Si(opciones.ConsultaAntes)}"); }
+            if (antes.AjusteRepartido != opciones.AjusteRepartido) { cambios.Add($"Casilla 86 repartida entre las filas del tipo: {Si(antes.AjusteRepartido)} -> {Si(opciones.AjusteRepartido)}"); }
+            if (antes.RangoPrestamos != opciones.RangoPrestamos) { cambios.Add($"Rango de tasas de los pr\u00e9stamos en el XML 1125: {Si(antes.RangoPrestamos)} -> {Si(opciones.RangoPrestamos)}"); }
+            (p.MinimoComparables, p.ConsultaAntesDeCargar, p.AjusteRepartido, p.RangoPrestamos1125) = (opciones.Minimo, opciones.ConsultaAntes, opciones.AjusteRepartido, opciones.RangoPrestamos);
+            return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 
     public Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default)

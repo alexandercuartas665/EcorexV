@@ -88,6 +88,14 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
     fuente y quien las valido. Costos y egresos con vinculados viven solo ahi.
 30. **El XML que llega de afuera se lee sin DTD ni recursos externos**, con tope de 10 MB, y no se guarda.
 31. **Las respuestas que faltan no se suponen**: sin las casillas 66, 87 y 88 no hay paquete. La 87 la responde el F1 aceptado.
+32. **Hay un analisis por tipo que se documenta y uno por prestamo** (`pt_analisis`). Lo guardado son los datos y las decisiones de una
+    persona; el rango, el indicador, el ajuste propuesto y las faltas se calculan al leer (`PtAnalisisReglas`), nunca se guardan.
+33. **El metodo del F-C3 es el de todas las filas del tipo en la matriz.** Desde que se guarda, la matriz deja de editarlo.
+34. **El sistema propone el ajuste y una persona lo confirma.** La confirmacion guarda la huella del resultado: si cambia un comparable o
+    una cifra, el analisis queda desactualizado y el XML no lleva ajuste hasta confirmar otra vez.
+35. **Un prestamo fuera de rango no calcula ajuste**: exige un sustento escrito. Sin formula (parte analizada del exterior, PU u otro
+    indicador), el ajuste y su explicacion los escribe una persona.
+36. **Un comparable no se borra**: se rechaza o se restaura con motivo y queda su historial (RN-PT-109).
 
 ## Pendiente o provisional
 

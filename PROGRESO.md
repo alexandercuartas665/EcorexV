@@ -2,6 +2,29 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: analisis economico (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 6, pestana Analisis economico de la ficha: F-C3 (metodo, cuatro criterios y descarte de los demas), comparables con fuente y
+  fecha, rango intercuartil con sus pasos, ajuste a la mediana, prestamos sobre su tasa, consulta externa (C-EXT), segmentacion, bienes
+  basicos y soporte de egresos con jurisdicciones no cooperantes.
+- El XML del formato 1125 toma de ahi las casillas del analisis y deja de ser borrador cuando todos los tipos estan completos.
+- Al revocar o transferir el administrador del cliente se pide motivo; el aviso de C-ARR dice el estado real del encargo.
+- **Validacion en pantalla de la entrega 5**, puntos 28 a 33: el numero de envio ya usado por el cliente se rechaza y la ventana propone el
+  siguiente; el boton dice "Generando..."; una falla inesperada termina en un aviso; la hoja de datos muestra la misma cifra que usa la V2;
+  la ventana de motivo dice que falta escribirlo; el paquete desactualizado dice desde cuando y en que se aparta de la matriz de hoy; sin
+  confirmar la matriz no hay paquete.
+- Volver a cargar un archivo con el mismo nombre fallaba tambien en los formularios del cliente (indice unico de `stored_files`): corregido.
+- **Por validar con la firma**, cuatro opciones nuevas en Parametros:
+  - Comparables aceptados que exige cada analisis: 2, lo minimo para un rango. Con PC y un comparable identico basta uno.
+  - Cargar una busqueda externa exige la autorizacion C-EXT: si.
+  - Casilla 86 con varias filas del mismo tipo: toda en la fila de mayor monto, o repartida segun el monto.
+  - Rango de tasas de los prestamos en el XML: no, solo la tasa pactada.
+- **Tambien por validar, sin opcion**: la casilla 77 lleva los codigos de ajuste seguidos cuando hay varios; el ajuste de una parte
+  analizada del exterior lo escribe una persona porque no hay formula en el requerimiento.
+- **Migracion** `AddPtAnalisisEconomico` (PostgreSQL y SQL Server): tablas `pt_analisis`, `pt_comparables`, `pt_comparable_cambios`,
+  `pt_consultas_externas` y `pt_soportes_jnc`, y cuatro columnas anulables en `pt_parametros_anio`.
+- **Pruebas**: 109 unitarias y 79 de integracion del modulo en PostgreSQL.
+
 ## 2026-12-29 - ECOREX.transferencia.dev: matriz completa y formato 1125 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - Entrega 5, en la pestana Matriz de la ficha: hoja de datos (cuatro cifras con su fuente), casillas 87 y 88, confirmacion de la matriz,

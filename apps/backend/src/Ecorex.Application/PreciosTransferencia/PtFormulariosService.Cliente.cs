@@ -100,7 +100,7 @@ public sealed partial class PtFormulariosService
         await using var medido = new PtFlujoMedido(contenido, opciones.MaxBytes);
         try
         {
-            guardado = await archivos.SaveStreamAsync(new FileStorageStreamSaveRequest(Modulo, encargoId.ToString("N"), $"{k}.{campo}", nombre, TipoDe(nombre), medido), ct);
+            guardado = await archivos.SaveStreamAsync(new FileStorageStreamSaveRequest(Modulo, encargoId.ToString("N"), RefUnica(), nombre, TipoDe(nombre), medido), ct);
         }
         catch (PtArchivoGrandeException) { return Mal($"El archivo supera el tope de {opciones.MaxMb} MB"); }
         if (medido.Bytes == 0) { return await DesecharAsync(guardado.Id, "El archivo est\u00e1 vac\u00edo", ct); }
@@ -162,7 +162,10 @@ public sealed partial class PtFormulariosService
     }
 
     /// <summary>El tipo sale de la extension, no de lo que diga el navegador: un HTML disfrazado no se puede abrir como pagina.</summary>
-    private static string TipoDe(string nombre) => Path.GetExtension(nombre).ToLowerInvariant() switch
+    /// <summary>El almacenamiento no admite dos archivos con el mismo nombre en la misma referencia, y aqui corregir uno es volver a cargarlo.</summary>
+    internal static string RefUnica() => Guid.CreateVersion7().ToString("N");
+
+    internal static string TipoDe(string nombre) => Path.GetExtension(nombre).ToLowerInvariant() switch
     {
         ".pdf" => "application/pdf",
         ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

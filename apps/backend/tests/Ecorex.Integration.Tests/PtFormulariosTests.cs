@@ -688,10 +688,16 @@ public sealed partial class PtEncargosTests_Postgres
         private readonly Dictionary<Guid, FileStorageContent> _archivos = [];
         public List<string?> Tipos { get; } = [];
         public int Borrados { get; private set; }
+        private readonly Dictionary<Guid, (string, string?, string?, string)> _llaves = [];
+
+        // Como el indice unico de stored_files: el mismo nombre en la misma referencia revienta.
+        private void Unico(Guid id, string modulo, string? ref1, string? ref2, string nombre)
+            => _llaves[id] = _llaves.ContainsValue((modulo, ref1, ref2, nombre)) ? throw new InvalidOperationException($"Ya existe {ref1}/{ref2}/{nombre}") : (modulo, ref1, ref2, nombre);
 
         public Task<StoredFileDto> SaveAsync(FileStorageSaveRequest r, CancellationToken ct = default)
         {
             var id = Guid.CreateVersion7();
+            Unico(id, r.Module, r.Ref1, r.Ref2, r.FileName);
             _archivos[id] = new FileStorageContent(r.Content, r.ContentType ?? "", r.FileName);
             Tipos.Add(r.ContentType);
             return Task.FromResult(new StoredFileDto(id, r.Module, r.Ref1, r.Ref2, r.FileName, r.ContentType, r.Content.Length, DateTimeOffset.UtcNow, "prueba"));
@@ -703,6 +709,6 @@ public sealed partial class PtEncargosTests_Postgres
         public Task<FileStorageContent?> ReadForTenantAsync(Guid fileId, Guid tenantId, CancellationToken ct = default) => ReadAsync(fileId, ct);
         public Task<StoredFileDto?> FindAsync(string module, string? ref1, string? ref2, string fileName, CancellationToken ct = default) => Task.FromResult<StoredFileDto?>(null);
         public Task<IReadOnlyCollection<string>> ListRefsWithFilesAsync(string module, CancellationToken ct = default) => Task.FromResult<IReadOnlyCollection<string>>([]);
-        public Task<bool> DeleteAsync(Guid fileId, CancellationToken ct = default) { Borrados++; return Task.FromResult(_archivos.Remove(fileId)); }
+        public Task<bool> DeleteAsync(Guid fileId, CancellationToken ct = default) { Borrados++; _llaves.Remove(fileId); return Task.FromResult(_archivos.Remove(fileId)); }
     }
 }

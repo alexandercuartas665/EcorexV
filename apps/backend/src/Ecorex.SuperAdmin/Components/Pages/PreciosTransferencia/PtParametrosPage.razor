@@ -140,6 +140,13 @@
                         <div class="fld" style="margin-top:8px"><label for="par-paises-@ag">C&oacute;digos de pa&iacute;s del 1125 que cambian o completan los iniciales</label>
                             <textarea class="in" id="par-paises-@ag" rows="2" maxlength="4000" style="height:auto;padding:8px 10px" placeholder="@("Panam\u00e1=591; Qatar=634")" disabled="@(!ed || _busy)" value="@a.CodigosPais" @key="@($"cpai{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCodigosPaisAsync(ag, v, (string?)e.Value)))"></textarea>
                             <span class="help info">Los iniciales son los num&eacute;ricos ISO 3166: conf&iacute;rmelos con la tabla de la DIAN. Un pa&iacute;s sin c&oacute;digo no deja generar el paquete.</span></div>
+                        <div class="sec-h" style="margin-top:10px"><h5>An&aacute;lisis econ&oacute;mico (por validar)</h5></div>
+                        <div class="fld" style="margin-top:8px"><label for="par-mincomp-@ag">Comparables aceptados que exige cada an&aacute;lisis</label>
+                            <input class="in num" id="par-mincomp-@ag" type="number" min="2" max="20" disabled="@(!ed || _busy)" value="@a.Analisis.Minimo" @key="@($"cmin{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesAnalisisAsync(ag, v, a.Analisis with { Minimo = int.TryParse((string?)e.Value, out var n) ? n : 0 })))" />
+                            <span class="help info">Inicial: 2, lo m&iacute;nimo para calcular un rango. Con PC y un comparable id&eacute;ntico basta uno (casilla 75).</span></div>
+                        @Opcion(a, "cext", "\u00bfCargar una b\u00fasqueda externa exige la autorizaci\u00f3n C-EXT?", a.Analisis.ConsultaAntes, "S\u00ed, del socio o el gerente (inicial)", "No", x => a.Analisis with { ConsultaAntes = x })
+                        @Opcion(a, "reparte", "Casilla 86 cuando el tipo tiene varias filas", a.Analisis.AjusteRepartido, "Repartida entre las filas del tipo, seg\u00fan su monto", "Toda en la fila de mayor monto (inicial)", x => a.Analisis with { AjusteRepartido = x })
+                        @Opcion(a, "rangoprest", "\u00bfLos pr\u00e9stamos llevan su rango de tasas en el XML 1125?", a.Analisis.RangoPrestamos, "S\u00ed, casillas 76 a 85", "No, solo la tasa pactada (inicial)", x => a.Analisis with { RangoPrestamos = x })
                         <div class="src-box">La regla del art. 118-1 y su relaci&oacute;n siguen el mismo camino que las de sujeci&oacute;n: un encargo activado conserva las suyas hasta que el gerente o el socio aplique las del a&ntilde;o, y un F4 ya aceptado no se reabre. La de mover archivos rige al guardarla; entre a&ntilde;os con opci&oacute;n distinta manda la m&aacute;s estricta.</div>
                     </div>
 
@@ -312,6 +319,8 @@
 </div>
 
 @code {
+    private RenderFragment Opcion(PtAnioDto a, string id, string etiqueta, bool valor, string si, string no, Func<bool, PtOpcionesAnalisis> con) =>
+        @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><select class="in" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || _busy)" value="@(valor ? "1" : "0")" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesAnalisisAsync(a.AnioGravable, v, con((string?)e.Value == "1"))))"><option value="1">@si</option><option value="0">@no</option></select></div>;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
 
     private PtRunner? _runner;

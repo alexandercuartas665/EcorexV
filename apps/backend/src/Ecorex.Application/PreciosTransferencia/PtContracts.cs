@@ -43,6 +43,7 @@ public sealed record PtAnioDto(
     public string TiposArchivo { get; init; } = PtTiposArchivo.Base;
     public bool Total1125PorPais { get; init; }
     public string? CodigosPais { get; init; }
+    public PtOpcionesAnalisis Analisis { get; init; } = new();
     public int AnioFestivos => AnioGravable + 1;
     public bool Editable => Estado == PtParametroEstado.Borrador;
     public IEnumerable<string> BloquesSinFecha => Fuentes.Where(f => f.ConsultadaEl is null).Select(f => f.Nombre);

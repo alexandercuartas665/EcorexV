@@ -370,3 +370,24 @@
 .pt tr.pt-m-amarillo > td { background: var(--t-amber-bg); }
 .pt tr.pt-m-verde > td { background: var(--t-green-bg); }
 .pt tr.pt-m-azul > td { background: var(--t-blue-bg); }
+
+/* Analisis economico */
+.pt .an-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.pt .an-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; padding: 9px 13px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--surface); color: var(--ink-2); font: inherit; font-size: 12px; cursor: pointer; max-width: 320px; }
+.pt .an-tab b { color: var(--ink); }
+.pt .an-tab.on { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink) inset; }
+.pt .an-desc { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+.pt .an-desc .pill { min-width: 38px; justify-content: center; }
+.pt .an-desc .in { flex: 1; }
+.pt .an-mas { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 8px; }
+.pt .an-mas summary { cursor: pointer; font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+.pt .fld textarea.in { height: auto; padding: 8px 10px; }
+.pt label.btn.off { opacity: .5; pointer-events: none; }
+.pt .rng { position: relative; height: 82px; margin: 10px 60px 4px; }
+.pt .rng .axis { position: absolute; left: 0; right: 0; top: 30px; height: 4px; background: var(--surface-3); border-radius: 4px; }
+.pt .rng .iqr { position: absolute; top: 24px; height: 16px; background: var(--t-green-bg); border: 2px solid var(--t-green); border-radius: 6px; }
+.pt .rng .dot { position: absolute; top: 27px; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-3); transform: translateX(-5px); }
+.pt .rng .med { position: absolute; top: 18px; width: 2px; height: 28px; background: var(--t-green); }
+.pt .rng .me { position: absolute; top: 20px; width: 16px; height: 16px; border-radius: 50%; background: var(--t-rose); transform: translateX(-8px); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--t-rose); }
+.pt .rng .lb { position: absolute; top: 48px; font-size: 10.5px; font-weight: 700; color: var(--ink-2); transform: translateX(-50%); white-space: nowrap; }
+.pt .rng .lt { position: absolute; top: 0; font-size: 10.5px; font-weight: 800; color: var(--t-rose); transform: translateX(-50%); white-space: nowrap; }

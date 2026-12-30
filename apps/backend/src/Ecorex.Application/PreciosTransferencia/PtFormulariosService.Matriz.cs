@@ -169,6 +169,9 @@ public sealed partial class PtFormulariosService
             return [];
         }
         var cambios = PtRecalculo.Aplicar(db, s.E, s.E.Cliente!.Nit, reglas, reloj.Ahora()).ToList();
+        // Las filas que trae el cliente toman el metodo del analisis que ya guardo la firma.
+        await PtPaquetes.CargarAnalisisAsync(db, s.E.Id, ct);
+        PtAnalisisReglas.Sincronizar(s.E, db.PtAnalisisEconomicos.Local.Where(a => a.EncargoId == s.E.Id));
         if (await PtPaquetes.RevisarAsync(db, s.E, reglas, reloj.Ahora(), $"Lleg\u00f3 informaci\u00f3n nueva del cliente en {s.K}", ct, s.F.Clave == PtForm.F1 ? s.Fila : null) is string viejo) { cambios.Add(viejo); }
         foreach (var c in cambios) { Anotar(s, c); }
         await PtTareas.SeguirVencimientosAsync(db, [s.E], ct);

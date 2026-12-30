@@ -18,7 +18,7 @@
             <div class="note amber" data-lectura="@c.Clave" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@c.Nombre: lectura por validar (RN-PT-45).</b> Se ley&oacute; @PtFmt.Pesos(c.Leido!.Value)@(c.Confianza is int k ? $" con {k} % de confianza" : ""). Nadie la usa hasta que una persona la valide.
                 @if (Edita) { <div style="margin-top:6px;display:flex;gap:6px"><button class="btn btn-sm btn-primary" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, true))">Validar</button><button class="btn btn-sm" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, false))">Descartar</button></div> }</div></div>
         }
-        <div class="src-box">La sujeci&oacute;n y el cuadre de la matriz usan solo estas cifras. Al aceptar la matriz del cliente entran las de su hoja 10.</div></div>
+        <div class="src-box">La sujeci&oacute;n y el cuadre de la matriz usan estas cifras. Los egresos con vinculados son los de la hoja 10 del cliente mientras su matriz est&eacute; por aceptar; al aceptarla entran todas las de esa hoja.</div></div>
 
     <div class="sec" id="dec-resp"><div class="sec-h">@MttoSvg.I("form")<h5>Datos del encargo para el 1125</h5></div>
         <div class="fx">
@@ -34,7 +34,8 @@
     <div class="sec" id="paq"><div class="sec-h">@MttoSvg.I("file")<h5>Paquete de la declaraci&oacute;n informativa</h5><span class="sp"></span>
             <button class="btn btn-sm" id="paq-tabla" @onclick="() => _tabla = true">Ver la tabla 1125</button>
             <label class="btn btn-sm">@MttoSvg.I("up")Revisar un XML<InputFile class="pt-oculto" id="paq-revisar" accept=".xml" aria-label="Revisar un XML" OnChange="RevisarAsync" /></label>
-            @if (Edita) { <button class="btn btn-sm btn-primary" id="paq-generar" disabled="@Ocupado" @onclick="@(() => { (_generar, _error) = (true, null); })">Generar el paquete</button> }</div>
+            @if (Edita) { <button class="btn btn-sm btn-primary" id="paq-generar" disabled="@(Ocupado || d.ConfirmadaEn is null)" title="@(d.ConfirmadaEn is null ? "Primero confirme la matriz" : null)" @onclick="@(() => { (_generar, _error, _numero) = (true, null, d.SiguienteEnvio); })">Generar el paquete</button> }</div>
+        @if (Edita && d.ConfirmadaEn is null) { <div class="src" id="paq-sinconf" style="margin-bottom:8px">Para generar el paquete, primero confirme la matriz.</div> }
         <div class="obl-row" id="paq-tot">@Totales(d.Totales)</div>
         @if (d.SinAnalisis.Count > 0) { <div class="note amber" id="paq-borrador" style="margin:8px 0">@MttoSvg.I("alert")<div>El XML es un <b>borrador</b>: falta el an&aacute;lisis econ&oacute;mico (casillas 69 a 86) del tipo @string.Join(", ", d.SinAnalisis). No lo presente todav&iacute;a.</div></div> }
         @foreach (var p in d.Paquetes)
@@ -66,9 +67,9 @@
         <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Generar el paquete 1125" style="width:min(480px,100%)">
             <div class="pt-mh"><h3>Generar el paquete 1125</h3><button class="pt-x" title="Cerrar" @onclick="() => _generar = false">&times;</button></div>
             <div class="pt-mb"><div class="fld"><label for="paq-cpt">Concepto</label><select class="in" id="paq-cpt" @bind="_concepto"><option value="1">1, env&iacute;o inicial</option><option value="2">2, reemplazo</option></select></div>
-                <div class="fld" style="margin-top:12px"><label for="paq-num">N&uacute;mero de env&iacute;o del a&ntilde;o</label><input class="in num" id="paq-num" type="number" min="1" max="99999999" @bind="_numero" /><span class="src">Es un consecutivo del cliente entre todos los formatos que env&iacute;a a la DIAN en el a&ntilde;o: preg&uacute;ntele cu&aacute;l sigue.</span></div>
+                <div class="fld" style="margin-top:12px"><label for="paq-num">N&uacute;mero de env&iacute;o del a&ntilde;o</label><input class="in num" id="paq-num" type="number" min="1" max="99999999" @bind="_numero" /><span class="src">Es un consecutivo del cliente entre todos los formatos que env&iacute;a a la DIAN en el a&ntilde;o: preg&uacute;ntele cu&aacute;l sigue. Se propone el que sigue a los generados aqu&iacute;.</span></div>
                 @if (_error is not null) { <span class="msg" id="paq-error">@_error</span> }</div>
-            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _generar = false">Cancelar</button><button class="btn btn-sm btn-primary" id="paq-ok" disabled="@Ocupado" @onclick="GenerarAsync">Generar</button></div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _generar = false">Cancelar</button><button class="btn btn-sm btn-primary" id="paq-ok" disabled="@Ocupado" @onclick="GenerarAsync">@(Ocupado ? "Generando\u2026" : "Generar")</button></div>
         </div></div>
     }
     @if (_tabla)

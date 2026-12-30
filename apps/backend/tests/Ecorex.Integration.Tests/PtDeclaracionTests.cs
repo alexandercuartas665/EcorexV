@@ -9,16 +9,22 @@ public sealed partial class PtEncargosTests_Postgres
 {
     private static Task<PtDeclaracionDto?> Declaracion(Escenario e, Guid id) => e.Como(e.Diego, s => s.DeclaracionAsync(id));
 
+    private static async Task ConfirmadaAsync(Escenario e, Guid id)
+    {
+        var r = await e.Doc(id, (s, v) => s.ConfirmarMatrizAsync(id, v, "Revisada contra los contratos"));
+        Assert.True(r.Ok, r.Mensaje);
+    }
+
     [Fact]
     public async Task D06_D08_ElPaqueteSaleCuandoNadaIncumple_YSeDesactualiza()
     {
         var (e, id) = await ActivoAsync("PTH Paquete");
         var op = (await e.Ficha(id)).Operaciones.Single().Id;
-        var archivos = e.Archivos.Tipos.Count;
+        var guardados = e.Archivos.Tipos.Count;
         var r = await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 1, 1));
         Assert.Contains("R1125-03", r.Mensaje);
         Assert.Contains("87", r.Mensaje);
-        Assert.Equal(archivos, e.Archivos.Tipos.Count);
+        Assert.Equal(guardados, e.Archivos.Tipos.Count);
 
         Assert.True((await e.Doc(id, (s, v) => s.GuardarOperacionAsync(id, v, op, "deducible", "SI"))).Ok);
         Assert.True((await e.Doc(id, (s, v) => s.ResponderCasillaAsync(id, v, 87, false))).Ok);
@@ -27,11 +33,15 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.False((await e.Como(e.Laura, s => s.GenerarPaqueteAsync(id, 0, 1, 1))).Ok); // solo documentador o gerente
         Assert.False((await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 1, 0))).Ok);
         Assert.False((await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v - 1, 1, 1))).Ok); // version vieja
+        // Punto 33: sin confirmar la matriz no hay paquete.
+        Assert.Contains("falta confirmar la matriz", (await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 1, 7))).Mensaje);
+        await ConfirmadaAsync(e, id);
         r = await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 1, 7));
         Assert.True(r.Ok, r.Mensaje);
 
         var d = (await Declaracion(e, id))!;
         var p = d.Paquetes.Single();
+        Assert.Equal((8, null), (d.SiguienteEnvio, p.Motivo));
         Assert.Equal((true, "Diego", 1, "Dmuisca_010112513202600000007.xml"), (p.Vigente, p.Por, p.Totales.Registros, p.Archivo));
         Assert.Equal(["30"], d.SinAnalisis); // borrador hasta el analisis economico
         var f = (await e.Como(e.Diego, s => s.PaqueteArchivoAsync(p.Id)))!;
@@ -56,9 +66,16 @@ public sealed partial class PtEncargosTests_Postgres
         p = (await Declaracion(e, id))!.Paquetes.Single();
         Assert.False(p.Vigente);
         Assert.Contains("2.700.000.000", p.Motivo);
+        Assert.Contains("casilla 65: el paquete dice 2600000000 y hoy es 2700000000", p.Motivo);
         ch = await e.Como(e.Diego, s => s.RevisarXmlAsync(id, f.FileName, copia.ToArray()));
         Assert.Equal(["X15"], ch.Where(c => c.Estado == PtChequeoEstado.Incumple).Select(c => c.Codigo));
 
+        // Punto 28: un numero de envio ya usado se rechaza antes de guardar, tambien en otro encargo del mismo cliente.
+        await ConfirmadaAsync(e, id);
+        guardados = e.Archivos.Tipos.Count;
+        Assert.Contains("n.\u00ba 7 ya se us\u00f3 en este cliente: use el siguiente, 8", (await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 1, 7))).Mensaje);
+        Assert.Equal(guardados, e.Archivos.Tipos.Count);
+        Assert.Equal(1, (await Declaracion(otra, (await otra.CrearAsync(Nuevo("900123452")))))!.SiguienteEnvio);
         Assert.True((await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 2, 8))).Ok);
         Assert.True((await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 2, 9))).Ok);
         Assert.Equal([(3, true), (2, false), (1, false)], (await Declaracion(e, id))!.Paquetes.Select(x => (x.Numero, x.Vigente)));
@@ -141,6 +158,10 @@ public sealed partial class PtEncargosTests_Postgres
         var op = (await e.Ficha(id)).Operaciones.Single().Id;
         Assert.True((await e.Doc(id, (s, v) => s.GuardarOperacionAsync(id, v, op, "deducible", "SI"))).Ok);
         await EnviarAsync(e, id, PtForm.MAT, mario);
+        // Punto 30: mientras no se acepte, la hoja muestra la misma cifra del cliente con que se hace el cuadre.
+        var eg = (await Declaracion(e, id))!.Cifras.Single(c => c.Clave == PtCifra.EgresosVinculados);
+        Assert.NotNull(eg.Valor);
+        Assert.Contains("sin validar por la firma", eg.Fuente);
         Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, v) => s.AceptarAsync(id, PtForm.MAT, v))).Ok);
         Assert.All((await Declaracion(e, id))!.Cifras, c => Assert.Equal("Hoja 10 de la matriz del cliente", c.Fuente));
 
@@ -148,6 +169,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.True((await e.Doc(id, (s, v) => s.ResponderCasillaAsync(id, v, 88, false))).Ok);
         var ops = (await e.Ficha(id)).Operaciones;
         foreach (var o in ops.Where(o => PtSujecion.Tipo(o.Tipo)!.Naturaleza == PtNaturaleza.Egreso && o.Deducible is null)) { Assert.True((await e.Doc(id, (s, v) => s.GuardarOperacionAsync(id, v, o.Id, "deducible", "SI"))).Ok); }
+        await ConfirmadaAsync(e, id);
         var g = await e.Doc(id, (s, v) => s.GenerarPaqueteAsync(id, v, 1, 1));
         Assert.True(g.Ok, g.Mensaje);
         await EnviarAsync(e, id, PtForm.F1, mario);

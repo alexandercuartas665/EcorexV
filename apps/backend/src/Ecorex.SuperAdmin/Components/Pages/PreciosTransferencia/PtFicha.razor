@@ -1,7 +1,8 @@
 @using Ecorex.Application.PreciosTransferencia
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
-@* Ficha del encargo: Resumen, Vinculados, Matriz, Pais por pais, Programacion y Bitacora. Solo ASCII. *@
+@* Ficha del encargo: Resumen, Vinculados, Matriz, Analisis economico, Pais por pais, Programacion y Bitacora. Solo ASCII. *@
+@inject ILogger<PtFicha> Registro
 <div class="pt-modal-bg">
     <div class="pt-modal pt-ficha" role="dialog" aria-modal="true" aria-label="Ficha del encargo">
         @if (_f is not { } f)
@@ -182,6 +183,9 @@
                                     <div class="src-box">El cruce con los estados financieros y con el F1 usa lo que el cliente ya envi&oacute;.</div></div>
                                 <PtDeclaracion Runner="Runner" Id="Id" Version="f.Version" Avisos="f.Alertas.Count" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
                                 break;
+                            case "analisis":
+                                <PtEconomico Runner="Runner" Id="Id" Version="f.Version" Edita="Captura" Pide="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Calidad)" Decide="Gestiona" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
                             case "maestro":
                                 var cbc = f.Obligaciones.First(o => o.Obligacion == PtObligacion.CBC);
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("globe")<h5>Pa&iacute;s por pa&iacute;s</h5><span class="sp"></span><span class="pill @(cbc.Presenta ? "t-blue" : "t-slate")" id="cbc-modo">@(!cbc.Aplica ? "No aplica" : cbc.Presenta ? "Presenta" : "Notifica")</span></div>
@@ -285,7 +289,7 @@
 
     private static readonly (string K, string Nombre, string Icono)[] Tabs =
     [
-        ("resumen", "Resumen", "eye"), ("vinculados", "Vinculados", "users"), ("matriz", "Matriz de operaciones", "sheet"),
+        ("resumen", "Resumen", "eye"), ("vinculados", "Vinculados", "users"), ("matriz", "Matriz de operaciones", "sheet"), ("analisis", "An\u00e1lisis econ\u00f3mico", "chart"),
         ("maestro", "Pa\u00eds por pa\u00eds", "globe"), ("formularios", "Formularios", "form"), ("flujos", "Flujos y tareas", "repeat"), ("bitacora", "Bit\u00e1cora", "history"),
     ];
 
@@ -335,6 +339,7 @@
         // En fila: si se llena otro campo mientras guarda el anterior, tambien se guarda, con la version ya actualizada.
         await _turno.WaitAsync();
         _busy = true;
+        StateHasChanged();
         try
         {
             var r = await Runner.Enc(s => accion(s, _f?.Version ?? 0));
@@ -343,6 +348,14 @@
             if (!r.Ok || r.Mensaje == "Sin cambios") { _rev++; }
             await RecargarAsync();
             return r.Ok;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Una falla inesperada se dice y la pantalla sigue viva.
+            Registro.LogError(ex, "Precios de Transferencia: fallo un cambio del encargo {Encargo}", Id);
+            (_aviso, _avisoOk) = ("No se pudo guardar por una falla del sistema. Actualice la pantalla para ver c\u00f3mo qued\u00f3 y, si se repite, av\u00edsele al administrador", false);
+            _rev++;
+            return false;
         }
         finally { _busy = false; _turno.Release(); }
     }

@@ -63,7 +63,7 @@ public sealed partial class PtFormulariosService
         }).ToList();
     }
 
-    private static bool Trasladable(PtArchivo a) => a.MovidoAArchivoId is null && a.Campo != CampoMatriz;
+    private static bool Trasladable(PtArchivo a) => a.MovidoAArchivoId is null && a.Formulario is not null && a.Campo != CampoMatriz; // lo que carga la firma es de su analisis
 
     public async Task<IReadOnlyList<PtDestinoDto>> DestinosAsync(Guid encargoId, CancellationToken ct = default)
     {

@@ -1,0 +1,255 @@
+@using System.Globalization
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Un analisis: metodo, parte analizada, comparables, rango y ajuste. El prestamo se analiza sobre su tasa. Solo ASCII. *@
+@{ var r = R; }
+@if (r.Faltas.Count + r.Avisos.Count > 0)
+{
+    <div class="note amber" id="an-faltas" style="margin-bottom:12px">@MttoSvg.I("alert")<div>@if (r.Faltas.Count > 0) { <b>Para completarlo:</b> }
+        @foreach (var x in r.Faltas) { <div data-falta="1">@May(x)</div> }
+        @foreach (var x in r.Avisos) { <div data-aviso="1">Aviso: @x</div> }</div></div>
+}
+
+@if (Prestamo)
+{
+    var o = D.Z.Operaciones[0];
+    <div class="sec" id="an-prestamo"><div class="sec-h">@MttoSvg.I("chart")<h5>Pr&eacute;stamo: PC sobre la tasa de inter&eacute;s (ET 260-4 num. 1 lit. a)</h5></div>
+        <div class="obl-row"><span>Principal <b>@(o.Principal is decimal p ? PtFmt.Pesos(p) : "sin dato")</b></span><span>Tasa pactada <b id="an-tasa">@(o.Tasa is decimal t ? $"{Num(t)} %" : "sin dato")</b></span><span class="src">Salen de la matriz</span></div>
+        <div class="fx" @key="_rev">
+            @Campo("plazo", "Plazo (meses)", A?.PlazoMeses?.ToString(Co), "", num: true)
+            <div class="fld"><label for="an-calificacion">Calificaci&oacute;n de riesgo del deudor</label><select class="in" id="an-calificacion" value="@(A?.Calificacion ?? "")" disabled="@(!Edita)" @onchange="@(e => Poner("calificacion", e))"><option value="">&mdash;</option>@foreach (var x in PtAnalisisReglas.Calificaciones) { <option value="@x">@x</option> }</select></div>
+            @Campo("garantia", "Garant\u00eda", A?.Garantia, "")
+            @Campo("solvencia", "Solvencia del deudor", A?.Solvencia, "w6")
+        </div></div>
+}
+else
+{
+    <div class="sec" id="fc3"><div class="sec-h">@MttoSvg.I("chart")<h5>F-C3: m&eacute;todo, justificaci&oacute;n y descarte (RN-PT-61)</h5><span class="sp"></span><span class="pill @(A?.MetodoEn is null ? "t-amber" : "t-green")" id="fc3-st">@(A?.MetodoEn is null ? "Sin guardar" : $"Guardado por {A.MetodoPor}, {PtFmt.Fecha(A.MetodoEn)}")</span></div>
+        <div class="fx">
+            <div class="fld"><label for="fc3-met">M&eacute;todo</label><select class="in" id="fc3-met" disabled="@(!Edita)" @bind="_metodo" @bind:after="AlCambiarMetodo"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Metodos) { <option value="@m.Key">@m.Key, @m.Value</option> }</select></div>
+            <div class="fld"><label for="fc3-pli">Indicador</label><select class="in" id="fc3-pli" disabled="@(!Edita || _metodo == "PC")" @bind="_pli"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Indicadores) { <option value="@m.Key">@m.Key, @m.Value</option> }</select></div>
+            <div class="fld"><label for="fc3-parte">Parte analizada (casilla 85)</label><select class="in" id="fc3-parte" disabled="@(!Edita)" @bind="_parte"><option value="1">1, compa&ntilde;&iacute;a colombiana</option><option value="2">2, vinculado del exterior</option></select></div>
+            @for (var i = 0; i < 4; i++)
+            {
+                var k = i;
+                <div class="fld w3"><label for="fc3-c@(k)">@PtAnalisisReglas.Criterios[k].Nombre <span class="req">*</span></label><textarea class="in" id="fc3-c@(k)" rows="3" maxlength="4000" disabled="@(!Edita)" @bind="_criterios[k]"></textarea></div>
+            }
+            <div class="fld w6"><label>&iquest;Por qu&eacute; se descartan los dem&aacute;s m&eacute;todos? <span class="req">*</span></label>
+                @foreach (var m in PtEncargoTextos.Metodos.Where(m => m.Key != _metodo))
+                {
+                    <div class="an-desc"><span class="pill t-slate" title="@m.Value">@m.Key</span><input class="in" id="desc-@m.Key" aria-label="@($"Descarte de {m.Value}")" maxlength="1000" placeholder="@m.Value" disabled="@(!Edita)" value="@_descartes.GetValueOrDefault(m.Key)" @onchange="@(e => _descartes[m.Key] = (string?)e.Value ?? "")" /></div>
+                }</div>
+        </div>
+        @if (_errorFc3 is not null) { <span class="msg" id="fc3-error">@_errorFc3</span> }
+        @if (Edita) { <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm" id="fc3-sug" @onclick="MotivosTipo">@MttoSvg.I("copy")Motivos tipo</button><span class="src" style="align-self:center">Llena los vac&iacute;os: rev&iacute;selos antes de guardar.</span><span class="sp" style="flex:1"></span><button class="btn btn-sm btn-primary" id="fc3-save" disabled="@Ocupado" @onclick="GuardarFc3Async">Guardar F-C3</button></div> }</div>
+
+    <div class="sec" id="an-parte" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("calc")<h5>Parte analizada</h5></div>
+        <div class="fx" @key="_rev">
+            @if (A?.MetodoEn is not null && A.Metodo is not ("PC" or "PU"))
+            {
+                @Campo("ingresos", "Ingresos", Cif(A.Ingresos), "w3", num: true, ayuda: Hoja(A.Ingresos, r.Base.Ingresos))
+                @Campo("costos", "Costos y gastos", Cif(A.Costos), "w3", num: true, ayuda: Hoja(A.Costos, r.Base.Costos))
+                @if (A.Pli is "MB" or "MB2") { @Campo("costoVentas", "Costo de ventas", Cif(A.CostoVentas), "w3", num: true) }
+                @if (A.Pli == "ROA") { @Campo("activos", "Activos", Cif(A.Activos), "w3", num: true) }
+                @Campo("fuenteCifras", "Fuente de las cifras", A.FuenteCifras, "w6")
+            }
+            <div class="fld w3"><label for="an-indicador">@(A?.Metodo == "PC" ? "Precio pactado" : "Indicador en %")</label><input class="in num" id="an-indicador" inputmode="decimal" value="@Num(A?.Indicador)" placeholder="@(r.Calculado is decimal c ? $"{Num(c)} calculado" : null)" disabled="@(!Edita)" @onchange="@(e => Poner("indicador", e))" />
+                @if (r.Calculado is decimal cal) { <span class="src" id="an-calculado">Con las cifras da @Num(cal) %@if (A?.Indicador is not null && Edita) { <button class="btn btn-sm" style="margin-left:6px" id="an-usar" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.UsarCalculadoAsync(Id, v, Clave))">Usar el calculado</button> }</span> }</div>
+            @Campo("indicadorSoporte", "\u00bfDe d\u00f3nde sale, si no es el calculado?", A?.IndicadorSoporte, "w3")
+        </div>
+        <details class="an-mas" open="@(A?.IndicadorAjustado is not null || A?.TiposAjuste is not null)"><summary>Ajustes de comparabilidad (casillas 73, 74 y 77)</summary><div class="fx" @key="@($"aj{_rev}")">
+            @Campo("ajustado", "Resultado despu\u00e9s de los ajustes", Num(A?.IndicadorAjustado), "w3", num: true)
+            @Campo("ajustesSoporte", "Soporte de los ajustes", A?.AjustesSoporte, "w3")
+            <div class="fld w6"><label>Tipos de ajuste (casilla 77)</label><div style="display:flex;flex-wrap:wrap;gap:6px 14px">@foreach (var t in PtAnalisisReglas.TiposAjuste) { <label class="pt-chk"><input type="checkbox" checked="@Tiene(t.Key)" disabled="@(!Edita)" @onchange="@(e => TipoAsync(t.Key, e.Value is true))" />@t.Key, @t.Value</label> }</div></div></div></details>
+        <details class="an-mas" open="@(A?.Segmentado == true)"><summary>Informaci&oacute;n financiera segmentada (RN-PT-71)</summary><div class="fx" @key="@($"sg{_rev}")">
+            <div class="fld w6"><label class="pt-chk"><input type="checkbox" id="an-segmentado" checked="@(A?.Segmentado == true)" disabled="@(!Edita)" @onchange="@(e => Poner("segmentado", e.Value is true ? "true" : "false"))" />Las cifras son de un segmento y no de toda la compa&ntilde;&iacute;a (casilla 76)</label></div>
+            @if (A?.Segmentado == true)
+            {
+                @Soporte("certificacion", "Certificaci\u00f3n", A.SegCertificacionId)
+                @Soporte("estados", "Estados financieros segmentados, firmados por el representante legal", A.SegEstadosId)
+                @Soporte("hojas", "Hojas de trabajo", A.SegHojasId)
+            }</div></details>
+        <details class="an-mas" open="@(A?.BienBasico == true)"><summary>Bien b&aacute;sico o commodity (RN-PT-62 y 63)</summary><div class="fx" @key="@($"bb{_rev}")">
+            <div class="fld w6"><label class="pt-chk"><input type="checkbox" id="an-bienBasico" checked="@(A?.BienBasico == true)" disabled="@(!Edita)" @onchange="@(e => Poner("bienBasico", e.Value is true ? "true" : "false"))" />La operaci&oacute;n es sobre un bien b&aacute;sico</label></div>
+            @if (A?.BienBasico == true)
+            {
+                @Campo("politica", "Pol\u00edtica de precio", A.PoliticaPrecio, "w3")
+                @Campo("formula", "F\u00f3rmula", A.FormulaPrecio, "w3")
+                <div class="fld w3"><label for="an-fechaFijacion">Fecha de fijaci&oacute;n</label><input class="in" type="date" id="an-fechaFijacion" value="@A.FechaFijacion?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)" disabled="@(!Edita)" @onchange="@(e => Poner("fechaFijacion", e))" /></div>
+                <div class="fld w3"><label for="an-fuentePrecio">Fuente del precio</label><select class="in" id="an-fuentePrecio" value="@(A.FuentePrecio?.ToString() ?? "")" disabled="@(!Edita)" @onchange="@(e => Poner("fuentePrecio", e))"><option value="">&mdash;</option>@foreach (var x in Enum.GetValues<PtFuentePrecio>()) { <option value="@x">@PtEncargosService.FuentePrecio(x)</option> }</select></div>
+                @if (A.Metodo is not (null or "PC")) { @Campo("sinPc", "\u00bfPor qu\u00e9 no se usa PC?", A.MotivoSinPc, "w6") }
+            }</div></details>
+    </div>
+}
+
+<div class="sec" id="an-comp" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("sheet")<h5>@(Prestamo ? "Tasas comparables" : "Comparables") (@r.Aceptados aceptados)</h5><span class="sp"></span>
+        @if (Edita) { <PtSoporte Titulo="@("Cargar una b\u00fasqueda")" Clave="comparables" Acepta=".xlsx" Ocupado="@(Ocupado || !PuedeCargar)" Cargar="CargarAsync" /> <button class="btn btn-sm btn-primary" id="comp-add" disabled="@Ocupado" @onclick="() => Abrir(null)">@MttoSvg.I("plus")@(Prestamo ? "Tasa" : "Comparable")</button> }</div>
+    @if (Edita)
+    {
+        <div class="fx" style="margin-bottom:8px"><div class="fld w3"><label for="comp-src">Fuente de la b&uacute;squeda</label><input class="in" id="comp-src" maxlength="300" @bind="_fuenteCarga" /></div><div class="fld"><label for="comp-fec">Fecha de consulta</label><input class="in" type="date" id="comp-fec" @bind="_fechaCarga" /></div>
+            <div class="fld w6"><span class="src">El Excel lleva en la primera fila Comparable y Valor, o una columna por a&ntilde;o (2023, 2024...). La fuente y la fecha de arriba se usan si el archivo no trae las columnas Fuente y Fecha de consulta.@(PuedeCargar ? null : " Para cargarlo falta la autorizaci\u00f3n C-EXT.")</span></div></div>
+    }
+    <table class="dt mtx-ops" id="tab-comp"><thead><tr><th>Nombre</th><th class="num">@(Prestamo ? "Tasa %" : A?.Metodo == "PC" ? "Precio" : "Valor %")</th><th>Fuente</th><th>Consulta</th><th>Estado</th><th></th></tr></thead><tbody>
+        @foreach (var c in Comparables)
+        {
+            var ok = c.Estado == PtComparableEstado.Aceptado;
+            <tr data-comp="@c.Id" data-estado="@c.Estado"><td class="ro">@c.Nombre</td><td class="ro num" title="@c.Anios">@Num(c.Valor)@if (c.Anios is not null) { <div class="src">@string.Join("; ", PtAnalisisReglas.Anios(c.Anios).Select(x => $"{x.Anio}: {Num(x.Valor)}"))</div> }</td>
+                <td class="ro @(c.Fuente is null ? "cell-bad" : null)">@(c.Fuente ?? "Falta (RN-PT-65)")</td><td class="ro @(c.FechaConsulta is null ? "cell-bad" : null)">@(c.FechaConsulta is null ? "Falta" : PtFmt.Fecha(c.FechaConsulta))</td>
+                <td class="ro"><span class="pill @(ok ? "t-green" : "t-rose")">@c.Estado</span>@foreach (var h in c.Cambios.OrderByDescending(h => h.Fecha)) { <div class="src">@h.Estado: @h.Motivo (@h.Por, @PtFmt.Fecha(h.Fecha))</div> }</td>
+                <td>@if (Edita) { <button class="btn btn-sm" disabled="@Ocupado" @onclick="() => Abrir(c)">Corregir</button> <button class="btn btn-sm" data-decidir="@c.Id" disabled="@Ocupado" @onclick="@(() => { (_decide, _error) = (c, null); })">@(ok ? "Rechazar" : "Restaurar")</button> }</td></tr>
+        }
+        @if (Comparables.Count == 0) { <tr><td class="ro muted" colspan="6">Sin comparables.</td></tr> }
+    </tbody></table>
+    @if (Comparables.Any(c => PtAnalisisReglas.Anios(c.Anios).Count > 1)) { <div class="fx" style="margin-top:8px" @key="@($"pl{_rev}")">@if (!Prestamo) { @Campo("plurianual", "\u00bfPor qu\u00e9 se usan varios a\u00f1os? (RN-PT-66)", A?.PlurianualMotivo, "w6") }</div> }
+</div>
+
+@if (r.Rango is { } g)
+{
+    var (lo, hi) = (Math.Min(g.Minimo, r.Comparado ?? g.Minimo), Math.Max(g.Maximo, r.Comparado ?? g.Maximo));
+    var aire = hi == lo ? 1 : (hi - lo) * 0.08m;
+    (lo, hi) = (lo - aire, hi + aire);
+    string X(decimal v) => ((v - lo) / (hi - lo) * 100).ToString("0.##", CultureInfo.InvariantCulture) + "%";
+    <div class="sec" id="rango" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("chart")<h5>Rango intercuartil (DUR 1.2.2.2.4.5)</h5><span class="sp"></span>@if (r.Dentro is bool dentro) { <span class="pill @(dentro ? "t-green" : "t-rose")" id="rango-est">@(dentro ? "Dentro del rango" : "Fuera del rango")</span> }</div>
+        <div class="rng" role="img" aria-label="@($"Rango {g.Texto}, mediana {Num(g.Mediana)}{(r.Comparado is decimal z ? $", resultado {Num(z)}" : "")}")"><div class="axis"></div><div class="iqr" style="left:@X(g.Q1);width:calc(@X(g.Q3) - @X(g.Q1))"></div>@foreach (var v in g.Valores) { <div class="dot" style="left:@X(v)" title="@Num(v)"></div> }<div class="med" style="left:@X(g.Mediana)"></div>
+            @if (r.Comparado is decimal y) { <div class="me" style="left:@X(y)"></div><div class="lt" style="left:@X(y)">@(Prestamo ? "Tasa pactada" : "Parte analizada") @Num(y)</div> }
+            <div class="lb" style="left:@X(g.Q1)">Q1 @Num(g.Q1)</div><div class="lb" style="left:@X(g.Mediana);top:62px">Med @Num(g.Mediana)</div><div class="lb" style="left:@X(g.Q3)">Q3 @Num(g.Q3)</div></div>
+        <div class="sec-grid"><div class="calc">@foreach (var (p, i) in g.Pasos.Select((p, i) => (p, i + 1))) { <div class="calc-row"><span>@i. @p</span></div> }</div>
+            <table class="dt" id="rango-tabla"><thead><tr><th>Estad&iacute;stico</th><th class="num">Valor</th></tr></thead><tbody>@foreach (var (n, v) in new[] { ("M\u00ednimo", g.Minimo), ("Cuartil inferior", g.Q1), ("Mediana", g.Mediana), ("Cuartil superior", g.Q3), ("M\u00e1ximo", g.Maximo) }) { <tr><td class="ro">@n</td><td class="ro num">@Num(v)</td></tr> }</tbody></table></div>
+    </div>
+}
+
+@if (r.Faltas.Count == 0 && (Prestamo || r.Dentro == false))
+{
+    <div class="sec" id="an-ajuste" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("check")<h5>@(Prestamo ? "Resultado del pr\u00e9stamo" : "Ajuste a la mediana (casilla 86)")</h5><span class="sp"></span><span class="pill @PtEconomico.Est(r.Estado).Tono" id="an-ajuste-est">@PtEconomico.Est(r.Estado).Texto</span></div>
+        @if (Prestamo) { <div>La tasa pactada est&aacute; <b>@(r.Dentro == true ? "dentro" : "fuera")</b> del rango. @if (r.Dentro == false) { <text>El sistema no calcula ajuste: escriba el sustento, que ver&aacute; quien aprueba la emisi&oacute;n.</text> }</div> }
+        else
+        {
+            <div class="obl-row"><span>Propuesto <b id="an-propuesto">@(r.Propuesto is decimal pr ? PtFmt.Pesos(pr) : "sin f\u00f3rmula para este caso")</b></span>@if (r.Formula is not null) { <span class="src">@r.Formula</span> }@if (r.Tope is decimal tp) { <span class="src">Tope: @PtFmt.Pesos(tp), los egresos con vinculados del tipo (RN-PT-69)</span> }</div>
+            @if (r.Propuesto == 0) { <div class="src-box">El resultado se sale del rango a favor de Colombia: no se propone ajuste, pero hay que explicarlo.</div> }
+        }
+        @if (r.Confirmado) { <div class="obl-row" id="an-confirmado"><span class="pill t-green">Confirmado</span>@if (!Prestamo) { <b>@PtFmt.Pesos(A?.AjusteMonto ?? 0)</b> }<span>@A?.ConfirmadoPor, @PtFmt.Fecha(A?.ConfirmadoEn)</span>@if (A?.ConfirmadoSoporte is { } so) { <span>@so</span> }</div> }
+        @if (Edita)
+        {
+            <div class="fx" style="margin-top:8px">@if (!Prestamo) { <div class="fld"><label for="an-monto">Ajuste en pesos</label><input class="in num" id="an-monto" inputmode="numeric" @bind="_monto" /></div> }
+                <div class="fld w4"><label for="an-soporte">@(Prestamo ? "Sustento" : "Soporte, si no es la cifra propuesta")</label><input class="in" id="an-soporte" maxlength="1000" @bind="_soporte" /></div></div>
+            <button class="btn btn-sm btn-primary" style="margin-top:8px" id="an-confirmar" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ConfirmarAnalisisAsync(Id, v, Clave, _monto, _soporte))">@(Prestamo ? "Confirmar el resultado" : "Confirmar el ajuste")</button>
+        }</div>
+}
+
+@if (_comp is { } cp)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Comparable" style="width:min(520px,100%)">
+        <div class="pt-mh"><h3>@(cp == Guid.Empty ? Prestamo ? "Nueva tasa comparable" : "Nuevo comparable" : "Corregir el comparable")</h3><button class="pt-x" title="Cerrar" @onclick="() => _comp = null">&times;</button></div>
+        <div class="pt-mb"><div class="fx"><div class="fld w6"><label for="cp-nombre">Nombre <span class="req">*</span></label><input class="in" id="cp-nombre" maxlength="200" @bind="_nombre" /></div>
+                <div class="fld w3"><label for="cp-valor">Valor</label><input class="in num" id="cp-valor" inputmode="decimal" @bind="_valor" disabled="@(!string.IsNullOrWhiteSpace(_anios))" /></div>
+                <div class="fld w3"><label for="cp-anios">O por a&ntilde;o (queda el promedio)</label><input class="in" id="cp-anios" maxlength="300" placeholder="2023: 4,1; 2024: 4,3" @bind="_anios" /></div>
+                <div class="fld w4"><label for="cp-fuente">Fuente</label><input class="in" id="cp-fuente" maxlength="300" @bind="_fuente" /></div>
+                <div class="fld"><label for="cp-fecha">Fecha de consulta</label><input class="in" type="date" id="cp-fecha" @bind="_fecha" /></div></div>
+            @if (_error is not null) { <span class="msg" id="cp-error">@_error</span> }</div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _comp = null">Cancelar</button><button class="btn btn-sm btn-primary" id="cp-ok" disabled="@Ocupado" @onclick="GuardarCompAsync">Guardar</button></div>
+    </div></div>
+}
+@if (_decide is { } dc) { <PtMotivo Titulo="@(dc.Estado == PtComparableEstado.Aceptado ? "Rechazar el comparable" : "Restaurar el comparable")" Texto="@($"{dc.Nombre}. El motivo queda en su historial y el rango se vuelve a calcular.")" Boton="@(dc.Estado == PtComparableEstado.Aceptado ? "Rechazar" : "Restaurar")" Error="@_error" Ocupado="Ocupado" No="() => _decide = null" Si="DecidirAsync" /> }
+
+@code {
+    [Parameter, EditorRequired] public PtAnalisisDto D { get; set; } = default!;
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter] public bool PuedeCargar { get; set; }
+    [Parameter] public bool Edita { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+
+    private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
+    private PtAnalisis? A => D.Z.Analisis;
+    private PtAnalisisResultado R => D.Z.R;
+    private string Clave => D.Z.Clave;
+    private bool Prestamo => D.Z.EsPrestamo;
+    private IReadOnlyList<PtComparable> Comparables => A?.Comparables.OrderBy(c => c.Orden).ToList() ?? [];
+
+    private int _rev;
+    private string? _metodo, _pli, _errorFc3, _error, _monto, _soporte, _huella;
+    private int _parte = 1;
+    private readonly string?[] _criterios = new string?[4];
+    private Dictionary<string, string> _descartes = [];
+    private DateTimeOffset? _fc3 = DateTimeOffset.MinValue;
+    private Guid? _comp;
+    private PtComparable? _decide;
+    private string? _nombre, _valor, _anios, _fuente, _fuenteCarga;
+    private DateOnly? _fecha, _fechaCarga;
+
+    protected override void OnParametersSet()
+    {
+        // Lo que se esta escribiendo en el F-C3 solo se reemplaza cuando el guardado cambia.
+        if (_fc3 != A?.MetodoEn)
+        {
+            _fc3 = A?.MetodoEn;
+            var o = D.Z.Operaciones[0];
+            (_metodo, _pli, _parte) = A?.MetodoEn is null ? (o.Metodo, o.Pli, 1) : (A.Metodo, A.Pli, A.Parte);
+            (_criterios[0], _criterios[1], _criterios[2], _criterios[3]) = (A?.CriterioHechos, A?.CriterioInformacion, A?.CriterioComparabilidad, A?.CriterioAjustes);
+            _descartes = A is null ? [] : new Dictionary<string, string>(PtAnalisisReglas.Descartes(A));
+        }
+        // El ajuste parte de lo confirmado y, si cambiaron las cifras, de la nueva propuesta.
+        if (_huella != R.Huella)
+        {
+            _huella = R.Huella;
+            _monto = R.Confirmado ? PtFmt.Num(A?.AjusteMonto ?? 0) : R.Propuesto is decimal p ? PtFmt.Num(p) : null;
+            _soporte = R.Confirmado ? A?.ConfirmadoSoporte : null;
+        }
+    }
+
+    private static string May(string s) => char.ToUpperInvariant(s[0]) + s[1..];
+    private static string? Num(decimal? n) => n?.ToString("#,##0.00##", Co);
+    private static string? Cif(decimal? n) => n is decimal x ? PtFmt.Num(x) : null;
+    private static string? Hoja(decimal? propia, decimal? enUso) => propia is null && enUso is decimal x ? $"Hoja de datos: {PtFmt.Pesos(x)}" : null;
+    private bool Tiene(int t) => A?.TiposAjuste?.Split(',').Contains(t.ToString(CultureInfo.InvariantCulture)) == true;
+
+    private async Task Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion) { if (await Accion(accion, false) is not null) { _rev++; } }
+    private Task Poner(string campo, ChangeEventArgs e) => Poner(campo, (string?)e.Value);
+    private Task Poner(string campo, string? valor) => Hacer((s, v) => s.GuardarAnalisisAsync(Id, v, Clave, campo, valor));
+
+    private Task TipoAsync(int t, bool si)
+    {
+        var xs = (A?.TiposAjuste ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Where(x => x != t.ToString(CultureInfo.InvariantCulture)).ToList();
+        if (si) { xs.Add(t.ToString(CultureInfo.InvariantCulture)); }
+        return Poner("tiposAjuste", string.Join(",", xs));
+    }
+
+    private void AlCambiarMetodo() { if (_metodo == "PC") { _pli = null; } }
+
+    private void MotivosTipo()
+    {
+        foreach (var (k, t) in PtAnalisisReglas.DescartesTipo) { if (k != _metodo && string.IsNullOrWhiteSpace(_descartes.GetValueOrDefault(k))) { _descartes[k] = t; } }
+    }
+
+    private async Task GuardarFc3Async()
+        => _errorFc3 = await Accion((s, v) => s.GuardarMetodoAsync(Id, v, Clave, new PtMetodoDatos(string.IsNullOrEmpty(_metodo) ? null : _metodo, string.IsNullOrEmpty(_pli) ? null : _pli, _parte, _criterios.ToList(), _descartes)), true);
+
+    private void Abrir(PtComparable? c)
+    {
+        (_comp, _error) = (c?.Id ?? Guid.Empty, null);
+        (_nombre, _valor, _fuente, _fecha) = (c?.Nombre, c is null ? null : Num(c.Valor), c is null ? _fuenteCarga : c.Fuente, c is null ? _fechaCarga : c.FechaConsulta);
+        _anios = c?.Anios is null ? null : string.Join("; ", PtAnalisisReglas.Anios(c.Anios).Select(x => $"{x.Anio}: {x.Valor.ToString("0.####", Co)}"));
+    }
+
+    private async Task GuardarCompAsync()
+    {
+        var d = new PtComparableDatos(_nombre, _valor, _anios, _fuente, _fecha);
+        var id = _comp!.Value;
+        if ((_error = await Accion((s, v) => id == Guid.Empty ? s.AgregarComparableAsync(Id, v, Clave, d) : s.CorregirComparableAsync(Id, v, id, d), true)) is null) { _comp = null; }
+    }
+
+    private async Task DecidirAsync(string m)
+    {
+        if (_decide is { } c && (_error = await Accion((s, v) => s.DecidirComparableAsync(Id, v, c.Id, c.Estado == PtComparableEstado.Rechazado, m), true)) is null) { _decide = null; }
+    }
+
+    private Task<string?> CargarAsync(string nombre, byte[] archivo) => Accion((s, v) => s.CargarComparablesAsync(Id, v, Clave, nombre, archivo, _fuenteCarga, _fechaCarga), false);
+
+    private RenderFragment Campo(string campo, string etiqueta, string? valor, string ancho, bool num = false, string? ayuda = null) =>
+        @<div class="fld @ancho"><label for="an-@campo">@etiqueta</label><input class="in @(num ? "num" : null)" id="an-@campo" maxlength="1000" value="@valor" disabled="@(!Edita)" @onchange="@(e => Poner(campo, e))" />@if (ayuda is not null) { <span class="src">@ayuda</span> }</div>;
+
+    private RenderFragment Soporte(string que, string etiqueta, Guid? archivo) =>
+        @<div class="fld w6"><label>@etiqueta</label><div style="display:flex;gap:8px;align-items:center"><span class="pill @(archivo is null ? "t-rose" : "t-green")">@(archivo is Guid a ? D.Archivos.GetValueOrDefault(a) ?? "Cargado" : "Falta")</span>@if (Edita) { <PtSoporte Titulo="@(archivo is null ? "Cargar" : "Reemplazar")" Clave="@que" Ocupado="Ocupado" Cargar="(n, b) => Accion((s, v) => s.AdjuntarAnalisisAsync(Id, v, Clave, que, n, b), false)" /> }</div></div>;
+}

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Ecorex.Application.Common;
 using Ecorex.Application.Storage;
 using Ecorex.Domain.Entities;
@@ -12,7 +13,7 @@ public sealed record PtPaqueteDto(Guid Id, int Numero, int Concepto, bool Vigent
 
 /// <summary>Todo lo que alimenta la declaracion informativa de un encargo.</summary>
 public sealed record PtDeclaracionDto(IReadOnlyList<PtCifraHojaDto> Cifras, bool? Casilla87, bool Casilla87DelCliente, bool? Casilla88, DateTimeOffset? ConfirmadaEn, string? ConfirmadaPor,
-    IReadOnlyList<PtChequeoDto> Reglas, IReadOnlyList<Pt1125Registro> Registros, Pt1125Totales Totales, IReadOnlyList<string> SinAnalisis, IReadOnlyList<PtPaqueteDto> Paquetes)
+    IReadOnlyList<PtChequeoDto> Reglas, IReadOnlyList<Pt1125Registro> Registros, Pt1125Totales Totales, IReadOnlyList<string> SinAnalisis, IReadOnlyList<PtPaqueteDto> Paquetes, int SiguienteEnvio = 1)
 {
     public int Incumplen => Reglas.Count(r => r.Estado == PtChequeoEstado.Incumple);
 }
@@ -57,7 +58,7 @@ public sealed partial class PtEncargosService
     {
         if (await FotoAsync(id, ct) is not { } f) { return null; }
         var (e, reglas, cas87, delCliente, hoja, alertas) = f;
-        var rs = Pt1125.Registros(e, cas87, reglas.CodigosPais);
+        var rs = f.Registros();
         var huella = Pt1125.Huella(rs);
         var paquetes = await db.PtPaquetes1125.AsNoTracking().Where(p => p.EncargoId == id).OrderByDescending(p => p.Numero).ToListAsync(ct);
         return new PtDeclaracionDto(
@@ -66,19 +67,44 @@ public sealed partial class PtEncargosService
                 var x = hoja.FirstOrDefault(h => h.Clave == c.Key);
                 // El patrimonio y los ingresos viven en el encargo, que es con lo que se calcula la sujecion.
                 var valor = c.Key switch { PtCifra.Patrimonio => e.Patrimonio, PtCifra.Ingresos => e.Ingresos, _ => x?.Valor };
+                // El cuadre (V2) usa la del cliente mientras la firma no haya aceptado su matriz o corregido la cifra: se muestra esa misma.
+                if (c.Key == PtCifra.EgresosVinculados && f.EgresosEeff is decimal suya && suya != valor)
+                {
+                    return new PtCifraHojaDto(c.Key, c.Value, suya, "Hoja 10 de la matriz del cliente, sin validar por la firma", null, null, x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza);
+                }
                 return new PtCifraHojaDto(c.Key, c.Value, valor, x is { Fuente.Length: > 0 } ? x.Fuente : valor is null ? "Sin dato" : FuenteFirma, x?.ValidadaPor, x?.ValidadaEn,
                     x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza);
             }).ToList(),
             cas87, delCliente, e.CostosCompartidos, e.MatrizConfirmadaEn, e.MatrizConfirmadaPor,
-            Reglas(e, rs, alertas, reglas), rs, Pt1125.Totales(rs), Pt1125.SinAnalisis(e, rs),
+            Reglas(f, rs), rs, Pt1125.Totales(rs), Pt1125.SinAnalisis(f.Analisis),
             paquetes.Select(p => new PtPaqueteDto(p.Id, p.Numero, p.Concepto, p.Estado == PtPaqueteEstado.Generado && p.Huella == huella,
-                p.MotivoDesactualizado ?? (p.Huella == huella ? null : "Cambi\u00f3 un dato que usa el paquete"), p.NombreXml, p.GeneradoPor, p.GeneradoEn,
-                new Pt1125Totales(p.Registros, p.TotalIngresos, p.TotalEgresos, p.TotalOtras, p.TotalInformacion, p.SaldoRecibidos, p.SaldoOtorgados))).ToList());
+                p.Estado == PtPaqueteEstado.Generado && p.Huella == huella ? null : Motivo(p, p.Numero == paquetes[0].Numero ? rs : null), p.NombreXml, p.GeneradoPor, p.GeneradoEn,
+                new Pt1125Totales(p.Registros, p.TotalIngresos, p.TotalEgresos, p.TotalOtras, p.TotalInformacion, p.SaldoRecibidos, p.SaldoOtorgados))).ToList(),
+            (await EnviosUsadosAsync(e.ClienteId, ct)).DefaultIfEmpty().Max() + 1);
     }
 
-    private static List<PtChequeoDto> Reglas(PtEncargo e, IReadOnlyList<Pt1125Registro> rs, IReadOnlyList<PtMatAlerta> alertas, PtReglas reglas)
+    /// <summary>Por que un paquete dejo de valer y cuando; en el ultimo, tambien que dice el y que dice hoy la matriz.</summary>
+    private static string Motivo(PtPaquete1125 p, IReadOnlyList<Pt1125Registro>? hoy)
     {
-        var r = Pt1125.Chequear(e, rs, alertas, reglas.CodigosPais).ToList();
+        var m = $"{(p.DesactualizadoEn is DateTimeOffset d ? $"Dej\u00f3 de valer el {PtZona.LocalConHora(d):dd/MM/yyyy HH:mm}: " : "")}{p.MotivoDesactualizado ?? "Cambi\u00f3 un dato que usa el paquete"}";
+        if (hoy is null) { return m; }
+        var ds = Pt1125.Diferencias(p.TablaJson, hoy);
+        return ds.Count == 0 ? $"{m}. Los datos de hoy son otra vez los de este paquete; genere uno nuevo para presentarlo"
+            : $"{m}. Frente a la matriz de hoy: {string.Join("; ", ds.Take(3))}{(ds.Count > 3 ? $"; y {ds.Count - 3} diferencia(s) m\u00e1s" : "")}";
+    }
+
+    /// <summary>Numeros de envio que el cliente ya uso este ano en sus paquetes, en cualquiera de sus encargos. El ano y el numero son el final del nombre del XML.</summary>
+    private async Task<IReadOnlyList<int>> EnviosUsadosAsync(Guid clienteId, CancellationToken ct)
+    {
+        var ano = reloj.Hoy().Year.ToString(CultureInfo.InvariantCulture);
+        var nombres = await db.PtPaquetes1125.AsNoTracking().Where(p => db.PtEncargos.Any(e => e.Id == p.EncargoId && e.ClienteId == clienteId)).Select(p => p.NombreXml).ToListAsync(ct);
+        return nombres.Where(n => n.Length >= 16 && n[^16..^12] == ano).Select(n => int.Parse(n[^12..^4], CultureInfo.InvariantCulture)).ToList();
+    }
+
+    private static List<PtChequeoDto> Reglas(Foto f, IReadOnlyList<Pt1125Registro> rs)
+    {
+        var (e, reglas) = (f.E, f.Reglas);
+        var r = Pt1125.Chequear(e, rs, f.Alertas, reglas.CodigosPais, f.Analisis).ToList();
         if (!reglas.Version1125.Split([' ', '.', ',', '(', ')', 'v', 'V'], StringSplitOptions.RemoveEmptyEntries).Contains("13"))
         {
             r.Insert(0, new PtChequeoDto("Versi\u00f3n", "Versi\u00f3n del formato 1125 del a\u00f1o", PtChequeoEstado.Incumple, $"Los par\u00e1metros del AG {e.AnioGravable} dicen \"{reglas.Version1125}\" y el sistema arma la versi\u00f3n {Pt1125.Version}"));
@@ -86,7 +112,13 @@ public sealed partial class PtEncargosService
         return r;
     }
 
-    private sealed record Foto(PtEncargo E, PtReglas Reglas, bool? Casilla87, bool DelCliente, IReadOnlyList<PtEncargoCifra> Hoja, IReadOnlyList<PtMatAlerta> Alertas);
+    private sealed record Foto(PtEncargo E, PtReglas Reglas, bool? Casilla87, bool DelCliente, IReadOnlyList<PtEncargoCifra> Hoja, IReadOnlyList<PtMatAlerta> Alertas)
+    {
+        public IReadOnlyList<PtAnalizado> Analisis { get; init; } = [];
+        /// <summary>Egresos con vinculados con que se hizo el cuadre.</summary>
+        public decimal? EgresosEeff { get; init; }
+        public IReadOnlyList<Pt1125Registro> Registros() => Pt1125.Registros(E, Casilla87, Reglas.CodigosPais, Analisis, Reglas.Analisis);
+    }
 
     /// <summary>El encargo con su matriz, sin rastreo, y lo que dicen el cliente y la hoja de datos.</summary>
     private async Task<Foto?> FotoAsync(Guid id, CancellationToken ct)
@@ -98,8 +130,13 @@ public sealed partial class PtEncargosService
         var hoja = await db.PtEncargoCifras.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
         var formularios = await db.PtFormularios.AsNoTracking().Where(x => x.EncargoId == id && (x.Clave == PtForm.F1 || x.Clave == PtForm.MAT)).ToListAsync(ct);
         var suya = PtPaquetes.Casilla87(formularios);
+        var cruce = PtMatrizReglas.Cruce(formularios, hoja);
         return new Foto(e, reglas, suya ?? e.Reestructuracion, suya is not null, hoja,
-            PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, PtMatrizReglas.Cruce(formularios, hoja), delCliente: false, reglas.Control(e)));
+            PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, cruce, delCliente: false, reglas.Control(e)))
+        {
+            EgresosEeff = cruce.EgresosEeff,
+            Analisis = PtAnalisisReglas.Todos(e, await db.PtAnalisisEconomicos.AsNoTracking().Include(a => a.Comparables).ThenInclude(c => c.Cambios).Where(a => a.EncargoId == id).ToListAsync(ct), hoja, reglas.Analisis.Minimo),
+        };
     }
 
     // ============================================== Hoja de datos ==============================================
@@ -192,15 +229,18 @@ public sealed partial class PtEncargosService
         if (await FotoAsync(id, ct) is not { } f) { return PtResult.Mal("Encargo no encontrado."); }
         if (f.E.Version != version) { return PtResult.Mal(Recargar); }
         if (PtEncargoTextos.SoloLectura(f.E.Estado)) { return PtResult.Mal($"El encargo est\u00e1 {PtEncargoTextos.Estado(f.E.Estado).ToLower(Co)}: queda en solo consulta"); }
-        var rs = Pt1125.Registros(f.E, f.Casilla87, f.Reglas.CodigosPais);
-        if (Reglas(f.E, rs, f.Alertas, f.Reglas).Where(r => r.Estado == PtChequeoEstado.Incumple).ToList() is { Count: > 0 } mal)
+        var rs = f.Registros();
+        if (Reglas(f, rs).Where(r => r.Estado == PtChequeoEstado.Incumple).ToList() is { Count: > 0 } mal)
         {
             return PtResult.Mal($"El paquete 1125 no se genera: {string.Join("; ", mal.Take(3).Select(r => $"{r.Codigo}, {r.Detalle}"))}{(mal.Count > 3 ? $"; y {mal.Count - 3} regla(s) m\u00e1s" : "")}");
         }
+        if (f.E.MatrizConfirmadaEn is null) { return PtResult.Mal("El paquete 1125 no se genera: falta confirmar la matriz"); }
+        var usados = await EnviosUsadosAsync(f.E.ClienteId, ct);
+        if (usados.Contains(numeroEnvio)) { return PtResult.Mal($"El env\u00edo n.\u00ba {numeroEnvio} ya se us\u00f3 en este cliente: use el siguiente, {usados.Max() + 1}"); }
         var ahora = reloj.Ahora();
         var cabeza = new Pt1125Cabeza(concepto, numeroEnvio, PtZona.LocalConHora(ahora), f.E.AnioGravable, f.Reglas.Total1125PorPais);
         var (nombre, t) = (Pt1125.Nombre(cabeza), Pt1125.Totales(rs));
-        var archivo = await archivos.SaveAsync(new FileStorageSaveRequest(PtFormulariosService.Modulo, id.ToString("N"), "1125", nombre, "application/xml", Pt1125.Xml(cabeza, rs)), ct);
+        var archivo = await archivos.SaveAsync(new FileStorageSaveRequest(PtFormulariosService.Modulo, id.ToString("N"), PtFormulariosService.RefUnica(), nombre, "application/xml", Pt1125.Xml(cabeza, rs)), ct);
         var anteriores = await db.PtPaquetes1125.Where(p => p.EncargoId == id).ToListAsync(ct);
         var p = new PtPaquete1125
         {
@@ -244,7 +284,7 @@ public sealed partial class PtEncargosService
     {
         if ((await YoAsync(ct)).Rol is null || await FotoAsync(id, ct) is not { } f) { return []; }
         if (archivo.Length is 0 or > Pt1125Archivo.MaxBytes) { return [new("X01", "XML bien formado", PtChequeoEstado.Incumple, "El archivo est\u00e1 vac\u00edo o pasa de 10 MB")]; }
-        return Pt1125Archivo.Revisar(archivo, nombre, Pt1125.Registros(f.E, f.Casilla87, f.Reglas.CodigosPais), f.E.AnioGravable, f.Reglas.Total1125PorPais);
+        return Pt1125Archivo.Revisar(archivo, nombre, f.Registros(), f.E.AnioGravable, f.Reglas.Total1125PorPais);
     }
 
     public async Task<FileStorageStream?> PaqueteArchivoAsync(Guid paqueteId, CancellationToken ct = default)
@@ -263,6 +303,16 @@ internal static class PtPaquetes
         => formularios.FirstOrDefault(f => f is { Clave: PtForm.F1, Estado: PtFormEstado.Aceptado }) is not { } f1 ? null
             : PtFormReglas.Texto(PtFormReglas.Leer(f1.DatosJson), "reestr") switch { "S\u00ed" => true, "No" => false, _ => null };
 
+    /// <summary>Deja los analisis y la hoja de datos rastreados: los cambios sin guardar cuentan en el calculo.</summary>
+    public static async Task CargarAnalisisAsync(IApplicationDbContext db, Guid encargoId, CancellationToken ct)
+    {
+        await db.PtAnalisisEconomicos.Include(a => a.Comparables).Where(a => a.EncargoId == encargoId).LoadAsync(ct);
+        await db.PtEncargoCifras.Where(x => x.EncargoId == encargoId).LoadAsync(ct);
+    }
+
+    public static IReadOnlyList<PtAnalizado> Analizados(IApplicationDbContext db, PtEncargo e, PtReglas reglas)
+        => PtAnalisisReglas.Todos(e, db.PtAnalisisEconomicos.Local.Where(a => a.EncargoId == e.Id), db.PtEncargoCifras.Local.Where(x => x.EncargoId == e.Id).ToList(), reglas.Analisis.Minimo);
+
     public static PtEncargoCifra PonerCifra(IApplicationDbContext db, PtEncargo e, PtEncargoCifra? fila, PtCifra cifra, decimal n, string fuente, Guid? archivoId)
     {
         if (fila is null) { db.PtEncargoCifras.Add(fila = new PtEncargoCifra { TenantId = e.TenantId, EncargoId = e.Id, Clave = cifra }); }
@@ -278,7 +328,8 @@ internal static class PtPaquetes
         var p = await db.PtPaquetes1125.FirstOrDefaultAsync(x => x.EncargoId == e.Id && x.Estado == PtPaqueteEstado.Generado, ct);
         if (p is null) { return null; }
         f1 ??= await db.PtFormularios.AsNoTracking().FirstOrDefaultAsync(x => x.EncargoId == e.Id && x.Clave == PtForm.F1, ct);
-        if (Pt1125.Huella(Pt1125.Registros(e, (f1 is null ? null : Casilla87([f1])) ?? e.Reestructuracion, reglas.CodigosPais)) == p.Huella) { return null; }
+        await CargarAnalisisAsync(db, e.Id, ct);
+        if (Pt1125.Huella(Pt1125.Registros(e, (f1 is null ? null : Casilla87([f1])) ?? e.Reestructuracion, reglas.CodigosPais, Analizados(db, e, reglas), reglas.Analisis)) == p.Huella) { return null; }
         (p.Estado, p.DesactualizadoEn, p.MotivoDesactualizado) = (PtPaqueteEstado.Desactualizado, ahora, motivo.Length > 500 ? motivo[..500] : motivo);
         return $"El paquete 1125 n.\u00ba {p.Numero} queda desactualizado (RN-PT-81): genere uno nuevo";
     }

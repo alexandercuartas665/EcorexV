@@ -98,6 +98,18 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? JncSoloTopeJnc { get; set; }
     /// <summary>Los tipos 61 a 63 con JNC obligan por si solos a declarar. Null: no obligan.</summary>
     public bool? NoReflejadasJncObligan { get; set; }
+    /// <summary>La certificacion del art. 118-1 se pide siempre que haya prestamos con vinculados. Null: solo si se supera la relacion.</summary>
+    public bool? Cert118Siempre { get; set; }
+    /// <summary>Relacion entre deuda con vinculados y patrimonio liquido del art. 118-1. Null: 2.</summary>
+    public decimal? Relacion118 { get; set; }
+    /// <summary>Un archivo solo se mueve entre encargos del mismo cliente. Null: tambien entre los de la misma matriz controlante.</summary>
+    public bool? MoverSoloMismoCliente { get; set; }
+    /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>
+    public decimal? ToleranciaEeff { get; set; }
+    /// <summary>Tasa en % desde la que se avisa un posible error de escala. Null: 100.</summary>
+    public decimal? TasaAlerta { get; set; }
+    /// <summary>Dias habiles antes del vencimiento en que sale la tarea de RUT e IFE; la norma pide al menos 3. Null: 3.</summary>
+    public int? DiasRutIfe { get; set; }
     /// <summary>Dias de atraso de un pendiente del cliente que ponen el semaforo en rojo.</summary>
     public int AtrasoRojo { get; set; }
     /// <summary>Holgura minima en dias; por debajo, semaforo amarillo.</summary>

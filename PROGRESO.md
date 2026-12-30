@@ -21,7 +21,15 @@
   opciones de sujecion dice "el gerente o el socio". La tarea del tablero lleva el enlace a los formularios del encargo en su bitacora
   (sale como enlace desde el detalle de la tarea, sin tocar ese modulo); las tareas creadas antes de ese cambio no lo tienen.
   El invitado externo ya no ve Entregables (decision del 29-dic): ni la pestana ni sus botones; los demas roles del cliente si.
-- **Verificar con asesor**: en que casos exige el art. 118-1 ET la certificacion de la entidad acreedora (F4, bloque 10).
+- **Por validar con la firma** (regla del usuario, 29-dic: una duda no frena, se vuelve opcion configurable y conserva lo de hoy por defecto).
+  Columnas creadas con la migracion de E5; falta su pantalla y su uso:
+  - Certificacion del art. 118-1 en el F4: solo si se supera la relacion (hoy) o siempre que haya prestamos con vinculados.
+  - Relacion del art. 118-1: 2.
+  - Mover un archivo: mismo cliente o misma controlante (hoy), o solo mismo cliente.
+  - Tolerancia de la V2 entre matriz y estados financieros: 1 %.
+  - Tasa desde la que se avisa un posible error de escala: 100 %.
+  - Dias habiles antes del vencimiento para la tarea de RUT e IFE: 3 (la norma pide al menos 3).
+  - Sin opcion aun: maximo de 60 dias de una suplencia del socio (no depende de un ano gravable).
 - **Migracion** `AddPtSuplencias` (PostgreSQL y SQL Server): una tabla nueva, `pt_suplencias`.
 - **Pruebas**: 82 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.
 

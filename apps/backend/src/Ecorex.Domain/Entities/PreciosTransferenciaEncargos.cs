@@ -95,6 +95,16 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     /// <summary>Opciones de sujecion con que se activo. En borrador se usan las del ano; null equivale a la opcion inicial.</summary>
     public bool? JncSoloTopeJnc { get; set; }
     public bool? NoReflejadasJncObligan { get; set; }
+    /// <summary>Opciones del art. 118-1 con que se activo; null equivale a la opcion inicial.</summary>
+    public bool? Cert118Siempre { get; set; }
+    public decimal? Relacion118 { get; set; }
+
+    /// <summary>Casilla 87 del formato 1125: reestructuracion empresarial en el ano. Null: sin responder.</summary>
+    public bool? Reestructuracion { get; set; }
+    /// <summary>Casilla 88: acuerdo de costos compartidos. Null: sin responder.</summary>
+    public bool? CostosCompartidos { get; set; }
+    public DateTimeOffset? MatrizConfirmadaEn { get; set; }
+    public string? MatrizConfirmadaPor { get; set; }
 
     /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
     public DateOnly? LimiteInsumos { get; set; }
@@ -156,6 +166,20 @@ public sealed class PtEncargoVinculado : TenantEntity, ISoftDeletable
     /// <summary>Si se unio a otro por tener el mismo Tax ID, el que quedo.</summary>
     public Guid? UnidoAId { get; set; }
 
+    /// <summary>Por que no tiene identificacion fiscal. Con motivo sale en el 1125 con documento 43 y el numero de la serie 444444001.</summary>
+    public string? SinIdMotivo { get; set; }
+    public string? SinIdPor { get; set; }
+    public DateTimeOffset? SinIdEn { get; set; }
+    public int? SinIdNumero { get; set; }
+
+    /// <summary>Tipo de persona. Null: juridica; en el XML sale con su razon social (casilla 59).</summary>
+    public PtPersona? Persona { get; set; }
+    /// <summary>Casillas 56 a 58, solo persona natural.</summary>
+    public string? PrimerApellido { get; set; }
+    public string? SegundoApellido { get; set; }
+    public string? PrimerNombre { get; set; }
+    public string? OtrosNombres { get; set; }
+
     public bool IsDeleted { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }
     public Guid? DeletedByTenantUserId { get; set; }
@@ -190,6 +214,14 @@ public sealed class PtEncargoOperacion : TenantEntity, ISoftDeletable
     public string? Pli { get; set; }
     /// <summary>Casilla 66, solo egresos: se pide como costo o deduccion.</summary>
     public bool? Deducible { get; set; }
+    /// <summary>Casilla 68, solo prestamos: saldo del principal a 31 de diciembre.</summary>
+    public decimal? Saldo { get; set; }
+    /// <summary>Casilla 64, solo tipos 61 a 63: 1 credito, 2 debito.</summary>
+    public int? Naturaleza { get; set; }
+    /// <summary>De donde salio la fila. Null: anterior a este dato.</summary>
+    public PtOrigen? Origen { get; set; }
+    /// <summary>Fila del archivo del cliente de donde salio.</summary>
+    public int? FilaOrigen { get; set; }
 
     public bool IsDeleted { get; set; }
     public DateTimeOffset? DeletedAt { get; set; }

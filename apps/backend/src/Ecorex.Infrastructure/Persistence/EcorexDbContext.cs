@@ -448,6 +448,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtBrecha> PtBrechas => Set<PtBrecha>();
     public DbSet<PtArchivo> PtArchivos => Set<PtArchivo>();
     public DbSet<PtCompuertaEvento> PtCompuertaEventos => Set<PtCompuertaEvento>();
+    public DbSet<PtEncargoCifra> PtEncargoCifras => Set<PtEncargoCifra>();
+    public DbSet<PtPaquete1125> PtPaquetes1125 => Set<PtPaquete1125>();
     // ADR-0247: carga masiva de contactos.
     public DbSet<ContactBulkImport> ContactBulkImports => Set<ContactBulkImport>();
     public DbSet<ContactBulkImportRow> ContactBulkImportRows => Set<ContactBulkImportRow>();
@@ -4600,6 +4602,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.TopeJnc).HasPrecision(18, 2);
             b.Property(x => x.TopeCbc).HasPrecision(18, 2);
             b.Property(x => x.SancionMinima).HasPrecision(18, 2);
+            b.Property(x => x.Cert118Siempre).HasColumnName("cert118_siempre");
+            b.Property(x => x.Relacion118).HasPrecision(9, 2);
+            b.Property(x => x.ToleranciaEeff).HasPrecision(9, 2);
+            b.Property(x => x.TasaAlerta).HasPrecision(9, 2);
             b.Property(x => x.Version1125).HasMaxLength(80).IsRequired();
             b.Property(x => x.Recordatorios).HasMaxLength(60).IsRequired();
             b.Property(x => x.AprobadoPor).HasMaxLength(200);
@@ -4662,6 +4668,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         });
         modelBuilder.Entity<PtEncargo>(b =>
         {
+            b.Property(x => x.Cert118Siempre).HasColumnName("cert118_siempre");
+            b.Property(x => x.Relacion118).HasPrecision(9, 2);
+            b.Property(x => x.MatrizConfirmadaPor).HasMaxLength(200);
             b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
             b.Property(x => x.RolCbc).HasConversion<string>().HasMaxLength(30);
@@ -4697,6 +4706,13 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
             b.Property(x => x.Pais).HasMaxLength(120).IsRequired();
             b.Property(x => x.TaxId).HasMaxLength(60);
+            b.Property(x => x.SinIdMotivo).HasMaxLength(400);
+            b.Property(x => x.SinIdPor).HasMaxLength(200);
+            b.Property(x => x.Persona).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.PrimerApellido).HasMaxLength(60);
+            b.Property(x => x.SegundoApellido).HasMaxLength(60);
+            b.Property(x => x.PrimerNombre).HasMaxLength(60);
+            b.Property(x => x.OtrosNombres).HasMaxLength(60);
             b.Property(x => x.Ciudad).HasMaxLength(120);
             b.HasIndex(x => new { x.EncargoId, x.Orden });
             b.HasOne(x => x.Encargo).WithMany(e => e.Vinculados).HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
@@ -4714,6 +4730,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Monto).HasPrecision(20, 2);
             b.Property(x => x.Principal).HasPrecision(20, 2);
             b.Property(x => x.Tasa).HasPrecision(9, 4);
+            b.Property(x => x.Saldo).HasPrecision(20, 2);
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(10);
             b.Property(x => x.Metodo).HasMaxLength(10);
             b.Property(x => x.Pli).HasMaxLength(10);
             b.HasIndex(x => new { x.EncargoId, x.Orden });
@@ -4883,6 +4901,33 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Nota).HasMaxLength(1000);
             b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
             b.HasIndex(x => new { x.EncargoId, x.Compuerta, x.Orden }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtEncargoCifra>(b =>
+        {
+            b.Property(x => x.Clave).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Valor).HasPrecision(20, 2);
+            b.Property(x => x.ValorLeido).HasPrecision(20, 2);
+            b.Property(x => x.Fuente).HasMaxLength(300).IsRequired();
+            b.Property(x => x.ValidadaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.EncargoId, x.Clave }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtPaquete1125>(b =>
+        {
+            b.ToTable("pt_paquetes_1125");
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Huella).HasMaxLength(64).IsRequired();
+            foreach (var total in new[] { nameof(PtPaquete1125.TotalIngresos), nameof(PtPaquete1125.TotalEgresos), nameof(PtPaquete1125.TotalOtras), nameof(PtPaquete1125.TotalInformacion), nameof(PtPaquete1125.SaldoRecibidos), nameof(PtPaquete1125.SaldoOtorgados) })
+            {
+                b.Property(total).HasPrecision(20, 2);
+            }
+            b.Property(x => x.TablaJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.NombreXml).HasMaxLength(120).IsRequired();
+            b.Property(x => x.GeneradoPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.MotivoDesactualizado).HasMaxLength(500);
+            b.HasIndex(x => new { x.EncargoId, x.Numero }).IsUnique();
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });
 

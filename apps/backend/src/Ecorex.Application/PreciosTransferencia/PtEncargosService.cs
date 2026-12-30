@@ -117,6 +117,8 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             Gerente = e.Gerente == null ? null : e.Gerente.PlatformUser!.DisplayName ?? e.Gerente.Email,
             Socio = e.Socio == null ? null : e.Socio.PlatformUser!.DisplayName ?? e.Socio.Email,
         }).ToListAsync(ct);
+        var reaprobar = (await db.PtCompuertaEventos.AsNoTracking().Where(v => v.Compuerta == PtCompuerta.ARR).Select(v => new { v.EncargoId, v.Orden, v.Accion }).ToListAsync(ct))
+            .GroupBy(v => v.EncargoId).Where(g => g.MaxBy(v => v.Orden)!.Accion == PtCompuertaAccion.RequiereReaprobacion).Select(g => g.Key).ToHashSet();
         var hoy = reloj.Hoy();
         var vencidos = await PtSemaforo.VencidosAsync(db, reglas, hoy, null, ct);
         return filas.Select(e =>
@@ -128,6 +130,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                 r is not null && vinc[e.Id].Any(r.EsJnc), r?.EnUvt(e.Patrimonio) ?? 0, r?.EnUvt(e.Ingresos) ?? 0, e.Gerente, e.Socio)
             {
                 Semaforo = Semaforo(e.Id, e.Estado, os, r, vencidos, hoy),
+                Reaprobar = reaprobar.Contains(e.Id) && !PtEncargoTextos.Terminado(e.Estado),
             };
         }).OrderBy(e => e.Vence ?? DateOnly.MaxValue).ThenBy(e => e.Codigo, StringComparer.Ordinal).ToList();
     }

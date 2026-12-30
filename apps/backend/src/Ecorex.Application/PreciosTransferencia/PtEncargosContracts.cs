@@ -19,6 +19,8 @@ public sealed record PtEncargoRowDto(Guid Id, string Codigo, Guid ClienteId, str
     /// <summary>Primer vencimiento entre las obligaciones del encargo.</summary>
     public DateOnly? PrimerVence => Obligaciones.Where(o => o.Aplica).Min(o => o.Vence);
     public required PtSemaforoDto Semaforo { get; init; }
+    /// <summary>Un formulario se reabrio despues de aprobar el arranque: la etapa no cambia, pero la aprobacion ya no vale.</summary>
+    public bool Reaprobar { get; init; }
 }
 
 public sealed record PtClienteRowDto(Guid Id, string Nombre, string Nit, string? Actividad, string? Ciudad, string? Contacto,

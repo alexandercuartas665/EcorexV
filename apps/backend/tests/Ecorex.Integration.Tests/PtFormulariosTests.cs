@@ -368,6 +368,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.True(r.Ok, r.Mensaje);
         var i = (await e.Form(e.Sofia, s => s.InsumosAsync(id)))!;
         Assert.True(i.Arr.Reaprobar);
+        Assert.True((await e.Como(e.Gerente, s => s.ListarAsync())).Single(x => x.Id == id).Reaprobar); // la lista tambien lo dice
         Assert.Equal(4, i.Arr.Historial.Count);
         Assert.Equal("An\u00e1lisis", await ColumnaAsync(e, id, PtObligacion.IL));
         Assert.False((await e.AvanzarAsync(Prog(await e.Ficha(id), PtObligacion.IL).Tarea!, e.Diego)).IsOk);

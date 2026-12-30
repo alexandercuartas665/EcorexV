@@ -44,7 +44,7 @@
         else
         {
             <input class="form-control" placeholder="@(Placeholder ?? "Buscar...")" disabled="@Disabled"
-                   value="@_texto" @oninput="OnTypeAsync" @onfocus="OnFocusAsync" />
+                   @bind:get="@_texto" @bind:set="@(Tecla.De(OnTypeAsync))" @bind:event="oninput" @onfocus="OnFocusAsync" />
         }
 
         @if (Config.AllowCreate && !Disabled && !_bloqueado)

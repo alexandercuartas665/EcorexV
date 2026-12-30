@@ -260,8 +260,8 @@
                         <div class="rg-xml-row">
                             <div class="rg-code">
                                 <pre class="rg-code-hl" aria-hidden="true">@((MarkupString)HighlightXml(_paramXml))</pre>
-                                <textarea class="rg-code-input" spellcheck="false" value="@_paramXml"
-                                          @oninput="@(e => _paramXml = e.Value?.ToString() ?? "")"></textarea>
+                                <textarea class="rg-code-input" spellcheck="false" @bind:get="@_paramXml"
+                                          @bind:set="@(Tecla.De(e => _paramXml = e.Value?.ToString() ?? ""))" @bind:event="oninput"></textarea>
                             </div>
                             <div class="rg-render">
                                 <div class="rg-render-title">Vista renderizada</div>

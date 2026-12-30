@@ -13,7 +13,7 @@
         }
     </select>
     <input class="ph-num" inputmode="numeric" autocomplete="tel"
-           placeholder="@PlaceholderFor(_cc)" value="@_display" @oninput="OnLocalInput" @onchange="OnLocalChange" disabled="@Disabled" />
+           placeholder="@PlaceholderFor(_cc)" @bind:get="@_display" @bind:set="@(Tecla.De(OnLocalInput))" @bind:event="oninput" @onchange="OnLocalChange" disabled="@Disabled" />
 </div>
 @if (_touched && HasDigits && !IsValid)
 {

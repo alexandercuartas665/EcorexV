@@ -204,7 +204,7 @@ else
                     @if (_voiding)
                     {
                         <input class="form-control dfr-void-reason" placeholder="Motivo de anulacion"
-                               value="@_voidReason" @oninput="@(e => _voidReason = e.Value?.ToString())" />
+                               @bind:get="@_voidReason" @bind:set="@(Tecla.De(e => _voidReason = e.Value?.ToString()))" @bind:event="oninput" />
                         <button class="btn btn-outline-danger" @onclick="VoidAsync" disabled="@(_busy || string.IsNullOrWhiteSpace(_voidReason))">Confirmar anulacion</button>
                         <button class="btn btn-outline-secondary" @onclick="@(() => _voiding = false)" disabled="@_busy">Cancelar</button>
                     }
@@ -2674,8 +2674,8 @@ else
             <div class="dfr-lookup-box">
                 <input class="form-control" disabled="@IsDisabled"
                        placeholder="@(string.IsNullOrWhiteSpace(q.PlaceholderText) ? "Buscar..." : q.PlaceholderText)"
-                       value="@(_lookupQuery.TryGetValue(q.FieldCode, out var typed) ? typed : display)"
-                       @oninput="@(e => LookupTypeAsync(q, e.Value?.ToString()))"
+                       @bind:get="@(_lookupQuery.ContainsKey(q.FieldCode) ? _lookupQuery[q.FieldCode] : display)"
+                       @bind:set="@(Tecla.De(e => LookupTypeAsync(q, e.Value?.ToString())))" @bind:event="oninput"
                        @onchange="@(e => LookupFreeTextCommitAsync(q, e.Value?.ToString()))"
                        @onfocus="@(() => LookupSearchAsync(q, _lookupQuery.GetValueOrDefault(q.FieldCode)))" />
                 @if (!string.IsNullOrEmpty(value) && !IsDisabled)
@@ -3241,8 +3241,8 @@ else
                importacion excluyen las columnas calculadas (las llena el motor). *@
             <div class="dfr-grid-toolbar">
                 <input class="form-control form-control-sm dfr-grid-filter" placeholder="Filtrar filas..."
-                       value="@_gridFilter.GetValueOrDefault(q.FieldCode)"
-                       @oninput="@(e => OnGridFilterInput(q, e.Value?.ToString()))" />
+                       @bind:get="@_gridFilter.GetValueOrDefault(q.FieldCode)"
+                       @bind:set="@(Tecla.De(e => OnGridFilterInput(q, e.Value?.ToString())))" @bind:event="oninput" />
                 <div class="dfr-grid-io">
                     @if (_gridIoMsg.TryGetValue(q.FieldCode, out var ioMsg))
                     {
@@ -4350,17 +4350,17 @@ else
         switch (f.Kind)
         {
             case FormGridActivityField.TextArea:
-                <textarea id="@inputId" rows="4" class="form-control" disabled="@_actReadOnly" value="@val?.Display"
+                <textarea id="@inputId" rows="4" class="form-control" disabled="@_actReadOnly" @bind:get="@val?.Display"
                           placeholder="@(f.Id == FormGridActivities.ObjetivoId ? "Que se busca lograr con esta actividad..." : null)"
-                          @oninput="@(e => SetActivityValue(f.Id, e.Value?.ToString()))"></textarea>
+                          @bind:set="@(Tecla.De(e => SetActivityValue(f.Id, e.Value?.ToString())))" @bind:event="oninput"></textarea>
                 break;
             case FormGridActivityField.Date:
                 <input id="@inputId" type="date" class="form-control form-control-sm" disabled="@_actReadOnly" value="@val?.V"
                        @onchange="@(e => SetActivityValue(f.Id, e.Value?.ToString()))" />
                 break;
             case FormGridActivityField.Number:
-                <input id="@inputId" type="number" step="any" class="form-control form-control-sm" disabled="@_actReadOnly" value="@val?.V"
-                       @oninput="@(e => SetActivityValue(f.Id, e.Value?.ToString()))" />
+                <input id="@inputId" type="number" step="any" class="form-control form-control-sm" disabled="@_actReadOnly" @bind:get="@val?.V"
+                       @bind:set="@(Tecla.De(e => SetActivityValue(f.Id, e.Value?.ToString())))" @bind:event="oninput" />
                 break;
             case FormGridActivityField.Select:
                 @RenderActivitySelect(f, inputId, val, (f.Options ?? []).Select(o => (o.Id, o.Label)).ToList())
@@ -4369,9 +4369,9 @@ else
                 @RenderActivitySelect(f, inputId, val, (_actUsers ?? []).Select(u => (u.Id, u.Name)).ToList())
                 break;
             default:
-                <input id="@inputId" type="text" class="form-control form-control-sm" disabled="@_actReadOnly" value="@val?.Display"
+                <input id="@inputId" type="text" class="form-control form-control-sm" disabled="@_actReadOnly" @bind:get="@val?.Display"
                        placeholder="@(f.Id == FormGridActivities.AsignacionFieldId ? "Responsable de ejecutarla" : null)"
-                       @oninput="@(e => SetActivityValue(f.Id, e.Value?.ToString()))" />
+                       @bind:set="@(Tecla.De(e => SetActivityValue(f.Id, e.Value?.ToString())))" @bind:event="oninput" />
                 break;
         }
     };

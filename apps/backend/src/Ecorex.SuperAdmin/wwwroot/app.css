@@ -3221,3 +3221,18 @@ html.dark .ws-tenant .btn-outline-secondary { background: var(--surface); color:
     /* La columna interna ya no necesita limitar su alto contra el viewport del escritorio. */
     .ab-col-body { max-height: none; }
 }
+
+/* Aviso de reconexion (ADR-0275). Blazor pone las clases components-reconnect-*; data-estado lo pone reconexion.js. */
+html.ecx-reconectando #blazor-error-ui { display: none !important; }
+.ecx-reconexion { display: none; }
+html.ecx-reconectando .ecx-reconexion[data-estado]:not([data-estado=""]) {
+  position: fixed; inset: 0; z-index: 10000; display: flex; align-items: flex-start; justify-content: center; gap: 10px;
+  padding-top: 18px; background: rgba(15,23,42,.18); font-size: 13px; color: var(--ink);
+}
+.ecx-reconexion-caja { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line-2); background: var(--surface); box-shadow: 0 10px 30px rgba(0,0,0,.18); font-weight: 600; }
+.ecx-reconexion-giro { width: 15px; height: 15px; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--brand); animation: ecx-reconexion-giro .8s linear infinite; }
+.ecx-reconexion[data-estado="sin-red"] .ecx-reconexion-giro { display: none; }
+.ecx-reconexion-btn { display: none; height: 30px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line-2); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; }
+.ecx-reconexion[data-estado="sin-red"] .ecx-reconexion-btn { display: inline-block; }
+@keyframes ecx-reconexion-giro { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ecx-reconexion-giro { animation: none; } }

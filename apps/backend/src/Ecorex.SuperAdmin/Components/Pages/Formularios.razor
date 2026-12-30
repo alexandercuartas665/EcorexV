@@ -419,7 +419,7 @@
                     }
                 </div>
                 <div class="fx-manage-new">
-                    <input class="fx-tag-input" placeholder="Nueva categoria..." value="@_newTagName" @oninput="@(e => _newTagName = e.Value?.ToString() ?? "")"
+                    <input class="fx-tag-input" placeholder="Nueva categoria..." @bind:get="@_newTagName" @bind:set="@(Tecla.De(e => _newTagName = e.Value?.ToString() ?? ""))" @bind:event="oninput"
                            @onkeydown="@(async e => { if (e.Key == "Enter") { await CreateTagAsync(); } })" />
                     <button class="fx-btn-new" @onclick="CreateTagAsync" disabled="@string.IsNullOrWhiteSpace(_newTagName)">+ Crear</button>
                 </div>

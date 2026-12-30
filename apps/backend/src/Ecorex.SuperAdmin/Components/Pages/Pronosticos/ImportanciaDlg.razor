@@ -32,12 +32,12 @@
                 <span class="muted">@(Tabla.Base == InventarioBase.Unidades ? "de las unidades" : "del dinero"). Lo dem&aacute;s es C.</span>
             </div>
             @if (_contra.Any(x => x)) { <div class="pie-g">Lo que va contra pedido se compra cuando un cliente lo pide: no se sugiere comprarlo ni pide atenci&oacute;n. En la ficha de un art&iacute;culo se puede dejar distinto.</div> }
-            <div class="cd-toolbar"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar art\u00edculo...")" value="@_q" @oninput="@(e => _q = e.Value?.ToString()?.Trim() ?? "")" /></label></div>
+            <div class="cd-toolbar"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar art\u00edculo...")" @bind:get="@_q" @bind:set="@(Tecla.De(e => _q = e.Value?.ToString() ?? ""))" @bind:event="oninput" /></label></div>
             <div class="tbl-x">
                 <table class="cd-grid hi-c">
                     <thead><tr><th>Art&iacute;culo</th><th class="num">@(Tabla.Base == InventarioBase.Unidades ? "Unidades en el a\u00f1o" : "Dinero que mueve en el a\u00f1o")</th><th>Importancia</th></tr></thead>
                     <tbody>
-                        @foreach (var f in Tabla.Filas.Where(f => _q.Length == 0 || f.Articulo.Contains(_q, StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.Dinero).ThenBy(f => f.Articulo, StringComparer.Ordinal).Take(Cabe))
+                        @foreach (var f in Tabla.Filas.Where(f => _q.Trim().Length == 0 || f.Articulo.Contains(_q.Trim(), StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.Dinero).ThenBy(f => f.Articulo, StringComparer.Ordinal).Take(Cabe))
                         {
                             <tr @key="f.Articulo">
                                 <td><b>@f.Articulo</b></td>

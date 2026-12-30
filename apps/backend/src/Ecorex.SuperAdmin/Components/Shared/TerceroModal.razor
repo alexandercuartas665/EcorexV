@@ -303,7 +303,7 @@
                                     @* Buscador vivo con Empresa/Contacto DENTRO del campo (nacen al escribir un nombre nuevo). *@
                                     <div class="dg-buscador-box @(string.IsNullOrWhiteSpace(_mNombre) ? "" : "typing")" @onfocusout="OnBuscadorBlur">
                                         <input class="dg-buscador-input" placeholder="Buscar tercero existente o escribe para crear uno nuevo..."
-                                               value="@_mNombre" @oninput="OnBuscadorInput" @onfocus="OnBuscadorFocus" autocomplete="off" />
+                                               @bind:get="@_mNombre" @bind:set="@(Tecla.De(OnBuscadorInput))" @bind:event="oninput" @onfocus="OnBuscadorFocus" autocomplete="off" />
                                         @if (!string.IsNullOrWhiteSpace(_mNombre))
                                         {
                                             <div class="dg-btipo-row">
@@ -406,8 +406,8 @@
                                                     <div style="min-width:0;position:relative" @onfocusout="OnCiudadBlur">
                                                         <label class="dg-flabel">@FixedLabel("ciudad", "Ciudad")</label>
                                                         <input class="dg-input" placeholder="Buscar ciudad..." autocomplete="off"
-                                                               value="@_ciudadQuery"
-                                                               @oninput="OnCiudadInput"
+                                                               @bind:get="@_ciudadQuery"
+                                                               @bind:set="@(Tecla.De(OnCiudadInput))" @bind:event="oninput"
                                                                @onfocus="OnCiudadFocus" />
                                                         @if (_ciudadOpen && _ciudadMatches.Count > 0)
                                                         {

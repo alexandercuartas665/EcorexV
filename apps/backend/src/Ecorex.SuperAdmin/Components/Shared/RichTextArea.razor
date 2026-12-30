@@ -20,7 +20,7 @@
             </div>
         }
     </div>
-    <textarea id="@_id" class="form-control" rows="@Rows" placeholder="@Placeholder" value="@Value" @oninput="OnInput"></textarea>
+    <textarea id="@_id" class="form-control" rows="@Rows" placeholder="@Placeholder" @bind:get="@Value" @bind:set="@(Tecla.De(OnInput))" @bind:event="oninput"></textarea>
 </div>
 
 @code {
@@ -38,7 +38,11 @@
         "🔥","✅","❤️","😍","🤝","📞","💬","⭐","🌎","☀️","🎓","🛍️"
     };
 
-    private Task OnInput(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString());
+    private Task OnInput(ChangeEventArgs e)
+    {
+        Value = e.Value?.ToString();
+        return ValueChanged.InvokeAsync(Value);
+    }
 
     private Task Bold() => Fmt("*", "*");
     private Task Italic() => Fmt("_", "_");

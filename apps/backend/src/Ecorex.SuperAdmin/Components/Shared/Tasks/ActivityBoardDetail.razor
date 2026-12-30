@@ -1442,7 +1442,7 @@
                         <div class="ab-field">
                             <label>Formula *</label>
                             <input class="ab-input ab-mono @(_fcFormulaError is not null ? "is-invalid" : "")"
-                                   value="@_fcFormula" placeholder="{horas} * {tarifa}" @oninput="OnFormulaInputAsync" />
+                                   @bind:get="@_fcFormula" placeholder="{horas} * {tarifa}" @bind:set="@(Tecla.De(OnFormulaInputAsync))" @bind:event="oninput" />
                             @if (_fcFormulaError is not null)
                             {
                                 <div class="ab-field-error">@_fcFormulaError</div>

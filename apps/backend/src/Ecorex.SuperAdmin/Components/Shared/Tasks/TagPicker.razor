@@ -13,9 +13,9 @@
         @if (Selected.Count < MaxTags)
         {
             <input class="tk-tagpicker-input"
-                   value="@_input"
+                   @bind:get="@_input"
                    placeholder="@(Selected.Count == 0 ? "Escribe y Enter para etiquetar..." : "Agregar...")"
-                   @oninput="@(e => { _input = e.Value?.ToString() ?? ""; _open = _input.Trim().Length > 0; })"
+                   @bind:set="@(Tecla.De(e => { _input = e.Value?.ToString() ?? ""; _open = _input.Trim().Length > 0; }))" @bind:event="oninput"
                    @onkeydown="OnKeyDownAsync"
                    @onfocus="@(() => _open = _input.Trim().Length > 0)" />
         }

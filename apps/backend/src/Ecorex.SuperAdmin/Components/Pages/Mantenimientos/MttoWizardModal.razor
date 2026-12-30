@@ -40,7 +40,7 @@
                 {
                     <h4>&iquest;De qui&eacute;n es el equipo?</h4>
                     <p class="hint">Elige el cliente del Directorio o marca que es un equipo propio de la empresa.</p>
-                    <label class="cd-search" style="width:100%;height:40px;">@MttoSvg.I("search")<input placeholder="Buscar cliente por nombre o NIT..." value="@_q" @oninput="BuscarAsync" /></label>
+                    <label class="cd-search" style="width:100%;height:40px;">@MttoSvg.I("search")<input placeholder="Buscar cliente por nombre o NIT..." @bind:get="@_q" @bind:set="@(Tecla.De(BuscarAsync))" @bind:event="oninput" /></label>
                     <div class="cli-list">
                         <div class="cli @(_cliente is not null && _cliente.Id == Guid.Empty ? "on" : null)" @onclick="ElegirPropio">
                             <span class="lg" style="background:var(--ink);">@MttoFmt.Iniciales(_empresa)</span>

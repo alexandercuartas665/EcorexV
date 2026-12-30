@@ -293,8 +293,8 @@ else
                                                 <div class="tb-tagnew-row">
                                                     <span class="tb-tagnew-swatch" style="background:@_newTagColor"></span>
                                                     <input class="form-control form-control-sm" placeholder="Nueva etiqueta..."
-                                                           value="@_newTagName"
-                                                           @oninput="@(e => _newTagName = e.Value?.ToString() ?? "")"
+                                                           @bind:get="@_newTagName"
+                                                           @bind:set="@(Tecla.De(e => _newTagName = e.Value?.ToString() ?? ""))" @bind:event="oninput"
                                                            @onkeydown="@(e => { if (e.Key == "Enter") { return CreateTagAsync(); } return Task.CompletedTask; })" />
                                                     <button type="button" class="btn btn-sm btn-primary"
                                                             @onclick="CreateTagAsync"

@@ -115,7 +115,7 @@ else
                 }
             </div>
         }
-        <div class="cd-filtros"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar texto, tercero, valor...")" value="@_q" @oninput="e => _q = e.Value?.ToString() ?? string.Empty" /></label>
+        <div class="cd-filtros"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar texto, tercero, valor...")" @bind:get="@_q" @bind:set="@(Tecla.De(e => _q = e.Value?.ToString() ?? string.Empty))" @bind:event="oninput" /></label>
             @foreach (var (n, k) in Lados) { var kk = k; <div class="qf-chip @(_fLado == kk ? "on" : null)"><button class="qf-main" @onclick="() => _fLado = _fLado == kk ? null : kk">@n</button></div> }
         </div>
         <EcxGrid TItem="CbanRenglonDto" Items="Filtrados" Columns="_cols" TableKey="conciliacion-bancaria-renglones" FilterModule="ConciliacionBancariaRenglones" RowKey="r => r.Id" OnRowClick="r => _abierto = r.Id"

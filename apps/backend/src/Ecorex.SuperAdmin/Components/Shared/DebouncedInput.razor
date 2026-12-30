@@ -2,7 +2,8 @@
    (perdida de teclas / salto de cursor) en cajas de busqueda y filtros que redibujan listas en
    cada tecla. Mantiene su propio texto local y solo notifica al padre (ValueChanged) tras DelayMs
    de inactividad, o de inmediato al perder el foco / Enter. NO transforma el texto que escribes,
-   asi que Blazor nunca pisa el valor del DOM mientras tecleas.
+   y usa el enlace @@bind (ver Tecla.cs, ADR-0275): con value + @@oninput Blazor devolvia cada
+   letra y, con la red lenta, pisaba lo que se escribia despues.
 
    Uso: <DebouncedInput @bind-Value="_search" placeholder="Buscar..." class="..." />
    Importante: el padre debe guardar el texto TAL CUAL (sin Trim/Upper en el setter), o el eco del
@@ -10,8 +11,8 @@
 @implements IDisposable
 
 <input @attributes="Extra"
-       value="@_current"
-       @oninput="OnInput"
+       @bind:get="@_current"
+       @bind:set="@(Tecla.De(OnInput))" @bind:event="oninput"
        @onchange="OnChange" />
 
 @code {

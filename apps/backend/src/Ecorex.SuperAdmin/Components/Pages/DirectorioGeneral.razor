@@ -127,7 +127,7 @@
         </div>
         <div class="dg-search">
             <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink-3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-            <input placeholder="Buscar cliente..." value="@_search" @oninput="OnSearch" />
+            <input placeholder="Buscar cliente..." @bind:get="@_search" @bind:set="@(Tecla.De(OnSearch))" @bind:event="oninput" />
         </div>
     </div>
 
@@ -793,8 +793,8 @@
                             <div style="min-width:0" class="dg-fld-full">
                                 <label class="dg-flabel">Formula <span class="dg-req">*</span></label>
                                 <input class="dg-input dg-mono @(_cfgFormulaError is not null ? "dg-input-bad" : "")"
-                                       value="@_cfgFormula" placeholder="ROUND(({valor_base} + {flete}) * 1.19, 2)"
-                                       @oninput="OnFormulaInputAsync" />
+                                       @bind:get="@_cfgFormula" placeholder="ROUND(({valor_base} + {flete}) * 1.19, 2)"
+                                       @bind:set="@(Tecla.De(OnFormulaInputAsync))" @bind:event="oninput" />
                                 @if (_cfgFormulaError is not null)
                                 {
                                     <div class="dg-cfg-err" style="margin-top:6px">@_cfgFormulaError</div>

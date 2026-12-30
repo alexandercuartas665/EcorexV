@@ -79,6 +79,15 @@
 
 <body>
     <Routes />
+    @* Aviso de reconexion (ADR-0275): Blazor usa este elemento por su id; reconexion.js va ANTES que blazor.web.js. *@
+    <div id="components-reconnect-modal" class="ecx-reconexion" role="status" aria-live="polite" data-nosnippet>
+        <div class="ecx-reconexion-caja">
+        <span class="ecx-reconexion-giro" aria-hidden="true"></span>
+        <span class="ecx-reconexion-txt">Reconectando...</span>
+        <button type="button" class="ecx-reconexion-btn">Reintentar</button>
+        </div>
+    </div>
+    <script src="js/reconexion.js?v=1"></script>
     <script src="_framework/blazor.web.js"></script>
     @* bpmn-js UMD (expone window.BpmnJS); el modulo interop ecorex-bpmn.js se importa on-demand. *@
     <script src="lib/bpmnio/bpmn-modeler.js"></script>

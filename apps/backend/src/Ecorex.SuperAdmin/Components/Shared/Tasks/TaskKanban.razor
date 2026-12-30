@@ -17,8 +17,8 @@
 <div class="tb-toolbar tk-toolbar">
     <div class="tb-toolbar-search">
         <svg class="tb-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input type="text" placeholder="Buscar por titulo..." value="@_fText"
-               @oninput="@(e => _fText = e.Value?.ToString() ?? "")"
+        <input type="text" placeholder="Buscar por titulo..." @bind:get="@_fText"
+               @bind:set="@(Tecla.De(e => _fText = e.Value?.ToString() ?? ""))" @bind:event="oninput"
                @onchange="@(async () => await FilterChangedAsync())" />
     </div>
     <div class="tb-toolbar-right">

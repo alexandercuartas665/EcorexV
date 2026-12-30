@@ -47,10 +47,11 @@ builder.Services.AddRazorComponents()
     });
 
 // R2: retiene el circuito desconectado unos minutos para que una reconexion RECUPERE el estado (sin
-// re-renderizar en blanco). Complementa el auto-reconnect del cliente y el timeout de arriba.
+// re-renderizar en blanco). Complementa el auto-reconnect del cliente y el timeout de arriba. Al cerrar la pestana
+// el navegador avisa y el circuito se suelta de una vez: solo esperan las paginas dormidas (ADR-0275).
 builder.Services.Configure<Microsoft.AspNetCore.Components.Server.CircuitOptions>(o =>
 {
-    o.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(5);
+    o.DisconnectedCircuitRetentionPeriod = TimeSpan.FromMinutes(builder.Configuration.GetValue("Circuitos:RetencionMinutos", 30d));
 });
 
 // Motor de Reportes / Ola 2 (ADR-0051): editor+visor Bold Reports (RDL).

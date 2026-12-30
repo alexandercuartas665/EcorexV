@@ -27,7 +27,7 @@
                 </div>
                 @if (Editar is null && Equipos.Count > _eqs.Count)
                 {
-                    <label class="cd-search" style="width:100%;">@MttoSvg.I("search")<input placeholder="@("Agregar equipo: c\u00f3digo, nombre, cliente...")" value="@_q" @oninput="@(ev => _q = ev.Value?.ToString() ?? string.Empty)" /></label>
+                    <label class="cd-search" style="width:100%;">@MttoSvg.I("search")<input placeholder="@("Agregar equipo: c\u00f3digo, nombre, cliente...")" @bind:get="@_q" @bind:set="@(Tecla.De(ev => _q = ev.Value?.ToString() ?? string.Empty))" @bind:event="oninput" /></label>
                     @if (_q.Length > 0)
                     {
                         <div style="border:1px solid var(--line-2);border-radius:10px;margin-top:6px;padding:4px;">

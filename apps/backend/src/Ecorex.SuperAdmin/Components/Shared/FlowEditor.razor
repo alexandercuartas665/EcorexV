@@ -470,8 +470,8 @@ else
                                     var rk = r.Key;
                                     <div style="margin-bottom:8px;">
                                         <label class="fe-label" style="font-weight:600;text-transform:none;">@r.Label</label>
-                                        <textarea class="fe-textarea" value="@RouteHandoffFor(rk)"
-                                                  @oninput="@(e => _routeHandoffs[rk] = e.Value?.ToString() ?? string.Empty)"
+                                        <textarea class="fe-textarea" @bind:get="@RouteHandoffFor(rk)"
+                                                  @bind:set="@(Tecla.De(e => _routeHandoffs[rk] = e.Value?.ToString() ?? string.Empty))" @bind:event="oninput"
                                                   placeholder="Ej: El cliente acepto; agradece y confirma que el equipo procede con el pedido. No crees tareas ni leads."></textarea>
                                     </div>
                                 }

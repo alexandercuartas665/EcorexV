@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.desarrollo: v0.16.551, letras que se pierden y franja amarilla al volver (ADR-0275)
+
+- **Letras**: `value` + `@oninput` hacia que el servidor devolviera cada tecla y, con la red lenta, pisara lo escrito. 55 campos
+  pasan a `@bind:get / @bind:set / @bind:event` con `Tecla.De`, incluidos DebouncedInput, PhoneField y los buscadores compartidos.
+  `CamposDeTextoSinEcoTests` falla si aparece otro. Quedan 5 por fuera a proposito (convierten a numero o guardan al salir).
+- **Franja amarilla**: Blazor la mostraba si fallaba un intento de reconexion y no la quitaba al reconectarse. `js/reconexion.js`:
+  aviso propio, reintentos sin limite, recarga sola si la pagina ya no existe y reenvio de lo escrito durante el corte.
+- La pagina dormida se guarda 30 minutos (antes 5): `Circuitos:RetencionMinutos`. Sin migracion.
+- Probado en local con 150 ms de demora, red a medias, pagina vencida y reinicio del servidor.
+
 ## 2026-12-30 - Marketing: "Sugerir con IA" descarta perfiles de Meta que no encajan (ajuste ADR-0273)
 
 - Prueba en produccion (BITCODE, sin gasto): busqueda, Sugerir con IA y Simular funcionan; la IA traia ruido de Meta

@@ -2,6 +2,34 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 (47) - Precios de Transferencia: el invitado externo no ve Entregables (maqueta) y decisiones del dia
+
+- **Pedido:** pasar por preguntas lo pendiente, aplicar las respuestas y seguir validando el modulo real.
+- **Agentes:** Claude Fable 5.2 (esta sesion, coordina). Solo se toco `docs/precios-transferencias/`.
+- **Hecho en la maqueta:** el invitado externo (C-INV) ya no ve los entregables de la firma: sin opcion en el
+  menu, sin boton en el paso 2 del portal y sin la pestana en el encargo (queda con dos pasos). Los demas roles
+  del cliente los siguen viendo. El caso RL-04 lo comprueba. Recursos con `?v=20270105a`.
+- **Verificado:** auditor de la maqueta sobre los 262 casos, 0 hallazgos; ejecucion de los 262, 0 fallos; en
+  pantalla, invitada sin Entregables y administrador del cliente con sus tres pasos. No se reviso en ancho de
+  celular. El manual sigue en 254 casos (cambian F04, C09, NV-B08, NR09 y RL-04).
+- **Decisiones del usuario (29-dic):**
+  - El modulo no se integra a la rama principal hasta estar completo, incluida la emision de documentos.
+  - El enlace de la tarea al encargo sera fijo; lo construye la sesion del nucleo. Mientras, queda en el
+    historial de la tarea.
+  - La entrega 5 (matriz y formato 1125) arranca en paralelo a la validacion.
+  - El invitado externo no ve Entregables.
+  - Una duda de norma o de forma de trabajo de la firma no detiene: se lleva a opcion configurable con el
+    comportamiento actual por defecto y se anota por validar con la firma.
+  - Autorizado restaurar solo los datos de prueba del modulo en la empresa de demostracion de la base local,
+    mostrando antes que se borra; aun no se ejecuta.
+- **Validacion del modulo real (rama de desarrollo, tercera pasada):** cumplen aplicar la opcion del ano, el
+  enlace de la tarea, la carga de archivos con numero de expediente, version y huella, el rechazo al mover un
+  archivo a otro cliente y el rechazo de un invitado externo sin fecha. Devueltos nueve puntos; el principal,
+  restringir los tipos de archivo que acepta la carga.
+- **Siguiente:** validar la compuerta de arranque completa, el bloqueo de mover la tarjeta a mano, la plantilla
+  de la matriz y los correos; reflejar en la maqueta las opciones nuevas por ano; regenerar el manual.
+- **Pendiente:** capturador del manual por reconstruir; puntos por validar con la firma (nota de 8 puntos).
+
 ## 2026-12-29 (46) - Precios de Transferencia: maqueta al dia con el modulo real (262 casos)
 
 - **Pedido:** con el tronco ocupado, poner la maqueta y el manual al dia con lo decidido mientras se construye

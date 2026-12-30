@@ -3213,7 +3213,7 @@
         'Mi equipo en su portal: ' + (M.F.simB ? 'no' : 's\u00ed') + ' \u00b7 invitaci\u00f3n forzada: ' + (M.F.simC ? 'rechazada' : 'abierta') + ' \u00b7 botones de cargar acuse: ' + btn + ' \u00b7 carga forzada: ' + (b ? 'rechazada y registrada' : 'sin registro') + ' \u00b7 archivos para la firma: ' + (M.F.simD === 0 ? 'sin bot\u00f3n' : 'con bot\u00f3n') + ', petici\u00f3n ' + (M.F.simE ? 'rechazada' : 'abierta')];
     } });
 
-  caso({ id: 'RL-04', g: GR, t: 'La invitada externa diligencia solo la secci\u00f3n que le asignaron', actor: 'c-inv', d: 'Helga, de la casa matriz, fue invitada por el administrador de EMPRESA DEMO para llenar el F6 (grupo e informe maestro).', esperado: 'Ve un solo encargo; los dem\u00e1s formularios aparecen con candado; diligencia y env\u00eda el F6 con la declaraci\u00f3n de veracidad.',
+  caso({ id: 'RL-04', g: GR, t: 'La invitada externa diligencia solo la secci\u00f3n que le asignaron', actor: 'c-inv', d: 'Helga, de la casa matriz, fue invitada por el administrador de EMPRESA DEMO para llenar el F6 (grupo e informe maestro).', esperado: 'Ve un solo encargo; los dem\u00e1s formularios aparecen con candado; no ve los entregables de la firma; diligencia y env\u00eda el F6 con la declaraci\u00f3n de veracidad.',
     pasos: [
       ['Su portal: invitada externa hasta el 14/08/2026, solo el F6 de un encargo', '#rol-nota', null],
       ['El F1 aparece con candado: lo llena otra persona de la empresa', '#tab-portal [data-penc="enc-1"] [data-form="F1"]', null],
@@ -3224,8 +3224,9 @@
     ],
     check: function () {
       var e = M.enc('enc-1'), f = e.forms.F6, b = bitHas('enc-1', 'enviado por Helga Holding');
-      return [f.estado === 'Enviado' && b && !M.puedeSeccion('F1', e) && M.puedeSeccion('F6', e) && M.encVisibles().length === 1,
-        'F6: ' + f.estado + (b ? ' por Helga Holding' : '') + ' \u00b7 puede el F1: ' + (M.puedeSeccion('F1', e) ? 's\u00ed' : 'no') + ' \u00b7 encargos que ve: ' + M.encVisibles().length];
+      var sinEnt = M.cliTabs().every(function (t) { return t[0] !== 'entregables'; }) && M.$('#nav-c-ent').style.display === 'none' && !M.$('#ps-enc-1-2');
+      return [f.estado === 'Enviado' && b && !M.puedeSeccion('F1', e) && M.puedeSeccion('F6', e) && M.encVisibles().length === 1 && sinEnt,
+        'F6: ' + f.estado + (b ? ' por Helga Holding' : '') + ' \u00b7 puede el F1: ' + (M.puedeSeccion('F1', e) ? 's\u00ed' : 'no') + ' \u00b7 encargos que ve: ' + M.encVisibles().length + ' \u00b7 entregables de la firma: ' + (sinEnt ? 'no los ve' : 'los ve')];
     } });
 
   caso({ id: 'RL-05', g: GR, t: 'La invitada no abre archivos de otro encargo de la misma empresa', actor: 'c-inv', d: 'Helga pega la direcci\u00f3n de un archivo del encargo de 2024 de EMPRESA DEMO, al que no fue invitada.', esperado: 'Aunque el archivo es de la misma empresa, su acceso es por encargo: el servidor responde 403 y el intento queda en la bit\u00e1cora de ese encargo.',

@@ -3483,8 +3483,8 @@ window.PORQUE = {
    "6": "Declara la veracidad porque lo que entrega va al informe igual que lo del cliente; queda con su nombre y su fecha."
   },
   "q": "Que alguien de fuera de la empresa (aqu\u00ed, de la casa matriz) entregue la parte que solo ella conoce.",
-  "r": "Rol C-INV del requerimiento: invitado externo, por encargo y por secci\u00f3n, con vencimiento obligatorio (RN-PT-98). RN-PT-97: todo acceso o intento queda auditado.",
-  "s": "El portal le muestra un solo encargo y la secci\u00f3n que le asignaron, deja con candado los dem\u00e1s formularios y le recibe el F6 con la misma declaraci\u00f3n de veracidad que a cualquier usuario del cliente."
+  "r": "Rol C-INV del requerimiento: invitado externo, por encargo y por secci\u00f3n, con vencimiento obligatorio (RN-PT-98). RN-PT-97: todo acceso o intento queda auditado. Criterio confirmado por el usuario: el invitado externo no ve los entregables que publica la firma.",
+  "s": "El portal le muestra un solo encargo y la secci\u00f3n que le asignaron, deja con candado los dem\u00e1s formularios, no le ofrece el men\u00fa ni el paso de Entregables y le recibe el F6 con la misma declaraci\u00f3n de veracidad que a cualquier usuario del cliente."
  },
  "RL-05": {
   "p": {

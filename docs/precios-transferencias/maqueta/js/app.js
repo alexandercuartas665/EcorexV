@@ -34,6 +34,7 @@
     if (M.ME.cara === 'cliente' && t === 'plan') { t = 'ccal'; }
     if (M.ME.cara === 'cliente' && ['portal', 'sim', 'centreg', 'ccal'].indexOf(t) < 0) { t = 'portal'; }
     if (M.ME.cara !== 'cliente' && (t === 'centreg' || t === 'ccal')) { t = 'encargos'; }
+    if (t === 'centreg' && M.sinEntregables()) { t = 'portal'; }
     /* Administrador de plataforma y soporte: solo usuarios y accesos (y el simulador de la maqueta) */
     var plat = M.esPlat && M.esPlat();
     if (plat && t !== 'sim') { t = 'admin'; }
@@ -88,6 +89,7 @@
     M.$('#u-nm').textContent = M.ME.nombre; M.$('#u-rl').textContent = M.ME.rol + ' \u00b7 ' + M.ME.rolTxt; M.$('#top-user').textContent = M.ME.nombre + ' (' + (cli ? 'cliente' : M.ME.rol) + ')';
     M.$('#top-av').textContent = ini; M.$('#top-av').style.background = M.ME.color; M.$('#top-nm').textContent = M.ME.nombre;
     document.documentElement.classList.toggle('cara-cliente', cli);
+    ['#nav-c-ent', '#cm-centreg'].forEach(function (s) { var el = M.$(s); if (el) { el.style.display = M.sinEntregables() ? 'none' : ''; } });
     document.documentElement.classList.toggle('cara-plat', !!(M.esPlat && M.esPlat()));
     if (cli) { M.$('#ptop-firma').textContent = M.TENANTS.firma.nombre; M.$('#ptop-logo').textContent = M.TENANTS.firma.tile; M.$('#ptop-emp').textContent = M.cliente(M.ME.clienteId).nombre; M.$('#ptop-av').textContent = ini; M.$('#ptop-av').style.background = M.ME.color; M.$('#ptop-nm').textContent = M.ME.nombre; }
     M.vp();

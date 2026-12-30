@@ -102,7 +102,7 @@
     var e = M.enc(id); if (!e) { return; }
     if (F.bg) { M.closeModal(F.bg); }
     var cli = M.ME.cara === 'cliente';
-    if (cli && CLI_TABS.map(function (t) { return t[0]; }).indexOf(tab) < 0) { tab = 'formularios'; }
+    if (cli && M.cliTabs().map(function (t) { return t[0]; }).indexOf(tab) < 0) { tab = 'formularios'; }
     F.e = e; F.tab = tab || 'resumen';
     F.bg = M.modal('<div class="fx-wrap"><div class="f-side" id="f-side"></div><div class="f-main"><div class="f-head" id="f-head"></div><div class="f-body" id="f-body"></div></div></div>', 'ficha', function () { F.bg = null; F.e = null; M.refreshAll(); });
     F.bg.classList.toggle('ficha-cli', cli);
@@ -115,6 +115,9 @@
   /* El cliente ve su encargo en 3 pasos, sin el panel interno de la firma */
   var CLI_TABS = [['formularios', 'Entregar informaci\u00f3n', 1], ['entregables', 'Recibir entregables', 2], ['presentacion', 'Confirmar la presentaci\u00f3n', 3]];
   M.CLI_TABS = CLI_TABS;
+  /* El invitado externo (C-INV) solo entrega su parte: no ve lo que la firma publica */
+  M.sinEntregables = function () { return M.ME.rol === 'C-INV'; };
+  M.cliTabs = function () { return CLI_TABS.filter(function (t) { return !(t[0] === 'entregables' && M.sinEntregables()); }); };
   /* Quita los codigos internos (reglas, compuertas) de lo que lee el cliente */
   M.sinCodigos = function (s) { return String(s).replace(/\s*\((?:RN-PT-\d+(?:\s*y\s*RN-PT-\d+)?|KDM-\d+)\)/g, '').replace(/RN-PT-\d+:\s*/g, '').replace(/:\s*RN-PT-\d+/g, '').replace(/\s*\u00b7\s*RN-PT-\d+/g, ''); };
   function renderSide() {
@@ -148,7 +151,7 @@
     var e = F.e, c = M.cliente(e.clienteId);
     var html = '<div class="f-top"><div style="flex:1"><div class="f-title">' + h(M.encTitulo(e)) + '</div><div class="f-meta"><span class="chip">' + I('building') + h(c.nombre) + '</span><span class="chip">' + I('calendar') + (e.correccion ? 'Fecha acordada: ' : 'Presentaci\u00f3n ante la DIAN: ') + M.fd(e.vence) + '</span>' + (M.limCliChip ? M.limCliChip(e) : '') + (M.novPill ? M.novPill(e) : '') + '</div></div>';
     html += '<button class="btn btn-sm" data-act="closeTop">' + I('chevl') + 'Mis encargos</button><button class="modal-x" data-act="closeTop">' + I('x') + '</button></div>';
-    html += '<div class="f-tabs">' + CLI_TABS.map(function (t) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fTab" data-t="' + t[0] + '"><b class="n">' + t[2] + '</b>' + t[1] + '</button>'; }).join('') + '</div>';
+    html += '<div class="f-tabs">' + M.cliTabs().map(function (t, i) { return '<button class="f-tab ' + (F.tab === t[0] ? 'on' : '') + '" data-act="fTab" data-t="' + t[0] + '"><b class="n">' + (i + 1) + '</b>' + t[1] + '</button>'; }).join('') + '</div>';
     M.$('#f-head').innerHTML = html;
   }
   function renderHead() {
@@ -167,6 +170,7 @@
   ACT.closeTop = function () { if (F.bg) { M.closeModal(F.bg); } };
   function renderBody() {
     var fn = { resumen: tResumen, vinculados: tVinc, matriz: tMatriz, formularios: M.tForms, analisis: tAnalisis, documento: M.tDoc, maestro: function (e) { return M.tMaestro(e); }, flujos: tFlujos, sanciones: tSanc, bitacora: tBit, entregables: tEntCli, presentacion: tPresCli }[F.tab];
+    if (M.ME.cara === 'cliente' && F.tab === 'entregables' && M.sinEntregables()) { F.tab = 'formularios'; fn = M.tForms; }
     var html = fn(F.e);
     M.$('#f-body').innerHTML = M.ME.cara === 'cliente' ? M.sinCodigos(html) : html;
   }

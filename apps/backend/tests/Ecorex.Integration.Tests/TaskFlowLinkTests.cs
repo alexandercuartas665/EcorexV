@@ -101,6 +101,38 @@ public abstract class TaskFlowLinkTestsBase
         Assert.Null(links.Origin);
     }
 
+    [Fact]
+    public async Task ModuleLink_IsShownOnlyInItsTaskAndTenant()
+    {
+        var seed = await SeedTenantAsync("Enlace E");
+        var other = await SeedTenantAsync("Enlace F");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var (taskId, otherTaskId, _) = await SeedJumpAsync(ctx, seed, republishTarget: false);
+        ctx.ExternalTaskLinks.Add(new ExternalTaskLink
+        {
+            TenantId = seed.TenantId,
+            Source = "modulo:pt",
+            ExternalKey = "encargo:1",
+            TaskItemId = taskId,
+            MetadataJson = """{"enlace":"/pt-encargos?id=1","titulo":"Encargo PT-001"}"""
+        });
+        // Un registro de otro origen (la maqueta) no es un enlace de modulo.
+        ctx.ExternalTaskLinks.Add(new ExternalTaskLink
+        {
+            TenantId = seed.TenantId,
+            Source = "maqueta-x",
+            ExternalKey = "1",
+            TaskItemId = taskId,
+            MetadataJson = """{"enlace":"/otra"}"""
+        });
+        await ctx.SaveChangesAsync();
+        var links = new TaskFlowLinkService(_fixture.CreateFactory(seed.TenantId));
+
+        Assert.Equal([new TaskModuleLinkDto("/pt-encargos?id=1", "Encargo PT-001")], (await links.GetAsync(taskId, seed.TenantUserId)).Modules);
+        Assert.Empty((await links.GetAsync(otherTaskId, seed.TenantUserId)).Modules);
+        Assert.Empty((await new TaskFlowLinkService(_fixture.CreateFactory(other.TenantId)).GetAsync(taskId, other.TenantUserId)).Modules);
+    }
+
     // ---- Helpers ----
 
     /// <summary>Padre con su flujo terminado en un fin que salta, y la hija creada por el mismo servicio del motor.</summary>

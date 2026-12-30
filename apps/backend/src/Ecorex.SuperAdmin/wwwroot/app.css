@@ -1739,8 +1739,9 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .tk-flowlink.noaccess { border-style: dashed; border-color: var(--line-2); cursor: default; }
 .tk-flowlink.noaccess:hover { background: var(--surface); }
 .tk-flowlink-row { width: 100%; box-shadow: none; }
-.tk-flowlink-head { margin-left: 8px; border: 0; }
+.tk-flowlink-head { margin-left: 8px; border: 0; background: var(--surface-2); color: var(--ink); }
 button.tk-flowlink-head { cursor: pointer; }
+a.tk-flowlink, a.tk-flowlink-head { text-decoration: none; }
 .tk-flowlink-head .sub { margin-left: 5px; font-weight: 500; opacity: .8; }
 .tk-flowlink-head .go { margin-left: 5px; }
 .tk-flow-node-body { width: 100%; min-width: 0; display: flex; flex-direction: column; gap: 6px; }

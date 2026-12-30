@@ -7,6 +7,15 @@
 - Une `feat/conciliacion-bancaria` (0a84a6b1). **Lleva tres migraciones duales** (AddConciliacionBancaria, CbanCuentasDeAsiento,
   CbanTareas). Precios de Transferencia queda por fuera hasta que este completo.
 - El menu nuevo llega a todas las empresas, menos las que lo excluyan con la clave `menu.secciones_excluidas`.
+- Los 65 casos del manual repetidos sobre la union: iguales a la corrida anterior. Quedan pendientes la prueba del usuario y la
+  validacion de las cuentas por un contador (las de fabrica son ejemplos); el usuario decidio hacerlas despues.
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.548, enlace fijo de la tarea a su modulo y ajustes del portal externo (ADR-0176, ADR-0270)
+
+- El detalle de la tarea muestra siempre el enlace a la pantalla del modulo que la creo, junto al numero y en Detalle. El modulo lo
+  entrega como `ExternalTaskLink` con Source "modulo:{nombre}" y MetadataJson {"enlace","titulo"}; solo rutas internas. Sin migracion.
+- Portal externo: el aviso de error queda oculto hasta que haya un error, y el encabezado usa la razon social (o el nombre).
+- Titulos de las pantallas pt-* en la ruta superior. Falta ver el portal externo en pantalla con un portal registrado.
 
 ## 2026-12-29 - ECOREX.conciliacion: los 65 casos de la maqueta otra vez en el modulo real (ADR-0263)
 

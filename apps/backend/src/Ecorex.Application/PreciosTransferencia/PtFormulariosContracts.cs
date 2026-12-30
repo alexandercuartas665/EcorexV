@@ -121,8 +121,8 @@ public interface IPtFormulariosService
     Task<PtResult> InvitarAsync(Guid encargoId, PtInvitar datos, CancellationToken ct = default);
     Task<PtResult> RenovarAccesoAsync(Guid accesoId, DateOnly? hasta, CancellationToken ct = default);
     /// <summary>Retira a un administrador del cliente. Nunca al ultimo.</summary>
-    Task<PtResult> RevocarAdministradorAsync(Guid encargoId, Guid accesoId, CancellationToken ct = default);
-    Task<PtResult> TransferirAdministradorAsync(Guid encargoId, Guid deId, Guid aId, CancellationToken ct = default);
+    Task<PtResult> RevocarAdministradorAsync(Guid encargoId, Guid accesoId, string? motivo, CancellationToken ct = default);
+    Task<PtResult> TransferirAdministradorAsync(Guid encargoId, Guid deId, Guid aId, string? motivo, CancellationToken ct = default);
 
     // Cliente
     Task<PtGuardado> GuardarAsync(Guid encargoId, PtForm k, long version, string campo, JsonNode? valor, CancellationToken ct = default);

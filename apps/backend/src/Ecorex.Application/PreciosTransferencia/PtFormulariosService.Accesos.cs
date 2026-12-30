@@ -13,6 +13,7 @@ namespace Ecorex.Application.PreciosTransferencia;
 public sealed partial class PtFormulariosService
 {
     private const string SoloAdministrador = "Solo el administrador de la empresa invita a su equipo";
+    private const string FaltaMotivo = "Escriba el motivo: queda en la bit\u00e1cora";
     private const string FechaExterno = "Un invitado externo necesita fecha de vencimiento del acceso";
 
     public async Task<IReadOnlyList<PtAccesoDto>> AccesosAsync(Guid encargoId, CancellationToken ct = default)
@@ -128,7 +129,7 @@ public sealed partial class PtFormulariosService
         return await GuardarCambiosAsync(ct) is null ? PtResult.Bien(texto) : PtResult.Mal("Otra persona cambi\u00f3 el encargo al mismo tiempo: vuelva a intentarlo");
     }
 
-    public async Task<PtResult> RevocarAdministradorAsync(Guid encargoId, Guid accesoId, CancellationToken ct = default)
+    public async Task<PtResult> RevocarAdministradorAsync(Guid encargoId, Guid accesoId, string? motivo, CancellationToken ct = default)
     {
         var (error, q, encargos, accesos) = await AdministradoresAsync(encargoId, ct);
         if (error is not null) { return PtResult.Mal(error); }
@@ -141,11 +142,12 @@ public sealed partial class PtFormulariosService
             await GuardarCambiosAsync(ct);
             return PtResult.Mal("No se revoca: el cliente quedar\u00eda sin administrador. Transfiera primero el rol");
         }
+        if (Clip(motivo, 500) is not string m) { return PtResult.Mal(FaltaMotivo); }
         a.Activo = false;
-        return await CerrarAdministradorAsync(q!, encargos, $"Acceso de {NombreDe(a)} (administrador del cliente) revocado; lo que envi\u00f3 queda a su nombre", ct);
+        return await CerrarAdministradorAsync(q!, encargos, $"Acceso de {NombreDe(a)} (administrador del cliente) revocado; lo que envi\u00f3 queda a su nombre. Motivo: {m}", ct);
     }
 
-    public async Task<PtResult> TransferirAdministradorAsync(Guid encargoId, Guid deId, Guid aId, CancellationToken ct = default)
+    public async Task<PtResult> TransferirAdministradorAsync(Guid encargoId, Guid deId, Guid aId, string? motivo, CancellationToken ct = default)
     {
         var (error, q, encargos, accesos) = await AdministradoresAsync(encargoId, ct);
         if (error is not null) { return PtResult.Mal(error); }
@@ -155,8 +157,9 @@ public sealed partial class PtFormulariosService
         {
             return PtResult.Mal("El rol pasa a una persona de la empresa con acceso vigente; un invitado externo no puede tenerlo");
         }
+        if (Clip(motivo, 500) is not string m) { return PtResult.Mal(FaltaMotivo); }
         (a.Rol, a.VenceEl, de.Activo) = (PtAccesoRol.Administrador, null, false);
         return await CerrarAdministradorAsync(q!, encargos,
-            $"Rol de administrador del cliente transferido de {NombreDe(de)} a {NombreDe(a)}; {NombreDe(de)} pierde el acceso; sus invitaciones siguen vigentes y lo que envi\u00f3 queda a su nombre", ct);
+            $"Rol de administrador del cliente transferido de {NombreDe(de)} a {NombreDe(a)}; {NombreDe(de)} pierde el acceso; sus invitaciones siguen vigentes y lo que envi\u00f3 queda a su nombre. Motivo: {m}", ct);
     }
 }

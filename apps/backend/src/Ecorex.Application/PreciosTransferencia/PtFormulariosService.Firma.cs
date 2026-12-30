@@ -304,7 +304,7 @@ public sealed partial class PtFormulariosService
         Decidir(e, ins, q, PtCompuertaAccion.Aprobada, texto.Length == 0 ? null : "Aprobada" + texto);
         if (e.Estado < PtEncargoEstado.ArranqueAprobado) { e.Estado = PtEncargoEstado.ArranqueAprobado; }
         PtRecalculo.Anotar(db, e, q.Yo, reloj.Ahora(), $"Compuerta C-ARR aprobada{texto}: arranque aprobado");
-        return await CerrarConFlujosAsync(e, q, "C-ARR aprobada: el encargo pasa a An\u00e1lisis", null, ct);
+        return await CerrarConFlujosAsync(e, q, "C-ARR aprobada: el encargo queda en Arranque aprobado", null, ct);
     }
 
     public async Task<PtResult> RevertirArrAsync(Guid encargoId, long version, string? motivo, CancellationToken ct = default)

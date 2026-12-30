@@ -25,8 +25,7 @@
 
 @if (_confirma is { } c)
 {
-    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@c.Titulo" style="width:min(480px,100%)"><div class="pt-mh"><h3>@c.Titulo</h3><button class="pt-x" title="Cerrar" @onclick="() => _confirma = null">&times;</button></div><div class="pt-mb"><p style="margin:0">@c.Texto</p></div>
-        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _confirma = null">Cancelar</button><button class="btn btn-sm btn-primary" id="adm-ok" disabled="@_busy" @onclick="ConfirmarAsync">@c.Boton</button></div></div></div>
+    <PtMotivo Titulo="@c.Titulo" Texto="@c.Texto" Boton="@c.Boton" Ocupado="_busy" Error="@_error" Si="ConfirmarAsync" No="() => _confirma = null" />
 }
 @if (_renueva is { } rn)
 {
@@ -62,7 +61,7 @@
     [Parameter] public EventCallback Cambio { get; set; }
 
     private IReadOnlyList<PtAccesoDto>? _xs;
-    private (string Titulo, string Texto, string Boton, Func<IPtFormulariosService, Task<PtResult>> Accion)? _confirma;
+    private (string Titulo, string Texto, string Boton, Func<IPtFormulariosService, string?, Task<PtResult>> Accion)? _confirma;
     private PtAccesoDto? _renueva;
     private DateOnly? _hasta;
     private string? _aviso, _error, _nombre, _correo;
@@ -94,16 +93,31 @@
         if (await Hacer(s => s.RenovarAccesoAsync(_renueva!.Id, _hasta))) { _renueva = null; }
     }
 
-    private void PedirRevocar(PtAccesoDto a) => _confirma = ($"Revocar a {a.Nombre}", $"{a.Nombre} deja de entrar a los datos de su empresa. Lo que envi\u00f3 queda a su nombre.",
-        "Revocar", s => s.RevocarAdministradorAsync(Id, a.Id));
+    private async Task PedirRevocar(PtAccesoDto a)
+    {
+        (_error, _aviso) = (null, null);
+        if (!Admins.Any(x => x.Id != a.Id && !x.Vencido))
+        {
+            // Es el unico: el servidor lo rechaza y deja el intento en la bitacora, sin pedir confirmacion.
+            if (!await Hacer(s => s.RevocarAdministradorAsync(Id, a.Id, null))) { (_aviso, _ok) = (_error, false); }
+            await Cambio.InvokeAsync();
+            return;
+        }
+        _confirma = ($"Revocar a {a.Nombre}", $"{a.Nombre} deja de entrar a los datos de su empresa. Lo que envi\u00f3 queda a su nombre.",
+            "Revocar", (s, m) => s.RevocarAdministradorAsync(Id, a.Id, m));
+    }
 
-    private void PedirTransferir(PtAccesoDto a, PtAccesoDto b) => _confirma = ($"Transferir el rol de {a.Nombre} a {b.Nombre}",
-        $"{b.Nombre} pasa a ser administrador del cliente en todos sus encargos y {a.Nombre} pierde el acceso. Las invitaciones hechas siguen vigentes.", "Transferir", s => s.TransferirAdministradorAsync(Id, a.Id, b.Id));
+    private void PedirTransferir(PtAccesoDto a, PtAccesoDto b)
+    {
+        (_error, _aviso) = (null, null);
+        _confirma = ($"Transferir el rol de {a.Nombre} a {b.Nombre}",
+        $"{b.Nombre} pasa a ser administrador del cliente en todos sus encargos y {a.Nombre} pierde el acceso. Las invitaciones hechas siguen vigentes.", "Transferir", (s, m) => s.TransferirAdministradorAsync(Id, a.Id, b.Id, m));
+    }
 
-    private async Task ConfirmarAsync()
+    private async Task ConfirmarAsync(string motivo)
     {
         if (_confirma is not { } c) { return; }
-        if (!await Hacer(c.Accion)) { (_aviso, _ok) = (_error, false); }
+        if (!await Hacer(s => c.Accion(s, motivo))) { (_aviso, _ok) = (_error, false); }
         _confirma = null;
         await Cambio.InvokeAsync(); // tambien si no se pudo: el intento queda en la bitacora
     }

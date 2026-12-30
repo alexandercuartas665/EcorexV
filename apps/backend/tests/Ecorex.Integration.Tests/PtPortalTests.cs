@@ -155,14 +155,16 @@ public sealed partial class PtEncargosTests_Postgres
         var xs = await e.Form(e.Gerente, s => s.AccesosAsync(id));
         Guid Id(string n) => xs.Single(a => a.Nombre == n).Id;
 
-        Assert.Contains("gerente o el socio", (await e.Form(e.Diego, s => s.RevocarAdministradorAsync(id, Id("Mario")))).Mensaje);
-        Assert.False((await e.Form(mario, s => s.TransferirAdministradorAsync(id, Id("Mario"), Id("Paula")))).Ok);
-        Assert.Contains("quedar\u00eda sin administrador", (await e.Form(e.Gerente, s => s.RevocarAdministradorAsync(id, Id("Mario")))).Mensaje);
+        Assert.Contains("gerente o el socio", (await e.Form(e.Diego, s => s.RevocarAdministradorAsync(id, Id("Mario"), "x"))).Mensaje);
+        Assert.False((await e.Form(mario, s => s.TransferirAdministradorAsync(id, Id("Mario"), Id("Paula"), "x"))).Ok);
+        Assert.Contains("quedar\u00eda sin administrador", (await e.Form(e.Gerente, s => s.RevocarAdministradorAsync(id, Id("Mario"), null))).Mensaje);
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.StartsWith("Intento bloqueado", StringComparison.Ordinal) && b.Texto.Contains("\u00fanico administrador"));
-        Assert.Contains("externo no puede", (await e.Form(e.Gerente, s => s.TransferirAdministradorAsync(id, Id("Mario"), Id("Helga")))).Mensaje);
+        Assert.Contains("externo no puede", (await e.Form(e.Gerente, s => s.TransferirAdministradorAsync(id, Id("Mario"), Id("Helga"), "x"))).Mensaje);
 
-        var r = await e.Form(e.Gerente, s => s.TransferirAdministradorAsync(id, Id("Mario"), Id("Paula")));
+        Assert.Contains("motivo", (await e.Form(e.Gerente, s => s.TransferirAdministradorAsync(id, Id("Mario"), Id("Paula"), " "))).Mensaje);
+        var r = await e.Form(e.Gerente, s => s.TransferirAdministradorAsync(id, Id("Mario"), Id("Paula"), "Mario se retira"));
         Assert.True(r.Ok, r.Mensaje);
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.EndsWith("Motivo: Mario se retira", StringComparison.Ordinal));
         Assert.Empty((await e.Form(mario, s => s.PortalAsync())).Encargos);
         Assert.NotNull(await e.Form(paula, s => s.AbrirAsync(id, PtForm.F1)));
         xs = await e.Form(paula, s => s.AccesosAsync(id));

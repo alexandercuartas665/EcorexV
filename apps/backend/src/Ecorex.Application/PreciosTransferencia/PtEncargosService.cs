@@ -2,6 +2,7 @@ using System.Globalization;
 using Ecorex.Application.Common;
 using Ecorex.Application.Directorio;
 using Ecorex.Domain.Common;
+using Ecorex.Application.Storage;
 using Ecorex.Domain.Entities;
 using Ecorex.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
@@ -12,7 +13,7 @@ namespace Ecorex.Application.PreciosTransferencia;
 /// Clientes y encargos de la firma (ADR-0266): alta con el asistente, sujecion, vinculados, matriz de operaciones, alcance
 /// contratado y bitacora. Reglas RN-PT-01, 10 a 18 y 30 a 32. Tenant-scoped por el filtro global.
 /// </summary>
-public interface IPtEncargosService
+public partial interface IPtEncargosService
 {
     Task<PtYoDto> YoAsync(CancellationToken ct = default);
     DateOnly Hoy();
@@ -42,7 +43,7 @@ public interface IPtEncargosService
     Task<PtResult> AplicarOpcionAsync(Guid id, long version, string? motivo, CancellationToken ct = default);
 
     Task<PtResult> AgregarVinculadoAsync(Guid id, long version, CancellationToken ct = default);
-    /// <summary>campo: nombre, pais, tipo, taxId o ciudad.</summary>
+    /// <summary>campo: nombre, pais, tipo, taxId, ciudad, persona, apellido1, apellido2, nombre1 o nombre2.</summary>
     Task<PtResult> GuardarVinculadoAsync(Guid id, long version, Guid vinculadoId, string campo, string? valor, CancellationToken ct = default);
     Task<PtResult> QuitarVinculadoAsync(Guid id, long version, Guid vinculadoId, CancellationToken ct = default);
     /// <summary>Une dos vinculados con el mismo Tax ID: las operaciones pasan al que queda y el otro se conserva borrado.</summary>
@@ -50,7 +51,7 @@ public interface IPtEncargosService
     Task<PtResult> AgregarDireccionAsync(Guid id, long version, Guid vinculadoId, string? direccion, string? fuente, CancellationToken ct = default);
 
     Task<PtResult> AgregarOperacionAsync(Guid id, long version, CancellationToken ct = default);
-    /// <summary>campo: tipo, vinculado, monto, principal, tasa, metodo, pli o deducible.</summary>
+    /// <summary>campo: tipo, vinculado, monto, principal, saldo, tasa, metodo, pli, deducible o naturaleza.</summary>
     Task<PtResult> GuardarOperacionAsync(Guid id, long version, Guid operacionId, string campo, string? valor, CancellationToken ct = default);
     Task<PtResult> QuitarOperacionAsync(Guid id, long version, Guid operacionId, CancellationToken ct = default);
 
@@ -77,7 +78,8 @@ public interface IPtEncargosService
     Task<PtCrearResult> CopiarAsync(Guid id, int anioGravable, CancellationToken ct = default);
 }
 
-public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantContext tenant, IPtParametrosService parametros, ITerceroService terceros, IPtReloj reloj, IPtDisparador disparador)
+public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantContext tenant, IPtParametrosService parametros, ITerceroService terceros, IPtReloj reloj, IPtDisparador disparador,
+    IFileStorageService archivos)
     : IPtEncargosService
 {
     private const string Recargar = "Otra persona modific\u00f3 este encargo. Se recarg\u00f3 la ficha: revise y repita el cambio.";
@@ -161,6 +163,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         var limites = await db.PtEncargoLimites.AsNoTracking().Where(x => x.EncargoId == id).OrderByDescending(x => x.Fecha).ToListAsync(ct);
         var avisos = await db.PtEncargoAvisos.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
         var formularios = await db.PtFormularios.AsNoTracking().Where(x => x.EncargoId == id && (x.Clave == PtForm.F1 || x.Clave == PtForm.MAT)).ToListAsync(ct);
+        var hoja = await db.PtEncargoCifras.AsNoTracking().Where(x => x.EncargoId == id).ToListAsync(ct);
         var cerradas = await CerradasAsync(progs.Select(p => p.TaskItemId), ct);
         var pasos = await PasosAsync(progs, ct);
         var personas = (await parametros.MiembrosAsync(ct)).ToDictionary(m => m.TenantUserId, m => m.Nombre);
@@ -174,8 +177,17 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             hoy.Tipos,
             e.Vinculados.Select(v => new PtVinculadoDto(v.Id, v.Nombre, v.Pais, v.TipoVinculacion, v.TaxId, v.Ciudad, reglas.EsJnc(v.Pais),
                 dirs[v.Id].Select(d => new PtDireccionDto(d.Direccion, d.Fuente)).Prepend(new PtDireccionDto(DireccionFicha(v), "Ficha del vinculado")).ToList(),
-                ClaveTaxId(v.TaxId) is string k ? e.Vinculados.TakeWhile(x => x.Id != v.Id).FirstOrDefault(x => ClaveTaxId(x.TaxId) == k)?.Id : null)).ToList(),
-            e.Operaciones.Select(o => new PtOperacionDto(o.Id, o.Tipo, o.VinculadoId, o.Monto, o.Principal, o.Tasa, o.Metodo, o.Pli, o.Deducible)).ToList(),
+                ClaveTaxId(v.TaxId) is string k ? e.Vinculados.TakeWhile(x => x.Id != v.Id).FirstOrDefault(x => ClaveTaxId(x.TaxId) == k)?.Id : null)
+            {
+                SinIdMotivo = Pt1125.DeclaradoSinId(v) ? v.SinIdMotivo : null,
+                SinIdNumero = v.SinIdNumero,
+                Persona = v.Persona ?? PtPersona.Juridica,
+                PrimerApellido = v.PrimerApellido,
+                SegundoApellido = v.SegundoApellido,
+                PrimerNombre = v.PrimerNombre,
+                OtrosNombres = v.OtrosNombres,
+            }).ToList(),
+            e.Operaciones.Select(o => new PtOperacionDto(o.Id, o.Tipo, o.VinculadoId, o.Monto, o.Principal, o.Tasa, o.Metodo, o.Pli, o.Deducible) { Saldo = o.Saldo, Naturaleza = o.Naturaleza }).ToList(),
             progs.Where(p => obligaciones.Any(o => o.Obligacion == p.Obligacion && o.Aplica)).OrderBy(p => p.Obligacion)
                 .Select(p => ToDto(p, obligaciones.First(o => o.Obligacion == p.Obligacion).Vence, e.Estado, Nombre(p.ResponsableId), cerradas, p.TaskItemId is Guid t ? pasos[t].ToList() : [])).ToList(),
             [
@@ -190,7 +202,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             ActivadoPor = e.ActivadoPor,
             Limites = limites.Select(l => new PtLimiteDto(l.Anterior, l.Nueva, l.Motivo, l.UserNombre, l.Fecha)).ToList(),
             Avisos = Avisos(avisos, obligaciones, reglas, reloj.Hoy()),
-            Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, PtMatrizReglas.Cruce(formularios), delCliente: false, reglas.Control(e)),
+            Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, PtMatrizReglas.Cruce(formularios, hoja), delCliente: false, reglas.Control(e)),
             FaltaFirme = new[] { PtForm.F1, PtForm.MAT }.Where(k => !formularios.Any(x => x.Clave == k && x.Estado == PtFormEstado.Aceptado)).ToList(),
             Criterio = reglas.TopesDe(e).Criterio,
             OpcionPorAplicar = reglas.Aprobado ? PtRecalculo.OpcionPorAplicar(e, reglas) : [],
@@ -374,8 +386,11 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
 
     // ============================================== Cifras, alcance y equipo ==============================================
 
-    public Task<PtResult> GuardarCifraAsync(Guid id, long version, string campo, string? valor, CancellationToken ct = default)
-        => EditarAsync(id, version, Gestion, "Solo el gerente o el socio cambian las cifras y el grupo", true, (e, _) =>
+    public async Task<PtResult> GuardarCifraAsync(Guid id, long version, string campo, string? valor, CancellationToken ct = default)
+    {
+        PtCifra? clave = campo switch { "patrimonio" => PtCifra.Patrimonio, "ingresos" => PtCifra.Ingresos, _ => null };
+        var fila = clave is null ? null : await db.PtEncargoCifras.FirstOrDefaultAsync(x => x.EncargoId == id && x.Clave == clave, ct);
+        return await EditarAsync(id, version, Gestion, "Solo el gerente o el socio cambian las cifras y el grupo", true, (e, _) =>
         {
             switch (campo)
             {
@@ -408,9 +423,10 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             if (nombre.Length == 0) { return Cambio.Mal("Campo desconocido."); }
             if (n == 0 && campo != "consolidados") { return Cambio.Mal($"{nombre}: debe ser mayor que cero"); }
             if (n == antes) { return Cambio.Nada; }
-            if (campo == "patrimonio") { e.Patrimonio = n; } else if (campo == "ingresos") { e.Ingresos = n; } else { e.IngresosConsolidados = n; }
+            if (clave is PtCifra k) { fila = PtPaquetes.PonerCifra(db, e, fila, k, n, FuenteFirma, null); } else { e.IngresosConsolidados = n; }
             return Cambio.Con($"{nombre}: {Pesos(antes)} -> {Pesos(n)}");
-        }, ct);
+        }, ct, alGuardar: (_, yo) => { if (clave is not null && fila is not null) { Firmar(fila, yo); } });
+    }
 
     public Task<PtResult> CambiarAlcanceAsync(Guid id, long version, PtObligacion obligacion, bool contratada, CancellationToken ct = default)
         => EditarAsync(id, version, Gestion, "Solo el gerente o el socio cambian el alcance contratado", true, (e, _) =>
@@ -477,7 +493,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         {
             var v = e.Vinculados.FirstOrDefault(x => x.Id == vinculadoId);
             if (v is null) { return Cambio.Mal("Vinculado no encontrado."); }
-            var s = Clip(valor, campo switch { "nombre" => 200, "taxId" => 60, _ => 120 });
+            var s = Clip(valor, campo switch { "nombre" => 200, "taxId" or "apellido1" or "apellido2" or "nombre1" or "nombre2" => 60, _ => 120 });
             string? antes;
             switch (campo)
             {
@@ -494,20 +510,36 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                     if (!int.TryParse(s, out var t) || !PtEncargoTextos.Vinculaciones.TryGetValue(t, out var nombre)) { return Cambio.Mal("Tipo de vinculaci\u00f3n desconocido"); }
                     if (v.TipoVinculacion == t) { return Cambio.Nada; }
                     v.TipoVinculacion = t;
+                    if (t == 6) { QuitarSinId(v); } // una entidad de zona franca siempre tiene NIT
                     return Cambio.Con($"Vinculado {v.Nombre}: tipo = {t} {nombre}");
                 case "taxId":
                     if (v.TaxId == s) { return Cambio.Nada; }
                     // Una entidad de zona franca se identifica con NIT colombiano: si trae DV, debe ser el correcto.
                     if (s is not null && v.TipoVinculacion == 6 && DvErrado(s) is string mal) { return Cambio.Mal(mal); }
                     v.TaxId = s;
+                    if (s is not null) { QuitarSinId(v); }
                     return Cambio.Con($"Vinculado {v.Nombre}: Tax ID = {s ?? "sin dato"}");
                 case "ciudad":
                     if (v.Ciudad == s) { return Cambio.Nada; }
                     v.Ciudad = s;
                     return Cambio.Con($"Vinculado {v.Nombre}: ciudad = {s ?? "sin dato"}");
+                case "persona":
+                    var natural = s == "2";
+                    if (natural == (v.Persona == PtPersona.Natural)) { return Cambio.Nada; }
+                    v.Persona = natural ? PtPersona.Natural : PtPersona.Juridica;
+                    if (!natural) { (v.PrimerApellido, v.SegundoApellido, v.PrimerNombre, v.OtrosNombres) = (null, null, null, null); }
+                    return Cambio.Con($"Vinculado {v.Nombre}: persona {(natural ? "natural" : "jur\u00eddica")}");
+                case "apellido1" or "apellido2" or "nombre1" or "nombre2":
+                    if (v.Persona != PtPersona.Natural) { return Cambio.Mal("Los apellidos y nombres son de las personas naturales"); }
+                    antes = campo switch { "apellido1" => v.PrimerApellido, "apellido2" => v.SegundoApellido, "nombre1" => v.PrimerNombre, _ => v.OtrosNombres };
+                    if (antes == s) { return Cambio.Nada; }
+                    switch (campo) { case "apellido1": v.PrimerApellido = s; break; case "apellido2": v.SegundoApellido = s; break; case "nombre1": v.PrimerNombre = s; break; default: v.OtrosNombres = s; break; }
+                    return Cambio.Con($"Vinculado {v.Nombre}: {campo switch { "apellido1" => "primer apellido", "apellido2" => "segundo apellido", "nombre1" => "primer nombre", _ => "otros nombres" }} = {s ?? "sin dato"}");
                 default: return Cambio.Mal("Campo desconocido.");
             }
         }, ct);
+
+    private static void QuitarSinId(PtEncargoVinculado v) => (v.SinIdMotivo, v.SinIdPor, v.SinIdEn, v.SinIdNumero) = (null, null, null, null);
 
     public Task<PtResult> QuitarVinculadoAsync(Guid id, long version, Guid vinculadoId, CancellationToken ct = default)
         => CapturaAsync(id, version, (e, _) =>
@@ -569,7 +601,8 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                     if (PtSujecion.Tipo(s) is not { } nuevo) { return Cambio.Mal("Tipo de operaci\u00f3n desconocido"); }
                     if (nuevo == tipo) { return Cambio.Nada; }
                     o.Tipo = nuevo.Codigo;
-                    if (!nuevo.EsPrestamo) { o.Principal = null; o.Tasa = null; }
+                    if (!nuevo.EsPrestamo) { o.Principal = null; o.Saldo = null; o.Tasa = null; }
+                    if (nuevo.Naturaleza == PtNaturaleza.NoReflejada) { o.Metodo = null; o.Pli = null; } else { o.Naturaleza = null; } // R1125-01 y 02
                     if (nuevo.Naturaleza != PtNaturaleza.Egreso) { o.Deducible = null; }
                     return Cambio.Con($"Matriz: tipo {tipo.Codigo} -> {PtEncargoTextos.Tipo(nuevo.Codigo)}");
                 case "vinculado":
@@ -589,6 +622,19 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                     if (o.Principal == principal) { return Cambio.Nada; }
                     o.Principal = principal;
                     return Cambio.Con(fila + $"principal = {(principal is decimal pr ? Pesos(pr) : "sin dato")}");
+                case "saldo":
+                    if (!tipo.EsPrestamo) { return Cambio.Mal("El saldo solo aplica a pr\u00e9stamos (tipos 13 y 42)"); }
+                    decimal? saldo = null; // cero es un saldo valido: el prestamo se pago en el ano
+                    if (s is not null) { if (!TryPesos(s, out var sa)) { return Cambio.Mal("Escriba el saldo en pesos, sin decimales; si se pag\u00f3 todo, 0"); } saldo = sa; }
+                    if (o.Saldo == saldo) { return Cambio.Nada; }
+                    o.Saldo = saldo;
+                    return Cambio.Con(fila + $"saldo a 31 de diciembre = {(saldo is decimal sd ? Pesos(sd) : "sin dato")}");
+                case "naturaleza":
+                    if (tipo.Naturaleza != PtNaturaleza.NoReflejada) { return Cambio.Mal("La casilla 64 solo aplica a los tipos 61 a 63"); }
+                    int? nat = s switch { "1" => 1, "2" => 2, _ => null };
+                    if (o.Naturaleza == nat) { return Cambio.Nada; }
+                    o.Naturaleza = nat;
+                    return Cambio.Con(fila + $"naturaleza = {nat switch { 1 => "cr\u00e9dito", 2 => "d\u00e9bito", _ => "sin dato" }}");
                 case "tasa":
                     if (!tipo.EsPrestamo) { return Cambio.Mal("La tasa solo aplica a pr\u00e9stamos (tipos 13 y 42)"); }
                     decimal? tasa = null;
@@ -611,7 +657,9 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                     bool? ded = s switch { "SI" => true, "NO" => false, _ => null };
                     if (o.Deducible == ded) { return Cambio.Nada; }
                     o.Deducible = ded;
-                    return Cambio.Con(fila + $"costo o deducci\u00f3n = {(ded is bool b ? (b ? "s\u00ed" : "no") : "sin dato")}");
+                    var sobra = ded == false && (o.Metodo is not null || o.Pli is not null); // R1125-04: sin casillas 67 a 86
+                    if (sobra) { o.Metodo = null; o.Pli = null; }
+                    return Cambio.Con(fila + $"costo o deducci\u00f3n = {(ded is bool b ? (b ? "s\u00ed" : "no") : "sin dato")}" + (sobra ? "; se retiran el m\u00e9todo y el indicador" : ""));
                 default: return Cambio.Mal("Campo desconocido.");
             }
         }, ct);
@@ -634,8 +682,8 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         public static Cambio Con(string texto) => new(null, texto);
     }
 
-    private Task<PtResult> CapturaAsync(Guid id, long version, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, bool calcula = true)
-        => EditarAsync(id, version, Captura, "Solo el documentador o el gerente cambian los vinculados y la matriz", calcula, aplicar, ct);
+    private Task<PtResult> CapturaAsync(Guid id, long version, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, bool calcula = true, Action<PtEncargo, PtYoDto>? alGuardar = null)
+        => EditarAsync(id, version, Captura, "Solo el documentador o el gerente cambian los vinculados y la matriz", calcula, aplicar, ct, alGuardar);
 
     private async Task<PtResult> EditarAsync(Guid id, long version, PtRol[] roles, string quien, bool calcula, Func<PtEncargo, PtReglas, Cambio> aplicar, CancellationToken ct, Action<PtEncargo, PtYoDto>? alGuardar = null)
     {
@@ -648,13 +696,21 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         var reglas = (await ReglasAsync(ct)).FirstOrDefault(r => r.AnioGravable == e.AnioGravable);
         if (reglas is null || (calcula && !reglas.Aprobado)) { return PtResult.Mal(SinAprobar(e.AnioGravable)); }
 
+        var antes = e.MatrizConfirmadaEn is null ? null : Pt1125.Huella(Pt1125.Registros(e, null, reglas.CodigosPais));
         var c = aplicar(e, reglas);
         if (c.Error is not null) { return PtResult.Mal(c.Error); }
         if (c.Texto is null) { return PtResult.Bien("Sin cambios"); }
+        Pt1125.Numerar(e);
         alGuardar?.Invoke(e, yo);
         var ahora = reloj.Ahora();
         PtRecalculo.Anotar(db, e, yo, ahora, c.Texto);
-        var avisos = calcula ? PtRecalculo.Aplicar(db, e, e.Cliente!.Nit, reglas, ahora) : [];
+        var avisos = calcula ? PtRecalculo.Aplicar(db, e, e.Cliente!.Nit, reglas, ahora).ToList() : [];
+        if (antes is not null && antes != Pt1125.Huella(Pt1125.Registros(e, null, reglas.CodigosPais)))
+        {
+            (e.MatrizConfirmadaEn, e.MatrizConfirmadaPor) = (null, null);
+            avisos.Add("La matriz queda otra vez sin confirmar");
+        }
+        if (await PtPaquetes.RevisarAsync(db, e, reglas, ahora, c.Texto, ct) is string viejo) { avisos.Add(viejo); }
         foreach (var a in avisos) { PtRecalculo.Anotar(db, e, yo, ahora, a); }
         if (calcula) { await PtTareas.SeguirVencimientosAsync(db, [e], ct); }
         try

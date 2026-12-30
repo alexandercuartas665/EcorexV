@@ -30,7 +30,7 @@ public sealed partial class PtFormulariosService
         foreach (var (campo, _) in PtMatrizExcel.Cuadre) { if (PtEncargosService.TryPesos(PtFormReglas.Texto(d, campo), out var n) && n > 0) { cuadre[campo] = n; } }
         var bytes = PtMatrizExcel.Escribir(new PtMatLibro(e.Codigo,
             borrador?.Vinculados ?? e.Vinculados.OrderBy(v => v.Orden).Select(v => new PtMatVinculado(v.Nombre, v.Pais, v.TipoVinculacion, v.TaxId, v.Ciudad)).ToList(),
-            borrador?.Operaciones ?? PtMatrizReglas.Filas(e).Zip(e.Operaciones.OrderBy(o => o.Orden).ThenBy(o => o.Id), (f, o) => new PtMatOperacion(f.Fila, o.Id, f.Vinculado, f.Tipo, f.Monto, f.Principal, f.Tasa, f.Deducible)).ToList(),
+            borrador?.Operaciones ?? PtMatrizReglas.Filas(e).Zip(e.Operaciones.OrderBy(o => o.Orden).ThenBy(o => o.Id), (f, o) => new PtMatOperacion(f.Fila, o.Id, f.Vinculado, f.Tipo, f.Monto, f.Principal, f.Tasa, f.Deducible, f.Saldo, f.Naturaleza)).ToList(),
             PtFormReglas.Filas(d, "otrosIngresos").Select(f => new PtMatConcepto(f.GetValueOrDefault("concepto") ?? "", PtEncargosService.TryPesos(f.GetValueOrDefault("monto"), out var n) ? n : 0)).Where(x => x.Concepto.Length > 0).ToList(),
             cuadre));
         return new FileStorageStream(new MemoryStream(bytes), TipoXlsx, $"plantilla-MAT-{e.Codigo}.xlsx", bytes.Length);
@@ -55,9 +55,15 @@ public sealed partial class PtFormulariosService
         // La matriz del cliente se compara con su propia hoja 10; el F1, si ya lo envio.
         var formularios = await db.PtFormularios.AsNoTracking().Where(f => f.EncargoId == encargoId).ToListAsync(ct);
         var otros = PtMatrizReglas.Cruce(formularios) with { EgresosEeff = libro.Cuadre.GetValueOrDefault("egresosVinc") };
-        var filas = libro.Operaciones.Select(o => new PtMatFila(o.Fila, o.Tipo, null, o.Vinculado, cruce.TaxId(o.Vinculado), o.Monto, o.Principal, o.Tasa, o.Deducible, null, null)).ToList();
+        var filas = libro.Operaciones.Select(o => new PtMatFila(o.Fila, o.Tipo, null, o.Vinculado, cruce.TaxId(o.Vinculado), o.Monto, o.Principal, o.Tasa, o.Deducible, null, null)
+        {
+            SinId = libro.Vinculados.FirstOrDefault(v => PtMatrizExcel.Igual(v.Nombre, o.Vinculado)) is { } lv && cruce.Vinculado(lv) is { } ya && Pt1125.DeclaradoSinId(ya),
+            Saldo = o.Saldo,
+            Naturaleza = o.Naturaleza,
+        }).ToList();
         return new PtMatResumenDto(null, [], libro.Vinculados.Count, libro.Operaciones, PtMatrizReglas.Total(filas, PtNaturaleza.Ingreso), PtMatrizReglas.Total(filas, PtNaturaleza.Egreso),
-            cruce.Diferencias, PtMatrizReglas.Validar(filas, libro.Vinculados.Count, otros, delCliente: true, s.F.Control), libro.Hojas);
+            cruce.Diferencias, PtMatrizReglas.Validar(filas, libro.Vinculados.Count, otros, delCliente: true, s.F.Control)
+                .Select(a => a.Celda.Length > 1 && a.Celda[0] is >= 'A' and <= 'I' && a.Celda[1..].All(char.IsDigit) ? a with { Celda = libro.Letras[a.Celda[0] - 'A'] + a.Celda[1..] } : a).ToList(), libro.Hojas);
     }
 
     public Task<PtGuardado> ConfirmarMatrizAsync(Guid encargoId, long version, string nombre, byte[] archivo, CancellationToken ct = default)
@@ -114,6 +120,7 @@ public sealed partial class PtFormulariosService
             }
             // Una celda vacia no borra lo que la firma ya tenia del vinculado.
             (fila.Nombre, fila.Pais, fila.TipoVinculacion, fila.TaxId, fila.Ciudad) = (v.Nombre, v.Pais ?? fila.Pais, v.Tipo ?? fila.TipoVinculacion, v.TaxId ?? fila.TaxId, v.Ciudad ?? fila.Ciudad);
+            if (fila.TaxId is not null) { (fila.SinIdMotivo, fila.SinIdPor, fila.SinIdEn, fila.SinIdNumero) = (null, null, null, null); }
             ids[v.Nombre.Trim()] = fila.Id;
         }
         foreach (var sobra in cruce.Sobran)
@@ -127,9 +134,15 @@ public sealed partial class PtFormulariosService
         {
             var fila = actual;
             if (fila is null) { db.PtEncargoOperaciones.Add(fila = new PtEncargoOperacion { TenantId = e.TenantId, EncargoId = e.Id }); }
+            // Una plantilla anterior no trae el saldo ni la naturaleza: no borra lo que ya se tenia.
+            var mismo = fila.Tipo == o.Tipo;
+            (fila.Saldo, fila.Naturaleza, fila.Origen, fila.FilaOrigen) = (o.Saldo ?? (mismo ? fila.Saldo : null), o.Naturaleza ?? (mismo ? fila.Naturaleza : null), PtOrigen.Cliente, o.Fila);
+            if (o.Deducible == false || PtSujecion.Tipo(o.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada) { (fila.Metodo, fila.Pli) = (null, null); }
             (fila.Orden, fila.VinculadoId, fila.Tipo, fila.Monto, fila.Principal, fila.Tasa, fila.Deducible) = (++orden, ids[o.Vinculado.Trim()], o.Tipo, o.Monto, o.Principal, o.Tasa, o.Deducible);
         }
 
+        Pt1125.Numerar(e);
+        if (cruce.Diferencias.Count > 0) { (e.MatrizConfirmadaEn, e.MatrizConfirmadaPor) = (null, null); }
         Anotar(s, $"Matriz tomada de la plantilla del cliente: {libro.Hojas.Count} hojas le\u00eddas, {libro.Vinculados.Count} vinculado(s) y {libro.Operaciones.Count} operaci\u00f3n(es). "
             + (cruce.Diferencias.Count > 0 ? $"Diferencias frente a lo que ten\u00eda el encargo: {string.Join("; ", cruce.Diferencias)}" : "Sin diferencias frente a lo que ten\u00eda el encargo"));
         var alcance = await RecalcularAsync(s, ct);
@@ -155,7 +168,8 @@ public sealed partial class PtFormulariosService
             Anotar(s, $"Obligaciones sin recalcular: los par\u00e1metros del AG {s.E.AnioGravable} no est\u00e1n aprobados");
             return [];
         }
-        var cambios = PtRecalculo.Aplicar(db, s.E, s.E.Cliente!.Nit, reglas, reloj.Ahora());
+        var cambios = PtRecalculo.Aplicar(db, s.E, s.E.Cliente!.Nit, reglas, reloj.Ahora()).ToList();
+        if (await PtPaquetes.RevisarAsync(db, s.E, reglas, reloj.Ahora(), $"Lleg\u00f3 informaci\u00f3n nueva del cliente en {s.K}", ct, s.F.Clave == PtForm.F1 ? s.Fila : null) is string viejo) { cambios.Add(viejo); }
         foreach (var c in cambios) { Anotar(s, c); }
         await PtTareas.SeguirVencimientosAsync(db, [s.E], ct);
         return cambios;
@@ -179,6 +193,7 @@ public sealed partial class PtFormulariosService
         }
         string Nombre(Guid id) => vigentes.FirstOrDefault(v => v.Id == id)?.Nombre ?? "-";
         string Op(string tipo, string vinculado) => $"{PtEncargoTextos.Tipo(tipo)} con {vinculado}";
+        static string Nat(int? n) => n switch { 1 => "cr\u00e9dito", 2 => "d\u00e9bito", _ => "sin dato" };
         static string Si(bool? b) => b is bool x ? x ? "s\u00ed" : "no" : "sin dato";
         static string Pesos(decimal? n) => n is decimal x ? PtEncargosService.Pesos(x) : "sin dato";
 
@@ -209,6 +224,8 @@ public sealed partial class PtFormulariosService
             if (a.Tipo != n.Tipo || pares.GetValueOrDefault(n.Vinculado.Trim())?.Id != a.VinculadoId) { difs.Add($"{antes}: en el archivo es {Op(n.Tipo, n.Vinculado)}"); }
             if (a.Monto != n.Monto) { difs.Add($"{antes}: monto {Pesos(a.Monto)} en el encargo y {Pesos(n.Monto)} en el archivo"); }
             if (a.Principal != n.Principal) { difs.Add($"{antes}: principal {Pesos(a.Principal)} en el encargo y {Pesos(n.Principal)} en el archivo"); }
+            if (n.Saldo is not null && a.Saldo != n.Saldo) { difs.Add($"{antes}: saldo a 31 de diciembre {Pesos(a.Saldo)} en el encargo y {Pesos(n.Saldo)} en el archivo"); }
+            if (n.Naturaleza is not null && a.Naturaleza != n.Naturaleza) { difs.Add($"{antes}: naturaleza {Nat(a.Naturaleza)} en el encargo y {Nat(n.Naturaleza)} en el archivo"); }
             if (a.Tasa != n.Tasa) { difs.Add($"{antes}: tasa {a.Tasa?.ToString("0.####", Co) ?? "sin dato"} en el encargo y {n.Tasa?.ToString("0.####", Co) ?? "sin dato"} en el archivo"); }
             if (a.Deducible != n.Deducible) { difs.Add($"{antes}: costo o deducci\u00f3n {Si(a.Deducible)} en el encargo y {Si(n.Deducible)} en el archivo"); }
         }
@@ -231,15 +248,28 @@ public sealed partial class PtFormulariosService
             if (PtEncargosService.TryPesos(PtFormReglas.Texto(d, "patrimonio"), out var p) && p > 0 && p != s.E.Patrimonio)
             {
                 cambios.Add($"patrimonio bruto: la firma hab\u00eda estimado {PtEncargosService.Pesos(s.E.Patrimonio)} y el cliente reporta {PtEncargosService.Pesos(p)}");
-                s.E.Patrimonio = p;
             }
             if (PtEncargosService.TryPesos(PtFormReglas.Texto(d, "ingresos"), out var i) && i > 0 && i != s.E.Ingresos)
             {
                 cambios.Add($"ingresos: la firma hab\u00eda estimado {PtEncargosService.Pesos(s.E.Ingresos)} y el cliente reporta {PtEncargosService.Pesos(i)}");
-                s.E.Ingresos = i;
+            }
+            var hoja = await db.PtEncargoCifras.Where(x => x.EncargoId == s.E.Id).ToListAsync(ct);
+            Guid? libro = Guid.TryParse(PtFormReglas.Texto(d, CampoMatriz), out var a) ? a : null;
+            foreach (var (cifra, campo) in new[] { (PtCifra.Ingresos, "ingresos"), (PtCifra.Costos, "costos"), (PtCifra.Patrimonio, "patrimonio"), (PtCifra.EgresosVinculados, "egresosVinc") })
+            {
+                if (!PtEncargosService.TryPesos(PtFormReglas.Texto(d, campo), out var n) || n == 0) { continue; }
+                var fila = PtPaquetes.PonerCifra(db, s.E, hoja.FirstOrDefault(x => x.Clave == cifra), cifra, n, "Hoja 10 de la matriz del cliente", libro);
+                (fila.ValidadaPor, fila.ValidadaEn) = (s.Q.Yo.Nombre, reloj.Ahora());
             }
             Anotar(s, "Cifras de sujeci\u00f3n tomadas de la matriz del cliente (hoja 10)" + (cambios.Count > 0 ? ": " + string.Join("; ", cambios) : ": coinciden con el estimado de la firma"));
             await RecalcularAsync(s, ct);
+        }
+        else
+        {
+            await PtRecalculo.CargarAsync(db, db.PtEncargos.Where(x => x.Id == s.E.Id), ct);
+            // La casilla 87 sale del F1: un paquete generado con otra respuesta queda desactualizado.
+            if ((await PtReglas.TodasAsync(db, ct)).FirstOrDefault(r => r.AnioGravable == s.E.AnioGravable) is { } reglas
+                && await PtPaquetes.RevisarAsync(db, s.E, reglas, reloj.Ahora(), "Se acept\u00f3 el F1 con otra respuesta en la casilla 87", ct, s.Fila) is string viejo) { Anotar(s, viejo); }
         }
         if (s.Ins.De(PtForm.F1).Estado == PtFormEstado.Aceptado && s.Ins.De(PtForm.MAT).Estado == PtFormEstado.Aceptado)
         {

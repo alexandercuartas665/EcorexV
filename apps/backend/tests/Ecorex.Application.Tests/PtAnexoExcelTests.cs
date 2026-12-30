@@ -52,8 +52,9 @@ public sealed class PtAnexoExcelTests
         var nada = new PtMatCruce(null, null, null);
         Assert.Empty(C(nada, F(2, "36", 100, ded: true, met: "TU", pli: "MO")));
         Assert.Equal(["RN-PT-31", "V1", "V1"], C(nada, F(2, "01", 0, tax: null), F(3, "01", 5)));
-        Assert.Equal(["R1125-05", "RN-PT-51", "R1125-03"], C(nada, F(2, "42", 5, tasa: 650)));
-        Assert.Equal(["R1125-06", "R1125-07"], C(nada, F(2, "01", 5, met: "PC", pli: "MO"), F(3, "36", 5, ded: false, met: "TU")));
+        Assert.Equal(["R1125-05", "RN-PT-51", "R1125-05", "R1125-03"], C(nada, F(2, "42", 5, tasa: 650))); // sin principal y sin saldo
+        Assert.Equal(["R1125-06", "R1125-07"], C(nada, F(2, "01", 5, met: "PC", pli: "MO"), F(3, "36", 5, ded: true, met: "TU")));
+        Assert.Equal(["R1125-04"], C(nada, F(2, "36", 5, ded: false, met: "TU")));
         Assert.Empty(C(new(100, 1, 1), F(2, "36", 101, ded: true)));       // justo en la tolerancia del 1 %
         Assert.Equal(["V2", "V3", "V3"], C(new(100, 2, 3), F(2, "36", 102, ded: true)));
     }

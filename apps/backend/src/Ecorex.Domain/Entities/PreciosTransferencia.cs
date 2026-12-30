@@ -106,6 +106,10 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? MoverSoloMismoCliente { get; set; }
     /// <summary>Extensiones que el cliente puede cargar, separadas por coma. Null: la lista inicial.</summary>
     public string? TiposArchivo { get; set; }
+    /// <summary>Valor total del encabezado del XML 1125: true, la suma de la casilla "pais" que describe el anexo. Null: la suma de los montos.</summary>
+    public bool? Total1125PorPais { get; set; }
+    /// <summary>Codigos de pais del 1125 que cambian o completan los iniciales: "Panama=591; Qatar=634".</summary>
+    public string? CodigosPais { get; set; }
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>
     public decimal? ToleranciaEeff { get; set; }
     /// <summary>Tasa en % desde la que se avisa un posible error de escala. Null: 100.</summary>

@@ -33,11 +33,25 @@ public sealed record PtDireccionDto(string Direccion, string Fuente);
 public sealed record PtVinculadoDto(Guid Id, string Nombre, string Pais, int TipoVinculacion, string? TaxId, string? Ciudad, bool EsJnc,
     IReadOnlyList<PtDireccionDto> Direcciones, Guid? MismoTaxIdQue)
 {
+    /// <summary>Motivo y numero de la serie 444444001 de quien no tiene identificacion fiscal.</summary>
+    public string? SinIdMotivo { get; init; }
+    public int? SinIdNumero { get; init; }
+    public PtPersona Persona { get; init; } = PtPersona.Juridica;
+    public string? PrimerApellido { get; init; }
+    public string? SegundoApellido { get; init; }
+    public string? PrimerNombre { get; init; }
+    public string? OtrosNombres { get; init; }
     /// <summary>RN-PT-32: cuantas direcciones distintas hay entre todas las fuentes.</summary>
     public int DireccionesDistintas => Direcciones.Select(d => d.Direccion.Trim().ToLowerInvariant()).Distinct().Count();
 }
 
-public sealed record PtOperacionDto(Guid Id, string Tipo, Guid VinculadoId, decimal Monto, decimal? Principal, decimal? Tasa, string? Metodo, string? Pli, bool? Deducible);
+public sealed record PtOperacionDto(Guid Id, string Tipo, Guid VinculadoId, decimal Monto, decimal? Principal, decimal? Tasa, string? Metodo, string? Pli, bool? Deducible)
+{
+    /// <summary>Saldo del principal a 31 de diciembre (casilla 68).</summary>
+    public decimal? Saldo { get; init; }
+    /// <summary>Casilla 64, solo tipos 61 a 63: 1 credito, 2 debito.</summary>
+    public int? Naturaleza { get; init; }
+}
 
 public enum PtProgramaEstado { Programada, Pausada, Disparada, Cumplida, PorRevisar, Omitida }
 

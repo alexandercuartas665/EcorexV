@@ -118,16 +118,23 @@
                                 break;
                             case "vinculados":
                                 <div class="form-head"><h5>Vinculados del encargo</h5><span class="sp"></span>@if (Captura) { <button class="btn btn-sm btn-primary" id="v-add" disabled="@_busy" @onclick="() => Hacer((s, v) => s.AgregarVinculadoAsync(Id, v))">@MttoSvg.I("plus")Vinculado</button> }</div>
-                                <table class="dt mtx" id="tab-vinc"><thead><tr><th>Nombre</th><th>Pa&iacute;s</th><th>Tipo de vinculaci&oacute;n</th><th>Tax ID</th><th>Ciudad</th><th>Alertas</th><th></th></tr></thead><tbody>
+                                <table class="dt mtx mtx-ops" id="tab-vinc"><thead><tr><th>Nombre</th><th>Persona</th><th>Pa&iacute;s</th><th>Tipo de vinculaci&oacute;n</th><th>Tax ID</th><th>Ciudad</th><th>Alertas</th><th></th></tr></thead><tbody>
                                     @foreach (var v in f.Vinculados)
                                     {
                                         <tr data-vid="@v.Id" @key="@($"{v.Id}-{_rev}")"><td><input class="in" data-f="nombre" aria-label="Nombre" value="@v.Nombre" maxlength="200" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "nombre", e))" /></td>
+                                            <td><select class="in" data-f="persona" aria-label="Tipo de persona" value="@((int)v.Persona)" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "persona", e))"><option value="1">Jur&iacute;dica</option><option value="2">Natural</option></select>
+                                                @if (v.Persona == PtPersona.Natural) { foreach (var (campo, etiqueta, valor) in new[] { ("apellido1", "Primer apellido", v.PrimerApellido), ("apellido2", "Segundo apellido", v.SegundoApellido), ("nombre1", "Primer nombre", v.PrimerNombre), ("nombre2", "Otros nombres", v.OtrosNombres) }) { <input class="in" data-f="@campo" aria-label="@etiqueta" placeholder="@etiqueta" value="@valor" maxlength="60" style="margin-top:4px" disabled="@(!Captura)" @onchange="@(e => Vinc(v, campo, e))" /> } }</td>
                                             <td><select class="in" data-f="pais" aria-label="@("Pa\u00eds")" value="@v.Pais" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "pais", e))">@foreach (var p in PtAsistente.Paises(f.Reglas, v.Pais)) { <option value="@p">@p</option> }</select></td>
                                             <td><select class="in" data-f="tipoVinc" aria-label="@("Tipo de vinculaci\u00f3n")" value="@v.TipoVinculacion" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "tipo", e))">@foreach (var t in PtEncargoTextos.Vinculaciones) { <option value="@t.Key">@t.Key &middot; @t.Value</option> }</select></td>
-                                            <td class="@(v.TaxId is null ? "cell-bad" : null)"><input class="in" data-f="taxId" aria-label="Tax ID" value="@v.TaxId" placeholder="Obligatorio" maxlength="60" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "taxId", e))" /></td>
+                                            <td class="@(v.TaxId is null && v.SinIdMotivo is null ? "cell-bad" : null)"><input class="in" data-f="taxId" aria-label="Tax ID" value="@v.TaxId" placeholder="@(v.SinIdMotivo is null ? "Obligatorio" : "Sin ID fiscal")" maxlength="60" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "taxId", e))" /></td>
                                             <td><input class="in" data-f="ciudad" aria-label="Ciudad" value="@v.Ciudad" maxlength="120" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "ciudad", e))" /></td>
                                             <td class="ro">@if (v.EsJnc) { <span class="flag-jnc" title="Lista del DUR 1.2.2.5.1">JNC</span> }
-                                                @if (v.TaxId is null) { <span class="pill t-rose">Falta Tax ID (RN-PT-31)</span> }
+                                                @if (v.SinIdMotivo is not null) { <span class="pill t-slate" data-sinid="@v.Id" title="@v.SinIdMotivo">Sin ID fiscal: documento 43, n.&ordm; @v.SinIdNumero</span> }
+                                                else if (v.TaxId is null)
+                                                {
+                                                    <span class="pill t-rose">Falta Tax ID (RN-PT-31)</span>
+                                                    @if (Captura && v.TipoVinculacion != 6) { <button class="btn btn-sm" id="v-sinid-@v.Id" disabled="@_busy" @onclick="() => (_sinId, _error) = (v, null)">No tiene ID fiscal</button> }
+                                                }
                                                 @if (v.MismoTaxIdQue is Guid q && f.Vinculados.FirstOrDefault(x => x.Id == q) is { } otro)
                                                 {
                                                     <span class="pill t-amber" data-dup="@v.Id">Mismo Tax ID que @otro.Nombre</span>
@@ -148,7 +155,7 @@
                                 break;
                             case "matriz":
                                 <div class="form-head"><h5>Matriz de operaciones (fuente del formato 1125)</h5><span class="sp"></span>@if (Captura) { <button class="btn btn-sm btn-primary" id="op-add" disabled="@_busy" @onclick="() => Hacer((s, v) => s.AgregarOperacionAsync(Id, v))">@MttoSvg.I("plus")Operaci&oacute;n</button> }</div>
-                                <table class="dt mtx mtx-ops" id="tab-mtx"><thead><tr><th>Fila</th><th>B &middot; Tipo (casilla 61)</th><th>C &middot; Vinculado</th><th class="num">D &middot; Monto</th><th class="num">E &middot; Principal</th><th class="num">F &middot; Tasa %</th><th>M&eacute;todo</th><th>G &middot; PLI</th><th>Costo o deducci&oacute;n (casilla 66)</th><th></th></tr></thead><tbody>
+                                <table class="dt mtx mtx-ops" id="tab-mtx"><thead><tr><th>Fila</th><th>B &middot; Tipo (casilla 61)</th><th>C &middot; Vinculado</th><th class="num">D &middot; Monto</th><th class="num">E &middot; Principal</th><th class="num">F &middot; Tasa %</th><th>M&eacute;todo</th><th>G &middot; PLI</th><th class="num">H &middot; Saldo a 31-dic</th><th>I &middot; Deducci&oacute;n (66) o naturaleza (64)</th><th></th></tr></thead><tbody>
                                     @{ var fila = 1; }
                                     @foreach (var o in f.Operaciones)
                                     {
@@ -163,7 +170,9 @@
                                             <td>@if (pres) { <input class="in num" data-f="tasa" aria-label="Tasa" inputmode="decimal" value="@(o.Tasa?.ToString("0.####", System.Globalization.CultureInfo.GetCultureInfo("es-CO")))" disabled="@(!Captura)" @onchange="@(e => Op(o, "tasa", e))" /> } else { <span class="muted">&mdash;</span> }</td>
                                             <td><select class="in" data-f="metodo" aria-label="@("M\u00e9todo")" value="@(o.Metodo ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "metodo", e))"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Metodos) { <option value="@m.Key" title="@m.Value">@m.Key</option> }</select></td>
                                             <td><select class="in" data-f="pli" aria-label="Indicador" value="@(o.Pli ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "pli", e))"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Indicadores) { <option value="@m.Key" title="@m.Value">@m.Key</option> }</select></td>
-                                            <td>@if (tipo?.Naturaleza == PtNaturaleza.Egreso) { <select class="in" data-f="ded" aria-label="@("Costo o deducci\u00f3n")" value="@(o.Deducible switch { true => "SI", false => "NO", _ => "" })" disabled="@(!Captura)" @onchange="@(e => Op(o, "deducible", e))"><option value="">&mdash;</option><option value="SI">S&iacute;</option><option value="NO">No</option></select> } else { <span class="muted">&mdash;</span> }</td>
+                                            <td class="@(pres && o.Deducible != false && o.Saldo is null ? "cell-bad" : null)">@if (pres) { <input class="in num" data-f="saldo" aria-label="Saldo a 31 de diciembre" inputmode="numeric" value="@(o.Saldo is decimal sd ? PtFmt.Num(sd) : "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "saldo", e))" /> } else { <span class="muted">&mdash;</span> }</td>
+                                            <td class="@((tipo?.Naturaleza == PtNaturaleza.Egreso && o.Deducible is null) || (tipo?.Naturaleza == PtNaturaleza.NoReflejada && o.Naturaleza is null) ? "cell-bad" : null)">@if (tipo?.Naturaleza == PtNaturaleza.NoReflejada) { <select class="in" data-f="nat" aria-label="Naturaleza" value="@(o.Naturaleza?.ToString() ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "naturaleza", e))"><option value="">&mdash;</option><option value="1">1 Cr&eacute;dito</option><option value="2">2 D&eacute;bito</option></select> }
+                                                else if (tipo?.Naturaleza == PtNaturaleza.Egreso) { <select class="in" data-f="ded" aria-label="@("Costo o deducci\u00f3n")" value="@(o.Deducible switch { true => "SI", false => "NO", _ => "" })" disabled="@(!Captura)" @onchange="@(e => Op(o, "deducible", e))"><option value="">&mdash;</option><option value="SI">S&iacute;</option><option value="NO">No</option></select> } else { <span class="muted">&mdash;</span> }</td>
                                             <td>@if (Captura) { <button class="pt-rm" title="Quitar" @onclick="@(() => Confirmar("Quitar operaci\u00f3n", $"Se quita la operaci\u00f3n {PtEncargoTextos.Tipo(o.Tipo)} por {PtFmt.Pesos(o.Monto)}. Las obligaciones se recalculan.", () => Hacer((s, v) => s.QuitarOperacionAsync(Id, v, o.Id))))">&times;</button> }</td></tr>
                                     }
                                 </tbody></table>
@@ -171,6 +180,7 @@
                                 <div class="sec" id="val-mtx" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("check")<h5>Validaciones de la matriz</h5><span class="sp"></span><span class="pill @(f.Alertas.Any(a => a.Alta) ? "t-rose" : f.Alertas.Count > 0 ? "t-amber" : "t-green")">@(f.Alertas.Count == 0 ? "Sin alertas" : $"{f.Alertas.Count} alerta(s)")</span></div>
                                     @foreach (var a in f.Alertas) { <div class="obl-row" data-val="@a.Codigo"><span class="pill @(a.Alta ? "t-rose" : "t-amber")">@a.Codigo</span><b>@a.Celda</b><span>@a.Texto</span></div> }
                                     <div class="src-box">El cruce con los estados financieros y con el F1 usa lo que el cliente ya envi&oacute;.</div></div>
+                                <PtDeclaracion Runner="Runner" Id="Id" Version="f.Version" Avisos="f.Alertas.Count" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
                                 break;
                             case "maestro":
                                 var cbc = f.Obligaciones.First(o => o.Obligacion == PtObligacion.CBC);
@@ -247,6 +257,7 @@
             <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _opcion = false">Cancelar</button><button class="btn btn-sm btn-primary" id="f-opcion-ok" disabled="@_busy" @onclick="AplicarOpcionAsync">Aplicar</button></div>
         </div></div>
     }
+    @if (_sinId is { } si) { <PtMotivo @key="si.Id" Titulo="@("No tiene identificaci\u00f3n fiscal")" Texto="@($"{si.Nombre} saldr\u00e1 en el 1125 con documento 43 y un n\u00famero de la serie 444444001.")" Etiqueta="@("\u00bfPor qu\u00e9 no tiene?")" Boton="Confirmar" Error="@_error" Ocupado="_busy" No="() => _sinId = null" Si="SinIdAsync" /> }
     @if (_dirDe is { } dv)
     {
         <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Direcci\u00f3n de otra fuente")">
@@ -296,7 +307,7 @@
     private PtFormularios? _forms;
     private bool _arr;
     private PtForm? _form;
-    private PtVinculadoDto? _dirDe;
+    private PtVinculadoDto? _dirDe, _sinId;
     private string? _dir, _dirFuente;
     private (string Titulo, string Texto, Func<Task> Accion)? _confirma;
 
@@ -369,6 +380,17 @@
         var ok = await Hacer(accion);
         if (!ok) { (_error, _aviso) = (_aviso, null); }
         return ok;
+    }
+
+    private async Task SinIdAsync(string motivo) { if (_sinId is { } v && await EnVentana((s, ver) => s.DeclararSinIdAsync(Id, ver, v.Id, motivo))) { _sinId = null; } }
+
+    private async Task<string?> DeclararAsync(Func<IPtEncargosService, long, Task<PtResult>> accion, bool enVentana)
+    {
+        if (await Hacer(accion)) { StateHasChanged(); return null; }
+        var error = _aviso;
+        if (enVentana) { _aviso = null; }
+        StateHasChanged();
+        return error;
     }
 
     private async Task AbrirActivarAsync() { _error = null; _activar = await Runner.Enc(s => s.PropuestaActivacionAsync(Id)); }

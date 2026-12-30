@@ -20737,6 +20737,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("ciclo");
 
+                    b.Property<string>("CodigosPais")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)")
+                        .HasColumnName("codigos_pais");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("created_at");
@@ -20858,6 +20863,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("tope_tipo_operacion");
+
+                    b.Property<bool?>("Total1125PorPais")
+                        .HasColumnType("bit")
+                        .HasColumnName("total1125por_pais");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("datetimeoffset")

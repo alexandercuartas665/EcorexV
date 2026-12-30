@@ -6,7 +6,13 @@ namespace Ecorex.Application.PreciosTransferencia;
 public sealed record PtMatAlerta(bool Alta, string Codigo, string Celda, string Texto);
 
 /// <summary>Una fila de la matriz con lo que miran las reglas, venga del encargo o de la plantilla.</summary>
-public sealed record PtMatFila(int Fila, string Tipo, Guid? VinculadoId, string Vinculado, string? TaxId, decimal Monto, decimal? Principal, decimal? Tasa, bool? Deducible, string? Metodo, string? Pli);
+public sealed record PtMatFila(int Fila, string Tipo, Guid? VinculadoId, string Vinculado, string? TaxId, decimal Monto, decimal? Principal, decimal? Tasa, bool? Deducible, string? Metodo, string? Pli)
+{
+    /// <summary>Se declaro, con su motivo, que el vinculado no tiene identificacion fiscal.</summary>
+    public bool SinId { get; init; }
+    public decimal? Saldo { get; init; }
+    public int? Naturaleza { get; init; }
+}
 
 /// <summary>Lo que el cliente dice por fuera de la matriz y se cruza con ella; null si aun no lo ha enviado.</summary>
 public sealed record PtMatCruce(decimal? EgresosEeff, int? VinculadosF1, int? OperacionesF1);
@@ -23,20 +29,29 @@ public static class PtMatrizReglas
         {
             // Las columnas de la pantalla de la firma no son las de la plantilla.
             void A(bool alta, string codigo, char col, string texto)
-                => r.Add(new PtMatAlerta(alta, codigo, delCliente ? $"{col}{o.Fila}" : col switch { 'A' => $"C{o.Fila}", 'C' => $"D{o.Fila}", 'D' => $"E{o.Fila}", 'E' => $"F{o.Fila}", 'F' => $"66, fila {o.Fila}", _ => $"{col}{o.Fila}" }, texto));
+                => r.Add(new PtMatAlerta(alta, codigo, delCliente ? $"{col}{o.Fila}" : col switch { 'A' => $"C{o.Fila}", 'C' => $"D{o.Fila}", 'D' => $"E{o.Fila}", 'E' => $"F{o.Fila}", 'F' => $"I{o.Fila}", _ => $"{col}{o.Fila}" }, texto));
             var tipo = PtSujecion.Tipo(o.Tipo)!;
-            if (string.IsNullOrWhiteSpace(o.TaxId)) { A(true, "RN-PT-31", 'A', $"El vinculado {o.Vinculado} no tiene Tax ID"); }
+            if (string.IsNullOrWhiteSpace(o.TaxId) && !o.SinId) { A(true, "RN-PT-31", 'A', $"El vinculado {o.Vinculado} no tiene Tax ID" + (delCliente ? "" : ": escr\u00edbalo o declare que no tiene identificaci\u00f3n fiscal (Vinculados)")); }
             if (o.Monto <= 0) { A(true, "V1", 'C', "El monto debe ser mayor que cero"); }
             if (!vistos.Add((o.VinculadoId?.ToString() ?? o.Vinculado.Trim().ToUpperInvariant(), o.Tipo))) { A(false, "V1", 'A', $"Repite vinculado y tipo {o.Tipo}"); }
             if (tipo.EsPrestamo)
             {
                 if (o.Principal is not > 0) { A(true, "R1125-05", 'D', "Pr\u00e9stamo sin principal (casilla 67)"); }
                 if (o.Tasa > x.TasaAlerta || o.Tasa < 0.001m) { A(false, "RN-PT-51", 'E', $"Tasa {o.Tasa:0.####} %: posible error de escala"); }
+                if (o.Deducible != false) // un egreso no deducible no lleva las casillas 67 a 86
+                {
+                    if (o.Saldo is null) { A(true, "R1125-05", 'H', "Pr\u00e9stamo sin el saldo del principal a 31 de diciembre (casilla 68)"); }
+                    if (o.Tasa is null) { A(true, "R1125-05", 'E', "Pr\u00e9stamo sin la tasa pactada (casillas 71 a 74)"); }
+                }
+                if (o.Principal > 0 && o.Monto > o.Principal) { A(false, "R1125-05", 'C', "El monto de un pr\u00e9stamo es el inter\u00e9s del a\u00f1o, no el principal: aqu\u00ed lo supera"); }
             }
             if (tipo.Naturaleza == PtNaturaleza.Egreso && o.Deducible is null) { A(true, "R1125-03", 'F', "Egreso sin indicar si se pidi\u00f3 como costo o deducci\u00f3n en renta (casilla 66)"); }
+            if (tipo.Naturaleza == PtNaturaleza.NoReflejada && o.Naturaleza is null) { A(true, "R1125-01", 'I', $"Tipo {o.Tipo} sin la naturaleza de la operaci\u00f3n (casilla 64: cr\u00e9dito o d\u00e9bito)"); }
+            if (tipo.Naturaleza != PtNaturaleza.NoReflejada && o.Naturaleza is not null) { A(true, "R1125-02", 'I', "La naturaleza (casilla 64) solo va en los tipos 61 a 63"); }
             if (delCliente) { continue; } // el metodo lo pone la firma
+            if (tipo.Naturaleza == PtNaturaleza.Egreso && o.Deducible == false && (o.Metodo is not null || o.Pli is not null)) { A(true, "R1125-04", 'G', "Egreso no solicitado como deducci\u00f3n: el m\u00e9todo y el indicador van vac\u00edos"); }
             if (o.Metodo == "PC" && o.Pli is not null) { A(true, "R1125-06", 'G', "Con PC el indicador debe quedar vac\u00edo"); }
-            if (o.Metodo is not (null or "PC" or "PU") && o.Pli is null) { A(true, "R1125-07", 'G', $"Con {o.Metodo} falta el indicador"); }
+            if (o.Deducible != false && o.Metodo is not (null or "PC" or "PU") && o.Pli is null) { A(true, "R1125-07", 'G', $"Con {o.Metodo} falta el indicador"); }
         }
         var egresos = Total(filas, PtNaturaleza.Egreso);
         if (cruce.EgresosEeff is > 0 and decimal eeff && Math.Abs(egresos - eeff) > eeff * x.ToleranciaEeff / 100)
@@ -54,11 +69,20 @@ public static class PtMatrizReglas
     {
         var v = e.Vinculados.ToDictionary(x => x.Id);
         return e.Operaciones.Where(o => !o.IsDeleted).OrderBy(o => o.Orden).ThenBy(o => o.Id)
-            .Select((o, i) => new PtMatFila(i + 2, o.Tipo, o.VinculadoId, v.GetValueOrDefault(o.VinculadoId)?.Nombre ?? "-", v.GetValueOrDefault(o.VinculadoId)?.TaxId, o.Monto, o.Principal, o.Tasa, o.Deducible, o.Metodo, o.Pli)).ToList();
+            .Select((o, i) => new PtMatFila(i + 2, o.Tipo, o.VinculadoId, v.GetValueOrDefault(o.VinculadoId)?.Nombre ?? "-", v.GetValueOrDefault(o.VinculadoId)?.TaxId, o.Monto, o.Principal, o.Tasa, o.Deducible, o.Metodo, o.Pli)
+            { SinId = v.GetValueOrDefault(o.VinculadoId) is { } x && Pt1125.DeclaradoSinId(x), Saldo = o.Saldo, Naturaleza = o.Naturaleza }).ToList();
     }
 
     /// <summary>Solo cruza lo que el cliente ya envio: un borrador suyo no genera avisos a la firma.</summary>
-    public static PtMatCruce Cruce(IEnumerable<PtFormulario> formularios)
+    /// <param name="hoja">Hoja de datos del encargo: con la matriz ya aceptada manda ella, porque la firma pudo corregirla.</param>
+    public static PtMatCruce Cruce(IReadOnlyCollection<PtFormulario> formularios, IEnumerable<PtEncargoCifra>? hoja = null)
+    {
+        var c = DelCliente(formularios);
+        return formularios.Any(f => f is { Clave: PtForm.MAT, Estado: PtFormEstado.Enviado }) ? c
+            : c with { EgresosEeff = hoja?.FirstOrDefault(x => x.Clave == PtCifra.EgresosVinculados)?.Valor ?? c.EgresosEeff };
+    }
+
+    private static PtMatCruce DelCliente(IEnumerable<PtFormulario> formularios)
     {
         var d = formularios.Where(f => f.Estado is PtFormEstado.Enviado or PtFormEstado.Aceptado).ToDictionary(f => f.Clave, f => PtFormReglas.Leer(f.DatosJson));
         string T(PtForm k, string campo) => d.TryGetValue(k, out var x) ? PtFormReglas.Texto(x, campo) : string.Empty;

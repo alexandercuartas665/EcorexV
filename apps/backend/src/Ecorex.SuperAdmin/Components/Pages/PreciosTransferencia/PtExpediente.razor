@@ -12,7 +12,7 @@
                 @if (x.SaltaVersiones) { <div class="src" data-salto>Versiones intermedias no enviadas</div> }
                 @if (x.Recibido is not null) { <div class="src">@x.Recibido</div> }</div>
             @if (x.Movido is not null) { <span class="pill t-amber" data-movido>@x.Movido</span> }
-            else if (Mover && x.PuedeMover) { <button class="btn btn-sm btn-ghost" id="exp-mover-@a.Id" title="Se carg&oacute; en la entidad equivocada" disabled="@Ocupado" @onclick="() => AbrirAsync(x)">Mover</button> }</div>
+            else if (Mover && x.PuedeMover) { <button class="btn btn-sm btn-ghost" id="exp-mover-@a.Id" title="@("Se carg\u00f3 en la entidad equivocada")" disabled="@Ocupado" @onclick="() => AbrirAsync(x)">Mover</button> }</div>
     }
     @if (!Cliente) { <div class="src-box">Cada carga es una versi&oacute;n nueva con su huella: nada se sobrescribe (RN-PT-42). Los Excel se revisan al cargar (RN-PT-44).</div> }</div>
 @if (_x is { } m)

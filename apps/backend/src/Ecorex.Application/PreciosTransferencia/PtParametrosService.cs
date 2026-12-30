@@ -43,6 +43,10 @@ public interface IPtParametrosService
     Task<PtResult> GuardarMoverAsync(int ag, long version, bool soloMismoCliente, CancellationToken ct = default);
     /// <summary>Tipos de archivo que el cliente puede cargar. Ejecutables y scripts, nunca.</summary>
     Task<PtResult> GuardarTiposArchivoAsync(int ag, long version, string? tipos, CancellationToken ct = default);
+    /// <summary>Que suma el valor total del XML 1125: los montos o la casilla "pais".</summary>
+    Task<PtResult> GuardarTotal1125Async(int ag, long version, bool porPais, CancellationToken ct = default);
+    /// <summary>Codigos de pais del 1125 propios del ano: "Pais=123" separados por punto y coma.</summary>
+    Task<PtResult> GuardarCodigosPaisAsync(int ag, long version, string? codigos, CancellationToken ct = default);
     Task<PtResult> PedirReaperturaAsync(int ag, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> AutorizarReaperturaAsync(int ag, long version, CancellationToken ct = default);
     Task<PtResult> GuardarFuenteReaperturaAsync(int ag, long version, string? fuente, CancellationToken ct = default);
@@ -147,6 +151,8 @@ public sealed class PtParametrosService : IPtParametrosService
             Criterio = PtCriterio.De(p),
             MoverSoloMismoCliente = p.MoverSoloMismoCliente ?? false,
             TiposArchivo = p.TiposArchivo ?? PtTiposArchivo.Base,
+            Total1125PorPais = p.Total1125PorPais ?? false,
+            CodigosPais = p.CodigosPais,
         };
     }
 
@@ -174,7 +180,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -299,6 +305,27 @@ public sealed class PtParametrosService : IPtParametrosService
             if (antes == lista) { return Cambio.Nada; }
             p.TiposArchivo = lista;
             return Cambio.Con($"Tipos de archivo que carga el cliente: {antes} -> {lista}");
+        }, ct);
+
+    public Task<PtResult> GuardarTotal1125Async(int ag, long version, bool porPais, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var antes = p.Total1125PorPais ?? false;
+            if (antes == porPais) { return Cambio.Nada; }
+            p.Total1125PorPais = porPais;
+            return Cambio.Con($"Valor total del XML 1125: {Texto(antes)} -> {Texto(porPais)}");
+            static string Texto(bool x) => x ? "suma de la casilla pa\u00eds, como lo describe el anexo" : "suma de los montos";
+        }, ct);
+
+    public Task<PtResult> GuardarCodigosPaisAsync(int ag, long version, string? codigos, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            var (error, lista) = Pt1125.NormalizarPaises(codigos);
+            if (error is not null) { return Cambio.Mal(error); }
+            if (p.CodigosPais == lista) { return Cambio.Nada; }
+            var (antes, texto) = (p.CodigosPais ?? "los iniciales", lista ?? "los iniciales");
+            p.CodigosPais = lista;
+            return Cambio.Con($"C\u00f3digos de pa\u00eds del 1125: {(antes.Length > 200 ? antes[..200] + "..." : antes)} -> {(texto.Length > 200 ? texto[..200] + "..." : texto)}");
         }, ct);
 
     public Task<PtResult> AgregarFestivoAsync(int ag, long version, DateOnly? fecha, CancellationToken ct = default)

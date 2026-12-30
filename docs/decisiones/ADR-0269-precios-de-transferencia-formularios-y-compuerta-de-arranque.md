@@ -82,6 +82,12 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
     contenido hasta el envio, y un archivo que se cambio antes de enviar no llega a la firma.
 26. **La plantilla de la matriz pasa al encargo al enviar la MAT**, no al confirmar la carga: antes de enviarla es un borrador.
 27. **El F2 se completa riesgo por riesgo.** Los 40 se califican o se marcan "No"; con alguno sin responder no se envia.
+28. **El formato 1125 es calculo puro** (`Pt1125`, `Pt1125Archivo`): registros, totales, reglas y XML salen de la matriz y no se editan.
+    El paquete (`pt_paquetes_1125`) es una foto con su huella; si la huella de hoy es otra, queda desactualizado. No se borra ninguno.
+29. **La hoja de datos no duplica el patrimonio ni los ingresos**: esas dos cifras siguen en el encargo y `pt_encargo_cifras` guarda su
+    fuente y quien las valido. Costos y egresos con vinculados viven solo ahi.
+30. **El XML que llega de afuera se lee sin DTD ni recursos externos**, con tope de 10 MB, y no se guarda.
+31. **Las respuestas que faltan no se suponen**: sin las casillas 66, 87 y 88 no hay paquete. La 87 la responde el F1 aceptado.
 
 ## Pendiente o provisional
 

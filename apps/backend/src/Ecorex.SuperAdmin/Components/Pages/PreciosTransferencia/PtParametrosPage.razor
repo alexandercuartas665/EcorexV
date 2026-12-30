@@ -133,7 +133,13 @@
                                 <option value="0">Del mismo cliente o de la misma matriz controlante (inicial)</option><option value="1">Solo del mismo cliente</option></select></div>
                         <div class="fld" style="margin-top:8px"><label for="par-tipos-@ag">Tipos de archivo que puede cargar el cliente</label>
                             <input class="in" id="par-tipos-@ag" maxlength="300" disabled="@(!ed || _busy)" value="@a.TiposArchivo" @key="@($"ctip{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarTiposArchivoAsync(ag, v, (string?)e.Value)))" />
-                            <span class="help">Separados por coma. Rige al guardarla. Los ejecutables y los scripts no se admiten nunca, tampoco dentro de un .zip.</span></div>
+                            <span class="help info">Separados por coma. Rige al guardarla. Los ejecutables y los scripts no se admiten nunca, tampoco dentro de un .zip.</span></div>
+                        <div class="fld" style="margin-top:8px"><label for="par-tot1125-@ag">Valor total en el encabezado del XML 1125</label>
+                            <select class="in" id="par-tot1125-@ag" disabled="@(!ed || _busy)" value="@(a.Total1125PorPais ? "1" : "0")" @key="@($"ct11{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarTotal1125Async(ag, v, (string?)e.Value == "1")))">
+                                <option value="0">Suma de los montos (inicial)</option><option value="1">Suma de la casilla pa&iacute;s, como lo describe el Anexo T6.3</option></select></div>
+                        <div class="fld" style="margin-top:8px"><label for="par-paises-@ag">C&oacute;digos de pa&iacute;s del 1125 que cambian o completan los iniciales</label>
+                            <textarea class="in" id="par-paises-@ag" rows="2" maxlength="4000" style="height:auto;padding:8px 10px" placeholder="@("Panam\u00e1=591; Qatar=634")" disabled="@(!ed || _busy)" value="@a.CodigosPais" @key="@($"cpai{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCodigosPaisAsync(ag, v, (string?)e.Value)))"></textarea>
+                            <span class="help info">Los iniciales son los num&eacute;ricos ISO 3166: conf&iacute;rmelos con la tabla de la DIAN. Un pa&iacute;s sin c&oacute;digo no deja generar el paquete.</span></div>
                         <div class="src-box">La regla del art. 118-1 y su relaci&oacute;n siguen el mismo camino que las de sujeci&oacute;n: un encargo activado conserva las suyas hasta que el gerente o el socio aplique las del a&ntilde;o, y un F4 ya aceptado no se reabre. La de mover archivos rige al guardarla; entre a&ntilde;os con opci&oacute;n distinta manda la m&aacute;s estricta.</div>
                     </div>
 

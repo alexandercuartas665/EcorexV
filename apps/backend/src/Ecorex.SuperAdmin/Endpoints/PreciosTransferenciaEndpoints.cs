@@ -15,6 +15,9 @@ public static class PreciosTransferenciaEndpoints
             => Entregar(http, await formularios.ArchivoAsync(id, http.Connection.RemoteIpAddress?.ToString(), ct))).RequireAuthorization("TenantMember");
         app.MapGet("/pt-portal/plantilla/{encargoId:guid}", async (Guid encargoId, HttpContext http, IPtFormulariosService formularios, CancellationToken ct)
             => Entregar(http, await formularios.PlantillaAsync(encargoId, ct))).RequireAuthorization("TenantMember");
+        // Fuera de /pt-portal: es de la firma y el invitado externo no lo alcanza. El servicio exige ademas un rol del modulo.
+        app.MapGet("/precios-transferencia/paquete/{id:guid}", async (Guid id, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
+            => Entregar(http, await encargos.PaqueteArchivoAsync(id, ct))).RequireAuthorization("TenantMember");
     }
 
     private static IResult Entregar(HttpContext http, FileStorageStream? f)

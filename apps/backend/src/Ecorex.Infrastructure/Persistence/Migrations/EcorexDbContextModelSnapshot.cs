@@ -20734,6 +20734,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("ciclo");
 
+                    b.Property<string>("CodigosPais")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("codigos_pais");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -20855,6 +20860,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("tope_tipo_operacion");
+
+                    b.Property<bool?>("Total1125PorPais")
+                        .HasColumnType("boolean")
+                        .HasColumnName("total1125por_pais");
 
                     b.Property<DateTimeOffset?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone")

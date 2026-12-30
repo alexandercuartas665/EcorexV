@@ -1,0 +1,168 @@
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Microsoft.AspNetCore.Components.Forms
+@* Hoja de datos, reglas del formato 1125 y paquete de la declaracion informativa. Va debajo de la matriz. Solo ASCII. *@
+@if (_d is { } d)
+{
+    <div class="sec" id="hdc" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("db")<h5>Hoja de datos consolidada (RN-PT-80)</h5></div>
+        <table class="dt"><thead><tr><th>Cifra</th><th class="num">Valor en uso</th><th>Fuente</th><th>Validada por</th><th></th></tr></thead><tbody>
+            @foreach (var c in d.Cifras)
+            {
+                <tr data-cifra="@c.Clave"><td class="ro">@c.Nombre</td><td class="ro num">@(c.Valor is decimal v ? PtFmt.Pesos(v) : "Sin dato")</td><td class="ro">@c.Fuente</td><td class="ro">@(c.Por is null ? "\u2014" : $"{c.Por}, {PtFmt.Fecha(c.En)}")</td>
+                    <td>@if (Edita) { <button class="btn btn-sm" id="hdc-@c.Clave" disabled="@Ocupado" @onclick="@(() => { _cifra = c; (_valor, _fuente, _error) = (PtFmt.Campo(c.Valor), null, null); })">Corregir</button> }</td></tr>
+            }
+        </tbody></table>
+        @foreach (var c in d.Cifras.Where(c => c.Leido is not null))
+        {
+            <div class="note amber" data-lectura="@c.Clave" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@c.Nombre: lectura por validar (RN-PT-45).</b> Se ley&oacute; @PtFmt.Pesos(c.Leido!.Value)@(c.Confianza is int k ? $" con {k} % de confianza" : ""). Nadie la usa hasta que una persona la valide.
+                @if (Edita) { <div style="margin-top:6px;display:flex;gap:6px"><button class="btn btn-sm btn-primary" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, true))">Validar</button><button class="btn btn-sm" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, false))">Descartar</button></div> }</div></div>
+        }
+        <div class="src-box">La sujeci&oacute;n y el cuadre de la matriz usan solo estas cifras. Al aceptar la matriz del cliente entran las de su hoja 10.</div></div>
+
+    <div class="sec" id="dec-resp"><div class="sec-h">@MttoSvg.I("form")<h5>Datos del encargo para el 1125</h5></div>
+        <div class="fx">
+            <div class="fld w3"><label for="cas-87">&iquest;Hubo reestructuraci&oacute;n en el a&ntilde;o? (casilla 87)</label><select class="in" id="cas-87" value="@Tres(d.Casilla87)" disabled="@(!Edita || d.Casilla87DelCliente || Ocupado)" @key="@($"87-{_rev}")" @onchange="@(e => Responder(87, e))"><option value="">Sin responder</option><option value="SI">S&iacute;</option><option value="NO">No</option></select><span class="src">@(d.Casilla87DelCliente ? "Respuesta del cliente en el F1 aceptado" : "La responde la firma mientras no haya un F1 aceptado")</span></div>
+            <div class="fld w3"><label for="cas-88">&iquest;Hay acuerdo de costos compartidos? (casilla 88)</label><select class="in" id="cas-88" value="@Tres(d.Casilla88)" disabled="@(!Edita || Ocupado)" @key="@($"88-{_rev}")" @onchange="@(e => Responder(88, e))"><option value="">Sin responder</option><option value="SI">S&iacute;</option><option value="NO">No</option></select><span class="src">Va en todos los registros</span></div>
+        </div>
+        <div class="obl-row" id="mtx-conf" style="margin-top:8px">@if (d.ConfirmadaEn is not null) { <span class="pill t-green">Matriz confirmada</span><span>@d.ConfirmadaPor, @PtFmt.Fecha(d.ConfirmadaEn)</span> }
+            else { <span class="pill t-amber">Matriz sin confirmar</span><span class="sp"></span>@if (Edita) { <button class="btn btn-sm" id="mtx-confirmar" disabled="@Ocupado" @onclick="ConfirmarAsync">Confirmar la matriz</button> } }</div></div>
+
+    <div class="sec" id="r1125"><div class="sec-h">@MttoSvg.I("check")<h5>Reglas del formato 1125 (RN-PT-50)</h5><span class="sp"></span><span class="pill @(d.Incumplen > 0 ? "t-rose" : "t-green")" id="r1125-est">@(d.Incumplen > 0 ? $"{d.Incumplen} por corregir" : "Sin incumplimientos")</span></div>
+        @Lista(d.Reglas)</div>
+
+    <div class="sec" id="paq"><div class="sec-h">@MttoSvg.I("file")<h5>Paquete de la declaraci&oacute;n informativa</h5><span class="sp"></span>
+            <button class="btn btn-sm" id="paq-tabla" @onclick="() => _tabla = true">Ver la tabla 1125</button>
+            <label class="btn btn-sm">@MttoSvg.I("up")Revisar un XML<InputFile class="pt-oculto" id="paq-revisar" accept=".xml" aria-label="Revisar un XML" OnChange="RevisarAsync" /></label>
+            @if (Edita) { <button class="btn btn-sm btn-primary" id="paq-generar" disabled="@Ocupado" @onclick="@(() => { (_generar, _error) = (true, null); })">Generar el paquete</button> }</div>
+        <div class="obl-row" id="paq-tot">@Totales(d.Totales)</div>
+        @if (d.SinAnalisis.Count > 0) { <div class="note amber" id="paq-borrador" style="margin:8px 0">@MttoSvg.I("alert")<div>El XML es un <b>borrador</b>: falta el an&aacute;lisis econ&oacute;mico (casillas 69 a 86) del tipo @string.Join(", ", d.SinAnalisis). No lo presente todav&iacute;a.</div></div> }
+        @foreach (var p in d.Paquetes)
+        {
+            <div class="obl-row" data-paquete="@p.Numero"><span class="pill @(p.Vigente ? "t-green" : "t-rose")">@(p.Vigente ? "Generado" : "Desactualizado")</span><b>N.&ordm; @p.Numero</b><span>@(p.Concepto == 2 ? "Reemplazo" : "Inicial"), @p.Totales.Registros registro(s), @p.Por, @PtFmt.FechaHora(p.En)</span>
+                <span class="sp"></span><a class="btn btn-sm" href="@($"/precios-transferencia/paquete/{p.Id}")" target="_blank" rel="noopener">@MttoSvg.I("download")@p.Archivo</a>
+                @if (!p.Vigente) { <span class="src" style="flex-basis:100%">@p.Motivo</span> }</div>
+        }
+        @if (d.Paquetes.Count == 0) { <div class="muted" style="font-size:12px">A&uacute;n no se ha generado ninguno.</div> }
+        @if (_chequeos is { } ch)
+        {
+            var mal = ch.Count(c => c.Estado == PtChequeoEstado.Incumple);
+            <div id="xml-res" style="margin-top:12px"><div class="sec-h"><h5>Revisi&oacute;n de @_archivo</h5><span class="sp"></span><span class="pill @(mal > 0 ? "t-rose" : "t-green")">@(mal > 0 ? $"{mal} chequeo(s) incumplen" : $"{ch.Count} chequeos sin errores")</span><button class="pt-rm" title="Cerrar" @onclick="() => _chequeos = null">&times;</button></div>@Lista(ch)</div>
+        }
+    </div>
+
+    @if (_cifra is { } cf)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Corregir la cifra" style="width:min(480px,100%)">
+            <div class="pt-mh"><h3>@cf.Nombre</h3><button class="pt-x" title="Cerrar" @onclick="() => _cifra = null">&times;</button></div>
+            <div class="pt-mb"><div class="fld"><label for="hdc-valor">Valor en pesos</label><input class="in num" id="hdc-valor" inputmode="numeric" @bind="_valor" /></div>
+                <div class="fld" style="margin-top:12px"><label for="hdc-fuente">&iquest;De d&oacute;nde sale? <span class="req">*</span></label><input class="in" id="hdc-fuente" maxlength="300" placeholder="@("Documento, p\u00e1gina o rengl\u00f3n")" @bind="_fuente" /></div>
+                @if (_error is not null) { <span class="msg" id="hdc-error">@_error</span> }</div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _cifra = null">Cancelar</button><button class="btn btn-sm btn-primary" id="hdc-ok" disabled="@Ocupado" @onclick="GuardarCifraAsync">Guardar</button></div>
+        </div></div>
+    }
+    @if (_generar)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Generar el paquete 1125" style="width:min(480px,100%)">
+            <div class="pt-mh"><h3>Generar el paquete 1125</h3><button class="pt-x" title="Cerrar" @onclick="() => _generar = false">&times;</button></div>
+            <div class="pt-mb"><div class="fld"><label for="paq-cpt">Concepto</label><select class="in" id="paq-cpt" @bind="_concepto"><option value="1">1, env&iacute;o inicial</option><option value="2">2, reemplazo</option></select></div>
+                <div class="fld" style="margin-top:12px"><label for="paq-num">N&uacute;mero de env&iacute;o del a&ntilde;o</label><input class="in num" id="paq-num" type="number" min="1" max="99999999" @bind="_numero" /><span class="src">Es un consecutivo del cliente entre todos los formatos que env&iacute;a a la DIAN en el a&ntilde;o: preg&uacute;ntele cu&aacute;l sigue.</span></div>
+                @if (_error is not null) { <span class="msg" id="paq-error">@_error</span> }</div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _generar = false">Cancelar</button><button class="btn btn-sm btn-primary" id="paq-ok" disabled="@Ocupado" @onclick="GenerarAsync">Generar</button></div>
+        </div></div>
+    }
+    @if (_tabla)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal pt-wide" role="dialog" aria-modal="true" aria-label="Tabla 1125">
+            <div class="pt-mh"><h3>Hoja 2 del formato 1125</h3><button class="pt-x" title="Cerrar" @onclick="() => _tabla = false">&times;</button></div>
+            <div class="pt-mb">@{ var cols = Pt1125.Columnas.Where(c => d.Registros.Any(r => r[c.Atributo].Length > 0)).ToList(); }
+                <table class="dt" id="tab-1125"><thead><tr><th>Fila</th>@foreach (var c in cols) { <th title="@c.Atributo">@c.Casilla<br /><span class="src">@c.Atributo</span></th> }</tr></thead><tbody>
+                    @foreach (var r in d.Registros) { <tr><td class="ro">@r.Fila</td>@foreach (var c in cols) { <td class="ro">@r[c.Atributo]</td> }</tr> }
+                </tbody></table>
+                <div class="src-box">Solo aparecen las casillas con dato. As&iacute; saldr&iacute;an hoy en el XML.</div></div>
+        </div></div>
+    }
+    @if (_confirmar is not null) { <PtMotivo Titulo="Confirmar la matriz" Texto="@_confirmar" Etiqueta="@("Explicaci\u00f3n")" Boton="Confirmar" Error="@_error" Ocupado="Ocupado" No="() => _confirmar = null" Si="ConfirmarConAsync" /> }
+}
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    /// <summary>Version del encargo: al cambiar se vuelve a leer.</summary>
+    [Parameter, EditorRequired] public long Version { get; set; }
+    [Parameter] public int Avisos { get; set; }
+    [Parameter] public bool Edita { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    /// <summary>Ejecuta el cambio desde la ficha. Devuelve el mensaje si no se pudo.</summary>
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+
+    private PtDeclaracionDto? _d;
+    private long _leida = -1;
+    private int _rev;
+    private PtCifraHojaDto? _cifra;
+    private string? _valor, _fuente, _error, _confirmar, _archivo;
+    private bool _generar, _tabla;
+    private int _concepto = 1, _numero = 1;
+    private IReadOnlyList<PtChequeoDto>? _chequeos;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_leida == Version) { return; }
+        _leida = Version;
+        _d = await Runner.Enc(s => s.DeclaracionAsync(Id));
+    }
+
+    private Task<string?> Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion) => Accion(accion, false);
+
+    private async Task Responder(int casilla, ChangeEventArgs e)
+    {
+        if (await Hacer((s, v) => s.ResponderCasillaAsync(Id, v, casilla, (string?)e.Value switch { "SI" => true, "NO" => false, _ => null })) is not null) { _rev++; }
+    }
+
+    private async Task GuardarCifraAsync()
+    {
+        if (_cifra is { } c && (_error = await Accion((s, v) => s.GuardarCifraHojaAsync(Id, v, c.Clave, _valor, _fuente), true)) is null) { _cifra = null; }
+    }
+
+    private async Task GenerarAsync() { if ((_error = await Accion((s, v) => s.GenerarPaqueteAsync(Id, v, _concepto, _numero), true)) is null) { _generar = false; } }
+
+    private async Task ConfirmarAsync()
+    {
+        _error = null;
+        if (Avisos > 0) { _confirmar = $"La matriz tiene {Avisos} alerta(s) abierta(s). Explique por qu\u00e9 se acepta as\u00ed: queda en la bit\u00e1cora."; return; }
+        await Hacer((s, v) => s.ConfirmarMatrizAsync(Id, v, null));
+    }
+
+    private async Task ConfirmarConAsync(string m) { if ((_error = await Accion((s, v) => s.ConfirmarMatrizAsync(Id, v, m), true)) is null) { _confirmar = null; } }
+
+    private async Task RevisarAsync(InputFileChangeEventArgs a)
+    {
+        _archivo = a.File.Name;
+        if (a.File.Size > Pt1125Archivo.MaxBytes) { _chequeos = [new("X01", "Archivo", PtChequeoEstado.Incumple, "Pasa de 10 MB")]; return; }
+        using var copia = new MemoryStream();
+        try
+        {
+            await using var contenido = a.File.OpenReadStream(Pt1125Archivo.MaxBytes);
+            await contenido.CopyToAsync(copia);
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or Microsoft.JSInterop.JSException) { _chequeos = [new("X01", "Archivo", PtChequeoEstado.Incumple, "La carga se interrumpi\u00f3: int\u00e9ntelo de nuevo")]; return; }
+        _chequeos = await Runner.Enc(s => s.RevisarXmlAsync(Id, a.File.Name, copia.ToArray()));
+    }
+
+    private static string Tres(bool? b) => b switch { true => "SI", false => "NO", _ => "" };
+
+    private static (string Tono, string Texto) Est(PtChequeoEstado e) => e switch
+    {
+        PtChequeoEstado.Cumple => ("t-green", "Cumple"),
+        PtChequeoEstado.Incumple => ("t-rose", "Incumple"),
+        PtChequeoEstado.Revisar => ("t-amber", "Revisar"),
+        PtChequeoEstado.NoAplica => ("t-slate", "No aplica"),
+        PtChequeoEstado.NoEvaluada => ("t-slate", "Sin evaluar"),
+        _ => ("t-blue", "Informativa"),
+    };
+
+    private static RenderFragment Lista(IReadOnlyList<PtChequeoDto> xs) =>
+        @<table class="dt"><thead><tr><th>Regla</th><th>Qu&eacute; revisa</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody>@foreach (var c in xs) { var (tono, texto) = Est(c.Estado); <tr data-regla="@c.Codigo" data-estado="@c.Estado"><td class="ro code">@c.Codigo</td><td class="ro">@c.Texto</td><td class="ro"><span class="pill @tono">@texto</span></td><td class="ro">@c.Detalle</td></tr> }</tbody></table>;
+
+    private static RenderFragment Totales(Pt1125Totales t) =>
+        @<text><span>27 Registros <b>@t.Registros</b></span><span>28 Ingresos <b>@PtFmt.Pesos(t.Ingresos)</b></span><span>29 Egresos <b>@PtFmt.Pesos(t.Egresos)</b></span><span>30 Otras operaciones <b>@PtFmt.Pesos(t.Otras)</b></span><span>31 Informaci&oacute;n adicional <b>@PtFmt.Pesos(t.Informacion)</b></span><span>32 Saldo de pr&eacute;stamos recibidos <b>@PtFmt.Pesos(t.SaldoRecibidos)</b></span><span>33 Saldo de pr&eacute;stamos otorgados <b>@PtFmt.Pesos(t.SaldoOtorgados)</b></span></text>;
+}

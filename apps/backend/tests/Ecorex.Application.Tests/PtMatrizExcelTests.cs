@@ -10,7 +10,7 @@ public sealed class PtMatrizExcelTests
 
     private static PtMatLibro Libro() => new("ENC-25-001",
         [new("Grupo Demo Holdings", "Panam\u00e1", 1, "155-1", "Panam\u00e1"), new("Demo Trading", "Estados Unidos", 5, null, null)],
-        [new(2, Ref, "Grupo Demo Holdings", "42", 95_000_000, 1_800_000_000, 6.8m, true), new(3, null, "Demo Trading", "36", 3_100_000_000, null, null, false)],
+        [new(2, Ref, "Grupo Demo Holdings", "42", 95_000_000, 1_800_000_000, 6.8m, true, 1_650_000_000), new(3, null, "Demo Trading", "36", 3_100_000_000, null, null, false), new(4, null, "Demo Trading", "61", 7_000_000, null, null, null, null, 2)],
         [new("Arrendamientos", 40_000_000)],
         new Dictionary<string, decimal> { ["ingresos"] = 4_700_000_000, ["egresosVinc"] = 2_000_000_000 });
 
@@ -88,5 +88,25 @@ public sealed class PtMatrizExcelTests
         using var s = new MemoryStream();
         w.SaveAs(s);
         Assert.Contains("Faltan hojas", PtMatrizExcel.Leer(s.ToArray()).Errores.Single());
+    }
+
+    [Fact]
+    public void NVC01_ColumnasEnOtroOrden_YSinUnaObligatoria()
+    {
+        var movida = PtMatrizExcel.Leer(Cambiar(w => w.Worksheet("02 Reporte Operaciones").Column(1).InsertColumnsBefore(1)));
+        Assert.Empty(movida.Errores);
+        Assert.Equal(Libro().Operaciones, movida.Operaciones);
+        Assert.Equal("BCDEFGHIJ", movida.Letras);
+        var sin = PtMatrizExcel.Leer(Cambiar(w => w.Worksheet("01 Vinculados").Column(4).Delete()));
+        Assert.Contains("falta la columna \"Tax ID\"", sin.Errores.Single());
+        Assert.Empty(sin.Operaciones);
+    }
+
+    [Fact]
+    public void UnaPlantillaAnterior_SinSaldoNiNaturaleza_SeSigueLeyendo()
+    {
+        var m = PtMatrizExcel.Leer(Cambiar(w => w.Worksheet("02 Reporte Operaciones").Columns(8, 9).Delete()));
+        Assert.Empty(m.Errores);
+        Assert.Equal((3, null, null), (m.Operaciones.Count, m.Operaciones[0].Saldo, m.Operaciones[2].Naturaleza));
     }
 }

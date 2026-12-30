@@ -7,7 +7,7 @@ namespace Ecorex.Application.PreciosTransferencia;
 public sealed record PtMatVinculado(string Nombre, string? Pais, int? Tipo, string? TaxId, string? Ciudad);
 
 /// <summary>Fila de "Reporte Operaciones". <paramref name="Fila"/> es la de Excel; <paramref name="Ref"/> la une con la que ya tenia el encargo.</summary>
-public sealed record PtMatOperacion(int Fila, Guid? Ref, string Vinculado, string Tipo, decimal Monto, decimal? Principal, decimal? Tasa, bool? Deducible);
+public sealed record PtMatOperacion(int Fila, Guid? Ref, string Vinculado, string Tipo, decimal Monto, decimal? Principal, decimal? Tasa, bool? Deducible, decimal? Saldo = null, int? Naturaleza = null);
 
 public sealed record PtMatConcepto(string Concepto, decimal Monto);
 
@@ -17,6 +17,8 @@ public sealed record PtMatLibro(string Codigo, IReadOnlyList<PtMatVinculado> Vin
 {
     /// <summary>Hojas encontradas, "01" a "10".</summary>
     public IReadOnlyList<string> Hojas { get; init; } = [];
+    /// <summary>Letra de Excel de cada columna de la hoja 02, en el orden de la plantilla: el cliente pudo moverlas.</summary>
+    public string Letras { get; init; } = "ABCDEFGHI";
     /// <summary>Lo que impide cargarla, con su hoja y celda.</summary>
     public IReadOnlyList<string> Errores { get; init; } = [];
 }
@@ -49,7 +51,8 @@ public static class PtMatrizExcel
     private static readonly Dictionary<string, string[]> Columnas = new()
     {
         ["01"] = ["Vinculado", "Pa\u00eds", "Tipo de vinculaci\u00f3n (1 a 8)", "Tax ID", "Ciudad"],
-        ["02"] = ["Vinculado", "Tipo de operaci\u00f3n", "Monto en pesos", "Principal del pr\u00e9stamo", "Tasa %", "Costo o deducci\u00f3n (S\u00ed / No)", "Referencia (no la cambie)"],
+        ["02"] = ["Vinculado", "Tipo de operaci\u00f3n", "Monto en pesos", "Principal del pr\u00e9stamo", "Tasa %", "Costo o deducci\u00f3n (S\u00ed / No)", "Referencia (no la cambie)",
+            "Saldo del pr\u00e9stamo a 31-dic", "Naturaleza, tipos 61 a 63 (Cr\u00e9dito / D\u00e9bito)"],
         ["03"] = ["Vinculado", "Concepto", "Cuenta contable", "Monto en pesos"],
         ["04"] = ["Vinculado", "Concepto", "Cuenta contable", "Monto en pesos"],
         ["05"] = ["Concepto", "Monto en pesos"],
@@ -59,6 +62,9 @@ public static class PtMatrizExcel
         ["09"] = ["Tipo de garant\u00eda", "Otorgante", "Monto en pesos"],
         ["10"] = ["Dato", "Valor en pesos"],
     };
+
+    /// <summary>Columnas que no traian las plantillas descargadas antes: si faltan, el dato queda por completar.</summary>
+    private static readonly string[] Opcionales = ["Saldo del pr\u00e9stamo a 31-dic", "Naturaleza, tipos 61 a 63 (Cr\u00e9dito / D\u00e9bito)", "Referencia (no la cambie)"];
 
     // ============================================== Escribir ==============================================
 
@@ -100,8 +106,11 @@ public static class PtMatrizExcel
             if (o.Tasa is decimal t) { h2.Cell(f, 5).SetValue(t); }
             if (o.Deducible is bool d) { h2.Cell(f, 6).SetValue(d ? "S\u00ed" : "No"); }
             if (o.Ref is Guid id) { h2.Cell(f, 7).SetValue(id.ToString("N")); }
+            if (o.Saldo is decimal sal) { h2.Cell(f, 8).SetValue(sal); }
+            if (o.Naturaleza is int nat) { h2.Cell(f, 9).SetValue(nat == 1 ? "Cr\u00e9dito" : "D\u00e9bito"); }
         }
         h2.Range(2, 3, MaxFilas + 1, 4).Style.NumberFormat.Format = "#,##0";
+        h2.Range(2, 8, MaxFilas + 1, 8).Style.NumberFormat.Format = "#,##0";
         var h5 = H("05");
         for (var i = 0; i < m.OtrosIngresos.Count; i++)
         {
@@ -147,10 +156,22 @@ public static class PtMatrizExcel
     private static PtMatLibro Leer(XLWorkbook libro)
     {
         var err = new List<string>();
-        void Mal(IXLWorksheet h, int f, int c, string m) => err.Add($"Hoja \"{h.Name}\", celda {(char)('A' + c - 1)}{f}: {m}");
+        // Las columnas se buscan por su titulo: el cliente pudo cambiarlas de orden. 0: no esta.
+        var mapa = new Dictionary<string, int[]>();
+        int Col(IXLWorksheet h, int c) => mapa.GetValueOrDefault(h.Name)?[c - 1] ?? c;
+        void Mal(IXLWorksheet h, int f, int c, string m) => err.Add($"Hoja \"{h.Name}\", celda {(char)('A' + Math.Max(Col(h, c), 1) - 1)}{f}: {m}");
         var hojas = Hojas.Select(x => (x.Codigo, x.Nombre, Hoja: libro.Worksheets.FirstOrDefault(w => w.Name.StartsWith(x.Codigo + " ", StringComparison.Ordinal)))).ToList();
         if (hojas.Where(x => x.Hoja is null).Select(x => $"{x.Codigo} {x.Nombre}").ToList() is { Count: > 0 } faltan) { err.Add($"Faltan hojas de la plantilla: {string.Join(", ", faltan)}"); }
         IXLWorksheet? H(string c) => hojas.First(x => x.Codigo == c).Hoja;
+        foreach (var codigo in new[] { "01", "02", "05", "10" })
+        {
+            if (H(codigo) is not { } h) { continue; }
+            var titulos = Enumerable.Range(1, 26).Select(c => Texto(h.Cell(1, c))).ToList();
+            mapa[h.Name] = Columnas[codigo].Select(t => titulos.FindIndex(x => Igual(x, t)) + 1).ToArray();
+            var sin = Columnas[codigo].Where((t, i) => mapa[h.Name][i] == 0 && !Opcionales.Contains(t)).ToList();
+            if (sin.Count > 0) { err.Add($"Hoja \"{h.Name}\": falta la columna {string.Join(", ", sin.Select(t => $"\"{t}\""))}"); }
+        }
+        if (err.Count > 0 && mapa.Values.Any(m => m.Any(c => c == 0)) && err.Any(x => x.Contains("falta la columna"))) { return new PtMatLibro(string.Empty, [], [], [], new Dictionary<string, decimal>()) { Errores = err }; }
 
         // Cada hoja, fila por fila y sin las vacias. El titulo ocupa la primera.
         IEnumerable<(IXLWorksheet H, int F, string[] V)> Filas(string codigo)
@@ -160,16 +181,17 @@ public static class PtMatrizExcel
             if (ultima > MaxFilas + 1) { err.Add($"Hoja \"{h.Name}\": admite hasta {MaxFilas} filas"); ultima = MaxFilas + 1; }
             for (var f = 2; f <= ultima; f++)
             {
-                var v = Enumerable.Range(1, Columnas[codigo].Length).Select(c => Texto(h.Cell(f, c))).ToArray();
+                var v = Enumerable.Range(1, Columnas[codigo].Length).Select(c => Col(h, c) is > 0 and var k ? Texto(h.Cell(f, k)) : string.Empty).ToArray();
                 if (v.Any(x => x.Length > 0)) { yield return (h, f, v); }
             }
         }
         decimal? Pesos(IXLWorksheet h, int f, int c, bool exige)
         {
-            var t = Texto(h.Cell(f, c));
-            if (t.Length == 0) { if (exige) { Mal(h, f, c, "falta el valor en pesos"); } return null; }
-            if (Numero(h.Cell(f, c)) is decimal n && n >= 0 && PtEncargosService.TryPesos(Math.Round(n, 0, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture), out var ok)) { return ok; }
-            if (!EsNumero(h.Cell(f, c)) && PtEncargosService.TryPesos(t, out var p)) { return p; }
+            var celda = Col(h, c) is > 0 and var k ? h.Cell(f, k) : null;
+            var t = celda is null ? string.Empty : Texto(celda);
+            if (celda is null || t.Length == 0) { if (exige) { Mal(h, f, c, "falta el valor en pesos"); } return null; }
+            if (Numero(celda) is decimal n && n >= 0 && PtEncargosService.TryPesos(Math.Round(n, 0, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture), out var ok)) { return ok; }
+            if (!EsNumero(celda) && PtEncargosService.TryPesos(t, out var p)) { return p; }
             Mal(h, f, c, $"\"{Corto(t)}\" no es un valor en pesos");
             return null;
         }
@@ -196,13 +218,19 @@ public static class PtMatrizExcel
             if (monto == 0) { Mal(h, f, 3, "el monto debe ser mayor que cero"); }
             var principal = Pesos(h, f, 4, false);
             if (tipo is { EsPrestamo: false } && principal > 0) { Mal(h, f, 4, "el principal solo va en los pr\u00e9stamos (tipos 13 y 42)"); }
-            decimal? tasa = v[4].Length == 0 ? null : Tasa(h.Cell(f, 5), v[4]);
+            decimal? tasa = v[4].Length == 0 ? null : Tasa(h.Cell(f, Col(h, 5)), v[4]);
             if (v[4].Length > 0 && tasa is null) { Mal(h, f, 5, "escriba la tasa en %, por ejemplo 6,8"); }
             bool? ded = v[5].ToUpperInvariant() switch { "" => null, "SI" or "S\u00cd" or "S" => true, "NO" or "N" => false, _ => null };
             if (v[5].Length > 0 && ded is null) { Mal(h, f, 6, "escriba S\u00ed o No"); }
+            var saldo = Pesos(h, f, 8, false);
+            if (tipo is { EsPrestamo: false } && saldo > 0) { Mal(h, f, 8, "el saldo solo va en los pr\u00e9stamos (tipos 13 y 42)"); }
+            int? nat = v[8].ToUpperInvariant() switch { "1" or "CR\u00c9DITO" or "CREDITO" => 1, "2" or "D\u00c9BITO" or "DEBITO" => 2, _ => null };
+            if (v[8].Length > 0 && nat is null) { Mal(h, f, 9, "escriba Cr\u00e9dito o D\u00e9bito"); }
+            if (tipo is { Naturaleza: not PtNaturaleza.NoReflejada } && nat is not null) { Mal(h, f, 9, "la naturaleza solo va en los tipos 61 a 63"); }
             if (tipo is null || monto is null) { continue; }
             ops.Add(new PtMatOperacion(f, Guid.TryParse(v[6], out var id) ? id : null, v[0], tipo.Codigo, monto.Value,
-                tipo.EsPrestamo && principal > 0 ? principal : null, tipo.EsPrestamo ? tasa : null, tipo.Naturaleza == PtNaturaleza.Egreso ? ded : null));
+                tipo.EsPrestamo && principal > 0 ? principal : null, tipo.EsPrestamo ? tasa : null, tipo.Naturaleza == PtNaturaleza.Egreso ? ded : null,
+                tipo.EsPrestamo ? saldo : null, tipo.Naturaleza == PtNaturaleza.NoReflejada ? nat : null));
         }
         if (H("02") is not null && ops.Count == 0 && err.Count == 0) { err.Add("La hoja \"02 Reporte Operaciones\" no trae operaciones"); }
 
@@ -223,6 +251,7 @@ public static class PtMatrizExcel
         var marca = libro.CustomProperties.FirstOrDefault(p => p.Name == Marca)?.GetValue<string>() ?? string.Empty;
         return new PtMatLibro(marca, vinculados, ops, otros, cuadre)
         {
+            Letras = H("02") is { } h02 ? string.Concat(Enumerable.Range(1, 9).Select(c => Col(h02, c) is > 0 and var k ? (char)('A' + k - 1) : (char)('A' + c - 1))) : "ABCDEFGHI",
             Hojas = hojas.Where(x => x.Hoja is not null).Select(x => x.Codigo).ToList(),
             Errores = err.Count <= MaxErrores ? err : [.. err.Take(MaxErrores), $"Y {err.Count - MaxErrores} error(es) m\u00e1s"],
         };

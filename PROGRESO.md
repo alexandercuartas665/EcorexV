@@ -2,6 +2,26 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-29 - ECOREX.transferencia.dev: matriz completa y formato 1125 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 5, en la pestana Matriz de la ficha: hoja de datos (cuatro cifras con su fuente), casillas 87 y 88, confirmacion de la matriz,
+  reglas R1125, paquete de la declaracion con su XML y revision de un XML propio o de otro sistema.
+- **Matriz**: saldo del prestamo a 31 de diciembre y naturaleza de los tipos 61 a 63, en pantalla y en la plantilla de Excel. La plantilla
+  se lee por el titulo de la columna; si falta una obligatoria se rechaza completa. Las plantillas ya descargadas siguen sirviendo.
+- **Vinculados**: persona natural (casillas 56 a 58) y "No tiene ID fiscal" con motivo (documento 43, serie 444444001).
+- **Paquete**: no sale si una regla incumple. Al cambiar un dato que declara queda desactualizado con su motivo (RN-PT-81).
+- El XML es un borrador mientras falte el analisis economico (casillas 69 a 86, entrega 6); la pantalla lo dice.
+- **Por validar con la firma**, dos opciones nuevas en Parametros, las dos conservan lo de hoy:
+  - Valor total del encabezado del XML: suma de los montos (hoy). El Anexo T6.3 lo describe como la suma de la casilla "pais".
+  - Codigos de pais: los numericos ISO 3166 (hoy). La tabla "Codigo pais" de la DIAN no esta en el vault.
+- **Otras notas**: el anexo escribe version "12" en su tabla del encabezado, aunque el formato es el 13: sale 13. El numero de envio lo
+  da el cliente al generar, porque cuenta todos los formatos que presenta en el ano.
+- **Pendiente**: la lectura automatica de los estados financieros. La bandeja para validarla existe; hoy las cifras entran por la hoja 10 o a mano.
+- La lista de encargos marca los que hay que volver a aprobar. ENC-25-013 queda en los ejemplos con el F3 por aceptar.
+- **Migraciones** (PostgreSQL y SQL Server): `AddPtMatriz1125` (tablas `pt_encargo_cifras` y `pt_paquetes_1125`, y columnas anulables) y
+  `AddPtOpciones1125` (`total1125por_pais` y `codigos_pais` en `pt_parametros_anio`, anulables).
+- **Pruebas**: 98 unitarias y 75 de integracion del modulo en PostgreSQL.
+
 ## 2026-12-29 - ECOREX.transferencia.dev: cartera, semaforo, equipo y suplencias (ADR-0266, rama claude/kind-jackson-ff1981)
 
 - Entrega 3: `/pt-cartera` (encargos por estado, vencimientos de 6 semanas, rojos con su motivo y pendientes vencidos del cliente) y

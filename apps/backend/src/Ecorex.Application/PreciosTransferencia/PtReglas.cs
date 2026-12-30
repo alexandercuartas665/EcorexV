@@ -33,7 +33,8 @@ public static class PtZona
 {
     private static readonly TimeSpan Colombia = TimeSpan.FromHours(-5);
 
-    public static DateOnly Local(DateTimeOffset utc) => DateOnly.FromDateTime(utc.ToOffset(Colombia).DateTime);
+    public static DateOnly Local(DateTimeOffset utc) => DateOnly.FromDateTime(LocalConHora(utc));
+    public static DateTime LocalConHora(DateTimeOffset utc) => utc.ToOffset(Colombia).DateTime;
 
     /// <summary>Ultimo minuto de ese dia, en UTC.</summary>
     public static DateTimeOffset Fin(DateOnly d) => new DateTimeOffset(d.ToDateTime(new TimeOnly(23, 59)), Colombia).ToUniversalTime();
@@ -62,6 +63,9 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         TasaAlerta = p.TasaAlerta ?? PtControl.TasaAlertaBase,
         ToleranciaEeff = p.ToleranciaEeff ?? PtControl.ToleranciaBase,
         DiasRutIfe = p.DiasRutIfe ?? PtCatalogo.DiasRutIfeBase,
+        Total1125PorPais = p.Total1125PorPais ?? false,
+        CodigosPais = Pt1125.Paises(p.CodigosPais),
+        Version1125 = p.Version1125,
     };
 
     /// <summary>Dias antes del vencimiento en que se avisa (RN-PT-24), de mayor a menor.</summary>
@@ -81,6 +85,10 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public decimal ToleranciaEeff { get; init; } = PtControl.ToleranciaBase;
     /// <summary>Dias habiles antes de vencer en que se verifican el RUT y el instrumento de firma; la norma pide al menos 3.</summary>
     public int DiasRutIfe { get; init; } = PtCatalogo.DiasRutIfeBase;
+    /// <summary>El valor total del XML 1125 suma la casilla "pais", como dice el anexo, y no los montos.</summary>
+    public bool Total1125PorPais { get; init; }
+    public IReadOnlyDictionary<string, string> CodigosPais { get; init; } = Pt1125.PaisesBase;
+    public string Version1125 { get; init; } = string.Empty;
 
     /// <summary>
     /// Topes para calcular un encargo: el borrador usa la opcion del ano; el activado conserva la suya hasta que el gerente o el socio aplique la nueva.

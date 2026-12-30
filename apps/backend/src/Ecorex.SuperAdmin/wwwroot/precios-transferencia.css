@@ -15,6 +15,8 @@
 .pt .t-amber { background: var(--t-amber-bg); color: var(--t-amber); }
 .pt .t-rose { background: var(--t-rose-bg); color: var(--t-rose); }
 .pt .note { font-size: 12px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; display: flex; gap: 8px; align-items: flex-start; line-height: 1.45; }
+.pt .note > div { min-width: 0; }
+.pt .note .btn { white-space: normal; height: auto; min-height: 32px; }
 .pt .note svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
 .pt .note.blue { background: var(--t-blue-bg); border-color: transparent; color: var(--t-blue); }
 .pt .note.amber { background: var(--t-amber-bg); border-color: transparent; color: var(--t-amber); }
@@ -43,6 +45,7 @@
 .pt .fld .req { color: var(--danger); }
 .pt .fld .in { width: 100%; }
 .pt .fld .help { font-size: 11.5px; color: var(--t-rose); }
+.pt .fld .help.info { color: var(--ink-3); }
 .pt .pt-tags { display: flex; flex-wrap: wrap; gap: 5px; }
 .pt .pt-tag { background: var(--surface-3); color: var(--ink); }
 .pt .pt-rm { border: 0; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 14px; line-height: 1; padding: 2px 3px; }
@@ -100,6 +103,7 @@
 .pt .f-body > .form-head:first-child { margin-top: 0; }
 .pt .dt.mtx td.ro { white-space: nowrap; }
 .pt .mtx .in { min-width: 90px; }
+.pt .mtx .in[data-f="nombre"], .pt .mtx .in[data-f="persona"], .pt .mtx .in[data-f^="apellido"], .pt .mtx .in[data-f^="nombre"] { min-width: 170px; }
 .pt .mtx .num .in, .pt .in.num { text-align: right; }
 .pt .mtx select.in[data-f="tipo"] { min-width: 230px; }
 .pt .mtx select.in[data-f="vinculadoId"], .pt .mtx select.in[data-f="tipoVinc"] { min-width: 170px; }

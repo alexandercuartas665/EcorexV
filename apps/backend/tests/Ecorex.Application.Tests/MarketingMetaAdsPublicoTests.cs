@@ -214,6 +214,34 @@ public sealed class MarketingMetaAdsPublicoTests
     }
 
     [Fact]
+    public void Las_industrias_se_eligen_de_la_lista_de_Meta_por_numero_o_nombre()
+    {
+        var lista = new List<MetaPerfilHallado>
+        {
+            new(MetaAdsPerfilTipo.Industria, "1", "Servicios de asistencia m\u00e9dica y sanitaria", null, 12200000),
+            new(MetaAdsPerfilTipo.Industria, "2", "Servicios administrativos", null, null),
+            new(MetaAdsPerfilTipo.Industria, "3", "Servicios de administraci\u00f3n p\u00fablica", null, null),
+            new(MetaAdsPerfilTipo.Industria, "4", "Tecnolog\u00eda", null, null)
+        };
+        var r = MetaAdsRules.ElegirCategorias(lista, ["SERVICIOS DE ASISTENCIA MEDICA Y SANITARIA", "servicios", "salud", "medica"]);
+        // Exacto primero; "servicios" no es exacto y trae los 2 primeros que lo contienen; "salud" no existe; sin repetir.
+        Assert.Equal(["1", "2"], r.Select(x => x.Id));
+
+        // Por numero (desde 1): solo los que existen, sin repetir, en el orden de la IA.
+        Assert.Equal(["3", "1"], MetaAdsRules.ElegirPorNumero(lista, [3, 0, 9, 1, 3]).Select(x => x.Id));
+        var sug = MetaAdsRules.LeerSugerenciaIa("{\"industrias\":[2,4],\"cargos\":[\"gerente\"]}")!;
+        Assert.Equal([2, 4], sug.IndustriasNumerosOVacio);
+        Assert.Empty(sug.Industrias);
+        Assert.NotNull(MetaAdsRules.LeerSugerenciaIa("{\"industrias\":[2]}"));
+
+        var prompt = MetaAdsAudienceService.PromptSistema(["Servicios administrativos", "Tecnolog\u00eda"]);
+        Assert.Contains("1. Servicios administrativos", prompt);
+        Assert.Contains("2. Tecnolog", prompt);
+        Assert.Contains("EN INGLES", prompt);
+        Assert.DoesNotContain("1. Servicios administrativos", MetaAdsAudienceService.PromptSistema());
+    }
+
+    [Fact]
     public void Valida_el_publico_guardado()
     {
         Assert.Null(MetaAdsAudienceService.ValidarPublico(ConPerfiles(Clinica)));

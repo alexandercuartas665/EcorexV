@@ -274,7 +274,7 @@ else
                             <textarea class="form-control form-control-sm" rows="2" @bind="_descripcion" maxlength="1000"
                                       placeholder="Describe a tu cliente ideal. Ej. duenos y gerentes de clinicas y consultorios"></textarea>
                             <button class="btn btn-sm btn-outline-primary" style="white-space:nowrap;" disabled="@(_busy || _iaBusy)" @onclick="SugerirAsync">
-                                <i class="fa-solid fa-wand-magic-sparkles"></i> @(_iaBusy ? "Pensando..." : "Sugerir con IA")
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> @(_iaBusy ? "Buscando... (unos 20 s)" : "Sugerir con IA")
                             </button>
                         </div>
                         @if (_explicacionIa is not null)

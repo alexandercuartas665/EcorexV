@@ -63,3 +63,20 @@ lo que devuelve Meta. Sin migracion.
 
 Al integrar se repartio el cupo: cada tipo (industrias, cargos, intereses) tiene su parte de los 40 candidatos y de los 18
 que se muestran, para que los primeros no dejen a los intereses sin buscar.
+
+## Ajuste 2026-12-30 (2): industrias por nombre exacto e intereses en ingles
+
+La prueba del filtro en produccion (v0.16.550) dejo solo cargos: 0 industrias y 0 o 1 interes. Causa: la IA buscaba
+industrias con terminos como "salud", pero Meta las nombra distinto ("Servicios de asistencia medica y sanitaria"); y
+para palabras en espanol los intereses de Meta son casi todos ruido.
+
+Decision:
+- Antes de la primera llamada a la IA se pide a Meta la lista completa de industrias (`ListarCategoriasAsync`) y va
+  NUMERADA en el prompt; la IA responde numeros y `MetaAdsRules.ElegirPorNumero` solo acepta los que existen en la
+  lista. Si la IA responde nombres, `ElegirCategorias` los cruza (exacto, o hasta 2 que los contengan). Si la lista no
+  llega, se buscan terminos como antes. Si Meta rechaza la cuenta, se avisa sin gastar la llamada a la IA.
+- Intereses: terminos en espanol y en ingles (Meta tiene muchos solo en ingles; llegan traducidos por `locale=es_LA`).
+- Busquedas de cargos e intereses en paralelo (`IMetaAdsService.BuscarVariosAsync`, maximo 3 a la vez, 4 resultados
+  por termino): la cuenta se resuelve una vez antes; lo paralelo solo usa el cliente HTTP de Graph, nunca el DbContext.
+  Luego se arman en orden fijo con el mismo tope acumulado por tipo y `RepartirPorTipo`; el respaldo no cambia.
+- El boton sigue deshabilitado mientras corre y dice "Buscando... (unos 20 s)". Sin migracion.

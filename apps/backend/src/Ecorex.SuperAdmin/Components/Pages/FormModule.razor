@@ -13,7 +13,7 @@
 @inject IFormDefinitionService FormsSvc
 @inject IFormResponseService ResponsesSvc
 @inject IMenuConfigService MenuSvc
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IJSRuntime JS
 
 @* ============================================================
@@ -142,8 +142,8 @@ else
                             <div class="fm-filt-group">
                                 <div class="fm-filt-lbl">@g.Label</div>
                                 <input class="fm-filter" style="width:100%;" placeholder="Filtrar por @g.Label"
-                                       value="@(_textFilters.GetValueOrDefault(g.Code))"
-                                       @oninput="@(e => { _textFilters[g.Code] = e.Value?.ToString(); })" />
+                                       @bind:get="@(_textFilters.GetValueOrDefault(g.Code))"
+                                       @bind:set="@(Tecla.De(e => { _textFilters[g.Code] = e.Value?.ToString(); }))" @bind:event="oninput" />
                             </div>
                         }
                         @if (_filterFields.Count == 0)
@@ -333,7 +333,7 @@ else
                     <p class="fm-void-txt">Vas a anular el registro <strong>@(_voidTarget.RecordNumber ?? _voidTarget.Reference ?? "sin numero")</strong>. Queda marcado como anulado (no se borra, el numero no se libera).</p>
                     <label class="fm-void-lbl">Motivo</label>
                     <textarea class="fm-void-reason" rows="3" placeholder="Por que se anula..."
-                              value="@_voidReason" @oninput="@(e => { _voidReason = e.Value?.ToString(); })"></textarea>
+                              @bind:get="@_voidReason" @bind:set="@(Tecla.De(e => { _voidReason = e.Value?.ToString(); }))" @bind:event="oninput"></textarea>
                     @if (_voidError is not null) { <p class="fm-void-err">@_voidError</p> }
                     <div class="fm-void-actions">
                         <button class="fm-export" @onclick="CloseVoid">Cancelar</button>
@@ -460,7 +460,7 @@ else
             _actorTenantUserId = uid;
         }
         if (_tenantId is null) { return; }
-        _hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("/hubs/tasks")).WithAutomaticReconnect().Build();
+        _hub = Live.Create("/hubs/tasks");
         _hub.On<string, string>("FormRecord", async (code, _) =>
         {
             if (_def is not null && string.Equals(code, Code, StringComparison.OrdinalIgnoreCase))

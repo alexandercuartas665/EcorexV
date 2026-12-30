@@ -53,7 +53,7 @@
         <div class="dm-rel-search" style="position:relative">
             <input class="fm-input" autocomplete="off"
                    placeholder="@(EsEmpresa ? "Buscar persona a vincular..." : "Buscar organizacion a vincular...")"
-                   value="@_query" @oninput="OnInput" @onfocus="OnFocus" />
+                   @bind:get="@_query" @bind:set="@(Tecla.De(OnInput))" @bind:event="oninput" @onfocus="OnFocus" />
             @if (_open && _matches.Count > 0)
             {
                 <div class="dm-rel-menu">

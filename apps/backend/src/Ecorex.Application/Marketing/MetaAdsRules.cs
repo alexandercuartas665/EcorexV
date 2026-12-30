@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ecorex.Domain.Entities;
@@ -14,13 +15,57 @@ namespace Ecorex.Application.Marketing;
 public sealed record MetaAdsCiudad(string Key, string Nombre, string? Region = null, string? Pais = null);
 
 /// <summary>
+/// Tipo de un perfil de Meta (segmentacion detallada). Cada uno va a su propia llave del targeting: intereses a
+/// "interests", cargos a "work_positions", industrias a "industries" y comportamientos a "behaviors".
+/// </summary>
+public enum MetaAdsPerfilTipo
+{
+    Interes = 0,
+    Cargo = 1,
+    Industria = 2,
+    Comportamiento = 3
+}
+
+/// <summary>
+/// Perfil de Meta elegido para el publico (interes, cargo, industria o comportamiento) con su id de Meta. Tamano es el
+/// tamano aproximado del publico que Meta reporto al buscarlo (solo informativo).
+/// </summary>
+public sealed record MetaAdsPerfil(MetaAdsPerfilTipo Tipo, string Id, string Nombre, long? Tamano = null);
+
+/// <summary>
 /// Publico de una promocion. <see cref="Genero"/>: 0 todos, 1 hombres, 2 mujeres (codigos de Meta). Si hay ciudades,
-/// se usan ellas (radio de 17 km) y los paises solo cuentan los que no tengan ciudad elegida.
+/// se usan ellas (radio de 17 km) y los paises solo cuentan los que no tengan ciudad elegida. <see cref="Perfiles"/>
+/// (ADR-0273): intereses, cargos, industrias o comportamientos de Meta; el anuncio llega a quien cumpla AL MENOS UNO.
 /// </summary>
 public sealed record MetaAdsPublico(
-    IReadOnlyList<string> Paises, IReadOnlyList<MetaAdsCiudad> Ciudades, int EdadMin = 18, int EdadMax = 65, int Genero = 0)
+    IReadOnlyList<string> Paises, IReadOnlyList<MetaAdsCiudad> Ciudades, int EdadMin = 18, int EdadMax = 65, int Genero = 0,
+    IReadOnlyList<MetaAdsPerfil>? Perfiles = null)
 {
     public static MetaAdsPublico Colombia => new(new[] { "CO" }, Array.Empty<MetaAdsCiudad>());
+
+    /// <summary>Perfiles sin null (los publicos guardados antes de ADR-0273 no los traen).</summary>
+    public IReadOnlyList<MetaAdsPerfil> PerfilesOVacio => Perfiles ?? Array.Empty<MetaAdsPerfil>();
+}
+
+/// <summary>Perfil encontrado en Meta al buscar (para elegirlo). Ruta: categoria de Meta, ej. "Negocios > Salud".</summary>
+public sealed record MetaPerfilHallado(MetaAdsPerfilTipo Tipo, string Id, string Nombre, string? Ruta, long? Tamano)
+{
+    public MetaAdsPerfil AlPublico() => new(Tipo, Id, Nombre, Tamano);
+}
+
+/// <summary>Resultado de buscar perfiles en Meta: lo hallado y, si Meta fallo en todo, el motivo explicado.</summary>
+public sealed record MetaBusquedaPerfiles(IReadOnlyList<MetaPerfilHallado> Perfiles, string? Error = null)
+{
+    public static readonly MetaBusquedaPerfiles Vacia = new(Array.Empty<MetaPerfilHallado>());
+}
+
+/// <summary>Lo que la IA propone buscar en Meta para un cliente ideal (terminos, no ids).</summary>
+public sealed record MetaSugerenciaIa(
+    IReadOnlyList<string> Intereses, IReadOnlyList<string> Cargos, IReadOnlyList<string> Industrias, int? EdadMin, int? EdadMax,
+    string? Explicacion, IReadOnlyList<int>? IndustriasNumeros = null)
+{
+    /// <summary>Numeros (desde 1) de la lista de industrias de Meta que eligio la IA; vacio si eligio por nombre.</summary>
+    public IReadOnlyList<int> IndustriasNumerosOVacio => IndustriasNumeros ?? Array.Empty<int>();
 }
 
 /// <summary>Un paso de la creacion en Meta: nombre legible, ruta relativa y campos (sin token).</summary>
@@ -55,6 +100,12 @@ public static class MetaAdsRules
     public const int EdadMinima = 18;
     public const int EdadMaxima = 65;
     public const int MaxCiudades = 25;
+
+    /// <summary>Maximo de perfiles (intereses, cargos, industrias, comportamientos) por publico.</summary>
+    public const int MaxPerfiles = 25;
+
+    /// <summary>Largo maximo del publico en JSON (columna de 4000).</summary>
+    public const int MaxPublicoJson = 4000;
 
     /// <summary>
     /// Monedas que Meta maneja SIN centavos (offset 1): el monto va tal cual. El resto va en centavos (offset 100).
@@ -94,7 +145,12 @@ public static class MetaAdsRules
         {
             var p = JsonSerializer.Deserialize<MetaAdsPublico>(json, Json);
             return p is null ? MetaAdsPublico.Colombia
-                : p with { Paises = p.Paises ?? Array.Empty<string>(), Ciudades = p.Ciudades ?? Array.Empty<MetaAdsCiudad>() };
+                : p with
+                {
+                    Paises = p.Paises ?? Array.Empty<string>(),
+                    Ciudades = p.Ciudades ?? Array.Empty<MetaAdsCiudad>(),
+                    Perfiles = p.Perfiles is { Count: > 0 } ? p.Perfiles : null
+                };
         }
         catch (JsonException) { return MetaAdsPublico.Colombia; }
     }
@@ -106,7 +162,234 @@ public static class MetaAdsRules
             ? string.Join(", ", p.Ciudades.Select(c => c.Nombre))
             : p.Paises.Count > 0 ? string.Join(", ", p.Paises) : "sin lugar";
         var genero = p.Genero switch { 1 => "hombres", 2 => "mujeres", _ => "todas las personas" };
-        return $"{lugar}; {genero} de {p.EdadMin} a {(p.EdadMax >= EdadMaxima ? "65+" : p.EdadMax.ToString(CultureInfo.InvariantCulture))} a\u00f1os";
+        var texto = $"{lugar}; {genero} de {p.EdadMin} a {(p.EdadMax >= EdadMaxima ? "65+" : p.EdadMax.ToString(CultureInfo.InvariantCulture))} a\u00f1os";
+        var perfiles = p.PerfilesOVacio;
+        if (perfiles.Count == 0) { return texto; }
+        var nombres = string.Join(", ", perfiles.Take(6).Select(x => x.Nombre));
+        var resto = perfiles.Count > 6 ? $" y {perfiles.Count - 6} mas" : string.Empty;
+        return $"{texto}; con al menos uno de estos perfiles: {nombres}{resto}";
+    }
+
+    /// <summary>
+    /// Lee la respuesta de /search de Meta (adinterest, adworkposition o adTargetingCategory) como perfiles. Con
+    /// <paramref name="filtro"/> se quedan solo los que lo contienen en el nombre (las categorias de Meta no se buscan
+    /// por texto: llega la lista entera). Sin tildes ni mayusculas para comparar.
+    /// </summary>
+    public static List<MetaPerfilHallado> LeerPerfiles(string? body, MetaAdsPerfilTipo tipo, string? filtro = null, int max = 10)
+    {
+        var lista = new List<MetaPerfilHallado>();
+        if (string.IsNullOrWhiteSpace(body)) { return lista; }
+        var f = SinTildes(filtro);
+        try
+        {
+            using var doc = JsonDocument.Parse(body);
+            if (!doc.RootElement.TryGetProperty("data", out var data) || data.ValueKind != JsonValueKind.Array) { return lista; }
+            foreach (var e in data.EnumerateArray())
+            {
+                var id = e.TryGetProperty("id", out var i) ? MetaGraph.AsText(i) : null;
+                var nombre = e.TryGetProperty("name", out var n) ? n.GetString() : null;
+                if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(nombre) || !id.All(char.IsDigit)) { continue; }
+                if (f.Length > 0 && !SinTildes(nombre).Contains(f, StringComparison.Ordinal)) { continue; }
+                string? ruta = null;
+                if (e.TryGetProperty("path", out var pa) && pa.ValueKind == JsonValueKind.Array)
+                {
+                    ruta = string.Join(" > ", pa.EnumerateArray().Select(x => x.GetString()).Where(x => !string.IsNullOrWhiteSpace(x)));
+                }
+                long? tam = Numero(e, "audience_size_upper_bound") ?? Numero(e, "audience_size") ?? Numero(e, "coverage");
+                if (lista.Any(x => x.Id == id)) { continue; }
+                lista.Add(new MetaPerfilHallado(tipo, id, nombre.Trim(), string.IsNullOrWhiteSpace(ruta) ? null : ruta, tam));
+                if (lista.Count >= max) { break; }
+            }
+        }
+        catch (JsonException) { }
+        return lista;
+    }
+
+    private static long? Numero(JsonElement e, string campo)
+        => e.TryGetProperty(campo, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt64(out var n) && n > 0 ? n : null;
+
+    /// <summary>Texto en minusculas y sin tildes, para comparar nombres de Meta con lo que escribe el usuario.</summary>
+    public static string SinTildes(string? texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) { return string.Empty; }
+        var d = texto.Trim().ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD);
+        var sb = new System.Text.StringBuilder(d.Length);
+        foreach (var ch in d)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(ch) != UnicodeCategory.NonSpacingMark) { sb.Append(ch); }
+        }
+        return sb.ToString().Normalize(System.Text.NormalizationForm.FormC);
+    }
+
+    /// <summary>
+    /// Lee la respuesta de la IA al pedirle un publico. Espera un JSON con "intereses", "cargos", "industrias"
+    /// (listas de terminos de busqueda), "edad_min", "edad_max" y "explicacion"; tolera texto o ``` alrededor.
+    /// </summary>
+    public static MetaSugerenciaIa? LeerSugerenciaIa(string? texto)
+    {
+        if (string.IsNullOrWhiteSpace(texto)) { return null; }
+        var ini = texto.IndexOf('{');
+        var fin = texto.LastIndexOf('}');
+        if (ini < 0 || fin <= ini) { return null; }
+        try
+        {
+            using var doc = JsonDocument.Parse(texto[ini..(fin + 1)]);
+            var r = doc.RootElement;
+            static List<string> Lista(JsonElement r, string campo)
+                => r.TryGetProperty(campo, out var a) && a.ValueKind == JsonValueKind.Array
+                    ? a.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.String).Select(x => x.GetString()!.Trim())
+                        .Where(x => x.Length is > 1 and <= 60).Distinct(StringComparer.OrdinalIgnoreCase).Take(8).ToList()
+                    : new List<string>();
+            static int? Edad(JsonElement r, string campo)
+                => r.TryGetProperty(campo, out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var n)
+                    ? Math.Clamp(n, EdadMinima, EdadMaxima) : null;
+            var expl = r.TryGetProperty("explicacion", out var ex) && ex.ValueKind == JsonValueKind.String ? ex.GetString()?.Trim() : null;
+            // Con la lista de Meta en el prompt, "industrias" llega como numeros de esa lista.
+            var numeros = r.TryGetProperty("industrias", out var ni) && ni.ValueKind == JsonValueKind.Array
+                ? ni.EnumerateArray().Where(x => x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out _)).Select(x => x.GetInt32())
+                    .Where(x => x > 0).Distinct().Take(8).ToList()
+                : new List<int>();
+            var s = new MetaSugerenciaIa(Lista(r, "intereses"), Lista(r, "cargos"), Lista(r, "industrias"), Edad(r, "edad_min"), Edad(r, "edad_max"),
+                string.IsNullOrWhiteSpace(expl) ? null : expl.Length > 600 ? expl[..600] : expl, numeros);
+            if (s is { EdadMin: int a, EdadMax: int b } && a > b) { s = s with { EdadMin = b, EdadMax = a }; }
+            return s.Intereses.Count + s.Cargos.Count + s.Industrias.Count + numeros.Count == 0 ? null : s;
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// Industrias elegidas por numero (desde 1) de la lista de Meta que vio la IA. Solo valen los numeros que existen en
+    /// la lista; sin repetir, en el orden de la IA.
+    /// </summary>
+    public static List<MetaPerfilHallado> ElegirPorNumero(IReadOnlyList<MetaPerfilHallado> lista, IEnumerable<int> numeros)
+        => numeros.Where(n => n >= 1 && n <= lista.Count).Distinct().Select(n => lista[n - 1]).ToList();
+
+    /// <summary>
+    /// Cruza los nombres que eligio la IA con la lista completa de una categoria de Meta (industrias). Primero el nombre
+    /// exacto (sin tildes ni mayusculas); si no, hasta 2 nombres que contengan el termino. Sin repetir, en el orden de la IA.
+    /// </summary>
+    public static List<MetaPerfilHallado> ElegirCategorias(IReadOnlyList<MetaPerfilHallado> lista, IEnumerable<string> elegidos)
+    {
+        var res = new List<MetaPerfilHallado>();
+        foreach (var e in elegidos)
+        {
+            var k = SinTildes(e);
+            if (k.Length < 2) { continue; }
+            var exacto = lista.FirstOrDefault(x => SinTildes(x.Nombre) == k);
+            var hallados = exacto is not null
+                ? new[] { exacto }
+                : lista.Where(x => SinTildes(x.Nombre).Contains(k, StringComparison.Ordinal)).Take(2).ToArray();
+            foreach (var h in hallados)
+            {
+                if (!res.Any(x => x.Id == h.Id)) { res.Add(h); }
+            }
+        }
+        return res;
+    }
+
+    /// <summary>Maximo de candidatos que se le pasan a la IA para el filtro de relevancia.</summary>
+    public const int MaxCandidatosFiltro = 40;
+
+    /// <summary>
+    /// Lista numerada (desde 1) de perfiles hallados en Meta para que la IA elija cuales describen al cliente ideal.
+    /// Lleva la ruta de Meta porque ahi se ve si el perfil es de otro tema (ej. "Derecho y gobierno").
+    /// </summary>
+    public static string ListaParaFiltro(IReadOnlyList<MetaPerfilHallado> candidatos)
+    {
+        var sb = new StringBuilder();
+        for (var i = 0; i < candidatos.Count; i++)
+        {
+            var c = candidatos[i];
+            sb.Append(i + 1).Append(". ").Append(NombreTipoPerfil(c.Tipo)).Append(": ").Append(c.Nombre);
+            if (!string.IsNullOrWhiteSpace(c.Ruta)) { sb.Append(" [").Append(c.Ruta).Append(']'); }
+            if (c.Tamano is long t) { sb.Append(" (~").Append(t.ToString(CultureInfo.InvariantCulture)).Append(" personas)"); }
+            sb.Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Lee la respuesta del filtro: <c>{"quedan":[1,4,7]}</c>. Devuelve los indices (desde 0) validos y sin repetir,
+    /// en el orden de la lista original. Null si la respuesta no se entiende (el llamador decide el respaldo).
+    /// </summary>
+    public static IReadOnlyList<int>? LeerFiltroIa(string? texto, int total)
+    {
+        if (string.IsNullOrWhiteSpace(texto) || total <= 0) { return null; }
+        var ini = texto.IndexOf('{');
+        var fin = texto.LastIndexOf('}');
+        if (ini < 0 || fin <= ini) { return null; }
+        try
+        {
+            using var doc = JsonDocument.Parse(texto[ini..(fin + 1)]);
+            if (!doc.RootElement.TryGetProperty("quedan", out var a) || a.ValueKind != JsonValueKind.Array) { return null; }
+            var set = new SortedSet<int>();
+            foreach (var x in a.EnumerateArray())
+            {
+                if (x.ValueKind == JsonValueKind.Number && x.TryGetInt32(out var n) && n >= 1 && n <= total) { set.Add(n - 1); }
+            }
+            return set.ToList();
+        }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>
+    /// Recorta a <paramref name="max"/> sin que un tipo deje por fuera a los demas: toma por turnos el primero de cada
+    /// tipo, luego el segundo, etc. Conserva el orden original.
+    /// </summary>
+    public static IReadOnlyList<MetaPerfilHallado> RepartirPorTipo(IEnumerable<MetaPerfilHallado> perfiles, int max)
+        => perfiles.Select((p, i) => (p, i)).GroupBy(x => x.p.Tipo)
+            .SelectMany(g => g.Select((x, turno) => (x.p, x.i, turno)))
+            .OrderBy(x => x.turno).ThenBy(x => x.i).Take(max)
+            .OrderBy(x => x.i).Select(x => x.p).ToList();
+
+    /// <summary>Nombre corto del tipo de perfil para la UI.</summary>
+    public static string NombreTipoPerfil(MetaAdsPerfilTipo t) => t switch
+    {
+        MetaAdsPerfilTipo.Cargo => "Cargo",
+        MetaAdsPerfilTipo.Industria => "Industria",
+        MetaAdsPerfilTipo.Comportamiento => "Comportamiento",
+        _ => "Interes"
+    };
+
+    /// <summary>Llave del targeting de Meta donde va cada tipo de perfil.</summary>
+    public static string LlavePerfil(MetaAdsPerfilTipo t) => t switch
+    {
+        MetaAdsPerfilTipo.Cargo => "work_positions",
+        MetaAdsPerfilTipo.Industria => "industries",
+        MetaAdsPerfilTipo.Comportamiento => "behaviors",
+        _ => "interests"
+    };
+
+    /// <summary>Problema de los perfiles del publico (cantidad, tipo, id) o null si estan bien.</summary>
+    public static string? ValidarPerfiles(IReadOnlyList<MetaAdsPerfil> perfiles)
+    {
+        if (perfiles.Count > MaxPerfiles) { return $"Maximo {MaxPerfiles} perfiles en el publico."; }
+        foreach (var x in perfiles)
+        {
+            if (!Enum.IsDefined(x.Tipo)) { return "Hay un perfil de un tipo no valido."; }
+            if (string.IsNullOrWhiteSpace(x.Id) || x.Id.Length > 40 || !x.Id.All(char.IsDigit))
+            {
+                return $"El perfil \"{x.Nombre}\" no tiene un id de Meta valido: buscalo de nuevo.";
+            }
+            if (string.IsNullOrWhiteSpace(x.Nombre) || x.Nombre.Length > 150) { return "Hay un perfil sin nombre o con un nombre muy largo."; }
+        }
+        if (perfiles.Select(x => (x.Tipo, x.Id)).Distinct().Count() != perfiles.Count) { return "Hay perfiles repetidos."; }
+        return null;
+    }
+
+    /// <summary>
+    /// Agrega perfiles a una lista sin repetir (por tipo e id) y sin pasar el maximo. Devuelve la lista nueva.
+    /// </summary>
+    public static List<MetaAdsPerfil> UnirPerfiles(IEnumerable<MetaAdsPerfil> actuales, IEnumerable<MetaAdsPerfil> nuevos)
+    {
+        var lista = new List<MetaAdsPerfil>();
+        foreach (var x in actuales.Concat(nuevos))
+        {
+            if (lista.Count >= MaxPerfiles) { break; }
+            if (lista.Any(y => y.Tipo == x.Tipo && y.Id == x.Id)) { continue; }
+            lista.Add(x);
+        }
+        return lista;
     }
 
     // ------------------------------------------------------------------ validacion
@@ -196,6 +479,9 @@ public static class MetaAdsRules
             return $"La edad va de {EdadMinima} a {EdadMaxima} y la minima no puede pasar la maxima.";
         }
         if (pub.Genero is < 0 or > 2) { return "Genero no valido."; }
+        var errPerfiles = ValidarPerfiles(pub.PerfilesOVacio);
+        if (errPerfiles is not null) { return errPerfiles; }
+        if (PublicoAJson(pub).Length > MaxPublicoJson) { return "El publico es demasiado grande: quita algunas ciudades o perfiles."; }
         return null;
     }
 
@@ -343,6 +629,18 @@ public static class MetaAdsRules
             ["targeting_automation"] = new Dictionary<string, object> { ["advantage_audience"] = 0 }
         };
         if (p.Genero is 1 or 2) { t["genders"] = new[] { p.Genero }; }
+        // ADR-0273: los perfiles van en UN SOLO grupo de flexible_spec: dentro de un grupo Meta los une con O (llega a
+        // quien cumpla al menos uno); grupos distintos se unirian con Y.
+        var perfiles = p.PerfilesOVacio;
+        if (perfiles.Count > 0)
+        {
+            var grupo = new Dictionary<string, object>();
+            foreach (var g in perfiles.GroupBy(x => LlavePerfil(x.Tipo)))
+            {
+                grupo[g.Key] = g.Select(x => new Dictionary<string, string> { ["id"] = x.Id, ["name"] = x.Nombre }).ToList();
+            }
+            t["flexible_spec"] = new[] { grupo };
+        }
         if (canal == MarketingChannel.Instagram)
         {
             t["publisher_platforms"] = new[] { "instagram" };

@@ -40,7 +40,7 @@
                 else
                 {
                     <div class="cp-g">
-                        <div class="fld"><label>Nombre</label><input class="mt-in" maxlength="80" placeholder="Nombre de la columna" value="@_c.Nombre" @oninput="e => Nombrar(e.Value?.ToString())" /></div>
+                        <div class="fld"><label>Nombre</label><input class="mt-in" maxlength="80" placeholder="Nombre de la columna" @bind:get="@_c.Nombre" @bind:set="@(Tecla.De(e => Nombrar(e.Value?.ToString())))" @bind:event="oninput" /></div>
                         <div class="fld"><label>Tipo</label>
                             <select class="mt-in" value="@_c.Tipo" @onchange="e => CambiarTipo(Enum.Parse<CampoTipo>(e.Value!.ToString()!))">
                                 @foreach (var t in Enum.GetValues<CampoTipo>().OrderBy(t => t == CampoTipo.Calculado ? 0 : 1)) { <option value="@t">@NombreTipo(t)</option> }
@@ -175,7 +175,7 @@
 
     private RenderFragment Formula(PronosticoCampo c) => __builder =>
     {
-        <div class="fld"><label>F&oacute;rmula</label><textarea id="cp-f" class="mt-in cp-f" rows="3" style="height:auto;" spellcheck="false" placeholder="@("SI({existencias} < 100, \"Pedir\", \"Esperar\")")" value="@c.Formula" @oninput="@(e => { c.Formula = e.Value?.ToString() ?? ""; _error = null; })"></textarea></div>
+        <div class="fld"><label>F&oacute;rmula</label><textarea id="cp-f" class="mt-in cp-f" rows="3" style="height:auto;" spellcheck="false" placeholder="@("SI({existencias} < 100, \"Pedir\", \"Esperar\")")" @bind:get="@c.Formula" @bind:set="@(Tecla.De(e => { c.Formula = e.Value?.ToString() ?? ""; _error = null; }))" @bind:event="oninput"></textarea></div>
         <div class="cp-ops">@foreach (var (se, mete) in Signos) { <button type="button" @onclick="@(() => MeterAsync(mete, ""))">@se</button> }</div>
         <div class="cp-fg">
             @foreach (var (grupo, fs) in Grupos)
@@ -279,7 +279,7 @@
                                         }
                                         else
                                         {
-                                            <input class="mt-in" aria-label="Valor" type="@(tipo == FormulaTipo.Numero ? "number" : tipo == FormulaTipo.Fecha ? "date" : "text")" step="any" value="@z.Valor" @oninput="@(e => Cambiar(() => z.Valor = e.Value?.ToString() ?? ""))" />
+                                            <input class="mt-in" aria-label="Valor" type="@(tipo == FormulaTipo.Numero ? "number" : tipo == FormulaTipo.Fecha ? "date" : "text")" step="any" @bind:get="@z.Valor" @bind:set="@(Tecla.De(e => Cambiar(() => z.Valor = e.Value?.ToString() ?? "")))" @bind:event="oninput" />
                                         }
                                     }
                                 }
@@ -289,7 +289,7 @@
                     }
                     <div class="cn-r">
                         <b class="cn-l">mostrar</b>
-                        <input class="mt-in" placeholder="@("Un texto, un n\u00famero o = y un c\u00e1lculo")" value="@q.Mostrar" @oninput="@(e => Cambiar(() => q.Mostrar = e.Value?.ToString() ?? ""))" />
+                        <input class="mt-in" placeholder="@("Un texto, un n\u00famero o = y un c\u00e1lculo")" @bind:get="@q.Mostrar" @bind:set="@(Tecla.De(e => Cambiar(() => q.Mostrar = e.Value?.ToString() ?? "")))" @bind:event="oninput" />
                         @Colores(q)
                         <button type="button" class="mt-btn mt-btn-sm" @onclick="() => Cambiar(() => q.Condiciones.Add(Condicion()))">@MttoSvg.I("plus")Condici&oacute;n</button>
                         @if (c.Casos.Count > 1) { <button type="button" class="dd-del" title="Quitar caso" @onclick="() => Cambiar(() => c.Casos.Remove(q))">@MttoSvg.I("trash", 13)</button> }
@@ -299,7 +299,7 @@
             <button type="button" class="dd-add" @onclick="() => Cambiar(() => c.Casos.Add(new CampoCaso { Condiciones = [Condicion()] }))">+ Otro caso</button>
             <div class="cn-c fin"><div class="cn-r">
                 <b class="cn-l">En los dem&aacute;s</b>
-                <input class="mt-in" placeholder="@("Qu\u00e9 mostrar si nada se cumple")" value="@c.Sino.Mostrar" @oninput="@(e => Cambiar(() => c.Sino.Mostrar = e.Value?.ToString() ?? ""))" />
+                <input class="mt-in" placeholder="@("Qu\u00e9 mostrar si nada se cumple")" @bind:get="@c.Sino.Mostrar" @bind:set="@(Tecla.De(e => Cambiar(() => c.Sino.Mostrar = e.Value?.ToString() ?? "")))" @bind:event="oninput" />
                 @Colores(c.Sino)
             </div></div>
         </div>

@@ -1,6 +1,7 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Navigation
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IServiceScopeFactory ScopeFactory
 @using Microsoft.Extensions.DependencyInjection
 @using Microsoft.AspNetCore.SignalR.Client
@@ -274,10 +275,7 @@
         if (_tenantUserId is not Guid tenantUserId) { return; }
         try
         {
-            _notifHub = new HubConnectionBuilder()
-                .WithUrl(Navigation.ToAbsoluteUri("/hubs/notifications"))
-                .WithAutomaticReconnect()
-                .Build();
+            _notifHub = Live.Create("/hubs/notifications");
             _notifHub.On("NotificationAdded", async () => await InvokeAsync(RefreshUnreadAsync));
             await _notifHub.StartAsync();
             await _notifHub.SendAsync("JoinUser", tenantUserId.ToString());
@@ -333,6 +331,13 @@
                 "automatizaciones" => "Automatizaciones",
                 "lista-negra" => "Lista negra",
                 "metricas" => "Metricas",
+                "pt-encargos" => "Encargos",
+                "pt-clientes" => "Clientes",
+                "pt-programador" => "Programador de flujos",
+                "pt-calendario" => "Calendario de vencimientos",
+                "pt-cartera" => "Cartera de encargos",
+                "pt-equipo" => "Equipo y suplencias",
+                "pt-parametros" => "Parametros del a\u00f1o gravable",
                 _ => char.ToUpperInvariant(seg[0]) + seg[1..]
             };
         }

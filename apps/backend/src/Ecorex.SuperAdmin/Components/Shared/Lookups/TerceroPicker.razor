@@ -20,8 +20,8 @@
    this context instance". *@
 
 <div style="position:relative">
-    <input style="@InputStyle" placeholder="@Placeholder" value="@Value"
-           @oninput="OnEscribirAsync" @onfocus="OnFocoAsync" @onblur="OnDesenfocar" />
+    <input style="@InputStyle" placeholder="@Placeholder" @bind:get="@Value"
+           @bind:set="@(Tecla.De(OnEscribirAsync))" @bind:event="oninput" @onfocus="OnFocoAsync" @onblur="OnDesenfocar" />
 
     @if (_abierto && (_resultados.Count > 0 || _buscando))
     {

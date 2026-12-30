@@ -1,5 +1,5 @@
 @* Cerebro digital (ADR-0183; modulo propio desde ADR-0200, el Slug es el del CEREBRO): notas markdown enlazadas al estilo Obsidian ([[nota]],
-   [[pantalla.html]], [[T00046]], #etiqueta), backlinks, grafo (ECharts force) e importacion de un vault (.zip de .md).
+   [[pantalla.html]], [[T00046]], #etiqueta), backlinks, mapa 3D/2D (cerebro-mapa.js, ADR-0274), grafo local (ECharts force) e importacion de un vault (.zip de .md).
    Vive como pestana del editor de maquetas (cerebro principal vinculado) y como pagina /cerebros/{slug}. Cualquier usuario del tenant escribe; archiva el autor o
    Owner/Admin. Cada operacion corre en un scope propio con el tenant de la sesion (patron del editor). Solo ASCII. *@
 @implements IAsyncDisposable
@@ -11,9 +11,51 @@
 @inject IJSRuntime JS
 @inject NavigationManager Nav
 
-<div class="mb-shell">
+@* El mapa y las notas se conservan al cambiar de vista (se ocultan): volver es inmediato. Lo de .cm-root lo pinta el JS. *@
+@if (_mapOpened)
+{
+    <div class="mb-map" style="@(_mapMode ? null : "display:none")">
+        <div class="cm-root" id="@_mapId"></div>
+        <div class="mb-mode dark" role="group" aria-label="Vista del cerebro">
+            <button class="on" aria-pressed="true"><i class="fa-solid fa-circle-nodes"></i> Mapa</button>
+            <button aria-pressed="false" @onclick="ShowNotes"><i class="fa-regular fa-file-lines"></i> Notas</button>
+        </div>
+        @if (_mapMode && _current is not null)
+        {
+            <aside class="cm-panel">
+                <div class="cm-panel-head">
+                    <div>
+                        <h3>@_current.Title</h3>
+                        <small><i class="fa-regular fa-folder"></i> @(_current.Folder ?? "Raiz del cerebro")</small>
+                    </div>
+                    <button class="mb-icon" title="Cerrar la nota" aria-label="Cerrar la nota" @onclick="CloseMapNoteAsync"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="mb-preview" @key="_current.Id" @ref="_panelRef">
+                    @if (string.IsNullOrWhiteSpace(_draftBody))
+                    {
+                        <div class="mb-muted">Nota vacia.</div>
+                    }
+                    else
+                    {
+                        @((MarkupString)MockupMarkdown.ToHtml(_draftBody, Exists, AssetUrl))
+                    }
+                </div>
+                <div class="cm-panel-foot">
+                    <span>@(_current.Backlinks.Count == 1 ? "1 nota la enlaza" : $"{_current.Backlinks.Count} notas la enlazan")</span>
+                    <button class="mb-btn primary" @onclick="ShowNotes">@(ReadOnly ? "Abrir en Notas" : "Editar en Notas")</button>
+                </div>
+            </aside>
+        }
+    </div>
+}
+
+<div class="mb-shell" style="@(_mapMode ? "display:none" : null)">
     <aside class="mb-list">
         <div class="mb-list-head">
+            <div class="mb-mode" role="group" aria-label="Vista del cerebro">
+                <button aria-pressed="false" title="Ver todas las notas y sus conexiones" @onclick="ShowMap"><i class="fa-solid fa-circle-nodes"></i> Mapa</button>
+                <button class="on" aria-pressed="true"><i class="fa-regular fa-file-lines"></i> Notas</button>
+            </div>
             <div class="mb-list-title">
                 <h2 title="@ProjectName">Cerebro</h2>
                 <span class="mb-count">@_allTitles.Count notas</span>
@@ -46,7 +88,6 @@
                 {
                     <span class="mb-locked" title="Cerebro de la plataforma: solo lectura"><i class="fa-solid fa-lock"></i> Solo lectura</span>
                 }
-                <button class="mb-btn" title="Grafo completo del cerebro" @onclick="OpenGraphAsync"><i class="fa-solid fa-diagram-project"></i> Grafo</button>
                 <button class="mb-icon" title="Adjuntos del cerebro (imagenes y PDF)" @onclick="OpenAssetsPanelAsync"><i class="fa-solid fa-paperclip"></i></button>
                 @if (!ReadOnly)
                 {
@@ -340,28 +381,6 @@
     </aside>
 </div>
 
-@if (_showGraph)
-{
-    <div class="mb-overlay" @onclick="CloseGraphAsync">
-        <div class="mb-modal graph" @onclick:stopPropagation="true">
-            <div class="mb-modal-head">
-                <h3><i class="fa-solid fa-diagram-project"></i> Grafo de @ProjectName</h3>
-                <div class="mb-filters">
-                    <label><input type="checkbox" @bind="_showPages" @bind:after="RenderFullGraphAsync" /> Pantallas</label>
-                    <label><input type="checkbox" @bind="_showTasks" @bind:after="RenderFullGraphAsync" /> Tarjetas</label>
-                    <label><input type="checkbox" @bind="_showTags" @bind:after="RenderFullGraphAsync" /> Etiquetas</label>
-                    <label><input type="checkbox" @bind="_showMissing" @bind:after="RenderFullGraphAsync" /> Pendientes</label>
-                    <label><input type="checkbox" @bind="_showOrphans" @bind:after="RenderFullGraphAsync" /> Notas sueltas</label>
-                </div>
-                <span class="mb-count">@(_graph?.Nodes.Count ?? 0) nodos &middot; @(_graph?.Edges.Count ?? 0) enlaces</span>
-                <button class="mb-icon" title="Cerrar" @onclick="CloseGraphAsync"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <div class="mb-full-graph" id="@_fullGraphId"></div>
-            <div class="mb-modal-foot">Rueda para acercar, arrastra para mover. Clic en una nota la abre; en una pantalla la muestra en la maqueta; en una tarjeta la abre.</div>
-        </div>
-    </div>
-}
-
 @if (_showTrash)
 {
     @* Papelera (v0.16.352): las notas archivadas son soft-delete; restaurar las devuelve con sus enlaces. *@
@@ -592,6 +611,8 @@
     [Parameter] public IReadOnlyList<MockupSolicitudDto> Solicitudes { get; set; } = Array.Empty<MockupSolicitudDto>();
     [Parameter] public string? CurrentFile { get; set; }
     [Parameter] public string? InitialNote { get; set; }
+    /// <summary>Entra por el mapa y no por las notas (pagina /cerebros/{slug}, ADR-0274), salvo que se pida una nota.</summary>
+    [Parameter] public bool StartOnMap { get; set; }
     /// <summary>Pantalla cuya nota se abre al cargar (boton "Nota de esta pantalla" del editor, ADR-0200 ola 2).</summary>
     [Parameter] public string? InitialPageFile { get; set; }
     [Parameter] public EventCallback<string> OnOpenPage { get; set; }
@@ -599,7 +620,7 @@
     [Parameter] public EventCallback<string> OnToast { get; set; }
 
     private readonly string _localGraphId = "mb-local-" + Guid.NewGuid().ToString("N")[..8];
-    private readonly string _fullGraphId = "mb-full-" + Guid.NewGuid().ToString("N")[..8];
+    private readonly string _mapId = "mb-map-" + Guid.NewGuid().ToString("N")[..8];
 
     private bool _loaded;
     private bool _loadingList;
@@ -639,13 +660,15 @@
 
     private MockupBrainGraphDto? _graph;
     private bool _localGraphPending;
-    private bool _showGraph;
-    private bool _fullGraphPending;
-    private bool _showPages = true;
-    private bool _showTasks = true;
-    private bool _showTags = true;
-    private bool _showMissing = true;
-    private bool _showOrphans = true;
+
+    // Mapa (ADR-0274). Opened: ya se pinto una vez; Pending: hay que (volver a) cargarlo; Stale: las notas cambiaron.
+    private bool _mapMode;
+    private bool _mapOpened;
+    private bool _mapPending;
+    private bool _mapStale;
+    private bool _mapFocus;
+    private bool _panelPending;
+    private ElementReference _panelRef;
 
     private bool _showClaude;
 
@@ -695,10 +718,13 @@
         {
             _loaded = true;
             _self ??= DotNetObjectReference.Create(this);
+            // Antes del primer await: el mapa se pide de una vez, sin esperar la lista.
+            if (StartOnMap && string.IsNullOrWhiteSpace(InitialNote) && string.IsNullOrWhiteSpace(InitialPageFile)) { ShowMap(); }
             await RunAsync(ResolveActorAsync);
             await LoadTreePrefsAsync();
             await ReloadListAsync();
             await LoadGraphAsync();
+            _mapStale = false;
             if (!string.IsNullOrWhiteSpace(InitialPageFile)) { await OpenPageNoteAsync(InitialPageFile); }
             else if (!string.IsNullOrWhiteSpace(InitialNote)) { await OpenNoteByTitleAsync(InitialNote); }
         }
@@ -707,6 +733,23 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!Active || _self is null) { return; }
+        if (_mapMode && _mapPending)
+        {
+            _mapPending = _mapFocus = false;
+            try { await JS.InvokeVoidAsync("ecxCerebroMapa.abrir", _mapId, Ecorex.SuperAdmin.Endpoints.MaquetaCerebroEndpoints.MapUrl(Slug), _self, new { focus = _current?.Id.ToString() }); }
+            catch (JSException) { }
+        }
+        if (_mapMode && _mapFocus)
+        {
+            _mapFocus = false;
+            try { await JS.InvokeVoidAsync("ecxCerebroMapa.seleccionar", _mapId, _current?.Id.ToString()); } catch (JSException) { }
+        }
+        if (_mapMode && _panelPending && _current is not null)
+        {
+            _panelPending = false;
+            try { await JS.InvokeVoidAsync("ecxMaquetaCerebro.bindPreview", _panelRef, _self); } catch (JSException) { }
+        }
+        if (_mapMode) { return; }
         if (_editing && _editorPending)
         {
             _editorPending = false;
@@ -736,11 +779,6 @@
         {
             _localGraphPending = false;
             await RenderLocalGraphAsync();
-        }
-        if (_showGraph && _fullGraphPending)
-        {
-            _fullGraphPending = false;
-            await RenderFullGraphAsync();
         }
     }
 
@@ -801,6 +839,7 @@
                 else { await OnToast.InvokeAsync($"La tarjeta {key} no existe en esta empresa."); }
                 break;
             case MockupBrainLinkKinds.Tag:
+                ShowNotes();
                 _search = "#" + key;
                 await OnSearchChanged();
                 break;
@@ -813,23 +852,16 @@
     {
         if (kind == "note" && Guid.TryParse(noteId, out var id))
         {
-            _showGraph = false;
-            await JsDisposeAsync(_fullGraphId);
+            // En el mapa la nota se lee al lado; desde el grafo local se abre en la misma vista.
             await OpenNoteAsync(id);
         }
         else if (kind == "missing")
         {
-            _showGraph = false;
-            await JsDisposeAsync(_fullGraphId);
-            if (await ConfirmDiscardAsync()) { StartNew(label, string.Empty); }
+            if (ReadOnly) { await OnToast.InvokeAsync($"La nota '{label}' aun no existe en este cerebro."); }
+            else if (await ConfirmDiscardAsync()) { StartNew(label, string.Empty); }
         }
         else
         {
-            if (kind is MockupBrainLinkKinds.Page or MockupBrainLinkKinds.Task)
-            {
-                _showGraph = false;
-                await JsDisposeAsync(_fullGraphId);
-            }
             await OnBrainLink(kind, key);
         }
         await InvokeAsync(StateHasChanged);
@@ -1048,12 +1080,14 @@
         _editorPending = _editing;
         _previewPending = !_editing;
         _localGraphPending = true;
+        _panelPending = _mapFocus = true;
     }
 
     private void StartNew(string title, string body, string? folder = null)
     {
         // Solo lectura (cerebro sembrado bloqueado, ADR-0200 ola 3): no se crean notas.
         if (ReadOnly) { return; }
+        ShowNotes();
         // La nota nueva nace en la carpeta pedida o, si no, en la de la nota abierta (asi lo nuevo no queda suelto).
         _draftFolder = folder ?? NoteFolder;
         ExpandTo(_draftFolder);
@@ -1295,39 +1329,35 @@
     {
         _graph = await RunAsync(sp => sp.GetRequiredService<IMockupBrainService>().GetGraphAsync(Slug));
         _localGraphPending = true;
-        _fullGraphPending = _showGraph;
+        _mapStale = true;
     }
 
-    private async Task OpenGraphAsync()
+    private void ShowMap()
     {
-        await LoadGraphAsync();
-        _showGraph = true;
-        _fullGraphPending = true;
+        if (_mapMode) { return; }
+        _mapMode = true;
+        _mapPending = !_mapOpened || _mapStale;
+        _mapOpened = true;
+        _mapStale = false;
+        _mapFocus = _panelPending = true;
     }
 
-    private async Task CloseGraphAsync()
+    private void ShowNotes()
     {
-        _showGraph = false;
-        await JsDisposeAsync(_fullGraphId);
+        if (!_mapMode) { return; }
+        _mapMode = false;
+        // Estuvo oculto: el grafo local necesita medir su espacio otra vez.
+        _localGraphPending = true;
     }
 
-    private async Task RenderFullGraphAsync()
+    private async Task CloseMapNoteAsync()
     {
-        if (_graph is null || _self is null || !_showGraph) { return; }
-        var hidden = new HashSet<string>(StringComparer.Ordinal);
-        if (!_showPages) { hidden.Add(MockupBrainLinkKinds.Page); }
-        if (!_showTasks) { hidden.Add(MockupBrainLinkKinds.Task); }
-        if (!_showTags) { hidden.Add(MockupBrainLinkKinds.Tag); }
-        if (!_showMissing) { hidden.Add("missing"); }
-        var nodes = _graph.Nodes.Where(n => !hidden.Contains(n.Kind)).ToList();
-        var ids = nodes.Select(n => n.Id).ToHashSet(StringComparer.Ordinal);
-        var edges = _graph.Edges.Where(e => ids.Contains(e.Source) && ids.Contains(e.Target)).ToList();
-        if (!_showOrphans)
-        {
-            var connected = edges.SelectMany(e => new[] { e.Source, e.Target }).ToHashSet(StringComparer.Ordinal);
-            nodes = nodes.Where(n => connected.Contains(n.Id)).ToList();
-        }
-        await RenderGraphAsync(_fullGraphId, nodes, edges, false, CurrentNodeId);
+        if (!await ConfirmDiscardAsync()) { return; }
+        _current = null;
+        _isNew = false;
+        _draftTitle = _draftBody = string.Empty;
+        _editing = false;
+        _mapFocus = true;
     }
 
     private async Task RenderLocalGraphAsync()
@@ -1761,7 +1791,9 @@
     {
         _searchCts?.Cancel();
         await JsDisposeAsync(_localGraphId);
-        await JsDisposeAsync(_fullGraphId);
+        try { await JS.InvokeVoidAsync("ecxCerebroMapa.cerrar", _mapId); }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
         _self?.Dispose();
     }
 }

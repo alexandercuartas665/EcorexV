@@ -134,6 +134,31 @@ public abstract class ParentFormCopyTestsBase
         Assert.Equal("cotizacion del padre", read!.Data["detalle"].Value);
     }
 
+    [Fact]
+    public async Task Child_SeesOnlyTheActiveFormOfTheParent_AndTheRecordBornFromIt()
+    {
+        var seed = await SeedTenantAsync("Padre vigente D");
+        await using var ctx = _fixture.CreateContext(seed.TenantId);
+        var cot = await SeedFormAsync(ctx, seed, "COT");
+        var ot = await SeedFormAsync(ctx, seed, "OTR");
+        var parentId = await SeedTaskAsync(ctx, seed, "T00613", parentId: null);
+        var childId = await SeedTaskAsync(ctx, seed, "T01408", parentId);
+        var responses = BuildResponseService(ctx, seed);
+        var descartada = await SeedFilledFormAsync(responses, parentId, cot, seed, "primera version");
+        var vendida = await SeedFilledFormAsync(responses, parentId, cot, seed, "version vendida");
+        var ordenVieja = await SeedFilledFormAsync(responses, parentId, ot, seed, "orden de la primera");
+        var orden = await SeedFilledFormAsync(responses, parentId, ot, seed, "orden de la vendida");
+        await ctx.FormResponses.Where(r => r.Id == ordenVieja).ExecuteUpdateAsync(u => u.SetProperty(r => r.DerivedFromResponseId, descartada));
+        await ctx.FormResponses.Where(r => r.Id == orden).ExecuteUpdateAsync(u => u.SetProperty(r => r.DerivedFromResponseId, vendida));
+        await ctx.FormResponses.Where(r => r.Id == vendida).ExecuteUpdateAsync(u => u.SetProperty(r => r.IsActive, true));
+
+        var propio = await SeedFilledFormAsync(responses, childId, await SeedFormAsync(ctx, seed, "CAL"), seed, "calidad de la orden");
+        async Task<List<Guid>> Ve(Guid taskId) => (await responses.GetTaskFormGenerosAsync(taskId))
+            .SelectMany(g => g.Items).Select(i => i.ResponseId).Order().ToList();
+        Assert.Equal(new[] { vendida, orden, propio }.Order(), await Ve(childId));
+        Assert.Equal(new[] { descartada, vendida, ordenVieja, orden }.Order(), await Ve(parentId));
+    }
+
     // ---- Helpers ----
 
     private static WorkflowEngine BuildEngine(EcorexDbContext ctx, SeedData seed)

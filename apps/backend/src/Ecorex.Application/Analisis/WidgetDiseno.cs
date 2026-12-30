@@ -28,6 +28,9 @@ public sealed record WidgetDiseno
     /// <summary>Campo por el que se agrupa (obligatorio en barras/dona/linea; opcional en KPI).</summary>
     public string? Dimension { get; init; }
 
+    /// <summary>Periodo de calendario cuando la dimension es una fecha (ADR-0206); null = valor exacto. No admite series.</summary>
+    public ReportDatePeriod? Periodo { get; init; }
+
     /// <summary>Segunda agrupacion: series (linea/area/tabla) o columnas (mapa de calor). Solo fuentes nativas.</summary>
     public string? Dimension2 { get; init; }
 
@@ -199,16 +202,24 @@ public static class WidgetDisenoMapper
     public static string AggregateKey(ReportAggregateFunction fn, string? campo) =>
         fn == ReportAggregateFunction.Count ? "Count" : $"{fn}_{campo}";
 
+    /// <summary>Se puede agrupar por periodo: el campo es una fecha y la fuente no es externa.</summary>
+    public static bool AdmitePeriodo(ReportSourceDescriptor? fuente, string? campo) =>
+        fuente is not null && fuente.Kind != ReportSourceKind.External && !string.IsNullOrWhiteSpace(campo)
+        && fuente.FindField(campo) is { Type: ReportFieldType.Date, CanGroup: true };
+
     public static ReportQuerySpec ToSpec(WidgetDiseno d)
     {
         var agg = new ReportAggregate(d.Funcion == ReportAggregateFunction.Count ? string.Empty : d.CampoMedida ?? string.Empty, d.Funcion);
         var dim = string.IsNullOrWhiteSpace(d.Dimension) ? null : d.Dimension;
-        var dim2 = dim is not null && AdmiteDimension2(d.Tipo) && !string.IsNullOrWhiteSpace(d.Dimension2) ? d.Dimension2 : null;
+        var periodo = dim is null ? null : d.Periodo;
+        var dim2 = dim is not null && periodo is null && AdmiteDimension2(d.Tipo) && !string.IsNullOrWhiteSpace(d.Dimension2) ? d.Dimension2 : null;
+        // Agrupado por periodo, la columna del conteo se llama "Count_" (ReportPeriodGrouping.Columns).
+        var medida = periodo is not null && d.Funcion == ReportAggregateFunction.Count ? "Count_" : AggregateKey(d.Funcion, d.CampoMedida);
         var grupos = dim is null ? Array.Empty<string>() : dim2 is null ? new[] { dim } : new[] { dim, dim2 };
         var orden = dim is null
             ? Array.Empty<ReportSort>()
             : d.OrdenarPorMedida
-                ? new[] { new ReportSort(AggregateKey(d.Funcion, d.CampoMedida), Descending: true) }
+                ? new[] { new ReportSort(medida, Descending: true) }
                 : grupos.Select(g => new ReportSort(g)).ToArray();
         return new ReportQuerySpec
         {
@@ -217,6 +228,7 @@ public static class WidgetDisenoMapper
             GroupBy = grupos,
             Aggregates = new[] { agg },
             Sort = orden,
+            GroupPeriod = periodo,
             Lookups = d.Cruces.Count > 0 ? d.Cruces.ToList() : null
         };
     }
@@ -270,12 +282,16 @@ public static class WidgetDisenoMapper
             CampoMedida = agg is null || agg.Function == ReportAggregateFunction.Count ? null : agg.FieldKey,
             Dimension = dim,
             Dimension2 = spec?.GroupBy.ElementAtOrDefault(1),
+            Periodo = dim is null ? null : spec?.GroupPeriod,
             Filtros = spec?.Filters.Select(f => new WidgetFiltroDiseno(
                 f.FieldKey, f.Operator,
                 f.Operator == ReportFilterOperator.In ? string.Join(", ", f.Values) : f.Values.ElementAtOrDefault(0),
                 f.Values.ElementAtOrDefault(1))).ToList() ?? new List<WidgetFiltroDiseno>(),
             Cruces = spec?.Lookups?.ToList() ?? new List<ReportLookup>(),
-            OrdenarPorMedida = spec is null || spec.Sort.Count == 0 || !string.Equals(spec.Sort[0].FieldKey, dim, StringComparison.OrdinalIgnoreCase),
+            // Por periodo, sin orden pedido (o con "Count", que alli no es una columna) el motor va en orden cronologico.
+            OrdenarPorMedida = spec?.GroupPeriod is not null
+                ? spec.Sort.Count > 0 && spec.Sort[0].FieldKey != "Count" && !string.Equals(spec.Sort[0].FieldKey, dim, StringComparison.OrdinalIgnoreCase)
+                : spec is null || spec.Sort.Count == 0 || !string.Equals(spec.Sort[0].FieldKey, dim, StringComparison.OrdinalIgnoreCase),
             ColSpan = w.ColSpan,
             Config = WidgetConfig.Leer(w.ConfigJson)
         };
@@ -331,8 +347,12 @@ public static class WidgetDisenoMapper
         {
             errores.Add($"No se puede agrupar por '{d.Dimension}'.");
         }
+        else if (d.Periodo is not null && !AdmitePeriodo(fuente, d.Dimension))
+        {
+            errores.Add("El periodo solo aplica al agrupar por un campo de fecha.");
+        }
 
-        var dim2 = AdmiteDimension2(d.Tipo) && !string.IsNullOrWhiteSpace(d.Dimension) ? d.Dimension2 : null;
+        var dim2 = d.Periodo is null && AdmiteDimension2(d.Tipo) && !string.IsNullOrWhiteSpace(d.Dimension) ? d.Dimension2 : null;
         if (string.IsNullOrWhiteSpace(dim2))
         {
             if (PideDimension2(d.Tipo))

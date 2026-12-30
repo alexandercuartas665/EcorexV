@@ -42,10 +42,11 @@ public sealed class PuppeteerQuotePdfRenderer : IQuotePdfRenderer
         _config = config;
     }
 
-    public Task<byte[]> RenderUrlToPdfAsync(string url, CancellationToken cancellationToken = default) =>
+    public Task<byte[]> RenderUrlToPdfAsync(string url, RenderCookie? cookie, CancellationToken cancellationToken = default) =>
         RunAsync(async browser =>
         {
             await using var page = await browser.NewPageAsync();
+            await PresentAsync(page, url, cookie);
             await page.GoToAsync(url, new NavigationOptions
             {
                 WaitUntil = new[] { WaitUntilNavigation.Networkidle0 },
@@ -68,12 +69,13 @@ public sealed class PuppeteerQuotePdfRenderer : IQuotePdfRenderer
             return await page.PdfDataAsync(await BuildPdfOptionsAsync(page));
         }, cancellationToken);
 
-    public Task<byte[]> RenderUrlToImageAsync(string url, CancellationToken cancellationToken = default) =>
+    public Task<byte[]> RenderUrlToImageAsync(string url, RenderCookie? cookie, CancellationToken cancellationToken = default) =>
         RunAsync(async browser =>
         {
             await using var page = await browser.NewPageAsync();
             // Ancho fijo acorde al diseno de la cotizacion (tarjeta ~800px) para una imagen consistente y nitida.
             await page.SetViewportAsync(new ViewPortOptions { Width = 820, Height = 1160, DeviceScaleFactor = 2 });
+            await PresentAsync(page, url, cookie);
             await page.GoToAsync(url, new NavigationOptions
             {
                 WaitUntil = new[] { WaitUntilNavigation.Networkidle0 },
@@ -85,6 +87,13 @@ public sealed class PuppeteerQuotePdfRenderer : IQuotePdfRenderer
                 Type = ScreenshotType.Png
             });
         }, cancellationToken);
+
+    // La cookie queda atada al sitio de la URL: los recursos de terceros que cargue la pagina no la reciben.
+    private static async Task PresentAsync(IPage page, string url, RenderCookie? cookie)
+    {
+        if (cookie is null) { return; }
+        await page.SetCookieAsync(new CookieParam { Name = cookie.Name, Value = cookie.Value, Url = url, HttpOnly = true });
+    }
 
     // Nucleo comun: cap de concurrencia + reintento con navegador fresco por intento. Cada intento abre y
     // CIERRA su propio Chromium (await using), asi un target muerto no contamina el siguiente intento.

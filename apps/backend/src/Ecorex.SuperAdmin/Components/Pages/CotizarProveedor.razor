@@ -213,7 +213,7 @@ else
                                 <tr style="@(row.Disp == RfqPortal.DispNo ? "opacity:.5" : "")">
                                     <td class="pname"><b>@row.Src.Descripcion</b><small>Solicitado: @Num(row.Src.Cantidad) @row.Src.Unidad@(row.Src.FechaRequerida is { } rq ? " \u00b7 para el " + Fecha(rq) : "")</small></td>
                                     <td data-l="Cant. ofrecida"><input class="cq-in" style="width:84px" inputmode="decimal" value="@TableQty(row)" @oninput="@(e => SetTableQty(row, e.Value?.ToString()))" /></td>
-                                    <td data-l="Precio unit."><input class="cq-in" inputmode="numeric" placeholder="$ 0" value="@row.Precio" @oninput="@(e => { row.Precio = e.Value?.ToString() ?? ""; row.IvaInc = false; if (row.Disp is null && Dec(row.Precio) > 0) row.Disp = RfqPortal.DispCompleto; })" /></td>
+                                    <td data-l="Precio unit."><input class="cq-in" inputmode="numeric" placeholder="$ 0" @bind:get="@row.Precio" @bind:set="@(Tecla.De(e => { row.Precio = e.Value?.ToString() ?? ""; row.IvaInc = false; if (row.Disp is null && Dec(row.Precio) > 0) row.Disp = RfqPortal.DispCompleto; }))" @bind:event="oninput" /></td>
                                     <td data-l="IVA"><select class="cq-in" @bind="row.Iva"><option value="19">19%</option><option value="5">5%</option><option value="0">0%</option></select></td>
                                     <td data-l="Entrega"><input type="date" class="cq-in" value="@row.FechaEnt" @oninput="@(e => row.FechaEnt = e.Value?.ToString() ?? "")" /></td>
                                     @if (_fleteScope == RfqPortal.FletePorProducto)

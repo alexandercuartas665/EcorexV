@@ -694,7 +694,7 @@ else
                     </select>
                 </label>
                 <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink-2,#4b5563);">Descripcion (si no eliges item)
-                    <input class="cd-in" style="height:34px;padding:0 10px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" placeholder="Producto a comprar" autocomplete="off" value="@_aDescripcion" @oninput="e => _aDescripcion = e.Value?.ToString() ?? string.Empty" />
+                    <input class="cd-in" style="height:34px;padding:0 10px;border:1px solid var(--line-2,#e5e7eb);border-radius:8px;font-size:13px;" placeholder="Producto a comprar" autocomplete="off" @bind:get="@_aDescripcion" @bind:set="@(Tecla.De(e => _aDescripcion = e.Value?.ToString() ?? string.Empty))" @bind:event="oninput" />
                 </label>
                 @{ var usado = ProductoUsadoAlta(); }
                 @if (usado is null && string.IsNullOrEmpty(_aItem) && ProductoParecidos.Sugerir(_aDescripcion, _aCatalogo) is { Count: > 0 } sugeridos)

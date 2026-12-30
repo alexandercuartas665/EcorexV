@@ -175,23 +175,33 @@
                     {
                     <label class="we-lbl">Agrupar por @(WidgetDisenoMapper.PideDimension(_tipo) ? "" : "(opcional)")</label>
                     <div class="we-row">
-                        <select class="we-input" value="@_dimension" @onchange="e => Cambiar(() => _dimension = e.Value?.ToString())">
+                        <select class="we-input" value="@_dimension" @onchange="CambiarDimension">
                             <option value="">@(WidgetDisenoMapper.PideDimension(_tipo) ? "Elige un campo..." : "Sin agrupar (total)")</option>
                             @foreach (var f in fuente.Fields.Where(f => f.CanGroup))
                             {
                                 <option value="@f.Key">@f.DisplayName</option>
                             }
                         </select>
+                        @if (WidgetDisenoMapper.AdmitePeriodo(fuente, _dimension))
+                        {
+                            <select class="we-input" title="Periodo" value="@(_periodo?.ToString() ?? string.Empty)" @onchange="CambiarPeriodo">
+                                @foreach (var p in Enum.GetValues<ReportDatePeriod>())
+                                {
+                                    <option value="@p">Por @ReportPeriodGrouping.Label(p).ToLowerInvariant()</option>
+                                }
+                                <option value="">Fecha exacta</option>
+                            </select>
+                        }
                         @if (!string.IsNullOrEmpty(_dimension))
                         {
                             <select class="we-input" value="@OrdenValor" @onchange="CambiarOrden">
                                 <option value="medida">Mayor a menor</option>
-                                <option value="etiqueta">Por etiqueta</option>
+                                <option value="etiqueta">@(_periodo is null ? "Por etiqueta" : "Por fecha")</option>
                             </select>
                         }
                     </div>
 
-                    @if (WidgetDisenoMapper.AdmiteDimension2(_tipo) && !string.IsNullOrEmpty(_dimension) && fuente.Kind == ReportSourceKind.Native)
+                    @if (WidgetDisenoMapper.AdmiteDimension2(_tipo) && _periodo is null && !string.IsNullOrEmpty(_dimension) && fuente.Kind == ReportSourceKind.Native)
                     {
                         <label class="we-lbl">@EtiquetaDimension2</label>
                         <select class="we-input" value="@_dimension2" @onchange="e => Cambiar(() => _dimension2 = e.Value?.ToString())">
@@ -432,6 +442,7 @@
     private string? _campoMedida;
     private string? _dimension;
     private string? _dimension2;
+    private ReportDatePeriod? _periodo;
     private bool _ordenarPorMedida = true;
     private List<WidgetFiltroDiseno> _filtros = new();
     private int _colSpan = 1;
@@ -494,6 +505,7 @@
                 _campoMedida = d.CampoMedida;
                 _dimension = d.Dimension;
                 _dimension2 = d.Dimension2;
+                _periodo = d.Periodo;
                 _ordenarPorMedida = d.OrdenarPorMedida;
                 _filtros = d.Filtros.ToList();
                 _cruces = d.Cruces.ToList();
@@ -732,7 +744,7 @@
         }
 
         if (_campoMedida is not null && f.FindField(_campoMedida) is null) { _campoMedida = null; }
-        if (_dimension is not null && f.FindField(_dimension) is null) { _dimension = null; }
+        if (_dimension is not null && f.FindField(_dimension) is null) { _dimension = null; _periodo = null; }
         if (_dimension2 is not null && f.FindField(_dimension2) is null) { _dimension2 = null; }
         _filtros = _filtros.Where(x => f.FindField(x.Campo) is not null).ToList();
     }
@@ -744,6 +756,7 @@
         _campoMedida = null;
         _dimension = null;
         _dimension2 = null;
+        _periodo = null;
         _filtros = new();
         _campoFecha = AutoFecha;
         if (Fuente is { } f && string.IsNullOrWhiteSpace(_titulo))
@@ -787,6 +800,18 @@
 
     private string OrdenValor => _ordenarPorMedida ? "medida" : "etiqueta";
 
+    /// <summary>Una fecha se agrupa por mes de entrada, en orden cronologico; cualquier otro campo no lleva periodo.</summary>
+    private Task CambiarDimension(ChangeEventArgs e) => Cambiar(() =>
+    {
+        var teniaPeriodo = _periodo is not null;
+        _dimension = e.Value?.ToString();
+        _periodo = WidgetDisenoMapper.AdmitePeriodo(Fuente, _dimension) ? _periodo ?? ReportDatePeriod.Month : null;
+        if (teniaPeriodo != _periodo is not null) { _ordenarPorMedida = _periodo is null; }
+    });
+
+    private Task CambiarPeriodo(ChangeEventArgs e) => Cambiar(() =>
+        _periodo = Enum.TryParse<ReportDatePeriod>(e.Value?.ToString(), out var p) ? p : null);
+
     private Task CambiarOrden(ChangeEventArgs e) => Cambiar(() => _ordenarPorMedida = e.Value?.ToString() == "medida");
 
     private Task FiltroCampo(int i, string? campo)
@@ -818,6 +843,7 @@
         // El calendario agrega sobre la fecha: no lleva dimension aunque quedara una de otro tipo.
         Dimension = WidgetDisenoMapper.UsaCampoFecha(_tipo) ? null : _dimension,
         Dimension2 = WidgetDisenoMapper.UsaCampoFecha(_tipo) ? null : _dimension2,
+        Periodo = WidgetDisenoMapper.UsaCampoFecha(_tipo) ? null : _periodo,
         Filtros = _filtros.ToList(),
         Cruces = CrucesCompletos,
         OrdenarPorMedida = _ordenarPorMedida,

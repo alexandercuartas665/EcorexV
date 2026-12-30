@@ -378,7 +378,141 @@ public abstract class MarketingMetaAdsTestsBase
         }
     }
 
+    // ================================================================== ADR-0273: publico por perfil
+
+    [Fact]
+    public async Task PublicosGuardados_ConPerfiles_AisladosPorTenant_YSugerenciaConIa()
+    {
+        var tA = await SeedTenantAsync("Publico A");
+        var tB = await SeedTenantAsync("Publico B");
+        var ana = await SeedUserAsync(tA, "ana", TenantRole.Advisor);
+        var beto = await SeedUserAsync(tB, "beto", TenantRole.Advisor);
+        Guid cuentaId;
+        await using (var ctx = _fixture.CreateContext(tA))
+        {
+            var cuenta = new MarketingAdAccount
+            {
+                TenantId = tA,
+                AdAccountId = "act_555",
+                Nombre = "BITCODE Ads",
+                Moneda = "USD",
+                TieneMedioPago = true,
+                Mode = MetaConnectionMode.Manual,
+                AccessTokenEncrypted = new ReversibleProtector().Protect(AdsToken),
+                TopeDiarioMax = 5m,
+                TopeMensual = 30m
+            };
+            ctx.MarketingAdAccounts.Add(cuenta);
+            ctx.AiAgents.Add(new AiAgent { TenantId = tA, Name = "Asistente", Provider = AiProvider.DeepSeek, IsActive = true });
+            await ctx.SaveChangesAsync();
+            cuentaId = cuenta.Id;
+        }
+        await using (var ctx = _fixture.CreateContext(tenantId: null))
+        {
+            if (!await ctx.AiProviderConfigs.AnyAsync(c => c.Provider == AiProvider.DeepSeek))
+            {
+                ctx.AiProviderConfigs.Add(new AiProviderConfig { Provider = AiProvider.DeepSeek, ApiKeyEncrypted = "key-de-prueba", IsEnabled = true, Model = "deepseek-chat" });
+                await ctx.SaveChangesAsync();
+            }
+        }
+
+        // Busquedas de Meta: intereses, cargos e industrias (la lista de industrias llega entera y se filtra).
+        var graph = new FakeGraph();
+        graph.On(V("search"), req => req.Fields!["type"] switch
+        {
+            "adinterest" => Ok("""{"data":[{"id":"6003107902433","name":"Clinica","audience_size_upper_bound":1200000}]}"""),
+            "adworkposition" => Ok("""{"data":[{"id":"105763692790962","name":"Gerente general"}]}"""),
+            "adTargetingCategory" => Ok("""{"data":[{"id":"6008888980183","name":"Servicios de salud y medicos"},{"id":"6012903126783","name":"Tecnologia"}]}"""),
+            _ => new MetaResult(false, 400, null, 100, null, "tipo no simulado")
+        });
+        var ia = new IaPublico("""{"industrias":["salud"],"cargos":["gerente"],"intereses":["clinica"],"edad_min":30,"edad_max":60,"explicacion":"Directivos de clinicas."}""");
+
+        Guid publicoId;
+        await using (var ctx = _fixture.CreateContext(tA))
+        {
+            var ads = Ads(ctx, tA, ana, graph, Ahora);
+            var todos = (await ads.BuscarPerfilesAsync(cuentaId, "salud", null)).Perfiles;
+            Assert.Contains(todos, x => x.Tipo == MetaAdsPerfilTipo.Industria && x.Id == "6008888980183");
+            Assert.DoesNotContain(todos, x => x.Nombre == "Tecnologia");
+
+            // Si Meta falla en todas las busquedas se explica el motivo, no se confunde con "sin resultados".
+            var caida = await Ads(ctx, tA, ana, new FakeGraph(), Ahora).BuscarPerfilesAsync(cuentaId, "salud", null);
+            Assert.Empty(caida.Perfiles);
+            Assert.False(string.IsNullOrWhiteSpace(caida.Error));
+
+            var aud = Audiencias(ctx, tA, ana, ads, ia);
+            var sug = await aud.SugerirAsync(cuentaId, "Duenos y gerentes de clinicas en Colombia");
+            Assert.True(sug.Ok, sug.Error);
+            Assert.Equal(3, sug.Perfiles.Count);
+            Assert.Equal(30, sug.EdadMin);
+            Assert.Equal("Directivos de clinicas.", sug.Explicacion);
+            Assert.Contains("CLIENTE IDEAL", ia.Recibido);
+            // La IA recibe la lista real de industrias de Meta para elegir por nombre exacto.
+            Assert.Contains("1. Servicios de salud y medicos", ia.Sistemas[0]);
+            // Si el filtro no se entiende (aqui la IA repite la sugerencia) quedan los primeros de cada busqueda.
+            Assert.Equal(2, ia.Recibidos.Count);
+            Assert.Contains("PERFILES DE META", ia.Recibidos[1]);
+            Assert.False((await aud.SugerirAsync(cuentaId, "corto")).Ok);
+
+            // Con filtro valido solo queda lo que la IA deja (candidatos: 1 industria, 2 cargo, 3 interes).
+            var iaFiltro = new IaPublico(
+                """{"industrias":[1,99],"cargos":["gerente"],"intereses":["clinica"],"edad_min":30,"edad_max":60}""",
+                """{"quedan":[2]}""");
+            var filtrada = await Audiencias(ctx, tA, ana, ads, iaFiltro).SugerirAsync(cuentaId, "Duenos y gerentes de clinicas en Colombia");
+            Assert.True(filtrada.Ok, filtrada.Error);
+            var solo = Assert.Single(filtrada.Perfiles);
+            Assert.Equal("Gerente general", solo.Nombre);
+            Assert.Contains("1. Industria: Servicios de salud y medicos", iaFiltro.Recibidos[1]);
+
+            var publico = new MetaAdsPublico(["CO"], [], sug.EdadMin!.Value, sug.EdadMax!.Value, 0, sug.Perfiles.Select(x => x.AlPublico()).ToList());
+            var r = await aud.GuardarAsync(new GuardarPublicoAdsRequest(null, 0, "Duenos de clinicas", "Duenos y gerentes de clinicas", publico));
+            Assert.True(r.Ok, r.Error);
+            publicoId = r.Id!.Value;
+            Assert.False((await aud.GuardarAsync(new GuardarPublicoAdsRequest(null, 0, "DUENOS de clinicas", null, publico))).Ok);
+            Assert.False((await aud.GuardarAsync(new GuardarPublicoAdsRequest(null, 0, "Malo", null, publico with { EdadMin = 70 }))).Ok);
+
+            var g = Assert.Single(await aud.ListarAsync());
+            Assert.Equal(3, g.Publico.PerfilesOVacio.Count);
+            Assert.Contains("al menos uno", g.PublicoTexto);
+
+            // Actualizar con la version vieja falla; con la vigente pasa.
+            var cambio = new GuardarPublicoAdsRequest(publicoId, g.Version, "Duenos de clinicas", null, publico with { EdadMax = 55 });
+            Assert.True((await aud.GuardarAsync(cambio)).Ok);
+        }
+        await using (var ctx = _fixture.CreateContext(tA))
+        {
+            var aud = Audiencias(ctx, tA, ana, Ads(ctx, tA, ana, graph, Ahora), ia);
+            var g = Assert.Single(await aud.ListarAsync());
+            Assert.Equal(55, g.Publico.EdadMax);
+            Assert.False((await aud.GuardarAsync(new GuardarPublicoAdsRequest(publicoId, g.Version - 1, "Duenos de clinicas", null, g.Publico))).Ok);
+        }
+
+        // Otro tenant: no lo ve, no lo cambia ni lo borra; tampoco busca con la cuenta ajena.
+        await using (var ctx = _fixture.CreateContext(tB))
+        {
+            var ads = Ads(ctx, tB, beto, graph, Ahora);
+            var aud = Audiencias(ctx, tB, beto, ads, ia);
+            Assert.Empty(await aud.ListarAsync());
+            Assert.False((await aud.EliminarAsync(publicoId)).Ok);
+            Assert.Empty((await ads.BuscarPerfilesAsync(cuentaId, "salud", null)).Perfiles);
+        }
+        await using (var ctx = _fixture.CreateContext(tA))
+        {
+            var aud = Audiencias(ctx, tA, ana, Ads(ctx, tA, ana, graph, Ahora), ia);
+            Assert.True((await aud.EliminarAsync(publicoId)).Ok);
+            Assert.Empty(await aud.ListarAsync());
+            Assert.True(await ctx.MarketingAdAudiences.IgnoreQueryFilters().AnyAsync(x => x.Id == publicoId && x.IsDeleted));
+        }
+    }
+
     // ================================================================== helpers
+
+    private static MetaAdsAudienceService Audiencias(EcorexDbContext ctx, Guid tenantId, Usuario user, IMetaAdsService ads, Ecorex.Application.Tenancy.IAiProviderClient ia)
+    {
+        var tenant = new TestTenantContext(tenantId, user.PlatformUserId);
+        return new MetaAdsAudienceService(ctx, tenant, ads, new PlainSecrets(), ia, new Ecorex.Application.Tenancy.AiUsageService(ctx, tenant),
+            new NoAudit(), new FixedClock(Ahora));
+    }
 
     private static MetaAdsService Ads(EcorexDbContext ctx, Guid tenantId, Usuario user, FakeGraph graph, DateTimeOffset ahora)
         => new(ctx, new TestTenantContext(tenantId, user.PlatformUserId), new ReversibleProtector(), graph, new FakeApp(null), new NoAudit(), new FixedClock(ahora));
@@ -508,7 +642,7 @@ public abstract class MarketingMetaAdsTestsBase
 
         public Task<MetaResult> SendAsync(MetaRequest request, CancellationToken ct = default)
         {
-            Requests.Add(request);
+            lock (Requests) { Requests.Add(request); }
             return Task.FromResult(_routes.TryGetValue(request.Path, out var h)
                 ? h(request)
                 : new MetaResult(false, 404, null, 803, null, "ruta no simulada: " + request.Path));
@@ -527,6 +661,40 @@ public abstract class MarketingMetaAdsTestsBase
     {
         public string Protect(string plaintext) => "enc:" + Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(plaintext));
         public string Unprotect(string ciphertext) => System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(ciphertext["enc:".Length..]));
+    }
+
+    /// <summary>IA falsa: devuelve siempre el mismo texto y guarda lo que recibio.</summary>
+    /// <summary>IA falsa: responde en orden (la ultima respuesta se repite) y guarda lo que recibio en cada llamada.</summary>
+    private sealed class IaPublico(params string[] respuestas) : Ecorex.Application.Tenancy.IAiProviderClient
+    {
+        public List<string> Recibidos { get; } = [];
+
+        public List<string> Sistemas { get; } = [];
+
+        public string Recibido => Recibidos.Count == 0 ? string.Empty : Recibidos[0];
+
+        public Task<Ecorex.Application.Tenancy.AiChatResult> CompleteAsync(AiProvider provider, string apiKey, string? baseUrl, string model,
+            string systemPrompt, IReadOnlyList<Ecorex.Application.Tenancy.AiChatTurn> turns, CancellationToken cancellationToken = default)
+        {
+            Recibidos.Add(turns[^1].Text);
+            Sistemas.Add(systemPrompt);
+            var respuesta = respuestas[Math.Min(Recibidos.Count - 1, respuestas.Length - 1)];
+            return Task.FromResult(new Ecorex.Application.Tenancy.AiChatResult(true, "```json\n" + respuesta + "\n```", null, 50, 20));
+        }
+
+        public Task<Ecorex.Application.Tenancy.AiCompletion> CompleteWithToolsAsync(AiProvider provider, string apiKey, string? baseUrl, string model,
+            string systemPrompt, IReadOnlyList<Ecorex.Application.Tenancy.AiToolMessage> messages, IReadOnlyList<Ecorex.Application.Tenancy.AiToolSpec> tools,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
+        public Task<Ecorex.Application.Tenancy.AiChatResult> CompleteVisionAsync(AiProvider provider, string apiKey, string? baseUrl, string model,
+            string systemPrompt, IReadOnlyList<Ecorex.Application.Tenancy.AiVisionPart> content, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+    }
+
+    private sealed class PlainSecrets : ISecretProtector
+    {
+        public string Protect(string plaintext) => plaintext;
+        public string Unprotect(string ciphertext) => ciphertext;
     }
 
     private sealed class NoAudit : IAuditWriter

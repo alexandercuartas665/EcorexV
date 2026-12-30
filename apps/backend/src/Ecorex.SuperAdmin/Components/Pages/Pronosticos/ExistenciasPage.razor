@@ -86,7 +86,7 @@
                 </label>
                 <span class="mt-pill t-slate" title="@("El n\u00famero definitivo lo decide el usuario")">Regla de ejemplo</span>
                 <span class="cd-spacer"></span>
-                <input class="mt-in" placeholder="@("Buscar art\u00edculo o bodega")" value="@_buscar" @oninput="Buscar" />
+                <input class="mt-in" placeholder="@("Buscar art\u00edculo o bodega")" @bind:get="@_buscar" @bind:set="@(Tecla.De(Buscar))" @bind:event="oninput" />
             </div>
             var filas = Filtradas();
             <div class="hi-w">

@@ -23,4 +23,7 @@
     <ProjectReference Include="..\..\src\Ecorex.Application\Ecorex.Application.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="ConciliacionBancaria\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

@@ -137,6 +137,7 @@ public static class DependencyInjection
         // Tableros de actividades unificados (ADR-0020): tarjetas = TaskItem.
         services.AddScoped<Tenancy.IActivityBoardService, Tenancy.ActivityBoardService>();
         services.AddScoped<Tenancy.ITaskStageService, Tenancy.TaskStageService>();
+        services.AddScoped<Tenancy.ITaskFlowLinkService, Tenancy.TaskFlowLinkService>();
         // Indicadores personales y del equipo del dashboard /inicio.
         services.AddScoped<Tenancy.IInicioStatsService, Tenancy.InicioStatsService>();
         // Auto-archivado de tareas cerradas por tablero (ADR-0123): lo dispara TaskAutoArchiveWorker.
@@ -439,6 +440,12 @@ public static class DependencyInjection
         services.AddExternalPortal(PreciosTransferencia.PtFormulariosService.Modulo, "/pt-portal", "Mi expediente");
         services.TryAddSingleton(new PreciosTransferencia.PtCorreoOpciones());
         services.AddScoped<PreciosTransferencia.IPtCorreos, PreciosTransferencia.PtCorreos>();
+
+        // ADR-0263: Conciliacion bancaria (el motor es puro; estos servicios cargan, operan y guardan).
+        services.AddScoped<ConciliacionBancaria.ICbanConfigService, ConciliacionBancaria.CbanConfigService>();
+        services.AddScoped<ConciliacionBancaria.IConciliacionBancariaService, ConciliacionBancaria.ConciliacionBancariaService>();
+        services.AddScoped<ConciliacionBancaria.ICbanTareasService, ConciliacionBancaria.CbanTareasService>();
+        services.AddScoped<ConciliacionBancaria.ICbanPdfService, ConciliacionBancaria.CbanPdfService>();
         // ADR-0202 ola 2: evaluacion final, certificado y reporte de avance (misma clase parcial).
         services.AddScoped<Formacion.IFormacionEvaluacionService, Formacion.FormacionService>();
         // ADR-0217: Marketing - Estudio de contenido (biblioteca, piezas, campanas y cola de publicacion por canal).
@@ -449,6 +456,7 @@ public static class DependencyInjection
         services.AddScoped<Marketing.IMarketingInsightsService, Marketing.MarketingInsightsService>();
         // ADR-0265: publicidad pagada en Meta (cuentas publicitarias y "Promocionar publicacion").
         services.AddScoped<Marketing.IMetaAdsService, Marketing.MetaAdsService>();
+        services.AddScoped<Marketing.IMetaAdsAudienceService, Marketing.MetaAdsAudienceService>();
         services.AddScoped<Marketing.IMarketingStatusViewRecorder, Marketing.MarketingStatusViewRecorder>();
         services.AddScoped<Marketing.IMarketingChannelPublisher, Marketing.WhatsAppStatusPublisher>();
         // ADR-0227: Facebook e Instagram por la Graph API con la pagina conectada.

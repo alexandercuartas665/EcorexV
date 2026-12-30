@@ -8,7 +8,7 @@
 
 <div class="dm-ciudad" style="position:relative" @onfocusout="OnBlur">
     <input class="fm-input" placeholder="Buscar ciudad..." autocomplete="off"
-           value="@_query" @oninput="OnInput" @onfocus="OnFocus" />
+           @bind:get="@_query" @bind:set="@(Tecla.De(OnInput))" @bind:event="oninput" @onfocus="OnFocus" />
     @if (_open && _matches.Count > 0)
     {
         <div class="dm-ciudad-menu">

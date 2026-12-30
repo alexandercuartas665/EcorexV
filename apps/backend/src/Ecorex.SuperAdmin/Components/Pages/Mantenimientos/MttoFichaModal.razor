@@ -376,7 +376,7 @@
                             {
                                 <div class="note" style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                                     @MttoSvg.I("file")
-                                    <input class="mt-in mt-doc-titulo" style="flex:1;min-width:200px;" placeholder="@("T\u00edtulo (opcional): manual, garant\u00eda, plano...")" value="@_docTitulo" @oninput="@(ev => _docTitulo = ev.Value?.ToString() ?? string.Empty)" disabled="@_busy" />
+                                    <input class="mt-in mt-doc-titulo" style="flex:1;min-width:200px;" placeholder="@("T\u00edtulo (opcional): manual, garant\u00eda, plano...")" @bind:get="@_docTitulo" @bind:set="@(Tecla.De(ev => _docTitulo = ev.Value?.ToString() ?? string.Empty))" @bind:event="oninput" disabled="@_busy" />
                                     <label class="mt-btn mt-btn-sm mt-btn-primary" style="cursor:pointer;">
                                         @MttoSvg.I("plus")<span>@(_busy ? "Subiendo..." : "Subir archivo")</span>
                                         <InputFile OnChange="SubirDocumentoAsync" style="display:none" disabled="@_busy" />

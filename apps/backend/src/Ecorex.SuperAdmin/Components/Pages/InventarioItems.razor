@@ -784,8 +784,8 @@ else
                             <div class="field">
                                 <label class="form-label">Formula *</label>
                                 <input class="form-control inv-mono @(_cfgFormulaError is not null ? "is-invalid" : "")"
-                                       value="@_cfgFormula" placeholder="{costo} * (1 + {margen} / 100)"
-                                       @oninput="OnFormulaInputAsync" />
+                                       @bind:get="@_cfgFormula" placeholder="{costo} * (1 + {margen} / 100)"
+                                       @bind:set="@(Tecla.De(OnFormulaInputAsync))" @bind:event="oninput" />
                                 @if (_cfgFormulaError is not null)
                                 {
                                     <div class="tk-field-error">@_cfgFormulaError</div>

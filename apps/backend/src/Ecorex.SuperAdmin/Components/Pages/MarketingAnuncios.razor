@@ -240,6 +240,108 @@ else
                         </div>
                     }
 
+                    @* ADR-0273: perfil del publico (intereses, cargos, industrias de Meta), publicos guardados y sugerencia con IA. *@
+                    <div class="mk-ads-perfil">
+                        <div class="mk-ads-perfil-head">
+                            <label class="form-label" style="margin:0;">Perfil del publico (opcional)</label>
+                            <span class="mk-muted" style="font-size:11.5px;">Llega a quien cumpla al menos uno de los perfiles.</span>
+                        </div>
+                        @if (_publicos.Count > 0)
+                        {
+                            <div style="display:flex;gap:6px;margin-top:6px;">
+                                <select class="form-control form-control-sm" value="@(_publicoElegido?.ToString() ?? string.Empty)" @onchange="AplicarPublicoGuardado">
+                                    <option value="">Usar un publico guardado...</option>
+                                    @foreach (var pg in _publicos)
+                                    {
+                                        <option value="@pg.Id">@pg.Nombre</option>
+                                    }
+                                </select>
+                                @if (_publicoElegido is Guid && CanEdit)
+                                {
+                                    @if (_confirmarBorrarPublico)
+                                    {
+                                        <button class="btn btn-sm btn-danger" disabled="@_busy" @onclick="EliminarPublicoAsync">Borrar</button>
+                                        <button class="btn btn-sm btn-link" @onclick="() => _confirmarBorrarPublico = false">No</button>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-outline-danger" title="Borrar este publico guardado" @onclick="() => _confirmarBorrarPublico = true"><i class="fa-solid fa-trash"></i></button>
+                                    }
+                                }
+                            </div>
+                        }
+                        <div style="display:flex;gap:6px;margin-top:6px;align-items:flex-start;">
+                            <textarea class="form-control form-control-sm" rows="2" @bind="_descripcion" maxlength="1000"
+                                      placeholder="Describe a tu cliente ideal. Ej. duenos y gerentes de clinicas y consultorios"></textarea>
+                            <button class="btn btn-sm btn-outline-primary" style="white-space:nowrap;" disabled="@(_busy || _iaBusy)" @onclick="SugerirAsync">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i> @(_iaBusy ? "Buscando... (unos 20 s)" : "Sugerir con IA")
+                            </button>
+                        </div>
+                        @if (_explicacionIa is not null)
+                        {
+                            <div class="mk-muted" style="margin-top:4px;font-size:12px;"><i class="fa-solid fa-lightbulb"></i> @_explicacionIa</div>
+                        }
+                        <div style="display:flex;gap:6px;margin-top:6px;">
+                            <select class="form-control form-control-sm" style="max-width:150px;" @bind="_perfilTipo">
+                                <option value="">Todos</option>
+                                <option value="Interes">Intereses</option>
+                                <option value="Cargo">Cargos</option>
+                                <option value="Industria">Industrias</option>
+                                <option value="Comportamiento">Comportamientos</option>
+                            </select>
+                            <input class="form-control form-control-sm" @bind="_perfilBuscar" placeholder="Buscar en Meta. Ej. clinica, gerente, salud" @onkeyup="PerfilTecla" />
+                            <button class="btn btn-sm btn-outline-secondary" disabled="@_busy" @onclick="BuscarPerfilesAsync"><i class="fa-solid fa-magnifying-glass"></i></button>
+                        </div>
+                        @if (_perfilesHallados.Count > 0)
+                        {
+                            <div class="mk-card-meta" style="margin-top:6px;">
+                                @foreach (var ph in _perfilesHallados)
+                                {
+                                    var hallado = ph;
+                                    var ya = _form.Perfiles.Any(x => x.Tipo == hallado.Tipo && x.Id == hallado.Id);
+                                    <button class="mk-tag" style="cursor:pointer;border:none;@(ya ? "opacity:.45;" : null)" disabled="@ya" title="@hallado.Ruta"
+                                            @onclick="() => AgregarPerfil(hallado)">
+                                        <i class="fa-solid fa-plus" style="font-size:9px;"></i> @hallado.Nombre
+                                        <span class="mk-ads-perfil-tipo">@MetaAdsRules.NombreTipoPerfil(hallado.Tipo)@Tam(hallado.Tamano)</span>
+                                    </button>
+                                }
+                                <a href="javascript:void(0)" class="mk-muted" style="font-size:11.5px;align-self:center;" @onclick="AgregarTodosHallados">Agregar todos</a>
+                            </div>
+                        }
+                        @if (_form.Perfiles.Count > 0)
+                        {
+                            <div class="mk-card-meta" style="margin-top:6px;">
+                                @foreach (var pe in _form.Perfiles.ToList())
+                                {
+                                    var perfil = pe;
+                                    <span class="mk-tag sched">
+                                        <span class="mk-ads-perfil-tipo">@MetaAdsRules.NombreTipoPerfil(perfil.Tipo):</span> @perfil.Nombre
+                                        <a href="javascript:void(0)" @onclick="() => QuitarPerfil(perfil)" style="margin-left:4px;">&times;</a>
+                                    </span>
+                                }
+                            </div>
+                        }
+                        @if (CanEdit)
+                        {
+                            @if (_nombrePublico is not null)
+                            {
+                                <div style="display:flex;gap:6px;margin-top:8px;">
+                                    <input class="form-control form-control-sm" @bind="_nombrePublico" maxlength="150" placeholder="Nombre del publico. Ej. Duenos de clinicas" />
+                                    <button class="btn btn-sm btn-primary" disabled="@_busy" @onclick="GuardarPublicoAsync">Guardar</button>
+                                    <button class="btn btn-sm btn-link" @onclick="() => _nombrePublico = null">Cancelar</button>
+                                </div>
+                            }
+                            else
+                            {
+                                <div style="margin-top:6px;">
+                                    <a href="javascript:void(0)" style="font-size:12px;" @onclick="AbrirGuardarPublico">
+                                        <i class="fa-solid fa-floppy-disk"></i> @(_publicoElegido is Guid ? "Actualizar o guardar como publico" : "Guardar este publico para reusarlo")
+                                    </a>
+                                </div>
+                            }
+                        }
+                    </div>
+
                     @if (_sim is not null)
                     {
                         @if (_sim.Ok)
@@ -332,6 +434,7 @@ else
         public int Genero { get; set; }
         public string? Paises { get; set; } = "CO";
         public List<MetaAdsCiudad> Ciudades { get; } = new();
+        public List<MetaAdsPerfil> Perfiles { get; set; } = new();
     }
 
     private bool _cargando = true;
@@ -349,6 +452,17 @@ else
     private List<MetaCiudadDto> _ciudadesHalladas = new();
     private MetaAdCampaignDto? _aprobar;
     private bool _aprobarEntiendo;
+    // ADR-0273: perfil del publico.
+    private List<MetaAdAudienceDto> _publicos = new();
+    private Guid? _publicoElegido;
+    private bool _confirmarBorrarPublico;
+    private string? _descripcion;
+    private string? _explicacionIa;
+    private bool _iaBusy;
+    private string _perfilTipo = string.Empty;
+    private string? _perfilBuscar;
+    private List<MetaPerfilHallado> _perfilesHallados = new();
+    private string? _nombrePublico;
 
     private MetaPromocionableDto? PubElegida
         => Guid.TryParse(_form?.PublicacionId, out var id) ? _promocionables.FirstOrDefault(x => x.PublicationId == id) : null;
@@ -468,6 +582,13 @@ else
         _sim = null;
         _ciudadesHalladas = new();
         _ciudadBuscar = null;
+        _perfilesHallados = new();
+        _perfilBuscar = null;
+        _descripcion = null;
+        _explicacionIa = null;
+        _publicoElegido = null;
+        _nombrePublico = null;
+        _confirmarBorrarPublico = false;
         try
         {
             _promocionables = (await Run(s => s.PromocionablesAsync())).ToList();
@@ -488,6 +609,14 @@ else
             Fin = inicio.AddDays(7),
             Monto = cuenta is null ? null : MetaAdsRules.Offset(cuenta.Moneda) == 1 ? 20000m : 5m
         };
+        try
+        {
+            _publicos = (await RunAud(s => s.ListarAsync())).ToList();
+        }
+        catch (Exception)
+        {
+            _publicos = new();
+        }
         if (publicacion is Guid p2 && _form.PublicacionId.Length == 0)
         {
             _formError = "Esa publicacion no se puede promocionar (debe estar publicada en Facebook o Instagram, en el muro o como reel).";
@@ -559,12 +688,199 @@ else
         if (_form.CuentaId == Guid.Empty) { _formError = "Elige la cuenta publicitaria."; return null; }
         if (_form.Monto is not decimal monto || monto <= 0) { _formError = "Escribe el monto."; return null; }
         if (_form.Inicio is not DateTime ini) { _formError = "Escribe cuando empieza."; return null; }
-        var paises = (_form.Paises ?? string.Empty).Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(x => x.ToUpperInvariant()).Distinct().ToList();
-        var publico = new MetaAdsPublico(paises, _form.Ciudades.ToList(), _form.EdadMin, _form.EdadMax, _form.Genero);
+        var publico = PublicoDelForm();
         return new PromocionarRequest(pub.PublicationId, _form.CuentaId, _form.Objetivo, _form.Tipo, monto, AUtc(ini),
             _form.Fin is DateTime fin ? AUtc(fin) : null, publico);
     }
+
+    private MetaAdsPublico PublicoDelForm()
+    {
+        var f = _form!;
+        var paises = (f.Paises ?? string.Empty).Split(new[] { ',', ' ', ';' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => x.ToUpperInvariant()).Distinct().ToList();
+        return new MetaAdsPublico(paises, f.Ciudades.ToList(), f.EdadMin, f.EdadMax, f.Genero, f.Perfiles.Count > 0 ? f.Perfiles.ToList() : null);
+    }
+
+    // ------------------------------------------------------------------ ADR-0273: perfil del publico
+
+    private async Task<T> RunAud<T>(Func<IMetaAdsAudienceService, Task<T>> f)
+    {
+        using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+        await using var scope = ScopeFactory.CreateAsyncScope();
+        return await f(scope.ServiceProvider.GetRequiredService<IMetaAdsAudienceService>());
+    }
+
+    private void PerfilTecla(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter") { _ = BuscarPerfilesAsync(); }
+    }
+
+    private async Task BuscarPerfilesAsync()
+    {
+        if (_form is null || string.IsNullOrWhiteSpace(_perfilBuscar) || _form.CuentaId == Guid.Empty) { return; }
+        var texto = _perfilBuscar.Trim();
+        MetaAdsPerfilTipo? tipo = Enum.TryParse<MetaAdsPerfilTipo>(_perfilTipo, out var t) ? t : null;
+        _busy = true;
+        _formError = null;
+        try
+        {
+            var r = await Run(s => s.BuscarPerfilesAsync(_form.CuentaId, texto, tipo));
+            _perfilesHallados = r.Perfiles.ToList();
+            if (r.Error is not null) { _formError = "Meta no dejo buscar: " + r.Error; }
+            else if (_perfilesHallados.Count == 0) { _formError = "Meta no encontro perfiles con esa palabra. Prueba otra (ej. salud, medico, gerente)."; }
+        }
+        catch (Exception)
+        {
+            _formError = "No se pudo buscar en Meta.";
+        }
+        finally
+        {
+            _busy = false;
+            StateHasChanged();
+        }
+    }
+
+    private void AgregarPerfil(MetaPerfilHallado h)
+    {
+        if (_form is null) { return; }
+        if (_form.Perfiles.Count >= MetaAdsRules.MaxPerfiles) { _formError = $"Maximo {MetaAdsRules.MaxPerfiles} perfiles."; return; }
+        _form.Perfiles = MetaAdsRules.UnirPerfiles(_form.Perfiles, new[] { h.AlPublico() });
+        LimpiarSimulacion();
+    }
+
+    private void AgregarTodosHallados()
+    {
+        if (_form is null) { return; }
+        _form.Perfiles = MetaAdsRules.UnirPerfiles(_form.Perfiles, _perfilesHallados.Select(x => x.AlPublico()));
+        _perfilesHallados = new();
+        _perfilBuscar = null;
+        LimpiarSimulacion();
+    }
+
+    private void QuitarPerfil(MetaAdsPerfil p)
+    {
+        _form?.Perfiles.Remove(p);
+        LimpiarSimulacion();
+    }
+
+    private async Task SugerirAsync()
+    {
+        if (_form is null) { return; }
+        if (_form.CuentaId == Guid.Empty) { _formError = "Elige la cuenta publicitaria."; return; }
+        if (string.IsNullOrWhiteSpace(_descripcion)) { _formError = "Describe primero a tu cliente ideal."; return; }
+        var desc = _descripcion.Trim();
+        _iaBusy = true;
+        _formError = null;
+        try
+        {
+            var r = await RunAud(s => s.SugerirAsync(_form.CuentaId, desc));
+            if (!r.Ok) { _formError = r.Error; return; }
+            _perfilesHallados = r.Perfiles.ToList();
+            _explicacionIa = r.Explicacion;
+            if (r.EdadMin is int emin && r.EdadMax is int emax)
+            {
+                _form.EdadMin = emin;
+                _form.EdadMax = emax;
+            }
+            LimpiarSimulacion();
+        }
+        catch (Exception)
+        {
+            _formError = "No se pudo pedir la sugerencia a la IA.";
+        }
+        finally
+        {
+            _iaBusy = false;
+        }
+    }
+
+    private void AplicarPublicoGuardado(ChangeEventArgs e)
+    {
+        if (_form is null) { return; }
+        _confirmarBorrarPublico = false;
+        if (!Guid.TryParse(e.Value?.ToString(), out var id) || _publicos.FirstOrDefault(x => x.Id == id) is not { } pg)
+        {
+            _publicoElegido = null;
+            return;
+        }
+        _publicoElegido = id;
+        var p = pg.Publico;
+        _form.Paises = string.Join(", ", p.Paises);
+        _form.Ciudades.Clear();
+        _form.Ciudades.AddRange(p.Ciudades);
+        _form.EdadMin = p.EdadMin;
+        _form.EdadMax = p.EdadMax;
+        _form.Genero = p.Genero;
+        _form.Perfiles = p.PerfilesOVacio.ToList();
+        _descripcion = pg.Descripcion;
+        _explicacionIa = null;
+        _perfilesHallados = new();
+        LimpiarSimulacion();
+    }
+
+    private void AbrirGuardarPublico()
+    {
+        _nombrePublico = _publicoElegido is Guid id ? _publicos.FirstOrDefault(x => x.Id == id)?.Nombre ?? string.Empty : string.Empty;
+    }
+
+    private async Task GuardarPublicoAsync()
+    {
+        if (_form is null || _nombrePublico is null) { return; }
+        var nombre = _nombrePublico.Trim();
+        // Mismo nombre que el elegido: se actualiza; nombre nuevo: se crea otro.
+        var existente = _publicos.FirstOrDefault(x => string.Equals(x.Nombre.Trim(), nombre, StringComparison.OrdinalIgnoreCase));
+        var req = new GuardarPublicoAdsRequest(existente?.Id, existente?.Version ?? 0, nombre, _descripcion, PublicoDelForm());
+        _busy = true;
+        _formError = null;
+        try
+        {
+            var r = await RunAud(s => s.GuardarAsync(req));
+            if (!r.Ok) { _formError = r.Error; return; }
+            _publicos = (await RunAud(s => s.ListarAsync())).ToList();
+            _publicoElegido = r.Id;
+            _nombrePublico = null;
+            await Avisar(existente is null ? "Publico guardado. Lo encuentras en \"Usar un publico guardado\"." : "Publico actualizado.");
+        }
+        catch (Exception)
+        {
+            _formError = "No se pudo guardar el publico.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private async Task EliminarPublicoAsync()
+    {
+        if (_publicoElegido is not Guid id) { return; }
+        _busy = true;
+        try
+        {
+            var r = await RunAud(s => s.EliminarAsync(id));
+            if (!r.Ok) { _formError = r.Error; return; }
+            _publicos = (await RunAud(s => s.ListarAsync())).ToList();
+            _publicoElegido = null;
+            _confirmarBorrarPublico = false;
+            await Avisar("Publico borrado. Las promociones ya creadas no cambian.");
+        }
+        catch (Exception)
+        {
+            _formError = "No se pudo borrar el publico.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static string Tam(long? n) => n switch
+    {
+        null => string.Empty,
+        >= 1_000_000 => " ~" + (n.Value / 1_000_000m).ToString("0.#", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) + " M",
+        >= 1_000 => " ~" + (n.Value / 1_000m).ToString("0", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) + " mil",
+        _ => " ~" + n.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)
+    };
 
     private DateTimeOffset AUtc(DateTime local)
     {

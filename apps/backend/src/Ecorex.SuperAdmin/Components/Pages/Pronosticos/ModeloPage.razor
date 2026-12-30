@@ -112,7 +112,7 @@
 
     private string Horario => _m!.Horario is not { } h ? "Sin programar" : h.Texto();
 
-    private List<ModeloFila> Visibles => _filas.Where(f => (_estado is null || f.F.Estado.Texto == _estado) && (_q.Length == 0 || f.F.Articulo.Contains(_q, StringComparison.OrdinalIgnoreCase))).ToList();
+    private List<ModeloFila> Visibles => _filas.Where(f => (_estado is null || f.F.Estado.Texto == _estado) && (_q.Trim().Length == 0 || f.F.Articulo.Contains(_q.Trim(), StringComparison.OrdinalIgnoreCase))).ToList();
 
     protected override async Task OnInitializedAsync()
     {
@@ -484,7 +484,7 @@
                 }
                 @if (_m.ExistenciaId is not null) { <span class="mt-pill ej" style="align-self:center;" title="@("Las reglas de los colores se cambian en Configurar")">Regla de ejemplo</span> }
             </div>
-            <div class="cd-toolbar"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar art\u00edculo...")" value="@_q" @oninput="@(e => _q = e.Value?.ToString()?.Trim() ?? "")" /></label></div>
+            <div class="cd-toolbar"><label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar art\u00edculo...")" @bind:get="@_q" @bind:set="@(Tecla.De(e => _q = e.Value?.ToString() ?? ""))" @bind:event="oninput" /></label></div>
             <EcxGrid TItem="ModeloFila" Items="Visibles" Columns="_cols" TableKey="@($"pronostico-{Id:N}")" FilterModule="Pronosticos" RowKey="f => f.F.Articulo" OnRowClick="f => _articulo = f"
                      ExportName="@_m.Nombre" EmptyText="@("Ning\u00fan art\u00edculo coincide.")" DefaultPageSize="50">
                 <ToolbarExtra>@Comprar @if (_editar) { <button class="mt-btn mt-btn-sm" @onclick="() => _campos = true">@MttoSvg.I("calc")Campos</button> }</ToolbarExtra>

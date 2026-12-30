@@ -95,7 +95,7 @@
         </div>
 
         <div class="cd-filtros">
-            <label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar c\u00f3digo, equipo, serial, cliente...")" value="@_search" @oninput="e => { _search = e.Value?.ToString() ?? string.Empty; }" /></label>
+            <label class="cd-search">@MttoSvg.I("search")<input placeholder="@("Buscar c\u00f3digo, equipo, serial, cliente...")" @bind:get="@_search" @bind:set="@(Tecla.De(e => { _search = e.Value?.ToString() ?? string.Empty; }))" @bind:event="oninput" /></label>
             @foreach (var q in Quick)
             {
                 var qq = q;
@@ -202,7 +202,7 @@
                     <button class="mt-dlg-x" title="Cerrar" @onclick="() => _recibir = false">&times;</button>
                 </div>
                 <div class="mt-dlg-body">
-                    <label class="cd-search" style="width:100%;">@MttoSvg.I("search")<input placeholder="@("C\u00f3digo, equipo, serial, cliente...")" value="@_qRecibir" @oninput="@(ev => _qRecibir = ev.Value?.ToString() ?? string.Empty)" /></label>
+                    <label class="cd-search" style="width:100%;">@MttoSvg.I("search")<input placeholder="@("C\u00f3digo, equipo, serial, cliente...")" @bind:get="@_qRecibir" @bind:set="@(Tecla.De(ev => _qRecibir = ev.Value?.ToString() ?? string.Empty))" @bind:event="oninput" /></label>
                     <div style="border:1px solid var(--line-2);border-radius:10px;margin-top:8px;padding:4px;max-height:340px;overflow:auto;">
                         @if (ParaRecibir.Count == 0)
                         {

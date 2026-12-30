@@ -74,6 +74,33 @@ public class AnalisisOla3UnitTests
     }
 
     [Fact]
+    public void Periodo_SurvivesOpeningAndSaving_WithItsOrder()
+    {
+        WidgetDiseno AbrirYGuardar(ReportQuerySpec spec) => WidgetDisenoMapper.FromWidget(new AnalisisWidgetDto(Guid.NewGuid(), Guid.NewGuid(),
+            AnalisisTipoWidget.Barras, "Por mes", AnalisisJson.Serialize(spec), null, null, 0, 1, 1));
+        var conteo = Diseno() with { Tipo = AnalisisTipoWidget.Tabla, Funcion = ReportAggregateFunction.Count, CampoMedida = null, Dimension = "Fecha", Dimension2 = "Usuario", Periodo = ReportDatePeriod.Month };
+
+        var spec = WidgetDisenoMapper.ToSpec(conteo with { OrdenarPorMedida = false });
+        Assert.Equal(ReportDatePeriod.Month, spec.GroupPeriod);
+        Assert.Equal(new[] { "Fecha" }, spec.GroupBy);
+        var back = AbrirYGuardar(spec);
+        Assert.Equal(ReportDatePeriod.Month, back.Periodo);
+        Assert.False(back.OrdenarPorMedida);
+
+        // De mayor a menor: la columna del conteo por periodo existe en el resultado y se conserva al reabrir.
+        var porMedida = WidgetDisenoMapper.ToSpec(conteo with { OrdenarPorMedida = true });
+        Assert.Contains(ReportPeriodGrouping.Columns(porMedida, Horas.FindField("Fecha")!, ReportDatePeriod.Month), c => c.Key == porMedida.Sort.Single().FieldKey);
+        Assert.True(AbrirYGuardar(porMedida).OrdenarPorMedida);
+
+        // Creado sin orden (p.ej. por MCP) se pinta cronologico: editarlo no lo reordena.
+        Assert.False(AbrirYGuardar(spec with { Sort = Array.Empty<ReportSort>() }).OrdenarPorMedida);
+
+        Assert.Empty(WidgetDisenoMapper.Validar(conteo, Horas));
+        Assert.Contains(WidgetDisenoMapper.Validar(conteo with { Dimension = "Usuario" }, Horas), e => e.Contains("periodo"));
+        Assert.Null(WidgetDisenoMapper.ToSpec(conteo with { Dimension = null }).GroupPeriod);
+    }
+
+    [Fact]
     public void Kpi_WithoutDimension_HasNoGroupNorSort()
     {
         var spec = WidgetDisenoMapper.ToSpec(Diseno() with { Tipo = AnalisisTipoWidget.Kpi, Dimension = null });

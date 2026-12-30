@@ -8,8 +8,8 @@
         <h4>Resumen</h4>
         <span class="cd-spacer"></span>
         <div class="hi-b" @onfocusout="Soltar">
-            <input class="mt-in" placeholder="@("Todos los art\u00edculos")" title="@("Busca un art\u00edculo")" autocomplete="off" value="@_texto"
-                   @onfocus="BuscarAsync" @oninput="e => EscribirAsync(e.Value?.ToString())" @onkeydown="TeclaAsync" />
+            <input class="mt-in" placeholder="@("Todos los art\u00edculos")" title="@("Busca un art\u00edculo")" autocomplete="off" @bind:get="@_texto"
+                   @onfocus="BuscarAsync" @bind:set="@(Tecla.De(e => EscribirAsync(e.Value?.ToString())))" @bind:event="oninput" @onkeydown="TeclaAsync" />
             @if (_articulo is not null)
             {
                 <button class="hi-x" title="@("Ver todos los art\u00edculos")" @onclick="() => ElegirAsync(null)">&times;</button>

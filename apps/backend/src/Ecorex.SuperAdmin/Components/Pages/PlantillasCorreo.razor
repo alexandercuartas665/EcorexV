@@ -167,8 +167,8 @@ else
                 </div>
             </div>
             <div class="pe-meta">
-                <input class="form-control form-control-sm pe-meta-name" value="@_fNombre" @oninput="e => { _fNombre = e.Value?.ToString() ?? string.Empty; _dirty = true; }" maxlength="200" placeholder="Nombre interno *" title="Nombre interno de la plantilla" />
-                <input class="form-control form-control-sm pe-meta-subj" value="@_fAsunto" @oninput="e => { _fAsunto = e.Value?.ToString() ?? string.Empty; _dirty = true; }" maxlength="300" placeholder="Asunto * (ej. Hola {nombre}, una propuesta para {empresa})" title="Asunto del correo" />
+                <input class="form-control form-control-sm pe-meta-name" @bind:get="@_fNombre" @bind:set="@(Tecla.De(e => { _fNombre = e.Value?.ToString() ?? string.Empty; _dirty = true; }))" @bind:event="oninput" maxlength="200" placeholder="Nombre interno *" title="Nombre interno de la plantilla" />
+                <input class="form-control form-control-sm pe-meta-subj" @bind:get="@_fAsunto" @bind:set="@(Tecla.De(e => { _fAsunto = e.Value?.ToString() ?? string.Empty; _dirty = true; }))" @bind:event="oninput" maxlength="300" placeholder="Asunto * (ej. Hola {nombre}, una propuesta para {empresa})" title="Asunto del correo" />
                 <label class="pc-check pe-meta-active" title="Disponible en el disenador de acciones">
                     <input type="checkbox" checked="@_fActiva" @onchange="e => { _fActiva = (bool)(e.Value ?? false); _dirty = true; }" />
                     <span>Activa</span>
@@ -222,7 +222,7 @@ else
                         }
                         else if (_tab == "html")
                         {
-                            <textarea class="form-control pe-code" value="@_fCuerpo" @oninput="e => { _fCuerpo = e.Value?.ToString() ?? string.Empty; _dirty = true; }" spellcheck="false" placeholder="&lt;table role=&quot;presentation&quot; width=&quot;600&quot;&gt;...&lt;/table&gt;"></textarea>
+                            <textarea class="form-control pe-code" @bind:get="@_fCuerpo" @bind:set="@(Tecla.De(e => { _fCuerpo = e.Value?.ToString() ?? string.Empty; _dirty = true; }))" @bind:event="oninput" spellcheck="false" placeholder="&lt;table role=&quot;presentation&quot; width=&quot;600&quot;&gt;...&lt;/table&gt;"></textarea>
                             <div class="pe-vars">
                                 <span class="pc-prev-lbl">VARIABLES</span>
                                 @foreach (var v in EmailTemplateService.Variables)

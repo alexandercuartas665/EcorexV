@@ -67,6 +67,7 @@
     <link rel="stylesheet" href="@Assets["formacion.css"]" />
     <link rel="stylesheet" href="@Assets["mantenimientos.css"]" />
     <link rel="stylesheet" href="@Assets["precios-transferencia.css"]" />
+    <link rel="stylesheet" href="@Assets["conciliacion-bancaria.css"]" />
     <link rel="stylesheet" href="@Assets["pronosticos.css"]" />
     <link rel="stylesheet" href="@Assets["marketing.css"]" />
     <link rel="stylesheet" href="@Assets["Ecorex.SuperAdmin.styles.css"]" />
@@ -79,6 +80,15 @@
 
 <body>
     <Routes />
+    @* Aviso de reconexion (ADR-0275): Blazor usa este elemento por su id; reconexion.js va ANTES que blazor.web.js. *@
+    <div id="components-reconnect-modal" class="ecx-reconexion" role="status" aria-live="polite" data-nosnippet>
+        <div class="ecx-reconexion-caja">
+        <span class="ecx-reconexion-giro" aria-hidden="true"></span>
+        <span class="ecx-reconexion-txt">Reconectando...</span>
+        <button type="button" class="ecx-reconexion-btn">Reintentar</button>
+        </div>
+    </div>
+    <script src="js/reconexion.js?v=1"></script>
     <script src="_framework/blazor.web.js"></script>
     @* bpmn-js UMD (expone window.BpmnJS); el modulo interop ecorex-bpmn.js se importa on-demand. *@
     <script src="lib/bpmnio/bpmn-modeler.js"></script>
@@ -112,6 +122,8 @@
     <script src="js/maqueta-editor.js?v=2"></script>
     @* Cerebro digital de la maqueta (ADR-0183): grafo ECharts, enlaces [[...]] y autocompletado del editor de notas. *@
     <script src="js/maqueta-cerebro.js?v=3"></script>
+    @* Mapa 3D/2D del cerebro (ADR-0274): WebGL2 propio; su worker es js/cerebro-mapa-worker.js. *@
+    <script src="js/cerebro-mapa.js?v=1"></script>
 </body>
 
 </html>

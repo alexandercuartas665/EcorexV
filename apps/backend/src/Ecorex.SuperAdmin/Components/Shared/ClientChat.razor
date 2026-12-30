@@ -6,7 +6,7 @@
 @inject IMessageTemplateService TemplatesSvc
 @inject IWhatsAppLineService LinesSvc
 @inject IWebHostEnvironment Env
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject IJSRuntime JS
 
 @*
@@ -285,7 +285,7 @@
         if (_hub is not null) { return; }
         try
         {
-            _hub = new HubConnectionBuilder().WithUrl(Nav.ToAbsoluteUri("/hubs/chat")).WithAutomaticReconnect().Build();
+            _hub = Live.Create("/hubs/chat");
             _hub.On<MessageDto>("MessageAdded", async msg =>
             {
                 if (_conversation is null || msg.ConversationId != _conversation.Id) { return; }

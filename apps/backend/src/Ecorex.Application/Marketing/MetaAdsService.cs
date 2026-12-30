@@ -289,6 +289,114 @@ public sealed class MetaAdsService : IMetaAdsService
         return list;
     }
 
+    public async Task<MetaBusquedaPerfiles> BuscarPerfilesAsync(Guid adAccountId, string texto, MetaAdsPerfilTipo? tipo,
+        CancellationToken ct = default)
+    {
+        var q = (texto ?? string.Empty).Trim();
+        if (q.Length < 2) { return MetaBusquedaPerfiles.Vacia; }
+        if (q.Length > 60) { q = q[..60]; }
+        var (canal, _) = await ResolverCuentaAsync(adAccountId, ct);
+        if (canal is null) { return new MetaBusquedaPerfiles(Array.Empty<MetaPerfilHallado>(), "Cuenta publicitaria no encontrada o pausada."); }
+        var tipos = tipo is MetaAdsPerfilTipo t
+            ? new[] { t }
+            : new[] { MetaAdsPerfilTipo.Interes, MetaAdsPerfilTipo.Cargo, MetaAdsPerfilTipo.Industria };
+        var max = tipos.Length == 1 ? 12 : 6;
+        var todos = new List<MetaPerfilHallado>();
+        MetaResult? fallo = null;
+        var algunaOk = false;
+        foreach (var tp in tipos)
+        {
+            var r = await BuscarPerfilesTipoAsync(canal, tp, q, max, ct);
+            if (r.Hallados is null) { fallo ??= r.Fallo; continue; }
+            algunaOk = true;
+            todos.AddRange(r.Hallados);
+        }
+        // Si Meta fallo en todas las busquedas se explica el motivo (token vencido, permisos...); no es "sin resultados".
+        return new MetaBusquedaPerfiles(todos, algunaOk || fallo is null ? null : MetaAdsRules.ExplicarError(fallo));
+    }
+
+    public async Task<MetaBusquedaPerfiles> ListarCategoriasAsync(Guid adAccountId, MetaAdsPerfilTipo tipo, CancellationToken ct = default)
+    {
+        if (tipo is not (MetaAdsPerfilTipo.Industria or MetaAdsPerfilTipo.Comportamiento)) { return MetaBusquedaPerfiles.Vacia; }
+        var (canal, _) = await ResolverCuentaAsync(adAccountId, ct);
+        if (canal is null) { return new MetaBusquedaPerfiles(Array.Empty<MetaPerfilHallado>(), "Cuenta publicitaria no encontrada o pausada."); }
+        var r = await BuscarPerfilesTipoAsync(canal, tipo, string.Empty, MaxCategorias, ct);
+        return r.Hallados is null
+            ? new MetaBusquedaPerfiles(Array.Empty<MetaPerfilHallado>(), MetaAdsRules.ExplicarError(r.Fallo!))
+            : new MetaBusquedaPerfiles(r.Hallados);
+    }
+
+    /// <summary>Tope de la lista completa de una categoria (Meta tiene unas decenas de industrias).</summary>
+    private const int MaxCategorias = 200;
+
+    /// <summary>Busquedas simultaneas a Meta en "Sugerir con IA": bajo para cuidar el ritmo de llamadas de la app.</summary>
+    public const int MaxBusquedasParalelas = 3;
+
+    public async Task<IReadOnlyList<MetaBusquedaPerfiles>> BuscarVariosAsync(Guid adAccountId,
+        IReadOnlyList<(string Texto, MetaAdsPerfilTipo Tipo)> busquedas, int maxPorBusqueda, CancellationToken ct = default)
+    {
+        if (busquedas.Count == 0) { return Array.Empty<MetaBusquedaPerfiles>(); }
+        // La cuenta (BD) se resuelve una vez, antes del paralelo: lo que corre en paralelo solo usa el cliente de Graph.
+        var (canal, _) = await ResolverCuentaAsync(adAccountId, ct);
+        if (canal is null)
+        {
+            var sinCuenta = new MetaBusquedaPerfiles(Array.Empty<MetaPerfilHallado>(), "Cuenta publicitaria no encontrada o pausada.");
+            return busquedas.Select(_ => sinCuenta).ToList();
+        }
+        var max = Math.Clamp(maxPorBusqueda, 1, 12);
+        using var cupo = new SemaphoreSlim(MaxBusquedasParalelas);
+        var tareas = busquedas.Select(async b =>
+        {
+            var q = (b.Texto ?? string.Empty).Trim();
+            if (q.Length < 2) { return MetaBusquedaPerfiles.Vacia; }
+            if (q.Length > 60) { q = q[..60]; }
+            await cupo.WaitAsync(ct);
+            try
+            {
+                var r = await BuscarPerfilesTipoAsync(canal, b.Tipo, q, max, ct);
+                return r.Hallados is null
+                    ? new MetaBusquedaPerfiles(Array.Empty<MetaPerfilHallado>(), MetaAdsRules.ExplicarError(r.Fallo!))
+                    : new MetaBusquedaPerfiles(r.Hallados);
+            }
+            finally { cupo.Release(); }
+        }).ToList();
+        return await Task.WhenAll(tareas);
+    }
+
+    /// <summary>Una busqueda de perfiles en Meta para un tipo. Hallados null si Meta fallo (con la respuesta del fallo).</summary>
+    private async Task<(List<MetaPerfilHallado>? Hallados, MetaResult? Fallo)> BuscarPerfilesTipoAsync(MetaAdsCanal canal, MetaAdsPerfilTipo tipo, string q, int max,
+        CancellationToken ct)
+    {
+        var campos = new Dictionary<string, string>();
+        string? filtro = null;
+        switch (tipo)
+        {
+            case MetaAdsPerfilTipo.Cargo:
+                campos["type"] = "adworkposition";
+                campos["q"] = q;
+                campos["limit"] = max.ToString(CultureInfo.InvariantCulture);
+                break;
+            case MetaAdsPerfilTipo.Industria:
+                campos["type"] = "adTargetingCategory";
+                campos["class"] = "industries";
+                filtro = q;
+                break;
+            case MetaAdsPerfilTipo.Comportamiento:
+                campos["type"] = "adTargetingCategory";
+                campos["class"] = "behaviors";
+                filtro = q;
+                break;
+            default:
+                campos["type"] = "adinterest";
+                campos["q"] = q;
+                campos["limit"] = max.ToString(CultureInfo.InvariantCulture);
+                campos["locale"] = "es_LA";
+                break;
+        }
+        var r = await _graph.SendAsync(new MetaRequest("GET", MetaGraph.Path(canal.Version, "search"), campos, canal.Creds), ct);
+        return r.Ok ? (MetaAdsRules.LeerPerfiles(r.Body, tipo, filtro, max), null) : (null, r);
+    }
+
     public async Task<SimulacionAdsDto> SimularAsync(PromocionarRequest req, CancellationToken ct = default)
     {
         var prep = await PrepararAsync(req, ct);

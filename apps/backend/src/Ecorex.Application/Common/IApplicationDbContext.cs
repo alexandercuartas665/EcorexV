@@ -124,6 +124,23 @@ public interface IApplicationDbContext
     DbSet<PtCbcJurisdiccion> PtCbcJurisdicciones => throw new NotSupportedException();
     DbSet<PtCbcEntidad> PtCbcEntidades => throw new NotSupportedException();
 
+    // ADR-0263: Conciliacion bancaria.
+    DbSet<CbanCuenta> CbanCuentas => throw new NotSupportedException();
+    DbSet<CbanPlantilla> CbanPlantillas => throw new NotSupportedException();
+    DbSet<CbanClase> CbanClases => throw new NotSupportedException();
+    DbSet<CbanRegla> CbanReglas => throw new NotSupportedException();
+    DbSet<CbanAjustes> CbanAjustes => throw new NotSupportedException();
+    DbSet<CbanCampo> CbanCampos => throw new NotSupportedException();
+    DbSet<CbanConciliacion> CbanConciliaciones => throw new NotSupportedException();
+    DbSet<CbanMovimiento> CbanMovimientos => throw new NotSupportedException();
+    DbSet<CbanRenglon> CbanRenglones => throw new NotSupportedException();
+    DbSet<CbanArchivo> CbanArchivos => throw new NotSupportedException();
+    DbSet<CbanComprobante> CbanComprobantes => throw new NotSupportedException();
+    DbSet<CbanComprobanteLinea> CbanComprobanteLineas => throw new NotSupportedException();
+    DbSet<CbanTasa> CbanTasas => throw new NotSupportedException();
+    DbSet<CbanBitacora> CbanBitacoras => throw new NotSupportedException();
+    DbSet<CbanTarea> CbanTareas => throw new NotSupportedException();
+
     // ADR-0247: carga masiva de contactos.
     DbSet<ContactBulkImport> ContactBulkImports => throw new NotSupportedException();
     DbSet<ContactBulkImportRow> ContactBulkImportRows => throw new NotSupportedException();
@@ -167,6 +184,8 @@ public interface IApplicationDbContext
     DbSet<MarketingAdAccount> MarketingAdAccounts => throw new NotSupportedException();
     DbSet<MarketingAdCampaign> MarketingAdCampaigns => throw new NotSupportedException();
     DbSet<MarketingAdStats> MarketingAdStats => throw new NotSupportedException();
+    // ADR-0273: publicos guardados para promocionar.
+    DbSet<MarketingAdAudience> MarketingAdAudiences => throw new NotSupportedException();
     DbSet<BrainTemplate> BrainTemplates => throw new NotSupportedException();
     DbSet<BrainTemplateNote> BrainTemplateNotes => throw new NotSupportedException();
     DbSet<PlatformApiToken> PlatformApiTokens => throw new NotSupportedException();

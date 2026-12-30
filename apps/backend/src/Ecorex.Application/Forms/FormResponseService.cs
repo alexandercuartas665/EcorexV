@@ -1556,7 +1556,8 @@ public sealed class FormResponseService : IFormResponseService
     /// compartida por el genero del concepto y los generos del flujo: toda la logica es agnostica del origen.
     /// </summary>
     private async Task<TaskConceptFormsDto> BuildGeneroAsync(
-        TaskItem task, FormDefinition def, ISet<Guid> excludeResponseIds, CancellationToken ct, bool inherited = false)
+        TaskItem task, FormDefinition def, ISet<Guid> excludeResponseIds, CancellationToken ct, bool inherited = false,
+        ISet<Guid>? onlyResponseIds = null)
     {
         var prefix = task.Number + "-";
         var responses = (await _db.FormResponses.AsNoTracking()
@@ -1564,7 +1565,7 @@ public sealed class FormResponseService : IFormResponseService
                 && (r.Reference == task.Number || (r.Reference != null && r.Reference.StartsWith(prefix))))
             .OrderBy(r => r.CreatedAt)
             .ToListAsync(ct))
-            .Where(r => !excludeResponseIds.Contains(r.Id))
+            .Where(r => !excludeResponseIds.Contains(r.Id) && onlyResponseIds?.Contains(r.Id) != false)
             .ToList();
 
         // Cliente para el subtitulo de la tarjeta (generico, por Label). El titulo = numero (Reference).
@@ -1655,6 +1656,7 @@ public sealed class FormResponseService : IFormResponseService
         // salto (ParentId), se anexan los formularios que el PADRE contiene (respuestas ancladas a su numero)
         // como generos de SOLO consulta, para poder visualizarlos sin salir a la tarea padre. Solo generos con
         // items (no se pintan vacios), y NO entran al selector "+ Agregar" (Inherited=true los excluye).
+        // De cada formulario llega el vigente, no las versiones que el padre descarto (ParentFormSelection).
         if (task.ParentId is Guid parentId)
         {
             var parent = await _db.TaskItems.AsNoTracking()
@@ -1662,9 +1664,13 @@ public sealed class FormResponseService : IFormResponseService
             if (parent is not null && !string.IsNullOrEmpty(parent.Number))
             {
                 var pprefix = parent.Number + "-";
-                var parentDefIds = await _db.FormResponses.AsNoTracking()
+                var parentForms = await _db.FormResponses.AsNoTracking()
                     .Where(r => r.Reference == parent.Number || (r.Reference != null && r.Reference.StartsWith(pprefix)))
-                    .Select(r => r.DefinitionId).Distinct().ToListAsync(cancellationToken);
+                    .OrderBy(r => r.CreatedAt)
+                    .Select(r => new ParentForm(r.Id, r.DefinitionId, r.IsActive, r.DerivedFromResponseId, r.Reference == parent.Number))
+                    .ToListAsync(cancellationToken);
+                var vigentes = ParentFormSelection.Current(parentForms);
+                var parentDefIds = parentForms.Select(p => p.DefinitionId).Distinct().ToList();
                 if (parentDefIds.Count > 0)
                 {
                     var parentDefs = await _db.FormDefinitions.AsNoTracking()
@@ -1672,7 +1678,7 @@ public sealed class FormResponseService : IFormResponseService
                         .ToListAsync(cancellationToken);
                     foreach (var pdef in parentDefs)
                     {
-                        var g = await BuildGeneroAsync(parent, pdef, noExclude, cancellationToken, inherited: true);
+                        var g = await BuildGeneroAsync(parent, pdef, noExclude, cancellationToken, inherited: true, vigentes);
                         if (g.Items.Count > 0) { result.Add(g); }
                     }
                 }

@@ -369,7 +369,7 @@
                 }
             </div>
             <div class="fl-manage-new">
-                <input class="fl-input" placeholder="Nueva categoria..." value="@_newTagName" @oninput="@(e => _newTagName = e.Value?.ToString() ?? "")"
+                <input class="fl-input" placeholder="Nueva categoria..." @bind:get="@_newTagName" @bind:set="@(Tecla.De(e => _newTagName = e.Value?.ToString() ?? ""))" @bind:event="oninput"
                        @onkeydown="@(async e => { if (e.Key == "Enter") { await CreateTagAsync(); } })" />
                 <button class="fl-btn-sm" @onclick="CreateTagAsync" disabled="@string.IsNullOrWhiteSpace(_newTagName)">+ Crear</button>
             </div>

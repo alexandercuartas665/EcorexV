@@ -291,6 +291,183 @@
 - **Por decidir** (vault y maqueta difieren; hoy sigue a la maqueta): si una entidad obligada solo por jurisdiccion documenta
   un tipo que pasa el tope general, y si un tipo 61 a 63 con esas jurisdicciones obliga a declarar.
 - **Siguiente**: simulaciones de Parametros en la sesion coordinadora y respuesta al plan de la firma.
+## 2026-12-30 - Marketing: "Sugerir con IA" trae industrias e intereses (ajuste 2 ADR-0273)
+
+- Prueba en prod v0.16.550 (BITCODE, sin gasto): sin ruido y ~19 s, pero solo cargos (0 industrias, 0-1 interes).
+- La IA recibe la lista de industrias de Meta numerada y elige por numero (`ListarCategoriasAsync`, `ElegirPorNumero`);
+  intereses en espanol e ingles; busquedas en Meta en paralelo (max 3, `BuscarVariosAsync`). Boton "Buscando...".
+- Tests: 1 unitario nuevo + aserto en `MarketingMetaAdsTests`. Sin migracion. Rama `feat/marketing-publico-industrias-ia`.
+
+## 2026-12-30 - ECOREX.desarrollo: v0.16.551, letras que se pierden y franja amarilla al volver (ADR-0275)
+
+- **Letras**: `value` + `@oninput` hacia que el servidor devolviera cada tecla y, con la red lenta, pisara lo escrito. 55 campos
+  pasan a `@bind:get / @bind:set / @bind:event` con `Tecla.De`, incluidos DebouncedInput, PhoneField y los buscadores compartidos.
+  `CamposDeTextoSinEcoTests` falla si aparece otro. Quedan 5 por fuera a proposito (convierten a numero o guardan al salir).
+- **Franja amarilla**: Blazor la mostraba si fallaba un intento de reconexion y no la quitaba al reconectarse. `js/reconexion.js`:
+  aviso propio, reintentos sin limite, recarga sola si la pagina ya no existe y reenvio de lo escrito durante el corte.
+- La pagina dormida se guarda 30 minutos (antes 5): `Circuitos:RetencionMinutos`. Sin migracion.
+- Probado en local con 150 ms de demora, red a medias, pagina vencida y reinicio del servidor.
+
+## 2026-12-30 - Marketing: "Sugerir con IA" descarta perfiles de Meta que no encajan (ajuste ADR-0273)
+
+- Prueba en produccion (BITCODE, sin gasto): busqueda, Sugerir con IA y Simular funcionan; la IA traia ruido de Meta
+  ("Gobierno del Reino Unido", "Director general of police").
+- Ahora la sugerencia junta hasta 4 candidatos por termino y una segunda llamada a la IA deja solo los que describen al
+  cliente (`MetaAdsRules.ListaParaFiltro` / `LeerFiltroIa`, `PromptFiltro`). Si el filtro falla, se usa lo de antes.
+- Tests: 2 unitarios nuevos + caso de filtro en `MarketingMetaAdsTests`. Sin migracion. Rama `feat/marketing-publico-filtro-ia`.
+- Integrada en v0.16.550 con un ajuste: cupo por tipo, para que industrias y cargos no dejen a los intereses sin buscar.
+
+## 2026-12-30 - ECOREX.desarrollo: v0.16.549, mapa 3D del cerebro (ADR-0274)
+
+- **`/cerebros/{slug}` abre en un mapa 3D/2D** portado de VISAL con los colores de ECOREX: cada nota es un punto, cada carpeta
+  un color; buscador, leyenda, pantalla completa y la nota al lado. Boton Mapa / Notas; el editor no cambia.
+- En las maquetas el mapa reemplaza la ventana de grafo. Datos por partes en `/maqueta-cerebro/{slug}/mapa`. Sin migracion.
+- Probado en local con 271 notas y 599 enlaces (escritorio y celular). Falta verlo en produccion con un cerebro real.
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.548, integra Conciliacion bancaria sin Precios de Transferencia (ADR-0263)
+
+- Une `feat/conciliacion-bancaria` (0a84a6b1). **Lleva tres migraciones duales** (AddConciliacionBancaria, CbanCuentasDeAsiento,
+  CbanTareas). Precios de Transferencia queda por fuera hasta que este completo.
+- El menu nuevo llega a todas las empresas, menos las que lo excluyan con la clave `menu.secciones_excluidas`.
+- `.gitleaksignore`: tres falsas alarmas de una prueba vieja (textos inventados), por huella exacta. Con OK del usuario.
+- Los 65 casos del manual repetidos sobre la union: iguales a la corrida anterior. Quedan pendientes la prueba del usuario y la
+  validacion de las cuentas por un contador (las de fabrica son ejemplos); el usuario decidio hacerlas despues.
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.548, enlace fijo de la tarea a su modulo y ajustes del portal externo (ADR-0176, ADR-0270)
+
+- El detalle de la tarea muestra siempre el enlace a la pantalla del modulo que la creo, junto al numero y en Detalle. El modulo lo
+  entrega como `ExternalTaskLink` con Source "modulo:{nombre}" y MetadataJson {"enlace","titulo"}; solo rutas internas. Sin migracion.
+- Portal externo: el aviso de error queda oculto hasta que haya un error, y el encabezado usa la razon social (o el nombre).
+- Titulos de las pantallas pt-* en la ruta superior. Falta ver el portal externo en pantalla con un portal registrado.
+
+## 2026-12-29 - ECOREX.conciliacion: los 65 casos de la maqueta otra vez en el modulo real (ADR-0263)
+
+- **Regrabados y repetidos** con el codigo actual (PostgreSQL, una empresa por caso): la maqueta cumple 65 de 65; en el modulo
+  60 iguales, 3 de pantalla, nv-a01 distinto a proposito y nv-f04 no aplica. 266 comparaciones, ninguna diferencia nueva.
+  Paridad del motor y pruebas de conciliacion: 28 de 28, con las fotos de Bogota, Davivienda y Bancolombia.
+- **En pantalla** (v1, h7, h10): indicadores, filtro con condiciones, orden, grupos, columnas fijas y ocultas, nota y color.
+  La parrilla comun sigue sin renombrar columnas ni cerrar grupos. No se repitieron Excel, filtros guardados ni campo nuevo.
+- Los grabadores quedaron fuera del repo, en `Conciliacion-Bancaria/herramientas/paridad-modulo`.
+- **Siguiente**: prueba del usuario, validacion del contador y poner la rama al dia con la principal. Sin integrar ni desplegar.
+
+## 2026-12-27 - ECOREX.conciliacion: abril completo en pantalla y correccion del reparto (ADR-0263)
+
+- **Abril simulado de punta a punta** (CB-0005, archivos ficticios 9, 10 y 11): partida de marzo que se cobra, nomina en un
+  solo debito, datafono de tres dias, cuota de credito, pago registrado dos veces, giro devuelto y repetido, cobro repetido
+  del banco y recaudo sin registrar. 7 comprobantes, 7 iguales en el auxiliar ficticio y mes cerrado. Mayo (CB-0006) abrio
+  con $ 20.544.695,84 en banco, $ 21.784.695,84 en libros y 3 partidas, y cuadra. No reemplaza la validacion del contador.
+- **Error encontrado y arreglado**: con el reparto ya guardado desaparecia el boton, y si el contador rechazaba el comprobante
+  por un reparto malo no habia como cambiarlo. Ahora sale "Corregir reparto" con los valores guardados.
+- **Pruebas**: Application 3057 (una ampliada con el caso) y SuperAdmin 430. Integracion no se repitio: el motor no cambio.
+- **Siguiente**: prueba del usuario y validacion de las cuentas por el contador. Sin integrar y sin desplegar.
+
+## 2026-12-27 - ECOREX.conciliacion: ciclo completo con contador y representante, y aviso del NIT del banco (ADR-0263)
+
+- **Ciclo completo simulado en pantalla** con los tres usuarios de prueba (CB-0004): envio, rechazo de dos comprobantes y
+  devolucion del contador (salieron sin el NIT del banco), correccion del auxiliar, revision, firma del representante,
+  exportacion, comprobacion contra un auxiliar ficticio (6 iguales) y cierre. Abril (CB-0005) abrio con $ 21.764.662,61 en
+  banco, $ 20.819.662,61 en libros y el cheque pendiente. Los controles se negaron cuando debian: aprobar con renglones
+  abiertos y cerrar sin comprobar en el ERP. Lo hizo el agente: **no reemplaza la validacion del contador**.
+- **Aviso del NIT del banco** en Ajustes (decision del usuario: solo avisar, no bloquea).
+- **Arreglado**: los dialogos de devolver y anular mostraban el codigo de la tilde en vez de la letra.
+- **Pruebas**: Application 3057 (una nueva) y SuperAdmin 430. Las 3 fotos locales del manual y la grabacion de los 65 casos
+  se borraron con la carpeta temporal: para repetirlas hay que grabarlas otra vez de la maqueta. El motor no cambio.
+- **Siguiente**: prueba del usuario y validacion de las cuentas por el contador. Sin integrar y sin desplegar.
+
+## 2026-12-26 - ECOREX.conciliacion: PDF escaneado y cheque devuelto de un cliente (ADR-0263)
+
+- **PDF escaneado** (ficticio, solo imagen, torcido y con ruido): Gemini leyo bien los 21 movimientos y los dos saldos.
+  Conciliado completo en pantalla (CB-0004). Falta probar uno salido de un escaner real.
+- **Clase nueva "Cheque devuelto de cliente"**, elegida por el usuario: faltaba, y ningun caso del manual lo cubria. Exige el
+  cliente y pide el NIT; el comprobante vuelve a cargar su cartera a su nombre. Las empresas ya sembradas la reciben sola. Sin migracion.
+- **Arreglado de paso**: al conciliar renglones con una diferencia, el cliente y el NIT que pedia la pantalla se perdian.
+- **Pruebas**: Application 3056 (y aparte las 3 fotos locales del manual), SuperAdmin 430 y, en PostgreSQL,
+  las 8 del modulo (una nueva) y las 3 de `TenantIsolationTests`. En el navegador: sin cliente no deja; con cliente, el
+  comprobante sale a su nombre y queda en $ 0. Repetidos despues los 65 casos del manual (resultado identico a la corrida
+  anterior) y las 7 de aislamiento.
+- **Siguiente**: que el usuario lo pruebe y el contador valide la cuenta. Sin integrar y sin desplegar.
+
+## 2026-12-26 - ECOREX.conciliacion: rechazo del contador, tareas y extractos en PDF (ADR-0263, ola 3)
+
+- Pedido del usuario, despues de correr los 65 casos del manual contra el servicio real.
+- **Rechazo**: el contador rechaza un solo comprobante en revision, sin quedar como autor.
+- **Tareas**: preguntar por un renglon, revisar, corregir, firmar y decidir una consignacion vencida crean su tarea en el
+  tablero del concepto elegido; las del flujo se cierran solas. **PDF**: la IA lee, la persona corrige y confirma, el saldo manda.
+- **Migracion dual** `CbanTareas` (solo agrega), aplicada en la BD local. La de SQL Server no se ejecuto en un motor.
+- **Pruebas**: Application 3057, SuperAdmin 430, y en PostgreSQL las 7 del modulo y las de aislamiento. Los 65 casos: 60 iguales al
+  manual (eran 53), 3 solo de pantalla, 1 distinto a proposito y 1 que no aplica; ahi la IA es simulada. En el navegador:
+  configurar, preguntar por un renglon, responder en el tablero y ver la respuesta; y Gemini leyo bien los 17 renglones de un
+  PDF ficticio y limpio.
+- **Visto despues en pantalla, completo** (CB-0003, tres usuarios): un PDF con un valor borroso (la IA lo leyo mal, el saldo no
+  cuadro, no dejo cargar; corregido a mano, cargo), 4 comprobantes, enviar, rechazar uno, devolver, corregir, aprobar y firmar.
+- **Arreglado con esa prueba**: si el tablero exige concepto de cierre (ADR-0123), la tarea quedaba terminada pero su tarjeta
+  no pasaba a la columna final; ahora usa "Resuelto" o el primero de la lista. La prueba no lo veia porque su tablero no tenia
+  conceptos: ya los tiene. Tambien los plurales ("Quedan 1 renglones"), el aviso del PDF que no cuadra y la marca amarilla,
+  que se quita al corregir el renglon. **Sin probar**: un PDF escaneado y la migracion en un motor SQL Server.
+- **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Sin integrar y sin desplegar.
+
+## 2026-12-25 - ECOREX.conciliacion: modulo de Conciliacion bancaria (ADR-0263, rama feat/conciliacion-bancaria)
+
+- Pedido del usuario, despues de auditar el manual simulado (65 casos). Rama aparte, puerto 5295 y la misma BD local.
+- **Motor** (`CbanMotor`): 7 reglas, 7 busquedas avanzadas, reparto en varias cuentas, centavos, dolares, comprobantes,
+  exportar y comprobar con el programa contable, revision, firma, cierre y reapertura. Da lo mismo que la maqueta.
+- **Pantallas**: lista, mesa de trabajo con `EcxGrid` (filtros, orden, agrupar, columnas, campos propios, colores) y
+  configuracion (cuentas, plantillas, reglas, busquedas, clases, campos, plazos).
+- **Migracion dual** `AddConciliacionBancaria`: 14 tablas `cban_*`, solo agrega. Aplicada en la BD local.
+- **Pruebas**: Application 3053 (con la comparacion contra 3 meses de la maqueta), SuperAdmin 430 e integracion en PostgreSQL
+  (mes completo, cierre, reapertura, concurrencia y aislamiento). En el navegador: un mes ficticio desde los archivos hasta
+  dejar $ 0 por explicar, con tres usuarios de prueba: devolver, revisar, firmar, exportar, comprobar con un ajuste mal
+  digitado, cerrar, reabrir y volver a cerrar. Marzo nacio con los saldos y las 4 partidas de febrero. Ancho de 375 px bien.
+- **Cuentas contables**: las 11 que estaban fijas en el codigo (reparto, centavos, diferencia en cambio y consignaciones
+  decididas) se cambian por empresa en Configuracion, "Clases y cuentas" (migracion dual `CbanCuentasDeAsiento`, una columna).
+- **Datafono**: un comprobante por cada abono del banco; la busqueda tambien une un abono con las ventas de varios dias
+  seguidos. Decision del usuario; tambien dejo 135515 (fiducia), 138095 (error en libros) y las cuentas de ejemplo.
+- **Sin hacer**: plan de cuotas de la tarjeta y unidades de la fiducia.
+- **Siguiente**: que el usuario lo pruebe y el contador valide las cuentas. Rama subida, sin integrar y sin desplegar.
+
+## 2026-12-29 - Marketing: v0.16.547, publico por perfil en las promociones de Meta (ADR-0273)
+
+- "Promocionar" ahora deja elegir el perfil de quien ve el anuncio: intereses, cargos, industrias y comportamientos de
+  Meta (buscador). El anuncio llega a quien cumpla al menos uno, ademas de lugar, edad y genero.
+- Publicos guardados con nombre (ej. "Duenos de clinicas") para reusarlos; y "Sugerir con IA": se describe al cliente
+  ideal y la IA propone perfiles reales de Meta para elegir.
+- Rama `feat/marketing-anuncios-publico`. **Lleva migracion dual `AddMarketingAdAudiences`** (solo agrega una tabla).
+- Contexto: la primera promocion real (Reel AXON, 2026-12-29) salio con publico abierto; se finalizo sin gasto y se
+  recreo con Bogota, Medellin y Cali, 30 a 60 anos (maximo 3 USD).
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.546, enlace entre la tarea y la que creo su salto de flujo (ADR-0076)
+
+- La tarea terminada muestra que tarea creo en el otro flujo (numero, etapa y tablero) en el fin del flujo, junto al numero y
+  en Detalle; la creada muestra "Viene de". Al abrir se va al otro tablero con la tarea abierta. Si el tablero es restringido
+  y la persona no entra, ve numero y etapa sin abrir. Esa tarea ya no sale repetida en Subtareas ni en Copias.
+- Los enlaces `?board=&task=` a veces no abrian la tarea: chocaban con la carga del tablero. Ahora esperan a que termine.
+- `TaskFlowLinkService`, sin migracion; sirve para las tareas ya creadas. 13 pruebas de integracion PG.
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.545, periodo y dias en los libros de indicadores (ADR-0158, ADR-0206)
+
+- Editor de widgets: al agrupar por una fecha se elige dia, semana, mes, trimestre o anio. Antes, abrir y guardar un widget
+  agrupado por periodo le borraba el periodo.
+- Actividades: campo nuevo "Dias hasta la etapa" (creacion a entrada en la etapa actual; vacio si falta esa fecha).
+- Actividades: los filtros que la consulta SQL no sabe aplicar pasan al motor en memoria. Antes "no es X" excluia lo que
+  contiene X, y en las fechas "igual" y "no es" no filtraban. Pueden cambiar cifras de widgets que los usen. Sin migracion.
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.544, la orden de trabajo solo muestra los formularios vigentes (ADR-0076)
+
+- La tarea que nace de un salto de flujo mostraba todos los formularios del padre, tambien las versiones descartadas. Ahora
+  muestra el activo; si nadie marco uno, el que origino otro registro; y de los derivados, los que salieron de ese.
+  La tarea de origen sigue mostrando todos. Regla en `ParentFormSelection`. Sin migracion.
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.543, archivos y documentos impresos piden ingreso (ADR-0272)
+
+- Archivos subidos, cotizaciones, plantillas de formulario y documentos de tarea: solo los abre quien es de la empresa. Siguen
+  abiertos los medios de plantillas de WhatsApp y los logos. El formulario publico y la orden de compra del proveedor llevan
+  un pase de 12 horas. Sin migracion. Probado en local con archivos y con la impresion real a PDF e imagen.
+
+## 2026-12-29 - ECOREX.desarrollo: v0.16.542, los canales en vivo exigen un pase firmado (ADR-0271)
+
+- Tareas, chat y campana: la pagina se conecta con un pase cifrado de 2 minutos y cada quien solo se une a lo de su
+  empresa. Un usuario externo no recibe pase. Sin migracion. Probado en local: tablero entre dos pestanas, chat y campana.
+
 ## 2026-12-28 - ECOREX.desarrollo: v0.16.541, activar una cuenta exige una cuenta pendiente y su codigo vigente
 
 - `AccountActivationService.ActivateAsync` responde igual en todos los rechazos y el codigo sirve una sola vez. Tope de

@@ -444,8 +444,8 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         /// <summary>El PDF real lo hace un navegador: aqui basta saber que recibio el informe.</summary>
         private sealed class PdfFalso : IQuotePdfRenderer
         {
-            public Task<byte[]> RenderUrlToPdfAsync(string url, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-            public Task<byte[]> RenderUrlToImageAsync(string url, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            public Task<byte[]> RenderUrlToPdfAsync(string url, RenderCookie? cookie, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+            public Task<byte[]> RenderUrlToImageAsync(string url, RenderCookie? cookie, CancellationToken cancellationToken = default) => throw new NotSupportedException();
             public Task<byte[]> RenderHtmlToPdfAsync(string html, CancellationToken ct = default) => Task.FromResult(System.Text.Encoding.UTF8.GetBytes("%PDF-1.7 " + html));
         }
 

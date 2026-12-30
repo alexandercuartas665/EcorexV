@@ -30,7 +30,8 @@ public sealed record MockupNoteDto(
 
 /// <summary>Nodo del grafo. Id = "{tipo}:{llave}" (nota por id; el resto por llave).</summary>
 /// <param name="Kind">note | page | task | tag | missing (nota enlazada que aun no existe).</param>
-public sealed record MockupBrainNodeDto(string Id, string Kind, string Label, int Degree, Guid? NoteId, string? Key);
+/// <param name="Folder">Carpeta de la nota (null = raiz, o no es una nota).</param>
+public sealed record MockupBrainNodeDto(string Id, string Kind, string Label, int Degree, Guid? NoteId, string? Key, string? Folder = null);
 
 public sealed record MockupBrainEdgeDto(string Source, string Target);
 
@@ -221,7 +222,7 @@ public sealed class MockupBrainService : IMockupBrainService
         if (brain is null) { return null; }
         var notes = await _db.MockupNotes.AsNoTracking()
             .Where(n => n.BrainId == brain.Id)
-            .Select(n => new { n.Id, n.Title, n.TitleKey })
+            .Select(n => new { n.Id, n.Title, n.TitleKey, n.Folder })
             .ToListAsync(ct);
         var links = await ActiveLinksQuery(brain.Id)
             .Select(l => new { l.FromNoteId, l.TargetKind, l.TargetKey, l.Label })
@@ -235,7 +236,7 @@ public sealed class MockupBrainService : IMockupBrainService
         foreach (var n in notes)
         {
             var nid = NoteNodeId(n.Id);
-            nodes[nid] = new MockupBrainNodeDto(nid, "note", n.Title, 0, n.Id, n.TitleKey);
+            nodes[nid] = new MockupBrainNodeDto(nid, "note", n.Title, 0, n.Id, n.TitleKey, n.Folder);
         }
 
         var edges = new HashSet<(string, string)>();

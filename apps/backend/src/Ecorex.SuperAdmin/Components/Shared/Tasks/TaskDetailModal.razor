@@ -22,14 +22,16 @@
 @inject IActivityBoardService BoardsSvc
 @inject IFormResponseService FormResponsesSvc
 @inject IWorkflowInboxService InboxSvc
+@inject ITaskFlowLinkService FlowLinksSvc
 @inject IWorkflowDesignService FlowDesignSvc
 @inject ITaskBroadcaster Broadcaster
 @inject IJSRuntime JS
 @inject IServiceScopeFactory ScopeFactory
 @inject Microsoft.AspNetCore.Hosting.IWebHostEnvironment Env
 @inject Ecorex.Application.Common.ITenantContext TenantCtx
-@inject NavigationManager Nav
+@inject Ecorex.SuperAdmin.RealTime.LiveConnections Live
 @inject ILogger<TaskDetailModal> Logger
+@inject NavigationManager NavMgr
 
 @if (_detail is not null)
 {
@@ -49,7 +51,20 @@
                         {
                             <span class="tk-status st-closed" style="margin-left:8px;">Archivada</span>
                         }
-                        @if (_detail.SourceTaskId is Guid copyOf)
+                        @* Continuidad entre flujos: de que tarea viene y cual creo en el otro tablero. *@
+                        @if (_flowLinks.Origin is { } cameFrom)
+                        {
+                            @FlowLinkPill(cameFrom, "Viene de", "tk-status st-info tk-flowlink-head")
+                        }
+                        @foreach (var nx in _flowLinks.Next)
+                        {
+                            @FlowLinkPill(nx, "Cre\u00f3", "tk-status st-info tk-flowlink-head")
+                        }
+                        @foreach (var ml in _flowLinks.Modules)
+                        {
+                            <a class="tk-status st-info tk-flowlink-head" href="@ml.Url" title="Abrir @ml.Title"><span class="nm">@ml.Title</span><span class="go" aria-hidden="true">&#8594;</span></a>
+                        }
+                        @if (_flowLinks.Origin is null && _detail.SourceTaskId is Guid copyOf)
                         {
                             <button type="button" class="tk-status st-info" style="margin-left:8px;cursor:pointer;border:0;"
                                     title="Abrir la actividad original" @onclick="@(() => OpenSubtaskAsync(copyOf))">Copia de @(_detail.SourceTaskNumber ?? "origen")</button>
@@ -563,6 +578,16 @@
                                         {
                                             <div class="tk-flow-nodelabel"><span class="nm">@nn.Name</span><span class="sub">@(evStart ? "Inicio del proceso" : "Finaliza el proceso")</span></div>
                                         }
+                                        @* Salto a otro flujo: la tarea que creo ESTE fin. A la derecha del aro para no tapar el fin de abajo. *@
+                                        @if (_flowLinks.Next.Any(l => l.EndNodeId == nn.NodeId))
+                                        {
+                                            <div class="tk-flowlink-box">
+                                                @foreach (var nx in _flowLinks.Next.Where(l => l.EndNodeId == nn.NodeId))
+                                                {
+                                                    @FlowLinkPill(nx, "Cre\u00f3", "tk-flowlink")
+                                                }
+                                            </div>
+                                        }
                                     }
                                     else
                                     {
@@ -967,6 +992,32 @@
                             </div>
                         }
                     </div>
+                    @* Enlace fijo al modulo que creo la tarea (ej. su encargo): no depende del historial. *@
+                    @if (_flowLinks.Modules.Count > 0)
+                    {
+                        <div class="tk-card tk-subtasks">
+                            <div class="tk-card-head"><h3>Abrir en el m&oacute;dulo</h3></div>
+                            <div style="display:flex;flex-direction:column;gap:8px;">
+                                @foreach (var ml in _flowLinks.Modules)
+                                {
+                                    <a class="tk-flowlink tk-flowlink-row" href="@ml.Url"><span class="nm">@ml.Title</span><span class="go" aria-hidden="true">&#8594;</span></a>
+                                }
+                            </div>
+                        </div>
+                    }
+                    @* Tareas que esta creo al terminar su flujo: ni subtareas ni copias, van aparte. *@
+                    @if (_flowLinks.Next.Count > 0)
+                    {
+                        <div class="tk-card tk-subtasks">
+                            <div class="tk-card-head"><h3>Contin&uacute;a en otro flujo</h3></div>
+                            <div style="display:flex;flex-direction:column;gap:8px;">
+                                @foreach (var nx in _flowLinks.Next)
+                                {
+                                    @FlowLinkPill(nx, null, "tk-flowlink tk-flowlink-row")
+                                }
+                            </div>
+                        </div>
+                    }
                     @* Subtareas (tareas hijas, ADR-0065): tareas completas colgadas de esta; el
                        "Avance" de arriba agrega su progreso. Clic en una la abre en este mismo modal. *@
                     <div class="tk-card tk-subtasks">
@@ -979,7 +1030,7 @@
                             {
                                 <p class="tk-empty-note">Sin subtareas.</p>
                             }
-                            @foreach (var st in _detail.Subtasks ?? (IReadOnlyList<TaskItemSummaryDto>)Array.Empty<TaskItemSummaryDto>())
+                            @foreach (var st in OwnSubtasks())
                             {
                                 var sub = st;
                                 <div class="tk-subtask-row" @onclick="@(() => OpenSubtaskAsync(sub.Id))" title="Abrir subtarea @sub.Number">
@@ -1001,15 +1052,15 @@
                     </div>
                     @* Copias generadas: actividades NUEVAS creadas con "Copiar" desde esta (SourceTaskId).
                        Cada una nacio en el inicio de su flujo. Clic para abrirla en este mismo modal. *@
-                    @if ((_detail.Copies?.Count ?? 0) > 0)
+                    @if (OwnCopies().ToList() is { Count: > 0 } ownCopies)
                     {
                         <div class="tk-card tk-subtasks">
                             <div class="tk-card-head">
                                 <h3>Copias generadas</h3>
-                                <span class="tk-check-count" style="font-size:12px;color:var(--ink-3, var(--muted-foreground));"><strong>@(_detail.Copies!.Count)</strong></span>
+                                <span class="tk-check-count" style="font-size:12px;color:var(--ink-3, var(--muted-foreground));"><strong>@(ownCopies.Count)</strong></span>
                             </div>
                             <div style="display:flex;flex-direction:column;gap:8px;">
-                                @foreach (var cp in _detail.Copies!)
+                                @foreach (var cp in ownCopies)
                                 {
                                     var copy = cp;
                                     <div class="tk-subtask-row" @onclick="@(() => OpenSubtaskAsync(copy.Id))" title="Abrir copia @copy.Number">
@@ -2240,12 +2291,13 @@
                     sp.GetRequiredService<IFormResponseService>(),
                     sp.GetRequiredService<IWorkflowInboxService>(),
                     sp.GetRequiredService<IActivityBoardService>(),
-                    sp.GetRequiredService<ITaskFieldService>());
+                    sp.GetRequiredService<ITaskFieldService>(),
+                    sp.GetRequiredService<ITaskFlowLinkService>());
             }
             else
             {
                 // Sin tenant en el claim (caso raro): cae a los servicios del circuito.
-                await ReloadCoreAsync(taskId, actor, TasksSvc, FormResponsesSvc, InboxSvc, BoardsSvc, FieldSvc);
+                await ReloadCoreAsync(taskId, actor, TasksSvc, FormResponsesSvc, InboxSvc, BoardsSvc, FieldSvc, FlowLinksSvc);
             }
         }
         finally
@@ -2257,7 +2309,7 @@
     // Cuerpo de la recarga contra los servicios que se le pasen (los del scope FRESCO en el caso normal).
     private async Task ReloadCoreAsync(Guid taskId, Guid actor,
         ITaskItemService tasksSvc, IFormResponseService formsSvc, IWorkflowInboxService inboxSvc,
-        IActivityBoardService boardsSvc, ITaskFieldService fieldSvc)
+        IActivityBoardService boardsSvc, ITaskFieldService fieldSvc, ITaskFlowLinkService flowLinksSvc)
     {
         try
         {
@@ -2284,6 +2336,13 @@
             // Etiquetas que se pueden poner AQUI: las de la columna (restriccion) o el catalogo.
             _assignableTags = (await tasksSvc.ListAssignableTagsForTaskAsync(taskId)).ToList();
             _actorTenantUserId = _users.FirstOrDefault(u => u.PlatformUserId == actor)?.Id;
+            _flowLinks = TaskFlowLinksDto.Empty;
+            try { _flowLinks = await flowLinksSvc.GetAsync(taskId, _actorTenantUserId); }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Es informativo: si falla, la tarea abre igual y la hija sale en Subtareas como antes.
+                Logger.LogWarning(ex, "No se pudieron leer los enlaces entre flujos de {TaskId}.", taskId);
+            }
             // Pasos del flujo de ESTA tarea que el usuario puede atender (bandeja, ola F2).
             // La query ya se limita a instancias Running; filtramos a esta tarea.
             _flowSteps = _actorTenantUserId is Guid me
@@ -2379,8 +2438,43 @@
 
     // Subtareas + progreso COMBINADO (checklist + subtareas): lo que muestra la barra "Avance".
     // El % del padre agrega las subtareas terminadas (decision ADR-0065).
-    private int SubtaskDone() => _detail?.Subtasks?.Count(s => s.Status is TaskItemStatus.Done or TaskItemStatus.Closed) ?? 0;
-    private int SubtaskTotal() => _detail?.Subtasks?.Count ?? 0;
+    private int SubtaskDone() => OwnSubtasks().Count(s => s.Status is TaskItemStatus.Done or TaskItemStatus.Closed);
+    private int SubtaskTotal() => OwnSubtasks().Count();
+
+    // ===== Continuidad entre flujos (salto, ADR-0076) =====
+    // La tarea que nace del salto lleva ParentId y SourceTaskId: sin separarla salia a la vez como subtarea y como copia.
+    private TaskFlowLinksDto _flowLinks = TaskFlowLinksDto.Empty;
+    private IEnumerable<TaskItemSummaryDto> OwnSubtasks() => NotFlowLinks(_detail?.Subtasks);
+    private IEnumerable<TaskItemSummaryDto> OwnCopies() => NotFlowLinks(_detail?.Copies);
+    private IEnumerable<TaskItemSummaryDto> NotFlowLinks(IReadOnlyList<TaskItemSummaryDto>? tasks)
+        => (tasks ?? []).Where(t => !_flowLinks.Next.Any(l => l.TaskId == t.Id));
+
+    private static string FlowLinkText(TaskFlowLinkDto l, string? prefix)
+        => $"{(prefix is null ? "" : prefix + " ")}{l.Number}";
+
+    private static string FlowLinkDetail(TaskFlowLinkDto l)
+        => string.Join(" \u00b7 ", new[] { l.IsArchived ? "Archivada" : l.StageName ?? TaskUi.StatusLabel(l.Status), l.BoardName }
+            .Where(x => !string.IsNullOrWhiteSpace(x)));
+
+    // Sin acceso al tablero se ve numero y estado, pero no es un boton.
+    private RenderFragment FlowLinkPill(TaskFlowLinkDto l, string? prefix, string css) => @<text>
+        @if (l.CanOpen)
+        {
+            <button type="button" class="@css" title="Ir a @l.Number en @(l.BoardName ?? "su tablero")" @onclick="@(() => GoToFlowLink(l))" @onclick:stopPropagation="true">
+                <span class="nm">@FlowLinkText(l, prefix)</span><span class="sub">@FlowLinkDetail(l)</span><span class="go" aria-hidden="true">&#8594;</span>
+            </button>
+        }
+        else
+        {
+            <span class="@css noaccess" title="No tienes acceso al tablero @l.BoardName">
+                <span class="nm">@FlowLinkText(l, prefix)</span><span class="sub">@FlowLinkDetail(l)</span>
+            </span>
+        }
+    </text>;
+
+    // Recarga completa: si ya se esta en /actividades, cambiar solo la URL no cerraria esta ventana ni abriria la otra tarea.
+    private void GoToFlowLink(TaskFlowLinkDto l)
+        => NavMgr.NavigateTo(l.BoardId is Guid b ? $"/actividades?board={b}&task={l.TaskId}" : $"/actividades?task={l.TaskId}", forceLoad: true);
     private int ProgressDone() => ChecklistDone() + SubtaskDone();
     private int ProgressTotal() => (_detail?.Checklist.Count ?? 0) + SubtaskTotal();
     private int ProgressPctCombined()
@@ -2977,7 +3071,9 @@
         => (FlowLayout(flow).TryGetValue(n.NodeId, out var p) ? p.X : FlowPad) + FlowOffX(n.NodeId);
     private int FlowNodeTop(TaskFlowDiagramDto flow, TaskFlowNodeDto n)
         => (FlowLayout(flow).TryGetValue(n.NodeId, out var p) ? p.Y : FlowPad) + FlowOffY(n.NodeId);
-    private int FlowCanvasW(TaskFlowDiagramDto flow) => flow.Nodes.Count == 0 ? 200 : flow.Nodes.Max(n => FlowNodeLeft(flow, n) + FlowNodeW(n)) + 20;
+    private const int FlowLinkW = 250; // tarjeta de la tarea creada, a la derecha del fin
+    private int FlowCanvasW(TaskFlowDiagramDto flow) => flow.Nodes.Count == 0 ? 200
+        : flow.Nodes.Max(n => FlowNodeLeft(flow, n) + FlowNodeW(n) + (_flowLinks.Next.Any(l => l.EndNodeId == n.NodeId) ? FlowLinkW : 0)) + 20;
     private int FlowCanvasH(TaskFlowDiagramDto flow) => flow.Nodes.Count == 0 ? 140 : flow.Nodes.Max(n => FlowNodeTop(flow, n) + FlowNodeH(n)) + 20;
 
     private void FlowDragStart(TaskFlowNodeDto n, DragEventArgs e)
@@ -3596,10 +3692,7 @@
         if (await TenantIdAsync() is not Guid tid) { return; }
         try
         {
-            _agentHub = new HubConnectionBuilder()
-                .WithUrl(Nav.ToAbsoluteUri("/hubs/tasks"))
-                .WithAutomaticReconnect()
-                .Build();
+            _agentHub = Live.Create("/hubs/tasks");
             _agentHub.On<string, string, string, long>("AgentProgress", async (taskId, nodeId, phase, tokens) =>
             {
                 // Solo interesa el progreso de la tarea ABIERTA en este modal.

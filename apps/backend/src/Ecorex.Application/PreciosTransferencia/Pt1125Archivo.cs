@@ -107,6 +107,15 @@ public static partial class Pt1125Archivo
             : Hay(o, "globseg") && o["globseg"] is not ("1" or "2") ? "con globseg fuera del anexo" : Hay(o, "tiprang") && o["tiprang"] is not ("1" or "2" or "3") ? "con tiprang fuera del anexo"
             : Hay(o, "paranlz") && o["paranlz"] is not ("1" or "2") ? "con paranlz fuera del anexo" : Hay(o, "met") && !PtEncargoTextos.Metodos.ContainsKey(o["met"]) ? $"con met = {o["met"]}" : null);
 
+        // Chequeo propio: la especificacion del 1125 no trae un codigo para el orden del rango.
+        Regla("X17", "Rango en orden: l\u00edmite inferior, mediana y l\u00edmite superior", o => Algunos(o, ["tiprang", "liminp", "med", "limsup", "liminn", "medn", "limsun"]).Count > 0, o =>
+        {
+            (string Nombre, decimal? Valor)[] l = [("inferior", Val(o, "liminp", "liminn")), ("mediana", Val(o, "med", "medn")), ("superior", Val(o, "limsup", "limsun"))];
+            var faltan = l.Where(x => x.Valor is null).Select(x => x.Nombre).ToList();
+            return faltan.Count > 0 ? $"sin {string.Join(", ", faltan)}"
+                : l[0].Valor <= l[1].Valor && l[1].Valor <= l[2].Valor ? null : "con " + string.Join(", ", l.Select(x => $"{x.Nombre} {x.Valor!.Value.ToString("0.000", CultureInfo.InvariantCulture)}"));
+        });
+
         // Registro por registro, sin importar el orden ni el espacio de mas.
         static string Clave(Pt1125Registro o) => string.Join('|', Pt1125.Columnas.Select(c => c.Atributo == "top" ? Top(o).ToString(CultureInfo.InvariantCulture) : o[c.Atributo].Trim()));
         var (suyos, nuestros) = (items.Select(Clave).Order(StringComparer.Ordinal).ToList(), vigentes.Select(Clave).Order(StringComparer.Ordinal).ToList());

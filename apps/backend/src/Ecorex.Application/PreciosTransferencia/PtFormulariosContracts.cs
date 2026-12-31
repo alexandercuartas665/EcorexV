@@ -39,6 +39,8 @@ public sealed record PtDecisionDto(PtCompuertaAccion Accion, string Por, DateTim
 public sealed record PtArrDto(bool Aprobada, bool Reaprobar, string? Bloqueo, bool PuedeAprobar, bool PuedeRevertir, IReadOnlyList<PtBrechaDto> Brechas,
     IReadOnlyList<string> NoAplican, IReadOnlyList<PtDecisionDto> Historial, int TareasAbiertas)
 {
+    /// <summary>Lo que impide aprobarla hoy; null si el socio ya puede decidir.</summary>
+    public string? Falta { get; init; }
     public PtDecisionDto? Ultima => Historial.Count == 0 ? null : Historial[^1];
 }
 

@@ -71,7 +71,7 @@
                             <div class="f-actions">
                                 @if (Gestiona && f.Estado == PtEncargoEstado.Borrador) { <button class="btn btn-sm btn-primary" id="f-activar" disabled="@(_busy || !f.Reglas.Aprobado)" @onclick="AbrirActivarAsync">@MttoSvg.I("zap")Activar encargo</button> }
                                 @if (!f.SoloLectura) { <button class="btn btn-sm" id="f-recalc" disabled="@_busy" @onclick="() => Hacer((s, v) => s.RecalcularAsync(Id, v))">@MttoSvg.I("calc")Recalcular obligaciones</button> }
-                                @if (Yo.Rol == PtRol.Socio && f.Estado is PtEncargoEstado.Activo or PtEncargoEstado.EnRecoleccion or PtEncargoEstado.EnValidacion) { <button class="btn btn-sm btn-primary" id="f-arr" disabled="@_busy" @onclick="ArrAsync">@MttoSvg.I("lock")Aprobar C-ARR</button> }
+                                @if (Yo.Rol == PtRol.Socio && f.Estado is PtEncargoEstado.Activo or PtEncargoEstado.EnRecoleccion or PtEncargoEstado.EnValidacion) { <button class="btn btn-sm btn-primary" id="f-arr" disabled="@(_busy || f.FaltaArr is not null)" title="@f.FaltaArr" @onclick="ArrAsync">@MttoSvg.I("lock")Aprobar C-ARR</button>@if (f.FaltaArr is not null) { <span class="muted" id="f-arr-falta" style="font-size:12px;align-self:center">@f.FaltaArr</span> } }
                                 @if (Yo.Rol is PtRol.Gerente or PtRol.Socio && f.Estado != PtEncargoEstado.Borrador) { <button class="btn btn-sm" id="rg-99-copiar" disabled="@_busy" @onclick="() => { _error = null; _copiar = true; }">@MttoSvg.I("copy")Copiar configuraci&oacute;n a otro a&ntilde;o</button> }
                             </div>
                         }

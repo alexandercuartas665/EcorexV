@@ -339,7 +339,12 @@ public sealed partial class PtEncargosTests_Postgres
         var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
         Assert.Equal("Insumos del cliente", await ColumnaAsync(e, id, PtObligacion.IL));
         Assert.Contains("C-ARR bloqueada", (await ArrAsync(e, id, e.Sofia)).Mensaje);
+        // Mientras falte algo el boton del socio sale bloqueado con el motivo; a los demas no se les muestra.
+        Assert.StartsWith("Faltan aceptar: F1", (await e.Como(e.Sofia, s => s.FichaAsync(id)))!.FaltaArr);
+        Assert.StartsWith("Faltan aceptar: F1", (await e.Form(e.Sofia, s => s.InsumosAsync(id)))!.Arr.Falta);
+        Assert.Null((await e.Como(e.Gerente, s => s.FichaAsync(id)))!.FaltaArr);
         await AceptarTodosAsync(e, id, mario);
+        Assert.Null((await e.Como(e.Sofia, s => s.FichaAsync(id)))!.FaltaArr);
 
         // Con los insumos completos el flujo pasa solo a la compuerta.
         Assert.Equal(PtEncargoEstado.EnValidacion, (await e.Ficha(id)).Estado);
@@ -347,6 +352,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains("Solo el socio", (await ArrAsync(e, id, e.Gerente)).Mensaje);
         var arr = (await e.Form(e.Sofia, s => s.InsumosAsync(id)))!.Arr;
         Assert.True(arr.PuedeAprobar);
+        Assert.Null(arr.Falta);
         Assert.Contains("brecha(s) admitida(s)", (await ArrAsync(e, id, e.Sofia, conBrechas: false)).Mensaje);
         var r = await ArrAsync(e, id, e.Sofia);
         Assert.True(r.Ok, r.Mensaje);

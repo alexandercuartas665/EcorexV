@@ -179,6 +179,28 @@ public sealed class Pt1125Tests
     }
 
     [Theory]
+    [InlineData("7.125", "8.250", "9.375", null)]
+    [InlineData("8.250", "8.250", "8.250", null)]
+    [InlineData("-9.375", "-8.250", "1.000", null)]
+    [InlineData("9.375", "8.250", "7.125", "con inferior 9.375, mediana 8.250, superior 7.125")]
+    [InlineData("-7.125", "-8.250", "-9.375", "con inferior -7.125, mediana -8.250, superior -9.375")]
+    [InlineData("7.125", "", "9.375", "sin mediana")]
+    public void X17_ElRangoVaEnOrden(string inferior, string mediana, string superior, string? detalle)
+    {
+        var e = Encargo();
+        var doc = XDocument.Load(new MemoryStream(Pt1125.Xml(Cabeza, Registros(e))));
+        var item = doc.Root!.Elements("item").First();
+        void Poner(string pos, string neg, string v) { if (v.Length > 0) { item.SetAttributeValue(v[0] == '-' ? neg : pos, v.TrimStart('-')); } }
+        item.SetAttributeValue("tiprang", "2");
+        Poner("liminp", "liminn", inferior);
+        Poner("med", "medn", mediana);
+        Poner("limsup", "limsun", superior);
+        var x17 = Pt1125Archivo.Revisar(Encoding.UTF8.GetBytes(doc.Root.ToString()), "x.xml", Registros(e), 2025, false).Single(c => c.Codigo == "X17");
+        Assert.Equal(detalle is null ? PtChequeoEstado.Cumple : PtChequeoEstado.Incumple, x17.Estado);
+        if (detalle is not null) { Assert.EndsWith(detalle, x17.Detalle); }
+    }
+
+    [Theory]
     [InlineData("no es xml")]
     [InlineData("<?xml version=\"1.0\"?><!DOCTYPE mas [<!ENTITY a SYSTEM \"file:///c:/windows/win.ini\">]><mas>&a;</mas>")]
     public void UnArchivoMalo_NoLanzaNiResuelveEntidades(string texto)

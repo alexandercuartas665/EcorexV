@@ -80,12 +80,16 @@ public sealed class PtInsumos
         return faltan.Count == 0 ? null : $"El cliente no ha enviado {string.Join(", ", faltan)}";
     }
 
+    /// <summary>Lo que impide aprobar C-ARR hoy; null si el socio ya puede decidir.</summary>
+    public string? FaltaArr()
+        => !Completos ? $"Faltan aceptar: {string.Join(", ", SinAceptar.Select(f => f.Clave))}"
+            : SinContenido is { Count: > 0 } sin ? $"Figuran aceptados sin lo obligatorio: {string.Join(", ", sin.Select(f => f.Clave))} ({RnVacio})" : null;
+
     /// <summary>Por que C-ARR no deja pasar; null si esta aprobada.</summary>
     public string? MotivoArr()
     {
         if (ArrAprobada) { return null; }
-        if (!Completos) { return $"Faltan aceptar: {string.Join(", ", SinAceptar.Select(f => f.Clave))}"; }
-        if (SinContenido is { Count: > 0 } sin) { return $"Figuran aceptados sin lo obligatorio: {string.Join(", ", sin.Select(f => f.Clave))} ({RnVacio})"; }
+        if (FaltaArr() is string falta) { return falta; }
         var n = Admitidas.Count;
         return "Formularios aceptados: falta " + (Reaprobar ? "volver a aprobarla: cambi\u00f3 un insumo despu\u00e9s de la aprobaci\u00f3n" : "la aprobaci\u00f3n del socio") + (n > 0 ? $" \u00b7 {n} brecha(s) admitida(s) a la vista" : "");
     }

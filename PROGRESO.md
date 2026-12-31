@@ -2,6 +2,13 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-31 - ECOREX.transferencia.dev: boton de C-ARR y orden del rango, puntos 66 y 67 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **66**: "Aprobar C-ARR" sale deshabilitado con el motivo (que formularios faltan, o que la decide el socio del encargo) en la cabecera y en Formularios.
+- **67**: "Revisar un XML" tiene el chequeo propio X17: limite inferior <= mediana <= limite superior, con signo, y los tres presentes si hay rango.
+  La especificacion del 1125 no trae un codigo para eso (llega de R1125-01 a R1125-15).
+- Sin migraciones. **Pruebas**: 150 unitarias y 91 de integracion del modulo, sin fallos. Sin ver en pantalla.
+
 ## 2026-12-31 - ECOREX.transferencia.dev: pantalla de Parametros, puntos 63 a 65 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **63**: "Aprobar la reapertura" y "Aprobar parametros" salen deshabilitados, con "Lo aprueba el socio", para quien no es socio. El servidor ya lo rechazaba.

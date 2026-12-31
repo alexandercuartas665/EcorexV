@@ -218,10 +218,22 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             Avisos = Avisos(avisos, obligaciones, reglas, reloj.Hoy()),
             Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), PtMatrizReglas.Cruce(formularios, hoja), delCliente: false, reglas.Control(e)),
             FaltaFirme = new[] { PtForm.F1, PtForm.MAT }.Where(k => !formularios.Any(x => x.Clave == k && x.Estado == PtFormEstado.Aceptado)).ToList(),
+            FaltaArr = await FaltaArrAsync(e, ct),
             Criterio = reglas.TopesDe(e).Criterio,
             OpcionPorAplicar = reglas.Aprobado ? PtRecalculo.OpcionPorAplicar(e, reglas) : [],
             CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e, hoy, reglas) : [],
         };
+    }
+
+    private async Task<string?> FaltaArrAsync(PtEncargo e, CancellationToken ct)
+    {
+        if (e.Estado is not (PtEncargoEstado.Activo or PtEncargoEstado.EnRecoleccion or PtEncargoEstado.EnValidacion)) { return null; }
+        var yo = await YoAsync(ct);
+        if (yo.Rol != PtRol.Socio) { return null; }
+        // La suplencia cubre la emision, no esta compuerta: la decide el socio del encargo.
+        if (e.SocioId is null) { return "Asigne primero el socio del encargo"; }
+        if (await MiIdAsync(yo, ct) != e.SocioId) { return "La decide el socio de este encargo"; }
+        return (await PtInsumos.CargarAsync(db, e.Id, false, ct))?.FaltaArr();
     }
 
     /// <summary>Un encargo cerrado conserva lo que se calculo al entregarlo. Aqui se dice que daria distinto con los parametros vigentes.</summary>

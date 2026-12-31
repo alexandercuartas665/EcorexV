@@ -119,6 +119,9 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
     /// <summary>Formularios del cliente que faltan por aceptar para que la sujecion quede en firme.</summary>
     public IReadOnlyList<PtForm> FaltaFirme { get; init; } = [];
 
+    /// <summary>Por que el socio que mira no puede aprobar aun C-ARR; null si puede o si no es socio.</summary>
+    public string? FaltaArr { get; init; }
+
     /// <summary>Encargo cerrado cuyo calculo guardado ya no coincide con los parametros vigentes: que seria distinto hoy.</summary>
     public IReadOnlyList<string> CambiosTrasCierre { get; init; } = [];
     /// <summary>Opciones de sujecion con que se calcula este encargo.</summary>

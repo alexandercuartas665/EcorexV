@@ -11,6 +11,7 @@
   los conteos contra ella y no contra "lo que la firma habia estimado".
 - **Ayuda de anexos**: el cliente ya no lee que se buscan nombres de otros clientes; la firma si.
 - Sin migraciones: las cifras del archivo se guardan con las respuestas del formulario.
+- **Pruebas**: 137 unitarias y 89 de integracion del modulo. En pantalla, los cinco cambios en una copia de la base (ya borrada).
 
 ## 2026-12-30 - ECOREX.transferencia.dev: demo restaurada, suite completa y puntos 48 y 49 (ADR-0269, rama claude/kind-jackson-ff1981)
 

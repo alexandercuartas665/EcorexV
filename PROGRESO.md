@@ -10,7 +10,9 @@
 - **49**: las ayudas instaladas en el constructor podian traer notas de trabajo. Al cliente ya no le llegan, y las cuatro de la demo se actualizaron.
   La marca PROPUESTA del F5 queda solo para la firma.
 - **Abierto (50)**: con el campo de egresos cerrado, la hoja 10 del archivo no entra al formulario y la vista previa cruza contra ella. Falta decidir.
-- **Sin verificar en pantalla**: el 48 (falta reiniciar las entradas) y el boton de la tarea de RUT e IFE.
+- **En pantalla**: 48 y 49 en el formulario MAT del portal. En una copia de la base (ya borrada), el proceso diario creo la tarea de RUT e IFE
+  y su boton abre el resumen del encargo.
+- **Sin verificar en pantalla**: el 48 en F1 a F6 (mismo componente) y el aviso al cargar un archivo.
 
 ## 2026-12-30 - ECOREX.transferencia.dev: union con la principal y boton fijo de tarea a encargo (rama claude/kind-jackson-ff1981)
 

@@ -69,7 +69,7 @@ else
                             <button class="btn btn-sm" id="obs-cerrar-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.CerrarObservacionAsync(Id, K, v, c.Clave))">Cerrar observaci&oacute;n</button>
                             @if (f.Quien.Gestiona) { <button class="btn btn-sm" id="obs-reab-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.ReabrirObservacionAsync(Id, K, v, c.Clave))">Reabrir</button> }
                         }
-                        else if (revisa && o.Estado == PtObservacionEstado.Abierta) { <button class="btn btn-sm btn-ghost" id="obs-cerrar-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.CerrarObservacionAsync(Id, K, v, c.Clave))">Retirar</button> }
+                        else if (revisa && o.Estado == PtObservacionEstado.Abierta) { <button class="btn btn-sm btn-ghost" id="obs-cerrar-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.CerrarObservacionAsync(Id, K, v, c.Clave))">Cerrar observaci&oacute;n</button> }
                     </div>
                 }
             </div>

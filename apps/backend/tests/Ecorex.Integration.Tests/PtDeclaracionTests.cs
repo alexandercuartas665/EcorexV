@@ -163,7 +163,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.NotNull(eg.Valor);
         Assert.Contains("sin validar por la firma", eg.Fuente);
         Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, v) => s.AceptarAsync(id, PtForm.MAT, v))).Ok);
-        Assert.All((await Declaracion(e, id))!.Cifras, c => Assert.Equal("Hoja 10 de la matriz del cliente", c.Fuente));
+        Assert.All((await Declaracion(e, id))!.Cifras, c => Assert.Equal("Formulario de la matriz del cliente (el archivo no trae esta cifra)", c.Fuente)); // el archivo se cargo antes de escribirlas
 
         Assert.True((await e.Doc(id, (s, v) => s.ResponderCasillaAsync(id, v, 87, true))).Ok);
         Assert.True((await e.Doc(id, (s, v) => s.ResponderCasillaAsync(id, v, 88, false))).Ok);

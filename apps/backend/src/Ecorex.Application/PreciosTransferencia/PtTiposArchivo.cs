@@ -80,8 +80,12 @@ public static partial class PtTextoCliente
     [GeneratedRegex(@"\s*\[[^\[\]]*\]")]
     private static partial Regex Corchetes();
 
+    /// <summary>Que se busquen nombres de otros clientes es una revision interna de la firma.</summary>
+    [GeneratedRegex(@", ([^,]+?) y nombres de otros clientes")]
+    private static partial Regex OtrosClientes();
+
     /// <summary>Ayuda de un campo. La instalada en el constructor puede traer notas de trabajo de la firma: no son para el cliente.</summary>
-    public static string? Ayuda(string? s) => s is null || Nota().IsMatch(s) || SinCodigos(Corchetes().Replace(s, "")).Trim() is not { Length: > 0 } t ? null : t;
+    public static string? Ayuda(string? s) => s is null || Nota().IsMatch(s) || SinCodigos(OtrosClientes().Replace(Corchetes().Replace(s, ""), " y $1")).Trim() is not { Length: > 0 } t ? null : t;
 
     public static string SinCodigos(string s)
     {

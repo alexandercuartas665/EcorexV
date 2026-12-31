@@ -80,6 +80,8 @@ public sealed record PtFormularioDto(Guid EncargoId, string EncargoCodigo, PtFor
 {
     public bool Escribe => Editables.Count > 0;
     public PtControl Control { get; init; } = PtControl.Base;
+    /// <summary>Para la firma: lo que el archivo de la matriz trae distinto del formulario enviado.</summary>
+    public IReadOnlyList<PtMatAparte> Aparte { get; init; } = [];
     /// <summary>Extensiones que se pueden cargar.</summary>
     public IReadOnlyList<string> Tipos { get; init; } = [];
 }
@@ -88,6 +90,8 @@ public sealed record PtFormularioDto(Guid EncargoId, string EncargoCodigo, PtFor
 public sealed record PtMatResumenDto(string? Error, IReadOnlyList<string> Errores, int Vinculados, IReadOnlyList<PtMatOperacion> Operaciones, decimal Ingresos, decimal Egresos,
     IReadOnlyList<string> Diferencias, IReadOnlyList<PtMatAlerta> Alertas, IReadOnlyList<string> Hojas)
 {
+    /// <summary>Lo que el archivo trae distinto en campos que la firma no devolvio: no entra.</summary>
+    public IReadOnlyList<PtMatAparte> NoCambian { get; init; } = [];
     public static PtMatResumenDto Mal(string error, IReadOnlyList<string>? errores = null) => new(error, errores ?? [], 0, [], 0, 0, [], [], []);
 }
 

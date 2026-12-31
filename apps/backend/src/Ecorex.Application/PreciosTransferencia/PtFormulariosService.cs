@@ -246,7 +246,14 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
             foreach (var c in f.Def.Campos.Where(c => !PtFormReglas.Vacio(datos, c)))
             {
                 var dice = PtFormReglas.Texto(datos, c.Clave);
-                if (x.Estimado(k, c.Clave) is string est && !Igual(c, est, dice)) { difs[c.Clave] = $"La firma hab\u00eda estimado {Ver(c, est)}; el cliente reporta {Ver(c, dice)}"; }
+                if (x.Estimado(k, c.Clave) is string est && !Igual(c, est, dice))
+                {
+                    // Con la matriz del cliente ya en el encargo, estos conteos salen de ella y no de un estimado.
+                    var mat = k == PtForm.F1 && c.Clave is "nVinc" or "nOps" ? ins.De(PtForm.MAT).Estado : PtFormEstado.Pendiente;
+                    difs[c.Clave] = mat is PtFormEstado.Aceptado or PtFormEstado.Enviado
+                        ? $"La matriz {(mat == PtFormEstado.Aceptado ? "aceptada" : "que envi\u00f3 el cliente")} trae {Ver(c, est)}; el F1 reporta {Ver(c, dice)}"
+                        : $"La firma hab\u00eda estimado {Ver(c, est)}; el cliente reporta {Ver(c, dice)}";
+                }
             }
         }
         var reglas = (await PtReglas.TodasAsync(db, ct)).FirstOrDefault(r => r.AnioGravable == e.AnioGravable);
@@ -262,7 +269,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
             editables.Count > 0 && fila?.CamposAbiertos is { Length: > 0 } ab ? Nombres(ab) : null,
             !q.EsCliente && fila is { Estado: PtFormEstado.Enviado, CamposCambiados: string cc } ? Nombres(cc) : null,
             versiones, fila?.GuardadoEn, fila?.EnviadoPor, fila?.EnviadoEn, opciones.MaxMb)
-        { Control = f.Control, Tipos = tipos };
+        { Control = f.Control, Tipos = tipos, Aparte = !q.EsCliente && k == PtForm.MAT && f.Estado == PtFormEstado.Enviado ? PtMatrizReglas.Aparte(def, datos) : [] };
     }
 
     private static bool Igual(PtCampo c, string a, string b) => c.Tipo == PtCampoTipo.Pesos && PtEncargosService.TryPesos(a, out var x) && PtEncargosService.TryPesos(b, out var y) ? x == y : a == b;

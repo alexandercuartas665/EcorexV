@@ -18,7 +18,7 @@
             <div class="note amber" data-lectura="@c.Clave" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@c.Nombre: lectura por validar (RN-PT-45).</b> Se ley&oacute; @PtFmt.Pesos(c.Leido!.Value)@(c.Confianza is int k ? $" con {k} % de confianza" : ""). Nadie la usa hasta que una persona la valide.
                 @if (Edita) { <div style="margin-top:6px;display:flex;gap:6px"><button class="btn btn-sm btn-primary" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, true))">Validar</button><button class="btn btn-sm" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, false))">Descartar</button></div> }</div></div>
         }
-        <div class="src-box">La sujeci&oacute;n y el cuadre de la matriz usan estas cifras. Los egresos con vinculados son los de la hoja 10 del cliente mientras su matriz est&eacute; por aceptar; al aceptarla entran todas las de esa hoja.</div></div>
+        <div class="src-box">La sujeci&oacute;n y el cuadre de la matriz usan estas cifras. Los egresos con vinculados son los del formulario de la matriz mientras est&eacute; por aceptar; al aceptarla entran todas sus cifras.</div></div>
 
     <div class="sec" id="dec-resp"><div class="sec-h">@MttoSvg.I("form")<h5>Datos del encargo para el 1125</h5></div>
         <div class="fx">

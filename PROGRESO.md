@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: cruce de la matriz con el formulario, puntos 50 a 52 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **50**: la vista previa del cliente cruza contra la cifra que va a quedar, la misma que ve la firma. Si las hojas 05 o 10 del archivo traen otra cosa en
+  un campo que la firma no devolvio, se le dice al cliente antes de confirmar; la firma lo ve en la bitacora y en la revision del reenvio.
+  La hoja de datos cita el archivo solo si dice lo mismo; si no, cita el formulario y sin soporte. Las aceptaciones anteriores conservan su nota.
+- **51**: "Retirar" y "Cerrar observacion" eran la misma accion: queda un solo nombre. **52**: con la matriz del cliente en el encargo, el F1 compara
+  los conteos contra ella y no contra "lo que la firma habia estimado".
+- **Ayuda de anexos**: el cliente ya no lee que se buscan nombres de otros clientes; la firma si.
+- Sin migraciones: las cifras del archivo se guardan con las respuestas del formulario.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: demo restaurada, suite completa y puntos 48 y 49 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Suite completa** de ece7718c (ya unida a la principal) en PostgreSQL: 35 + 3.298 + 503 + 840, sin fallos; Release y formato bien.
@@ -9,7 +19,7 @@
 - **48**: en los formularios del portal, el cliente ve de cada archivo el nombre, la version, el tamano y la fecha; la referencia y la huella son de la firma.
 - **49**: las ayudas instaladas en el constructor podian traer notas de trabajo. Al cliente ya no le llegan, y las cuatro de la demo se actualizaron.
   La marca PROPUESTA del F5 queda solo para la firma.
-- **Abierto (50)**: con el campo de egresos cerrado, la hoja 10 del archivo no entra al formulario y la vista previa cruza contra ella. Falta decidir.
+- **50, corregido despues**: con el campo de egresos cerrado, la hoja 10 del archivo no entra al formulario y la vista previa cruzaba contra ella.
 - **En pantalla**: 48 y 49 en el formulario MAT del portal. En una copia de la base (ya borrada), el proceso diario creo la tarea de RUT e IFE
   y su boton abre el resumen del encargo.
 - **Sin verificar en pantalla**: el 48 en F1 a F6 (mismo componente) y el aviso al cargar un archivo.

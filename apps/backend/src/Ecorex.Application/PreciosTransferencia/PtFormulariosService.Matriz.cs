@@ -52,9 +52,13 @@ public sealed partial class PtFormulariosService
         if (libro.Errores.Count > 0) { return PtMatResumenDto.Mal("La plantilla tiene datos por corregir. No se carg\u00f3 nada", libro.Errores); }
         var e = await ConMatrizAsync(encargoId, ct);
         var cruce = Cruzar(e, libro);
-        // La matriz del cliente se compara con su propia hoja 10; el F1, si ya lo envio.
+        // Se cruza con la cifra que va a quedar: la del archivo solo entra si el cliente tiene abierto ese campo.
+        var datos = s.F.Datos();
+        var abiertos = await EditablesAsync(s.F, datos, s.F.Errores(), ct);
+        var eeff = abiertos.Contains("egresosVinc") && libro.Cuadre.TryGetValue("egresosVinc", out var delArchivo) ? delArchivo
+            : PtEncargosService.TryPesos(PtFormReglas.Texto(datos, "egresosVinc"), out var suya) ? suya : 0;
         var formularios = await db.PtFormularios.AsNoTracking().Where(f => f.EncargoId == encargoId).ToListAsync(ct);
-        var otros = PtMatrizReglas.Cruce(formularios) with { EgresosEeff = libro.Cuadre.GetValueOrDefault("egresosVinc") };
+        var otros = PtMatrizReglas.Cruce(formularios) with { EgresosEeff = eeff };
         var filas = libro.Operaciones.Select(o => new PtMatFila(o.Fila, o.Tipo, null, o.Vinculado, cruce.TaxId(o.Vinculado), o.Monto, o.Principal, o.Tasa, o.Deducible, null, null)
         {
             SinId = libro.Vinculados.FirstOrDefault(v => PtMatrizExcel.Igual(v.Nombre, o.Vinculado)) is { } lv && cruce.Vinculado(lv) is { } ya && Pt1125.DeclaradoSinId(ya),
@@ -63,7 +67,8 @@ public sealed partial class PtFormulariosService
         }).ToList();
         return new PtMatResumenDto(null, [], libro.Vinculados.Count, libro.Operaciones, PtMatrizReglas.Total(filas, PtNaturaleza.Ingreso), PtMatrizReglas.Total(filas, PtNaturaleza.Egreso),
             cruce.Diferencias, PtMatrizReglas.Validar(filas, libro.Vinculados.Count, otros, delCliente: true, s.F.Control)
-                .Select(a => a.Celda.Length > 1 && a.Celda[0] is >= 'A' and <= 'I' && a.Celda[1..].All(char.IsDigit) ? a with { Celda = libro.Letras[a.Celda[0] - 'A'] + a.Celda[1..] } : a).ToList(), libro.Hojas);
+                .Select(a => a.Celda.Length > 1 && a.Celda[0] is >= 'A' and <= 'I' && a.Celda[1..].All(char.IsDigit) ? a with { Celda = libro.Letras[a.Celda[0] - 'A'] + a.Celda[1..] } : a).ToList(), libro.Hojas)
+        { NoCambian = PtMatrizReglas.Aparte(s.F.Def, datos, PtMatrizReglas.DelArchivo(libro)).Where(a => !abiertos.Contains(a.Campo)).ToList() };
     }
 
     public Task<PtGuardado> ConfirmarMatrizAsync(Guid encargoId, long version, string nombre, byte[] archivo, CancellationToken ct = default)
@@ -80,6 +85,8 @@ public sealed partial class PtFormulariosService
                 Campo("otrosIngresos", new JsonArray([.. libro.OtrosIngresos.Select(x => new JsonObject { ["concepto"] = x.Concepto, ["monto"] = x.Monto.ToString("0", System.Globalization.CultureInfo.InvariantCulture) })]));
             }
             Escribir(s, PtFormReglas.HojasLeidas, new JsonArray([.. libro.Hojas.Select(h => (JsonNode)h)]));
+            s.Fila.Version--;
+            Escribir(s, PtMatrizReglas.CifrasArchivo, PtMatrizReglas.DelArchivo(libro));
             s.Fila.Version--; // todo es un solo cambio: la version sube una vez, al guardar el archivo
 
             Anotar(s, "El cliente carg\u00f3 la plantilla de la matriz: pasa al encargo cuando la env\u00ede");
@@ -239,7 +246,14 @@ public sealed partial class PtFormulariosService
 
     // ============================================== Cifras del cliente ==============================================
 
-    /// <summary>Al aceptar la matriz mandan las cifras de la hoja 10. Con el F1 y la matriz aceptados la sujecion queda en firme.</summary>
+    /// <summary>Cifras de un archivo cargado antes de que se guardaran con el formulario; null si ya no se puede leer.</summary>
+    private async Task<JsonObject?> CifrasDeAsync(PtEncargo e, Guid archivoId, CancellationToken ct)
+    {
+        try { return await LibroAsync(e, archivoId, ct) is { Errores.Count: 0 } l ? PtMatrizReglas.DelArchivo(l) : null; }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return null; } // sin el archivo se cita el formulario
+    }
+
+    /// <summary>Al aceptar la matriz mandan las cifras de su formulario. Con el F1 y la matriz aceptados la sujecion queda en firme.</summary>
     private async Task AdoptarCifrasAsync(Sesion s, CancellationToken ct)
     {
         if (s.F.Clave is not (PtForm.F1 or PtForm.MAT)) { return; }
@@ -258,13 +272,15 @@ public sealed partial class PtFormulariosService
             }
             var hoja = await db.PtEncargoCifras.Where(x => x.EncargoId == s.E.Id).ToListAsync(ct);
             Guid? libro = Guid.TryParse(PtFormReglas.Texto(d, CampoMatriz), out var a) ? a : null;
+            var delArchivo = d[PtMatrizReglas.CifrasArchivo] as JsonObject ?? (libro is Guid lib ? await CifrasDeAsync(s.E, lib, ct) : null);
             foreach (var (cifra, campo) in new[] { (PtCifra.Ingresos, "ingresos"), (PtCifra.Costos, "costos"), (PtCifra.Patrimonio, "patrimonio"), (PtCifra.EgresosVinculados, "egresosVinc") })
             {
                 if (!PtEncargosService.TryPesos(PtFormReglas.Texto(d, campo), out var n) || n == 0) { continue; }
-                var fila = PtPaquetes.PonerCifra(db, s.E, hoja.FirstOrDefault(x => x.Clave == cifra), cifra, n, "Hoja 10 de la matriz del cliente", libro);
+                var (fuente, enArchivo) = PtMatrizReglas.Fuente(delArchivo, campo, n);
+                var fila = PtPaquetes.PonerCifra(db, s.E, hoja.FirstOrDefault(x => x.Clave == cifra), cifra, n, fuente, enArchivo ? libro : null);
                 (fila.ValidadaPor, fila.ValidadaEn) = (s.Q.Yo.Nombre, reloj.Ahora());
             }
-            Anotar(s, "Cifras de sujeci\u00f3n tomadas de la matriz del cliente (hoja 10)" + (cambios.Count > 0 ? ": " + string.Join("; ", cambios) : ": coinciden con el estimado de la firma"));
+            Anotar(s, "Cifras de sujeci\u00f3n tomadas del formulario de la matriz del cliente" + (cambios.Count > 0 ? ": " + string.Join("; ", cambios) : ": coinciden con el estimado de la firma"));
             await RecalcularAsync(s, ct);
         }
         else

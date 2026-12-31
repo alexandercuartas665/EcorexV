@@ -77,6 +77,10 @@ public sealed partial class PtFormulariosService
         {
             Anotar(s, $"{s.K} \u00b7 recibido RI-{a.Numero:00} v{a.VersionArchivo} en \"{Lbl(s.F, a.Campo!)}\": {a.Nombre}, SHA-256 {a.Sha256[..8]}{(a.Alertas is null ? "" : ". Alerta RN-PT-44: " + a.Alertas.Replace("\n", "; "))}");
         }
+        if (s.F.Clave == PtForm.MAT && Guid.TryParse(PtFormReglas.Texto(s.F.Datos(), CampoMatriz), out var libro) && nuevos.Contains(libro))
+        {
+            foreach (var a in PtMatrizReglas.Aparte(s.F.Def, s.F.Datos())) { Anotar(s, $"{s.K} \u00b7 el archivo trae otra cifra en \"{a.Nombre}\": {a.Archivo}. En el formulario queda {a.Formulario}"); }
+        }
         foreach (var b in s.F.Brechas.Where(b => previa is null || b.Fecha > previa.Fecha))
         {
             Anotar(s, $"{s.K} \u00b7 brecha propuesta en \"{Lbl(s.F, b.Campo)}\" (la firma decide si la admite): {b.Motivo}");

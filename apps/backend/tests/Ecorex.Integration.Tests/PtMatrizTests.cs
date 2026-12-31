@@ -158,6 +158,74 @@ public sealed partial class PtEncargosTests_Postgres
         }
     }
 
+    /// <summary>Punto 50: el archivo no cambia un campo que la firma no devolvio, y los dos lados se enteran.</summary>
+    [Fact]
+    public async Task ElArchivoTraeOtraCifra_EnUnCampoCerradoOAbierto()
+    {
+        var (e, id) = await ActivoAsync("PTG Hoja diez");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        var op = (await e.Ficha(id)).Operaciones.Single();
+        Assert.True((await e.Ger(id, (s, v) => s.GuardarOperacionAsync(id, v, op.Id, "tipo", "36"))).Ok); // un egreso de 2.600
+        await LlenarAsync(e, id, PtForm.MAT, mario);
+        var abierto = await Leer(Con(2600));
+        Assert.Empty(abierto.NoCambian);
+        Assert.DoesNotContain(abierto.Alertas, a => a.Codigo == "V2"); // el campo esta abierto: manda el archivo
+        await Cargar(Con(2600));
+        await Cargar(Con(3100)); // abierto: la cifra entra al formulario
+        Assert.Equal("3100000000", PtFormReglas.Texto((await Mat(mario)).Datos, "egresosVinc"));
+        await Enviar();
+        Assert.Empty((await Mat(e.Diego)).Aparte); // cifras iguales
+
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, v) => s.ObservarAsync(id, PtForm.MAT, v, "matrizXls", "Revise la matriz"))).Ok);
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, v) => s.DevolverAsync(id, PtForm.MAT, v, null))).Ok);
+        Assert.Empty((await Leer(Con(3100))).NoCambian);
+        var r = await Leer(Con(2600, 70));
+        Assert.Equal(["egresosVinc", "otrosIngresos"], r.NoCambian.Select(x => x.Campo));
+        Assert.Equal(("$ 2.600.000.000", "$ 3.100.000.000"), (r.NoCambian[0].Archivo, r.NoCambian[0].Formulario));
+        Assert.Contains("Regalos: $ 70.000.000", r.NoCambian[1].Archivo);
+        Assert.Contains(r.Alertas, a => a.Codigo == "V2" && a.Texto.Contains("$ 3.100.000.000")); // la misma cifra que cruza la firma
+
+        await Cargar(Con(2600, 70));
+        Assert.Equal("3100000000", PtFormReglas.Texto((await Mat(mario)).Datos, "egresosVinc"));
+        Assert.Empty((await Mat(e.Diego)).Aparte); // aun es borrador
+        var obs = await VersionAsync(e, id, PtForm.MAT);
+        Assert.True((await e.Form(mario, s => s.ResponderAsync(id, PtForm.MAT, obs, "matrizXls", "Corregida"))).Ok);
+        await Enviar();
+        Assert.Empty((await Mat(mario)).Aparte);
+        Assert.Equal(["egresosVinc", "otrosIngresos"], (await Mat(e.Diego)).Aparte.Select(x => x.Campo));
+        var ficha = await e.Ficha(id);
+        Assert.Contains(ficha.Bitacora, b => b.Texto.Contains("el archivo trae otra cifra") && b.Texto.Contains("$ 2.600.000.000. En el formulario queda $ 3.100.000.000"));
+        Assert.Contains(ficha.Alertas, a => a.Codigo == "V2" && a.Texto.Contains("$ 3.100.000.000"));
+        Assert.Contains("(el archivo trae $ 2.600.000.000), sin validar", (await e.Como(e.Diego, s => s.DeclaracionAsync(id)))!.Cifras.Single(c => c.Clave == PtCifra.EgresosVinculados).Fuente);
+
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, v) => s.CerrarObservacionAsync(id, PtForm.MAT, v, "matrizXls"))).Ok);
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Diego, (s, v) => s.AceptarAsync(id, PtForm.MAT, v))).Ok);
+        await using var ctx = _fixture.CreateContext(e.Tenant);
+        var hoja = await ctx.PtEncargoCifras.AsNoTracking().Where(c => c.EncargoId == id).ToDictionaryAsync(c => c.Clave);
+        Assert.Equal((3100m * MM, "Formulario de la matriz del cliente (el archivo trae $ 2.600.000.000)", (Guid?)null), (hoja[PtCifra.EgresosVinculados].Valor, hoja[PtCifra.EgresosVinculados].Fuente, hoja[PtCifra.EgresosVinculados].ArchivoId));
+        Assert.Equal("Hoja 10 de la matriz del cliente", hoja[PtCifra.Patrimonio].Fuente); // esta si coincide
+        Assert.NotNull(hoja[PtCifra.Patrimonio].ArchivoId);
+
+        // Punto 52: con la matriz en el encargo, el conteo ya no es un estimado de la firma.
+        await LlenarAsync(e, id, PtForm.F1, mario);
+        var vf = await VersionAsync(e, id, PtForm.F1);
+        Assert.True((await e.Form(mario, s => s.GuardarAsync(id, PtForm.F1, vf, "nOps", JsonValue.Create("6")))).Ok);
+        vf = await VersionAsync(e, id, PtForm.F1);
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F1, vf, true))).Ok);
+        Assert.Equal("La matriz aceptada trae 1; el F1 reporta 6", (await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.F1)))!.Diferencias["nOps"]);
+
+        byte[] Con(int egresos, int otros = 0) => Cambiar(PlantillaAsync(e, id, mario).GetAwaiter().GetResult(), w =>
+        {
+            w.Worksheet("10 Cuadre con EEFF").Cell("B5").Value = egresos * MM;
+            if (otros > 0) { w.Worksheet("05 Otros ingresos").Cell("A2").Value = "Regalos"; w.Worksheet("05 Otros ingresos").Cell("B2").Value = otros * MM; }
+        });
+        Task<PtMatResumenDto> Leer(byte[] a) => Version(v => e.Form(mario, s => s.LeerMatrizAsync(id, v, a)));
+        async Task Cargar(byte[] a) { var g = await Version(v => e.Form(mario, s => s.ConfirmarMatrizAsync(id, v, "matriz.xlsx", a))); Assert.True(g.Ok, g.Mensaje); }
+        async Task Enviar() { var g = await Version(v => e.Form(mario, s => s.EnviarAsync(id, PtForm.MAT, v, true))); Assert.True(g.Ok, g.Mensaje); }
+        async Task<X> Version<X>(Func<long, Task<X>> f) => await f(await VersionAsync(e, id, PtForm.MAT));
+        async Task<PtFormularioDto> Mat(Usuario u) => (await e.Form(u, s => s.AbrirAsync(id, PtForm.MAT)))!;
+    }
+
     [Fact]
     public async Task C09_ElClienteVeElAvisoSinNombres()
     {

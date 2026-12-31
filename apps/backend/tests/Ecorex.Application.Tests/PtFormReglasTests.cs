@@ -151,6 +151,7 @@ public sealed class PtFormReglasTests
         Assert.Null(PtTextoCliente.Ayuda("Mejora 6.3.2 del requerimiento: base \u00fanica de ingresos"));
         Assert.Equal("La exige cuando pasa de 2 a 1", PtTextoCliente.Ayuda("La exige cuando pasa de 2 a 1 [Verificar con asesor en qu\u00e9 casos aplica]"));
         Assert.Null(PtTextoCliente.Ayuda(null));
+        Assert.EndsWith("macros, v\u00ednculos externos y hojas ocultas", PtTextoCliente.Ayuda(PtFormCatalogo.De(PtForm.MAT).Campo("anexos")!.Ayuda));
     }
 
     [Fact]

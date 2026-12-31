@@ -70,7 +70,7 @@ public sealed partial class PtEncargosService
                 // El cuadre (V2) usa la del cliente mientras la firma no haya aceptado su matriz o corregido la cifra: se muestra esa misma.
                 if (c.Key == PtCifra.EgresosVinculados && f.EgresosEeff is decimal suya && suya != valor)
                 {
-                    return new PtCifraHojaDto(c.Key, c.Value, suya, "Hoja 10 de la matriz del cliente, sin validar por la firma", null, null, x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza);
+                    return new PtCifraHojaDto(c.Key, c.Value, suya, $"{f.FuenteEeff}, sin validar por la firma", null, null, x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza);
                 }
                 return new PtCifraHojaDto(c.Key, c.Value, valor, x is { Fuente.Length: > 0 } ? x.Fuente : valor is null ? "Sin dato" : FuenteFirma, x?.ValidadaPor, x?.ValidadaEn,
                     x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza);
@@ -117,6 +117,7 @@ public sealed partial class PtEncargosService
         public IReadOnlyList<PtAnalizado> Analisis { get; init; } = [];
         /// <summary>Egresos con vinculados con que se hizo el cuadre.</summary>
         public decimal? EgresosEeff { get; init; }
+        public string FuenteEeff { get; init; } = "";
         public IReadOnlyList<Pt1125Registro> Registros() => Pt1125.Registros(E, Casilla87, Reglas.CodigosPais, Analisis, Reglas.Analisis);
     }
 
@@ -135,6 +136,8 @@ public sealed partial class PtEncargosService
             PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, cruce, delCliente: false, reglas.Control(e)))
         {
             EgresosEeff = cruce.EgresosEeff,
+            FuenteEeff = PtMatrizReglas.Fuente(formularios.FirstOrDefault(x => x.Clave == PtForm.MAT) is { } mat ? PtFormReglas.Leer(mat.DatosJson)[PtMatrizReglas.CifrasArchivo] as System.Text.Json.Nodes.JsonObject : null,
+                "egresosVinc", cruce.EgresosEeff ?? 0).Fuente,
             Analisis = PtAnalisisReglas.Todos(e, await db.PtAnalisisEconomicos.AsNoTracking().Include(a => a.Comparables).ThenInclude(c => c.Cambios).Where(a => a.EncargoId == id).ToListAsync(ct), hoja, reglas.Analisis.Minimo),
         };
     }

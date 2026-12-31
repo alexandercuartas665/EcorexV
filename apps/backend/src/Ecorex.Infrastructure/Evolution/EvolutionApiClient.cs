@@ -92,7 +92,8 @@ public sealed class EvolutionApiClient : IEvolutionApiClient
             var json = await resp.Content.ReadAsStringAsync(cancellationToken);
             if (!resp.IsSuccessStatusCode)
             {
-                return new EvolutionInstanceResult(false, null, null, null, $"HTTP {(int)resp.StatusCode}");
+                return new EvolutionInstanceResult(false, null, null, null, $"HTTP {(int)resp.StatusCode}",
+                    EvolutionInstanceResult.DiceQueNoExiste((int)resp.StatusCode, json));
             }
             using var doc = JsonDocument.Parse(json);
             return new EvolutionInstanceResult(true, null, ExtractState(doc.RootElement), null, null);

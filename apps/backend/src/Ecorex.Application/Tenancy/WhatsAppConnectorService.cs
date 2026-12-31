@@ -310,6 +310,11 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
 
         var (baseUrl, apiKey) = server.Value;
         var state = await _client.GetStateAsync(baseUrl, apiKey, EvoInstance(line), cancellationToken);
+        if (state.NoExiste && line.Status == WhatsAppLineStatus.Connected)
+        {
+            MarcarDesconectada(line);
+            await _db.SaveChangesAsync(cancellationToken);
+        }
         if (state.Ok)
         {
             var mapped = state.State?.ToLowerInvariant() switch
@@ -336,6 +341,30 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
             }
         }
         return Map(line);
+    }
+
+    private void MarcarDesconectada(WhatsAppLine line)
+    {
+        line.Status = WhatsAppLineStatus.Disconnected;
+        line.LastStatusAt = _timeProvider.GetUtcNow();
+    }
+
+    public async Task<int> MarcarLineasInexistentesAsync(CancellationToken cancellationToken = default)
+    {
+        // Filtro global de tenant: solo las lineas de la empresa activa.
+        var lineas = await _db.WhatsAppLines
+            .Where(l => l.Provider == WhatsAppProvider.Evolution && l.Status == WhatsAppLineStatus.Connected)
+            .ToListAsync(cancellationToken);
+        if (lineas.Count == 0 || await ResolveServerAsync(cancellationToken) is not { } server) { return 0; }
+        var marcadas = 0;
+        foreach (var l in lineas)
+        {
+            var state = await _client.GetStateAsync(server.baseUrl, server.apiKey, EvoInstance(l), cancellationToken);
+            if (state.NoExiste) { MarcarDesconectada(l); marcadas++; }
+            else if (!state.Ok) { break; } // El servidor no responde: no se insiste linea por linea.
+        }
+        if (marcadas > 0) { await _db.SaveChangesAsync(cancellationToken); }
+        return marcadas;
     }
 
     public async Task<int> CompletarNumerosEvolutionAsync(CancellationToken cancellationToken = default)

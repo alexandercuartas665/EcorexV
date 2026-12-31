@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.desarrollo: v0.16.555, las lineas QR que ya no existen se ven desconectadas
+
+- Si la instancia ya no existia en Evolution, ECOREX dejaba el ultimo estado ("conectada") para siempre.
+- Al abrir Lineas y en "Actualizar estado" se marcan desconectadas, solo si el servidor responde que la instancia no existe
+  (`EvolutionInstanceResult.NoExiste`); una falla de red o un corte pasajero no cambia nada. Sin migracion.
+- Para volver a usarlas hay que escanear el QR otra vez.
+- Lineas se muestra de una vez y revisa los estados despues: antes esperaba a Evolution (20 s o mas si no respondia).
+
 ## 2026-12-30 - Marketing: conteo por anuncio en YCloud, Cloud y Evolution (adenda ADR-0276)
 
 - En prod v0.16.553 el conteo no funcionaba en ninguna linea. YCloud y Meta Cloud leen `referral` (doc oficial de

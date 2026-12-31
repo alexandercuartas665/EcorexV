@@ -454,6 +454,49 @@ public abstract class McpWhatsAppTestsBase
         }
     }
 
+    [Fact]
+    public async Task MarcarLineasInexistentes_SoloLasQueElServidorNoConoce()
+    {
+        var seed = await SeedAsync("Wa inexistentes");
+        Guid perdida, viva;
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var a = new WhatsAppLine { TenantId = seed.TenantId, InstanceName = "QR perdida", Status = WhatsAppLineStatus.Connected, Provider = WhatsAppProvider.Evolution };
+            var b = new WhatsAppLine { TenantId = seed.TenantId, InstanceName = "QR viva", Status = WhatsAppLineStatus.Connected, Provider = WhatsAppProvider.Evolution };
+            ctx.WhatsAppLines.AddRange(a, b);
+            await ctx.SaveChangesAsync();
+            (perdida, viva) = (a.Id, b.Id);
+        }
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var (_, evo, connector) = Build(ctx, seed);
+            // Servidor caido: no se marca ninguna.
+            evo.Estado = _ => new EvolutionInstanceResult(false, null, null, null, "HTTP 502");
+            Assert.Equal(0, await connector.MarcarLineasInexistentesAsync());
+            Assert.Equal(WhatsAppLineStatus.Connected, (await connector.RefreshAsync(perdida, seed.OwnerPlatformId))!.Status);
+
+            evo.Estado = i => i.Contains(perdida.ToString("N"), StringComparison.OrdinalIgnoreCase)
+                ? new EvolutionInstanceResult(false, null, null, null, "HTTP 404", NoExiste: true)
+                : new EvolutionInstanceResult(true, null, "connecting", null, null);
+            Assert.Equal(1, await connector.MarcarLineasInexistentesAsync());
+            Assert.Equal(0, await connector.MarcarLineasInexistentesAsync());
+        }
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var lineas = await ctx.WhatsAppLines.ToDictionaryAsync(x => x.Id);
+            Assert.Equal(WhatsAppLineStatus.Disconnected, lineas[perdida].Status);
+            Assert.Equal(WhatsAppLineStatus.Connected, lineas[viva].Status);
+        }
+    }
+
+    [Theory]
+    [InlineData(404, """{"status":404,"error":"Not Found","response":{"message":["The \"x\" instance does not exist"]}}""", true)]
+    [InlineData(404, """{"status":404,"error":"Not Found","response":{"message":["Cannot GET /x"]}}""", false)]
+    [InlineData(502, "instance does not exist", false)]
+    [InlineData(404, null, false)]
+    public void DiceQueNoExiste_SoloConLaRespuestaDelServidor(int status, string? cuerpo, bool esperado)
+        => Assert.Equal(esperado, EvolutionInstanceResult.DiceQueNoExiste(status, cuerpo));
+
     // ---- Helpers ----
 
     private (WhatsAppMcpToolset Toolset, FakeEvolution Evo, WhatsAppConnectorService Connector) Build(EcorexDbContext ctx, Seed seed)
@@ -645,7 +688,10 @@ public abstract class McpWhatsAppTestsBase
             => throw new NotSupportedException();
 
         public Task<EvolutionInstanceResult> GetStateAsync(string baseUrl, string apiKey, string instanceName, CancellationToken cancellationToken = default)
-            => Task.FromResult(new EvolutionInstanceResult(true, null, "open", null, null));
+            => Task.FromResult(Estado(instanceName));
+
+        /// <summary>Respuesta de connectionState por instancia; por defecto, conectada.</summary>
+        public Func<string, EvolutionInstanceResult> Estado { get; set; } = _ => new(true, null, "open", null, null);
 
         public Task<bool> DeleteInstanceAsync(string baseUrl, string apiKey, string instanceName, CancellationToken cancellationToken = default)
             => throw new NotSupportedException("El MCP nunca debe borrar la instancia.");

@@ -174,6 +174,10 @@ public static class PtFormTextos
         _ => e.ToString(),
     };
 
+    /// <summary>Linea bajo el nombre de un archivo. La referencia del expediente y la huella son de la firma: al cliente no le dicen nada.</summary>
+    public static string Archivo(PtArchivoDto a, string fecha, bool cliente)
+        => cliente ? $"Versi\u00f3n {a.VersionArchivo} \u00b7 {a.Tamano} \u00b7 {fecha}" : $"{a.Referencia} \u00b7 v{a.VersionArchivo} \u00b7 {a.Tamano} \u00b7 SHA-256 {a.Sha256[..8]}\u2026";
+
     public static string Acceso(PtAccesoRol r) => r switch
     {
         PtAccesoRol.Administrador => "Administrador del cliente",

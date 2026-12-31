@@ -144,7 +144,7 @@ public sealed partial class PtFormulariosService
         }
         // La bitacora la lee la firma: el nombre y las alertas quedan al enviar.
         Anotar(s, $"{k} \u00b7 el cliente carg\u00f3 RI-{archivo.Numero:00} v{archivo.VersionArchivo} en \"{c.Nombre}\" (borrador), SHA-256 {archivo.Sha256[..8]}");
-        var r = await GuardadoAsync(s, $"RI-{archivo.Numero:00} v{archivo.VersionArchivo} cargado: {nombre}{(archivo.AvisoCliente is string av ? ". " + av : "")}", ct);
+        var r = await GuardadoAsync(s, $"Archivo cargado: {nombre}, versi\u00f3n {archivo.VersionArchivo}{(archivo.AvisoCliente is string av ? ". " + av : "")}", ct);
         return r.Ok ? r : await DesecharAsync(guardado.Id, r.Mensaje, ct);
     }
 

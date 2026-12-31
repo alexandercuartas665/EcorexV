@@ -147,6 +147,18 @@ public sealed class PtFormReglasTests
         Assert.Equal("No son deducibles (art. 118-1 ET). Adjunte", PtTextoCliente.SinCodigos("No son deducibles (art. 118-1 ET; RN-PT-73). Adjunte"));
         Assert.Equal("La entidad analizada", PtTextoCliente.SinCodigos("RN-PT-34: la entidad analizada"));
         Assert.Equal("Se compara con la matriz", PtTextoCliente.SinCodigos("V3 lo compara con la matriz (RN-PT-49)"));
+        // Ayudas que quedaron instaladas en el constructor con notas de trabajo.
+        Assert.Null(PtTextoCliente.Ayuda("Mejora 6.3.2 del requerimiento: base \u00fanica de ingresos"));
+        Assert.Equal("La exige cuando pasa de 2 a 1", PtTextoCliente.Ayuda("La exige cuando pasa de 2 a 1 [Verificar con asesor en qu\u00e9 casos aplica]"));
+        Assert.Null(PtTextoCliente.Ayuda(null));
+    }
+
+    [Fact]
+    public void AlCliente_ElArchivoVaSinReferenciaNiHuella()
+    {
+        var a = new PtArchivoDto(Guid.NewGuid(), "RI-01", 2, "matriz.xlsx", 18614, new string('a', 64), "Mario", DateTimeOffset.UnixEpoch);
+        Assert.Equal("Versi\u00f3n 2 \u00b7 18 KB \u00b7 15/07/2026", PtFormTextos.Archivo(a, "15/07/2026", cliente: true));
+        Assert.Equal("RI-01 \u00b7 v2 \u00b7 18 KB \u00b7 SHA-256 aaaaaaaa\u2026", PtFormTextos.Archivo(a, "15/07/2026", cliente: false));
     }
 
     [Fact]

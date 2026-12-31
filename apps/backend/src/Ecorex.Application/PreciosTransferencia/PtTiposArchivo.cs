@@ -75,6 +75,14 @@ public static partial class PtTextoCliente
     [GeneratedRegex(@"\bV[1-3] (?=\p{L})")]
     private static partial Regex V();
 
+    [GeneratedRegex(@"^\s*Mejora \d+(?:\.\d+)* del requerimiento\b.*$", RegexOptions.Singleline)]
+    private static partial Regex Nota();
+    [GeneratedRegex(@"\s*\[[^\[\]]*\]")]
+    private static partial Regex Corchetes();
+
+    /// <summary>Ayuda de un campo. La instalada en el constructor puede traer notas de trabajo de la firma: no son para el cliente.</summary>
+    public static string? Ayuda(string? s) => s is null || Nota().IsMatch(s) || SinCodigos(Corchetes().Replace(s, "")).Trim() is not { Length: > 0 } t ? null : t;
+
     public static string SinCodigos(string s)
     {
         if (!Codigo().IsMatch(s)) { return s; }
@@ -91,7 +99,7 @@ public static partial class PtTextoCliente
     public static PtFormDef SinCodigos(PtFormDef d) => d with
     {
         Descripcion = SinCodigos(d.Descripcion),
-        Campos = d.Campos.Select(c => c.Ayuda is null ? c : c with { Ayuda = SinCodigos(c.Ayuda) }).ToList(),
+        Campos = d.Campos.Select(c => c with { Ayuda = Ayuda(c.Ayuda) }).ToList(),
     };
 
     public static IReadOnlyDictionary<string, string> SinCodigos(IReadOnlyDictionary<string, string> d) => d.ToDictionary(x => x.Key, x => SinCodigos(x.Value));

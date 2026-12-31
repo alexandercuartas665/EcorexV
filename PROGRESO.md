@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: demo restaurada, suite completa y puntos 48 y 49 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Suite completa** de ece7718c (ya unida a la principal) en PostgreSQL: 35 + 3.298 + 503 + 840, sin fallos; Release y formato bien.
+- **Demo restaurada** con el OK del usuario: 12 encargos de ejemplo. Un flujo disparado despues crea su tarea (T00033) y no adopta la vieja.
+- **48**: en los formularios del portal, el cliente ve de cada archivo el nombre, la version, el tamano y la fecha; la referencia y la huella son de la firma.
+- **49**: las ayudas instaladas en el constructor podian traer notas de trabajo. Al cliente ya no le llegan, y las cuatro de la demo se actualizaron.
+  La marca PROPUESTA del F5 queda solo para la firma.
+- **Abierto (50)**: con el campo de egresos cerrado, la hoja 10 del archivo no entra al formulario y la vista previa cruza contra ella. Falta decidir.
+- **Sin verificar en pantalla**: el 48 (falta reiniciar las entradas) y el boton de la tarea de RUT e IFE.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: union con la principal y boton fijo de tarea a encargo (rama claude/kind-jackson-ff1981)
 
 - **Union** de fase-0/clon-backbone (e8662d26, v0.16.552) en la rama del modulo. Siete choques resueltos conservando los dos lados; el NIT del

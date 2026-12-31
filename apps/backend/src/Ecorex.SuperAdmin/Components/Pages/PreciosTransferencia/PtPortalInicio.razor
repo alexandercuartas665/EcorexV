@@ -53,7 +53,7 @@
                     var na = f.Estado == PtFormEstado.NoAplica;
                     var abre = !na && f.Abre;
                     <div class="fitem @(na ? "fitem-na" : abre ? null : "fitem-otro")" data-form="@f.Clave" data-estado="@f.Estado" @key="f.Clave" title="@(na ? "No aplica a este encargo" : !abre ? "Lo llena otra persona de su empresa" : f.Asignado ? null : "Solo lectura")"><span class="prog-ring" style="--p:@f.Avance"><b>@(na ? "\u2014" : $"{f.Avance}%")</b></span>
-                        <div>@if (abre) { <button class="t" id="form-@i.Codigo-@f.Clave" @onclick="() => Abrir.InvokeAsync((i.EncargoId, f.Clave))">@f.Titulo</button> } else { <div class="t">@f.Titulo</div> } @if (f.Propuesta) { <span class="pill t-violet" title="El requerimiento no define este formulario">PROPUESTA</span> }
+                        <div>@if (abre) { <button class="t" id="form-@i.Codigo-@f.Clave" @onclick="() => Abrir.InvokeAsync((i.EncargoId, f.Clave))">@f.Titulo</button> } else { <div class="t">@f.Titulo</div> }
                             <div class="s">@if (na) { <text>No aplica: @(f.MotivoNoAplica ?? "no hay nada que diligenciar")</text> } else if (!abre) { <text>Lo llena otra persona de su empresa</text> } else if (f.Devolucion is not null) { <span style="color:var(--t-rose)">Devuelto: @f.Devolucion</span> } else { <text>@f.Descripcion</text> }</div></div>
                         <span class="sp"></span>
                         @if (f.DiasAtraso > 0) { <span class="pill t-rose" data-flim="@f.Clave">Vencido hace @f.DiasAtraso d&iacute;a(s)</span> }

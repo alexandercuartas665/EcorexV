@@ -13,7 +13,7 @@ else
     var cli = f.Quien.EsCliente;
     var revisa = CanEdit && f.Quien.Revisa && f.Item.Estado == PtFormEstado.Enviado && _version is null;
     <div class="form-head" data-form="@K" data-estado="@f.Item.Estado"><button class="btn btn-sm btn-ghost" id="form-volver" @onclick="Volver">@MttoSvg.I("chevl")Formularios</button><span class="prog-ring" style="--p:@f.Item.Avance"><b id="f-pct">@f.Item.Avance%</b></span>
-        <div style="flex:1"><div style="font-weight:800">@f.Def.Titulo @if (f.Def.Propuesta) { <span class="pill t-violet" title="El requerimiento no define este formulario">PROPUESTA</span> }</div><div class="muted" style="font-size:12px">@f.Def.Descripcion</div></div><span class="pill @PtFmt.Tono(f.Item.Estado)" id="form-estado"><i class="d"></i>@PtFormTextos.Estado(f.Item.Estado)</span></div>
+        <div style="flex:1"><div style="font-weight:800">@f.Def.Titulo @if (f.Def.Propuesta && !cli) { <span class="pill t-violet" title="El requerimiento no define este formulario">PROPUESTA</span> }</div><div class="muted" style="font-size:12px">@f.Def.Descripcion</div></div><span class="pill @PtFmt.Tono(f.Item.Estado)" id="form-estado"><i class="d"></i>@PtFormTextos.Estado(f.Item.Estado)</span></div>
     <PtAviso Texto="@_aviso" Ok="_avisoOk" Cerrar="() => _aviso = null" />
     @if (_version is { } ver)
     {

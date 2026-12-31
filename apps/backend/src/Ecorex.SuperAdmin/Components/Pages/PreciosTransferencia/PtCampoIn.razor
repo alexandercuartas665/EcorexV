@@ -77,7 +77,7 @@
         else if (v.Length > 0)
         {
             <div class="fitem chico" data-file="@C.Clave">@MttoSvg.I("file")
-                @if (F.Archivos.GetValueOrDefault(C.Clave) is { } a && a.Id.ToString() == v) { <a href="@a.Url" target="_blank" rel="noopener">@a.Nombre</a> <span class="src" title="SHA-256 @a.Sha256">@a.Referencia &middot; v@(a.VersionArchivo) &middot; @a.Tamano &middot; SHA-256 @a.Sha256[..8]&hellip;</span> }
+                @if (F.Archivos.GetValueOrDefault(C.Clave) is { } a && a.Id.ToString() == v) { <a href="@a.Url" target="_blank" rel="noopener">@a.Nombre</a> <span class="src" title="@(F.Quien.EsCliente ? null : $"SHA-256 {a.Sha256}")">@PtFormTextos.Archivo(a, PtFmt.Fecha(a.Fecha), F.Quien.EsCliente)</span> }
                 else { <span>Archivo de esa versi&oacute;n</span> }
                 <span class="sp"></span>@if (!Ro) { @Adjuntar <button class="pt-rm" title="Quitar del campo" @onclick="Quitar">&times;</button> }</div>
             @foreach (var t in F.Archivos.GetValueOrDefault(C.Clave) is { } al && al.Id.ToString() == v ? al.Alertas : []) { <span class="msg warn" data-exal="@C.Clave">@t</span> }

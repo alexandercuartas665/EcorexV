@@ -76,9 +76,13 @@ public readonly record struct PtCriterio(bool SoloTopeJnc, bool NoReflejadasObli
 public sealed record PtControl(PtCriterio Criterio, decimal TasaAlerta, decimal ToleranciaEeff)
 {
     public const decimal TasaAlertaBase = 100, ToleranciaBase = 1;
+    /// <summary>RN-PT-46: true si la suma distinta de 100 % impide enviar; si no, solo avisa.</summary>
+    public bool SumaExigida { get; init; }
+    public decimal ToleranciaSuma { get; init; }
+    public bool Suma100(decimal suma) => Math.Abs(suma - 100) <= Math.Max(ToleranciaSuma, 0.001m);
     public static readonly PtControl Base = new(default, TasaAlertaBase, ToleranciaBase);
     /// <summary>Para lo que la firma ya acepto: un umbral que cambio despues no lo vuelve incompleto.</summary>
-    public PtControl YaAceptado() => this with { Criterio = Criterio with { Cert118Siempre = false, Relacion118 = decimal.MaxValue }, TasaAlerta = decimal.MaxValue };
+    public PtControl YaAceptado() => this with { Criterio = Criterio with { Cert118Siempre = false, Relacion118 = decimal.MaxValue }, TasaAlerta = decimal.MaxValue, SumaExigida = false };
 }
 
 /// <summary>Topes del ano gravable, en UVT, y su lista de jurisdicciones. Salen de los parametros aprobados.</summary>

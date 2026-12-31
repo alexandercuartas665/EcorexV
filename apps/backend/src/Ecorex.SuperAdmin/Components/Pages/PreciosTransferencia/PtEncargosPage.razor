@@ -5,6 +5,8 @@
    de los elementos son los mismos para poder correr aqui sus casos simulados. Solo ASCII. *@
 @rendermode @(new InteractiveServerRenderMode(prerender: false))
 @inherits PtPagina
+@implements IDisposable
+@inject NavigationManager Nav
 @using Ecorex.Application.PreciosTransferencia
 @using Ecorex.Domain.Entities
 @using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
@@ -36,7 +38,7 @@
             }
             <div class="kpi accent" title="Suma de las operaciones con vinculados"><span class="l">Operaciones</span><span class="v">@PtFmt.Pesos(Visibles.Sum(e => e.Operaciones))</span></div>
         </div>
-        <EcxGrid TItem="PtEncargoRowDto" Items="Visibles" Columns="_cols" TableKey="pt-encargos" FilterModule="PtEncargos" RowKey="r => r.Id" OnRowClick="r => _ficha = r.Id" RowClass="@(r => _marcas.TryGetValue(r.Id, out var m) ? $"pt-m-{m}" : null)"
+        <EcxGrid TItem="PtEncargoRowDto" Items="Visibles" Columns="_cols" TableKey="pt-encargos" FilterModule="PtEncargos" RowKey="r => r.Id" OnRowClick="r => Abrir(r.Id)" RowClass="@(r => _marcas.TryGetValue(r.Id, out var m) ? $"pt-m-{m}" : null)"
                  ExportName="Encargos precios de transferencia" EmptyText="@(_filas.Count == 0 ? "A\u00fan no hay encargos: cree el primero con Nuevo encargo." : "Ning\u00fan encargo coincide con los filtros.")" DefaultPageSize="50" />
     }
 
@@ -46,7 +48,7 @@
     }
     @if (_ficha is Guid id)
     {
-        <PtFicha @key="id" Runner="Runner" Id="id" Yo="Yo" CanEdit="CanEdit" Cerrar="CerrarFichaAsync" Copiado="CreadoAsync" Pestana="@(id == IdUrl ? TabUrl : null)" Formulario="@(Enum.TryParse<Ecorex.Domain.Entities.PtForm>(FormUrl, out var fk) && Enum.IsDefined(fk) ? fk : null)" />
+        <PtFicha @key="(id, _salto)" Runner="Runner" Id="id" Yo="Yo" CanEdit="CanEdit" Cerrar="CerrarFichaAsync" Copiado="CreadoAsync" Pestana="@(id == IdUrl ? TabUrl : null)" Formulario="@(Enum.TryParse<Ecorex.Domain.Entities.PtForm>(FormUrl, out var fk) && Enum.IsDefined(fk) ? fk : null)" />
     }
 </div>
 
@@ -75,6 +77,8 @@
     private bool _asistente;
     private Guid? _paraCliente;
     private Guid? _ficha;
+    /// <summary>Cambia con cada enlace a una ficha: tambien vuelve a abrir la misma, en la pestana que pide.</summary>
+    private int _salto;
 
     protected override string Ruta => "pt-encargos";
     protected override string Titulo => "Encargos";
@@ -133,6 +137,29 @@
         new() { Key = "socio", Label = "Socio", Value = e => e.Socio ?? "Sin asignar", DefaultHidden = true },
     ];
 
+    protected override void OnInitialized() => Nav.LocationChanged += CambioDireccion;
+
+    public void Dispose() => Nav.LocationChanged -= CambioDireccion;
+
+    /// <summary>Un enlace de una ficha a otra no vuelve a crear la pagina: solo cambia la direccion.</summary>
+    private void CambioDireccion(object? _, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs a)
+    {
+        var uri = new Uri(a.Location);
+        if (!_cargado || !Nav.ToBaseRelativePath(a.Location).StartsWith("pt-encargos", StringComparison.OrdinalIgnoreCase)) { return; }
+        var q = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        Guid? pedida = Guid.TryParse(q.TryGetValue("id", out var v) ? v.ToString() : null, out var id) ? id : null;
+        var pestana = q.ContainsKey("t");
+        _ = InvokeAsync(() =>
+        {
+            if (pedida == _ficha && !pestana) { return; } // la abrio o la cerro esta misma pagina
+            if (pedida is null) { _ficha = null; StateHasChanged(); return; }
+            (IdUrl, TabUrl, FormUrl) = (id, q.TryGetValue("t", out var t) ? t.ToString() : null, q.TryGetValue("f", out var f) ? f.ToString() : null);
+            _ficha = id;
+            _salto++;
+            StateHasChanged();
+        });
+    }
+
     private void CerrarAsistente() { _asistente = false; _paraCliente = null; }
 
     private async Task CreadoAsync(PtCrearResult r)
@@ -140,8 +167,20 @@
         CerrarAsistente();
         Avisar(true, r.Mensaje);
         await CargarAsync();
-        _ficha = r.EncargoId;
+        if (r.EncargoId is Guid nuevo) { Abrir(nuevo); } else { _ficha = null; }
     }
 
-    private async Task CerrarFichaAsync() { _ficha = null; await CargarAsync(); }
+    /// <summary>La direccion dice siempre el encargo que se ve: se puede copiar o recargar.</summary>
+    private void Abrir(Guid id)
+    {
+        _ficha = id;
+        Nav.NavigateTo($"pt-encargos?id={id}");
+    }
+
+    private async Task CerrarFichaAsync()
+    {
+        _ficha = null;
+        Nav.NavigateTo("pt-encargos");
+        await CargarAsync();
+    }
 }

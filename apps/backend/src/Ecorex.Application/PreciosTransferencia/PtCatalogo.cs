@@ -47,6 +47,7 @@ public static partial class PtCatalogo
         new("holguraAmarilla", "Sem\u00e1foro: holgura m\u00ednima en d\u00edas (por debajo, amarillo)", null, FuenteSemaforo, true, 1, 365, p => p.HolguraAmarilla, (p, v) => p.HolguraAmarilla = (int)v),
         new("relacion118", "Relaci\u00f3n deuda a patrimonio del art. 118-1 (veces)", null, "ET 118-1 [Verificar con asesor]: los encargos activados conservan la suya hasta aplicar las opciones del a\u00f1o", false, 0.1m, 100, p => p.Relacion118 ?? PtCriterio.Relacion118Base, (p, v) => p.Relacion118 = v),
         new("toleranciaEeff", "Diferencia aceptada entre la matriz y los estados financieros (%)", null, FuentePorValidar, false, 0.01m, 100, p => p.ToleranciaEeff ?? PtControl.ToleranciaBase, (p, v) => p.ToleranciaEeff = v),
+        new("toleranciaSuma", "Diferencia aceptada por redondeo cuando las participaciones deben sumar 100 % (puntos)", null, FuentePorValidar, false, 0, 5, p => p.ToleranciaSuma ?? 0, (p, v) => p.ToleranciaSuma = v),
         new("tasaAlerta", "Tasa desde la que se avisa un posible error de escala (%)", null, FuentePorValidar, false, 1, 1000, p => p.TasaAlerta ?? PtControl.TasaAlertaBase, (p, v) => p.TasaAlerta = v),
         new("diasRutIfe", "D\u00edas h\u00e1biles antes del vencimiento para verificar RUT e IFE", null, "RN-PT-23: la norma pide al menos 3 [Verificar con asesor]", true, DiasRutIfeBase, 30, p => p.DiasRutIfe ?? DiasRutIfeBase, (p, v) => p.DiasRutIfe = (int)v),
     ];

@@ -37,7 +37,7 @@
         </tbody>@if (C.Suma100 is not null && filas.Count > 0)
             {
                 var s = PtFormReglas.Suma(D, C);
-                <tfoot><tr><td class="ro num" id="sum-@C.Clave" style="font-weight:700" colspan="@(C.Columnas.Count + 1)">Suma: @s.ToString("0.#", Co) %@(Math.Abs(s - 100) < 0.01m ? null : " (debe ser 100 %)")</td></tr></tfoot>
+                <tfoot><tr><td class="ro num" id="sum-@C.Clave" style="font-weight:700" colspan="@(C.Columnas.Count + 1)">Suma: @s.ToString("0.##", Co) %@(F.Control.Suma100(s) ? null : " (debe ser 100 %)")</td></tr></tfoot>
             }</table>
             @if (!Ro) { <button class="btn btn-sm" id="tadd-@C.Clave" @onclick="() => TablaAsync(t => t.Add((JsonNode)new JsonObject()))">@MttoSvg.I("plus")Agregar fila</button> }</div>
         break;

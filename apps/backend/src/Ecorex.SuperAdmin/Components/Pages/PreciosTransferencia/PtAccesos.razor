@@ -5,13 +5,18 @@
 <div class="sec" id="@(Cliente ? "equipo" : "acc-sec")" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("users")<h5>@(Cliente ? "Mi equipo" : "Accesos del cliente (RN-PT-98)")</h5>@if (Cliente) { <span class="src">@Que</span> }<span class="sp"></span>
     @if (Cliente) { <button class="btn btn-sm" id="eq-inv" @onclick="AbrirInvitar">@MttoSvg.I("plus")Invitar</button> }</div>
     <PtAviso Texto="@_aviso" Ok="_ok" Cerrar="() => _aviso = null" />
-    @if (!Cliente) { <div class="muted" id="acc-nota" style="font-size:12px;margin-bottom:6px">Qui&eacute;n entra a los datos del cliente lo decide su administrador: invita a su equipo y a terceros, estos con fecha de vencimiento. La firma ve la lista y recibe el aviso; no invita a nadie.</div> }
+    @if (!Cliente) { <div class="muted" id="acc-nota" style="font-size:12px;margin-bottom:6px">Qui&eacute;n entra a los datos del cliente lo decide su administrador: invita a su equipo y a terceros, estos con fecha de vencimiento. La firma ve la lista y recibe el aviso; no invita, no activa ni retira a los dem&aacute;s. Una persona invitada todav&iacute;a no puede entrar: falta habilitar el env&iacute;o de la invitaci&oacute;n por correo.</div> }
     @if (_xs is { Count: 0 }) { <div class="muted" style="font-size:12.5px">El cliente a&uacute;n no tiene personas con acceso.</div> }
     @foreach (var a in _xs ?? [])
     {
         <div class="obl-row" data-acc="@a.Correo" @key="a.Id"><div style="min-width:200px;flex:1">@a.Nombre <span class="src">@PtFormTextos.Acceso(a.Rol) &middot; @(a.Rol == PtAccesoRol.Administrador ? "todos los formularios" : a.Formularios.Count > 0 ? string.Join(", ", a.Formularios) : "solo lectura")@(a.VenceEl is DateOnly v ? $" \u00b7 acceso hasta el {PtFmt.Fecha(v)}" : null)</span></div>
             <span class="pill @(a.Vencido ? "t-rose" : a.Invitada ? "t-amber" : "t-green")">@(a.Vencido ? "Acceso vencido" : a.Invitada ? $"Invitado el {PtFmt.Fecha(a.InvitadaEn)}" : "Activo")</span>
-            @if (Cliente && a is { Vencido: true, Invitada: false, Rol: PtAccesoRol.Externo }) { <button class="btn btn-sm" id="eq-ren-@a.Id" @onclick="() => { _renueva = a; _hasta = null; _error = null; }">Renovar</button> }</div>
+            @if (Cliente && a is { Vencido: true, Invitada: false, Rol: PtAccesoRol.Externo }) { <button class="btn btn-sm" id="eq-ren-@a.Id" @onclick="() => { _renueva = a; _hasta = null; _error = null; }">Renovar</button> }
+            @if (Cliente && a.Rol != PtAccesoRol.Administrador)
+            {
+                @if (a.Rol != PtAccesoRol.Lector) { <button class="btn btn-sm btn-ghost" id="eq-sec-@a.Id" disabled="@_busy" @onclick="() => AbrirSecciones(a)">Secciones</button> }
+                <button class="btn btn-sm btn-ghost" id="eq-quita-@a.Id" disabled="@_busy" @onclick="() => { _quita = a; _aviso = null; }">@(a.Invitada ? "Anular" : "Quitar acceso")</button>
+            }</div>
     }
     @if (Gestiona && Admins.Count > 0)
     {
@@ -26,6 +31,18 @@
 @if (_confirma is { } c)
 {
     <PtMotivo Titulo="@c.Titulo" Texto="@c.Texto" Boton="@c.Boton" Ocupado="_busy" Error="@_error" Si="ConfirmarAsync" No="() => _confirma = null" />
+}
+@if (_quita is { } qt)
+{
+    <PtConfirmar Titulo="@(qt.Invitada ? "Anular la invitaci\u00f3n" : "Quitar el acceso")" Texto="@(qt.Invitada ? $"La invitaci\u00f3n de {qt.Nombre} ({qt.Correo}) queda sin efecto. Puede volver a invitarla cuando quiera." : qt.Rol == PtAccesoRol.Lector ? $"{qt.Nombre} deja de ver los encargos de su empresa." : $"{qt.Nombre} deja de entrar a este encargo. Lo que envi\u00f3 queda a su nombre.")"
+                 Boton="@(qt.Invitada ? "Anular" : "Quitar acceso")" Si="QuitarAsync" No="() => _quita = null" />
+}
+@if (_cambia is { } cb)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Cambiar secciones" style="width:min(520px,100%)"><div class="pt-mh"><h3>Secciones de @cb.Nombre</h3><button class="pt-x" title="Cerrar" @onclick="() => _cambia = null">&times;</button></div>
+        <div class="pt-mb"><div class="fld"><label>Secciones que puede diligenciar <span class="req">*</span></label><div class="eq-secs">@foreach (var f in Formularios.Where(f => f.Estado != PtFormEstado.NoAplica)) { <label><input type="checkbox" class="eq-s" value="@f.Clave" checked="@_secs.Contains(f.Clave)" @onchange="x => Marcar(f.Clave, x.Value is true)" /> @f.Titulo</label> }</div></div>
+            @if (_error is not null) { <div class="note red" id="eqs-error" style="margin-top:10px">@MttoSvg.I("alert")<div>@_error</div></div> }</div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _cambia = null">Cancelar</button><button class="btn btn-sm btn-primary" id="eqs-ok" disabled="@_busy" @onclick="GuardarSeccionesAsync">Guardar</button></div></div></div>
 }
 @if (_renueva is { } rn)
 {
@@ -62,7 +79,7 @@
 
     private IReadOnlyList<PtAccesoDto>? _xs;
     private (string Titulo, string Texto, string Boton, Func<IPtFormulariosService, string?, Task<PtResult>> Accion)? _confirma;
-    private PtAccesoDto? _renueva;
+    private PtAccesoDto? _renueva, _quita, _cambia;
     private DateOnly? _hasta;
     private string? _aviso, _error, _nombre, _correo;
     private string _tipo = "Colaborador";
@@ -86,6 +103,25 @@
     private async Task InvitarAsync()
     {
         if (await Hacer(s => s.InvitarAsync(Id, new PtInvitar(_nombre, _correo, _tipo == "Externo", _hasta, _secs)))) { _invita = false; }
+    }
+
+    private void AbrirSecciones(PtAccesoDto a)
+    {
+        (_cambia, _error, _aviso) = (a, null, null);
+        _secs.Clear();
+        _secs.UnionWith(a.Formularios);
+    }
+
+    private async Task GuardarSeccionesAsync()
+    {
+        if (await Hacer(s => s.CambiarSeccionesAsync(Id, _cambia!.Id, _cambia.Invitada, _secs))) { _cambia = null; }
+    }
+
+    private async Task QuitarAsync()
+    {
+        if (_busy || _quita is not { } a) { return; }
+        if (!await Hacer(s => s.QuitarAccesoAsync(Id, a.Id, a.Invitada))) { (_aviso, _ok) = (_error, false); }
+        _quita = null;
     }
 
     private async Task RenovarAsync()

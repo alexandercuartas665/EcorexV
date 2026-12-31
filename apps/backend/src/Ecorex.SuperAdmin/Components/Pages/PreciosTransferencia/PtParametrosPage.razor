@@ -148,6 +148,10 @@
                         <div class="fld" style="margin-top:8px"><label for="par-tipos-@ag">Tipos de archivo que puede cargar el cliente</label>
                             <input class="in" id="par-tipos-@ag" maxlength="300" disabled="@(!ed || _busy)" value="@a.TiposArchivo" @key="@($"ctip{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarTiposArchivoAsync(ag, v, (string?)e.Value)))" />
                             <span class="help info">Separados por coma. Rige al guardarla. Los ejecutables y los scripts no se admiten nunca, tampoco dentro de un .zip.</span></div>
+                        <div class="fld" style="margin-top:8px"><label for="par-suma-@ag">Participaciones que no suman 100 % (RN-PT-46; ventas del F1 y del F3)</label>
+                            <select class="in" id="par-suma-@ag" disabled="@(!ed || _busy)" value="@(a.SumaExigida ? "1" : "0")" @key="@($"csum{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarSumaExigidaAsync(ag, v, (string?)e.Value == "1")))">
+                                <option value="0">Solo avisan (inicial)</option><option value="1">Impiden enviar el formulario</option></select>
+                            <span class="help info">La diferencia que se acepta por redondeo est&aacute; en las cifras del a&ntilde;o; inicial: 0.</span></div>
                         <div class="fld" style="margin-top:8px" id="par-fijos-@ag"><label>Formularios que no se pueden marcar No aplica (por validar)</label>
                             <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
                                 @foreach (var k in Enum.GetValues<PtForm>())

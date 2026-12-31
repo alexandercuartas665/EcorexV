@@ -146,6 +146,57 @@ public sealed partial class PtEncargosTests_Postgres
     }
 
     [Fact]
+    public async Task ElAdministradorAnulaQuitaYCambiaSecciones()
+    {
+        var (e, id) = await ActivoAsync("PTP Retiros");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        var paula = await ClienteAsync(e, id, "Paula", PtAccesoRol.Colaborador, PtForm.F4);
+        var luis = await ClienteAsync(e, id, "Luis", PtAccesoRol.Lector);
+        var rita = new PtInvitar("Rita", "rita@revisora.test", true, e.Hoy.AddDays(30), [PtForm.F3]);
+        async Task<PtAccesoDto?> De(string n) => (await e.Form(mario, s => s.AccesosAsync(id))).SingleOrDefault(a => a.Nombre == n);
+        Task<PtResult> Quita(Usuario u, PtAccesoDto a) => e.Form(u, s => s.QuitarAccesoAsync(id, a.Id, a.Invitada));
+        Task<PtResult> Cambia(Usuario u, PtAccesoDto a, params PtForm[] ks) => e.Form(u, s => s.CambiarSeccionesAsync(id, a.Id, a.Invitada, ks));
+
+        // La invitacion: se corrige, se anula y el mismo correo se puede volver a invitar.
+        var inv = await e.Form(mario, s => s.InvitarAsync(id, rita));
+        Assert.True(inv.Ok, inv.Mensaje);
+        var i = (await De("Rita"))!;
+        foreach (var u in new[] { e.Gerente, paula, luis }) { Assert.Contains("Solo el administrador", (await Quita(u, i)).Mensaje); Assert.Contains("Solo el administrador", (await Cambia(u, i, PtForm.F1)).Mensaje); }
+        Assert.Contains("al menos una", (await Cambia(mario, i)).Mensaje);
+        Assert.True((await Cambia(mario, i, PtForm.F2, PtForm.F1)).Ok);
+        Assert.Equal([PtForm.F1, PtForm.F2], (await De("Rita"))!.Formularios);
+        Assert.True((await Quita(mario, i)).Ok);
+        Assert.Null(await De("Rita"));
+        Assert.Contains("no encontrada", (await Quita(mario, i)).Mensaje);
+        Assert.True((await e.Form(mario, s => s.InvitarAsync(id, rita with { Nombre = "Rita R" }))).Ok);
+        Assert.Equal([PtForm.F3], (await De("Rita R"))!.Formularios);
+
+        // El acceso activo: cambia lo que abre, y al quitarlo deja de entrar enseguida.
+        var p = (await De("Paula"))!;
+        Assert.True((await Cambia(mario, p, PtForm.F2)).Ok);
+        Assert.NotNull(await e.Form(paula, s => s.AbrirAsync(id, PtForm.F2)));
+        Assert.Null(await e.Form(paula, s => s.AbrirAsync(id, PtForm.F4)));
+        Assert.True((await Quita(mario, p)).Ok);
+        Assert.Empty((await e.Form(paula, s => s.PortalAsync())).Encargos);
+        Assert.True((await Quita(mario, (await De("Luis"))!)).Ok);
+        Assert.Empty((await e.Form(luis, s => s.PortalAsync())).Encargos);
+        Assert.Contains("lo cambia la firma", (await Quita(mario, (await De("Mario"))!)).Mensaje);
+
+        // Conserva su cuenta: al invitarla de nuevo entra, solo con lo que se le da ahora.
+        var r = await e.Form(mario, s => s.InvitarAsync(id, new PtInvitar("Paula", p.Correo, false, null, [PtForm.F1])));
+        Assert.True(r.Ok, r.Mensaje);
+        Assert.Contains("vuelve a entrar", r.Mensaje);
+        Assert.Equal((false, 1), ((await De("Paula"))!.Invitada, (await De("Paula"))!.Formularios.Count));
+        Assert.NotNull(await e.Form(paula, s => s.AbrirAsync(id, PtForm.F1)));
+        Assert.Null(await e.Form(paula, s => s.AbrirAsync(id, PtForm.F2)));
+
+        var b = (await e.Ficha(id)).Bitacora.Select(x => x.Texto).ToList();
+        Assert.Contains("Mario cambi\u00f3 las secciones de Paula: F4 -> F2", b);
+        Assert.Contains("Mario anul\u00f3 la invitaci\u00f3n de Rita (rita@revisora.test)", b);
+        Assert.Contains(b, x => x.StartsWith("Mario quit\u00f3 a Paula (", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task NVD04_ElClienteNuncaQuedaSinAdministrador()
     {
         var (e, id) = await ActivoAsync("PTP Administrador");

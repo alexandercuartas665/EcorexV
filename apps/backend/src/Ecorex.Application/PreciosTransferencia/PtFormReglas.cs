@@ -232,7 +232,7 @@ public static partial class PtFormReglas
                     if (f.GetValueOrDefault(col.Clave) is { Length: > 0 } v && Formato(col.Tipo, v, d, x) is string e) { return $"Fila {n}, {col.Nombre}: {char.ToLower(e[0], Co)}{e[1..]}"; }
                 }
             }
-            return null;
+            return x.SumaExigida ? NoSuma(d, c, x) : null;
         }
         return Formato(c.Tipo, Texto(d, c.Clave), d, x);
     }
@@ -253,14 +253,18 @@ public static partial class PtFormReglas
     public static IReadOnlyDictionary<string, string> Avisos(PtFormDef def, JsonObject d, PtControl? x = null)
     {
         var r = new Dictionary<string, string>();
-        var tope = (x ?? PtControl.Base).Criterio.Relacion118;
+        var control = x ?? PtControl.Base;
+        var tope = control.Criterio.Relacion118;
         foreach (var c in Visibles(def, d))
         {
-            if (c.Suma100 is string col && !Vacio(d, c) && Suma(d, c) is var s && Math.Abs(s - 100) > 0.01m) { r[c.Clave] = $"Las participaciones suman {s.ToString("0.#", Co)} %; deben sumar 100 % (RN-PT-46)"; }
+            if (NoSuma(d, c, control) is string mal) { r[c.Clave] = mal; }
             if (def.Clave == PtForm.F4 && c.Clave == "ratio118" && Relacion(d) > tope) { r[c.Clave] = $"Supera {PtCriterio.TextoRelacion(tope)}: los intereses del exceso no son deducibles (art. 118-1 ET; RN-PT-73). Adjunte la certificaci\u00f3n del bloque 10."; }
         }
         return r;
     }
+
+    private static string? NoSuma(JsonObject d, PtCampo c, PtControl x) => c.Suma100 is null || Vacio(d, c) || x.Suma100(Suma(d, c)) ? null
+        : $"Las participaciones suman {Suma(d, c).ToString("0.##", Co)} %; deben sumar 100 % (RN-PT-46)";
 
     public static decimal Suma(JsonObject d, PtCampo c) => c.Suma100 is not string col ? 0 : Filas(d, c.Clave).Sum(f => Decimal(f.GetValueOrDefault(col)) ?? 0);
 

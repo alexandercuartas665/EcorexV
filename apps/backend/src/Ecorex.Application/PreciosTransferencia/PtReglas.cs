@@ -65,6 +65,8 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         DiasElaboracion = p.DiasElaboracion ?? PtCatalogo.DiasElaboracionBase,
         TasaAlerta = p.TasaAlerta ?? PtControl.TasaAlertaBase,
         ToleranciaEeff = p.ToleranciaEeff ?? PtControl.ToleranciaBase,
+        SumaExigida = p.SumaExigida ?? false,
+        ToleranciaSuma = p.ToleranciaSuma ?? 0,
         DiasRutIfe = p.DiasRutIfe ?? PtCatalogo.DiasRutIfeBase,
         Total1125PorPais = p.Total1125PorPais ?? false,
         CodigosPais = Pt1125.Paises(p.CodigosPais),
@@ -93,6 +95,8 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public decimal TasaAlerta { get; init; } = PtControl.TasaAlertaBase;
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros (RN-PT-48).</summary>
     public decimal ToleranciaEeff { get; init; } = PtControl.ToleranciaBase;
+    public bool SumaExigida { get; init; }
+    public decimal ToleranciaSuma { get; init; }
     /// <summary>Dias habiles antes de vencer en que se verifican el RUT y el instrumento de firma; la norma pide al menos 3.</summary>
     public int DiasRutIfe { get; init; } = PtCatalogo.DiasRutIfeBase;
     /// <summary>El valor total del XML 1125 suma la casilla "pais", como dice el anexo, y no los montos.</summary>
@@ -115,7 +119,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public PtTopes TopesDe(PtEncargo e) => e.Estado == PtEncargoEstado.Borrador ? Topes
         : Topes with { Criterio = PtCriterio.De(e) };
 
-    public PtControl Control(PtEncargo e) => new(TopesDe(e).Criterio, TasaAlerta, ToleranciaEeff);
+    public PtControl Control(PtEncargo e) => new(TopesDe(e).Criterio, TasaAlerta, ToleranciaEeff) { SumaExigida = SumaExigida, ToleranciaSuma = ToleranciaSuma };
 
     /// <summary>RN-PT-23: unos dias habiles antes de vencer se verifican el RUT y el instrumento de firma.</summary>
     public DateOnly HitoRut(DateOnly vence) => PtCalendario.SumarHabiles(vence, -DiasRutIfe, Festivos);

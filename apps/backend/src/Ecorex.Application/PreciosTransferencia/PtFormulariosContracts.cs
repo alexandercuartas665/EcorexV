@@ -139,6 +139,10 @@ public interface IPtFormulariosService
     /// <summary>Invita el administrador del cliente; la firma no.</summary>
     Task<PtResult> InvitarAsync(Guid encargoId, PtInvitar datos, CancellationToken ct = default);
     Task<PtResult> RenovarAccesoAsync(Guid accesoId, DateOnly? hasta, CancellationToken ct = default);
+    /// <summary>Anula una invitacion o quita el acceso a este encargo. Solo el administrador del cliente, y nunca a otro administrador.</summary>
+    Task<PtResult> QuitarAccesoAsync(Guid encargoId, Guid id, bool invitada, CancellationToken ct = default);
+    /// <summary>Cambia los formularios de este encargo que puede diligenciar una persona invitada o con acceso.</summary>
+    Task<PtResult> CambiarSeccionesAsync(Guid encargoId, Guid id, bool invitada, IReadOnlyCollection<PtForm> formularios, CancellationToken ct = default);
     /// <summary>Retira a un administrador del cliente. Nunca al ultimo.</summary>
     Task<PtResult> RevocarAdministradorAsync(Guid encargoId, Guid accesoId, string? motivo, CancellationToken ct = default);
     Task<PtResult> TransferirAdministradorAsync(Guid encargoId, Guid deId, Guid aId, string? motivo, CancellationToken ct = default);

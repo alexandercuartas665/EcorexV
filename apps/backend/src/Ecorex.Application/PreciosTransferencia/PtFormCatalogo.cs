@@ -17,7 +17,7 @@ public sealed record PtCampo(string Seccion, string Clave, string Nombre, PtCamp
     public string? Ayuda { get; init; }
     public IReadOnlyList<string> Opciones { get; init; } = [];
     public IReadOnlyList<PtColumna> Columnas { get; init; } = [];
-    /// <summary>Columna cuyos valores deben sumar 100 %: solo avisa (RN-PT-46).</summary>
+    /// <summary>Columna cuyos valores deben sumar 100 %: avisa o impide enviar, segun la opcion del ano (RN-PT-46).</summary>
     public string? Suma100 { get; init; }
     /// <summary>Se muestra solo si ese campo, tambien visible, tiene ese valor.</summary>
     public (string Campo, string Valor)? Si { get; init; }

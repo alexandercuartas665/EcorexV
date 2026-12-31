@@ -45,6 +45,8 @@ public interface IPtParametrosService
     Task<PtResult> GuardarMoverAsync(int ag, long version, bool soloMismoCliente, CancellationToken ct = default);
     /// <summary>Tipos de archivo que el cliente puede cargar. Ejecutables y scripts, nunca.</summary>
     Task<PtResult> GuardarTiposArchivoAsync(int ag, long version, string? tipos, CancellationToken ct = default);
+    /// <summary>RN-PT-46: si las participaciones que no suman 100 % impiden enviar o solo avisan.</summary>
+    Task<PtResult> GuardarSumaExigidaAsync(int ag, long version, bool exigida, CancellationToken ct = default);
     /// <summary>Formularios que no se pueden marcar No aplica mientras una obligacion los necesite.</summary>
     Task<PtResult> GuardarFormulariosFijosAsync(int ag, long version, IReadOnlyCollection<PtForm> formularios, CancellationToken ct = default);
     /// <summary>Que suma el valor total del XML 1125: los montos o la casilla "pais".</summary>
@@ -164,6 +166,7 @@ public sealed class PtParametrosService : IPtParametrosService
             MoverSoloMismoCliente = p.MoverSoloMismoCliente ?? false,
             TiposArchivo = p.TiposArchivo ?? PtTiposArchivo.Base,
             FormulariosFijos = PtFormFijos.Lista(p.FormulariosFijos),
+            SumaExigida = p.SumaExigida ?? false,
             Total1125PorPais = p.Total1125PorPais ?? false,
             CodigosPais = p.CodigosPais,
             Analisis = PtOpcionesAnalisis.De(p),
@@ -197,7 +200,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, CbcSoloSobreTope = u.CbcSoloSobreTope, CbcUvtAnterior = u.CbcUvtAnterior, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, MetodoBajoTope1125 = u.MetodoBajoTope1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, DevolverExigeCambio = u.DevolverExigeCambio, FirmaCargaAcuse = u.FirmaCargaAcuse, FormulariosFijos = u.FormulariosFijos, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, CbcSoloSobreTope = u.CbcSoloSobreTope, CbcUvtAnterior = u.CbcUvtAnterior, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, MetodoBajoTope1125 = u.MetodoBajoTope1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, DevolverExigeCambio = u.DevolverExigeCambio, FirmaCargaAcuse = u.FirmaCargaAcuse, FormulariosFijos = u.FormulariosFijos, SumaExigida = u.SumaExigida, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -345,6 +348,14 @@ public sealed class PtParametrosService : IPtParametrosService
             if (antes == lista) { return Cambio.Nada; }
             p.TiposArchivo = lista;
             return Cambio.Con($"Tipos de archivo que carga el cliente: {antes} -> {lista}");
+        }, ct);
+
+    public Task<PtResult> GuardarSumaExigidaAsync(int ag, long version, bool exigida, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if ((p.SumaExigida ?? false) == exigida) { return Cambio.Nada; }
+            p.SumaExigida = exigida;
+            return Cambio.Con($"Participaciones que no suman 100 %: {(exigida ? "solo avisan -> impiden enviar el formulario" : "impiden enviar el formulario -> solo avisan")}");
         }, ct);
 
     public Task<PtResult> GuardarFormulariosFijosAsync(int ag, long version, IReadOnlyCollection<PtForm> formularios, CancellationToken ct = default)

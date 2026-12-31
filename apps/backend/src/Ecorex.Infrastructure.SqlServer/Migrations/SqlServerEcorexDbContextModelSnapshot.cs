@@ -23132,6 +23132,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("acceso_id");
 
+                    b.Property<DateTimeOffset?>("AnuladaEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("anulada_en");
+
                     b.Property<Guid>("ClienteId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("cliente_id");
@@ -23579,6 +23583,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("sancion_minima");
 
+                    b.Property<bool?>("SumaExigida")
+                        .HasColumnType("bit")
+                        .HasColumnName("suma_exigida");
+
                     b.Property<bool>("TarifasSinFuente")
                         .HasColumnType("bit")
                         .HasColumnName("tarifas_sin_fuente");
@@ -23601,6 +23609,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasPrecision(9, 2)
                         .HasColumnType("decimal(9,2)")
                         .HasColumnName("tolerancia_eeff");
+
+                    b.Property<decimal?>("ToleranciaSuma")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("decimal(9,2)")
+                        .HasColumnName("tolerancia_suma");
 
                     b.Property<decimal>("TopeCbc")
                         .HasPrecision(18, 2)

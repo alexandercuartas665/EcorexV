@@ -4640,6 +4640,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Cert118Siempre).HasColumnName("cert118_siempre");
             b.Property(x => x.Relacion118).HasPrecision(9, 2);
             b.Property(x => x.ToleranciaEeff).HasPrecision(9, 2);
+            b.Property(x => x.ToleranciaSuma).HasPrecision(9, 2);
             b.Property(x => x.TasaAlerta).HasPrecision(9, 2);
             b.Property(x => x.TiposArchivo).HasMaxLength(200);
             b.Property(x => x.FormulariosFijos).HasMaxLength(40);

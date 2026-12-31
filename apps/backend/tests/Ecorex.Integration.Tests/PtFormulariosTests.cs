@@ -455,6 +455,25 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("RN-PT-15"));
     }
 
+    [Fact]
+    public async Task ParticipacionesQueNoSuman100_ImpidenEnviarSiElAnoLoPide()
+    {
+        var (e, id) = await ActivoAsync("PTG Suma");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        async Task Exige(bool? si) { await using var ctx = _fixture.CreateContext(e.Tenant); await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.SumaExigida, si)); }
+        await LlenarAsync(e, id, PtForm.F3, mario);
+        var tabla = new JsonArray(new JsonObject { ["segmento"] = "A", ["pct"] = "60" }, new JsonObject { ["segmento"] = "B", ["pct"] = "30" });
+        var r = await e.Form(mario, async s => await s.GuardarAsync(id, PtForm.F3, await VersionAsync(e, id, PtForm.F3), "ventasSegmento", tabla));
+        Assert.True(r.Ok, r.Mensaje);
+        await Exige(true);
+        var no = await e.Form(mario, s => s.EnviarAsync(id, PtForm.F3, r.Version, true));
+        Assert.False(no.Ok);
+        Assert.Contains("Ventas por segmento", no.Mensaje);
+        await Exige(null); // inicial: solo avisa y queda en la bitacora
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F3, r.Version, true))).Ok);
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("suman 90 %"));
+    }
+
     private async Task<PtInsumos> InsumosDe(Escenario e, Guid id)
     {
         await using var ctx = _fixture.CreateContext(e.Tenant);

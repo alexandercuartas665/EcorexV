@@ -23129,6 +23129,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("acceso_id");
 
+                    b.Property<DateTimeOffset?>("AnuladaEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("anulada_en");
+
                     b.Property<Guid>("ClienteId")
                         .HasColumnType("uuid")
                         .HasColumnName("cliente_id");
@@ -23576,6 +23580,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("sancion_minima");
 
+                    b.Property<bool?>("SumaExigida")
+                        .HasColumnType("boolean")
+                        .HasColumnName("suma_exigida");
+
                     b.Property<bool>("TarifasSinFuente")
                         .HasColumnType("boolean")
                         .HasColumnName("tarifas_sin_fuente");
@@ -23598,6 +23606,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasPrecision(9, 2)
                         .HasColumnType("numeric(9,2)")
                         .HasColumnName("tolerancia_eeff");
+
+                    b.Property<decimal?>("ToleranciaSuma")
+                        .HasPrecision(9, 2)
+                        .HasColumnType("numeric(9,2)")
+                        .HasColumnName("tolerancia_suma");
 
                     b.Property<decimal>("TopeCbc")
                         .HasPrecision(18, 2)

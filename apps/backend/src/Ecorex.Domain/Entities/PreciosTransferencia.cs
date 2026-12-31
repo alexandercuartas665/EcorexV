@@ -150,6 +150,10 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public string? CodigosPais { get; set; }
     /// <summary>Diferencia en % que la V2 acepta entre la matriz y los estados financieros. Null: 1.</summary>
     public decimal? ToleranciaEeff { get; set; }
+    /// <summary>RN-PT-46: si las participaciones que no suman 100 % impiden enviar y aceptar. Null: solo avisa.</summary>
+    public bool? SumaExigida { get; set; }
+    /// <summary>Puntos porcentuales que se aceptan por redondeo en esa suma. Null: 0.</summary>
+    public decimal? ToleranciaSuma { get; set; }
     /// <summary>Tasa en % desde la que se avisa un posible error de escala. Null: 100.</summary>
     public decimal? TasaAlerta { get; set; }
     /// <summary>Dias habiles antes del vencimiento en que sale la tarea de RUT e IFE; la norma pide al menos 3. Null: 3.</summary>

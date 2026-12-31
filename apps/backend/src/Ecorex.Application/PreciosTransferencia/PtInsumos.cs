@@ -145,7 +145,11 @@ public sealed class PtInsumos
         var x0 = new PtFormContexto(e.Cliente, e.Nit, e.Actividad, e.AdminCorreo, e.GrupoMultinacional, e.Matriz, tipos, e.Vinculados, e.Ingresos, e.Patrimonio, e.IngresosConsolidados, 0, 0)
         {
             Control = e.Anio is null ? PtControl.Base : new(e.Encargo.Estado == PtEncargoEstado.Borrador ? PtCriterio.De(e.Anio) : PtCriterio.De(e.Encargo),
-                e.Anio.TasaAlerta ?? PtControl.TasaAlertaBase, e.Anio.ToleranciaEeff ?? PtControl.ToleranciaBase),
+                e.Anio.TasaAlerta ?? PtControl.TasaAlertaBase, e.Anio.ToleranciaEeff ?? PtControl.ToleranciaBase)
+            {
+                SumaExigida = e.Anio.SumaExigida ?? false,
+                ToleranciaSuma = e.Anio.ToleranciaSuma ?? 0,
+            },
         };
 
         IQueryable<T> Q<T>(IQueryable<T> q) where T : class => rastrear ? q : q.AsNoTracking();

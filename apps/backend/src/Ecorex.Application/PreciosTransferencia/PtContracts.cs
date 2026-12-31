@@ -54,6 +54,8 @@ public sealed record PtAnioDto(
     public bool UvtAnteriorDeSuAnio { get; init; }
     public bool MoverSoloMismoCliente { get; init; }
     public string TiposArchivo { get; init; } = PtTiposArchivo.Base;
+    /// <summary>Las participaciones que no suman 100 % impiden enviar el formulario.</summary>
+    public bool SumaExigida { get; init; }
     /// <summary>Formularios que no se pueden marcar No aplica.</summary>
     public IReadOnlyList<PtForm> FormulariosFijos { get; init; } = PtFormFijos.Base;
     public bool Total1125PorPais { get; init; }

@@ -83,6 +83,8 @@ public sealed class PtInvitacion : TenantEntity
     public Guid InvitadaPorTenantUserId { get; set; }
     public string InvitadaPor { get; set; } = string.Empty;
     public DateTimeOffset Fecha { get; set; }
+    /// <summary>Cuando el administrador del cliente la anulo; null si sigue en pie. Una anulada no se convierte en acceso.</summary>
+    public DateTimeOffset? AnuladaEn { get; set; }
     /// <summary>El acceso que resulto; null mientras no entre.</summary>
     public Guid? AccesoId { get; set; }
 }

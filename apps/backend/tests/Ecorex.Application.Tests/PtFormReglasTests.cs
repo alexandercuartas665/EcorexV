@@ -128,6 +128,14 @@ public sealed class PtFormReglasTests
         ((JsonObject)((JsonArray)d["ventasCiudad"]!)[0]!)["pct"] = "50";
         Assert.Empty(Errores(PtForm.F1, d)); // avisa, no impide enviar
         Assert.Contains("suman 90 %", PtFormReglas.Avisos(PtFormCatalogo.De(PtForm.F1), d)["ventasCiudad"]);
+        // Con la opcion del ano impide enviar; la tolerancia es para el redondeo y lo ya aceptado no cambia.
+        var exige = PtControl.Base with { SumaExigida = true };
+        IReadOnlyDictionary<string, string> Con(PtControl x) => PtFormReglas.Validar(PtFormCatalogo.De(PtForm.F1), d, new Dictionary<string, PtBrechaEstado>(), x);
+        Assert.Contains("suman 90 %", Con(exige)["ventasCiudad"]);
+        Assert.Empty(Con(exige.YaAceptado()));
+        ((JsonObject)((JsonArray)d["ventasCiudad"]!)[0]!)["pct"] = "59,99";
+        Assert.Contains("suman 99,99 %", Con(exige)["ventasCiudad"]);
+        Assert.Empty(Con(exige with { ToleranciaSuma = 0.01m }));
         d["dv"] = PtCalendario.DigitoVerificacion("999000001") == 1 ? "2" : "1";
         Assert.Contains("DV no corresponde", Errores(PtForm.F1, d)["dv"]);
     }

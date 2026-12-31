@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-31 - ECOREX.transferencia.dev: accesos del equipo del cliente y sumas de 100 %, puntos 69 y 70 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **69**: en "Mi equipo" del portal, el administrador del cliente anula una invitacion, quita un acceso y cambia las secciones, con bitacora y aviso al
+  gerente. Se quita el acceso al encargo; sin otro encargo, la persona deja de entrar. Quien conserva su cuenta puede volver a ser invitado y entra solo con
+  lo que se le da. La firma sigue solo con revocar o transferir al administrador (**por validar con la firma** si quiere retirar a otros).
+- El aviso ya no dice que la firma activa el ingreso: falta el envio de la invitacion por correo (P2, ECOREX.desarrollo). Una invitacion con
+  `anulada_en` no debe convertirse en acceso.
+- **70, por validar con la firma**: RN-PT-46 es una alerta en las reglas, por eso el F1 (ventas por ciudad) y el F3 (ventas por segmento) se podian enviar
+  sin sumar 100 %. Opcion nueva por ano: solo avisan (inicial) o impiden enviar y aceptar; con tolerancia por redondeo, inicial 0. No hay mas tablas con
+  total exigido en F1 a F6.
+- **71**: un enlace de la ficha de un encargo a la de otro (original y derivado) cambiaba la direccion y dejaba la misma ficha; ahora abre la que pide.
+- Migracion aditiva AddPtAccesosYSumas (dos proveedores): `pt_invitaciones.anulada_en`, `pt_parametros_anio.suma_exigida` y `.tolerancia_suma`, anulables.
+
 ## 2026-12-31 - ECOREX.transferencia.dev: formularios que no se marcan No aplica, punto 68 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **68, por validar con la firma**: el gerente podia marcar No aplica cualquier formulario, tambien la matriz y el F1. Opcion nueva por ano en Parametros,

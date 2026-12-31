@@ -8,7 +8,9 @@
   en el dato sugerido del F1 ni en la tabla de vinculados del informe local. No se borra: la vista previa dice "El archivo ya no trae
   operaciones con ..." y la firma lo ve marcado "Sin operaciones" en la pestana Vinculados.
 - Sin migraciones. **Pruebas**: 139 unitarias y 89 de integracion del modulo, sin fallos; la tabla del informe no tiene prueba propia del caso.
-  Sin ver en pantalla.
+  En pantalla: la marca, V3 y Parametros bloqueado; sin ver, el aviso de la vista previa.
+- **56**: un motivo o texto que ya termina en punto no lo repite en mensajes, bitacora ni notificaciones (`PtTexto.UnPunto`). Lo ya escrito no cambia.
+  142 unitarias y 89 de integracion, sin fallos; sin ver en pantalla.
 
 ## 2026-12-30 - ECOREX.transferencia.dev: casillas 69 y 70 bajo el tope y texto del vinculo, puntos 53 y 54 (ADR-0269, rama claude/kind-jackson-ff1981)
 

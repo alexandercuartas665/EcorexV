@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Ecorex.Domain.Entities;
 
 namespace Ecorex.Application.PreciosTransferencia;
@@ -5,8 +6,17 @@ namespace Ecorex.Application.PreciosTransferencia;
 /// <summary>Resultado de una operacion: Mensaje es el texto para el usuario, tanto si paso como si no.</summary>
 public sealed record PtResult(bool Ok, string Mensaje)
 {
-    public static PtResult Bien(string mensaje) => new(true, mensaje);
-    public static PtResult Mal(string mensaje) => new(false, mensaje);
+    public static PtResult Bien(string mensaje) => new(true, PtTexto.UnPunto(mensaje));
+    public static PtResult Mal(string mensaje) => new(false, PtTexto.UnPunto(mensaje));
+}
+
+public static partial class PtTexto
+{
+    /// <summary>Quita el punto sobrante cuando lo que escribio la persona ya termina en punto. Los puntos suspensivos se respetan.</summary>
+    public static string UnPunto(string s) => DosPuntos().Replace(s, ".");
+
+    [GeneratedRegex(@"(?<!\.)\.\.(?!\.)")]
+    private static partial Regex DosPuntos();
 }
 
 /// <summary>Quien esta trabajando y con que rol de PT (null = no pertenece al equipo de PT).</summary>

@@ -386,7 +386,7 @@ internal static class PtTareas
         RecipientTenantUserId = para,
         Kind = NotificationKind.General,
         Title = titulo,
-        Body = texto,
+        Body = PtTexto.UnPunto(texto),
         LinkRoute = $"pt-encargos?id={e.Id}",
         ActorName = "Precios de Transferencia",
     };

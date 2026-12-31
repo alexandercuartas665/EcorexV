@@ -319,7 +319,7 @@ public static class PtRecalculo
             UserNombre = yo.Nombre,
             Rol = yo.Rol,
             Fecha = ahora,
-            Texto = Corta(texto, 1000),
+            Texto = Corta(PtTexto.UnPunto(texto), 1000),
         });
     }
 

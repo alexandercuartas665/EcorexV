@@ -34,6 +34,16 @@ public sealed class PtDocumentoReglasTests
         Assert.Single(PtDocumentoReglas.Cambios(n, Con(vieja.Replace("Suiza", "Panam\u00e1", StringComparison.Ordinal)), datos));
     }
 
+    [Theory]
+    [InlineData("No cuadra con los estados.. Soporte RI-07", "No cuadra con los estados. Soporte RI-07")]
+    [InlineData("Termina en punto..", "Termina en punto.")]
+    [InlineData("Sigue... y v1.2 queda igual.", "Sigue... y v1.2 queda igual.")]
+    public void UnTextoQueYaTerminaEnPunto_NoLoRepite(string texto, string espera)
+    {
+        Assert.Equal(espera, PtTexto.UnPunto(texto));
+        Assert.Equal(espera, PtResult.Bien(texto).Mensaje);
+    }
+
     [Fact]
     public void LasMarcasSeCierranDeAUna()
     {

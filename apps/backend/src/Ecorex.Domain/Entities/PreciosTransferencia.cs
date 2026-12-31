@@ -118,6 +118,8 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? AjusteRepartido { get; set; }
     /// <summary>Los prestamos analizados llevan en el XML su rango de tasas. Null: no.</summary>
     public bool? RangoPrestamos1125 { get; set; }
+    /// <summary>Las operaciones de un tipo bajo el tope llevan en el XML metodo e indicador (casillas 69 y 70). Null: si.</summary>
+    public bool? MetodoBajoTope1125 { get; set; }
     /// <summary>Quien escribio una seccion del informe local puede aprobarla. Null: si.</summary>
     public bool? ApruebaQuienEscribe { get; set; }
     /// <summary>Dias entre el cierre del encargo y su archivo automatico. Null: 30.</summary>

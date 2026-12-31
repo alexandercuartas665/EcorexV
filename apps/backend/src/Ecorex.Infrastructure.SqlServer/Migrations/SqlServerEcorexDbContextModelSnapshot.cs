@@ -23509,6 +23509,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("meses_requerimiento");
 
+                    b.Property<bool?>("MetodoBajoTope1125")
+                        .HasColumnType("bit")
+                        .HasColumnName("metodo_bajo_tope1125");
+
                     b.Property<int?>("MinimoComparables")
                         .HasColumnType("int")
                         .HasColumnName("minimo_comparables");

@@ -80,6 +80,24 @@ public sealed class Pt1125Tests
     }
 
     [Fact]
+    public void BajoElTope_ElMetodoYElIndicadorSonOpcionales()
+    {
+        var e = Encargo(); // el 42 no se documenta
+        e.TiposDocumentados = "30";
+        List<(string, string, string)> Filas(PtOpcionesAnalisis? op) => Pt1125.Registros(e, false, Pt1125.PaisesBase, opciones: op).Select(r => (r["top"], r["met"], r["indrent"])).ToList();
+        Assert.Equal([("30", "TU", "MCG"), ("42", "PC", ""), ("01", "TU", "MO")], Filas(null));
+        var sin = new PtOpcionesAnalisis(MetodoBajoTope: false);
+        Assert.Equal([("30", "TU", "MCG"), ("42", "", ""), ("01", "", "")], Filas(sin));
+        // El archivo sin las dos casillas pasa sus propias reglas y conserva la tasa del prestamo.
+        var rs = Pt1125.Registros(e, false, Pt1125.PaisesBase, opciones: sin);
+        Assert.Equal("6.800", rs[1]["spos"]);
+        Assert.DoesNotContain(Pt1125Archivo.Revisar(Pt1125.Xml(Cabeza, rs), Pt1125.Nombre(Cabeza), rs, 2025, false), c => c.Estado == PtChequeoEstado.Incumple);
+        string Regla13(IReadOnlyList<Pt1125Registro> x) => Pt1125.Chequear(e, x, PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), 2, new PtMatCruce(null, null, null), false), Pt1125.PaisesBase).Single(c => c.Codigo == "R1125-13").Detalle;
+        Assert.Contains("con m\u00e9todo", Regla13(Registros(e)));
+        Assert.Contains("sin m\u00e9todo", Regla13(rs));
+    }
+
+    [Fact]
     public void ReglasQueImpidenGenerar()
     {
         Assert.Empty(Incumplen(Encargo()));

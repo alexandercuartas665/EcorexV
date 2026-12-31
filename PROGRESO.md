@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: casillas 69 y 70 bajo el tope y texto del vinculo, puntos 53 y 54 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **53, por validar con la firma**: opcion nueva por ano en Parametros, "Operaciones bajo el tope: enviar metodo e indicador (casillas 69 y 70)".
+  Por defecto, si, como hasta hoy. Con "no" salen sin 69 ni 70; los prestamos conservan su tasa. La regla R1125-13 dice cual de las dos rige.
+- **54**: en el informe local, la vinculacion 1 se lee "Subordinacion (matriz o filial)". Codigo del XML y pantallas, igual. Las secciones ya
+  escritas no se desactualizan por este cambio de rotulo: conservan el texto viejo hasta que alguien las edite.
+- **Migracion** AddPtMetodoBajoTope (dos proveedores): columna anulable metodo_bajo_tope1125 en pt_parametros_anio.
+- **Pruebas**: 139 unitarias y 89 de integracion del modulo, sin fallos. Sin ver en pantalla.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: cruce de la matriz con el formulario, puntos 50 a 52 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **50**: la vista previa del cliente cruza contra la cifra que va a quedar, la misma que ve la firma. Si las hojas 05 o 10 del archivo traen otra cosa en

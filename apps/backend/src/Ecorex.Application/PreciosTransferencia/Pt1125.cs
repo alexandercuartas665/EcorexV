@@ -140,6 +140,7 @@ public static class Pt1125
     {
         opciones ??= new PtOpcionesAnalisis();
         var vs = e.Vinculados.Where(v => !v.IsDeleted).ToDictionary(v => v.Id);
+        var documenta = e.TiposDocumentados.Split(',', StringSplitOptions.RemoveEmptyEntries);
         return Operaciones(e).Select((o, i) =>
         {
             var v = vs.GetValueOrDefault(o.VinculadoId);
@@ -166,8 +167,11 @@ public static class Pt1125
                     // La tasa pactada va como precio sin ajustar y, sin ajustes de comparabilidad, se repite como ajustado.
                     if (o.Tasa is decimal tasa) { P("spos", Tres(tasa)); P("apos", Tres(tasa)); }
                 }
-                P("met", o.Metodo);
-                if (o.Metodo != "PC") { P("indrent", o.Pli); }
+                if (opciones.MetodoBajoTope || documenta.Contains(o.Tipo))
+                {
+                    P("met", o.Metodo);
+                    if (o.Metodo != "PC") { P("indrent", o.Pli); }
+                }
                 if (analisis?.FirstOrDefault(z => z.Operaciones.Any(x => x.Id == o.Id)) is { } z) { PtAnalisisReglas.Casillas(z, o, opciones.AjusteRepartido, opciones.RangoPrestamos, P); }
             }
             P("reest", SiNo(cas87));
@@ -286,8 +290,9 @@ public static class Pt1125
             zfMal.Count > 0 ? PtChequeoEstado.Incumple : zf.Count == 0 ? PtChequeoEstado.NoAplica : PtChequeoEstado.Cumple,
             zfMal.Count > 0 ? string.Join("; ", zfMal.Select(v => $"{v.Nombre} en {v.Pais} con {v.TaxId ?? "sin NIT"}")) : zf.Count == 0 ? "Sin vinculados de zona franca" : $"{zf.Count} vinculado(s) con NIT");
         var documenta = e.TiposDocumentados.Split(',', StringSplitOptions.RemoveEmptyEntries);
-        var bajo = ops.Select(o => o.Tipo).Distinct().Except(documenta).Count();
-        Add("R1125-13", "Tipos bajo el tope: casillas 69 a 86 no obligatorias", PtChequeoEstado.Informativa, $"{bajo} tipo(s) se declaran sin an\u00e1lisis");
+        var bajo = ops.Select(o => o.Tipo).Distinct().Except(documenta).ToList();
+        var conMetodo = rs.Any(x => bajo.Contains(x["top"]) && x["met"].Length > 0);
+        Add("R1125-13", "Tipos bajo el tope: casillas 69 a 86 no obligatorias", PtChequeoEstado.Informativa, $"{bajo.Count} tipo(s) se declaran sin an\u00e1lisis{(bajo.Count == 0 ? "" : conMetodo ? ", con m\u00e9todo e indicador (69 y 70)" : ", sin m\u00e9todo ni indicador (69 y 70)")}");
         Add("R1125-14", "Totales de las casillas 27 a 33 iguales a las sumas de la hoja 2", PtChequeoEstado.Informativa, "Se suman de los mismos registros");
         Add("R1125-15", "Cotejo del informe local con la declaraci\u00f3n", PtChequeoEstado.NoEvaluada, "Se prueba cuando el informe local est\u00e9 redactado");
         var pendientes = new[] { rs.Any(x => x["reest"].Length == 0) ? "87 (reestructuraci\u00f3n)" : null, rs.Any(x => x["accost"].Length == 0) ? "88 (acuerdo de costos compartidos)" : null }.OfType<string>().ToList();

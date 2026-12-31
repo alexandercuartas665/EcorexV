@@ -56,9 +56,10 @@ public sealed record PtAnalizado(string Clave, string Tipo, IReadOnlyList<PtEnca
 /// <param name="ConsultaAntes">Cargar el archivo de una busqueda externa exige la autorizacion C-EXT.</param>
 /// <param name="AjusteRepartido">La casilla 86 se reparte entre las filas del tipo, segun su monto; si no, va toda en la mayor.</param>
 /// <param name="RangoPrestamos">Los prestamos llevan en el XML su rango de tasas (casillas 76 a 85).</param>
-public sealed record PtOpcionesAnalisis(int Minimo = PtAnalisisReglas.MinimoBase, bool ConsultaAntes = true, bool AjusteRepartido = false, bool RangoPrestamos = false)
+/// <param name="MetodoBajoTope">Las operaciones de un tipo bajo el tope llevan metodo e indicador (casillas 69 y 70).</param>
+public sealed record PtOpcionesAnalisis(int Minimo = PtAnalisisReglas.MinimoBase, bool ConsultaAntes = true, bool AjusteRepartido = false, bool RangoPrestamos = false, bool MetodoBajoTope = true)
 {
-    public static PtOpcionesAnalisis De(PtParametroAnio p) => new(p.MinimoComparables ?? PtAnalisisReglas.MinimoBase, p.ConsultaAntesDeCargar ?? true, p.AjusteRepartido ?? false, p.RangoPrestamos1125 ?? false);
+    public static PtOpcionesAnalisis De(PtParametroAnio p) => new(p.MinimoComparables ?? PtAnalisisReglas.MinimoBase, p.ConsultaAntesDeCargar ?? true, p.AjusteRepartido ?? false, p.RangoPrestamos1125 ?? false, p.MetodoBajoTope1125 ?? true);
 }
 
 /// <summary>Reglas del analisis economico. Calculo puro: no toca la base de datos.</summary>

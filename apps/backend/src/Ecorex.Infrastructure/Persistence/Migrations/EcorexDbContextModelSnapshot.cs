@@ -23506,6 +23506,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("meses_requerimiento");
 
+                    b.Property<bool?>("MetodoBajoTope1125")
+                        .HasColumnType("boolean")
+                        .HasColumnName("metodo_bajo_tope1125");
+
                     b.Property<int?>("MinimoComparables")
                         .HasColumnType("integer")
                         .HasColumnName("minimo_comparables");

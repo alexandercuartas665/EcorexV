@@ -64,6 +64,11 @@ public static partial class PtDocumentoReglas
 
     private static string Pesos(decimal n) => PtEncargosService.Pesos(n);
     private static string Celda(string? s) => (string.IsNullOrWhiteSpace(s) ? "-" : s).Replace("[[", "(").Replace("]]", ")").Replace('|', '/').Replace('\n', ' ').Trim();
+    private const string Subordinacion = "Subordinaci\u00f3n (matriz o filial)";
+
+    /// <summary>En el documento se describe el vinculo, no a la empresa: con el codigo 1 el vinculado puede ser la matriz.</summary>
+    public static string? Vinculacion(int tipo) => tipo == 1 ? Subordinacion : PtEncargoTextos.Vinculaciones.GetValueOrDefault(tipo);
+
     private static string Fila(params string?[] xs) => "| " + string.Join(" | ", xs.Select(Celda)) + " |";
     /// <summary>Lo que escribio una persona pasa como dato: no puede abrir ni cerrar una marca de validacion.</summary>
     private static string Libre(string? s) => (s ?? string.Empty).Replace("[[", "(").Replace("]]", ")").Trim().TrimEnd('.');
@@ -93,7 +98,7 @@ public static partial class PtDocumentoReglas
             ["actividad"] = Libre(f1 is null ? x.Actividad : PtFormReglas.Texto(f1, "actividad")) is { Length: > 0 } act ? act : "[[validacion: actividad econ\u00f3mica principal]]",
             ["grupo"] = !e.GrupoMultinacional ? $"{x.Cliente} no pertenece a un grupo multinacional."
                 : $"{x.Cliente} hace parte del grupo multinacional cuya matriz controlante es {(string.IsNullOrWhiteSpace(e.Matriz) ? "[[validacion: matriz controlante]]" : e.Matriz)}{PaisMatriz(e.Matriz, f6)}.",
-            ["vinculados"] = Tabla($"Vinculados con operaciones en el a\u00f1o: {vs.Count}.", vs.Select(v => Fila(v.Nombre, v.TaxId ?? "Sin identificaci\u00f3n fiscal", Unir(", ", [v.Ciudad ?? "", v.Pais]), PtEncargoTextos.Vinculaciones.GetValueOrDefault(v.TipoVinculacion))),
+            ["vinculados"] = Tabla($"Vinculados con operaciones en el a\u00f1o: {vs.Count}.", vs.Select(v => Fila(v.Nombre, v.TaxId ?? "Sin identificaci\u00f3n fiscal", Unir(", ", [v.Ciudad ?? "", v.Pais]), Vinculacion(v.TipoVinculacion))),
                 Fila("Vinculado", "Identificaci\u00f3n", "Domicilio", "Vinculaci\u00f3n")) is { Length: > 0 } tv ? tv : "La compa\u00f1\u00eda no tiene vinculados registrados con operaciones en el a\u00f1o.",
             ["politica"] = !e.GrupoMultinacional ? "" : "Pol\u00edtica de precios de transferencia del grupo: [[validacion: resumir la pol\u00edtica del grupo que afecta las operaciones]].",
             ["reestructuracion"] = f1 is null ? "" : PtFormReglas.Texto(f1, "reestr") == PtFormCatalogo.Si ? "En el a\u00f1o hubo reestructuraciones: [[validacion: describir la reestructuraci\u00f3n desde el F1]]."
@@ -196,6 +201,8 @@ public static partial class PtDocumentoReglas
     public static IReadOnlyList<string> Cambios(PtNodo n, string foto, IReadOnlyDictionary<string, string> datos)
     {
         var antes = JsonSerializer.Deserialize<Dictionary<string, string>>(foto) ?? [];
+        // El rotulo del vinculo cambio de redaccion; el dato es el mismo y no desactualiza lo ya aprobado.
+        if (antes.TryGetValue("vinculados", out var tabla)) { antes["vinculados"] = tabla.Replace($"| {PtEncargoTextos.Vinculaciones[1]} |", $"| {Subordinacion} |", StringComparison.Ordinal); }
         return PtBiblioteca.DatosDe(n.Plantilla).Where(k => datos.ContainsKey(k) && antes.GetValueOrDefault(k) != datos[k]).Select(k =>
         {
             var (a, h) = (antes.GetValueOrDefault(k), datos[k]);

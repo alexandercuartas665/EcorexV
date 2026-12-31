@@ -21,6 +21,20 @@ public sealed class PtDocumentoReglasTests
     }
 
     [Fact]
+    public void ElVinculoSeDescribe_YNoDesactualizaLoAprobado()
+    {
+        Assert.Equal("Sucursal", PtDocumentoReglas.Vinculacion(2));
+        Assert.Equal("Subordinaci\u00f3n (matriz o filial)", PtDocumentoReglas.Vinculacion(1));
+        var datos = PtBiblioteca.Datos.Keys.ToDictionary(k => k, _ => "");
+        datos["vinculados"] = $"| Matriz Demo AG | 1 | Suiza | {PtDocumentoReglas.Vinculacion(1)} |";
+        var n = PtBiblioteca.Base.First(x => PtBiblioteca.DatosDe(x.Plantilla).Contains("vinculados"));
+        string Con(string tabla) => PtDocumentoReglas.Foto(n, new Dictionary<string, string>(datos) { ["vinculados"] = tabla });
+        var vieja = datos["vinculados"].Replace("Subordinaci\u00f3n (matriz o filial)", "Subordinada (filial)", StringComparison.Ordinal);
+        Assert.Empty(PtDocumentoReglas.Cambios(n, Con(vieja), datos));
+        Assert.Single(PtDocumentoReglas.Cambios(n, Con(vieja.Replace("Suiza", "Panam\u00e1", StringComparison.Ordinal)), datos));
+    }
+
+    [Fact]
     public void LasMarcasSeCierranDeAUna()
     {
         const string t = "Antes [[validacion: uno]] y [[validacion: dos]] fin";

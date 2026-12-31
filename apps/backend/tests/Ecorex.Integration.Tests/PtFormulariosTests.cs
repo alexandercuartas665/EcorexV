@@ -474,6 +474,38 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("suman 90 %"));
     }
 
+    [Fact]
+    public async Task ToleranciaDeLaSuma_LaMismaAlEnviarYAlAceptar()
+    {
+        var (e, id) = await ActivoAsync("PTG Tolerancia");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        async Task Puntos(decimal? n) { await using var ctx = _fixture.CreateContext(e.Tenant); await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.SumaExigida, true).SetProperty(p => p.ToleranciaSuma, n)); }
+        async Task<PtResult> Enviar(string segundo)
+        {
+            var tabla = new JsonArray(new JsonObject { ["segmento"] = "A", ["pct"] = "60" }, new JsonObject { ["segmento"] = "B", ["pct"] = segundo });
+            var v = await VersionAsync(e, id, PtForm.F3);
+            var r = await e.Form(mario, s => s.GuardarAsync(id, PtForm.F3, v, "ventasSegmento", tabla));
+            Assert.True(r.Ok, r.Mensaje);
+            return await e.Form(mario, s => s.EnviarAsync(id, PtForm.F3, r.Version, true));
+        }
+        Task<PtResult> Aceptar() => Firma(e, id, PtForm.F3, e.Gerente, (s, v) => s.AceptarAsync(id, PtForm.F3, v));
+        await LlenarAsync(e, id, PtForm.F3, mario);
+
+        await Puntos(1);
+        Assert.False((await Enviar("38")).Ok);   // 98 %
+        Assert.False((await Enviar("42")).Ok);   // 102 %
+        Assert.True((await Enviar("39")).Ok);    // 99 %
+
+        await Puntos(null); // sin tolerancia la firma tampoco lo acepta, y dice por que
+        var no = await Aceptar();
+        Assert.False(no.Ok);
+        Assert.Contains("las participaciones suman 99 %; deben sumar 100 % (RN-PT-46)", no.Mensaje);
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("suman 99 %"));
+        await Puntos(1);
+        var si = await Aceptar();
+        Assert.True(si.Ok, si.Mensaje);
+    }
+
     private async Task<PtInsumos> InsumosDe(Escenario e, Guid id)
     {
         await using var ctx = _fixture.CreateContext(e.Tenant);

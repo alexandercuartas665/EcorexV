@@ -34,7 +34,7 @@
     <div class="sec" id="paq"><div class="sec-h">@MttoSvg.I("file")<h5>Paquete de la declaraci&oacute;n informativa</h5><span class="sp"></span>
             <button class="btn btn-sm" id="paq-tabla" @onclick="() => _tabla = true">Ver la tabla 1125</button>
             <label class="btn btn-sm">@MttoSvg.I("up")Revisar un XML<InputFile class="pt-oculto" id="paq-revisar" accept=".xml" aria-label="Revisar un XML" OnChange="RevisarAsync" /></label>
-            @if (Edita) { <button class="btn btn-sm btn-primary" id="paq-generar" disabled="@(Ocupado || d.ConfirmadaEn is null)" title="@(d.ConfirmadaEn is null ? "Primero confirme la matriz" : null)" @onclick="@(() => { (_generar, _error, _numero) = (true, null, d.SiguienteEnvio); })">Generar el paquete</button> }</div>
+            @if (Edita) { <button class="btn btn-sm btn-primary" id="paq-generar" disabled="@(Ocupado || d.ConfirmadaEn is null)" title="@(d.ConfirmadaEn is null ? "Primero confirme la matriz" : null)" @onclick="@(() => { (_generar, _error, _numero, _concepto) = (true, null, d.SiguienteEnvio, Correccion ? 2 : _concepto); })">Generar el paquete</button> }</div>
         @if (Edita && d.ConfirmadaEn is null) { <div class="src" id="paq-sinconf" style="margin-bottom:8px">Para generar el paquete, primero confirme la matriz.</div> }
         <div class="obl-row" id="paq-tot">@Totales(d.Totales)</div>
         @if (d.SinAnalisis.Count > 0) { <div class="note amber" id="paq-borrador" style="margin:8px 0">@MttoSvg.I("alert")<div>El XML es un <b>borrador</b>: falta el an&aacute;lisis econ&oacute;mico (casillas 69 a 86) del tipo @string.Join(", ", d.SinAnalisis). No lo presente todav&iacute;a.</div></div> }
@@ -91,6 +91,8 @@
     /// <summary>Version del encargo: al cambiar se vuelve a leer.</summary>
     [Parameter, EditorRequired] public long Version { get; set; }
     [Parameter] public int Avisos { get; set; }
+    /// <summary>Encargo de correccion: su paquete siempre es de reemplazo (RN-PT-107).</summary>
+    [Parameter] public bool Correccion { get; set; }
     [Parameter] public bool Edita { get; set; }
     [Parameter] public bool Ocupado { get; set; }
     /// <summary>Ejecuta el cambio desde la ficha. Devuelve el mensaje si no se pudo.</summary>

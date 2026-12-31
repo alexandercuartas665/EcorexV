@@ -14,6 +14,7 @@
   total exigido en F1 a F6.
 - **71**: un enlace de la ficha de un encargo a la de otro (original y derivado) cambiaba la direccion y dejaba la misma ficha; ahora abre la que pide.
 - **72**: cuando la firma no puede aceptar un formulario, el mensaje y la bitacora separan lo que falta de lo que esta mal escrito, con su causa real.
+- **73**: en un encargo de correccion, la ventana del paquete 1125 propone el concepto 2, reemplazo.
 - 68 a 71 vistos en pantalla por la coordinadora. Sin ver: la tolerancia por redondeo y reinvitar a quien se le quito el acceso.
 - Migracion aditiva AddPtAccesosYSumas (dos proveedores): `pt_invitaciones.anulada_en`, `pt_parametros_anio.suma_exigida` y `.tolerancia_suma`, anulables.
 

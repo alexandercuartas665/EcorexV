@@ -185,7 +185,7 @@
                                 <div class="sec" id="val-mtx" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("check")<h5>Validaciones de la matriz</h5><span class="sp"></span><span class="pill @(f.Alertas.Any(a => a.Alta) ? "t-rose" : f.Alertas.Count > 0 ? "t-amber" : "t-green")">@(f.Alertas.Count == 0 ? "Sin alertas" : $"{f.Alertas.Count} alerta(s)")</span></div>
                                     @foreach (var a in f.Alertas) { <div class="obl-row" data-val="@a.Codigo"><span class="pill @(a.Alta ? "t-rose" : "t-amber")">@a.Codigo</span><b>@a.Celda</b><span>@a.Texto</span></div> }
                                     <div class="src-box">El cruce con los estados financieros y con el F1 usa lo que el cliente ya envi&oacute;.</div></div>
-                                <PtDeclaracion Runner="Runner" Id="Id" Version="f.Version" Avisos="f.Alertas.Count" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
+                                <PtDeclaracion Runner="Runner" Id="Id" Version="f.Version" Avisos="f.Alertas.Count" Correccion="@(f.Derivado == PtDerivado.Correccion)" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
                                 break;
                             case "analisis":
                                 <PtEconomico Runner="Runner" Id="Id" Version="f.Version" Edita="Captura" Pide="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Calidad)" Decide="Gestiona" Ocupado="_busy" Accion="DeclararAsync" />

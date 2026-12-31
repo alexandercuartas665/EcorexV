@@ -149,9 +149,8 @@ public sealed partial class PtFormulariosService
         }
         if (s.F.Errores() is { Count: > 0 } faltan)
         {
-            var nombres = faltan.Keys.Select(c => Lbl(s.F, c)).ToList();
-            return PtResult.Mal(await BloqueoAsync(s, $"aceptar el {k} con {faltan.Count} dato(s) obligatorio(s) sin diligenciar (RN-PT-40)",
-                $"RN-PT-40: al {k} le faltan {faltan.Count} dato(s) obligatorio(s) ({string.Join(", ", nombres.Take(3))}{(nombres.Count > 3 ? "\u2026" : "")}). No se acepta incompleto: devu\u00e9lvalo.", ct));
+            var causa = PtFormReglas.NoSePuedeAceptar(s.F.Def, s.F.Datos(), faltan);
+            return PtResult.Mal(await BloqueoAsync(s, $"aceptar el {k}: {causa}", $"El {k} no se acepta as\u00ed: {causa}. Devu\u00e9lvalo.", ct));
         }
         var fila = Tocar(s);
         await CerrarAvisosAsync(s.E.Id, k, ct);

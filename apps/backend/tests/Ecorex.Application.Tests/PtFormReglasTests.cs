@@ -133,6 +133,13 @@ public sealed class PtFormReglasTests
         IReadOnlyDictionary<string, string> Con(PtControl x) => PtFormReglas.Validar(PtFormCatalogo.De(PtForm.F1), d, new Dictionary<string, PtBrechaEstado>(), x);
         Assert.Contains("suman 90 %", Con(exige)["ventasCiudad"]);
         Assert.Empty(Con(exige.YaAceptado()));
+        // La firma lee la causa: no es un dato que falte.
+        string Causa() => PtFormReglas.NoSePuedeAceptar(PtFormCatalogo.De(PtForm.F1), d, Con(exige));
+        Assert.Equal("\"Ventas por ciudad (%)\": las participaciones suman 90 %; deben sumar 100 % (RN-PT-46)", Causa());
+        var dv = d["dv"]!.DeepClone();
+        d["dv"] = null;
+        Assert.StartsWith("falta 1 dato obligatorio (", Causa());
+        d["dv"] = dv;
         ((JsonObject)((JsonArray)d["ventasCiudad"]!)[0]!)["pct"] = "59,99";
         Assert.Contains("suman 99,99 %", Con(exige)["ventasCiudad"]);
         Assert.Empty(Con(exige with { ToleranciaSuma = 0.01m }));

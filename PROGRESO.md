@@ -13,6 +13,8 @@
   sin sumar 100 %. Opcion nueva por ano: solo avisan (inicial) o impiden enviar y aceptar; con tolerancia por redondeo, inicial 0. No hay mas tablas con
   total exigido en F1 a F6.
 - **71**: un enlace de la ficha de un encargo a la de otro (original y derivado) cambiaba la direccion y dejaba la misma ficha; ahora abre la que pide.
+- **72**: cuando la firma no puede aceptar un formulario, el mensaje y la bitacora separan lo que falta de lo que esta mal escrito, con su causa real.
+- 68 a 71 vistos en pantalla por la coordinadora. Sin ver: la tolerancia por redondeo y reinvitar a quien se le quito el acceso.
 - Migracion aditiva AddPtAccesosYSumas (dos proveedores): `pt_invitaciones.anulada_en`, `pt_parametros_anio.suma_exigida` y `.tolerancia_suma`, anulables.
 
 ## 2026-12-31 - ECOREX.transferencia.dev: formularios que no se marcan No aplica, punto 68 (ADR-0269, rama claude/kind-jackson-ff1981)

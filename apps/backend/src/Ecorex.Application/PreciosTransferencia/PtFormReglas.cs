@@ -208,6 +208,17 @@ public static partial class PtFormReglas
         return $"No se puede enviar. {string.Join(". ", partes)}";
     }
 
+    /// <summary>Por que la firma no puede aceptarlo: lo que falta y, aparte, lo que esta escrito pero mal, con su causa.</summary>
+    public static string NoSePuedeAceptar(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, string> errores)
+    {
+        var campos = errores.Select(e => (Campo: def.Campo(e.Key), e.Value)).Where(e => e.Campo is not null).ToList();
+        var faltan = campos.Where(e => e.Campo!.Tipo == PtCampoTipo.Matriz || Vacio(d, e.Campo)).Select(e => e.Campo!.Nombre).ToList();
+        var partes = new List<string>();
+        if (faltan.Count > 0) { partes.Add($"{(faltan.Count == 1 ? "falta 1 dato obligatorio" : $"faltan {faltan.Count} datos obligatorios")} ({string.Join(", ", faltan.Take(3))}{(faltan.Count > 3 ? "\u2026" : "")}) (RN-PT-40)"); }
+        partes.AddRange(campos.Where(e => !faltan.Contains(e.Campo!.Nombre)).Take(3).Select(e => $"\"{e.Campo!.Nombre}\": {char.ToLower(e.Value[0], Co)}{e.Value[1..]}"));
+        return string.Join("; ", partes);
+    }
+
     private static string? Error(PtFormDef def, JsonObject d, PtCampo c, IReadOnlyDictionary<string, PtBrechaEstado> brechas, PtControl x)
     {
         if (c.Tipo == PtCampoTipo.Matriz)

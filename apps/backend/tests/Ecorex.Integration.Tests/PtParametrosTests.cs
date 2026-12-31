@@ -190,6 +190,11 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         Assert.Contains("de ese a\u00f1o", (await e.Met(2026, (s, v) => s.GuardarUvtAnteriorAsync(2026, v, "1"))).Mensaje);
         Assert.Contains("quite exe, ps1", (await e.Met(2026, (s, v) => s.GuardarTiposArchivoAsync(2026, v, "pdf, .exe; ps1"))).Mensaje);
         Assert.True((await e.Met(2026, (s, v) => s.GuardarTiposArchivoAsync(2026, v, "PDF, .xlsx; jpeg jpg"))).Ok);
+        Assert.Equal([PtForm.F1, PtForm.F6, PtForm.MAT], (await e.Anio(2026)).FormulariosFijos);
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarFormulariosFijosAsync(2026, v, []))).Ok);
+        Assert.Empty((await e.Anio(2026)).FormulariosFijos); // ninguno no es lo mismo que sin elegir
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarFormulariosFijosAsync(2026, v, [PtForm.MAT, PtForm.F2]))).Ok);
+        Assert.Contains((await e.Anio(2026)).Cambios, c => c.Texto == "Formularios que no se pueden marcar No aplica: ninguno -> F2, MAT");
         Assert.False((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasRutIfe", "2"))).Ok); // la norma pide al menos 3
         Assert.True((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasRutIfe", "5"))).Ok);
         Assert.Contains((await e.Anio(2026)).Cambios, c => c.Texto == "Certificaci\u00f3n del art. 118-1: solo si se supera la relaci\u00f3n -> siempre que haya pr\u00e9stamos con vinculados; Integrante de un grupo que no llega al umbral del pa\u00eds por pa\u00eds: notifica igual -> no notifica");
@@ -199,6 +204,7 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         Assert.True(a.MoverSoloMismoCliente);
         Assert.False(a.Analisis.MetodoBajoTope);
         Assert.Equal("pdf, xlsx, jpg", a.TiposArchivo);
+        Assert.Equal([PtForm.F2, PtForm.MAT], a.FormulariosFijos);
         Assert.Equal("5", a.Cifras.Single(c => c.Clave == "diasRutIfe").Valor);
         Assert.Equal(PtParametroEstado.Borrador, a.Estado);
         Assert.Equal(7, a.BloquesSinFecha.Count());

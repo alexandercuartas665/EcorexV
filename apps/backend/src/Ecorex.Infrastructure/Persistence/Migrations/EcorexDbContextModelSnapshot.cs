@@ -23506,6 +23506,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("firma_carga_acuse");
 
+                    b.Property<string>("FormulariosFijos")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("formularios_fijos");
+
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("integer")
                         .HasColumnName("holgura_amarilla");

@@ -4642,6 +4642,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.ToleranciaEeff).HasPrecision(9, 2);
             b.Property(x => x.TasaAlerta).HasPrecision(9, 2);
             b.Property(x => x.TiposArchivo).HasMaxLength(200);
+            b.Property(x => x.FormulariosFijos).HasMaxLength(40);
             b.Property(x => x.CodigosPais).HasMaxLength(4000);
             b.Property(x => x.Version1125).HasMaxLength(80).IsRequired();
             b.Property(x => x.ReduccionSancion).HasPrecision(9, 2);

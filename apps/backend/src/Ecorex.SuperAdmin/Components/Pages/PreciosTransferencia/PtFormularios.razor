@@ -28,7 +28,7 @@ else if (_i is { } i)
                     @if (f.Devolucion is not null) { <div class="s" style="color:var(--t-rose)">Observaci&oacute;n: @f.Devolucion</div> }</div>
                 <span class="sp"></span>
                 @if (Gestiona && na) { <button class="btn btn-sm btn-ghost" id="fna-@f.Clave" disabled="@_busy" @onclick="() => Hacer(s => s.ReactivarAsync(Id, f.Clave, f.Version))">Reactivar</button> }
-                else if (Gestiona && f.Estado == PtFormEstado.Pendiente) { <button class="btn btn-sm btn-ghost" id="fna-@f.Clave" disabled="@_busy" @onclick="@(() => Pedir($"Marcar {f.Clave} como No aplica", "El cliente ver\u00e1 el motivo.", "Marcar No aplica", t => Hacer(s => s.NoAplicaAsync(Id, f.Clave, f.Version, t))))">Marcar No aplica</button> }
+                else if (Gestiona && f.Estado == PtFormEstado.Pendiente) { <button class="btn btn-sm btn-ghost" id="fna-@f.Clave" disabled="@(_busy || f.Fijo is not null)" title="@f.Fijo" @onclick="@(() => Pedir($"Marcar {f.Clave} como No aplica", "El cliente ver\u00e1 el motivo.", "Marcar No aplica", t => Hacer(s => s.NoAplicaAsync(Id, f.Clave, f.Version, t))))">Marcar No aplica</button> }
                 @if (!na && f.Brechas > 0) { <span class="pill t-amber" data-fbr="@f.Clave">@f.Brechas brecha(s)</span> }
                 @if (f.SinLoObligatorio) { <span class="pill t-rose" data-fsin="@f.Clave">Sin lo obligatorio</span> }
                 @if (f.Limite is not null) { <span class="pill @(f.DiasAtraso > 0 ? "t-rose" : "t-slate")" data-flim="@f.Clave">@(f.DiasAtraso > 0 ? $"Vencido hace {f.DiasAtraso} d\u00eda(s)" : $"Hasta el {PtFmt.Fecha(f.Limite)}")</span> }

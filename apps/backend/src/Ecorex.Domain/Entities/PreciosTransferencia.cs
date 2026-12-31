@@ -136,6 +136,8 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? DevolverExigeCambio { get; set; }
     /// <summary>El gerente y el socio pueden cargar el acuse en nombre del cliente. Null: no, solo el cliente.</summary>
     public bool? FirmaCargaAcuse { get; set; }
+    /// <summary>Formularios que no se pueden marcar No aplica, separados por coma; null = los iniciales, vacio = ninguno.</summary>
+    public string? FormulariosFijos { get; set; }
     /// <summary>Anos que hay para corregir lo presentado, desde su vencimiento. Null: 3.</summary>
     public int? AniosCorreccion { get; set; }
     /// <summary>Meses para responder un requerimiento, desde su notificacion. Null: 3.</summary>

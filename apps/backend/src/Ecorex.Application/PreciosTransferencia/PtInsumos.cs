@@ -34,6 +34,17 @@ public sealed class PtFormVivo(PtFormDef def, PtFormContexto contexto)
     public bool LlegoVacio() => PtFormReglas.Propios(Def, Datos()) == 0 && Errores().Count > 0;
 }
 
+/// <summary>Formularios que la firma no deja marcar No aplica. Opcion del ano, por validar con la firma.</summary>
+public static class PtFormFijos
+{
+    public static readonly IReadOnlyList<PtForm> Base = [PtForm.F1, PtForm.F6, PtForm.MAT];
+
+    public static IReadOnlyList<PtForm> Lista(string? guardado) => guardado is null ? Base
+        : guardado.Split(',', StringSplitOptions.RemoveEmptyEntries).Select(x => Enum.TryParse<PtForm>(x, out var k) ? k : (PtForm?)null).OfType<PtForm>().ToList();
+
+    public static string Texto(IReadOnlyList<PtForm> l) => l.Count == 0 ? "ninguno" : string.Join(", ", l);
+}
+
 /// <summary>
 /// Insumos de un encargo: sus siete formularios y las decisiones de la compuerta C-ARR. Es la unica lectura de esas reglas: la usan la
 /// ficha, la sincronizacion de los flujos y el guarda de avance.
@@ -62,6 +73,21 @@ public sealed class PtInsumos
         return r;
     }
 
+    public IReadOnlyList<PtForm> Fijos { get; init; } = [];
+    /// <summary>Obligaciones que hoy se atienden en el encargo.</summary>
+    public IReadOnlyList<PtObligacion> Obligaciones { get; init; } = [];
+
+    /// <summary>Por que este formulario no se puede marcar No aplica; null si se puede. El F6 solo lo piden el informe maestro y el pais por pais.</summary>
+    public string? PorQueFijo(PtForm k)
+    {
+        if (!Fijos.Contains(k)) { return null; }
+        var piden = Obligaciones.Where(o => k != PtForm.F6 || o is PtObligacion.IM or PtObligacion.CBC).Order().Select(PtObligaciones.Corto).ToList();
+        return piden.Count == 0 ? null : $"{k} no se puede marcar No aplica: lo necesita {string.Join(", ", piden)}";
+    }
+
+    /// <summary>Marcados a mano No aplica que el encargo si necesita: la obligacion o la opcion del ano cambiaron despues.</summary>
+    public IReadOnlyList<PtForm> MalMarcados => Formularios.Where(f => f.Fila?.Estado == PtFormEstado.NoAplica && PorQueFijo(f.Clave) is not null).Select(f => f.Clave).ToList();
+
     public PtFormVivo De(PtForm k) => Formularios[(int)k - 1];
     public IEnumerable<PtFormVivo> Aplican => Formularios.Where(f => f.Aplica);
     public IReadOnlyList<PtFormVivo> SinAceptar => Aplican.Where(f => f.Estado != PtFormEstado.Aceptado).ToList();
@@ -83,7 +109,8 @@ public sealed class PtInsumos
     /// <summary>Lo que impide aprobar C-ARR hoy; null si el socio ya puede decidir.</summary>
     public string? FaltaArr()
         => !Completos ? $"Faltan aceptar: {string.Join(", ", SinAceptar.Select(f => f.Clave))}"
-            : SinContenido is { Count: > 0 } sin ? $"Figuran aceptados sin lo obligatorio: {string.Join(", ", sin.Select(f => f.Clave))} ({RnVacio})" : null;
+            : SinContenido is { Count: > 0 } sin ? $"Figuran aceptados sin lo obligatorio: {string.Join(", ", sin.Select(f => f.Clave))} ({RnVacio})"
+            : MalMarcados is { Count: > 0 } mal ? $"Reactive {string.Join(", ", mal)}: est\u00e1 en No aplica y el encargo lo necesita" : null;
 
     /// <summary>Por que C-ARR no deja pasar; null si esta aprobada.</summary>
     public string? MotivoArr()
@@ -114,6 +141,7 @@ public sealed class PtInsumos
         }).FirstOrDefaultAsync(ct);
         if (e is null) { return null; }
         var tipos = await db.PtEncargoOperaciones.AsNoTracking().Where(o => o.EncargoId == encargoId).Select(o => o.Tipo).ToListAsync(ct);
+        var obligaciones = await db.PtEncargoObligaciones.AsNoTracking().Where(o => o.EncargoId == encargoId && (o.Exigida || o.Contratada)).Select(o => o.Obligacion).ToListAsync(ct);
         var x0 = new PtFormContexto(e.Cliente, e.Nit, e.Actividad, e.AdminCorreo, e.GrupoMultinacional, e.Matriz, tipos, e.Vinculados, e.Ingresos, e.Patrimonio, e.IngresosConsolidados, 0, 0)
         {
             Control = e.Anio is null ? PtControl.Base : new(e.Encargo.Estado == PtEncargoEstado.Borrador ? PtCriterio.De(e.Anio) : PtCriterio.De(e.Encargo),
@@ -134,6 +162,8 @@ public sealed class PtInsumos
         {
             Contexto = x0,
             Formularios = formularios,
+            Fijos = PtFormFijos.Lista(e.Anio?.FormulariosFijos),
+            Obligaciones = obligaciones,
             Arr = eventos.Where(v => v.Compuerta == PtCompuerta.ARR).ToList(),
             Am = eventos.Where(v => v.Compuerta == PtCompuerta.AM).ToList(),
         };

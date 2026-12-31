@@ -54,6 +54,8 @@ public sealed record PtAnioDto(
     public bool UvtAnteriorDeSuAnio { get; init; }
     public bool MoverSoloMismoCliente { get; init; }
     public string TiposArchivo { get; init; } = PtTiposArchivo.Base;
+    /// <summary>Formularios que no se pueden marcar No aplica.</summary>
+    public IReadOnlyList<PtForm> FormulariosFijos { get; init; } = PtFormFijos.Base;
     public bool Total1125PorPais { get; init; }
     public string? CodigosPais { get; init; }
     public PtOpcionesAnalisis Analisis { get; init; } = new();

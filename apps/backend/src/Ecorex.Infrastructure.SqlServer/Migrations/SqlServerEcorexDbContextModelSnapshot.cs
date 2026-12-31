@@ -23509,6 +23509,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("bit")
                         .HasColumnName("firma_carga_acuse");
 
+                    b.Property<string>("FormulariosFijos")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasColumnName("formularios_fijos");
+
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("int")
                         .HasColumnName("holgura_amarilla");

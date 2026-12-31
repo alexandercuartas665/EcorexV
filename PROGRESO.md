@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-31 - ECOREX.transferencia.dev: formularios que no se marcan No aplica, punto 68 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **68, por validar con la firma**: el gerente podia marcar No aplica cualquier formulario, tambien la matriz y el F1. Opcion nueva por ano en Parametros,
+  "Formularios que no se pueden marcar No aplica" (inicial: F1, F6 y MAT). El F1 y la matriz, mientras haya una obligacion; el F6, solo si aplica el
+  informe maestro o el pais por pais. Cambia lo que se podia hacer hasta hoy en los anos ya aprobados.
+- El boton sale deshabilitado con el motivo y el servidor lo rechaza. Si uno quedo marcado antes, C-ARR pide reactivarlo. Lo ya aprobado no se toca.
+- Migracion aditiva AddPtFormulariosFijos (dos proveedores): `pt_parametros_anio.formularios_fijos`, anulable.
+
 ## 2026-12-31 - ECOREX.transferencia.dev: boton de C-ARR y orden del rango, puntos 66 y 67 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **66**: "Aprobar C-ARR" sale deshabilitado con el motivo (que formularios faltan, o que la decide el socio del encargo) en la cabecera y en Formularios.

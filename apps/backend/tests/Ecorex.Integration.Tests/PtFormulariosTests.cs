@@ -455,12 +455,30 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("RN-PT-15"));
     }
 
+    private async Task<PtInsumos> InsumosDe(Escenario e, Guid id)
+    {
+        await using var ctx = _fixture.CreateContext(e.Tenant);
+        return (await PtInsumos.CargarAsync(ctx, id, false, default))!;
+    }
+
     [Fact]
     public async Task N01_NoAplicaNoCuentaYVuelveAExigirse()
     {
         var (e, id) = await ActivoAsync("PTG NoAplica");
         var f = (await e.Form(e.Gerente, s => s.InsumosAsync(id)))!.Formularios;
-        var libre = f.First(x => x.Estado == PtFormEstado.Pendiente).Clave;
+        // Lo que las obligaciones necesitan no se quita: la opcion inicial son F1, F6 y la matriz.
+        Assert.Equal([PtForm.F1, PtForm.F6, PtForm.MAT], f.Where(x => x.Fijo is not null).Select(x => x.Clave));
+        foreach (var k in new[] { PtForm.F1, PtForm.F6, PtForm.MAT }) { Assert.Contains($"{k} no se puede marcar No aplica", (await Firma(e, id, k, e.Gerente, (s, v) => s.NoAplicaAsync(id, k, v, "x"))).Mensaje); }
+        // Con otra opcion en el ano si se puede; si despues vuelve la inicial, C-ARR pide reactivarlo.
+        async Task Fijos(string? v) { await using var ctx = _fixture.CreateContext(e.Tenant); await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.FormulariosFijos, v)); }
+        await Fijos("");
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Gerente, (s, v) => s.NoAplicaAsync(id, PtForm.MAT, v, "La carga la firma"))).Ok);
+        Assert.Empty((await InsumosDe(e, id)).MalMarcados);
+        await Fijos(null);
+        Assert.Equal([PtForm.MAT], (await InsumosDe(e, id)).MalMarcados);
+        Assert.True((await Firma(e, id, PtForm.MAT, e.Gerente, (s, v) => s.ReactivarAsync(id, PtForm.MAT, v))).Ok);
+
+        var libre = f.First(x => x.Estado == PtFormEstado.Pendiente && x.Fijo is null).Clave;
         Assert.Contains("Solo el gerente o el socio", (await Firma(e, id, libre, e.Diego, (s, v) => s.NoAplicaAsync(id, libre, v, "x"))).Mensaje);
         Assert.False((await Firma(e, id, libre, e.Gerente, (s, v) => s.NoAplicaAsync(id, libre, v, null))).Ok);
         Assert.True((await Firma(e, id, libre, e.Gerente, (s, v) => s.NoAplicaAsync(id, libre, v, "Sin operaciones"))).Ok);

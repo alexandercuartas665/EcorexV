@@ -176,6 +176,7 @@ public sealed partial class PtFormulariosService
         var (s, error) = await ParaRevisarAsync(encargoId, k, version, Gestion, "Solo el gerente o el socio marcan un formulario como No aplica", ct);
         if (s is null) { return PtResult.Mal(error!); }
         if (s.F.Estado != PtFormEstado.Pendiente) { return PtResult.Mal($"El {k} est\u00e1 {EstadoTxt(s.F)}: solo un formulario pendiente se marca como No aplica"); }
+        if (s.Ins.PorQueFijo(k) is string fijo) { return PtResult.Mal(fijo); }
         if (Clip(motivo, 500) is not string m) { return PtResult.Mal("Escriba el motivo: lo ver\u00e1 el cliente"); }
         var fila = Tocar(s);
         fila.Estado = PtFormEstado.NoAplica;
@@ -324,6 +325,7 @@ public sealed partial class PtFormulariosService
             await GuardarCambiosAsync(ct);
             return PtResult.Mal($"C-ARR bloqueada: {lista} figura(n) aceptado(s) sin lo obligatorio diligenciado. Un formulario con solo el encabezado no da arranque (RN-PT-40).");
         }
+        if (ins.FaltaArr() is string falta) { return PtResult.Mal($"C-ARR bloqueada: {falta}"); }
         var brechas = ins.Admitidas;
         if (brechas.Count > 0 && !conBrechas) { return PtResult.Mal($"Hay {brechas.Count} brecha(s) admitida(s): rev\u00edselas antes de aprobar"); }
         var texto = brechas.Count == 0 ? "" : $" con {brechas.Count} brecha(s) admitida(s) a la vista: {string.Join("; ", brechas.Select(b => $"{b.Form.Clave} \u00b7 {Lbl(b.Form, b.Brecha.Campo)}"))}";

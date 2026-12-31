@@ -28,6 +28,8 @@ public sealed record PtFormItemDto(PtForm Clave, string Codigo, string Titulo, s
     public DateTimeOffset? GuardadoEn { get; init; }
     /// <summary>Para la firma, con un borrador en curso: numero de la version que ve, 0 si nunca se envio. Null si no hay borrador.</summary>
     public int? NumeroConocida { get; init; }
+    /// <summary>Para la firma: por que no se puede marcar No aplica; null si se puede.</summary>
+    public string? Fijo { get; init; }
     /// <summary>Esta en manos del cliente.</summary>
     public bool Falta => Estado is PtFormEstado.Pendiente or PtFormEstado.EnDiligenciamiento or PtFormEstado.Devuelto;
 }

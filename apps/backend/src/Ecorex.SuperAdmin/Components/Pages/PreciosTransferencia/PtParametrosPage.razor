@@ -148,6 +148,14 @@
                         <div class="fld" style="margin-top:8px"><label for="par-tipos-@ag">Tipos de archivo que puede cargar el cliente</label>
                             <input class="in" id="par-tipos-@ag" maxlength="300" disabled="@(!ed || _busy)" value="@a.TiposArchivo" @key="@($"ctip{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarTiposArchivoAsync(ag, v, (string?)e.Value)))" />
                             <span class="help info">Separados por coma. Rige al guardarla. Los ejecutables y los scripts no se admiten nunca, tampoco dentro de un .zip.</span></div>
+                        <div class="fld" style="margin-top:8px" id="par-fijos-@ag"><label>Formularios que no se pueden marcar No aplica (por validar)</label>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
+                                @foreach (var k in Enum.GetValues<PtForm>())
+                                {
+                                    <label style="display:inline-flex;gap:5px;align-items:center;font-size:12.5px;text-transform:none;letter-spacing:0"><input type="checkbox" id="par-fijo-@k-@ag" disabled="@(!ed || _busy)" checked="@a.FormulariosFijos.Contains(k)" @key="@($"cfij{k}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarFormulariosFijosAsync(ag, v, e.Value is true ? [.. a.FormulariosFijos, k] : a.FormulariosFijos.Where(x => x != k).ToList())))" />@k</label>
+                                }
+                            </div>
+                            <span class="help info">Inicial: F1, F6 y MAT. Rige mientras el encargo tenga una obligaci&oacute;n; el F6, solo si aplica el informe maestro o el pa&iacute;s por pa&iacute;s.</span></div>
                         <div class="fld" style="margin-top:8px"><label for="par-tot1125-@ag">Valor total en el encabezado del XML 1125</label>
                             <select class="in" id="par-tot1125-@ag" disabled="@(!ed || _busy)" value="@(a.Total1125PorPais ? "1" : "0")" @key="@($"ct11{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarTotal1125Async(ag, v, (string?)e.Value == "1")))">
                                 <option value="0">Suma de los montos (inicial)</option><option value="1">Suma de la casilla pa&iacute;s, como lo describe el Anexo T6.3</option></select></div>

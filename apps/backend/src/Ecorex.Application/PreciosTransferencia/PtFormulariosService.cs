@@ -195,7 +195,7 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
                 ins.Arr.Select(v => new PtDecisionDto(v.Accion, v.UserNombre, v.Fecha, v.Nota)).ToList(), await FlujosEnMarchaAsync(e.Id, ct))
             { Falta = ins.FaltaArr() };
         return new PtInsumosDto(e.Id, e.Codigo, ins.Contexto.Cliente, e.AnioGravable, e.Version, e.Estado, quien, e.LimiteInsumos,
-            ins.Formularios.Where(f => q.Ve(e.Id, f.Clave)).Select(f => Item(e, f, q, r)).ToList(), arr)
+            ins.Formularios.Where(f => q.Ve(e.Id, f.Clave)).Select(f => Item(e, f, q, r) with { Fijo = q.EsCliente ? null : ins.PorQueFijo(f.Clave) }).ToList(), arr)
         { Expediente = await ExpedienteAsync(e, ins, q, ct) };
     }
 

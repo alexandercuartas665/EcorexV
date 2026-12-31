@@ -331,7 +331,7 @@ public sealed class MetaAdsService : IMetaAdsService
         var lineas = await _db.WhatsAppLines.AsNoTracking().Where(x => x.PhoneNumber != null && x.Status != WhatsAppLineStatus.Disabled)
             .OrderBy(x => x.InstanceName).Select(x => new { x.Id, x.InstanceName, x.PhoneNumber, x.Status, x.Provider }).ToListAsync(ct);
         return lineas.Select(x => new MetaAdsLineaWhatsAppDto(x.Id, x.InstanceName, MetaAdsRules.SoloDigitos(x.PhoneNumber),
-                x.Status == WhatsAppLineStatus.Connected, x.Provider == WhatsAppProvider.Evolution))
+                x.Status == WhatsAppLineStatus.Connected, MetaAdsRules.LeeOrigenDeAnuncio(x.Provider)))
             .Where(x => x.Numero.Length >= 8).ToList();
     }
 
@@ -626,8 +626,8 @@ public sealed class MetaAdsService : IMetaAdsService
         var lineaIds = rows.Where(x => x.WhatsAppLineId != null).Select(x => x.WhatsAppLineId!.Value).Distinct().ToList();
         var sinConteo = lineaIds.Count == 0
             ? new List<Guid>()
-            : await _db.WhatsAppLines.AsNoTracking().Where(x => lineaIds.Contains(x.Id) && x.Provider != WhatsAppProvider.Evolution)
-                .Select(x => x.Id).ToListAsync(ct);
+            : (await _db.WhatsAppLines.AsNoTracking().Where(x => lineaIds.Contains(x.Id)).Select(x => new { x.Id, x.Provider }).ToListAsync(ct))
+                .Where(x => !MetaAdsRules.LeeOrigenDeAnuncio(x.Provider)).Select(x => x.Id).ToList();
         return rows.Select(c =>
         {
             var s = stats.FirstOrDefault(x => x.AdCampaignId == c.Id);

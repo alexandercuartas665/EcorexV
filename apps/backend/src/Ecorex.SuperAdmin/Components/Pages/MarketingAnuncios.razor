@@ -76,7 +76,7 @@ else
                     Publico: @camp.PublicoTexto.
                     @if (camp.WhatsAppNumero is not null)
                     {
-                        <span> Lleva a WhatsApp +@camp.WhatsAppNumero; @(camp.CuentaConversaciones ? Cifra(camp.ConversacionesEcorex) + " conversacion(es) llegaron a ECOREX por este anuncio." : "ECOREX no cuenta las conversaciones de esta linea (solo las conectadas por QR).")</span>
+                        <span> Lleva a WhatsApp +@camp.WhatsAppNumero; @(camp.CuentaConversaciones ? Cifra(camp.ConversacionesEcorex) + " conversacion(es) llegaron a ECOREX por este anuncio." : "ECOREX no cuenta las conversaciones de esta linea (su proveedor no informa el anuncio).")</span>
                     }
                 </div>
                 <div class="mk-card-meta">
@@ -650,6 +650,17 @@ else
         }
         try
         {
+            // ADR-0276: las lineas por QR (Evolution) conectadas guardan su numero aqui si aun no lo tenian.
+            try
+            {
+                using var ambientWa = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(TenantId, UserId);
+                await using var scopeWa = ScopeFactory.CreateAsyncScope();
+                await scopeWa.ServiceProvider.GetRequiredService<Ecorex.Application.Tenancy.IWhatsAppConnectorService>().CompletarNumerosEvolutionAsync();
+            }
+            catch (Exception)
+            {
+                // Si Evolution no responde, se listan las lineas que ya tienen numero.
+            }
             _lineasWa = (await Run(s => s.LineasWhatsAppAsync())).ToList();
             if (_lineasWa.Count == 1) { _form.WhatsAppLineId = _lineasWa[0].Id; }
         }

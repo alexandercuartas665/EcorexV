@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - Marketing: conteo por anuncio en YCloud, Cloud y Evolution (adenda ADR-0276)
+
+- En prod v0.16.553 el conteo no funcionaba en ninguna linea. YCloud y Meta Cloud leen `referral` (doc oficial de
+  cada uno, snake_case); Evolution guarda su numero desde el ownerJid al actualizar estado o abrir Lineas/Promocionar
+  (sin re-escanear, sin pisar). CuentaConversaciones = Evolution, YCloud y Cloud; Gupshup no.
+- Programaciones por WhatsApp: no envian desde la linea del propio encargado a su mismo numero.
+- Sin migracion. Rama `feat/marketing-anuncios-referral`.
+
 ## 2026-12-30 - Marketing: anuncios "Clic a WhatsApp" y origen de la conversacion (ADR-0276)
 
 - Objetivo OPCIONAL "Mensajes por WhatsApp" en Promocionar (los de antes no cambian; Alcance sigue por defecto): se

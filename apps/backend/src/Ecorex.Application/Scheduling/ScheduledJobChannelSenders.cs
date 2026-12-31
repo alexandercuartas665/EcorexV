@@ -85,15 +85,23 @@ public sealed class WhatsAppChannelSender : IScheduledJobChannelSender
                 "WhatsApp: el encargado no tiene numero (asignale una linea de WhatsApp).");
         }
 
-        // Linea EMISORA: cualquiera conectada del tenant.
-        var line = await _db.WhatsAppLines
+        // Linea EMISORA: cualquiera conectada del tenant, pero NO la del propio encargado: una linea no puede
+        // mandarse un mensaje a si misma (el proveedor lo acepta y nunca llega). Importa desde ADR-0276, que
+        // guarda el numero de las lineas de Evolution.
+        var lineas = await _db.WhatsAppLines
             .Where(l => l.Status == WhatsAppLineStatus.Connected)
             .OrderBy(l => l.CreatedAt)
             .Select(l => new { l.Id, l.PhoneNumber })
-            .FirstOrDefaultAsync(cancellationToken);
-        if (line is null)
+            .ToListAsync(cancellationToken);
+        if (lineas.Count == 0)
         {
             return ChannelSendResult.Fail("WhatsApp: el tenant no tiene ninguna linea conectada.");
+        }
+        var line = lineas.FirstOrDefault(l => !MismoNumero(l.PhoneNumber, recipient.WhatsAppPhone));
+        if (line is null)
+        {
+            return ChannelSendResult.Fail(
+                "WhatsApp: la unica linea conectada es la del propio encargado; una linea no puede enviarse mensajes a si misma.");
         }
 
         var text = $"*{title}*\n{body}";
@@ -102,5 +110,17 @@ public sealed class WhatsAppChannelSender : IScheduledJobChannelSender
         return result.Ok
             ? ChannelSendResult.Ok($"WhatsApp: enviado a {recipient.WhatsAppPhone}.")
             : ChannelSendResult.Fail($"WhatsApp: fallo el envio ({result.Error}).");
+    }
+
+    /// <summary>Mismo telefono si coinciden los ultimos 10 digitos (con o sin indicativo del pais).</summary>
+    internal static bool MismoNumero(string? a, string? b)
+    {
+        static string Ultimos(string? x)
+        {
+            var d = new string((x ?? string.Empty).Where(char.IsAsciiDigit).ToArray());
+            return d.Length > 10 ? d[^10..] : d;
+        }
+        var ua = Ultimos(a);
+        return ua.Length >= 7 && ua == Ultimos(b);
     }
 }

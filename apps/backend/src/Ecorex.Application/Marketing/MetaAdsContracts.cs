@@ -40,8 +40,9 @@ public sealed record PromocionarRequest(
     DateTimeOffset InicioUtc, DateTimeOffset? FinUtc, MetaAdsPublico Publico, Guid? WhatsAppLineId = null, string? MensajeBienvenida = null);
 
 /// <summary>
-/// ADR-0276: linea de WhatsApp que se puede elegir para "Mensajes por WhatsApp". CuentaConversaciones: solo las lineas de
-/// Evolution informan de que anuncio llega el cliente; en las demas el conteo de ECOREX quedaria siempre en 0.
+/// ADR-0276: linea de WhatsApp que se puede elegir para "Mensajes por WhatsApp". CuentaConversaciones: la linea informa de
+/// que anuncio llega el cliente (Evolution, YCloud y Meta Cloud; ver MetaAdsRules.LeeOrigenDeAnuncio). En las demas el
+/// conteo de ECOREX quedaria siempre en 0.
 /// </summary>
 public sealed record MetaAdsLineaWhatsAppDto(Guid Id, string Nombre, string Numero, bool Conectada, bool CuentaConversaciones = true);
 

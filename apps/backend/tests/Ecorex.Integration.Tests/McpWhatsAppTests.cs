@@ -421,6 +421,39 @@ public abstract class McpWhatsAppTestsBase
         await Assert.ThrowsAsync<InvalidOperationException>(() => svc.IssueAsync(seed.OwnerUserId, seed.OwnerPlatformId, "x", TenantApiToken.ScopeAdmin));
     }
 
+    /// <summary>
+    /// ADR-0276: las lineas de Evolution conectadas sin numero lo toman del ownerJid de la instancia (sin volver a
+    /// escanear); una con numero no se pisa y una desconectada no se toca.
+    /// </summary>
+    [Fact]
+    public async Task CompletarNumerosEvolution_SoloConectadasSinNumero_NoPisa()
+    {
+        var seed = await SeedAsync("Wa numeros");
+        Guid sinNumero, desconectada;
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var a = new WhatsAppLine { TenantId = seed.TenantId, InstanceName = "QR nueva", Status = WhatsAppLineStatus.Connected, Provider = WhatsAppProvider.Evolution };
+            var b = new WhatsAppLine { TenantId = seed.TenantId, InstanceName = "QR caida", Status = WhatsAppLineStatus.Disconnected, Provider = WhatsAppProvider.Evolution };
+            ctx.WhatsAppLines.AddRange(a, b);
+            await ctx.SaveChangesAsync();
+            (sinNumero, desconectada) = (a.Id, b.Id);
+        }
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var (_, evo, connector) = Build(ctx, seed);
+            evo.OwnerJid = "573209998877@s.whatsapp.net";
+            Assert.Equal(1, await connector.CompletarNumerosEvolutionAsync());
+            Assert.Equal(0, await connector.CompletarNumerosEvolutionAsync());
+        }
+        await using (var ctx = _fixture.CreateContext(seed.TenantId))
+        {
+            var lineas = await ctx.WhatsAppLines.ToDictionaryAsync(x => x.Id);
+            Assert.Equal("+573209998877", lineas[sinNumero].PhoneNumber);
+            Assert.Null(lineas[desconectada].PhoneNumber);
+            Assert.Equal("573000000001", lineas[seed.LineId].PhoneNumber);
+        }
+    }
+
     // ---- Helpers ----
 
     private (WhatsAppMcpToolset Toolset, FakeEvolution Evo, WhatsAppConnectorService Connector) Build(EcorexDbContext ctx, Seed seed)
@@ -523,6 +556,9 @@ public abstract class McpWhatsAppTestsBase
         public List<Call> Calls { get; } = new();
         private int _n;
 
+        /// <summary>ownerJid que devuelve /instance/fetchInstances (null = respuesta vacia, como antes).</summary>
+        public string? OwnerJid { get; set; }
+
         private EvolutionSendResult Sent(string method, string instance, object body, string prefix)
         {
             Calls.Add(new Call(method, "/message/" + method + "/" + instance, instance, JsonSerializer.Serialize(body)));
@@ -586,6 +622,8 @@ public abstract class McpWhatsAppTestsBase
                 _ when path.StartsWith("/chat/findChats/", StringComparison.Ordinal) => """[{"remoteJid":"573001112233@s.whatsapp.net","pushName":"Ana"}]""",
                 _ when path.StartsWith("/chat/findContacts/", StringComparison.Ordinal) => """[{"remoteJid":"573001112233@s.whatsapp.net","pushName":"Ana"}]""",
                 _ when path.StartsWith("/group/fetchAllGroups/", StringComparison.Ordinal) => """[]""",
+                _ when path.StartsWith("/instance/fetchInstances", StringComparison.Ordinal) && OwnerJid is not null
+                    => JsonSerializer.Serialize(new[] { new { ownerJid = OwnerJid } }),
                 _ when path.StartsWith("/chat/findMessages/", StringComparison.Ordinal) => FindMessagesPage(body),
                 _ => "{}"
             };

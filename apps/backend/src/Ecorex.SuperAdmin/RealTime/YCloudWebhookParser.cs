@@ -11,7 +11,8 @@ namespace Ecorex.SuperAdmin.RealTime;
 /// <param name="MediaMime">MIME de la media (ej. "image/jpeg", "application/pdf"), o null.</param>
 /// <param name="MediaKind">Tipo de media: "image" | "document" | "audio" | "video"; null si es texto u otro.</param>
 public sealed record YCloudParsedMessage(string To, string Phone, string? Name, string ExternalId, string Body, DateTimeOffset? SentAt,
-    string? MediaLink = null, string? MediaMime = null, string? MediaKind = null, string? MediaFileName = null);
+    string? MediaLink = null, string? MediaMime = null, string? MediaKind = null, string? MediaFileName = null,
+    string? AdSourceId = null, string? AdTitle = null);
 
 /// <summary>Estado de entrega de un mensaje SALIENTE reportado por YCloud (evento whatsapp.message.updated).
 /// <see cref="BusinessNumber"/> es el numero de negocio que ENVIO (from), <see cref="RecipientPhone"/> el
@@ -209,7 +210,9 @@ public static class YCloudWebhookParser
             mediaFileName = Str(msg, type!, "filename") ?? Str(msg, type!, "fileName");
         }
 
-        result.Add(new YCloudParsedMessage(to, from, name, externalId!, body!, sentAt, mediaLink, mediaMime, mediaKind, mediaFileName));
+        // ADR-0276: whatsappInboundMessage.referral cuando el cliente viene de un anuncio "Clic a WhatsApp".
+        var (adId, adTitle) = WhatsAppReferral.Leer(msg);
+        result.Add(new YCloudParsedMessage(to, from, name, externalId!, body!, sentAt, mediaLink, mediaMime, mediaKind, mediaFileName, adId, adTitle));
     }
 
     private static string? ExtractText(JsonElement msg)

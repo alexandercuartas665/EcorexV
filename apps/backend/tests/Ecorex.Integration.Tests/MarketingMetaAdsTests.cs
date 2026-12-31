@@ -660,10 +660,26 @@ public abstract class MarketingMetaAdsTestsBase
             Assert.Equal((1, true), (dto.ConversacionesEcorex, dto.CuentaConversaciones));
             Assert.Equal("573155500493", dto.WhatsAppNumero);
         }
-        // Una linea que no es de Evolution no informa el anuncio: se avisa en vez de mostrar 0.
+        // YCloud tambien informa el anuncio (referral): cuenta, y un cliente nuevo por esa linea suma al conteo.
         await using (var ctx = _fixture.CreateContext(t))
         {
             (await ctx.WhatsAppLines.SingleAsync(x => x.Id == lineaId)).Provider = WhatsAppProvider.YCloud;
+            await ctx.SaveChangesAsync();
+            var ingest = new ChatIngestService(ctx, null!, new NoOpBroadcaster(), new NoOpAgentReplyQueue(), new FixedClock(Ahora));
+            await ingest.IngestTrustedAsync(t, new IngestMessageRequest("573007778899", "Cliente YCloud", "M4", "Hola",
+                WhatsAppLineId: lineaId, AdSourceId: "a-wa-1", AdTitle: "AXON"));
+        }
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            var svc = Ads(ctx, t, ana, graph, Ahora);
+            Assert.True(Assert.Single(await svc.LineasWhatsAppAsync()).CuentaConversaciones);
+            var dto = Assert.Single(await svc.ListarAsync());
+            Assert.Equal((2, true), (dto.ConversacionesEcorex, dto.CuentaConversaciones));
+        }
+        // Gupshup aun no informa el anuncio: se avisa en vez de mostrar 0.
+        await using (var ctx = _fixture.CreateContext(t))
+        {
+            (await ctx.WhatsAppLines.SingleAsync(x => x.Id == lineaId)).Provider = WhatsAppProvider.Gupshup;
             await ctx.SaveChangesAsync();
             var svc = Ads(ctx, t, ana, graph, Ahora);
             Assert.False(Assert.Single(await svc.LineasWhatsAppAsync()).CuentaConversaciones);

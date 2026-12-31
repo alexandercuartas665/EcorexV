@@ -106,7 +106,7 @@ public sealed class PtInsumos
             x.IngresosConsolidados,
             Encargo = x,
             Anio = db.PtParametrosAnio.FirstOrDefault(p => p.AnioGravable == x.AnioGravable),
-            Vinculados = db.PtEncargoVinculados.Count(v => v.EncargoId == x.Id),
+            Vinculados = db.PtEncargoOperaciones.Where(o => o.EncargoId == x.Id).Select(o => o.VinculadoId).Distinct().Count(),
         }).FirstOrDefaultAsync(ct);
         if (e is null) { return null; }
         var tipos = await db.PtEncargoOperaciones.AsNoTracking().Where(o => o.EncargoId == encargoId).Select(o => o.Tipo).ToListAsync(ct);

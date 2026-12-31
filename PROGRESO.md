@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-30 - ECOREX.transferencia.dev: vinculados sin operaciones, punto 55 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **55**: al recargar la matriz puede quedar en el encargo un vinculado sin operaciones. Ya no cuenta en la alerta V3, en la comparacion con el F1,
+  en el dato sugerido del F1 ni en la tabla de vinculados del informe local. No se borra: la vista previa dice "El archivo ya no trae
+  operaciones con ..." y la firma lo ve marcado "Sin operaciones" en la pestana Vinculados.
+- Sin migraciones. **Pruebas**: 139 unitarias y 89 de integracion del modulo, sin fallos; la tabla del informe no tiene prueba propia del caso.
+  Sin ver en pantalla.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: casillas 69 y 70 bajo el tope y texto del vinculo, puntos 53 y 54 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **53, por validar con la firma**: opcion nueva por ano en Parametros, "Operaciones bajo el tope: enviar metodo e indicador (casillas 69 y 70)".

@@ -48,7 +48,7 @@ public sealed class PtAnexoExcelTests
     {
         var v = Guid.NewGuid();
         PtMatFila F(int n, string tipo, decimal monto, string? tax = "1", decimal? principal = null, decimal? tasa = null, bool? ded = null, string? met = null, string? pli = null) => new(n, tipo, v, "V", tax, monto, principal, tasa, ded, met, pli);
-        IEnumerable<string> C(PtMatCruce c, params PtMatFila[] f) => PtMatrizReglas.Validar(f, 1, c, false).Select(a => a.Codigo);
+        IEnumerable<string> C(PtMatCruce c, params PtMatFila[] f) => PtMatrizReglas.Validar(f, c, false).Select(a => a.Codigo);
         var nada = new PtMatCruce(null, null, null);
         Assert.Empty(C(nada, F(2, "36", 100, ded: true, met: "TU", pli: "MO")));
         Assert.Equal(["RN-PT-31", "V1", "V1"], C(nada, F(2, "01", 0, tax: null), F(3, "01", 5)));

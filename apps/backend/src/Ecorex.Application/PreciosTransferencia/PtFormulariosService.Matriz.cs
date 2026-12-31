@@ -66,7 +66,7 @@ public sealed partial class PtFormulariosService
             Naturaleza = o.Naturaleza,
         }).ToList();
         return new PtMatResumenDto(null, [], libro.Vinculados.Count, libro.Operaciones, PtMatrizReglas.Total(filas, PtNaturaleza.Ingreso), PtMatrizReglas.Total(filas, PtNaturaleza.Egreso),
-            cruce.Diferencias, PtMatrizReglas.Validar(filas, libro.Vinculados.Count, otros, delCliente: true, s.F.Control)
+            cruce.Diferencias, PtMatrizReglas.Validar(filas, otros, delCliente: true, s.F.Control)
                 .Select(a => a.Celda.Length > 1 && a.Celda[0] is >= 'A' and <= 'I' && a.Celda[1..].All(char.IsDigit) ? a with { Celda = libro.Letras[a.Celda[0] - 'A'] + a.Celda[1..] } : a).ToList(), libro.Hojas)
         { NoCambian = PtMatrizReglas.Aparte(s.F.Def, datos, PtMatrizReglas.DelArchivo(libro)).Where(a => !abiertos.Contains(a.Campo)).ToList() };
     }
@@ -240,6 +240,9 @@ public sealed partial class PtFormulariosService
             if (a.Deducible != n.Deducible) { difs.Add($"{antes}: costo o deducci\u00f3n {Si(a.Deducible)} en el encargo y {Si(n.Deducible)} en el archivo"); }
         }
         difs.AddRange(libres.Select(o => $"El archivo no trae: {Op(o.Tipo, Nombre(o.VinculadoId))} por {Pesos(o.Monto)}"));
+        // El vinculado no se borra: puede traer datos de otras fuentes. Pero se dice que se queda sin operaciones.
+        var conOps = ops.Select(o => pares.GetValueOrDefault(o.Nueva.Vinculado.Trim())?.Id).ToHashSet();
+        difs.AddRange(libres.Select(o => o.VinculadoId).Distinct().Where(v => !conOps.Contains(v)).Select(v => $"El archivo ya no trae operaciones con {Nombre(v)}"));
         return new Cruce(ops, libres, difs, v => pares.GetValueOrDefault(v.Nombre.Trim()),
             n => libro.Vinculados.FirstOrDefault(v => PtMatrizExcel.Igual(v.Nombre, n))?.TaxId ?? pares.GetValueOrDefault(n.Trim())?.TaxId);
     }

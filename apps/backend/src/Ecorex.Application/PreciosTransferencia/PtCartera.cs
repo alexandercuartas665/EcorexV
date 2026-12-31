@@ -79,7 +79,7 @@ public static class PtSemaforo
         if (encargos.Count == 0) { return Array.Empty<PtVencidoDto>().ToLookup(_ => Guid.Empty); }
         var ids = encargos.Select(e => e.Id).ToList();
         var tipos = (await db.PtEncargoOperaciones.AsNoTracking().Where(o => ids.Contains(o.EncargoId)).Select(o => new { o.EncargoId, o.Tipo }).ToListAsync(ct)).ToLookup(o => o.EncargoId, o => o.Tipo);
-        var vinculados = (await db.PtEncargoVinculados.AsNoTracking().Where(v => ids.Contains(v.EncargoId)).Select(v => v.EncargoId).ToListAsync(ct)).ToLookup(v => v);
+        var vinculados = (await db.PtEncargoOperaciones.AsNoTracking().Where(o => ids.Contains(o.EncargoId)).Select(o => new { o.EncargoId, o.VinculadoId }).Distinct().ToListAsync(ct)).ToLookup(o => o.EncargoId);
         // Sin el contenido: aqui solo importa en que estado va cada uno.
         var filas = (await db.PtFormularios.AsNoTracking().Where(f => ids.Contains(f.EncargoId))
             .Select(f => new { f.EncargoId, f.Clave, f.Estado, f.AplicaManual, f.CorreccionDesde }).ToListAsync(ct)).ToLookup(f => f.EncargoId);

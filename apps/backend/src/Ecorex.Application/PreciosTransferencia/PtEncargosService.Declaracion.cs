@@ -133,7 +133,7 @@ public sealed partial class PtEncargosService
         var suya = PtPaquetes.Casilla87(formularios);
         var cruce = PtMatrizReglas.Cruce(formularios, hoja);
         return new Foto(e, reglas, suya ?? e.Reestructuracion, suya is not null, hoja,
-            PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, cruce, delCliente: false, reglas.Control(e)))
+            PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), cruce, delCliente: false, reglas.Control(e)))
         {
             EgresosEeff = cruce.EgresosEeff,
             FuenteEeff = PtMatrizReglas.Fuente(formularios.FirstOrDefault(x => x.Clave == PtForm.MAT) is { } mat ? PtFormReglas.Leer(mat.DatosJson)[PtMatrizReglas.CifrasArchivo] as System.Text.Json.Nodes.JsonObject : null,

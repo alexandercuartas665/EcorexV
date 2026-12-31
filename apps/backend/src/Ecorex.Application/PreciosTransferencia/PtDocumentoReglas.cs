@@ -86,7 +86,7 @@ public static partial class PtDocumentoReglas
     {
         var e = x.E;
         var ops = e.Operaciones.Where(o => !o.IsDeleted).OrderBy(o => o.Tipo, StringComparer.Ordinal).ThenBy(o => o.Orden).ToList();
-        var vs = e.Vinculados.Where(v => !v.IsDeleted).OrderBy(v => v.Orden).ToList();
+        var vs = e.Vinculados.Where(v => !v.IsDeleted && ops.Any(o => o.VinculadoId == v.Id)).OrderBy(v => v.Orden).ToList();
         var (f1, f2, f3, f4, f6) = (Respuestas(x, PtForm.F1), Respuestas(x, PtForm.F2), Respuestas(x, PtForm.F3), Respuestas(x, PtForm.F4), Respuestas(x, PtForm.F6));
         string Tabla(string titulo, IEnumerable<string> filas, string cabeza) => filas.ToList() is { Count: > 0 } xs ? $"{titulo}\n{cabeza}\n{string.Join('\n', xs)}" : "";
 

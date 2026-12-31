@@ -25,7 +25,7 @@ public sealed record PtMatAparte(string Campo, string Nombre, string Archivo, st
 /// <summary>Validaciones de la matriz: V1 estructura, V2 contra los estados financieros, V3 contra el F1 y reglas del 1125. Calculo puro.</summary>
 public static class PtMatrizReglas
 {
-    public static IReadOnlyList<PtMatAlerta> Validar(IReadOnlyList<PtMatFila> filas, int vinculados, PtMatCruce cruce, bool delCliente, PtControl? control = null)
+    public static IReadOnlyList<PtMatAlerta> Validar(IReadOnlyList<PtMatFila> filas, PtMatCruce cruce, bool delCliente, PtControl? control = null)
     {
         var x = control ?? PtControl.Base;
         var r = new List<PtMatAlerta>();
@@ -38,7 +38,7 @@ public static class PtMatrizReglas
             var tipo = PtSujecion.Tipo(o.Tipo)!;
             if (string.IsNullOrWhiteSpace(o.TaxId) && !o.SinId) { A(true, "RN-PT-31", 'A', $"El vinculado {o.Vinculado} no tiene Tax ID" + (delCliente ? "" : ": escr\u00edbalo o declare que no tiene identificaci\u00f3n fiscal (Vinculados)")); }
             if (o.Monto <= 0) { A(true, "V1", 'C', "El monto debe ser mayor que cero"); }
-            if (!vistos.Add((o.VinculadoId?.ToString() ?? o.Vinculado.Trim().ToUpperInvariant(), o.Tipo))) { A(false, "V1", 'A', $"Repite vinculado y tipo {o.Tipo}"); }
+            if (!vistos.Add((Quien(o), o.Tipo))) { A(false, "V1", 'A', $"Repite vinculado y tipo {o.Tipo}"); }
             if (tipo.EsPrestamo)
             {
                 if (o.Principal is not > 0) { A(true, "R1125-05", 'D', "Pr\u00e9stamo sin principal (casilla 67)"); }
@@ -63,9 +63,12 @@ public static class PtMatrizReglas
         {
             r.Add(new PtMatAlerta(false, "V2", "Total egresos", $"Los egresos con vinculados de la matriz ({PtEncargosService.Pesos(egresos)}) difieren de los estados financieros ({PtEncargosService.Pesos(eeff)})"));
         }
-        if (cruce.VinculadosF1 is int nv && nv != vinculados) { r.Add(new PtMatAlerta(false, "V3", "F1 2.12", $"El F1 declara {nv} vinculado(s) y la matriz tiene {vinculados}")); }
+        // Solo los que tienen operaciones: al recargar la matriz puede quedar en el encargo un vinculado sin ninguna.
+        var vinculados = filas.Select(Quien).Distinct().Count();
+        if (cruce.VinculadosF1 is int nv && nv != vinculados) { r.Add(new PtMatAlerta(false, "V3", "F1 2.12", $"El F1 declara {nv} vinculado(s) con operaciones y la matriz tiene {vinculados}")); }
         if (cruce.OperacionesF1 is int no && no != filas.Count) { r.Add(new PtMatAlerta(false, "V3", "F1 2.12", $"El F1 declara {no} operaci\u00f3n(es) y la matriz tiene {filas.Count}")); }
         return r;
+        static string Quien(PtMatFila o) => o.VinculadoId?.ToString() ?? o.Vinculado.Trim().ToUpperInvariant();
     }
 
     /// <summary>Dato interno de la MAT: las cifras de las hojas 05 y 10 del archivo cargado, entren o no al formulario.</summary>

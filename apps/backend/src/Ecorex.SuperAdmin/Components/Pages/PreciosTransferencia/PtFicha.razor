@@ -133,6 +133,7 @@
                                             <td class="@(v.TaxId is null && v.SinIdMotivo is null ? "cell-bad" : null)"><input class="in" data-f="taxId" aria-label="Tax ID" value="@v.TaxId" placeholder="@(v.SinIdMotivo is null ? "Obligatorio" : "Sin ID fiscal")" maxlength="60" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "taxId", e))" /></td>
                                             <td><input class="in" data-f="ciudad" aria-label="Ciudad" value="@v.Ciudad" maxlength="120" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "ciudad", e))" /></td>
                                             <td class="ro">@if (v.EsJnc) { <span class="flag-jnc" title="Lista del DUR 1.2.2.5.1">JNC</span> }
+                                                @if (f.Operaciones.All(o => o.VinculadoId != v.Id)) { <span class="pill t-slate" data-sinops="@v.Id" title="@("No cuenta en los cruces de la matriz ni sale en el informe local")">Sin operaciones</span> }
                                                 @if (v.SinIdMotivo is not null) { <span class="pill t-slate" data-sinid="@v.Id" title="@v.SinIdMotivo">Sin ID fiscal: documento 43, n.&ordm; @v.SinIdNumero</span> }
                                                 else if (v.TaxId is null)
                                                 {

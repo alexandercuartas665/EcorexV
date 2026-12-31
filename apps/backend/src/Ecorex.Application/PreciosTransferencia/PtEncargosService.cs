@@ -216,7 +216,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             ActivadoPor = e.ActivadoPor,
             Limites = limites.Select(l => new PtLimiteDto(l.Anterior, l.Nueva, l.Motivo, l.UserNombre, l.Fecha)).ToList(),
             Avisos = Avisos(avisos, obligaciones, reglas, reloj.Hoy()),
-            Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, PtMatrizReglas.Cruce(formularios, hoja), delCliente: false, reglas.Control(e)),
+            Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), PtMatrizReglas.Cruce(formularios, hoja), delCliente: false, reglas.Control(e)),
             FaltaFirme = new[] { PtForm.F1, PtForm.MAT }.Where(k => !formularios.Any(x => x.Clave == k && x.Estado == PtFormEstado.Aceptado)).ToList(),
             Criterio = reglas.TopesDe(e).Criterio,
             OpcionPorAplicar = reglas.Aprobado ? PtRecalculo.OpcionPorAplicar(e, reglas) : [],

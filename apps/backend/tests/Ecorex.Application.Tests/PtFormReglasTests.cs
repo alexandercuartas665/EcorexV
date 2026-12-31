@@ -93,7 +93,7 @@ public sealed class PtFormReglasTests
         Assert.Equal(2, default(PtCriterio).Relacion118);
         Assert.Equal(2, default(PtCriterio).Frente(new PtCriterio { Cert118Siempre = true, Relacion118 = 1.5m }).Count());
 
-        IEnumerable<string> Mat(decimal tasa, decimal eeff, PtControl? x) => PtMatrizReglas.Validar([new(2, "42", null, "V", "T-1", 100, 1000, tasa, true, null, null) { Saldo = 900 }], 1, new(eeff, null, null), true, x).Select(a => a.Codigo);
+        IEnumerable<string> Mat(decimal tasa, decimal eeff, PtControl? x) => PtMatrizReglas.Validar([new(2, "42", null, "V", "T-1", 100, 1000, tasa, true, null, null) { Saldo = 900 }], new(eeff, null, null), true, x).Select(a => a.Codigo);
         Assert.Empty(Mat(100, 101, null));
         Assert.Equal(["RN-PT-51", "V2"], Mat(100.5m, 102, null));
         Assert.Empty(Mat(100.5m, 102, PtControl.Base with { TasaAlerta = 200, ToleranciaEeff = 5 }));

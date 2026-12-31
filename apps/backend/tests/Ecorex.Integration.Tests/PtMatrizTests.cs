@@ -108,6 +108,8 @@ public sealed partial class PtEncargosTests_Postgres
         var r = await e.Form(mario, s => s.LeerMatrizAsync(id, 0, archivo));
         Assert.Contains(r.Diferencias, d => d.StartsWith("Vinculado nuevo: Demo Nueva Inc.", StringComparison.Ordinal));
         Assert.Contains(r.Diferencias, d => d.StartsWith("El archivo no trae: 30", StringComparison.Ordinal));
+        var viejo = (await e.Ficha(id)).Vinculados.Single();
+        Assert.Contains($"El archivo ya no trae operaciones con {viejo.Nombre}", r.Diferencias);
         Assert.Contains(r.Alertas, a => a.Codigo == "RN-PT-31" && a.Celda == "A3");
         Assert.True((await e.Form(mario, s => s.ConfirmarMatrizAsync(id, 0, "matriz.xlsx", archivo))).Ok);
         Assert.Equal("30", (await e.Ficha(id)).Operaciones.Single().Tipo);
@@ -115,6 +117,20 @@ public sealed partial class PtEncargosTests_Postgres
         var ficha = await e.Ficha(id);
         Assert.Equal(("36", 500m * MM), ficha.Operaciones.Select(o => (o.Tipo, o.Monto)).Single());
         Assert.Equal(2, ficha.Vinculados.Count); // el que ya estaba no se borra
+        Assert.DoesNotContain(ficha.Operaciones, o => o.VinculadoId == viejo.Id);
+
+        // El vinculado sin operaciones no cuenta en V3 ni en lo que se compara con el F1.
+        await EnviarAsync(e, id, PtForm.F1, mario);
+        Assert.Equal("1", PtFormReglas.Texto((await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.F1)))!.Datos, "nVinc"));
+        Assert.DoesNotContain((await e.Ficha(id)).Alertas, a => a.Codigo == "V3");
+        Assert.True((await Firma(e, id, PtForm.F1, e.Diego, (s, v) => s.ObservarAsync(id, PtForm.F1, v, "nVinc", "Revise el n\u00famero"))).Ok);
+        Assert.True((await Firma(e, id, PtForm.F1, e.Diego, (s, v) => s.DevolverAsync(id, PtForm.F1, v, null))).Ok);
+        var vf = await VersionAsync(e, id, PtForm.F1);
+        Assert.True((await e.Form(mario, s => s.GuardarAsync(id, PtForm.F1, vf, "nVinc", JsonValue.Create("2")))).Ok);
+        vf = await VersionAsync(e, id, PtForm.F1);
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F1, vf, true))).Ok);
+        Assert.Contains((await e.Ficha(id)).Alertas, a => a.Codigo == "V3" && a.Texto == "El F1 declara 2 vinculado(s) con operaciones y la matriz tiene 1");
+        Assert.EndsWith("trae 1; el F1 reporta 2", (await e.Form(e.Diego, s => s.AbrirAsync(id, PtForm.F1)))!.Diferencias["nVinc"]);
         await using var ctx = _fixture.CreateContext(e.Tenant);
         Assert.Equal(1, await ctx.PtEncargoOperaciones.IgnoreQueryFilters().CountAsync(o => o.EncargoId == id && o.IsDeleted));
     }

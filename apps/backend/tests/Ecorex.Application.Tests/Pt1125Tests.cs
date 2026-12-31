@@ -33,7 +33,7 @@ public sealed class Pt1125Tests
     private static IReadOnlyList<Pt1125Registro> Registros(PtEncargo e, bool? cas87 = false) => Pt1125.Registros(e, cas87, Pt1125.PaisesBase);
 
     private static List<string> Incumplen(PtEncargo e, bool? cas87 = false)
-        => Pt1125.Chequear(e, Registros(e, cas87), PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), e.Vinculados.Count, new PtMatCruce(null, null, null), false), Pt1125.PaisesBase)
+        => Pt1125.Chequear(e, Registros(e, cas87), PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), new PtMatCruce(null, null, null), false), Pt1125.PaisesBase)
             .Where(c => c.Estado == PtChequeoEstado.Incumple).Select(c => c.Codigo).ToList();
 
     private static List<string> Archivo(byte[] xml, PtEncargo e, string? nombre = null)
@@ -92,7 +92,7 @@ public sealed class Pt1125Tests
         var rs = Pt1125.Registros(e, false, Pt1125.PaisesBase, opciones: sin);
         Assert.Equal("6.800", rs[1]["spos"]);
         Assert.DoesNotContain(Pt1125Archivo.Revisar(Pt1125.Xml(Cabeza, rs), Pt1125.Nombre(Cabeza), rs, 2025, false), c => c.Estado == PtChequeoEstado.Incumple);
-        string Regla13(IReadOnlyList<Pt1125Registro> x) => Pt1125.Chequear(e, x, PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), 2, new PtMatCruce(null, null, null), false), Pt1125.PaisesBase).Single(c => c.Codigo == "R1125-13").Detalle;
+        string Regla13(IReadOnlyList<Pt1125Registro> x) => Pt1125.Chequear(e, x, PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), new PtMatCruce(null, null, null), false), Pt1125.PaisesBase).Single(c => c.Codigo == "R1125-13").Detalle;
         Assert.Contains("con m\u00e9todo", Regla13(Registros(e)));
         Assert.Contains("sin m\u00e9todo", Regla13(rs));
     }

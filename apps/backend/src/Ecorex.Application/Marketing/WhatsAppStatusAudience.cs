@@ -48,6 +48,18 @@ public static class WhatsAppStatusAudience
         return result;
     }
 
+    /// <summary>
+    /// ADR-0276: numero de telefono ("+" y digitos) a partir del ownerJid de la instancia. Solo jids de telefono
+    /// (@s.whatsapp.net); un @lid no es un numero y devuelve null.
+    /// </summary>
+    public static string? NumeroDesdeOwnerJid(string? ownerJid)
+    {
+        var j = NormalizePersonJid(ownerJid);
+        if (j is null || !j.EndsWith("@s.whatsapp.net", StringComparison.Ordinal)) { return null; }
+        var digitos = j[..j.IndexOf('@')];
+        return digitos.Length is >= 8 and <= 15 ? "+" + digitos : null;
+    }
+
     /// <summary>Numero propio de la linea (ownerJid de la instancia Evolution) o null si no se pudo leer.</summary>
     public static async Task<string?> ResolveOwnerJidAsync(IWhatsAppConnectorService connector, Guid lineId, CancellationToken ct)
     {

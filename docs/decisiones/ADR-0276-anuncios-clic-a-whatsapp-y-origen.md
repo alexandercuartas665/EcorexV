@@ -52,3 +52,27 @@ Hechos de la Marketing API (documentacion click-to-whatsapp, v27.0, leida 2026-1
 - Solo las lineas por Evolution marcan origen por ahora (YCloud/Meta Cloud traen `referral` en su propio webhook;
   queda para cuando se usen con anuncios).
 - Activar y gastar sigue requiriendo aprobacion y topes (ADR-0265). Crear en pausa y Simular no gastan.
+
+## Adenda 2026-12-30 (v0.16.553 en prod): conteo en todas las lineas que lo permiten
+
+En produccion el conteo no funcionaba en ninguna linea: las de Evolution no tenian `PhoneNumber` (no aparecian para
+elegir) y las de YCloud/Cloud no leian el anuncio. Se completa, sin migracion:
+
+1. **YCloud y Meta Cloud** leen `referral` (`WhatsAppReferral.Leer`): Meta en `messages[].referral`
+   (guia "Welcome Message Sequences", seccion Webhook) y YCloud en `whatsappInboundMessage.referral` (ejemplo
+   "Inbound Text message triggered by click to WhatsApp Ads"). Campos en snake_case: `source_id`, `source_type`
+   ("ad" o "post"), `headline`, `body`, `source_url`, `ctwa_clid`. Solo `source_type=ad` marca origen; un dato raro
+   se ignora y el mensaje entra igual. Supuestos: las dos fuentes son ejemplos, no un esquema formal; se toma
+   `source_id` como id del anuncio (Meta lo rotula ADID; el ejemplo de YCloud dice "MEDIA-ID") y se confirma con el
+   primer mensaje real.
+2. **Evolution guarda su numero** desde el `ownerJid` de la instancia (`/instance/fetchInstances`, el mismo que ya
+   usan los estados): al "Actualizar estado" de la linea y al abrir Lineas o Promocionar
+   (`CompletarNumerosEvolutionAsync`), solo lineas conectadas sin numero; nunca se pisa uno guardado; un `@lid` no
+   es telefono y se ignora.
+3. **CuentaConversaciones** = `MetaAdsRules.LeeOrigenDeAnuncio`: Evolution, YCloud y Cloud. Gupshup sigue en false.
+4. **Efecto revisado del numero de Evolution**: el resto de usos de `PhoneNumber` son etiquetas (se vera el numero en
+   vez del nombre en algunos selectores) y busqueda de linea por telefono. El unico que cambia comportamiento son las
+   programaciones por WhatsApp: el telefono del encargado es el de su linea asignada, y un encargado con linea QR
+   asignada que antes fallaba con "no tiene numero" ahora recibe el recordatorio. Para no mandarlo desde esa misma
+   linea a si misma (el proveedor lo acepta y nunca llega), `WhatsAppChannelSender` elige otra linea conectada y, si
+   no hay, falla con un motivo claro.

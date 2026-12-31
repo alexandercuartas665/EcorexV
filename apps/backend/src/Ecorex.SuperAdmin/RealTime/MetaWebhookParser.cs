@@ -3,7 +3,8 @@ using System.Text.Json;
 namespace Ecorex.SuperAdmin.RealTime;
 
 /// <summary>Mensaje entrante crudo de un webhook de Meta Cloud, antes de resolver tenant/linea.</summary>
-public sealed record MetaParsedMessage(string PhoneNumberId, string Phone, string? Name, string ExternalId, string Body, DateTimeOffset? SentAt);
+public sealed record MetaParsedMessage(string PhoneNumberId, string Phone, string? Name, string ExternalId, string Body, DateTimeOffset? SentAt,
+    string? AdSourceId = null, string? AdTitle = null);
 
 /// <summary>
 /// Traduce el payload del webhook de WhatsApp Cloud de Meta a mensajes entrantes normalizados. A diferencia
@@ -69,7 +70,9 @@ public static class MetaWebhookParser
                     var body = ExtractText(m);
                     if (string.IsNullOrWhiteSpace(body)) { body = "(mensaje no soportado)"; }
 
-                    result.Add(new MetaParsedMessage(phoneNumberId!, phone, contactName, externalId, body!, sentAt));
+                    // ADR-0276: messages[].referral cuando el cliente viene de un anuncio "Clic a WhatsApp".
+                    var (adId, adTitle) = WhatsAppReferral.Leer(m);
+                    result.Add(new MetaParsedMessage(phoneNumberId!, phone, contactName, externalId, body!, sentAt, adId, adTitle));
                 }
             }
         }

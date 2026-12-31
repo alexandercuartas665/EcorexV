@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Ecorex.Domain.Entities;
+using Ecorex.Domain.Enums;
 
 namespace Ecorex.Application.Marketing;
 
@@ -511,6 +512,13 @@ public static class MetaAdsRules
         if (wa.Bienvenida is { Length: > MaxBienvenida }) { return $"El mensaje de bienvenida es muy largo (maximo {MaxBienvenida} letras)."; }
         return null;
     }
+
+    /// <summary>
+    /// ADR-0276: proveedores cuyo webhook de entrada dice de que anuncio viene el cliente (Evolution: externalAdReply;
+    /// YCloud y Meta Cloud: referral). Gupshup y el emulador aun no.
+    /// </summary>
+    public static bool LeeOrigenDeAnuncio(WhatsAppProvider proveedor)
+        => proveedor is WhatsAppProvider.Evolution or WhatsAppProvider.YCloud or WhatsAppProvider.Cloud;
 
     /// <summary>Solo los digitos de un telefono (Meta pide el numero con indicativo, sin + ni espacios).</summary>
     public static string SoloDigitos(string? numero) => new((numero ?? string.Empty).Where(char.IsDigit).ToArray());

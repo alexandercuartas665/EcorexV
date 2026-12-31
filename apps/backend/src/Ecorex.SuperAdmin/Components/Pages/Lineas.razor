@@ -789,8 +789,26 @@ else
         _canCreate = eff.Can(ModuleKey, PermissionAction.Create);
         _canEdit = eff.Can(ModuleKey, PermissionAction.Edit);
         _canDelete = eff.Can(ModuleKey, PermissionAction.Delete);
+        await CompletarNumerosAsync();
         await ReloadAsync();
         _loading = false;
+    }
+
+    /// <summary>ADR-0276: las lineas por QR conectadas guardan su numero (sin volver a escanear). Nunca rompe la pagina.</summary>
+    private async Task CompletarNumerosAsync()
+    {
+        try
+        {
+            if (await TenantIdAsync() is not Guid tg) { return; }
+            var actor = await ActorAsync();
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(tg, actor);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<IWhatsAppConnectorService>().CompletarNumerosEvolutionAsync();
+        }
+        catch (Exception)
+        {
+            // Dato extra: si Evolution no responde, la pagina carga igual y se intenta en la proxima visita.
+        }
     }
 
     // ===== MCP de WhatsApp por linea (ADR-0164) =====

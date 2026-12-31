@@ -9,7 +9,9 @@
 - **54**: en el informe local, la vinculacion 1 se lee "Subordinacion (matriz o filial)". Codigo del XML y pantallas, igual. Las secciones ya
   escritas no se desactualizan por este cambio de rotulo: conservan el texto viejo hasta que alguien las edite.
 - **Migracion** AddPtMetodoBajoTope (dos proveedores): columna anulable metodo_bajo_tope1125 en pt_parametros_anio.
-- **Pruebas**: 139 unitarias y 89 de integracion del modulo, sin fallos. Sin ver en pantalla.
+- **Pruebas**: 139 unitarias y 89 de integracion del modulo, sin fallos. En pantalla, la opcion del 53; sin ver, el texto del 54.
+- **Parametros**: en un ano en borrador, las opciones de analisis, cierre y correccion se veian habilitadas para quien no es de metodologia.
+  El servidor ya rechazaba el cambio; ahora salen bloqueadas. Compila; sin ver en pantalla.
 
 ## 2026-12-30 - ECOREX.transferencia.dev: cruce de la matriz con el formulario, puntos 50 a 52 (ADR-0269, rama claude/kind-jackson-ff1981)
 

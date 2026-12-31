@@ -11,7 +11,7 @@
   anterior, al aprobarla se recalculan los encargos del siguiente que la usan.
 - La ficha del encargo, la conclusion del pais por pais y el F6 dicen con cual UVT se calculo cuando no es la del ano gravable; la ficha lo dice siempre.
 - Migracion aditiva AddPtUvtConsolidado (dos proveedores): `pt_parametros_anio.cbc_uvt_anterior`, `pt_parametros_anio.uvt_anterior`, `pt_encargos.cbc_uvt_anterior`, anulables.
-- La de SQL Server esta generada, no ejecutada. Sin ver en pantalla todavia.
+- La de SQL Server esta generada, no ejecutada. Visto en pantalla (5312): la opcion en Parametros con su valor inicial y la UVT usada en la ficha.
 
 ## 2026-12-31 - ECOREX.transferencia.dev: cierre y publicacion, puntos 58 a 62 (ADR-0269, rama claude/kind-jackson-ff1981)
 
@@ -22,6 +22,7 @@
 - **62, por validar con la firma**: opcion nueva por ano en Parametros, "La firma puede cargar el acuse en nombre del cliente" (inicial: no). Con "si" lo cargan el gerente
   o el socio desde la ficha; queda en la bitacora y el portal lo marca "Cargado por la firma".
 - El soporte de la propiedad del grupo se ofrece al validar datos del informe maestro, no en el local. Los papeles de calidad siguen fuera de los dos.
+- Visto en pantalla: 58 y la opcion del 62 en su valor inicial. Sin ver: 59, 60, el texto del 61 (no hay encargo entregado con acuses pendientes) y el 62 con "si".
 - Migracion aditiva AddPtAcuseDeLaFirma (dos proveedores): `pt_parametros_anio.firma_carga_acuse` y `pt_acuses.de_la_firma`, anulables.
 
 ## 2026-12-30 - ECOREX.transferencia.dev: vinculados sin operaciones, punto 55 (ADR-0269, rama claude/kind-jackson-ff1981)

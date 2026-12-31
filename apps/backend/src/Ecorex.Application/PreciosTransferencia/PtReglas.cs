@@ -44,11 +44,14 @@ public static class PtZona
 public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IReadOnlySet<DateOnly> Festivos,
     int MesVencimiento, int DiaHabilInicial, int DiaHabilCbc, string FuenteUvt, string FuenteTopes)
 {
-    public static PtReglas De(PtParametroAnio p) => new(p.AnioGravable, p.Estado == PtParametroEstado.Aprobado,
+    /// <param name="uvtPrevia">UVT de los parametros del ano anterior, si existen.</param>
+    public static PtReglas De(PtParametroAnio p, decimal? uvtPrevia = null) => new(p.AnioGravable, p.Estado == PtParametroEstado.Aprobado,
         new PtTopes(p.Uvt, p.TopePatrimonio, p.TopeIngresos, p.TopeTipoOperacion, p.TopeJnc, p.TopeCbc,
             p.Jurisdicciones.Select(j => j.Nombre).ToHashSet(StringComparer.OrdinalIgnoreCase))
         {
             Criterio = PtCriterio.De(p),
+            Anio = p.AnioGravable,
+            UvtAnterior = uvtPrevia ?? p.UvtAnterior,
         },
         p.Festivos.Select(f => f.Fecha).ToHashSet(), p.MesVencimiento, p.DiaHabilInicial, p.DiaHabilCbc,
         p.Fuentes.FirstOrDefault(f => f.Bloque == PtBloque.Uvt)?.Fuente ?? string.Empty,
@@ -132,7 +135,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
             p.Festivos = festivos[p.Id].ToList();
             p.Jurisdicciones = jnc[p.Id].ToList();
         }
-        return anios.Select(De).ToList();
+        return anios.Select(p => De(p, anios.FirstOrDefault(x => x.AnioGravable == p.AnioGravable - 1)?.Uvt)).ToList();
     }
 
     public bool EsJnc(string? pais) => pais is not null && Topes.Jurisdicciones.Contains(pais);

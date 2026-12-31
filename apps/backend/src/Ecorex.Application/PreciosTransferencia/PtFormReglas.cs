@@ -13,6 +13,8 @@ public sealed record PtFormContexto(string Cliente, string Nit, string? Activida
     IReadOnlyList<string> TiposOperacion, int Vinculados, decimal Ingresos, decimal Patrimonio, decimal Consolidados, decimal Uvt, decimal TopeCbc)
 {
     public PtControl Control { get; init; } = PtControl.Base;
+    /// <summary>Ano de <see cref="Uvt"/> cuando no es la del ano gravable; null si lo es.</summary>
+    public int? AnioUvt { get; init; }
     private static readonly string[] Servicio = ["04", "05", "33", "34", "36"];
     private static readonly string[] Intangible = ["25", "26", "54", "55"];
 
@@ -297,7 +299,7 @@ public static partial class PtFormReglas
             case (PtForm.F6, "umbral"):
                 if (!PtEncargosService.TryPesos(Texto(d, "ingresosConsol"), out var v) || v == 0) { return "Falta el dato de ingresos consolidados"; }
                 return SuperaCbc(d, x) ? "Los ingresos consolidados superan el umbral: el grupo presenta informe pa\u00eds por pa\u00eds y la compa\u00f1\u00eda notifica (RN-PT-15)"
-                    : $"Los ingresos consolidados equivalen a {(x.Uvt > 0 ? v / x.Uvt : 0).ToString("N0", Co)} UVT: por debajo del umbral de {x.TopeCbc.ToString("N0", Co)} UVT, no hay informe pa\u00eds por pa\u00eds";
+                    : $"Los ingresos consolidados equivalen a {(x.Uvt > 0 ? v / x.Uvt : 0).ToString("N0", Co)} UVT{(x.AnioUvt is int a ? $" (con la UVT de {a})" : "")}: por debajo del umbral de {x.TopeCbc.ToString("N0", Co)} UVT, no hay informe pa\u00eds por pa\u00eds";
             case (PtForm.MAT, "hojas"):
                 var hojas = Marcadas(d, HojasLeidas);
                 return Texto(d, "matrizXls").Length == 0 || hojas.Count == 0 ? "Descargue la plantilla, dilig\u00e9nciela y c\u00e1rguela" : $"{hojas.Count} de {PtMatrizExcel.Hojas.Count} hojas le\u00eddas: {string.Join(", ", PtMatrizExcel.Hojas.Where(h => hojas.Contains(h.Codigo)).Select(h => $"{h.Codigo} {h.Nombre}"))}";

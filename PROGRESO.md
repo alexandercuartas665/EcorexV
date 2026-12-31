@@ -2,6 +2,28 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-31 - ECOREX.transferencia.dev: UVT del consolidado, punto 57 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **57, por validar con la firma**: opcion nueva por ano en Parametros, "Pais por pais: UVT para medir los ingresos consolidados": la del ano gravable
+  (inicial, lo de hoy) o la del ano de los ingresos, que es el anterior.
+- La UVT del ano anterior sale de los Parametros de ese ano. Si la empresa no los tiene, el ano muestra el campo "UVT de <ano>" y sin el no se puede elegir la segunda.
+- El encargo activado conserva su opcion hasta que el gerente o el socio aplique la nueva; el borrador la toma al aprobar el ano. Si se corrige la UVT del ano
+  anterior, al aprobarla se recalculan los encargos del siguiente que la usan.
+- La ficha del encargo, la conclusion del pais por pais y el F6 dicen con cual UVT se calculo cuando no es la del ano gravable; la ficha lo dice siempre.
+- Migracion aditiva AddPtUvtConsolidado (dos proveedores): `pt_parametros_anio.cbc_uvt_anterior`, `pt_parametros_anio.uvt_anterior`, `pt_encargos.cbc_uvt_anterior`, anulables.
+- La de SQL Server esta generada, no ejecutada. Sin ver en pantalla todavia.
+
+## 2026-12-31 - ECOREX.transferencia.dev: cierre y publicacion, puntos 58 a 62 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **58**: el cierre dice "Estado actual: <estado>. El encargo se cierra despues de entregado", que se lee bien con cualquier estado.
+- **59**: publicar pide confirmacion con la version, los archivos, el cliente y cuantas personas reciben el aviso. Los nombres salen de la misma lista con que se guardan.
+- **60**: el panel de emision se lee dentro de la misma accion y cambia a la vez que el aviso.
+- **61**: con la notificacion del pais por pais dentro del Formulario 120, el acuse de la DI ya la cubria. El cierre lo dice y no la pide aparte. Sin opcion por ano.
+- **62, por validar con la firma**: opcion nueva por ano en Parametros, "La firma puede cargar el acuse en nombre del cliente" (inicial: no). Con "si" lo cargan el gerente
+  o el socio desde la ficha; queda en la bitacora y el portal lo marca "Cargado por la firma".
+- El soporte de la propiedad del grupo se ofrece al validar datos del informe maestro, no en el local. Los papeles de calidad siguen fuera de los dos.
+- Migracion aditiva AddPtAcuseDeLaFirma (dos proveedores): `pt_parametros_anio.firma_carga_acuse` y `pt_acuses.de_la_firma`, anulables.
+
 ## 2026-12-30 - ECOREX.transferencia.dev: vinculados sin operaciones, punto 55 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **55**: al recargar la matriz puede quedar en el encargo un vinculado sin operaciones. Ya no cuenta en la alerta V3, en la comparacion con el F1,

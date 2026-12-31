@@ -20,7 +20,7 @@
         @foreach (var o in E.Acuses)
         {
             <div class="obl-row" data-obl="@o.Obligacion" data-lista="@(o.Lista ? "1" : "0")" style="flex-wrap:wrap"><span>@o.Nombre</span><span class="pill @(o.Lista ? "t-green" : "t-slate")">@o.Estado</span><span class="sp"></span>
-                @if (o.Ultimo is { } u) { <span class="src">@u.Texto, @PtFmt.Fecha(u.Presentada)@(u.Extemporanea ? ", fuera de plazo" : "")</span> <a class="btn btn-sm btn-ghost" href="@($"/pt-portal/archivo/{u.ArchivoId}")" target="_blank" rel="noopener">Ver</a> }
+                @if (o.Ultimo is { } u) { <span class="src">@u.Texto, @PtFmt.Fecha(u.Presentada)@(u.Extemporanea ? ", fuera de plazo" : "")</span>@if (u.DeLaFirma) { <span class="pill t-violet" data-firma="1">Cargado por la firma</span> } <a class="btn btn-sm btn-ghost" href="@($"/pt-portal/archivo/{u.ArchivoId}")" target="_blank" rel="noopener">Ver</a> }
                 @if (o.Formulario is null) { <span class="src">queda notificado con el Formulario 120</span> }
                 else if (E.CargaAcuses) { <button class="btn btn-sm @(o.Lista ? null : "btn-primary")" data-acuse="@o.Obligacion" @onclick="() => _o = o">@(o.Lista ? "Cargar una correcci\u00f3n" : "Cargar el acuse")</button> }</div>
         }

@@ -125,9 +125,15 @@ public sealed partial class PtEncargosTests_Postgres
 
         // Publicar: cuatro archivos con huella, y el encargo queda en solo lectura.
         Assert.False((await e.Form(paula, s => s.CargarAcuseAsync(id, PtObligacion.DI, new("1", "900123451", 2025, e.Hoy), "a.pdf", Pdf()))).Ok);
+        d = await Emision(e, id);
+        Assert.Equal("Estado actual: Emisi\u00f3n aprobada. El encargo se cierra despu\u00e9s de entregado", Assert.Single(d.FaltasCierre));
+        var previa = d.PorPublicar!;
+        Assert.Equal((3, 4), (previa.Personas, previa.Archivos.Count));
         await Bien(e, id, e.Gerente, (s, v) => s.PublicarAsync(id, v));
         d = await Emision(e, id);
+        Assert.Null(d.PorPublicar);
         var pub = Assert.Single(d.Publicaciones);
+        Assert.Equal(previa.Archivos, pub.Entregables.Select(a => a.Nombre)); // lo que se confirmo es lo que sale
         Assert.Equal([PtEntregableTipo.InformeWord, PtEntregableTipo.InformePdf, PtEntregableTipo.Matriz, PtEntregableTipo.Paquete1125], pub.Entregables.Select(a => a.Tipo));
         Assert.All(pub.Entregables, a => Assert.Equal(64, a.Sha256.Length));
         Assert.Equal(PtEncargoEstado.Entregado, (await e.Ficha(id)).Estado);
@@ -160,7 +166,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.False((await Acuse(paula, PtObligacion.DI, a, "acuse.exe")).Ok);
         Assert.False((await e.Form(paula, s => s.CargarAcuseAsync(id, PtObligacion.DI, a, "acuse.pdf", new MemoryStream([1, 2, 3, 4])))).Ok);
         Assert.False((await Acuse(paula, PtObligacion.CBC, a)).Ok);
-        Assert.Contains("Falta el acuse", Assert.Single((await Emision(e, id)).FaltasCierre));
+        Assert.Equal("Falta el acuse de DI, IL", Assert.Single((await Emision(e, id)).FaltasCierre));
         var ok = await Acuse(paula, PtObligacion.DI, a);
         Assert.True(ok.Ok, ok.Mensaje);
         Assert.NotEqual("Presentar", await PasoActualAsync(e, id, PtObligacion.DI));
@@ -185,7 +191,20 @@ public sealed partial class PtEncargosTests_Postgres
 
         // Extemporaneo y corregido.
         e.Hoy = new DateOnly(2026, 10, 1);
-        Assert.Contains("fuera de plazo", (await Acuse(paula, PtObligacion.IL, a with { Numero = "17291", Fecha = e.Hoy })).Mensaje);
+        // La firma lo carga en nombre del cliente solo si el ano lo permite, y solo gerente o socio.
+        var il = a with { Numero = "17291", Fecha = e.Hoy };
+        Assert.False((await Acuse(e.Gerente, PtObligacion.IL, il)).Ok);
+        Assert.False((await e.Como(e.Gerente, s => s.EmisionAsync(id)))!.CargaAcuses);
+        await using (var ctx = _fixture.CreateContext(e.Tenant)) { await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.FirmaCargaAcuse, (bool?)true)); }
+        Assert.True((await e.Como(e.Gerente, s => s.EmisionAsync(id)))!.CargaAcuses);
+        Assert.False((await e.Como(carla, s => s.EmisionAsync(id)))!.CargaAcuses);
+        Assert.False((await Acuse(carla, PtObligacion.IL, il)).Ok);
+        Assert.Equal("Acuse registrado. Se present\u00f3 fuera de plazo", (await Acuse(e.Gerente, PtObligacion.IL, il)).Mensaje);
+        Assert.NotEqual("Presentar", await PasoActualAsync(e, id, PtObligacion.IL));
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("de la firma, en nombre del cliente"));
+        var visto = Assert.Single((await e.Form(lina, s => s.PortalAsync())).Encargos).Acuses;
+        Assert.True(visto.Single(o => o.Obligacion == PtObligacion.IL).Ultimo!.DeLaFirma);
+        Assert.False(visto.Single(o => o.Obligacion == PtObligacion.DI).Ultimo!.DeLaFirma);
         Assert.True((await Acuse(paula, PtObligacion.DI, a with { Numero = "1201234568", Fecha = e.Hoy })).Ok);
         d = await Emision(e, id);
         Assert.Equal("Corregida", d.Obligaciones.Single(o => o.Obligacion == PtObligacion.DI).Estado);

@@ -125,6 +125,8 @@ public sealed class PtAcuse : TenantEntity
     public bool Extemporanea { get; set; }
     public Guid ArchivoId { get; set; }
     public PtArchivo? Archivo { get; set; }
+    /// <summary>Lo cargo la firma en nombre del cliente. Null: lo cargo el cliente.</summary>
+    public bool? DeLaFirma { get; set; }
     public Guid PorUserId { get; set; }
     public string Por { get; set; } = string.Empty;
     public DateTimeOffset Fecha { get; set; }

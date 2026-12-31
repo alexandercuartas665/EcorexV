@@ -45,6 +45,9 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.True(r.Ok, r.Mensaje);
         var m = await Maestro(e, id);
         Assert.Equal(["IM-1", "IM-2", "IM-3", "IM-4", "IM-5"], m.Secciones.Select(s => s.Nodo.Codigo));
+        // El soporte de la propiedad se ofrece al validar datos del maestro y no en el informe local.
+        Assert.Contains(m.Soportes, x => x.Nombre.EndsWith("certificado.pdf", StringComparison.Ordinal));
+        Assert.DoesNotContain((await Documento(e, id)).Soportes, x => x.Nombre.EndsWith("certificado.pdf", StringComparison.Ordinal));
         // La matriz sale de C-AM; el pais distinto que dio el cliente en el F6 se avisa y queda por validar, no pegado al nombre.
         g = await Grupo(e, id);
         Assert.True(g.PaisDistinto);
@@ -65,6 +68,21 @@ public sealed partial class PtEncargosTests_Postgres
         foreach (var (campo, valor) in new[] { ("cbcEntidad", "Demo Global Inc."), ("cbcPais", "Bahamas"), ("cbcTaxId", "BS-1") }) { await Bien(e, id, e.Diego, (s, v) => s.GuardarGrupoAsync(id, v, campo, valor)); }
         Assert.Empty((await Grupo(e, id)).FaltasCbc);
         Assert.Contains("solo notifica", (await Con(e, id, e.Diego, (s, v) => s.AgregarJurisdiccionAsync(id, v, "Colombia"))).Mensaje);
+
+        // El cierre no pide un acuse para la notificacion que va dentro del Formulario 120: la cubre el de la DI.
+        await using (var ctx = _fixture.CreateContext(e.Tenant))
+        {
+            ctx.PtPublicaciones.Add(new PtPublicacion { TenantId = e.Tenant, EncargoId = id, Numero = 1, HuellaJson = "{}", AprobadaPor = "Sofia", AprobadaEn = DateTimeOffset.UnixEpoch, PublicadaPor = "Gerente", PublicadaEn = DateTimeOffset.UnixEpoch });
+            await ctx.SaveChangesAsync();
+            await ctx.PtEncargos.Where(x => x.Id == id).ExecuteUpdateAsync(x => x.SetProperty(p => p.Estado, PtEncargoEstado.Entregado));
+        }
+        var cierre = (await Emision(e, id)).FaltasCierre;
+        Assert.Equal(["Falta el acuse de DI, IL, IM", "Con el de la DI queda notificado el pa\u00eds por pa\u00eds"], cierre.Take(2));
+        var paula = await ClienteAsync(e, id, "Paula", PtAccesoRol.Colaborador, PtForm.F1);
+        r = await AcuseAsync(e, id, paula, PtObligacion.DI);
+        Assert.True(r.Ok, r.Mensaje);
+        Assert.True((await Emision(e, id)).Obligaciones.Single(o => o.Obligacion == PtObligacion.CBC).Lista);
+        Assert.Equal("Falta el acuse de IL, IM", (await Emision(e, id)).FaltasCierre[0]);
 
         var otra = await EscenarioAsync("PTL Maestro B");
         Assert.Null(await otra.Como(otra.Gerente, s => s.GrupoAsync(id)));

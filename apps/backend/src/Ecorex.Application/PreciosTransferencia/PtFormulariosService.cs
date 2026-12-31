@@ -143,8 +143,12 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
 
     private async Task<PtFormContexto> ConReglasAsync(PtFormContexto x, int ag, CancellationToken ct)
     {
-        var r = await db.PtParametrosAnio.AsNoTracking().Where(p => p.AnioGravable == ag).Select(p => new { p.Uvt, p.TopeCbc }).FirstOrDefaultAsync(ct);
-        return r is null ? x : x with { Uvt = r.Uvt, TopeCbc = r.TopeCbc };
+        var r = await db.PtParametrosAnio.AsNoTracking().Where(p => p.AnioGravable == ag).Select(p => new { p.Uvt, p.TopeCbc, p.UvtAnterior }).FirstOrDefaultAsync(ct);
+        if (r is null) { return x; }
+        // En los formularios la UVT solo mide los ingresos consolidados del F6.
+        var previa = !x.Control.Criterio.CbcUvtAnterior ? null
+            : await db.PtParametrosAnio.AsNoTracking().Where(p => p.AnioGravable == ag - 1).Select(p => (decimal?)p.Uvt).FirstOrDefaultAsync(ct) ?? r.UvtAnterior;
+        return x with { Uvt = previa ?? r.Uvt, TopeCbc = r.TopeCbc, AnioUvt = previa is null ? null : ag - 1 };
     }
 
     private PtFormItemDto Item(PtEncargo e, PtFormVivo f, Quien q, PtReglas? r)

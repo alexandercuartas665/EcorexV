@@ -18,7 +18,7 @@ public sealed record PtPublicacionDto(int Numero, string? Motivo, string Aprobad
 /// <param name="Formulario">Que soporte se espera. Null: va dentro del Formulario 120, sin acuse aparte.</param>
 /// <param name="Estado">Texto con los pasos intermedios: Documentada, Entregada al cliente.</param>
 public sealed record PtObligacionAcuseDto(PtObligacion Obligacion, string Nombre, string? Formulario, string? Codigo, bool Lista, string Estado, PtAcuseDto? Ultimo);
-public sealed record PtAcuseDto(string Texto, DateOnly Presentada, bool Extemporanea, int Version, string Soporte, Guid ArchivoId, string Por);
+public sealed record PtAcuseDto(string Texto, DateOnly Presentada, bool Extemporanea, int Version, string Soporte, Guid ArchivoId, string Por, bool DeLaFirma);
 
 /// <param name="Faltas">Lo que impide aprobar o publicar.</param>
 /// <param name="FaltasRevision">Lo que impide emitir otra ronda de calidad.</param>
@@ -27,7 +27,16 @@ public sealed record PtAcuseDto(string Texto, DateOnly Presentada, bool Extempor
 public sealed record PtEmisionDto(PtColor Semaforo, string Conteo, IReadOnlyList<PtHallazgoDto> Hallazgos, IReadOnlyList<PtRondaDto> Rondas, bool ExigeRevision, IReadOnlyList<string> FaltasRevision,
     IReadOnlyList<string> Faltas, bool Aprobada, IReadOnlyList<string> Vencio, IReadOnlyList<PtCompuertaEvento> Decisiones, string? NoFirma, string? NoRevisa, int Siguiente, string? MotivoVersion,
     IReadOnlyList<PtPublicacionDto> Publicaciones, IReadOnlyList<PtObligacionAcuseDto> Obligaciones, IReadOnlyList<string> FaltasCierre, DateTimeOffset? CerradoEn, string? CerradoPor, DateOnly? SeArchiva,
-    DateOnly? SeConserva, IReadOnlyList<(Guid Id, string Nombre)> Soportes, bool HuboConsulta);
+    DateOnly? SeConserva, IReadOnlyList<(Guid Id, string Nombre)> Soportes, bool HuboConsulta)
+{
+    /// <summary>Lo que saldria al publicar ahora; null si la emision no esta aprobada y vigente.</summary>
+    public PtPorPublicarDto? PorPublicar { get; init; }
+    /// <summary>Quien mira puede cargar el acuse en nombre del cliente: opcion del ano, gerente o socio, y ya entregado.</summary>
+    public bool CargaAcuses { get; init; }
+}
+
+/// <param name="Personas">Cuantas personas del portal reciben el aviso.</param>
+public sealed record PtPorPublicarDto(string Cliente, int Personas, IReadOnlyList<string> Archivos);
 
 public sealed record PtHallazgoNuevo(int? Capa, PtSeveridad? Severidad, PtHallazgoTipo? Tipo, Guid? ArchivoId, string? Ubicacion, string? Dice, string? Evidencia, string? Efecto, string? Correccion);
 public sealed record PtRepetidoDto(PtHallazgoTipo Tipo, IReadOnlyList<string> Encargos);
@@ -173,9 +182,16 @@ public sealed partial class PtEncargosService
     private static List<string> FaltasCierre(Emi x, PtOpcionesEmision op, IReadOnlyList<PtAcuse> acuses)
     {
         var r = new List<string>();
-        if (x.E.Estado != PtEncargoEstado.Entregado) { return [$"El encargo est\u00e1 {PtEncargoTextos.Estado(x.E.Estado).ToLower(Co)}: se cierra despu\u00e9s de entregado"]; }
+        if (x.E.Estado != PtEncargoEstado.Entregado) { return [$"{PtEncargoTextos.Actual(x.E.Estado)}. El encargo se cierra despu\u00e9s de entregado"]; }
         if (x.Publicaciones.Count == 0) { r.Add("No tiene entregables publicados en el sistema"); }
-        if (x.Obligaciones.Where(o => !PtEncargoTextos.Lista(o.Estado)).Select(o => PtObligaciones.Corto(o.Obligacion)).ToList() is { Count: > 0 } sin) { r.Add($"Falta el acuse de {string.Join(", ", sin)}"); }
+        // La notificacion del pais por pais que va dentro del Formulario 120 no lleva acuse propio: la cubre el de la declaracion.
+        var faltan = x.Obligaciones.Where(o => !PtEncargoTextos.Lista(o.Estado)).ToList();
+        var conDi = faltan.Any(o => o.Obligacion == PtObligacion.DI) && faltan.Any(o => o is { Obligacion: PtObligacion.CBC, Presenta: false });
+        if (faltan.Where(o => !conDi || o.Obligacion != PtObligacion.CBC).Select(o => PtObligaciones.Corto(o.Obligacion)).ToList() is { Count: > 0 } sin)
+        {
+            r.Add($"Falta el acuse de {string.Join(", ", sin)}");
+            if (conDi) { r.Add("Con el de la DI queda notificado el pa\u00eds por pa\u00eds"); }
+        }
         else if (op.CierreUltima && x.Publicaciones.Count > 0)
         {
             var viejos = acuses.GroupBy(a => a.Obligacion).Where(g => g.MaxBy(a => a.Orden)!.VersionPublicada < x.Publicaciones[^1].Numero).Select(g => PtObligaciones.Corto(g.Key)).ToList();
@@ -238,7 +254,28 @@ public sealed partial class PtEncargosService
             await NoFirmaAsync(e, x.Secciones, yo, ct), await NoRevisaAsync(e, x.Secciones, yo, ct), x.Siguiente, e.MotivoVersion,
             x.Publicaciones.Reverse().Select(PublicacionDto).ToList(), Acuses(x.Obligaciones, acuses, x.Publicaciones.Count > 0, e.EmisionHuellaJson is not null, e.Derivado == PtDerivado.Requerimiento),
             FaltasCierre(x, op, acuses), e.CerradoEn, e.CerradoPor,
-            e.CerradoEn is DateTimeOffset c ? PtZona.Local(c).AddDays(op.DiasArchivo) : null, e.CerradoEn is DateTimeOffset k ? PtZona.Local(k).AddYears(op.Anios) : null, soportes, x.Consultas.Count > 0);
+            e.CerradoEn is DateTimeOffset c ? PtZona.Local(c).AddDays(op.DiasArchivo) : null, e.CerradoEn is DateTimeOffset k ? PtZona.Local(k).AddYears(op.Anios) : null, soportes, x.Consultas.Count > 0)
+        {
+            CargaAcuses = op.FirmaCarga && Puede(yo, Gestion) && e.Estado == PtEncargoEstado.Entregado && x.Publicaciones.Count > 0,
+            PorPublicar = terminado || e.EmisionHuellaJson is null || x.Vencio.Count > 0 ? null
+                : new PtPorPublicarDto(x.D.X.Cliente, (await DestinatariosAsync(e.ClienteId, ct)).Count, PorPublicar(x).Select(a => a.Nombre).ToList()),
+        };
+    }
+
+    private async Task<List<PtAcceso>> DestinatariosAsync(Guid clienteId, CancellationToken ct)
+        => (await PtAvisosCliente.PersonasAsync(db, clienteId, reloj.Hoy(), ct)).Where(p => p.Rol != PtAccesoRol.Externo).ToList();
+
+    /// <summary>Los archivos de la version que sigue, en orden: los mismos nombres que se guardan al publicar.</summary>
+    private static List<(PtEntregableTipo Tipo, string Nombre)> PorPublicar(Emi x)
+    {
+        var sufijo = $"{NombreArchivo(x.D.X.Cliente)}_{x.E.AnioGravable}_v{x.Siguiente}";
+        var r = new List<(PtEntregableTipo, string)>();
+        if (x.D.Aplica) { r.Add((PtEntregableTipo.InformeWord, $"Informe_local_{sufijo}.docx")); r.Add((PtEntregableTipo.InformePdf, $"Informe_local_{sufijo}.pdf")); }
+        if (x.D.DelMaestro().Aplica) { r.Add((PtEntregableTipo.MaestroWord, $"Informe_maestro_{sufijo}.docx")); r.Add((PtEntregableTipo.MaestroPdf, $"Informe_maestro_{sufijo}.pdf")); }
+        if (x.Presenta) { r.Add((PtEntregableTipo.PaisPorPais, $"Pais_por_pais_{sufijo}.xlsx")); }
+        r.Add((PtEntregableTipo.Matriz, $"Matriz_y_rango_{sufijo}.xlsx"));
+        if (x.LlevaPaquete && x.Paquete is { } p) { r.Add((PtEntregableTipo.Paquete1125, p.NombreXml)); }
+        return r;
     }
 
     internal static PtPublicacionDto PublicacionDto(PtPublicacion p) => new(p.Numero, p.Motivo, p.AprobadaPor, p.PublicadaPor, p.PublicadaEn, p.ReemplazadaEn is not null,
@@ -251,7 +288,7 @@ public sealed partial class PtEncargosService
         var u = acuses.Where(a => a.Obligacion == o.Obligacion).MaxBy(a => a.Orden);
         return new PtObligacionAcuseDto(o.Obligacion, o is { Obligacion: PtObligacion.CBC, Presenta: false } ? "Notificaci\u00f3n del pa\u00eds por pa\u00eds" : PtObligaciones.Nombre(o.Obligacion), f?.Nombre, f?.Codigo, PtEncargoTextos.Lista(o.Estado),
             o.Estado != PtObligacionEstado.Pendiente ? o.Estado.ToString() : publicada ? "Entregada al cliente" : aprobada ? "Documentada" : "Pendiente",
-            u is null ? null : new PtAcuseDto(u.Numero is null ? respuesta ? "Constancia de la respuesta" : "Constancia de correo" : $"{u.Formulario} n.\u00ba {u.Numero}", u.Presentada, u.Extemporanea, u.VersionPublicada, $"RI-{u.Archivo!.Numero:00} v{u.Archivo.VersionArchivo} {u.Archivo.Nombre}", u.ArchivoId, u.Por));
+            u is null ? null : new PtAcuseDto(u.Numero is null ? respuesta ? "Constancia de la respuesta" : "Constancia de correo" : $"{u.Formulario} n.\u00ba {u.Numero}", u.Presentada, u.Extemporanea, u.VersionPublicada, $"RI-{u.Archivo!.Numero:00} v{u.Archivo.VersionArchivo} {u.Archivo.Nombre}", u.ArchivoId, u.Por, u.DeLaFirma ?? false));
     }).ToList();
 
     public async Task<IReadOnlyList<PtRepetidoDto>> RepetidosAsync(CancellationToken ct = default)
@@ -564,31 +601,32 @@ public sealed partial class PtEncargosService
 
         var e0 = x.E;
         var (numero, ahora) = (x.Siguiente, reloj.Ahora());
-        var sufijo = $"{NombreArchivo(x.D.X.Cliente)}_{e0.AnioGravable}_v{numero}";
+        var nombres = PorPublicar(x).ToDictionary(a => a.Tipo, a => a.Nombre);
         var salida = new List<(PtEntregableTipo Tipo, string Nombre, string Mime, byte[] Bytes)>();
         foreach (var d in new[] { x.D, x.D.DelMaestro() }.Where(d => d.Aplica))
         {
             var ss = Secciones(d, x.Secciones).Select(s => (s.Nodo.Titulo, s.Texto)).ToList();
-            var (titulo, archivo) = (Titulo(d), d.Maestro ? "Informe_maestro" : "Informe_local");
+            var titulo = Titulo(d);
+            var (word, enPdf) = d.Maestro ? (PtEntregableTipo.MaestroWord, PtEntregableTipo.MaestroPdf) : (PtEntregableTipo.InformeWord, PtEntregableTipo.InformePdf);
             var sub = $"{x.D.X.Cliente} \u00b7 NIT {PtEncargoTextos.NitConDv(x.D.X.Nit)} \u00b7 A\u00f1o gravable {e0.AnioGravable} \u00b7 Versi\u00f3n {numero}";
-            salida.Add((d.Maestro ? PtEntregableTipo.MaestroWord : PtEntregableTipo.InformeWord, $"{archivo}_{sufijo}.docx", PtDocumentoWord.Tipo, PtDocumentoWord.Crear(titulo, sub, ss.Select(s => (s.Titulo, "", s.Texto)), null)));
+            salida.Add((word, nombres[word], PtDocumentoWord.Tipo, PtDocumentoWord.Crear(titulo, sub, ss.Select(s => (s.Titulo, "", s.Texto)), null)));
             byte[] impreso;
             try { impreso = await pdf.RenderHtmlToPdfAsync(PtEmisionReglas.Html(titulo, sub, ss), ct); }
             catch (Exception ex) when (ex is not OperationCanceledException) { return PtResult.Mal($"No se pudo generar el PDF del {d.Nombre}: nada se public\u00f3. Intente de nuevo y, si se repite, av\u00edsele al administrador"); }
-            salida.Add((d.Maestro ? PtEntregableTipo.MaestroPdf : PtEntregableTipo.InformePdf, $"{archivo}_{sufijo}.pdf", "application/pdf", impreso));
+            salida.Add((enPdf, nombres[enPdf], "application/pdf", impreso));
         }
         if (x.Presenta)
         {
             var (js, es) = await CbcAsync(id, ct);
-            salida.Add((PtEntregableTipo.PaisPorPais, $"Pais_por_pais_{sufijo}.xlsx", TipoExcel, PtCbc.Excel(x.D.X.Cliente, PtEncargoTextos.NitConDv(x.D.X.Nit), e0, js, es)));
+            salida.Add((PtEntregableTipo.PaisPorPais, nombres[PtEntregableTipo.PaisPorPais], TipoExcel, PtCbc.Excel(x.D.X.Cliente, PtEncargoTextos.NitConDv(x.D.X.Nit), e0, js, es)));
         }
-        salida.Add((PtEntregableTipo.Matriz, $"Matriz_y_rango_{sufijo}.xlsx", TipoExcel, PtEmisionReglas.MatrizYRango(e0, x.D.F.Analisis)));
+        salida.Add((PtEntregableTipo.Matriz, nombres[PtEntregableTipo.Matriz], TipoExcel, PtEmisionReglas.MatrizYRango(e0, x.D.F.Analisis)));
         if (x.LlevaPaquete)
         {
             if (x.Paquete?.StoredFileId is not Guid xml || await archivos.OpenReadAsync(xml, ct) is not { } f) { return PtResult.Mal("El archivo del paquete 1125 no est\u00e1 disponible: gen\u00e9relo de nuevo"); }
             using var ms = new MemoryStream();
             await using (f.Content) { await f.Content.CopyToAsync(ms, ct); }
-            salida.Add((PtEntregableTipo.Paquete1125, x.Paquete.NombreXml, "application/xml", ms.ToArray()));
+            salida.Add((PtEntregableTipo.Paquete1125, nombres[PtEntregableTipo.Paquete1125], "application/xml", ms.ToArray()));
         }
 
         var guardados = new List<Guid>();
@@ -614,7 +652,7 @@ public sealed partial class PtEncargosService
                 guardados.Add(f.Id);
                 pub.Entregables.Add(new PtEntregable { TenantId = e0.TenantId, Tipo = s.Tipo, Nombre = s.Nombre, Bytes = s.Bytes.Length, Sha256 = Convert.ToHexStringLower(SHA256.HashData(s.Bytes)), StoredFileId = f.Id });
             }
-            var personas = (await PtAvisosCliente.PersonasAsync(db, e0.ClienteId, reloj.Hoy(), ct)).Where(p => p.Rol != PtAccesoRol.Externo).ToList();
+            var personas = await DestinatariosAsync(e0.ClienteId, ct);
             var r = await MoverAsync(id, version, yo, e =>
             {
                 foreach (var a in db.PtPublicaciones.Where(p => p.EncargoId == id && p.ReemplazadaEn == null).ToList()) { a.ReemplazadaEn = ahora; }
@@ -635,7 +673,7 @@ public sealed partial class PtEncargosService
         var yo = await YoAsync(ct);
         if (!Puede(yo, [PtRol.Gerente])) { return PtResult.Mal($"Una versi\u00f3n nueva la abre el gerente. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}"); }
         if (await EmiAsync(id, ct) is not { } x) { return PtResult.Mal("Encargo no encontrado."); }
-        if (x.E.Estado != PtEncargoEstado.Entregado) { return PtResult.Mal($"El encargo est\u00e1 {PtEncargoTextos.Estado(x.E.Estado).ToLower(Co)}: solo se corrige lo entregado y sin cerrar"); }
+        if (x.E.Estado != PtEncargoEstado.Entregado) { return PtResult.Mal($"{PtEncargoTextos.Actual(x.E.Estado)}. Solo se corrige lo entregado y sin cerrar"); }
         if (x.Publicaciones.Count == 0) { return PtResult.Mal("No tiene entregables publicados en el sistema"); }
         if (Clip(motivo, 500) is not string m) { return PtResult.Mal("Escriba el motivo de la versi\u00f3n nueva"); }
         if (await CongeladoAsync(db, id, ct) is { } req)

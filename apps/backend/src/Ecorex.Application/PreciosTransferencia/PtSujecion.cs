@@ -31,6 +31,7 @@ public readonly record struct PtCriterio(bool SoloTopeJnc, bool NoReflejadasObli
     public const string NombreCert118 = "Certificaci\u00f3n del art. 118-1";
     public const string NombreRelacion118 = "Relaci\u00f3n deuda a patrimonio del art. 118-1";
     public const string NombreCbc = "Integrante de un grupo que no llega al umbral del pa\u00eds por pa\u00eds";
+    public const string NombreUvtCbc = "Pa\u00eds por pa\u00eds: UVT para medir los ingresos consolidados";
     public const decimal Relacion118Base = 2;
 
     private readonly decimal _relacion; // cero equivale a la base: asi dos criterios iguales lo son tambien al compararlos
@@ -39,21 +40,24 @@ public readonly record struct PtCriterio(bool SoloTopeJnc, bool NoReflejadasObli
     public bool Cert118Siempre { get; init; }
     /// <summary>El integrante de un grupo que no llega al umbral tampoco notifica. Inicial: notifica igual.</summary>
     public bool CbcSoloSobreTope { get; init; }
+    /// <summary>Los ingresos consolidados se miden con la UVT del ano en que se obtuvieron. Inicial: con la del ano gravable.</summary>
+    public bool CbcUvtAnterior { get; init; }
     public decimal Relacion118 { get => _relacion == 0 ? Relacion118Base : _relacion; init => _relacion = value == Relacion118Base ? 0 : value; }
 
-    public static PtCriterio De(PtParametroAnio p) => De(p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118, p.CbcSoloSobreTope);
+    public static PtCriterio De(PtParametroAnio p) => De(p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118, p.CbcSoloSobreTope, p.CbcUvtAnterior);
     /// <summary>Las opciones con que se activo el encargo.</summary>
-    public static PtCriterio De(PtEncargo e) => De(e.JncSoloTopeJnc, e.NoReflejadasJncObligan, e.Cert118Siempre, e.Relacion118, e.CbcSoloSobreTope);
+    public static PtCriterio De(PtEncargo e) => De(e.JncSoloTopeJnc, e.NoReflejadasJncObligan, e.Cert118Siempre, e.Relacion118, e.CbcSoloSobreTope, e.CbcUvtAnterior);
 
-    private static PtCriterio De(bool? soloJnc, bool? noReflejadas, bool? cert, decimal? relacion, bool? cbc)
-        => new(soloJnc ?? false, noReflejadas ?? false) { Cert118Siempre = cert ?? false, Relacion118 = relacion ?? Relacion118Base, CbcSoloSobreTope = cbc ?? false };
+    private static PtCriterio De(bool? soloJnc, bool? noReflejadas, bool? cert, decimal? relacion, bool? cbc, bool? uvtAnterior)
+        => new(soloJnc ?? false, noReflejadas ?? false) { Cert118Siempre = cert ?? false, Relacion118 = relacion ?? Relacion118Base, CbcSoloSobreTope = cbc ?? false, CbcUvtAnterior = uvtAnterior ?? false };
 
-    public void Fijar(PtEncargo e) => (e.JncSoloTopeJnc, e.NoReflejadasJncObligan, e.Cert118Siempre, e.Relacion118, e.CbcSoloSobreTope) = (SoloTopeJnc, NoReflejadasObligan, Cert118Siempre, Relacion118, CbcSoloSobreTope);
+    public void Fijar(PtEncargo e) => (e.JncSoloTopeJnc, e.NoReflejadasJncObligan, e.Cert118Siempre, e.Relacion118, e.CbcSoloSobreTope, e.CbcUvtAnterior) = (SoloTopeJnc, NoReflejadasObligan, Cert118Siempre, Relacion118, CbcSoloSobreTope, CbcUvtAnterior);
 
     public static string TextoTope(bool soloJnc) => soloJnc ? "solo el tope JNC" : "los dos topes";
     public static string TextoNoReflejadas(bool obligan) => obligan ? "obligan por s\u00ed solos a declarar" : "no obligan a declarar";
     public static string TextoCert118(bool siempre) => siempre ? "siempre que haya pr\u00e9stamos con vinculados" : "solo si se supera la relaci\u00f3n";
     public static string TextoCbc(bool soloSobreTope) => soloSobreTope ? "no notifica" : "notifica igual";
+    public static string TextoUvtCbc(bool anterior) => anterior ? "la del a\u00f1o de los ingresos" : "la del a\u00f1o gravable";
     public static string TextoRelacion(decimal r) => $"{PtCatalogo.Numero(r)} a 1";
 
     /// <summary>En que se diferencia esta opcion de otra, en palabras.</summary>
@@ -64,6 +68,7 @@ public readonly record struct PtCriterio(bool SoloTopeJnc, bool NoReflejadasObli
         if (Cert118Siempre != otra.Cert118Siempre) { yield return $"{NombreCert118}: {TextoCert118(Cert118Siempre)} -> {TextoCert118(otra.Cert118Siempre)}"; }
         if (Relacion118 != otra.Relacion118) { yield return $"{NombreRelacion118}: {TextoRelacion(Relacion118)} -> {TextoRelacion(otra.Relacion118)}"; }
         if (CbcSoloSobreTope != otra.CbcSoloSobreTope) { yield return $"{NombreCbc}: {TextoCbc(CbcSoloSobreTope)} -> {TextoCbc(otra.CbcSoloSobreTope)}"; }
+        if (CbcUvtAnterior != otra.CbcUvtAnterior) { yield return $"{NombreUvtCbc}: {TextoUvtCbc(CbcUvtAnterior)} -> {TextoUvtCbc(otra.CbcUvtAnterior)}"; }
     }
 }
 
@@ -81,6 +86,13 @@ public sealed record PtTopes(decimal Uvt, decimal Patrimonio, decimal Ingresos, 
     IReadOnlySet<string> Jurisdicciones)
 {
     public PtCriterio Criterio { get; init; }
+    public int Anio { get; init; }
+    /// <summary>UVT del ano anterior: la de sus parametros o, si no existen, la que se escribio en este ano.</summary>
+    public decimal? UvtAnterior { get; init; }
+    private bool ConAnterior => Criterio.CbcUvtAnterior && UvtAnterior is > 0;
+    /// <summary>UVT con que se miden los ingresos consolidados del grupo, que son los del ano anterior.</summary>
+    public decimal UvtCbc => ConAnterior ? UvtAnterior!.Value : Uvt;
+    public int AnioUvtCbc => ConAnterior ? Anio - 1 : Anio;
 }
 
 /// <summary>
@@ -234,7 +246,7 @@ public static class PtSujecion
 
         // RN-PT-15: todo integrante de grupo notifica, salvo la opcion del ano; presenta quien tiene el papel y supera el umbral.
         // Sin la cifra no se concluye que el grupo este por debajo.
-        var consUvt = c.IngresosConsolidados / p.Uvt;
+        var consUvt = c.IngresosConsolidados / p.UvtCbc;
         var sinDato = c.IngresosConsolidados <= 0;
         var notifica = c.GrupoMultinacional && (sinDato || consUvt >= p.Cbc || !p.Criterio.CbcSoloSobreTope);
         var presenta = c.GrupoMultinacional && c.RolCbc != PtRolCbc.Notifica && consUvt >= p.Cbc;
@@ -245,7 +257,7 @@ public static class PtSujecion
                 : c.RolCbc == PtRolCbc.Notifica ? "Integrante de grupo: notifica qui\u00e9n presenta el informe"
                 : sinDato ? "Faltan los ingresos consolidados del grupo: sin ese dato no se sabe si presenta el informe o solo notifica"
                 : "El grupo no llega al umbral: no hay informe, solo notifica",
-            c.GrupoMultinacional ? $"ingresos consolidados {(sinDato ? "sin dato" : N(consUvt) + " UVT")} frente a {N(p.Cbc)}{(sinDato ? " UVT" : "")}" : "sin grupo multinacional",
+            c.GrupoMultinacional ? $"ingresos consolidados {(sinDato ? "sin dato" : N(consUvt) + " UVT" + (p.AnioUvtCbc == p.Anio ? "" : $" (con la UVT de {p.AnioUvtCbc}, {PtCatalogo.Numero(p.UvtCbc)})"))} frente a {N(p.Cbc)}{(sinDato ? " UVT" : "")}" : "sin grupo multinacional",
             "Res. 227 de 2025 art. 1.6.4.5");
 
         // Los tipos 61 a 63 se muestran aparte: se declaran, no se documentan y no cuentan para ningun tope.

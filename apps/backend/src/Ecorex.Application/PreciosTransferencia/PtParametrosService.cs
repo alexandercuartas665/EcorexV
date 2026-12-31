@@ -39,6 +39,8 @@ public interface IPtParametrosService
     Task<PtResult> AprobarAsync(int ag, long version, CancellationToken ct = default);
     /// <summary>Opciones donde la norma admite dos lecturas: tope de quien declara solo por JNC, tipos 61 a 63 con JNC y certificacion del art. 118-1.</summary>
     Task<PtResult> GuardarCriterioAsync(int ag, long version, PtCriterio criterio, CancellationToken ct = default);
+    /// <summary>UVT del ano anterior, cuando ese ano no tiene parametros en la empresa.</summary>
+    Task<PtResult> GuardarUvtAnteriorAsync(int ag, long version, string? valor, CancellationToken ct = default);
     /// <summary>Un archivo solo se mueve entre encargos del mismo cliente, y no entre los de la misma matriz controlante.</summary>
     Task<PtResult> GuardarMoverAsync(int ag, long version, bool soloMismoCliente, CancellationToken ct = default);
     /// <summary>Tipos de archivo que el cliente puede cargar. Ejecutables y scripts, nunca.</summary>
@@ -127,10 +129,10 @@ public sealed class PtParametrosService : IPtParametrosService
         var anios = await CompletosAsync(_db.PtParametrosAnio.OrderBy(p => p.AnioGravable), ct);
         var cambios = (await _db.PtParametroCambios.AsNoTracking().ToListAsync(ct)).ToLookup(c => c.ParametroAnioId);
         var reaperturas = (await _db.PtParametroReaperturas.AsNoTracking().ToListAsync(ct)).ToLookup(r => r.ParametroAnioId);
-        return anios.Select(p => ToDto(p, cambios[p.Id], reaperturas[p.Id].Where(r => r.Estado != PtReaperturaEstado.Cerrada).MaxBy(r => r.PedidaEn))).ToList();
+        return anios.Select(p => ToDto(p, cambios[p.Id], reaperturas[p.Id].Where(r => r.Estado != PtReaperturaEstado.Cerrada).MaxBy(r => r.PedidaEn), anios.FirstOrDefault(x => x.AnioGravable == p.AnioGravable - 1)?.Uvt)).ToList();
     }
 
-    private static PtAnioDto ToDto(PtParametroAnio p, IEnumerable<PtParametroCambio> cambios, PtParametroReapertura? reap)
+    private static PtAnioDto ToDto(PtParametroAnio p, IEnumerable<PtParametroCambio> cambios, PtParametroReapertura? reap, decimal? uvtPrevia)
     {
         var log = cambios.OrderByDescending(c => c.CreatedAt).ThenByDescending(c => c.Id).ToList();
         var fuentes = p.Fuentes.ToDictionary(f => f.Bloque);
@@ -155,6 +157,8 @@ public sealed class PtParametrosService : IPtParametrosService
             PtCalendario.VencimientoCbc(p.AnioGravable, p.DiaHabilCbc, festivos))
         {
             Criterio = PtCriterio.De(p),
+            UvtAnterior = uvtPrevia ?? p.UvtAnterior,
+            UvtAnteriorDeSuAnio = uvtPrevia is not null,
             MoverSoloMismoCliente = p.MoverSoloMismoCliente ?? false,
             TiposArchivo = p.TiposArchivo ?? PtTiposArchivo.Base,
             Total1125PorPais = p.Total1125PorPais ?? false,
@@ -190,7 +194,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, CbcSoloSobreTope = u.CbcSoloSobreTope, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, MetodoBajoTope1125 = u.MetodoBajoTope1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, DevolverExigeCambio = u.DevolverExigeCambio, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, CbcSoloSobreTope = u.CbcSoloSobreTope, CbcUvtAnterior = u.CbcUvtAnterior, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, MetodoBajoTope1125 = u.MetodoBajoTope1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, DevolverExigeCambio = u.DevolverExigeCambio, FirmaCargaAcuse = u.FirmaCargaAcuse, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -288,14 +292,36 @@ public sealed class PtParametrosService : IPtParametrosService
             return Cambio.Con($"Recordatorios: {v.Replace(",", ", ")} d\u00edas antes del vencimiento (RN-PT-24)");
         }, ct);
 
-    public Task<PtResult> GuardarCriterioAsync(int ag, long version, PtCriterio criterio, CancellationToken ct = default)
-        => EditarAsync(ag, version, p =>
+    public async Task<PtResult> GuardarCriterioAsync(int ag, long version, PtCriterio criterio, CancellationToken ct = default)
+    {
+        var previa = await UvtPreviaAsync(ag, ct);
+        return await EditarAsync(ag, version, p =>
         {
             var cambios = PtCriterio.De(p).Frente(criterio).ToList();
             if (cambios.Count == 0) { return Cambio.Nada; }
-            (p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118, p.CbcSoloSobreTope) = (criterio.SoloTopeJnc, criterio.NoReflejadasObligan, criterio.Cert118Siempre, criterio.Relacion118, criterio.CbcSoloSobreTope);
+            if (criterio.CbcUvtAnterior && (previa ?? p.UvtAnterior) is null) { return Cambio.Mal($"Falta la UVT de {ag - 1}: escr\u00edbala antes de elegir esa opci\u00f3n"); }
+            (p.JncSoloTopeJnc, p.NoReflejadasJncObligan, p.Cert118Siempre, p.Relacion118, p.CbcSoloSobreTope, p.CbcUvtAnterior) = (criterio.SoloTopeJnc, criterio.NoReflejadasObligan, criterio.Cert118Siempre, criterio.Relacion118, criterio.CbcSoloSobreTope, criterio.CbcUvtAnterior);
             return Cambio.Con(string.Join("; ", cambios));
         }, ct);
+    }
+
+    public async Task<PtResult> GuardarUvtAnteriorAsync(int ag, long version, string? valor, CancellationToken ct = default)
+    {
+        var previa = await UvtPreviaAsync(ag, ct);
+        return await EditarAsync(ag, version, p =>
+        {
+            if (previa is not null) { return Cambio.Mal($"La UVT de {ag - 1} sale de los par\u00e1metros de ese a\u00f1o: corr\u00edjala all\u00ed"); }
+            // Sin borrarla: un encargo activado puede estar usandola.
+            if (!PtCatalogo.TryCifra(valor, out var n) || n < 1 || n > 1_000_000 || decimal.Round(n, 2) != n) { return Cambio.Mal($"Valor inv\u00e1lido para la UVT de {ag - 1}: debe ser un n\u00famero mayor que cero"); }
+            if (p.UvtAnterior == n) { return Cambio.Nada; }
+            var antes = p.UvtAnterior is decimal a ? PtCatalogo.Numero(a) : "sin dato";
+            p.UvtAnterior = n;
+            return Cambio.Con($"UVT de {ag - 1}: {antes} -> {PtCatalogo.Numero(n)}");
+        }, ct);
+    }
+
+    private Task<decimal?> UvtPreviaAsync(int ag, CancellationToken ct)
+        => _db.PtParametrosAnio.AsNoTracking().Where(x => x.AnioGravable == ag - 1).Select(x => (decimal?)x.Uvt).FirstOrDefaultAsync(ct);
 
     public Task<PtResult> GuardarMoverAsync(int ag, long version, bool soloMismoCliente, CancellationToken ct = default)
         => EditarAsync(ag, version, p =>
@@ -376,7 +402,8 @@ public sealed class PtParametrosService : IPtParametrosService
             if (antes.Anios != opciones.Anios) { cambios.Add($"A\u00f1os de conservaci\u00f3n del expediente: {antes.Anios} -> {opciones.Anios}"); }
             if (antes.CierreUltima != opciones.CierreUltima) { cambios.Add($"Cerrar exige los acuses de la \u00faltima versi\u00f3n: {(antes.CierreUltima ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
             if (antes.DevolverExigeCambio != opciones.DevolverExigeCambio) { cambios.Add($"Aprobar una emisi\u00f3n devuelta exige un cambio o una ronda nueva: {(antes.DevolverExigeCambio ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
-            (p.DiasParaArchivar, p.AniosConservacion, p.CierreExigeUltima, p.DevolverExigeCambio) = (opciones.DiasArchivo, opciones.Anios, opciones.CierreUltima, opciones.DevolverExigeCambio);
+            if (antes.FirmaCarga != opciones.FirmaCarga) { cambios.Add($"La firma puede cargar el acuse en nombre del cliente: {(antes.FirmaCarga ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
+            (p.DiasParaArchivar, p.AniosConservacion, p.CierreExigeUltima, p.DevolverExigeCambio, p.FirmaCargaAcuse) = (opciones.DiasArchivo, opciones.Anios, opciones.CierreUltima, opciones.DevolverExigeCambio, opciones.FirmaCarga);
             return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 
@@ -548,7 +575,7 @@ public sealed class PtParametrosService : IPtParametrosService
     /// <summary>Que cambia en cada encargo del ano con los parametros actuales. Lo ya entregado se lista, pero no se mueve.</summary>
     private async Task<List<PtImpactoItemDto>> ImpactoAsync(int ag, CancellationToken ct)
     {
-        var reglas = PtReglas.De((await CompletosAsync(_db.PtParametrosAnio.Where(x => x.AnioGravable == ag), ct)).Single());
+        var reglas = PtReglas.De((await CompletosAsync(_db.PtParametrosAnio.Where(x => x.AnioGravable == ag), ct)).Single(), await UvtPreviaAsync(ag, ct));
         var encargos = await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(e => e.AnioGravable == ag).OrderBy(e => e.Codigo), ct);
         var clientes = encargos.Select(e => e.ClienteId).Distinct().ToList();
         var nombres = await _db.PtClientes.AsNoTracking().Where(c => clientes.Contains(c.Id)).Select(c => new { c.Id, c.Tercero!.Nombre }).ToDictionaryAsync(c => c.Id, c => c.Nombre, ct);
@@ -567,7 +594,7 @@ public sealed class PtParametrosService : IPtParametrosService
     /// <summary>Al aprobar el ano, los encargos abiertos toman las cifras nuevas en el mismo guardado.</summary>
     private async Task RecalcularEncargosAsync(PtParametroAnio p, PtYoDto yo, CancellationToken ct)
     {
-        var reglas = PtReglas.De(p);
+        var reglas = PtReglas.De(p, await UvtPreviaAsync(p.AnioGravable, ct));
         var ahora = _reloj.Ahora();
         var abiertos = (await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(x => x.AnioGravable == p.AnioGravable), ct)).Where(e => !Terminado(e)).ToList();
         foreach (var e in abiertos)
@@ -582,6 +609,17 @@ public sealed class PtParametrosService : IPtParametrosService
             if (Vence(e) is not DateOnly v || antes == v || e.Estado == PtEncargoEstado.Borrador) { continue; }
             if (e.LimiteInsumos >= v) { PtRecalculo.Anotar(_db, e, yo, ahora, $"La fecha l\u00edmite de insumos ({e.LimiteInsumos:dd/MM/yyyy}) ya no es anterior al vencimiento: c\u00e1mbiela"); }
             if (e.GerenteId is Guid g) { _db.Notifications.Add(PtTareas.Aviso(e, g, $"{e.Codigo}: el vencimiento pasa al {v:dd/MM/yyyy}", $"Se aprobaron par\u00e1metros nuevos del AG {p.AnioGravable}. Las programaciones y las tareas ya tienen la fecha nueva.")); }
+        }
+        // Los del ano siguiente que miden el pais por pais con la UVT de este. Si ese ano esta en borrador, se recalculan al aprobarlo.
+        if ((await CompletosAsync(_db.PtParametrosAnio.Where(x => x.AnioGravable == p.AnioGravable + 1 && x.Estado == PtParametroEstado.Aprobado), ct)).FirstOrDefault() is { } siguiente)
+        {
+            var suyas = PtReglas.De(siguiente, p.Uvt);
+            var otros = (await PtRecalculo.CargarAsync(_db, _db.PtEncargos.Where(x => x.AnioGravable == siguiente.AnioGravable), ct)).Where(e => !Terminado(e) && suyas.TopesDe(e).Criterio.CbcUvtAnterior).ToList();
+            foreach (var e in otros)
+            {
+                foreach (var t in PtRecalculo.Aplicar(_db, e, e.Cliente!.Nit, suyas, ahora)) { PtRecalculo.Anotar(_db, e, yo, ahora, $"Par\u00e1metros del AG {p.AnioGravable} aprobados. {t}"); }
+            }
+            abiertos.AddRange(otros);
         }
         await PtTareas.SeguirVencimientosAsync(_db, abiertos, ct);
 

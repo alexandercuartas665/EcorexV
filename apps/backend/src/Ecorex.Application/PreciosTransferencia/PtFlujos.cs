@@ -116,7 +116,7 @@ public sealed class PtFlujos(IApplicationDbContext db, IWorkflowEngine motor) : 
                 else if (paso.BpmnElementId == Presentar)
                 {
                     if (!PtEncargoTextos.Lista(t.Estado)) { break; }
-                    r = await motor.CompleteStepAsync(t.Instancia, paso.Id, actor, null, "Acuse cargado por el cliente en su portal", null, ct);
+                    r = await motor.CompleteStepAsync(t.Instancia, paso.Id, actor, null, "Acuse cargado", null, ct);
                 }
                 else if (emitida && paso.BpmnElementId is not (Insumos or CArr)) { r = await motor.CompleteStepAsync(t.Instancia, paso.Id, actor, null, "Terminado: la emisi\u00f3n (C-EMI) est\u00e1 aprobada", null, ct); }
                 else { break; }

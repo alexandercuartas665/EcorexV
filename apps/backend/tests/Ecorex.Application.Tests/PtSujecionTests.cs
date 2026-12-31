@@ -144,6 +144,24 @@ public sealed class PtSujecionTests
         Assert.True(r.PaisPorPais.Aplica);
     }
 
+    /// <summary>3,9 billones son 78,3 millones de UVT de 2025 y 82,9 millones de UVT de 2024: el umbral de 81 millones queda en medio.</summary>
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void B04_LaUvtQueMideElConsolidado_EsOpcionDelAno(bool anterior, bool presenta)
+    {
+        var topes = Ag2025 with { Anio = 2025, UvtAnterior = 47_065, Criterio = new PtCriterio { CbcUvtAnterior = anterior } };
+        var r = PtSujecion.Calcular(new PtCifras(12000 * MM, 9000 * MM, true, PtRolCbc.MatrizResidente, 3_900_000 * MM, [new("30", "Suiza", 5000 * MM)]), topes);
+        Assert.Equal(presenta, r.PresentaPaisPorPais);
+        Assert.Equal(anterior, r.PaisPorPais.Cifra.Contains("(con la UVT de 2024, 47.065)"));
+        Assert.Equal((anterior ? 2024 : 2025, anterior ? 47_065m : 49_799m), (topes.AnioUvtCbc, topes.UvtCbc));
+        Assert.Equal(49_799m, (topes with { UvtAnterior = null }).UvtCbc); // sin el dato, la del ano
+        Assert.Equal(r.Declaracion.Cifra, Calc(12000, 9000, [new("30", "Suiza", 5000 * MM)], grupo: true).Declaracion.Cifra); // lo demas sigue con la del ano
+        var e = new PtEncargo();
+        topes.Criterio.Fijar(e);
+        Assert.Equal(anterior, PtCriterio.De(e).CbcUvtAnterior);
+    }
+
     /// <summary>Sin la cifra no se concluye nada; por debajo del umbral, notificar o no es opcion del ano.</summary>
     [Fact]
     public void B04_BajoElUmbral_NotificaSegunLaOpcion_YSinDatoNoDiceCero()

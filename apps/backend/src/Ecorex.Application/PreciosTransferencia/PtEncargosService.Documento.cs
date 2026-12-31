@@ -253,7 +253,7 @@ public sealed partial class PtEncargosService
         var soportes = await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == id && a.MovidoAArchivoId == null).Select(a => new { a.Id, a.Numero, a.VersionArchivo, a.Nombre }).ToListAsync(ct);
         return new PtDocumentoDto(vale ? PtDocumentoEstado.Candidato : ss.All(s => s.Lista) ? PtDocumentoEstado.ListoParaVerificar : PtDocumentoEstado.EnConstruccion,
             d.Biblioteca, e.Estado != PtEncargoEstado.Borrador, total == 0 ? 0 : (int)Math.Round(100m * ss.Where(s => s.Lista).Sum(s => s.Nodo.Peso) / total, MidpointRounding.AwayFromZero), ss, faltas,
-            soportes.Where(a => d.X.Archivos.Contains($"RI-{a.Numero:00} {a.Nombre}")).GroupBy(a => a.Numero).Select(g => g.MaxBy(a => a.VersionArchivo)!).OrderBy(a => a.Numero).Select(a => (a.Id, $"RI-{a.Numero:00} {a.Nombre}")).ToList(),
+            soportes.Where(a => d.X.Archivos.Contains($"RI-{a.Numero:00} {a.Nombre}") || (maestro && a.Id == e.MatrizSoporteId)).GroupBy(a => a.Numero).Select(g => g.MaxBy(a => a.VersionArchivo)!).OrderBy(a => a.Numero).Select(a => (a.Id, $"RI-{a.Numero:00} {a.Nombre}")).ToList(),
             vale ? por : null, vale ? en : null, d.Opciones.ApruebaQuienEscribe);
     }
 

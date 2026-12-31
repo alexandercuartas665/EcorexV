@@ -117,7 +117,7 @@
                                     <div class="src-box">El gerente marca lo contratado; lo que la ley exige no se puede desmarcar. Cualquier diferencia queda como alerta y en la bit&aacute;cora.</div></div>
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("sheet")<h5>Sujeci&oacute;n por tipo de operaci&oacute;n (tope @PtFmt.Num(f.Reglas.Topes.TipoOperacion) UVT; parte JNC @PtFmt.Num(f.Reglas.Topes.Jnc) UVT)</h5></div>
                                     <PtTipos Tipos="f.Tipos" />
-                                    <div class="src-box" id="f-criterio">@PtCriterio.NombreTope: <b>@PtCriterio.TextoTope(f.Criterio.SoloTopeJnc)</b> &middot; @PtCriterio.NombreNoReflejadas: <b>@PtCriterio.TextoNoReflejadas(f.Criterio.NoReflejadasObligan)</b> &middot; @PtCriterio.NombreCert118: <b>@PtCriterio.TextoCert118(f.Criterio.Cert118Siempre) (@PtCriterio.TextoRelacion(f.Criterio.Relacion118))</b> &middot; @PtCriterio.NombreCbc: <b>@PtCriterio.TextoCbc(f.Criterio.CbcSoloSobreTope)</b></div>
+                                    <div class="src-box" id="f-criterio">@PtCriterio.NombreTope: <b>@PtCriterio.TextoTope(f.Criterio.SoloTopeJnc)</b> &middot; @PtCriterio.NombreNoReflejadas: <b>@PtCriterio.TextoNoReflejadas(f.Criterio.NoReflejadasObligan)</b> &middot; @PtCriterio.NombreCert118: <b>@PtCriterio.TextoCert118(f.Criterio.Cert118Siempre) (@PtCriterio.TextoRelacion(f.Criterio.Relacion118))</b> &middot; @PtCriterio.NombreCbc: <b>@PtCriterio.TextoCbc(f.Criterio.CbcSoloSobreTope)</b> &middot; @PtCriterio.NombreUvtCbc: <b>@PtCriterio.TextoUvtCbc(f.Criterio.CbcUvtAnterior)</b></div>
                                     @if (f.Tipos.Any(t => PtSujecion.Tipo(t.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada) || f.Operaciones.Any(o => o.Deducible == false)) { <div class="src-box" id="rg-13">Los tipos 61 a 63 y los egresos no deducibles (casilla 66 = NO) se declaran en la DI y no se documentan; el informe local solo los menciona (RN-PT-13).</div> }</div>
                                 break;
                             case "vinculados":
@@ -205,7 +205,7 @@
                                     <div class="fx" @key="_rev">
                                         <div class="fld w2"><label for="cbc-grupo">&iquest;Grupo multinacional?</label><label class="switch"><input type="checkbox" id="cbc-grupo" checked="@f.GrupoMultinacional" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, "grupo", e.Value is true ? "true" : "false")))" /><span></span></label></div>
                                         <div class="fld w4"><label for="cbc-rol">Rol de la entidad en el grupo</label><select class="in" id="cbc-rol" value="@f.RolCbc" disabled="@(!Cifras || !f.GrupoMultinacional)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, "rolCbc", (string?)e.Value)))">@foreach (var r in Enum.GetValues<PtRolCbc>()) { <option value="@r">@PtEncargoTextos.RolCbc(r)</option> }</select></div>
-                                        @Cifra("consolidados", $"Ingresos consolidados del grupo en {f.AnioGravable - 1} (COP)", f.IngresosConsolidados, false)
+                                        @Cifra("consolidados", $"Ingresos consolidados del grupo en {f.AnioGravable - 1} (COP)", f.IngresosConsolidados, false, AyudaCbc(f))
                                         @if (!f.Obligaciones.Any(o => o is { Obligacion: PtObligacion.IM, Aplica: true })) { <div class="fld w3"><label for="cif-matriz">Matriz controlante</label><input class="in" id="cif-matriz" value="@f.Matriz" maxlength="200" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, "matriz", (string?)e.Value)))" /></div> }
                                     </div>
                                     <div class="note blue" id="cbc-motivo" style="margin-top:12px">@MttoSvg.I("calc")<div>@cbc.Motivo<div class="src-box">@cbc.Cifra &middot; Regla @cbc.Regla &middot; @cbc.Fuente</div></div></div></div>
@@ -461,6 +461,12 @@
 
     private static string Rol(PtRol r) { var t = PtParametrosService.RolTexto(r); return char.ToUpperInvariant(t[0]) + t[1..]; }
 
-    private RenderFragment Cifra(string campo, string etiqueta, decimal valor, bool conUvt) =>
-        @<div class="fld w3" @key="@($"{campo}-{_rev}")"><label for="cif-@campo">@etiqueta</label><input class="in num" id="cif-@campo" inputmode="numeric" value="@PtFmt.Campo(valor)" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, campo, (string?)e.Value)))" />@if (conUvt) { <span class="help">@PtFmt.Num(_f!.Reglas.EnUvt(valor)) UVT</span> }</div>;
+    private RenderFragment Cifra(string campo, string etiqueta, decimal valor, bool conUvt, string? ayuda = null) =>
+        @<div class="fld w3" @key="@($"{campo}-{_rev}")"><label for="cif-@campo">@etiqueta</label><input class="in num" id="cif-@campo" inputmode="numeric" value="@PtFmt.Campo(valor)" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, campo, (string?)e.Value)))" />@if (conUvt) { <span class="help">@PtFmt.Num(_f!.Reglas.EnUvt(valor)) UVT</span> }@if (ayuda is not null) { <span class="help" id="cif-@campo-uvt">@ayuda</span> }</div>;
+
+    private static string AyudaCbc(PtEncargoFichaDto f)
+    {
+        var t = f.Reglas.Topes with { Criterio = f.Criterio };
+        return $"{(f.IngresosConsolidados > 0 ? $"{PtFmt.Num(f.IngresosConsolidados / t.UvtCbc)} UVT, calculados" : "Se miden")} con la UVT de {t.AnioUvtCbc} ({PtFmt.Uvt(t.UvtCbc)})";
+    }
 }

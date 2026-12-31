@@ -124,6 +124,8 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public decimal? Relacion118 { get; set; }
     /// <summary>Opcion del pais por pais con que se activo; null equivale a la opcion inicial.</summary>
     public bool? CbcSoloSobreTope { get; set; }
+    /// <summary>UVT con que se miden los ingresos consolidados; null equivale a la opcion inicial.</summary>
+    public bool? CbcUvtAnterior { get; set; }
 
     /// <summary>Casilla 87 del formato 1125: reestructuracion empresarial en el ano. Null: sin responder.</summary>
     public bool? Reestructuracion { get; set; }

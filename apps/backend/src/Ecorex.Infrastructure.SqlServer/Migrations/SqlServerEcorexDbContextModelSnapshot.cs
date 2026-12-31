@@ -20000,6 +20000,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("created_by");
 
+                    b.Property<bool?>("DeLaFirma")
+                        .HasColumnType("bit")
+                        .HasColumnName("de_la_firma");
+
                     b.Property<Guid>("EncargoId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("encargo_id");
@@ -21618,6 +21622,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)")
                         .HasColumnName("cbc_tax_id");
+
+                    b.Property<bool?>("CbcUvtAnterior")
+                        .HasColumnType("bit")
+                        .HasColumnName("cbc_uvt_anterior");
 
                     b.Property<DateTimeOffset?>("CerradoEn")
                         .HasColumnType("datetimeoffset")
@@ -23434,6 +23442,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("bit")
                         .HasColumnName("cbc_solo_sobre_tope");
 
+                    b.Property<bool?>("CbcUvtAnterior")
+                        .HasColumnType("bit")
+                        .HasColumnName("cbc_uvt_anterior");
+
                     b.Property<bool?>("Cert118Siempre")
                         .HasColumnType("bit")
                         .HasColumnName("cert118_siempre");
@@ -23492,6 +23504,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)")
                         .HasColumnName("estado");
+
+                    b.Property<bool?>("FirmaCargaAcuse")
+                        .HasColumnType("bit")
+                        .HasColumnName("firma_carga_acuse");
 
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("int")
@@ -23627,6 +23643,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("uvt");
+
+                    b.Property<decimal?>("UvtAnterior")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("uvt_anterior");
 
                     b.Property<decimal>("UvtSancion")
                         .HasPrecision(18, 2)

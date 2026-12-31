@@ -102,6 +102,10 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? Cert118Siempre { get; set; }
     /// <summary>El integrante de un grupo que no llega al umbral del pais por pais tampoco notifica. Null: no, notifica igual.</summary>
     public bool? CbcSoloSobreTope { get; set; }
+    /// <summary>Los ingresos consolidados se miden con la UVT del ano en que se obtuvieron, el anterior. Null: con la del ano gravable.</summary>
+    public bool? CbcUvtAnterior { get; set; }
+    /// <summary>UVT del ano anterior. Solo se escribe aqui si ese ano no tiene parametros propios.</summary>
+    public decimal? UvtAnterior { get; set; }
     /// <summary>Relacion entre deuda con vinculados y patrimonio liquido del art. 118-1. Null: 2.</summary>
     public decimal? Relacion118 { get; set; }
     /// <summary>Un archivo solo se mueve entre encargos del mismo cliente. Null: tambien entre los de la misma matriz controlante.</summary>
@@ -130,6 +134,8 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? CierreExigeUltima { get; set; }
     /// <summary>Despues de devolver la emision, el socio solo aprueba si algo cambio o hay una ronda nueva de calidad. Null: no lo exige.</summary>
     public bool? DevolverExigeCambio { get; set; }
+    /// <summary>El gerente y el socio pueden cargar el acuse en nombre del cliente. Null: no, solo el cliente.</summary>
+    public bool? FirmaCargaAcuse { get; set; }
     /// <summary>Anos que hay para corregir lo presentado, desde su vencimiento. Null: 3.</summary>
     public int? AniosCorreccion { get; set; }
     /// <summary>Meses para responder un requerimiento, desde su notificacion. Null: 3.</summary>

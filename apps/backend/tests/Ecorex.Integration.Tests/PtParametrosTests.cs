@@ -185,6 +185,9 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         Assert.True((await e.Met(2026, (s, v) => s.GuardarMoverAsync(2026, v, true))).Ok);
         Assert.True((await e.Met(2026, (s, v) => s.GuardarOpcionesAnalisisAsync(2026, v, new(MetodoBajoTope: false)))).Ok);
         Assert.Contains((await e.Anio(2026)).Cambios, c => c.Texto == "Operaciones bajo el tope con m\u00e9todo e indicador en el XML 1125: s\u00ed -> no");
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, criterio = criterio with { CbcUvtAnterior = true }))).Ok); // la UVT sale de 2025
+        Assert.Contains((await e.Anio(2026)).Cambios, c => c.Texto == "Pa\u00eds por pa\u00eds: UVT para medir los ingresos consolidados: la del a\u00f1o gravable -> la del a\u00f1o de los ingresos");
+        Assert.Contains("de ese a\u00f1o", (await e.Met(2026, (s, v) => s.GuardarUvtAnteriorAsync(2026, v, "1"))).Mensaje);
         Assert.Contains("quite exe, ps1", (await e.Met(2026, (s, v) => s.GuardarTiposArchivoAsync(2026, v, "pdf, .exe; ps1"))).Mensaje);
         Assert.True((await e.Met(2026, (s, v) => s.GuardarTiposArchivoAsync(2026, v, "PDF, .xlsx; jpeg jpg"))).Ok);
         Assert.False((await e.Met(2026, (s, v) => s.GuardarCifraAsync(2026, v, "diasRutIfe", "2"))).Ok); // la norma pide al menos 3
@@ -202,6 +205,23 @@ public sealed class PtParametrosTests_Postgres : IClassFixture<PostgresTenantIso
         Assert.All(a.Festivos, f => Assert.Equal(2028, f.Year));
         Assert.Equal((await e.Anio(2026)).Tarifas, a.Tarifas);
         Assert.False((await e.Soc(2027, (s, v) => s.AprobarAsync(2027, v))).Ok);
+    }
+
+    [Fact]
+    public async Task UvtDelConsolidado_SinElAnoAnterior_PideElDato()
+    {
+        var e = await EscenarioAsync("PT Uvt anterior");
+        var si = new PtCriterio { CbcUvtAnterior = true };
+        await using (var ctx = _fixture.CreateContext(e.Tenant)) { await ctx.PtParametrosAnio.Where(p => p.AnioGravable == 2025).ExecuteUpdateAsync(x => x.SetProperty(p => p.AnioGravable, 2020)); }
+        Assert.Null((await e.Anio(2026)).UvtAnterior);
+        Assert.Contains("Falta la UVT de 2025", (await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, si))).Mensaje);
+        Assert.False((await e.Met(2026, (s, v) => s.GuardarUvtAnteriorAsync(2026, v, "0"))).Ok);
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarUvtAnteriorAsync(2026, v, "49.799"))).Ok);
+        Assert.False((await e.Met(2026, (s, v) => s.GuardarUvtAnteriorAsync(2026, v, ""))).Ok);
+        Assert.True((await e.Met(2026, (s, v) => s.GuardarCriterioAsync(2026, v, si))).Ok);
+        var a = await e.Anio(2026);
+        Assert.Equal((49_799m, false, true), (a.UvtAnterior, a.UvtAnteriorDeSuAnio, a.Criterio.CbcUvtAnterior));
+        Assert.Contains(a.Cambios, c => c.Texto == "UVT de 2025: sin dato -> 49.799");
     }
 
     [Fact]

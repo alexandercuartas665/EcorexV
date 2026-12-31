@@ -14,7 +14,7 @@
                     <button class="btn btn-sm" id="emi-devolver" disabled="@Ocupado" @onclick="() => Pedir(1)">Devolver</button>
                     @if (!vale) { <button class="btn btn-sm btn-primary" id="emi-aprobar" disabled="@(Ocupado || d.Faltas.Count > 0)" @onclick="() => Hacer((s, v) => s.AprobarEmisionAsync(Id, v))">Aprobar la emisi&oacute;n</button> }
                 }
-                @if (Rol == PtRol.Gerente) { <button class="btn btn-sm btn-primary" id="emi-publicar" disabled="@(Ocupado || !vale)" title="@(vale ? null : "Falta la aprobaci\u00f3n del socio (C-EMI)")" @onclick="() => Hacer((s, v) => s.PublicarAsync(Id, v))">@(Ocupado ? "Publicando, puede tardar\u2026" : "Publicar los entregables")</button> }
+                @if (Rol == PtRol.Gerente) { <button class="btn btn-sm btn-primary" id="emi-publicar" disabled="@(Ocupado || !vale)" title="@(vale ? null : "Falta la aprobaci\u00f3n del socio (C-EMI)")" @onclick="() => _publicar = true">@(Ocupado ? "Publicando, puede tardar\u2026" : "Publicar los entregables")</button> }
             }</div>
         @if (d.MotivoVersion is not null && !terminado) { <div class="src" id="emi-motivo">Correcci&oacute;n: @d.MotivoVersion</div> }
         @if (d.Vencio.Count > 0) { <div class="note red" id="emi-vencio" style="margin-top:8px">@MttoSvg.I("alert")<div>La aprobaci&oacute;n ya no vale: cambi&oacute; @string.Join(", ", d.Vencio) (RN-PT-105).</div></div> }
@@ -39,10 +39,11 @@
         @foreach (var o in d.Obligaciones)
         {
             <div class="obl-row" data-obl="@o.Obligacion" data-lista="@(o.Lista ? "1" : "0")" style="flex-wrap:wrap"><span>@o.Nombre</span><span class="pill @(o.Lista ? "t-green" : "t-slate")">@o.Estado</span><span class="sp"></span>
-                @if (o.Ultimo is { } u) { <span class="src">@u.Texto, @PtFmt.Fecha(u.Presentada)@(u.Extemporanea ? ", extempor\u00e1neo" : "") &middot; versi&oacute;n @u.Version &middot; @u.Por</span> <a class="btn btn-sm btn-ghost" href="@($"/pt-portal/archivo/{u.ArchivoId}")" target="_blank" rel="noopener">Ver el acuse</a> }
-                else if (o.Formulario is null) { <span class="src">va dentro del Formulario 120</span> }</div>
+                @if (o.Ultimo is { } u) { <span class="src">@u.Texto, @PtFmt.Fecha(u.Presentada)@(u.Extemporanea ? ", extempor\u00e1neo" : "") &middot; versi&oacute;n @u.Version &middot; @u.Por@(u.DeLaFirma ? ", de la firma" : "")</span> <a class="btn btn-sm btn-ghost" href="@($"/pt-portal/archivo/{u.ArchivoId}")" target="_blank" rel="noopener">Ver el acuse</a> }
+                else if (o.Formulario is null) { <span class="src">va dentro del Formulario 120</span> }
+                @if (Puede && d.CargaAcuses && o.Formulario is not null) { <button class="btn btn-sm" data-acuse="@o.Obligacion" disabled="@Ocupado" @onclick="() => _acuse = o">@(o.Lista ? "Cargar otro acuse" : "Cargar acuse")</button> }</div>
         }
-        <div class="src-box">El acuse lo carga el cliente en su portal despu&eacute;s de presentar ante la DIAN.</div></div>
+        <div class="src-box">El acuse lo carga el cliente en su portal despu&eacute;s de presentar ante la DIAN.@(d.CargaAcuses ? " Si la firma present\u00f3 por \u00e9l, el gerente o el socio lo cargan aqu\u00ed: el cliente lo ve marcado como cargado por la firma." : "")</div></div>
 
     <div class="sec" id="emi-cierre" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("lock")<h5>Cierre</h5><span class="sp"></span>
             @if (Puede && Rol == PtRol.Socio && Estado == PtEncargoEstado.Entregado) { <button class="btn btn-sm btn-primary" id="emi-cerrar" disabled="@(Ocupado || d.FaltasCierre.Count > 0)" @onclick="() => _cerrar = true">Cerrar el encargo</button> }</div>
@@ -51,6 +52,15 @@
 
     @if (_pide == 1) { <PtMotivo Titulo="@("Devolver la emisi\u00f3n")" Texto="@("El gerente y quien documenta reciben el motivo.")" Boton="Devolver" Ocupado="Ocupado" Error="@_error" Si="@(m => ConMotivo((s, v) => s.DevolverEmisionAsync(Id, v, m)))" No="() => _pide = 0" /> }
     @if (_pide == 2) { <PtMotivo Titulo="@($"Abrir la versi\u00f3n {d.Siguiente + 1}")" Texto="@("El encargo vuelve a elaboraci\u00f3n y la correcci\u00f3n exige revisi\u00f3n de calidad y C-EMI. El cliente conserva la versi\u00f3n actual hasta que se publique la nueva.")" Boton="Abrir" Ocupado="Ocupado" Error="@_error" Si="@(m => ConMotivo((s, v) => s.NuevaVersionAsync(Id, v, m)))" No="() => _pide = 0" /> }
+    @if (_publicar && d.PorPublicar is { } pp)
+    {
+        <PtConfirmar Titulo="@($"Publicar la versi\u00f3n {d.Siguiente}")" Boton="Publicar" BotonNo="Cancelar" Si="PublicarAsync" No="() => _publicar = false">
+            <div id="pub-cliente">Le llega a <b>@pp.Cliente</b>: @(pp.Personas == 0 ? "nadie de la empresa tiene acceso al portal todav\u00eda, as\u00ed que nadie recibe el aviso." : pp.Personas == 1 ? "una persona de su portal recibe el aviso." : $"{pp.Personas} personas de su portal reciben el aviso.")</div>
+            <div style="margin-top:8px"><b>@pp.Archivos.Count archivos:</b></div>
+            <ul id="pub-archivos" style="margin:4px 0 0;padding-left:18px;font-size:12.5px;overflow-wrap:anywhere">@foreach (var a in pp.Archivos) { <li>@a</li> }</ul>
+        </PtConfirmar>
+    }
+    @if (_acuse is { } ac) { <PtAcuseCargar Runner="Runner" Id="Id" O="ac" Cerrar="AcuseAsync" /> }
     @if (_cerrar) { <PtConfirmar Titulo="Cerrar el encargo" Texto="@("Despu\u00e9s de cerrarlo ya no se abren versiones nuevas ni se cargan acuses.")" Boton="Cerrar el encargo" Si="CerrarAsync" No="() => _cerrar = false" /> }
 }
 @code {
@@ -65,26 +75,42 @@
     [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
 
     private PtEmisionDto? _d;
+    /// <summary>Lo que se leyo junto con la accion: entra a la vez que el aviso de arriba.</summary>
+    private PtEmisionDto? _nueva;
     private long _leida = -1;
     private int _pide;
-    private bool _cerrar;
+    private bool _cerrar, _publicar;
+    private PtObligacionAcuseDto? _acuse;
     private string? _error;
 
     protected override async Task OnParametersSetAsync()
     {
         if (_leida == Version) { return; }
         _leida = Version;
+        if (_nueva is { } n) { (_d, _nueva) = (n, null); return; }
         _d = await Runner.Enc(s => s.EmisionAsync(Id));
     }
 
     private void Pedir(int que) => (_pide, _error) = (que, null);
-    private Task Hacer(Func<IPtEncargosService, long, Task<PtResult>> f) => Accion(f, false);
+    private Task<string?> Hacer(Func<IPtEncargosService, long, Task<PtResult>> f, bool enVentana = false)
+    {
+        _nueva = null;
+        return Accion(async (s, v) =>
+        {
+            var r = await f(s, v);
+            if (r.Ok) { _nueva = await Runner.Enc(x => x.EmisionAsync(Id)); }
+            return r;
+        }, enVentana);
+    }
 
     private async Task ConMotivo(Func<IPtEncargosService, long, Task<PtResult>> f)
     {
-        _error = await Accion(f, true);
+        _error = await Hacer(f, true);
         if (_error is null) { _pide = 0; }
     }
 
+    /// <summary>El acuse ya se guardo: solo falta mostrarlo y volver a leer.</summary>
+    private Task AcuseAsync(string? cargado) { _acuse = null; return cargado is null ? Task.CompletedTask : Hacer((_, _) => Task.FromResult(PtResult.Bien(cargado))); }
+    private Task PublicarAsync() { _publicar = false; return Hacer((s, v) => s.PublicarAsync(Id, v)); }
     private Task CerrarAsync() { _cerrar = false; return Hacer((s, v) => s.CerrarEncargoAsync(Id, v)); }
 }

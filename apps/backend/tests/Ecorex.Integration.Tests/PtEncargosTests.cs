@@ -293,6 +293,47 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         Assert.Contains(f.Bitacora, b => b.Texto.Contains("Motivo: Se adopta el criterio"));
     }
 
+    /// <summary>El consolidado pasa el umbral con la UVT de 2024 y no con la de 2025. El activado conserva la suya hasta que se aplique.</summary>
+    [Fact]
+    public async Task UvtDelConsolidado_ElBorradorLaTomaYElActivadoEspera()
+    {
+        var e = await EscenarioAsync("PTE Uvt CbC");
+        PtNuevoEncargo Grande(string nit) => Nuevo(nit) with { RolCbc = PtRolCbc.MatrizResidente, IngresosConsolidados = 3_900_000 * MM };
+        var (borrador, activo) = (await e.CrearAsync(Grande("900123456")), await e.CrearAsync(Grande("900654321")));
+        await e.ActivarAsync(activo);
+        async Task<PtObligacionDto> Cbc(Guid x) => (await e.Ficha(x)).Obligaciones.Single(o => o.Obligacion == PtObligacion.CBC);
+        Assert.False((await Cbc(borrador)).Presenta);
+
+        Assert.True((await e.Par(e.Laura, (s, v) => s.PedirReaperturaAsync(2025, v, "Otra UVT"))).Ok);
+        Assert.True((await e.Par(e.Sofia, (s, v) => s.AutorizarReaperturaAsync(2025, v))).Ok);
+        Assert.True((await e.Par(e.Laura, (s, v) => s.GuardarCriterioAsync(2025, v, new PtCriterio { CbcUvtAnterior = true }))).Ok);
+        Assert.True((await e.Par(e.Sofia, (s, v) => s.GuardarFuenteReaperturaAsync(2025, v, "Concepto simulado"))).Ok);
+        await e.Parametros(e.Sofia, s => s.VerImpactoAsync(2025));
+        var r = await e.Par(e.Sofia, (s, v) => s.AprobarAsync(2025, v));
+        Assert.True(r.Ok, r.Mensaje);
+
+        Assert.True((await Cbc(borrador)).Presenta);
+        Assert.Contains("con la UVT de 2024", (await Cbc(borrador)).Cifra);
+        Assert.False((await Cbc(activo)).Presenta);
+        Assert.Contains((await e.Ficha(activo)).OpcionPorAplicar, x => x.Contains("la del a\u00f1o de los ingresos"));
+        Assert.True((await e.Ger(activo, (s, v) => s.AplicarOpcionAsync(activo, v, "Lo pide la socia"))).Ok);
+        Assert.True((await Cbc(activo)).Presenta);
+
+        // Si se corrige la UVT de 2024, los encargos de 2025 que la usan se recalculan al aprobarla.
+        await using (var ctx = _fixture.CreateContext(e.Tenant))
+        {
+            var previo = await ctx.PtParametrosAnio.SingleAsync(p => p.AnioGravable == 2024);
+            (previo.Estado, previo.Uvt) = (PtParametroEstado.Borrador, 49_000m);
+            foreach (var x in await ctx.PtParametroFuentes.Where(x => x.ParametroAnioId == previo.Id).ToListAsync()) { x.ConsultadaEl = new DateOnly(2026, 1, 2); }
+            await ctx.SaveChangesAsync();
+        }
+        var v24 = (await e.Parametros(e.Sofia, s => s.ListarAsync())).Single(a => a.AnioGravable == 2024).Version;
+        r = await e.Parametros(e.Sofia, s => s.AprobarAsync(2024, v24));
+        Assert.True(r.Ok, r.Mensaje);
+        Assert.False((await Cbc(activo)).Presenta);
+        Assert.False((await Cbc(borrador)).Presenta);
+    }
+
     [Fact]
     public async Task NVE01_LaReaperturaMuestraImpactoYRecalculaAlAprobar()
     {

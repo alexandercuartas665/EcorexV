@@ -195,6 +195,9 @@ public static class PtEncargoTextos
         _ => e.ToString(),
     };
 
+    /// <summary>Sirve para cualquier estado: "esta emision aprobada" no se lee bien.</summary>
+    public static string Actual(PtEncargoEstado e) => $"Estado actual: {Estado(e)}";
+
     public static string RolCbc(PtRolCbc r) => r switch
     {
         PtRolCbc.MatrizResidente => "Matriz \u00faltima residente en Colombia (num. 1)",

@@ -132,6 +132,16 @@
                             <select class="in" id="par-cbc-@ag" disabled="@(!ed || _busy)" value="@(a.Criterio.CbcSoloSobreTope ? "1" : "0")" @key="@($"ccbc{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCriterioAsync(ag, v, a.Criterio with { CbcSoloSobreTope = (string?)e.Value == "1" })))">
                                 <option value="0">Notifica igual (inicial)</option><option value="1">No notifica</option></select>
                             <span class="help info">Si faltan los ingresos consolidados del grupo, la obligaci&oacute;n se mantiene hasta tener el dato.</span></div>
+                        <div class="fld" style="margin-bottom:8px"><label for="par-uvtcbc-@ag">Pa&iacute;s por pa&iacute;s: UVT para medir los ingresos consolidados</label>
+                            <select class="in" id="par-uvtcbc-@ag" disabled="@(!ed || _busy)" value="@(a.Criterio.CbcUvtAnterior ? "1" : "0")" @key="@($"cuvt{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarCriterioAsync(ag, v, a.Criterio with { CbcUvtAnterior = (string?)e.Value == "1" })))">
+                                <option value="0">La del a&ntilde;o gravable, @ag (inicial)</option><option value="1" disabled="@(a.UvtAnterior is null)">La del a&ntilde;o de los ingresos, @(ag - 1)</option></select>
+                            @if (a.UvtAnteriorDeSuAnio) { <span class="help info">UVT de @(ag - 1): @PtFmt.Uvt(a.UvtAnterior!.Value), de los par&aacute;metros de ese a&ntilde;o.</span> }</div>
+                        @if (!a.UvtAnteriorDeSuAnio)
+                        {
+                            <div class="fld" style="margin-bottom:8px"><label for="par-uvtant-@ag">UVT de @(ag - 1)</label>
+                                <input class="in num" id="par-uvtant-@ag" inputmode="decimal" disabled="@(!ed || _busy)" value="@(a.UvtAnterior is decimal ua ? PtCatalogo.Numero(ua) : "")" @key="@($"cuva{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarUvtAnteriorAsync(ag, v, (string?)e.Value)))" />
+                                <span class="help info">La empresa no tiene par&aacute;metros de @(ag - 1). Sin este dato no se puede elegir la UVT del a&ntilde;o de los ingresos.</span></div>
+                        }
                         <div class="fld"><label for="par-mover-@ag">&iquest;Entre qu&eacute; encargos se puede mover un archivo?</label>
                             <select class="in" id="par-mover-@ag" disabled="@(!ed || _busy)" value="@(a.MoverSoloMismoCliente ? "1" : "0")" @key="@($"cmov{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarMoverAsync(ag, v, (string?)e.Value == "1")))">
                                 <option value="0">Del mismo cliente o de la misma matriz controlante (inicial)</option><option value="1">Solo del mismo cliente</option></select></div>
@@ -162,6 +172,8 @@
                             <option value="0">No (inicial)</option><option value="1">S&iacute;</option></select></div>
                         <div class="fld" style="margin-top:8px"><label for="par-devuelta-@ag">Si el socio devuelve la emisi&oacute;n, &iquest;hace falta un cambio o una ronda nueva de calidad para aprobarla?</label><select class="in" id="par-devuelta-@ag" disabled="@(!ed || _busy)" value="@(a.Emision.DevolverExigeCambio ? "1" : "0")" @key="@($"cdev{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesEmisionAsync(ag, v, a.Emision with { DevolverExigeCambio = (string?)e.Value == "1" })))">
                             <option value="0">No (inicial)</option><option value="1">S&iacute;</option></select></div>
+                        <div class="fld" style="margin-top:8px"><label for="par-firmaacuse-@ag">La firma puede cargar el acuse en nombre del cliente</label><select class="in" id="par-firmaacuse-@ag" disabled="@(!ed || _busy)" value="@(a.Emision.FirmaCarga ? "1" : "0")" @key="@($"cfac{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesEmisionAsync(ag, v, a.Emision with { FirmaCarga = (string?)e.Value == "1" })))">
+                            <option value="0">No (inicial)</option><option value="1">S&iacute;, el gerente o el socio</option></select></div>
                         <div class="sec-h" style="margin-top:10px"><h5>Correcci&oacute;n, requerimiento y sanciones (por validar)</h5></div>
                         @Despues(a, "correccion", "A\u00f1os para corregir, desde el vencimiento", a.Despues.AniosCorreccion, n => a.Despues with { AniosCorreccion = (int)n })
                         @Despues(a, "requerimiento", "Meses para responder un requerimiento, desde su notificaci\u00f3n", a.Despues.MesesRequerimiento, n => a.Despues with { MesesRequerimiento = (int)n })

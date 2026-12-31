@@ -4630,6 +4630,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
             b.Property(x => x.Uvt).HasPrecision(18, 2);
             b.Property(x => x.UvtSancion).HasPrecision(18, 2);
+            b.Property(x => x.UvtAnterior).HasPrecision(18, 2);
             b.Property(x => x.TopePatrimonio).HasPrecision(18, 2);
             b.Property(x => x.TopeIngresos).HasPrecision(18, 2);
             b.Property(x => x.TopeTipoOperacion).HasPrecision(18, 2);

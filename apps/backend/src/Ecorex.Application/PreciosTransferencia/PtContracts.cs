@@ -49,6 +49,9 @@ public sealed record PtAnioDto(
     IReadOnlyList<PtVencimientoDto> Vencimientos, DateOnly? VencimientoCbc)
 {
     public PtCriterio Criterio { get; init; }
+    /// <summary>UVT del ano anterior; null si no se conoce. Si sale de los parametros de ese ano, aqui no se escribe.</summary>
+    public decimal? UvtAnterior { get; init; }
+    public bool UvtAnteriorDeSuAnio { get; init; }
     public bool MoverSoloMismoCliente { get; init; }
     public string TiposArchivo { get; init; } = PtTiposArchivo.Base;
     public bool Total1125PorPais { get; init; }

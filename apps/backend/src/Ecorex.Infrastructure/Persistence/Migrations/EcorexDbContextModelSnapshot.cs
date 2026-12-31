@@ -19997,6 +19997,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by");
 
+                    b.Property<bool?>("DeLaFirma")
+                        .HasColumnType("boolean")
+                        .HasColumnName("de_la_firma");
+
                     b.Property<Guid>("EncargoId")
                         .HasColumnType("uuid")
                         .HasColumnName("encargo_id");
@@ -21615,6 +21619,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
                         .HasColumnName("cbc_tax_id");
+
+                    b.Property<bool?>("CbcUvtAnterior")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cbc_uvt_anterior");
 
                     b.Property<DateTimeOffset?>("CerradoEn")
                         .HasColumnType("timestamp with time zone")
@@ -23431,6 +23439,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("cbc_solo_sobre_tope");
 
+                    b.Property<bool?>("CbcUvtAnterior")
+                        .HasColumnType("boolean")
+                        .HasColumnName("cbc_uvt_anterior");
+
                     b.Property<bool?>("Cert118Siempre")
                         .HasColumnType("boolean")
                         .HasColumnName("cert118_siempre");
@@ -23489,6 +23501,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("estado");
+
+                    b.Property<bool?>("FirmaCargaAcuse")
+                        .HasColumnType("boolean")
+                        .HasColumnName("firma_carga_acuse");
 
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("integer")
@@ -23624,6 +23640,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
                         .HasColumnName("uvt");
+
+                    b.Property<decimal?>("UvtAnterior")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("uvt_anterior");
 
                     b.Property<decimal>("UvtSancion")
                         .HasPrecision(18, 2)

@@ -4903,6 +4903,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.UltimaDevolucion).HasMaxLength(1000);
             b.Property(x => x.CamposAbiertos).HasMaxLength(1000);
             b.Property(x => x.CamposCambiados).HasMaxLength(1000);
+            b.Property(x => x.PedidoPor).HasMaxLength(200);
+            b.Property(x => x.PedidoMotivo).HasMaxLength(500);
+            b.Property(x => x.PedidoRespuesta).HasMaxLength(500);
             b.Property(x => x.Version).IsConcurrencyToken();
             b.HasIndex(x => new { x.EncargoId, x.Clave }).IsUnique();
             b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);

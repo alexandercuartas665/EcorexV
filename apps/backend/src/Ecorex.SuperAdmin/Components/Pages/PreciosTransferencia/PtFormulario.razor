@@ -22,6 +22,7 @@ else
     else
     {
         @if (f.Item.Devolucion is not null) { <div class="note red" style="margin-bottom:10px" id="f-devuelto">@MttoSvg.I("alert")<div><b>Devuelto por la firma:</b> @f.Item.Devolucion</div></div> }
+        @if (f.Item.Pedido is { } ped) { <div class="note @(ped.Respuesta is null ? "blue" : "amber")" style="margin-bottom:10px" id="f-pedido">@MttoSvg.I("history")<div><b>@ped.Por pidi&oacute; reabrir este formulario el @PtFmt.Fecha(ped.En):</b> @ped.Motivo<br />@(ped.Respuesta is null ? (cli ? "La firma a\u00fan no responde." : "Lo responde el gerente en la lista de formularios.") : $"La firma no lo reabri\u00f3: {ped.Respuesta}")</div></div> }
         @if (f.SoloEstos is { } solo) { <div class="note blue" style="margin-bottom:10px" id="f-devsolo">@MttoSvg.I("lock")<div>La firma devolvi&oacute; solo @(solo.Count == 1 ? "este campo" : $"estos {solo.Count} campos"): <b>@string.Join(", ", solo)</b>. Lo dem&aacute;s queda como usted lo envi&oacute; y ya fue revisado.</div></div> }
         @if (f.Cambios is { } cam) { <div class="note" style="margin-bottom:10px" id="f-cambios">@MttoSvg.I("history")<div><b>Reenviado tras la devoluci&oacute;n.</b> @(cam.Count > 0 ? $"Cambi\u00f3: {string.Join(", ", cam)}." : "No cambi\u00f3 ning\u00fan dato frente a la versi\u00f3n devuelta.")</div></div> }
         @if (f.Aparte.Count > 0) { <div class="note amber" style="margin-bottom:10px" id="f-aparte">@MttoSvg.I("alert")<div><b>El archivo de la matriz trae otras cifras.</b> Vale la del formulario; si debe cambiar, devuelva tambi&eacute;n ese campo.@foreach (var a in f.Aparte) { <div>@a.Nombre: @a.Archivo en el archivo y @a.Formulario en el formulario</div> }</div></div> }
@@ -79,6 +80,7 @@ else
     <div style="display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:11.5px" id="f-saved">@(f.GuardadoEn is null ? null : $"Guardado el {PtFmt.Fecha(f.GuardadoEn)}")@(f.EnviadoPor is null ? null : $" \u00b7 Enviado por {f.EnviadoPor} el {PtFmt.Fecha(f.EnviadoEn)}")</span><span class="sp"></span>
         @if (cli && !f.Item.Asignado) { <span class="muted" style="font-size:12px" id="sec-ro">@(f.Quien.Acceso == PtAccesoRol.Lector ? "Su acceso es de solo lectura: puede consultar, no diligenciar." : "Este formulario est\u00e1 asignado a otra persona de su empresa.")</span> }
         @if (f.Escribe && _version is null) { <button class="btn btn-primary" id="form-enviar" disabled="@_busy" @onclick="PedirEnvio">@MttoSvg.I("send")Enviar a la firma</button> }
+        @if (f.Item.PuedePedir && _version is null) { <button class="btn" id="form-pedir" disabled="@_busy" @onclick="@(() => Pedir($"Pedir que se reabra el {K}", "La firma ya lo acept\u00f3. Si autoriza reabrirlo, usted podr\u00e1 corregirlo y enviarlo de nuevo.", "Pedir reapertura", "Motivo", t => Cliente((s, v) => s.PedirReaperturaAsync(Id, K, v, t))))">@MttoSvg.I("history")Pedir reapertura</button> }
         @if (revisa)
         {
             var abiertas = f.Observaciones.Values.Count(x => x.Estado == PtObservacionEstado.Abierta);

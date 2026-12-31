@@ -382,6 +382,68 @@ public sealed partial class PtEncargosTests_Postgres
     }
 
     [Fact]
+    public async Task NvB01_ElClientePideReabrirYElGerenteVeElImpactoYResponde()
+    {
+        var (e, id) = await ActivoAsync("PTG Pedido");
+        var mario = await ClienteAsync(e, id, "Mario", PtAccesoRol.Administrador);
+        var rita = await ClienteAsync(e, id, "Rita", PtAccesoRol.Colaborador, PtForm.F3);
+        await AceptarTodosAsync(e, id, mario);
+        async Task<PtGuardado> Pedir(Usuario u, string motivo) { var v = await VersionAsync(e, id, PtForm.F3); return await e.Form(u, s => s.PedirReaperturaAsync(id, PtForm.F3, v, motivo)); }
+        async Task<PtFormItemDto> F3(Usuario u) => (await e.Form(u, s => s.AbrirAsync(id, PtForm.F3)))!.Item;
+
+        // Lo pide el administrador, con motivo y una sola vez.
+        Assert.True((await F3(mario)).PuedePedir);
+        Assert.False((await F3(rita)).PuedePedir);
+        Assert.False((await F3(e.Gerente)).PuedePedir);
+        Assert.Contains("Solo el administrador", (await Pedir(rita, "x")).Mensaje);
+        Assert.Contains("Solo el administrador", (await Pedir(e.Gerente, "x")).Mensaje);
+        Assert.False((await Pedir(mario, " ")).Ok);
+        var p = await Pedir(mario, "Falt\u00f3 un segmento");
+        Assert.True(p.Ok, p.Mensaje);
+        Assert.Contains("ya pidi\u00f3", (await Pedir(mario, "Otra vez")).Mensaje);
+        Assert.False((await F3(mario)).PuedePedir);
+        Assert.Equal("Falt\u00f3 un segmento", (await e.Form(e.Gerente, s => s.InsumosAsync(id)))!.Formularios.Single(f => f.Clave == PtForm.F3).Pedido!.Motivo);
+        await using (var ctx = _fixture.CreateContext(e.Tenant)) { Assert.True(await ctx.Notifications.AnyAsync(n => n.RecipientTenantUserId == e.Gerente.TenantUserId && n.Title.Contains("pide reabrir el F3"))); }
+
+        // El gerente lo niega: sigue aceptado, el cliente ve el motivo y puede volver a pedirlo.
+        Assert.Contains("Solo el gerente", (await Firma(e, id, PtForm.F3, e.Sofia, (s, v) => s.NegarReaperturaAsync(id, PtForm.F3, v, "x"))).Mensaje);
+        Assert.False((await Firma(e, id, PtForm.F3, e.Gerente, (s, v) => s.NegarReaperturaAsync(id, PtForm.F3, v, ""))).Ok);
+        var r = await Firma(e, id, PtForm.F3, e.Gerente, (s, v) => s.NegarReaperturaAsync(id, PtForm.F3, v, "Ya est\u00e1 en el informe"));
+        Assert.True(r.Ok, r.Mensaje);
+        var item = await F3(mario);
+        Assert.Equal((PtFormEstado.Aceptado, "Ya est\u00e1 en el informe", true), (item.Estado, item.Pedido!.Respuesta, item.PuedePedir));
+        Assert.Contains("no tiene un pedido", (await Firma(e, id, PtForm.F3, e.Gerente, (s, v) => s.NegarReaperturaAsync(id, PtForm.F3, v, "x"))).Mensaje);
+        await using (var ctx = _fixture.CreateContext(e.Tenant)) { Assert.True(await ctx.Notifications.AnyAsync(n => n.RecipientTenantUserId == mario.TenantUserId && n.Title.Contains("no reabre el F3"))); }
+        Assert.True((await Pedir(mario, "Es necesario")).Ok);
+
+        // El impacto sale antes de confirmar y es lo que pasa al reabrir.
+        Task<IReadOnlyList<string>> Impacto(PtForm k) => e.Como(e.Gerente, s => s.ImpactoReaperturaAsync(id, k));
+        Assert.Contains("no se puede aprobar", Assert.Single(await Impacto(PtForm.F3)));
+        Assert.True((await ArrAsync(e, id, e.Sofia)).Ok);
+        r = await e.Como(e.Diego, s => s.RedactarAsync(id, null, 0));
+        Assert.True(r.Ok, r.Mensaje);
+        var impacto = await Impacto(PtForm.F3);
+        Assert.Contains(impacto, x => x.Contains("Requiere re-aprobaci\u00f3n"));
+        var avisadas = Assert.Single(impacto, x => x.StartsWith("Secciones", StringComparison.Ordinal));
+        Assert.DoesNotContain(impacto, x => x.Contains("sujeci\u00f3n"));
+        Assert.Contains(await Impacto(PtForm.MAT), x => x.Contains("sujeci\u00f3n deja de estar en firme"));
+        Assert.Empty(await e.Como(mario, s => s.ImpactoReaperturaAsync(id, PtForm.F3))); // el cliente no lo ve
+        async Task<List<string>> Viejas() => (await e.Como(e.Diego, s => s.DocumentoAsync(id)))!.Secciones.Where(s => s.Desactualizada).Select(s => s.Nodo.Codigo).ToList();
+        Assert.Empty(await Viejas()); // mirar el impacto no cambia nada
+
+        r = await Firma(e, id, PtForm.F3, e.Gerente, (s, v) => s.ReabrirAsync(id, PtForm.F3, v, "Puede corregirlo"));
+        Assert.True(r.Ok, r.Mensaje);
+        var viejas = await Viejas();
+        Assert.NotEmpty(viejas);
+        Assert.Equal(viejas.Count, avisadas.Split("; ").Length);
+        Assert.All(viejas, c => Assert.Contains(c + " ", avisadas));
+        item = await F3(mario);
+        Assert.Equal((PtFormEstado.Devuelto, null, false), (item.Estado, item.Pedido, item.PuedePedir));
+        Assert.Contains((await e.Ficha(id)).Bitacora, b => b.Texto.Contains("a pedido de Mario"));
+        Assert.Empty(await Impacto(PtForm.F3)); // ya no esta aceptado
+    }
+
+    [Fact]
     public async Task M02_LaTablaDeCompetidoresAgregaYQuitaFilas()
     {
         var (e, id) = await ActivoAsync("PTG Competidores");

@@ -2,6 +2,14 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-31 - ECOREX.transferencia.dev: el cliente pide reabrir un formulario aceptado, punto 74 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **74** (NV-B01, RN-PT-104): el administrador del cliente pide reabrir un formulario aceptado, con motivo. El gerente lo ve en "Reabrir un formulario
+  aceptado" y lo reabre o lo niega con motivo; el cliente recibe la respuesta. La reapertura directa del gerente sigue igual.
+- La ventana de reabrir lista antes lo que se afecta: C-ARR, C-AM, C-EMI, sujecion, paquete 1125 y las secciones ya redactadas que quedan desactualizadas
+  (se calculan comparando el documento con y sin ese formulario).
+- Migracion aditiva AddPtPedidoReapertura (dos proveedores): `pt_formularios.pedido_en`, `pedido_por`, `pedido_motivo` y `pedido_respuesta`, anulables.
+
 ## 2026-12-31 - ECOREX.transferencia.dev: accesos del equipo del cliente y sumas de 100 %, puntos 69 y 70 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **69**: en "Mi equipo" del portal, el administrador del cliente anula una invitacion, quita un acceso y cambia las secciones, con bitacora y aviso al

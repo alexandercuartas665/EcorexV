@@ -22779,6 +22779,25 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(500)")
                         .HasColumnName("motivo_no_aplica");
 
+                    b.Property<DateTimeOffset?>("PedidoEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("pedido_en");
+
+                    b.Property<string>("PedidoMotivo")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("pedido_motivo");
+
+                    b.Property<string>("PedidoPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("pedido_por");
+
+                    b.Property<string>("PedidoRespuesta")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("pedido_respuesta");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("tenant_id");

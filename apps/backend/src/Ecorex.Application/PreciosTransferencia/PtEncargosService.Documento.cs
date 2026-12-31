@@ -33,6 +33,8 @@ public partial interface IPtEncargosService
 {
     /// <param name="maestro">True: el informe maestro, con sus cinco secciones fijas. False: el informe local.</param>
     Task<PtDocumentoDto?> DocumentoAsync(Guid id, CancellationToken ct = default, bool maestro = false);
+    /// <summary>Lo que cambia si el gerente reabre un formulario aceptado (RN-PT-104). Solo consulta.</summary>
+    Task<IReadOnlyList<string>> ImpactoReaperturaAsync(Guid id, PtForm k, CancellationToken ct = default);
     /// <summary>Escribe el borrador desde la plantilla (RN-PT-84 y 85). Sin codigo: todas las pendientes que tengan sus insumos.</summary>
     Task<PtResult> RedactarAsync(Guid id, string? codigo, long version, CancellationToken ct = default, bool maestro = false);
     /// <param name="version">Version de la seccion que se estaba editando: si otra persona guardo antes, no se pisa.</param>
@@ -168,9 +170,11 @@ public sealed partial class PtEncargosService
 
     private async Task<Doc?> DocAsync(Guid id, bool maestro, CancellationToken ct) => await DocAsync(id, ct) is { } d ? maestro ? d.DelMaestro() : d : null;
 
-    private async Task<Doc?> DocAsync(Guid id, CancellationToken ct)
+    /// <param name="sin">El documento como quedaria con ese formulario devuelto al cliente.</param>
+    private async Task<Doc?> DocAsync(Guid id, CancellationToken ct, PtForm? sin = null)
     {
         if (await FotoAsync(id, ct) is not { } f || await PtInsumos.CargarAsync(db, id, false, ct) is not { } ins) { return null; }
+        if (sin is PtForm k && ins.De(k).Fila is { } fila) { fila.Estado = PtFormEstado.Devuelto; } // sin rastrear: no se guarda
         var cliente = await db.PtClientes.AsNoTracking().Where(c => c.Id == f.E.ClienteId).Select(c => new { c.Tercero!.Nombre, c.Nit, c.Actividad }).FirstAsync(ct);
         // Un archivo del cliente entra cuando la firma acepta el formulario con que llego.
         var aceptados = ins.Formularios.Where(x => x.Estado == PtFormEstado.Aceptado).Select(x => (PtForm?)x.Clave).ToHashSet();
@@ -205,6 +209,39 @@ public sealed partial class PtEncargosService
         var filas = await db.PtClientes.AsNoTracking().Select(c => new { c.Id, c.Tercero!.Nombre }).ToListAsync(ct);
         foreach (var c in filas.Where(c => c.Id == e.ClienteId)) { propios.Add(PtAnexoExcel.Plano(c.Nombre)); }
         return filas.Where(c => !grupo.Contains(c.Id) && c.Nombre.Count(char.IsLetterOrDigit) > 3 && !propios.Contains(PtAnexoExcel.Plano(c.Nombre))).Select(c => c.Nombre).Distinct().ToList();
+    }
+
+    public async Task<IReadOnlyList<string>> ImpactoReaperturaAsync(Guid id, PtForm k, CancellationToken ct = default)
+    {
+        if ((await YoAsync(ct)).Rol is null || !Enum.IsDefined(k) || await PtInsumos.CargarAsync(db, id, false, ct) is not { } ins || ins.De(k).Estado != PtFormEstado.Aceptado
+            || await DocAsync(id, ct) is not { } hoy || await DocAsync(id, ct, k) is not { } luego) { return []; }
+        var e = hoy.X.E;
+        var r = new List<string>
+        {
+            ins.ArrAprobada ? "C-ARR queda \"Requiere re-aprobaci\u00f3n\": el socio debe aprobar de nuevo el arranque" : $"C-ARR no se puede aprobar hasta que el {k} vuelva a estar aceptado",
+        };
+        if (k == PtForm.F6 && ins.AmAprobada) { r.Add("C-AM vuelve a Pendiente: el socio decide de nuevo el informe maestro"); }
+        if (e.EmisionHuellaJson is not null) { r.Add("C-EMI queda sin efecto y el encargo vuelve a revisi\u00f3n de calidad"); }
+        if (k is PtForm.F1 or PtForm.MAT)
+        {
+            if (ins.De(k == PtForm.F1 ? PtForm.MAT : PtForm.F1).Estado == PtFormEstado.Aceptado) { r.Add("La sujeci\u00f3n deja de estar en firme hasta aceptarlo otra vez"); }
+            if (k == PtForm.MAT) { r.Add("Matriz de operaciones: si el cliente la cambia, se recalculan las obligaciones y sus vencimientos"); }
+            if (await db.PtPaquetes1125.AsNoTracking().Where(p => p.EncargoId == id && p.Estado == PtPaqueteEstado.Generado).Select(p => (int?)p.Numero).FirstOrDefaultAsync(ct) is int n)
+            {
+                r.Add($"Paquete 1125 n.\u00ba {n}: queda desactualizado si cambia {(k == PtForm.F1 ? "la respuesta de la casilla 87" : "lo que se declara")}");
+            }
+        }
+        var filas = await db.PtDocumentoSecciones.AsNoTracking().Where(s => s.EncargoId == id && s.Estado != PtSeccionEstado.Pendiente).ToListAsync(ct);
+        foreach (var (a, b) in new[] { (hoy, luego), (hoy.DelMaestro(), luego.DelMaestro()) })
+        {
+            var suyas = a.Suyas(filas);
+            var antes = Secciones(a, suyas).Where(s => s.Desactualizada).Select(s => s.Nodo.Codigo).ToHashSet();
+            if (Secciones(b, suyas).Where(s => s.Desactualizada && !antes.Contains(s.Nodo.Codigo)).Select(s => $"{s.Nodo.Codigo} {s.Nodo.Titulo}").ToList() is { Count: > 0 } xs)
+            {
+                r.Add($"Secciones ya redactadas del {a.Nombre} que quedan desactualizadas: {string.Join("; ", xs)}");
+            }
+        }
+        return r;
     }
 
     private static List<PtSeccionDto> Secciones(Doc d, IEnumerable<PtDocumentoSeccion> filas, ILookup<Guid, PtDocumentoTexto>? textos = null)

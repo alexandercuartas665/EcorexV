@@ -202,6 +202,39 @@ public sealed partial class PtFormulariosService
         return await CerrarRevisandoEmiAsync(s, $"{k} vuelve a aplicar: el cliente debe diligenciarlo", ct);
     }
 
+    /// <summary>Lo que pidio el cliente sobre un formulario aceptado, respondido o no.</summary>
+    private static PtPedidoDto? Pedido(PtFormVivo f)
+        => f.Fila is { Estado: PtFormEstado.Aceptado, PedidoEn: DateTimeOffset en } x ? new PtPedidoDto(x.PedidoPor ?? "", en, x.PedidoMotivo ?? "", x.PedidoRespuesta) : null;
+
+    public async Task<PtGuardado> PedirReaperturaAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default)
+    {
+        var (s, error) = await SesionAsync(encargoId, k, version, ct);
+        if (s is null) { return new PtGuardado(false, error!, version); }
+        PtGuardado Mal(string m) => new(false, m, version);
+        if (s.Q.Acceso?.Rol != PtAccesoRol.Administrador) { return Mal("Solo el administrador de su empresa pide reabrir un formulario aceptado"); }
+        if (s.F.Estado != PtFormEstado.Aceptado) { return Mal($"El {k} est\u00e1 {EstadoTxt(s.F)}: solo se pide reabrir un formulario aceptado"); }
+        if (Pedido(s.F) is { Respuesta: null } ya) { return Mal($"{ya.Por} ya pidi\u00f3 reabrir este formulario: la firma a\u00fan no responde"); }
+        if (Clip(motivo, 500) is not string m) { return Mal("Escriba el motivo: con \u00e9l decide la firma"); }
+        var fila = Tocar(s);
+        (fila.PedidoEn, fila.PedidoPor, fila.PedidoMotivo, fila.PedidoRespuesta) = (reloj.Ahora(), s.Q.Yo.Nombre, m, null);
+        Anotar(s, $"El cliente pide reabrir el {k} (RN-PT-104): {m}");
+        if (s.E.GerenteId is Guid g) { db.Notifications.Add(PtTareas.Aviso(s.E, g, $"{s.E.Codigo}: el cliente pide reabrir el {k}", $"{s.Q.Yo.Nombre}: {m}")); }
+        var nueva = fila.Version;
+        return await GuardarCambiosAsync(ct) is string mal ? Mal(mal) : new PtGuardado(true, "Pedido enviado: la firma lo responde y le avisamos", nueva);
+    }
+
+    public async Task<PtResult> NegarReaperturaAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default)
+    {
+        var (s, error) = await ParaRevisarAsync(encargoId, k, version, [PtRol.Gerente], "Solo el gerente responde el pedido de reabrir un formulario", ct);
+        if (s is null) { return PtResult.Mal(error!); }
+        if (Pedido(s.F) is not { Respuesta: null }) { return PtResult.Mal($"El {k} no tiene un pedido de reapertura sin responder"); }
+        if (Clip(motivo, 500) is not string m) { return PtResult.Mal("Escriba el motivo: lo ver\u00e1 el cliente"); }
+        Tocar(s).PedidoRespuesta = m;
+        Anotar(s, $"No se reabre el {k} que pidi\u00f3 {s.Fila.PedidoPor}: {m}");
+        await AvisarClienteAsync(s.E, k, $"{s.E.Codigo}: la firma no reabre el {k}", "\u00c1bralo para ver el motivo.", ct);
+        return await CerrarAsync($"Pedido respondido: el {k} sigue aceptado", ct);
+    }
+
     public async Task<PtResult> ReabrirAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default)
     {
         var (s, error) = await ParaRevisarAsync(encargoId, k, version, [PtRol.Gerente], "Solo el gerente reabre un formulario aceptado", ct);
@@ -222,6 +255,8 @@ public sealed partial class PtFormulariosService
             UserNombre = s.Q.Yo.Nombre,
             Fecha = reloj.Ahora(),
         });
+        var pidio = fila is { PedidoEn: not null, PedidoRespuesta: null } ? fila.PedidoPor : null;
+        (fila.PedidoEn, fila.PedidoPor, fila.PedidoMotivo, fila.PedidoRespuesta) = (null, null, null, null);
         fila.Estado = PtFormEstado.Devuelto;
         fila.CorreccionDesde = reloj.Hoy();
         fila.UltimaDevolucion = "Reabierto: " + m;
@@ -230,7 +265,7 @@ public sealed partial class PtFormulariosService
         fila.AceptadoEn = null;
         fila.AceptadoPor = null;
         var reaprobar = ReaprobarSi(s, $"Reapertura de {k}: {m}");
-        Anotar(s, $"{k} REABIERTO (RN-PT-104): {m}. La versi\u00f3n aceptada queda en el historial" + (reaprobar ? "; C-ARR requiere re-aprobaci\u00f3n" : ""));
+        Anotar(s, $"{k} REABIERTO (RN-PT-104){(pidio is null ? "" : $" a pedido de {pidio}")}: {m}. La versi\u00f3n aceptada queda en el historial" + (reaprobar ? "; C-ARR requiere re-aprobaci\u00f3n" : ""));
         await AvisarClienteAsync(s.E, k, $"{s.E.Codigo}: la firma reabri\u00f3 el {k}", "\u00c1bralo para ver qu\u00e9 debe corregir.", ct);
         return await CerrarRevisandoEmiAsync(s, $"{k} reabierto" + (reaprobar ? ": C-ARR requiere re-aprobaci\u00f3n" : ""), ct);
     }

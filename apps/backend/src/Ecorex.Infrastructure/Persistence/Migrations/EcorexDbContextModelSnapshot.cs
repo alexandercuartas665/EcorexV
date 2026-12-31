@@ -22776,6 +22776,25 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("motivo_no_aplica");
 
+                    b.Property<DateTimeOffset?>("PedidoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("pedido_en");
+
+                    b.Property<string>("PedidoMotivo")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("pedido_motivo");
+
+                    b.Property<string>("PedidoPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("pedido_por");
+
+                    b.Property<string>("PedidoRespuesta")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("pedido_respuesta");
+
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");

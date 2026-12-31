@@ -32,20 +32,27 @@ else if (_i is { } i)
                 @if (!na && f.Brechas > 0) { <span class="pill t-amber" data-fbr="@f.Clave">@f.Brechas brecha(s)</span> }
                 @if (f.SinLoObligatorio) { <span class="pill t-rose" data-fsin="@f.Clave">Sin lo obligatorio</span> }
                 @if (f.Limite is not null) { <span class="pill @(f.DiasAtraso > 0 ? "t-rose" : "t-slate")" data-flim="@f.Clave">@(f.DiasAtraso > 0 ? $"Vencido hace {f.DiasAtraso} d\u00eda(s)" : $"Hasta el {PtFmt.Fecha(f.Limite)}")</span> }
+                @if (f.Pedido is { Respuesta: null }) { <span class="pill t-amber" data-fped="@f.Clave">Piden reabrirlo</span> }
                 <span class="pill @PtFmt.Tono(f.Estado)"><i class="d"></i>@PtFormTextos.Estado(f.Estado)</span></div>
         }
     </div>
     @if (CanEdit && i.Quien.Rol == PtRol.Gerente && !PtEncargoTextos.SoloLectura(i.Estado) && i.Formularios.Where(f => f.Estado == PtFormEstado.Aceptado).ToList() is { Count: > 0 } acept)
     {
-        <div class="sec" id="nv-reab" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("history")<h5>Reabrir un formulario aceptado</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">
-            @foreach (var f in acept) { <button class="btn btn-sm" id="nv-reab-@f.Clave" disabled="@_busy" @onclick="@(() => Pedir($"Reabrir {f.Clave} de {i.Codigo}", $"{f.Clave} vuelve a Devuelto y su versi\u00f3n aceptada queda consultable.{(i.Arr.Aprobada ? " C-ARR queda \"Requiere re-aprobaci\u00f3n\" porque cambia un insumo esencial." : "")}", "Reabrir", t => Hacer(s => s.ReabrirAsync(Id, f.Clave, f.Version, t))))">Reabrir @f.Clave</button> }</div></div>
+        <div class="sec" id="nv-reab" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("history")<h5>Reabrir un formulario aceptado</h5></div>
+            @foreach (var f in acept.Where(f => f.Pedido is { Respuesta: null }))
+            {
+                <div class="obl-row" data-pedido="@f.Clave"><span class="pill t-amber">@f.Clave</span><span><b>@f.Pedido!.Por</b> pide reabrirlo &middot; @PtFmt.Fecha(f.Pedido.En)<br /><span class="src">@f.Pedido.Motivo</span></span><span class="sp"></span>
+                    <button class="btn btn-sm btn-ghost" id="nv-negar-@f.Clave" disabled="@_busy" @onclick="@(() => Pedir($"No reabrir {f.Clave} de {i.Codigo}", $"{f.Clave} sigue aceptado. El cliente ver\u00e1 el motivo.", "No reabrir", t => Hacer(s => s.NegarReaperturaAsync(Id, f.Clave, f.Version, t))))">No reabrir</button></div>
+            }
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+            @foreach (var f in acept) { <button class="btn btn-sm" id="nv-reab-@f.Clave" disabled="@_busy" @onclick="() => PedirReabrirAsync(f)">Reabrir @f.Clave</button> }</div></div>
     }
     <PtExpediente Archivos="i.Expediente" Mover="Gestiona" Ocupado="_busy" Destinos="() => Runner.Form(s => s.DestinosAsync(Id))" AlMover="MoverAsync" />
     <PtAccesos Runner="Runner" Id="Id" Gestiona="Gestiona" Cambio="Cambio" />
 }
 else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Cargando\u2026")</div> }
 
-@if (_pide is { } p) { <PtMotivo @key="p.Titulo" Titulo="@p.Titulo" Texto="@p.Texto" Boton="@p.Boton" Error="@_errorVentana" Ocupado="_busy" No="() => _pide = null" Si="ConMotivoAsync" /> }
+@if (_pide is { } p) { <PtMotivo @key="p.Titulo" Titulo="@p.Titulo" Texto="@p.Texto" Lista="p.Lista" Boton="@p.Boton" Error="@_errorVentana" Ocupado="_busy" No="() => _pide = null" Si="ConMotivoAsync" /> }
 @if (_resumen && _i is { } ri)
 {
     <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Aprobar el arranque">
@@ -69,7 +76,7 @@ else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Car
 
     private PtInsumosDto? _i;
     private PtForm? _k;
-    private (string Titulo, string Texto, string Boton, Func<string, Task<bool>> Accion)? _pide;
+    private (string Titulo, string Texto, string Boton, Func<string, Task<bool>> Accion, IReadOnlyList<string>? Lista)? _pide;
     private string? _aviso, _errorVentana;
     private bool _avisoOk, _busy, _resumen, _cargado;
 
@@ -132,7 +139,20 @@ else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Car
         return error;
     }
 
-    private void Pedir(string titulo, string texto, string boton, Func<string, Task<bool>> accion) { _errorVentana = null; _pide = (titulo, texto, boton, accion); }
+    private void Pedir(string titulo, string texto, string boton, Func<string, Task<bool>> accion, IReadOnlyList<string>? lista = null) { _errorVentana = null; _pide = (titulo, texto, boton, accion, lista); }
+
+    /// <summary>NV-B01: antes de confirmar, el gerente ve lo que cambia.</summary>
+    private async Task PedirReabrirAsync(PtFormItemDto f)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var lista = await Runner.Enc(s => s.ImpactoReaperturaAsync(Id, f.Clave));
+            Pedir($"Reabrir {f.Clave} de {_i!.Codigo}", $"{f.Clave} vuelve a Devuelto y su versi\u00f3n aceptada queda consultable. El cliente ver\u00e1 el motivo.", "Reabrir", t => Hacer(s => s.ReabrirAsync(Id, f.Clave, f.Version, t)), lista);
+        }
+        finally { _busy = false; }
+    }
 
     private async Task ConMotivoAsync(string texto)
     {

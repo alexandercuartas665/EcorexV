@@ -243,6 +243,7 @@ public sealed partial class PtEncargosService
         foreach (var f in formularios)
         {
             f.EncargoId = n.Id;
+            (f.PedidoEn, f.PedidoPor, f.PedidoMotivo, f.PedidoRespuesta) = (null, null, null, null);
             foreach (var (viejo, nuevo) in ids) { f.DatosJson = f.DatosJson.Replace(viejo.ToString(), nuevo.ToString(), StringComparison.OrdinalIgnoreCase); }
         }
         db.PtFormularios.AddRange(formularios);

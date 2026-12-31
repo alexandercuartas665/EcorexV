@@ -163,6 +163,8 @@ public sealed partial class PtFormulariosService(IApplicationDbContext db, ITena
             // Las fechas de lo que no puede abrir no le dicen nada a un colaborador.
             GuardadoEn = q.Abre(e.Id, f.Clave) ? f.Fila?.GuardadoEn : null,
             NumeroConocida = q.EsCliente || !EnManosDelCliente(f.Estado) ? null : f.Conocida?.Numero ?? 0,
+            Pedido = q.Abre(e.Id, f.Clave) ? Pedido(f) : null,
+            PuedePedir = q.Acceso?.Rol == PtAccesoRol.Administrador && f.Estado == PtFormEstado.Aceptado && NoEditable(e) is null && Pedido(f) is not { Respuesta: null },
         };
     }
 

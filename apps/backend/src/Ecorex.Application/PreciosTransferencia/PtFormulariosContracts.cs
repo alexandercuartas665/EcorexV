@@ -19,6 +19,9 @@ public sealed record PtQuienDto(string Nombre, PtRol? Rol, PtAccesoRol? Acceso, 
     public bool Gestiona => Rol is PtRol.Gerente or PtRol.Socio;
 }
 
+/// <summary>Pedido del cliente de reabrir un formulario aceptado. Sin <paramref name="Respuesta"/>, el gerente no lo ha atendido.</summary>
+public sealed record PtPedidoDto(string Por, DateTimeOffset En, string Motivo, string? Respuesta);
+
 public sealed record PtFormItemDto(PtForm Clave, string Codigo, string Titulo, string Descripcion, bool Propuesta, PtFormEstado Estado, string? MotivoNoAplica, int Avance,
     int Brechas, bool SinLoObligatorio, string? Devolucion, DateOnly? Limite, int DiasAtraso, bool Asignado, long Version)
 {
@@ -30,6 +33,9 @@ public sealed record PtFormItemDto(PtForm Clave, string Codigo, string Titulo, s
     public int? NumeroConocida { get; init; }
     /// <summary>Para la firma: por que no se puede marcar No aplica; null si se puede.</summary>
     public string? Fijo { get; init; }
+    public PtPedidoDto? Pedido { get; init; }
+    /// <summary>Quien mira puede pedir que la firma lo reabra.</summary>
+    public bool PuedePedir { get; init; }
     /// <summary>Esta en manos del cliente.</summary>
     public bool Falta => Estado is PtFormEstado.Pendiente or PtFormEstado.EnDiligenciamiento or PtFormEstado.Devuelto;
 }
@@ -170,6 +176,9 @@ public interface IPtFormulariosService
     Task<PtResult> AceptarAsync(Guid encargoId, PtForm k, long version, CancellationToken ct = default);
     Task<PtResult> NoAplicaAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> ReactivarAsync(Guid encargoId, PtForm k, long version, CancellationToken ct = default);
+    /// <summary>El administrador del cliente pide reabrir un formulario aceptado (RN-PT-104). Lo decide el gerente.</summary>
+    Task<PtGuardado> PedirReaperturaAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default);
+    Task<PtResult> NegarReaperturaAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default);
     Task<PtResult> ReabrirAsync(Guid encargoId, PtForm k, long version, string? motivo, CancellationToken ct = default);
 
     /// <param name="conBrechas">El socio ya vio las brechas admitidas y decide seguir con ellas.</param>

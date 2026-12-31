@@ -146,6 +146,13 @@ public sealed class PtFormulario : TenantEntity, IVersioned
     /// <summary>Codigos de campo que cambiaron en el ultimo reenvio; vacio = ninguno, null = no hubo devolucion.</summary>
     public string? CamposCambiados { get; set; }
 
+    /// <summary>El administrador del cliente pidio reabrir el formulario aceptado (RN-PT-104). Se limpia al reabrirlo.</summary>
+    public DateTimeOffset? PedidoEn { get; set; }
+    public string? PedidoPor { get; set; }
+    public string? PedidoMotivo { get; set; }
+    /// <summary>Por que el gerente no lo reabrio; null = sin responder.</summary>
+    public string? PedidoRespuesta { get; set; }
+
     /// <summary>Token de concurrencia.</summary>
     public long Version { get; set; }
 }

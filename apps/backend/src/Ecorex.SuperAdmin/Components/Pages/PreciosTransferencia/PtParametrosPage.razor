@@ -54,7 +54,7 @@
     @if (_anios.Count > 2)
     {
         <div class="pt-anios">
-            <span class="muted">A&ntilde;os gravables:</span>
+            <span class="muted">A&ntilde;os a la vista (pulse uno para mostrarlo u ocultarlo):</span>
             @foreach (var x in _anios)
             {
                 var ag = x.AnioGravable;
@@ -265,8 +265,8 @@
                 <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
                     @if (a.Editable)
                     {
-                        <span class="muted" style="font-size:12px">@(a.EditadoPor is null ? "Sin cambios" : "Editado por " + a.EditadoPor)</span><span class="sp"></span>
-                        @if (_yo?.Rol is not null) { <button class="btn btn-primary btn-sm" id="par-apr-@ag" disabled="@_busy" @onclick="() => Editar(a, (s, v) => s.AprobarAsync(ag, v))">@MttoSvg.I("check")Aprobar par&aacute;metros</button> }
+                        <span class="muted" style="font-size:12px">@(a.EditadoPor is null ? "Sin cambios" : "Editado por " + a.EditadoPor)@(_yo?.Rol is null || EsSocio ? null : ". " + SoloSocio)</span><span class="sp"></span>
+                        @if (_yo?.Rol is not null) { <button class="btn btn-primary btn-sm" id="par-apr-@ag" disabled="@(_busy || !EsSocio)" title="@(EsSocio ? null : SoloSocio)" @onclick="() => Editar(a, (s, v) => s.AprobarAsync(ag, v))">@MttoSvg.I("check")Aprobar par&aacute;metros de @ag</button> }
                     }
                     else { <span class="muted" style="font-size:12px">Aprobado por @a.AprobadoPor el @PtFmt.Fecha(a.AprobadoEn)</span> }
                 </div>
@@ -276,18 +276,19 @@
                     <div id="nv-par-@ag" class="pt-reab">
                         @if (a.Reapertura is null && !a.Editable && EsMetodologia)
                         {
-                            <button class="btn btn-sm" id="nv-par-reab-@ag" @onclick="() => { _reabrir = ag; _motivo = null; }">Pedir reapertura (RN-PT-111)</button>
+                            <button class="btn btn-sm" id="nv-par-reab-@ag" @onclick="() => { _reabrir = ag; _motivo = null; }">Pedir reapertura de @ag (RN-PT-111)</button>
                         }
                         else if (a.Reapertura is { Estado: PtReaperturaEstado.Solicitada } r1)
                         {
                             <div class="src-box">Reapertura pedida por @r1.PedidaPor: @r1.Motivo</div>
-                            <button class="btn btn-sm btn-primary" id="nv-par-reabapr-@ag" disabled="@_busy" @onclick="() => Editar(a, (s, v) => s.AutorizarReaperturaAsync(ag, v))">Aprobar la reapertura</button>
+                            <button class="btn btn-sm btn-primary" id="nv-par-reabapr-@ag" disabled="@(_busy || !EsSocio)" title="@(EsSocio ? null : SoloSocio)" @onclick="() => Editar(a, (s, v) => s.AutorizarReaperturaAsync(ag, v))">Aprobar la reapertura de @ag</button>
+                            @if (!EsSocio) { <span class="muted" style="font-size:12px;margin-left:8px">@SoloSocio</span> }
                         }
                         else if (a.Reapertura is { Estado: PtReaperturaEstado.Abierta } r2)
                         {
-                            <div class="note amber" id="nv-par-abierta-@ag">A&ntilde;o reabierto: @r2.Motivo. Al aprobar se recalcula cada encargo del AG; los presentados no se tocan.</div>
-                            <div class="fld" style="margin:6px 0"><label for="nv-par-fuente-@ag">Fuente del cambio (obligatoria)</label><input class="in" id="nv-par-fuente-@ag" maxlength="300" value="@r2.FuenteCambio" @key="@($"rf{_rev}")" @onchange="e => Editar(a, (s, v) => s.GuardarFuenteReaperturaAsync(ag, v, e.Value?.ToString()))" /></div>
-                            <button class="btn btn-sm" id="nv-par-imp-@ag" disabled="@_busy" @onclick="() => VerImpactoAsync(ag)">Ver el impacto</button>
+                            <div class="note amber" id="nv-par-abierta-@ag">A&ntilde;o @ag reabierto: @PtTexto.UnPunto(r2.Motivo + ".") Al aprobar se recalcula cada encargo del AG; los ya entregados no se tocan.</div>
+                            <div class="fld" style="margin:6px 0"><label for="nv-par-fuente-@ag">Fuente del cambio de @ag (obligatoria)</label><input class="in" id="nv-par-fuente-@ag" maxlength="300" value="@r2.FuenteCambio" @key="@($"rf{_rev}")" @onchange="e => Editar(a, (s, v) => s.GuardarFuenteReaperturaAsync(ag, v, e.Value?.ToString()))" /></div>
+                            <button class="btn btn-sm" id="nv-par-imp-@ag" disabled="@_busy" @onclick="() => VerImpactoAsync(ag)">Ver el impacto de @ag</button>
                             @if (r2.ImpactoVistoEn is not null) { <span class="muted" style="font-size:12px;margin-left:8px">Impacto visto</span> }
                         }
                     </div>
@@ -301,7 +302,7 @@
         <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Reabrir los par\u00e1metros")">
             <div class="pt-mh"><h3>Reabrir los par&aacute;metros del AG @rag</h3><button class="pt-x" title="Cerrar" @onclick="() => _reabrir = null">&times;</button></div>
             <div class="pt-mb">
-                <p style="margin:0 0 10px;font-size:12.5px">El a&ntilde;o vuelve a Borrador para corregirlo. El socio aprueba la reapertura y despu&eacute;s el cambio; antes de aprobar se ve qu&eacute; encargos cambian. Lo presentado no se toca.</p>
+                <p style="margin:0 0 10px;font-size:12.5px">El a&ntilde;o vuelve a Borrador para corregirlo. El socio aprueba la reapertura y despu&eacute;s el cambio; antes de aprobar se ve qu&eacute; encargos cambian. Lo ya entregado no se toca.</p>
                 <div class="fld"><label for="nv-motivo">Motivo <span class="req">*</span></label><textarea class="in" id="nv-motivo" rows="3" maxlength="500" style="height:auto;padding:8px 10px" @bind="_motivo"></textarea></div>
             </div>
             <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _reabrir = null">Volver</button><button class="btn btn-sm btn-primary" id="nv-par-reab-ok" disabled="@_busy" @onclick="PedirReaperturaAsync">Pedir la reapertura</button></div>
@@ -319,7 +320,7 @@
                         @foreach (var i in _impacto.Encargos)
                         {
                             <tr @key="i.Encargo"><td class="ro">@i.Encargo</td><td class="ro"><span style="display:flex;flex-wrap:wrap;gap:4px">
-                                @if (i.Presentado) { <span class="pill t-slate">Presentado: solo alerta</span> }
+                                @if (i.Presentado) { <span class="pill t-slate">@PtEncargoTextos.Estado(i.Estado): solo alerta</span> }
                                 @if (i.Gana.Count > 0) { <span class="pill t-green">Gana @string.Join(", ", i.Gana)</span> }
                                 @if (i.Pierde.Count > 0) { <span class="pill t-rose">Pierde @string.Join(", ", i.Pierde)</span> }
                                 @if (i.VenceAntes != i.VenceDespues) { <span class="pill t-amber">Vence @PtFmt.Fecha(i.VenceAntes) &rarr; @PtFmt.Fecha(i.VenceDespues)</span> }
@@ -382,7 +383,9 @@
     /// <summary>Cambia cuando algo no se guardo: el campo vuelve a mostrar el valor real en vez de lo escrito.</summary>
     private int _rev;
 
+    private const string SoloSocio = "Lo aprueba el socio";
     private bool EsMetodologia => _canEdit && _yo?.Rol == PtRol.Metodologia;
+    private bool EsSocio => _canEdit && _yo?.Rol == PtRol.Socio;
 
     protected override Task OnAfterRenderAsync(bool firstRender)
         => firstRender ? PtPagina.TitularAsync(Js, "Par\u00e1metros") : Task.CompletedTask;
@@ -412,7 +415,8 @@
         _cargado = true;
     }
 
-    private void Alternar(int ag) { if (!_visibles.Remove(ag)) { _visibles.Add(ag); } }
+    // El ultimo que queda a la vista no se oculta: la pagina no se queda vacia.
+    private void Alternar(int ag) { if (!_visibles.Add(ag) && _visibles.Count > 1) { _visibles.Remove(ag); } }
 
     private async Task<bool> Hacer(Func<IPtParametrosService, Task<PtResult>> accion)
     {

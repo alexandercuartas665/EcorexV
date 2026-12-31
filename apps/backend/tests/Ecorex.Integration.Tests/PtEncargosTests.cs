@@ -356,6 +356,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
         Assert.Contains("IL", imp.Encargos[0].Pierde);
         Assert.False(imp.Encargos[0].Presentado);
         Assert.True(imp.Encargos[1].Presentado);
+        Assert.Equal((PtEncargoEstado.Activo, PtEncargoEstado.Entregado), (imp.Encargos[0].Estado, imp.Encargos[1].Estado));
         Assert.True((await e.Ficha(id)).Obligaciones.Single(o => o.Obligacion == PtObligacion.IL).Exigida); // ver no cambia nada
 
         var r = await e.Par(e.Sofia, (s, v) => s.AprobarAsync(2025, v));

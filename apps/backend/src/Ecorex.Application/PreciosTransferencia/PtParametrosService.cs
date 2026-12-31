@@ -587,7 +587,7 @@ public sealed class PtParametrosService : IPtParametrosService
             return new PtImpactoItemDto($"{e.Codigo} \u00b7 {nombres[e.ClienteId]}", Terminado(e),
                 luego.Except(hoy).Order().Select(PtObligaciones.Corto).ToList(), hoy.Except(luego).Order().Select(PtObligaciones.Corto).ToList(),
                 e.Obligaciones.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, PtRecalculo.Vence(e, reglas, PtObligacion.DI, e.Cliente!.Nit, false))
-            { PorAplicar = PtRecalculo.OpcionPorAplicar(e, reglas) };
+            { Estado = e.Estado, PorAplicar = PtRecalculo.OpcionPorAplicar(e, reglas) };
         }).ToList();
     }
 

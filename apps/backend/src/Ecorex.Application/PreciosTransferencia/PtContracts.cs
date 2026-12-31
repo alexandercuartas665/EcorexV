@@ -68,6 +68,7 @@ public sealed record PtAnioDto(
 /// <summary>Efecto de los parametros sobre los encargos del ano. Los encargos llegan con el modulo de la firma.</summary>
 public sealed record PtImpactoItemDto(string Encargo, bool Presentado, IReadOnlyList<string> Gana, IReadOnlyList<string> Pierde, DateOnly? VenceAntes, DateOnly? VenceDespues)
 {
+    public PtEncargoEstado Estado { get; init; }
     /// <summary>Opcion de sujecion nueva que este encargo no toma solo: la aplica el gerente.</summary>
     public IReadOnlyList<string> PorAplicar { get; init; } = [];
 }

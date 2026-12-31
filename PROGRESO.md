@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2026-12-31 - ECOREX.transferencia.dev: pantalla de Parametros, puntos 63 a 65 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **63**: "Aprobar la reapertura" y "Aprobar parametros" salen deshabilitados, con "Lo aprueba el socio", para quien no es socio. El servidor ya lo rechazaba.
+- **64**: "Ver el impacto" nombra el estado real del encargo ("Entregado: solo alerta") y no "Presentado".
+- **65**: ver dos anos a la vez es intencional (uno al lado del otro; en ventana angosta, uno debajo del otro). Ahora el titulo del ano queda fijo al bajar,
+  los botones y la fuente del cambio dicen el ano, y el ultimo ano a la vista no se puede ocultar.
+- **Pruebas**: 144 unitarias y 91 de integracion del modulo, sin fallos. En pantalla: el boton de aprobar parametros, el ano fijo y los rotulos; sin ver, el de aprobar la
+  reapertura, los rotulos del ano reabierto y el texto del 64 (piden reabrir un ano).
+- Sin migraciones. Los puntos 57 a 62 quedaron vistos en pantalla, salvo la marca "Cargado por la firma" en el portal del cliente.
+
 ## 2026-12-31 - ECOREX.transferencia.dev: UVT del consolidado, punto 57 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **57, por validar con la firma**: opcion nueva por ano en Parametros, "Pais por pais: UVT para medir los ingresos consolidados": la del ano gravable

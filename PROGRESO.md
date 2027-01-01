@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-01 - ECOREX.transferencia.dev: pulso, suspender y cancelar, recordatorio, E11 parte 1 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Pulso del encargo** en Resumen: vencimiento, avance, cuenta regresiva, barra de estados y las cuatro compuertas. Todo sale de datos guardados; las
+  horas del equipo no van, porque el sistema no las mide.
+- **Suspender, reanudar, cancelar y deshacer** (RN-PT-100 a 103). Suspendido no dispara ni avisa. Al reanudar, lo atrasado queda por revisar uno por uno
+  y, si algo vencio, se exige la decision con la exposicion estimada. Cancelar cierra las tareas y anula las invitaciones sin usar.
+- **Al deshacer**, una tarea cerrada no se reabre: sale una nueva y la bitacora lo dice. Las programaciones futuras siguen activas (la maqueta las pausa).
+- **Recordatorio manual al cliente** desde Formularios: aviso en el portal a quien tiene algo por entregar. El correo sigue apagado.
+- El portal dice "Encargo suspendido" o "Encargo cancelado" en lugar de "Presentado".
+- Opciones nuevas por ano, **por validar con la firma**: si el gerente tambien suspende (inicial: solo el socio o su suplente), dias para deshacer (30) y
+  dias entre recordatorios (0).
+- Migracion aditiva AddPtSuspenderYRecordar (dos proveedores), 7 columnas anulables: `pt_parametros_anio.gerente_suspende`, `dias_deshacer`,
+  `dias_recordatorio`; `pt_encargos.estado_previo`, `lateral_en`, `lateral_por`, `lateral_motivo`.
+- **Pruebas** del modulo: 174 unitarias y 106 de integracion en PostgreSQL, sin fallos. Las pantallas, por ver.
+
 ## 2027-01-01 - ECOREX.transferencia.dev: funciones con IA, E10 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Redactar con IA** una seccion o todas las pendientes, en el informe local y el maestro. Estado nuevo "Borrador de IA"; el de la plantilla sigue.

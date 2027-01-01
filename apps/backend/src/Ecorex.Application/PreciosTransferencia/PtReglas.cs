@@ -73,6 +73,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
         Analisis = PtOpcionesAnalisis.De(p),
         Documento = PtOpcionesDocumento.De(p),
         Ia = PtOpcionesIa.De(p),
+        Manejo = PtOpcionesManejo.De(p),
         Emision = PtOpcionesEmision.De(p),
         Despues = PtOpcionesDespues.De(p),
         Tarifas = PtCatalogo.TarifasDe(p),
@@ -107,6 +108,7 @@ public sealed record PtReglas(int AnioGravable, bool Aprobado, PtTopes Topes, IR
     public PtOpcionesAnalisis Analisis { get; init; } = new();
     public PtOpcionesDocumento Documento { get; init; } = new();
     public PtOpcionesIa Ia { get; init; } = new();
+    public PtOpcionesManejo Manejo { get; init; } = new();
     public PtOpcionesEmision Emision { get; init; } = new();
     public PtOpcionesDespues Despues { get; init; } = new();
     /// <summary>Tarifas y topes del art. 260-11, por clave.</summary>

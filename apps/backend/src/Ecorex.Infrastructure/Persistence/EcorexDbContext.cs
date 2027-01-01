@@ -4715,6 +4715,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         {
             b.Property(x => x.MotivoVersion).HasMaxLength(500);
             b.Property(x => x.CerradoPor).HasMaxLength(200);
+            b.Property(x => x.LateralPor).HasMaxLength(200);
+            b.Property(x => x.LateralMotivo).HasMaxLength(500);
             b.Property(x => x.Cert118Siempre).HasColumnName("cert118_siempre");
             b.Property(x => x.Relacion118).HasPrecision(9, 2);
             b.Property(x => x.MatrizConfirmadaPor).HasMaxLength(200);

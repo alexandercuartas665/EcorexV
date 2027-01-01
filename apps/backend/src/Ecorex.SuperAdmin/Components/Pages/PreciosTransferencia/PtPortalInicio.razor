@@ -72,7 +72,7 @@
     {
         var i = e.Insumos;
         var ver = _presentado == i.EncargoId;
-        <div class="pcard pcard-min" data-penc="@i.Codigo" id="penc-@i.EncargoId" @key="i.EncargoId"><div class="pcard-h"><h3>Precios de transferencia &middot; a&ntilde;o gravable @i.AnioGravable</h3>@Empresa(e)<span class="pill t-green">Presentado</span><span class="sp"></span>
+        <div class="pcard pcard-min" data-penc="@i.Codigo" id="penc-@i.EncargoId" @key="i.EncargoId"><div class="pcard-h"><h3>Precios de transferencia &middot; a&ntilde;o gravable @i.AnioGravable</h3>@Empresa(e)<span class="pill @(Aparte(i) is null ? "t-green" : "t-amber")" id="nv-pill-@i.Codigo">@(Aparte(i) ?? "Presentado")</span><span class="sp"></span>
             @if (e.VeEntregables) { <button class="btn btn-sm" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("download")Ver entregables</button> }
             <button class="btn btn-sm" id="ps-@i.Codigo-3" aria-expanded="@(ver ? "true" : "false")" @onclick="() => _presentado = ver ? null : i.EncargoId">@MttoSvg.I("check")Ver presentaciones</button></div>
             @if (ver) { foreach (var o in e.Obligaciones) { <div class="obl-row" data-obl="@o.Obligacion"><span>@o.Nombre</span><span class="sp"></span><span class="src">venc&iacute;a el @PtFmt.Fecha(o.Vence)</span><span class="pill @(o.Lista ? "t-green" : "t-slate")">@o.Estado</span></div> } }</div>
@@ -100,6 +100,12 @@
     [Parameter] public EventCallback<PtPortalAvisoDto?> Leer { get; set; }
 
     private Guid? _equipo, _presentado, _visto;
+    private static string? Aparte(PtInsumosDto i) => i.Estado switch
+    {
+        PtEncargoEstado.Suspendido => "Encargo suspendido: comun\u00edquese con la firma",
+        PtEncargoEstado.Cancelado => "Encargo cancelado",
+        _ => null,
+    };
     private bool _todos;
 
     /// <summary>Las obligaciones de un encargo que vencen el mismo dia van juntas.</summary>

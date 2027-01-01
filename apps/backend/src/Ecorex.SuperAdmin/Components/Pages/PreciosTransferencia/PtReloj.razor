@@ -1,0 +1,29 @@
+@* Cuenta regresiva hasta un momento. Parte de la hora del servidor y avanza cada segundo. Solo ASCII. *@
+@implements IDisposable
+<div class="vv-clock" id="@Id"><b>@_d</b><i>d</i> @($"{_resta.Hours:00}:{_resta.Minutes:00}:{_resta.Seconds:00}")</div>
+@code {
+    [Parameter, EditorRequired] public DateTimeOffset Hasta { get; set; }
+    [Parameter, EditorRequired] public DateTimeOffset Ahora { get; set; }
+    [Parameter] public string Id { get; set; } = "vv-clock";
+    private readonly CancellationTokenSource _fin = new();
+    private readonly System.Diagnostics.Stopwatch _paso = System.Diagnostics.Stopwatch.StartNew();
+    private TimeSpan _resta;
+    private int _d => (int)_resta.TotalDays;
+
+    protected override void OnParametersSet() { _paso.Restart(); Contar(); }
+    protected override void OnAfterRender(bool primera) { if (primera) { _ = CorrerAsync(); } }
+
+    private void Contar() { var r = Hasta - Ahora - _paso.Elapsed; _resta = r > TimeSpan.Zero ? r : TimeSpan.Zero; }
+
+    private async Task CorrerAsync()
+    {
+        using var t = new PeriodicTimer(TimeSpan.FromSeconds(1));
+        try
+        {
+            while (await t.WaitForNextTickAsync(_fin.Token)) { await InvokeAsync(() => { Contar(); StateHasChanged(); }); }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException) { } // se cerro la ficha
+    }
+
+    public void Dispose() { _fin.Cancel(); _fin.Dispose(); }
+}

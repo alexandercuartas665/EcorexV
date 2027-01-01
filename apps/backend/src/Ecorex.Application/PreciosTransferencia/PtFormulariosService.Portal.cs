@@ -34,7 +34,7 @@ public sealed partial class PtFormulariosService
             {
                 var lista = PtEncargoTextos.Lista(o.Estado);
                 return new PtPortalObligacionDto(o.Obligacion, Nombre(o, obligaciones[i.EncargoId]), o.Vence!.Value, PtCalendario.HabilesEntre(hoy, o.Vence.Value, festivos), lista,
-                    lista ? o.Estado.ToString() : cerrado ? "En su informe final" : "Pendiente");
+                    lista ? o.Estado.ToString() : i.Estado == PtEncargoEstado.Suspendido ? "Suspendido" : i.Estado == PtEncargoEstado.Cancelado ? "Cancelado" : cerrado ? "En su informe final" : "Pendiente");
             }).ToList();
             var disparos = programas[i.EncargoId].Select(p => obligaciones[i.EncargoId].FirstOrDefault(o => o.Obligacion == p.Obligacion)?.Vence?.AddDays(-p.DiasAntes)).ToList();
             var ve = acceso.Rol != PtAccesoRol.Externo;

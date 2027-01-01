@@ -204,6 +204,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
         {
             Semaforo = PtSemaforo.Calcular(e.Estado, Primera(obligaciones), reloj.Hoy(), reglas, vencidos[id].ToList()),
             NoAplica = noAplica,
+            Lateral = Lateral(e, reglas),
             Derivados = derivados,
             Derivado = e.Derivado,
             SoloObligacion = e.SoloObligacion,

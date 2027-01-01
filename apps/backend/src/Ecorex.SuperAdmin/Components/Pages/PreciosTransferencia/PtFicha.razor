@@ -15,6 +15,7 @@
                 <div class="f-side" id="f-side">
                     <div class="who-c"><span class="tile" style="background:@PtFmt.Color(f.Nit)">@f.Cliente[..1]</span><div><div class="nm">@f.Cliente</div><div class="sb">NIT @PtEncargoTextos.NitConDv(f.Nit)@(f.Ciudad is null ? null : $" \u00b7 {f.Ciudad}")</div></div></div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill @PtFmt.Tono(f.Estado)" data-estado="@f.Estado"><i class="d"></i>@PtEncargoTextos.Estado(f.Estado)</span>@if (f.Reaprobar) { <span class="pill t-amber" id="f-reaprobar" title="Se reabri&oacute; un formulario despu&eacute;s de aprobar el arranque: el socio debe aprobar de nuevo C-ARR">C-ARR requiere re-aprobaci&oacute;n</span> }<span class="pill t-violet">AG @f.AnioGravable</span><PtSem S="f.Semaforo" />@if (f.Congela is { } cg) { <span class="pill t-rose" id="f-congelado" title="@($"Se atiende en {cg.Codigo}")">Requerimiento sobre @PtObligaciones.Corto(cg.Obligacion): expediente congelado</span> }</div>
+                    @if (f.Lateral is { } lat) { <div class="note @(lat.Estado == PtEncargoEstado.Suspendido ? "amber" : "red")" id="nv-pill">@MttoSvg.I("alert")<div><b>@PtEncargoTextos.Estado(lat.Estado) desde el @PtFmt.Fecha(lat.En)</b> por @lat.Por: @lat.Motivo@(lat.DeshacerHasta is DateOnly dh ? $". Se puede deshacer hasta el {PtFmt.Fecha(dh)}" : null)</div></div> }
                     @if (f.Semaforo.Color != PtColor.Verde) { <div class="src-box" id="f-sem">@f.Semaforo.Motivo</div> }
                     <h6>Obligaciones y vencimientos</h6>
                     @if (f.FaltaFirme.Count == 0) { <div class="note" id="suj-origen" data-firme="1">@MttoSvg.I("check")<div><b>Sujeci&oacute;n en firme</b>: calculada con el F1 y la matriz que entreg&oacute; el cliente.</div></div> }
@@ -73,6 +74,7 @@
                                 @if (!f.SoloLectura) { <button class="btn btn-sm" id="f-recalc" disabled="@_busy" @onclick="() => Hacer((s, v) => s.RecalcularAsync(Id, v))">@MttoSvg.I("calc")Recalcular obligaciones</button> }
                                 @if (Yo.Rol == PtRol.Socio && f.Estado is PtEncargoEstado.Activo or PtEncargoEstado.EnRecoleccion or PtEncargoEstado.EnValidacion) { <button class="btn btn-sm btn-primary" id="f-arr" disabled="@(_busy || f.FaltaArr is not null)" title="@f.FaltaArr" @onclick="ArrAsync">@MttoSvg.I("lock")Aprobar C-ARR</button>@if (f.FaltaArr is not null) { <span class="muted" id="f-arr-falta" style="font-size:12px;align-self:center">@f.FaltaArr</span> } }
                                 @if (Yo.Rol is PtRol.Gerente or PtRol.Socio && f.Estado != PtEncargoEstado.Borrador) { <button class="btn btn-sm" id="rg-99-copiar" disabled="@_busy" @onclick="() => { _error = null; _copiar = true; }">@MttoSvg.I("copy")Copiar configuraci&oacute;n a otro a&ntilde;o</button> }
+                                <PtLateral Runner="Runner" F="f" Hoy="_hoy" Rol="Yo.Rol" Ocupado="_busy" Accion="DeclararAsync" />
                             </div>
                         }
                         <div class="step-chain" id="est-chain" data-est="@f.Estado" style="margin-top:10px">
@@ -96,6 +98,7 @@
                         @switch (_tab)
                         {
                             case "resumen":
+                                @if (f.Estado != PtEncargoEstado.Borrador) { <PtPulso @key="@($"pulso-{f.Id}")" Runner="Runner" F="f" /> }
                                 <div class="sec"><div class="sec-h">@MttoSvg.I("calc")<h5>&iquest;Por qu&eacute; tiene estas obligaciones?</h5><span class="sp"></span><span class="src" id="f-uvt" title="@f.Reglas.FuenteUvt">UVT @f.AnioGravable = @PtFmt.Uvt(f.Reglas.Topes.Uvt)@(_vigente is { } u && u.AnioGravable != f.AnioGravable ? $" \u00b7 vigente hoy ({u.AnioGravable}): {PtFmt.Uvt(u.Topes.Uvt)}, solo de referencia" : null)</span></div>
                                     <div class="fx" style="margin-bottom:12px">@Cifra("patrimonio", "Patrimonio bruto (COP)", f.Patrimonio, true)@Cifra("ingresos", "Ingresos brutos (COP)", f.Ingresos, true)</div>
                                     @if (f.SoloObligacion is PtObligacion unica) { <div class="note blue" id="obl-unica" style="margin-bottom:12px">@MttoSvg.I("alert")<div>Este encargo solo trabaja la obligaci&oacute;n <b>@PtObligaciones.Nombre(unica)</b>. Las dem&aacute;s se muestran como referencia: se atienden en el encargo original.</div></div> }

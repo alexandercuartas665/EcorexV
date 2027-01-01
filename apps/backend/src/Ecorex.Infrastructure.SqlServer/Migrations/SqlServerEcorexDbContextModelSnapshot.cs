@@ -21753,6 +21753,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(30)")
                         .HasColumnName("estado");
 
+                    b.Property<int?>("EstadoPrevio")
+                        .HasColumnType("int")
+                        .HasColumnName("estado_previo");
+
                     b.Property<Guid?>("GerenteId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("gerente_id");
@@ -21774,6 +21778,20 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<bool?>("JncSoloTopeJnc")
                         .HasColumnType("bit")
                         .HasColumnName("jnc_solo_tope_jnc");
+
+                    b.Property<DateTimeOffset?>("LateralEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("lateral_en");
+
+                    b.Property<string>("LateralMotivo")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasColumnName("lateral_motivo");
+
+                    b.Property<string>("LateralPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("lateral_por");
 
                     b.Property<DateOnly?>("LimiteInsumos")
                         .HasColumnType("date")
@@ -23569,6 +23587,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("int")
                         .HasColumnName("dia_habil_inicial");
 
+                    b.Property<int?>("DiasDeshacer")
+                        .HasColumnType("int")
+                        .HasColumnName("dias_deshacer");
+
                     b.Property<int?>("DiasElaboracion")
                         .HasColumnType("int")
                         .HasColumnName("dias_elaboracion");
@@ -23576,6 +23598,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<int?>("DiasParaArchivar")
                         .HasColumnType("int")
                         .HasColumnName("dias_para_archivar");
+
+                    b.Property<int?>("DiasRecordatorio")
+                        .HasColumnType("int")
+                        .HasColumnName("dias_recordatorio");
 
                     b.Property<int?>("DiasRutIfe")
                         .HasColumnType("int")
@@ -23595,6 +23621,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)")
                         .HasColumnName("formularios_fijos");
+
+                    b.Property<bool?>("GerenteSuspende")
+                        .HasColumnType("bit")
+                        .HasColumnName("gerente_suspende");
 
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("int")

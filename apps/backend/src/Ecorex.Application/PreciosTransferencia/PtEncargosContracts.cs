@@ -98,6 +98,8 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
     public IReadOnlyDictionary<PtObligacion, PtNoAplicaDto> NoAplica { get; init; } = new Dictionary<PtObligacion, PtNoAplicaDto>();
     /// <summary>Correcciones y requerimientos abiertos a partir de este encargo.</summary>
     public IReadOnlyList<PtDerivadoDto> Derivados { get; init; } = [];
+    /// <summary>Suspendido o cancelado desde la ficha; null en los demas.</summary>
+    public PtLateralDto? Lateral { get; init; }
     /// <summary>Requerimiento sin responder que congela el expediente.</summary>
     public PtDerivadoDto? Congela => Derivados.FirstOrDefault(d => d is { Tipo: PtDerivado.Requerimiento, Abierto: true });
     public PtDerivado? Derivado { get; init; }

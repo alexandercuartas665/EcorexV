@@ -21750,6 +21750,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("estado");
 
+                    b.Property<int?>("EstadoPrevio")
+                        .HasColumnType("integer")
+                        .HasColumnName("estado_previo");
+
                     b.Property<Guid?>("GerenteId")
                         .HasColumnType("uuid")
                         .HasColumnName("gerente_id");
@@ -21771,6 +21775,20 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<bool?>("JncSoloTopeJnc")
                         .HasColumnType("boolean")
                         .HasColumnName("jnc_solo_tope_jnc");
+
+                    b.Property<DateTimeOffset?>("LateralEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lateral_en");
+
+                    b.Property<string>("LateralMotivo")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("lateral_motivo");
+
+                    b.Property<string>("LateralPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("lateral_por");
 
                     b.Property<DateOnly?>("LimiteInsumos")
                         .HasColumnType("date")
@@ -23566,6 +23584,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("dia_habil_inicial");
 
+                    b.Property<int?>("DiasDeshacer")
+                        .HasColumnType("integer")
+                        .HasColumnName("dias_deshacer");
+
                     b.Property<int?>("DiasElaboracion")
                         .HasColumnType("integer")
                         .HasColumnName("dias_elaboracion");
@@ -23573,6 +23595,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DiasParaArchivar")
                         .HasColumnType("integer")
                         .HasColumnName("dias_para_archivar");
+
+                    b.Property<int?>("DiasRecordatorio")
+                        .HasColumnType("integer")
+                        .HasColumnName("dias_recordatorio");
 
                     b.Property<int?>("DiasRutIfe")
                         .HasColumnType("integer")
@@ -23592,6 +23618,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("character varying(40)")
                         .HasColumnName("formularios_fijos");
+
+                    b.Property<bool?>("GerenteSuspende")
+                        .HasColumnType("boolean")
+                        .HasColumnName("gerente_suspende");
 
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("integer")

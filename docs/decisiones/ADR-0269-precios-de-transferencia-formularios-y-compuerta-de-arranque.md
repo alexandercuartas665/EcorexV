@@ -162,6 +162,15 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
     validar"** sin importar la confianza (RN-PT-45); el valor en uso no cambia.
 66. **La llamada va fuera del guardado**: si falla o los datos cambiaron mientras tanto, nada queda a medias y la falla se anota en la bitacora.
 
+### Adenda: pulso, suspension y cancelacion (E11, parte 1)
+
+67. **Suspendido y cancelado guardan el estado previo** y vuelven a el. No son una etapa: el avance y la barra de estados usan el previo.
+68. **Nada sale en rafaga al volver.** Lo que debio dispararse mientras el encargo estuvo quieto pasa a "por revisar" y una persona decide uno por uno.
+    El vencimiento legal no se detiene: si algo vencio, reanudar exige una decision escrita con la exposicion estimada.
+69. **Una tarea cerrada no se reabre al deshacer.** Su programacion se libera, queda por revisar y crea una tarea nueva; la bitacora nombra la vieja.
+70. **Primero se guarda la cancelacion y luego se cierran las tareas**, cada una por su servicio. Si una falla, el encargo ya esta cancelado y el mensaje
+    dice cual quedo abierta: es preferible a un encargo vivo con tareas cerradas.
+
 ## Pendiente o provisional
 
 - No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.

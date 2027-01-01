@@ -154,6 +154,12 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public DateTimeOffset? CerradoEn { get; set; }
     public string? CerradoPor { get; set; }
 
+    /// <summary>Solo suspendido o cancelado: el estado al que vuelve si se reanuda o se deshace.</summary>
+    public PtEncargoEstado? EstadoPrevio { get; set; }
+    public DateTimeOffset? LateralEn { get; set; }
+    public string? LateralPor { get; set; }
+    public string? LateralMotivo { get; set; }
+
     /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
     public DateOnly? LimiteInsumos { get; set; }
     public DateTimeOffset? ActivadoEn { get; set; }
@@ -317,7 +323,9 @@ public enum PtAvisoTipo
     /// <summary>Verificar RUT e IFE del representante, tres dias habiles antes de vencer (RN-PT-23).</summary>
     RutIfe = 2,
     /// <summary>Vencio la fecha limite de insumos del cliente.</summary>
-    LimiteInsumos = 3
+    LimiteInsumos = 3,
+    /// <summary>Recordatorio que envia una persona. Los dias son el numero de orden en la fecha.</summary>
+    Manual = 4
 }
 
 /// <summary>Aviso ya enviado. El indice unico (encargo, tipo, fecha de referencia, dias) impide repetirlo.</summary>

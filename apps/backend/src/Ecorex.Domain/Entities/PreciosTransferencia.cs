@@ -136,6 +136,12 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? IaConNombres { get; set; }
     /// <summary>Agente de IA de la empresa que usa el modulo. Sin FK: si se borra, se avisa. Null: el primero activo.</summary>
     public Guid? IaAgenteId { get; set; }
+    /// <summary>El gerente tambien puede suspender y reanudar un encargo. Null: solo el socio o su suplente.</summary>
+    public bool? GerenteSuspende { get; set; }
+    /// <summary>Dias para deshacer la cancelacion de un encargo. Null: 30.</summary>
+    public int? DiasDeshacer { get; set; }
+    /// <summary>Dias entre dos recordatorios manuales al cliente. Null: sin espera.</summary>
+    public int? DiasRecordatorio { get; set; }
     /// <summary>Dias entre el cierre del encargo y su archivo automatico. Null: 30.</summary>
     public int? DiasParaArchivar { get; set; }
     /// <summary>Anos que se conserva el expediente despues del cierre. Null: 10.</summary>

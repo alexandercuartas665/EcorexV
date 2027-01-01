@@ -398,5 +398,39 @@
 .pt .doc-txt p { margin: 0 0 10px; overflow-wrap: anywhere; }
 .pt .doc-txt .tbl-wrap { overflow-x: auto; margin: 0 0 12px; }
 .pt .doc-txt mark { background: var(--t-amber-bg); color: var(--t-amber); border-radius: 5px; padding: 1px 5px; font-weight: 600; }
+/* Pulso del encargo (maqueta: vida.css) */
+@keyframes vv-ring { from { stroke-dashoffset: 163.36; } }
+@keyframes vv-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.pt .vv-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+.pt .vv-tile { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; background: var(--surface); }
+.pt .vv-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pt .vv-tx small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--ink-3); }
+.pt .vv-tx > b { font-size: 15px; }
+.pt .vv-tx .muted { font-size: 11px; }
+.pt .vv-ringw { position: relative; width: 64px; height: 64px; flex: none; }
+.pt .vv-ring { width: 64px; height: 64px; transform: rotate(-90deg); }
+.pt .vv-ring circle { fill: none; stroke-width: 7; }
+.pt .vv-ring .bg { stroke: var(--surface-3); }
+.pt .vv-ring .fg { stroke: var(--t-green); stroke-linecap: round; animation: vv-ring 1.4s cubic-bezier(.3,.8,.3,1) both; }
+.pt .vv-ring .fg.amarillo { stroke: var(--t-amber); } .pt .vv-ring .fg.rojo { stroke: var(--t-rose); } .pt .vv-ring .fg.violeta { stroke: #7C3AED; }
+.pt .vv-rin { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+.pt .vv-rin b { font-size: 15px; font-weight: 900; }
+.pt .vv-rin small { font-size: 9px; color: var(--ink-3); margin-top: 2px; }
+.pt .vv-sem { font-size: 11px; font-weight: 700; }
+.pt .vv-sem.verde { color: var(--t-green); } .pt .vv-sem.amarillo { color: var(--t-amber); } .pt .vv-sem.rojo { color: var(--t-rose); }
+.pt .vv-clock { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.pt .vv-clock i { font-style: normal; font-size: 13px; color: var(--ink-3); margin-left: 1px; }
+.pt .vv-steps { display: flex; gap: 4px; margin-top: 12px; }
+.pt .vv-st { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; line-height: 1.15; color: var(--ink-3); font-weight: 700; min-width: 0; }
+.pt .vv-st i { height: 6px; border-radius: 6px; background: var(--surface-3); transform-origin: left; }
+.pt .vv-st.done { color: var(--t-green); } .pt .vv-st.done i { background: var(--t-green); animation: vv-grow .6s ease-out both; }
+.pt .vv-st.cur { color: #7C3AED; } .pt .vv-st.cur i { background: linear-gradient(90deg, #7C3AED 0 50%, var(--t-violet-bg) 50% 100%); }
+.pt .gate-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px; }
+.pt .gate-it { display: flex; gap: 8px; align-items: flex-start; border: 1px solid var(--line-2); border-radius: 11px; padding: 8px 10px; background: var(--surface); font-size: 12px; }
+.pt .gate-it .ic { width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; flex: none; font-weight: 900; }
+.pt .gate-it.ok .ic { background: var(--t-green-bg); color: var(--t-green); } .pt .gate-it.no .ic { background: var(--t-amber-bg); color: var(--t-amber); } .pt .gate-it.na .ic { background: var(--surface-3); color: var(--ink-3); }
+.pt .gate-it b { display: block; } .pt .gate-it div > span { color: var(--ink-3); font-size: 11px; }
+@media (max-width: 700px) { .pt .vv-steps { flex-wrap: wrap; } .pt .vv-st { flex: 1 0 22%; } }
+@media (prefers-reduced-motion: reduce) { .pt .vv-ring .fg, .pt .vv-st.done i { animation: none; } }
 /* El aviso de error de Blazor queda oculto hasta que haya uno. :where no gana a los estilos de otros layouts. */
 :where(#blazor-error-ui) { display: none; position: fixed; left: 0; bottom: 0; z-index: 1000; width: 100%; box-sizing: border-box; padding: .6rem 1.25rem; background: lightyellow; color: #1f2937; box-shadow: 0 -1px 2px rgba(0, 0, 0, .2); }

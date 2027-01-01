@@ -17,6 +17,11 @@ else if (_i is { } i)
             @if (arr.Brechas.Count > 0) { <div class="src-box">Brechas admitidas: @string.Join("; ", arr.Brechas.Select(b => $"{b.Clave} \u00b7 {b.Etiqueta}"))</div> }
             @if (arr.Historial.Count > 1) { <div style="margin-top:8px" id="arr-hist">@foreach (var h in arr.Historial) { <div class="obl-row"><b>@Accion(h.Accion)</b><span>@h.Por &middot; @PtFmt.Fecha(h.Fecha)</span>@if (h.Nota is not null) { <span class="muted">@h.Nota</span> }</div> }</div> }</div>
     <div class="note" style="margin-bottom:12px">@MttoSvg.I("form")<div>La compuerta <b>C-ARR</b> exige los @i.Formularios.Count(x => x.Estado != PtFormEstado.NoAplica) que aplican en <b>Aceptado</b> (RN-PT-40); los marcados <b>No aplica</b> no cuentan. @if (i.Limite is not null) { <text>@(" ")Fecha l&iacute;mite: <b>@PtFmt.Fecha(i.Limite)</b>.</text> }</div></div>
+    @if (CanEdit && _recuerda is { } rc)
+    {
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-sm" id="fx-recordar" disabled="@(_busy || rc.NoPuede is not null)" title="@rc.NoPuede" @onclick="RecordarAsync">@MttoSvg.I("bell")Enviar recordatorio al cliente</button>
+            <span class="muted" id="fx-recordar-nota" style="font-size:12px">@(rc.NoPuede ?? (rc.Ultimo is null ? "A\u00fan no se ha enviado ninguno a mano" : $"El \u00faltimo sali\u00f3 el {PtFmt.FechaHora(rc.Ultimo)}"))</span></div>
+    }
     <div class="flist">
         @foreach (var f in i.Formularios)
         {
@@ -90,7 +95,23 @@ else { <div class="muted">@(_cargado ? "No hay formularios para mostrar." : "Car
         if (AprobarAlAbrir) { await AprobarAsync(); }
     }
 
-    private async Task RecargarAsync() => _i = await Runner.Form(s => s.InsumosAsync(Id));
+    private PtRecordatorioDto? _recuerda;
+    private async Task RecargarAsync() => (_i, _recuerda) = (await Runner.Form(s => s.InsumosAsync(Id)), await Runner.Enc(s => s.RecordatorioAsync(Id)));
+
+    private async Task RecordarAsync()
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Enc(s => s.RecordarClienteAsync(Id, _i!.Version));
+            (_aviso, _avisoOk) = (r.Mensaje, r.Ok);
+            await RecargarAsync();
+            await Cambio.InvokeAsync();
+        }
+        finally { _busy = false; }
+    }
+
     private async Task VolverAsync() { _k = null; await RecargarAsync(); }
 
     private async Task<bool> Hacer(Func<IPtFormulariosService, Task<PtResult>> accion)

@@ -1,0 +1,75 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Suspender, reanudar, cancelar y deshacer (RN-PT-100 a 103), en la cabecera de la ficha. Solo ASCII. *@
+@if (Puede)
+{
+    @if (PtDisparador.EnCurso.Contains(F.Estado)) { <button class="btn btn-sm" id="nv-susp" disabled="@Ocupado" @onclick="() => AbrirAsync(1)">@MttoSvg.I("clock")Suspender</button> }
+    @if (F.Estado == PtEncargoEstado.Suspendido && F.Lateral is not null) { <button class="btn btn-sm btn-primary" id="nv-rean" disabled="@Ocupado" @onclick="() => AbrirAsync(2)">@MttoSvg.I("zap")Reanudar</button> }
+}
+@if (Socio && (PtDisparador.EnCurso.Contains(F.Estado) || (F.Estado == PtEncargoEstado.Suspendido && F.Lateral is not null))) { <button class="btn btn-sm" id="nv-canc" disabled="@Ocupado" @onclick="() => AbrirAsync(3)">@MttoSvg.I("x")Cancelar encargo</button> }
+@if (Socio && F.Lateral is { Estado: PtEncargoEstado.Cancelado, DeshacerHasta: DateOnly hasta } && Hoy <= hasta) { <button class="btn btn-sm btn-primary" id="nv-desh" disabled="@Ocupado" @onclick="() => { (_error, _previo, _abre) = (null, PtEncargoTextos.Estado(F.Lateral!.Previo), 4); }">@MttoSvg.I("history")Deshacer cancelaci&oacute;n</button> }
+@if (_abre > 0)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@Titulo" style="width:min(560px,100%)">
+        <div class="pt-mh"><h3>@Titulo</h3><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+        <div class="pt-mb">
+            <div class="src-box" id="nv-impacto" style="margin-top:0">
+                @if (_abre == 1) { <text><b>Se pausan @_i!.Programaciones programaci&oacute;n(es)</b> y <b>@_i.Tareas tarea(s)</b> no podr&aacute;n avanzar. Nada se borra. El cliente ver&aacute; &quot;Encargo suspendido&quot;. <b>El vencimiento legal sigue corriendo</b>@(_i.Vence is DateOnly v ? $" ({PtFmt.Fecha(v)})" : null).</text> }
+                else if (_abre == 2) { <text>El encargo vuelve a <b>@_previo</b>. @(_i!.Atrasadas.Count == 0 ? "No hay programaciones atrasadas." : $"{string.Join(", ", _i.Atrasadas)}: debieron salir mientras estuvo suspendido. No salen solas; quedan por revisar en Flujos y tareas, una por una.")</text> }
+                else if (_abre == 3)
+                {
+                    <text>Esto es lo que se afectar&aacute;:<ul style="margin:6px 0 0;padding-left:18px"><li><b>@_i!.Programaciones</b> programaci&oacute;n(es) se detienen</li><li><b>@_i.Tareas</b> tarea(s) abiertas se cierran; no se borran</li><li><b>@_i.Invitaciones</b> invitaci&oacute;n(es) sin usar de este encargo se anulan</li></ul>@(F.Reglas.Manejo.DiasDeshacer > 0 ? $"El expediente se conserva. Se puede deshacer durante {F.Reglas.Manejo.DiasDeshacer} d\u00edas." : "El expediente se conserva. No se puede deshacer.")</text>
+                }
+                else { <text>El encargo vuelve a <b>@_previo</b>. Las tareas que se cerraron no se reabren: al disparar su flujo sale una nueva. Las invitaciones anuladas no vuelven.</text> }
+            </div>
+            @if (_abre == 2 && _i!.Vencidas.Count > 0)
+            {
+                <div class="note red" id="nv-rean-venc" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@_i.Vencidas.Count obligaci&oacute;n(es) vencieron con el encargo suspendido.</b>
+                    @foreach (var x in _i.Vencidas) { <div data-vencida="@x.Obligacion"><b>@PtObligaciones.Corto(x.Obligacion)</b>: venci&oacute; el @PtFmt.Fecha(x.Vence), @x.Dias d&iacute;a(s) de retraso@(x.Exposicion is decimal e ? $". Exposici\u00f3n a hoy: {PtFmt.Pesos(e)}" : ". Sin c\u00e1lculo de exposici\u00f3n")</div> }
+                    <div class="src">Estimaci&oacute;n por presentar tarde (ET art. 260-11), por verificar. No es una liquidaci&oacute;n oficial y crece con cada mes de retraso.</div></div></div>
+            }
+            @if (_abre is 1 or 3 || (_abre == 2 && _i!.Vencidas.Count > 0)) { <div class="fld" style="margin-top:12px"><label for="nv-motivo">@(_abre == 2 ? "Decisi\u00f3n sobre lo vencido" : "Motivo") <span class="req">*</span></label><textarea class="in" id="nv-motivo" rows="2" maxlength="500" @bind="_motivo" @bind:event="oninput"></textarea><span class="help">Queda en la bit&aacute;cora.</span></div> }
+            @if (_error is not null) { <span class="msg" id="nv-error">@_error</span> }
+        </div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="Cerrar">Volver</button><button class="btn btn-sm btn-primary" id="nv-ok" disabled="@Ocupado" @onclick="EnviarAsync">@(_abre switch { 1 => "Suspender", 2 => "Reanudar", 3 => "Cancelar el encargo", _ => "Deshacer la cancelaci\u00f3n" })</button></div>
+    </div></div>
+}
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PtEncargoFichaDto F { get; set; } = default!;
+    [Parameter] public DateOnly Hoy { get; set; }
+    [Parameter] public PtRol? Rol { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    /// <summary>Guarda con la version vigente. Devuelve el error, o null.</summary>
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+    private int _abre;
+    private PtImpactoLateralDto? _i;
+    private string? _motivo, _error, _previo;
+    // Un encargo derivado lo cancela el socio desde "Despues de presentar".
+    private bool Socio => Rol == PtRol.Socio && F.Derivado is null;
+    private bool Puede => Socio || (Rol == PtRol.Gerente && F.Derivado is null && F.Reglas.Manejo.GerenteSuspende);
+    private string Titulo => _abre switch { 1 => $"Suspender {F.Codigo}", 2 => $"Reanudar {F.Codigo}", 3 => $"Cancelar {F.Codigo}", _ => $"Deshacer la cancelaci\u00f3n de {F.Codigo}" };
+
+    private async Task AbrirAsync(int cual)
+    {
+        (_motivo, _error, _previo) = (null, null, F.Lateral is { } l ? PtEncargoTextos.Estado(l.Previo) : null);
+        _i = await Runner.Enc(s => s.ImpactoLateralAsync(F.Id));
+        if (_i is not null) { _abre = cual; }
+    }
+
+    private void Cerrar() => _abre = 0;
+
+    private async Task EnviarAsync()
+    {
+        var (cual, texto) = (_abre, _motivo);
+        _error = await Accion((s, v) => cual switch
+        {
+            1 => s.SuspenderAsync(F.Id, v, texto),
+            2 => s.ReanudarAsync(F.Id, v, texto),
+            3 => s.CancelarEncargoAsync(F.Id, v, texto),
+            _ => s.DeshacerCancelacionAsync(F.Id, v),
+        }, true);
+        if (_error is null) { _abre = 0; }
+    }
+}

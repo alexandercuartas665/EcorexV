@@ -59,6 +59,8 @@ public interface IPtParametrosService
     /// <summary>Cierre, archivo y conservacion del expediente.</summary>
     /// <summary>Uso de IA del ano (por validar). Todo apagado al empezar.</summary>
     Task<PtResult> GuardarOpcionesIaAsync(int ag, long version, PtOpcionesIa opciones, CancellationToken ct = default);
+    /// <summary>Suspension, cancelacion y recordatorio manual (por validar).</summary>
+    Task<PtResult> GuardarOpcionesManejoAsync(int ag, long version, PtOpcionesManejo opciones, CancellationToken ct = default);
     /// <summary>Agentes de IA activos de la empresa, para elegir con cual trabaja el modulo.</summary>
     Task<IReadOnlyList<(Guid Id, string Nombre)>> AgentesIaAsync(CancellationToken ct = default);
     Task<PtResult> GuardarOpcionesEmisionAsync(int ag, long version, PtOpcionesEmision opciones, CancellationToken ct = default);
@@ -176,6 +178,7 @@ public sealed class PtParametrosService : IPtParametrosService
             Analisis = PtOpcionesAnalisis.De(p),
             Documento = PtOpcionesDocumento.De(p),
             Ia = PtOpcionesIa.De(p),
+            Manejo = PtOpcionesManejo.De(p),
             Emision = PtOpcionesEmision.De(p),
             Despues = PtOpcionesDespues.De(p),
         };
@@ -205,7 +208,7 @@ public sealed class PtParametrosService : IPtParametrosService
         if (u is null) { return PtResult.Mal("Cargue primero los valores base."); }
         var tenantId = _tenant.TenantId!.Value;
         var ag = u.AnioGravable + 1;
-        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, CbcSoloSobreTope = u.CbcSoloSobreTope, CbcUvtAnterior = u.CbcUvtAnterior, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, MetodoBajoTope1125 = u.MetodoBajoTope1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, DevolverExigeCambio = u.DevolverExigeCambio, FirmaCargaAcuse = u.FirmaCargaAcuse, FormulariosFijos = u.FormulariosFijos, SumaExigida = u.SumaExigida, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor, IaRedactar = u.IaRedactar, IaMetodo = u.IaMetodo, IaEeff = u.IaEeff, IaConNombres = u.IaConNombres, IaAgenteId = u.IaAgenteId };
+        var n = new PtParametroAnio { TenantId = tenantId, AnioGravable = ag, MesVencimiento = u.MesVencimiento, Version1125 = u.Version1125, Recordatorios = u.Recordatorios, JncSoloTopeJnc = u.JncSoloTopeJnc, NoReflejadasJncObligan = u.NoReflejadasJncObligan, Cert118Siempre = u.Cert118Siempre, CbcSoloSobreTope = u.CbcSoloSobreTope, CbcUvtAnterior = u.CbcUvtAnterior, MoverSoloMismoCliente = u.MoverSoloMismoCliente, TiposArchivo = u.TiposArchivo, Total1125PorPais = u.Total1125PorPais, CodigosPais = u.CodigosPais, MinimoComparables = u.MinimoComparables, ConsultaAntesDeCargar = u.ConsultaAntesDeCargar, AjusteRepartido = u.AjusteRepartido, RangoPrestamos1125 = u.RangoPrestamos1125, MetodoBajoTope1125 = u.MetodoBajoTope1125, ApruebaQuienEscribe = u.ApruebaQuienEscribe, DiasParaArchivar = u.DiasParaArchivar, AniosConservacion = u.AniosConservacion, CierreExigeUltima = u.CierreExigeUltima, DevolverExigeCambio = u.DevolverExigeCambio, FirmaCargaAcuse = u.FirmaCargaAcuse, FormulariosFijos = u.FormulariosFijos, SumaExigida = u.SumaExigida, AniosCorreccion = u.AniosCorreccion, MesesRequerimiento = u.MesesRequerimiento, ReduccionSancion = u.ReduccionSancion, UmbralTopeMenor = u.UmbralTopeMenor, IaRedactar = u.IaRedactar, IaMetodo = u.IaMetodo, IaEeff = u.IaEeff, IaConNombres = u.IaConNombres, IaAgenteId = u.IaAgenteId, GerenteSuspende = u.GerenteSuspende, DiasDeshacer = u.DiasDeshacer, DiasRecordatorio = u.DiasRecordatorio };
         foreach (var d in PtCatalogo.Cifras) { d.Escribir(n, d.Leer(u)); }
         foreach (var f in u.Fuentes)
         {
@@ -458,6 +461,22 @@ public sealed class PtParametrosService : IPtParametrosService
             if (antes.DevolverExigeCambio != opciones.DevolverExigeCambio) { cambios.Add($"Aprobar una emisi\u00f3n devuelta exige un cambio o una ronda nueva: {(antes.DevolverExigeCambio ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
             if (antes.FirmaCarga != opciones.FirmaCarga) { cambios.Add($"La firma puede cargar el acuse en nombre del cliente: {(antes.FirmaCarga ? "s\u00ed -> no" : "no -> s\u00ed")}"); }
             (p.DiasParaArchivar, p.AniosConservacion, p.CierreExigeUltima, p.DevolverExigeCambio, p.FirmaCargaAcuse) = (opciones.DiasArchivo, opciones.Anios, opciones.CierreUltima, opciones.DevolverExigeCambio, opciones.FirmaCarga);
+            return Cambio.Con(string.Join("; ", cambios));
+        }, ct);
+
+    public Task<PtResult> GuardarOpcionesManejoAsync(int ag, long version, PtOpcionesManejo opciones, CancellationToken ct = default)
+        => EditarAsync(ag, version, p =>
+        {
+            if (opciones.DiasDeshacer is < 0 or > 365) { return Cambio.Mal("Los d\u00edas para deshacer una cancelaci\u00f3n van de 0 a 365"); }
+            if (opciones.DiasRecordatorio is < 0 or > 90) { return Cambio.Mal("Los d\u00edas entre recordatorios van de 0 a 90"); }
+            var antes = PtOpcionesManejo.De(p);
+            if (antes == opciones) { return Cambio.Nada; }
+            static string Quien(bool g) => g ? "tambi\u00e9n el gerente" : "solo el socio o su suplente";
+            var cambios = new List<string>();
+            if (antes.GerenteSuspende != opciones.GerenteSuspende) { cambios.Add($"Qui\u00e9n suspende y reanuda un encargo: {Quien(antes.GerenteSuspende)} -> {Quien(opciones.GerenteSuspende)}"); }
+            if (antes.DiasDeshacer != opciones.DiasDeshacer) { cambios.Add($"D\u00edas para deshacer una cancelaci\u00f3n: {antes.DiasDeshacer} -> {opciones.DiasDeshacer}"); }
+            if (antes.DiasRecordatorio != opciones.DiasRecordatorio) { cambios.Add($"D\u00edas entre recordatorios manuales al cliente: {antes.DiasRecordatorio} -> {opciones.DiasRecordatorio}"); }
+            (p.GerenteSuspende, p.DiasDeshacer, p.DiasRecordatorio) = (opciones.GerenteSuspende, opciones.DiasDeshacer, opciones.DiasRecordatorio);
             return Cambio.Con(string.Join("; ", cambios));
         }, ct);
 

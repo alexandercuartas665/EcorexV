@@ -14,6 +14,8 @@
   monto); las filas en blanco no cuentan. Los F5 ya aceptados no cambian. Un monto mal escrito se avisa en su celda.
 - **77**: un dato con error ya no cuenta como completo en ningun formulario: el avance no llega a 100 % mientras algo impida enviar.
 - **78**: tras reabrir un formulario, la cabecera de la ficha dice "C-ARR requiere re-aprobacion" junto al estado, hasta que el socio la apruebe.
+- Simulaciones cerradas por la coordinadora (47 a 76 validados; el 75 con C-EMI aprobada, solo por prueba automatica). Suite completa sobre b35eaa91, PostgreSQL:
+  4.703 pruebas, 0 fallos (35 Domain, 3.316 Application, 503 SuperAdmin, 849 Integration). Compilacion Release y formato sin errores.
 - Migracion aditiva AddPtPedidoReapertura (dos proveedores): `pt_formularios.pedido_en`, `pedido_por`, `pedido_motivo` y `pedido_respuesta`, anulables.
 
 ## 2026-12-31 - ECOREX.transferencia.dev: accesos del equipo del cliente y sumas de 100 %, puntos 69 y 70 (ADR-0269, rama claude/kind-jackson-ff1981)

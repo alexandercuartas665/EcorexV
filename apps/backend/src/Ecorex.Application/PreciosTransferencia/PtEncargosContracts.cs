@@ -121,6 +121,8 @@ public sealed record PtEncargoFichaDto(Guid Id, long Version, string Codigo, str
 
     /// <summary>Por que el socio que mira no puede aprobar aun C-ARR; null si puede o si no es socio.</summary>
     public string? FaltaArr { get; init; }
+    /// <summary>Se reabrio un formulario despues de aprobar C-ARR y el socio no la ha vuelto a aprobar.</summary>
+    public bool Reaprobar { get; init; }
 
     /// <summary>Encargo cerrado cuyo calculo guardado ya no coincide con los parametros vigentes: que seria distinto hoy.</summary>
     public IReadOnlyList<string> CambiosTrasCierre { get; init; } = [];

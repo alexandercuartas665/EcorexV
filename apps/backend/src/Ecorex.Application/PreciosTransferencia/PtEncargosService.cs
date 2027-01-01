@@ -219,6 +219,8 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             Alertas = PtMatrizReglas.Validar(PtMatrizReglas.Filas(e), PtMatrizReglas.Cruce(formularios, hoja), delCliente: false, reglas.Control(e)),
             FaltaFirme = new[] { PtForm.F1, PtForm.MAT }.Where(k => !formularios.Any(x => x.Clave == k && x.Estado == PtFormEstado.Aceptado)).ToList(),
             FaltaArr = await FaltaArrAsync(e, ct),
+            Reaprobar = !PtEncargoTextos.Terminado(e.Estado) && await db.PtCompuertaEventos.AsNoTracking().Where(x => x.EncargoId == e.Id && x.Compuerta == PtCompuerta.ARR)
+                .OrderByDescending(x => x.Orden).Select(x => (PtCompuertaAccion?)x.Accion).FirstOrDefaultAsync(ct) == PtCompuertaAccion.RequiereReaprobacion,
             Criterio = reglas.TopesDe(e).Criterio,
             OpcionPorAplicar = reglas.Aprobado ? PtRecalculo.OpcionPorAplicar(e, reglas) : [],
             CambiosTrasCierre = PtEncargoTextos.SoloLectura(e.Estado) ? Cambios(e, hoy, reglas) : [],

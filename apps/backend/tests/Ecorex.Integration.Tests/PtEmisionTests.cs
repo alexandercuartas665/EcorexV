@@ -80,6 +80,7 @@ public sealed partial class PtEncargosTests_Postgres
         Assert.True(r.Ok, r.Mensaje);
         r = await ArrAsync(e, id, e.Sofia);
         Assert.True(r.Ok, r.Mensaje);
+        Assert.False((await e.Ficha(id)).Reaprobar); // aprobada de nuevo, la marca se quita
         Assert.Equal("C_EMI", await PasoActualAsync(e, id, PtObligacion.IL));
         await DejarListoAsync(e, id, carla);
         await Bien(e, id, e.Sofia, (s, v) => s.AprobarEmisionAsync(id, v));

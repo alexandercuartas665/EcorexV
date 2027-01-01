@@ -289,13 +289,16 @@ public static partial class PtFormReglas
     public static decimal Suma(JsonObject d, PtCampo c) => c.Suma100 is not string col ? 0 : Filas(d, c.Clave).Sum(f => Decimal(f.GetValueOrDefault(col)) ?? 0);
 
     /// <summary>Porcentaje de obligatorios que ya lleno el cliente. Lo que trae el sistema no cuenta. La matriz de riesgos cuenta por
-    /// la parte resuelta: solo esta completa cuando cada riesgo quedo calificado o marcado "No".</summary>
+    /// la parte resuelta: solo esta completa cuando cada riesgo quedo calificado o marcado "No". Un dato con error no cuenta, y con
+    /// cualquier error que impida enviar no llega a 100.</summary>
     public static int Avance(PtFormDef def, JsonObject d, IReadOnlyDictionary<string, PtBrechaEstado> brechas, PtControl? x = null)
     {
         var pide = Visibles(def, d).Where(c => c.Tipo != PtCampoTipo.Calculo && !c.Previo && Obligatorio(def, d, c, x)).ToList();
+        var errores = Validar(def, d, brechas, x);
         var listos = pide.Sum(c => brechas.TryGetValue(c.Clave, out var b) && b != PtBrechaEstado.Rechazada ? 1m
-            : c.Tipo == PtCampoTipo.Matriz ? ParteResuelta(d) : Vacio(d, c) || (c.FilaCompleta && Filas(d, c.Clave).Any(f => FaltaEnFila(c, f) is not null)) ? 0m : 1m);
-        if (pide.Count == 0 || listos == pide.Count) { return 100; }
+            : c.Tipo == PtCampoTipo.Matriz ? ParteResuelta(d) : errores.ContainsKey(c.Clave) ? 0m : 1m);
+        if (errores.Count == 0 && (pide.Count == 0 || listos == pide.Count)) { return 100; }
+        if (pide.Count == 0) { return 99; }
         return Math.Min(99, (int)Math.Round(listos * 100m / pide.Count, MidpointRounding.AwayFromZero));
     }
 

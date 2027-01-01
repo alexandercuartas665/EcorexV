@@ -118,6 +118,20 @@ public sealed class PtFormReglasTests
     public void Correos_FueraDeProduccionSoloSalenConDireccionDePrueba(bool enviar, string? prueba, bool produccion, bool sale)
         => Assert.Equal(sale, PtCorreoOpciones.De(enviar, prueba, produccion).Enviar);
 
+    /// <summary>Con cualquier error que impida enviar, el avance no dice 100 %.</summary>
+    [Theory]
+    [InlineData(PtForm.F1, "nit")]
+    [InlineData(PtForm.F4, "patrimonioLiq")]
+    [InlineData(PtForm.MAT, "ingresos")]
+    public void Avance_UnDatoConErrorNoLlegaACien(PtForm k, string campo)
+    {
+        var (def, d) = (PtFormCatalogo.De(k), Ejemplo(k));
+        Assert.Equal(100, PtFormReglas.Avance(def, d, SinBrechas));
+        d[campo] = "abc";
+        Assert.Contains(campo, PtFormReglas.Validar(def, d, SinBrechas).Keys);
+        Assert.InRange(PtFormReglas.Avance(def, d, SinBrechas), 1, 99);
+    }
+
     [Fact]
     public void F5_ConServicios_PideAlMenosUnaFilaCompleta()
     {
@@ -149,6 +163,7 @@ public sealed class PtFormReglasTests
         Assert.True(Avance() < 100);
         Assert.True(Avance(Fila("Tesoreria", "", "")) < 100);
         Assert.Equal(100, Avance(Fila("Tesoreria", "Demo", "100")));
+        Assert.True(Avance(Fila("Tesoreria", "Demo", "abc")) < 100); // un dato con error no cuenta como completo
 
         Assert.Equal("Solo n\u00fameros", PtFormReglas.ErrorCelda(campo.Columnas[2], "abc", [], PtControl.Base));
         Assert.Null(PtFormReglas.ErrorCelda(campo.Columnas[2], "", [], PtControl.Base));

@@ -12,6 +12,8 @@
   Presentar a C-EMI porque C-ARR tambien quedaba sin efecto. Ahora ese retroceso se permite.
 - **76**: un F5 que dice recibir servicios del grupo llegaba a 100 % sin decir cuales. Ahora pide al menos una fila completa (servicio, prestador y
   monto); las filas en blanco no cuentan. Los F5 ya aceptados no cambian. Un monto mal escrito se avisa en su celda.
+- **77**: un dato con error ya no cuenta como completo en ningun formulario: el avance no llega a 100 % mientras algo impida enviar.
+- **78**: tras reabrir un formulario, la cabecera de la ficha dice "C-ARR requiere re-aprobacion" junto al estado, hasta que el socio la apruebe.
 - Migracion aditiva AddPtPedidoReapertura (dos proveedores): `pt_formularios.pedido_en`, `pedido_por`, `pedido_motivo` y `pedido_respuesta`, anulables.
 
 ## 2026-12-31 - ECOREX.transferencia.dev: accesos del equipo del cliente y sumas de 100 %, puntos 69 y 70 (ADR-0269, rama claude/kind-jackson-ff1981)

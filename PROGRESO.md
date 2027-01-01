@@ -8,6 +8,10 @@
   aceptado" y lo reabre o lo niega con motivo; el cliente recibe la respuesta. La reapertura directa del gerente sigue igual.
 - La ventana de reabrir lista antes lo que se afecta: C-ARR, C-AM, C-EMI, sujecion, paquete 1125 y las secciones ya redactadas que quedan desactualizadas
   (se calculan comparando el documento con y sin ese formulario).
+- **75**: con la emision aprobada, reabrir (o reactivar) un formulario fallaba con "No se pudo mover la tarea": el guarda negaba devolver el flujo de
+  Presentar a C-EMI porque C-ARR tambien quedaba sin efecto. Ahora ese retroceso se permite.
+- **76**: un F5 que dice recibir servicios del grupo llegaba a 100 % sin decir cuales. Ahora pide al menos una fila completa (servicio, prestador y
+  monto); las filas en blanco no cuentan. Los F5 ya aceptados no cambian. Un monto mal escrito se avisa en su celda.
 - Migracion aditiva AddPtPedidoReapertura (dos proveedores): `pt_formularios.pedido_en`, `pedido_por`, `pedido_motivo` y `pedido_respuesta`, anulables.
 
 ## 2026-12-31 - ECOREX.transferencia.dev: accesos del equipo del cliente y sumas de 100 %, puntos 69 y 70 (ADR-0269, rama claude/kind-jackson-ff1981)

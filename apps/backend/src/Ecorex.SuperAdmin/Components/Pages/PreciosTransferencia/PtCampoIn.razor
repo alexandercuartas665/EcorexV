@@ -30,7 +30,7 @@
             @for (var i = 0; i < filas.Count; i++)
             {
                 var n = i;
-                <tr data-row="@n">@foreach (var col in C.Columnas) { <td><input class="in @(EsNumero(col.Tipo) ? "num" : null)" aria-label="@($"{col.Nombre}, fila {n + 1}")" maxlength="300" disabled="@Ro" value="@Ver(col.Tipo, filas[n].GetValueOrDefault(col.Clave) ?? "")" @onchange="e => CeldaAsync(n, col.Clave, (string?)e.Value)" /></td> }
+                <tr data-row="@n">@foreach (var col in C.Columnas) { var mal = Ro ? null : PtFormReglas.ErrorCelda(col, filas[n].GetValueOrDefault(col.Clave) ?? "", D, F.Control); <td><input class="in @(EsNumero(col.Tipo) ? "num" : null)" aria-label="@($"{col.Nombre}, fila {n + 1}")" maxlength="300" disabled="@Ro" value="@Ver(col.Tipo, filas[n].GetValueOrDefault(col.Clave) ?? "")" @onchange="e => CeldaAsync(n, col.Clave, (string?)e.Value)" aria-invalid="@(mal is null ? null : "true")" />@if (mal is not null) { <span class="msg" data-celda="@($"{col.Clave}-{n}")" style="display:block;padding:2px 6px">@mal</span> }</td> }
                     @if (!Ro) { <td><button class="pt-rm" title="Quitar fila" @onclick="() => TablaAsync(t => { if (n < t.Count) { t.RemoveAt(n); } })">&times;</button></td> }</tr>
             }
             @if (filas.Count == 0) { <tr><td class="ro muted" style="text-align:center" colspan="@(C.Columnas.Count + 1)">Sin filas</td></tr> }

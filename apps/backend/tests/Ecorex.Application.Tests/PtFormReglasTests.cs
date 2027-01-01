@@ -119,6 +119,43 @@ public sealed class PtFormReglasTests
         => Assert.Equal(sale, PtCorreoOpciones.De(enviar, prueba, produccion).Enviar);
 
     [Fact]
+    public void F5_ConServicios_PideAlMenosUnaFilaCompleta()
+    {
+        var def = PtFormCatalogo.De(PtForm.F5);
+        var campo = def.Campo("serviciosTabla")!;
+        static JsonObject Fila(string servicio, string prestador, string monto) => new() { ["servicio"] = servicio, ["prestador"] = prestador, ["monto"] = monto };
+        string? Error(string recibe, PtControl? x, params JsonObject[] filas)
+            => PtFormReglas.Validar(def, new JsonObject { ["servicios"] = recibe, ["serviciosTabla"] = new JsonArray(filas) }, new Dictionary<string, PtBrechaEstado>(), x).GetValueOrDefault("serviciosTabla");
+
+        Assert.Equal("Agregue al menos una fila completa: servicio, prestador, monto del a\u00f1o", Error(PtFormCatalogo.Si, null));
+        Assert.StartsWith("Agregue al menos una fila", Error(PtFormCatalogo.Si, null, Fila("", "", "")));
+        Assert.Equal("Fila 1: falta prestador, monto del a\u00f1o", Error(PtFormCatalogo.Si, null, Fila("Tesoreria", "", "")));
+        Assert.Null(Error(PtFormCatalogo.Si, null, Fila("Tesoreria", "Demo", "100"), Fila("", "", ""))); // la fila en blanco no estorba
+        Assert.Contains("solo n\u00fameros", Error(PtFormCatalogo.Si, null, Fila("Tesoreria", "Demo", "abc")));
+        Assert.Null(Error(PtFormCatalogo.No, null)); // sin servicios no se pide
+        Assert.Null(Error(PtFormCatalogo.Si, PtControl.Base.YaAceptado())); // lo aceptado antes no queda incompleto
+
+        // Sin la fila el avance no llega a 100.
+        int Avance(params JsonObject[] filas) => PtFormReglas.Avance(def, new JsonObject
+        {
+            ["servicios"] = "S\u00ed",
+            ["serviciosTabla"] = new JsonArray(filas),
+            ["pruebaPrestacion"] = "x",
+            ["beneficio"] = "x",
+            ["noDuplicidad"] = "S\u00ed",
+            ["bajoValor"] = "No",
+            ["intangibles"] = "No",
+        }, new Dictionary<string, PtBrechaEstado>());
+        Assert.True(Avance() < 100);
+        Assert.True(Avance(Fila("Tesoreria", "", "")) < 100);
+        Assert.Equal(100, Avance(Fila("Tesoreria", "Demo", "100")));
+
+        Assert.Equal("Solo n\u00fameros", PtFormReglas.ErrorCelda(campo.Columnas[2], "abc", [], PtControl.Base));
+        Assert.Null(PtFormReglas.ErrorCelda(campo.Columnas[2], "", [], PtControl.Base));
+        Assert.Null(PtFormReglas.ErrorCelda(campo.Columnas[2], "480.000.000", [], PtControl.Base));
+    }
+
+    [Fact]
     public void Tasas_Sumas_YDigito()
     {
         var d = Ejemplo(PtForm.F4);

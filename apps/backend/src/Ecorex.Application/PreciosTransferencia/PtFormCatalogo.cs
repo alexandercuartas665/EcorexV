@@ -19,6 +19,8 @@ public sealed record PtCampo(string Seccion, string Clave, string Nombre, PtCamp
     public IReadOnlyList<PtColumna> Columnas { get; init; } = [];
     /// <summary>Columna cuyos valores deben sumar 100 %: avisa o impide enviar, segun la opcion del ano (RN-PT-46).</summary>
     public string? Suma100 { get; init; }
+    /// <summary>Tabla que pide al menos una fila con todas sus columnas; las filas en blanco no cuentan.</summary>
+    public bool FilaCompleta { get; init; }
     /// <summary>Se muestra solo si ese campo, tambien visible, tiene ese valor.</summary>
     public (string Campo, string Valor)? Si { get; init; }
     /// <summary>El cliente puede declarar que el documento no existe.</summary>
@@ -194,7 +196,7 @@ public static class PtFormCatalogo
         ],
         [
             new("5.1", "servicios", "\u00bfRecibe servicios de empresas del grupo?", PtCampoTipo.Lista) { Obligatorio = true, Opciones = ["S\u00ed", "No"], Previo = true },
-            new("5.1", "serviciosTabla", "Servicios recibidos", PtCampoTipo.Tabla) { Ancho = 6, Columnas = [new("servicio", "Servicio", PtCampoTipo.Texto), new("prestador", "Prestador", PtCampoTipo.Texto), new("monto", "Monto del a\u00f1o", PtCampoTipo.Pesos)], Si = ("servicios", "S\u00ed") },
+            new("5.1", "serviciosTabla", "Servicios recibidos", PtCampoTipo.Tabla) { Ancho = 6, FilaCompleta = true, Columnas = [new("servicio", "Servicio", PtCampoTipo.Texto), new("prestador", "Prestador", PtCampoTipo.Texto), new("monto", "Monto del a\u00f1o", PtCampoTipo.Pesos)], Si = ("servicios", "S\u00ed") },
             new("5.1", "pruebaPrestacion", "Prueba de la prestaci\u00f3n (adjunto)", PtCampoTipo.Archivo) { Obligatorio = true, Si = ("servicios", "S\u00ed"), Ayuda = "RN-PT-72: prueba de prestaci\u00f3n, beneficio, no duplicidad y esfuerzo. Sin ella el F5 no se env\u00eda" },
             new("5.1", "beneficio", "Beneficio recibido por la compa\u00f1\u00eda", PtCampoTipo.Parrafo) { Obligatorio = true, Si = ("servicios", "S\u00ed") },
             new("5.1", "noDuplicidad", "\u00bfConfirma que no duplica funciones propias?", PtCampoTipo.Lista) { Obligatorio = true, Opciones = ["S\u00ed", "No"], Si = ("servicios", "S\u00ed") },

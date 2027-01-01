@@ -79,10 +79,12 @@ public sealed record PtControl(PtCriterio Criterio, decimal TasaAlerta, decimal 
     /// <summary>RN-PT-46: true si la suma distinta de 100 % impide enviar; si no, solo avisa.</summary>
     public bool SumaExigida { get; init; }
     public decimal ToleranciaSuma { get; init; }
+    /// <summary>False solo en lo ya aceptado: esa exigencia llego despues.</summary>
+    public bool FilasCompletas { get; init; } = true;
     public bool Suma100(decimal suma) => Math.Abs(suma - 100) <= Math.Max(ToleranciaSuma, 0.001m);
     public static readonly PtControl Base = new(default, TasaAlertaBase, ToleranciaBase);
     /// <summary>Para lo que la firma ya acepto: un umbral que cambio despues no lo vuelve incompleto.</summary>
-    public PtControl YaAceptado() => this with { Criterio = Criterio with { Cert118Siempre = false, Relacion118 = decimal.MaxValue }, TasaAlerta = decimal.MaxValue, SumaExigida = false };
+    public PtControl YaAceptado() => this with { Criterio = Criterio with { Cert118Siempre = false, Relacion118 = decimal.MaxValue }, TasaAlerta = decimal.MaxValue, SumaExigida = false, FilasCompletas = false };
 }
 
 /// <summary>Topes del ano gravable, en UVT, y su lista de jurisdicciones. Salen de los parametros aprobados.</summary>

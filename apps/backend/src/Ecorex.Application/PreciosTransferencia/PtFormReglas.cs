@@ -112,7 +112,7 @@ public static partial class PtFormReglas
 
     /// <summary>La certificacion del bloque 10 se exige cuando la deuda pasa la relacion del art. 118-1 ET, o siempre si la firma lo eligio.</summary>
     public static bool Obligatorio(PtFormDef def, JsonObject d, PtCampo c, PtControl? x = null)
-        => c.Obligatorio || (def.Clave == PtForm.F4 && c.Clave == "cert118" && ((x ?? PtControl.Base).Criterio is var cr && (cr.Cert118Siempre || Relacion(d) > cr.Relacion118)));
+        => c.Obligatorio || (c.FilaCompleta && (x ?? PtControl.Base).FilasCompletas) || (def.Clave == PtForm.F4 && c.Clave == "cert118" && ((x ?? PtControl.Base).Criterio is var cr && (cr.Cert118Siempre || Relacion(d) > cr.Relacion118)));
 
     /// <summary>Valor de un campo como texto comparable: vacio y ausente son lo mismo.</summary>
     public static string Valor(JsonObject d, PtCampo c) => Vacio(d, c) ? string.Empty : d[c.Clave]!.ToJsonString();
@@ -230,6 +230,7 @@ public static partial class PtFormReglas
         if (Vacio(d, c))
         {
             if (!Obligatorio(def, d, c, x)) { return null; }
+            if (c.FilaCompleta) { return $"Agregue al menos una fila completa: {string.Join(", ", c.Columnas.Select(k => k.Nombre.ToLower(Co)))}"; }
             return !brechas.TryGetValue(c.Clave, out var b) ? "Obligatorio" : b == PtBrechaEstado.Rechazada ? "La firma no admiti\u00f3 la brecha: adjunte el documento" : null;
         }
         if (c.Tipo == PtCampoTipo.Tabla)
@@ -238,6 +239,7 @@ public static partial class PtFormReglas
             foreach (var f in Filas(d, c.Clave))
             {
                 n++;
+                if (c.FilaCompleta && x.FilasCompletas && FaltaEnFila(c, f) is string falta) { return $"Fila {n}: falta {falta}"; }
                 foreach (var col in c.Columnas)
                 {
                     if (f.GetValueOrDefault(col.Clave) is { Length: > 0 } v && Formato(col.Tipo, v, d, x) is string e) { return $"Fila {n}, {col.Nombre}: {char.ToLower(e[0], Co)}{e[1..]}"; }
@@ -247,6 +249,13 @@ public static partial class PtFormReglas
         }
         return Formato(c.Tipo, Texto(d, c.Clave), d, x);
     }
+
+    /// <summary>Columnas sin llenar de una fila que ya se empezo; null si esta completa o en blanco.</summary>
+    private static string? FaltaEnFila(PtCampo c, IReadOnlyDictionary<string, string> f)
+        => c.Columnas.Where(k => f.GetValueOrDefault(k.Clave) is not { Length: > 0 }).Select(k => k.Nombre.ToLower(Co)).ToList() is { Count: > 0 } xs && xs.Count < c.Columnas.Count ? string.Join(", ", xs) : null;
+
+    /// <summary>Lo que esta mal escrito en una celda de una tabla; null si esta bien o vacia.</summary>
+    public static string? ErrorCelda(PtColumna col, string v, JsonObject d, PtControl x) => v.Length == 0 ? null : Formato(col.Tipo, v, d, x);
 
     private static string? Formato(PtCampoTipo tipo, string v, JsonObject d, PtControl x) => tipo switch
     {
@@ -285,7 +294,7 @@ public static partial class PtFormReglas
     {
         var pide = Visibles(def, d).Where(c => c.Tipo != PtCampoTipo.Calculo && !c.Previo && Obligatorio(def, d, c, x)).ToList();
         var listos = pide.Sum(c => brechas.TryGetValue(c.Clave, out var b) && b != PtBrechaEstado.Rechazada ? 1m
-            : c.Tipo == PtCampoTipo.Matriz ? ParteResuelta(d) : Vacio(d, c) ? 0m : 1m);
+            : c.Tipo == PtCampoTipo.Matriz ? ParteResuelta(d) : Vacio(d, c) || (c.FilaCompleta && Filas(d, c.Clave).Any(f => FaltaEnFila(c, f) is not null)) ? 0m : 1m);
         if (pide.Count == 0 || listos == pide.Count) { return 100; }
         return Math.Min(99, (int)Math.Round(listos * 100m / pide.Count, MidpointRounding.AwayFromZero));
     }

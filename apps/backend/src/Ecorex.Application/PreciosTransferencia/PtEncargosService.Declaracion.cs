@@ -7,7 +7,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Ecorex.Application.PreciosTransferencia;
 
 /// <summary>Una cifra de la hoja de datos. <paramref name="Leido"/>: lectura automatica que espera a una persona.</summary>
-public sealed record PtCifraHojaDto(PtCifra Clave, string Nombre, decimal? Valor, string Fuente, string? Por, DateTimeOffset? En, decimal? Leido, int? Confianza);
+public sealed record PtCifraHojaDto(PtCifra Clave, string Nombre, decimal? Valor, string Fuente, string? Por, DateTimeOffset? En, decimal? Leido, int? Confianza)
+{
+    /// <summary>De donde salio la lectura que espera.</summary>
+    public string? FuenteLeida { get; init; }
+}
 
 public sealed record PtPaqueteDto(Guid Id, int Numero, int Concepto, bool Vigente, string? Motivo, string Archivo, string Por, DateTimeOffset En, Pt1125Totales Totales);
 
@@ -70,10 +74,10 @@ public sealed partial class PtEncargosService
                 // El cuadre (V2) usa la del cliente mientras la firma no haya aceptado su matriz o corregido la cifra: se muestra esa misma.
                 if (c.Key == PtCifra.EgresosVinculados && f.EgresosEeff is decimal suya && suya != valor)
                 {
-                    return new PtCifraHojaDto(c.Key, c.Value, suya, $"{f.FuenteEeff}, sin validar por la firma", null, null, x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza);
+                    return new PtCifraHojaDto(c.Key, c.Value, suya, $"{f.FuenteEeff}, sin validar por la firma", null, null, x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza) { FuenteLeida = x?.FuenteLeida };
                 }
                 return new PtCifraHojaDto(c.Key, c.Value, valor, x is { Fuente.Length: > 0 } ? x.Fuente : valor is null ? "Sin dato" : FuenteFirma, x?.ValidadaPor, x?.ValidadaEn,
-                    x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza);
+                    x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza) { FuenteLeida = x?.FuenteLeida };
             }).ToList(),
             cas87, delCliente, e.CostosCompartidos, e.MatrizConfirmadaEn, e.MatrizConfirmadaPor,
             Reglas(f, rs), rs, Pt1125.Totales(rs), Pt1125.SinAnalisis(f.Analisis),
@@ -161,8 +165,8 @@ public sealed partial class PtEncargosService
         var nombre = Cifras[cifra];
         return await CapturaAsync(id, version, (e, _) =>
         {
-            if (validar) { PonerCifra(e, ref fila, cifra, leido, fila!.Fuente); }
-            (fila!.Estado, fila.ValorLeido) = (PtCifraEstado.Validada, null);
+            if (validar) { PonerCifra(e, ref fila, cifra, leido, fila!.FuenteLeida ?? fila.Fuente); }
+            (fila!.Estado, fila.ValorLeido, fila.FuenteLeida) = (PtCifraEstado.Validada, null, null);
             return Cambio.Con(validar ? $"Hoja de datos, {nombre}: lectura de {Pesos(leido)} validada por una persona (RN-PT-45)"
                 : $"Hoja de datos, {nombre}: lectura de {Pesos(leido)} descartada; sigue el valor que ten\u00eda (RN-PT-45)");
         }, ct, alGuardar: (_, yo) => { if (validar) { Firmar(fila!, yo); } });
@@ -320,7 +324,7 @@ internal static class PtPaquetes
     public static PtEncargoCifra PonerCifra(IApplicationDbContext db, PtEncargo e, PtEncargoCifra? fila, PtCifra cifra, decimal n, string fuente, Guid? archivoId)
     {
         if (fila is null) { db.PtEncargoCifras.Add(fila = new PtEncargoCifra { TenantId = e.TenantId, EncargoId = e.Id, Clave = cifra }); }
-        (fila.Valor, fila.Fuente, fila.ArchivoId, fila.Estado, fila.ValorLeido, fila.Confianza) = (n, fuente, archivoId, PtCifraEstado.Validada, null, null);
+        (fila.Valor, fila.Fuente, fila.ArchivoId, fila.Estado, fila.ValorLeido, fila.Confianza, fila.FuenteLeida) = (n, fuente, archivoId, PtCifraEstado.Validada, null, null, null);
         if (cifra == PtCifra.Patrimonio) { e.Patrimonio = n; } else if (cifra == PtCifra.Ingresos) { e.Ingresos = n; }
         return fila;
     }

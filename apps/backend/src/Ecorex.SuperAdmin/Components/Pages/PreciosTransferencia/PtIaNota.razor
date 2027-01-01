@@ -1,0 +1,18 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Que datos salen hacia la IA, a donde y como (RN-PT-83). Se ve junto a cada boton de IA. Solo ASCII. *@
+@if (Ia is { } i)
+{
+    <div class="note @(i.Lista ? null : "amber")" id="@Id" style="margin-top:8px">@MttoSvg.I(i.Lista ? "lock" : "alert")<div>
+        @if (i.Problema is not null) { <div><b>La IA no est&aacute; disponible:</b> @i.Problema. Lo dem&aacute;s sigue funcionando igual.</div> }
+        @if (i.Destino is not null) { <div><b>Datos que salen hacia la IA:</b> al pedirla se env&iacute;a a @i.Destino @Que. @if (Archivo) { <text>El archivo se env&iacute;a completo, con los nombres que traiga.</text> } else if (i.Opciones.ConNombres) { <text>Salen con nombres e identificaciones.</text> } else { <text>Salen sin nombres ni identificaciones: los del cliente, su matriz y sus vinculados se cambian por marcadores y se reponen al recibir.</text> }</div> }
+        <div>La IA trabaja solo con los datos del encargo y no consulta fuentes externas. Qui&eacute;n la pidi&oacute; queda en la bit&aacute;cora.</div></div></div>
+}
+@code {
+    [Parameter, EditorRequired] public PtIaEncargoDto? Ia { get; set; }
+    [Parameter, EditorRequired] public string Id { get; set; } = "";
+    /// <summary>Que se envia, en palabras de la pantalla.</summary>
+    [Parameter, EditorRequired] public string Que { get; set; } = "";
+    /// <summary>Lo que sale es un archivo: los nombres que traiga no se pueden quitar.</summary>
+    [Parameter] public bool Archivo { get; set; }
+}

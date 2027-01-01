@@ -20295,6 +20295,25 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("politica_precio");
 
+                    b.Property<string>("RevisionIa")
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)")
+                        .HasColumnName("revision_ia");
+
+                    b.Property<DateTimeOffset?>("RevisionIaEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revision_ia_en");
+
+                    b.Property<string>("RevisionIaPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("revision_ia_por");
+
+                    b.Property<string>("RevisionIaSobre")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("revision_ia_sobre");
+
                     b.Property<Guid?>("SegCertificacionId")
                         .HasColumnType("uuid")
                         .HasColumnName("seg_certificacion_id");
@@ -21467,6 +21486,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("datos_json");
 
+                    b.Property<bool?>("DeIa")
+                        .HasColumnType("boolean")
+                        .HasColumnName("de_ia");
+
                     b.Property<DateTimeOffset>("En")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("en");
@@ -22081,6 +22104,11 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)")
                         .HasColumnName("fuente");
+
+                    b.Property<string>("FuenteLeida")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("fuente_leida");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid")
@@ -23568,6 +23596,26 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("integer")
                         .HasColumnName("holgura_amarilla");
+
+                    b.Property<Guid?>("IaAgenteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ia_agente_id");
+
+                    b.Property<bool?>("IaConNombres")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ia_con_nombres");
+
+                    b.Property<bool?>("IaEeff")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ia_eeff");
+
+                    b.Property<bool?>("IaMetodo")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ia_metodo");
+
+                    b.Property<bool?>("IaRedactar")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ia_redactar");
 
                     b.Property<bool?>("JncSoloTopeJnc")
                         .HasColumnType("boolean")

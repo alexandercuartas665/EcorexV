@@ -126,6 +126,16 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public bool? MetodoBajoTope1125 { get; set; }
     /// <summary>Quien escribio una seccion del informe local puede aprobarla. Null: si.</summary>
     public bool? ApruebaQuienEscribe { get; set; }
+    /// <summary>La IA puede redactar secciones del informe local y del maestro. Null: no.</summary>
+    public bool? IaRedactar { get; set; }
+    /// <summary>La IA puede opinar sobre la eleccion del metodo. Null: no.</summary>
+    public bool? IaMetodo { get; set; }
+    /// <summary>La IA puede leer los estados financieros del expediente. Null: no.</summary>
+    public bool? IaEeff { get; set; }
+    /// <summary>Los nombres e identificaciones salen hacia la IA. Null: no, salen cambiados por marcadores.</summary>
+    public bool? IaConNombres { get; set; }
+    /// <summary>Agente de IA de la empresa que usa el modulo. Sin FK: si se borra, se avisa. Null: el primero activo.</summary>
+    public Guid? IaAgenteId { get; set; }
     /// <summary>Dias entre el cierre del encargo y su archivo automatico. Null: 30.</summary>
     public int? DiasParaArchivar { get; set; }
     /// <summary>Anos que se conserva el expediente despues del cierre. Null: 10.</summary>

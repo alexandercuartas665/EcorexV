@@ -148,6 +148,20 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 60. **Devolver la emision no obliga a cambiar algo antes de aprobarla**, salvo que la opcion del ano lo pida. Entonces hace falta un cambio de
     contenido o una ronda nueva de calidad: al devolver se guarda con que contenido y ronda se hizo.
 
+### Adenda: funciones con IA (E10)
+
+61. **La IA entra por la ruta gobernada de la plataforma**: agente activo de la empresa, proveedor habilitado, cupo del plan y registro de consumo
+    (`pt-redactar`, `pt-metodo`, `pt-eeff`). No hay cliente propio. Las tres funciones nacen apagadas y se encienden por ano.
+62. **La IA reescribe el borrador de la plantilla**, no escribe desde cero: asi parte de los datos del encargo. El resultado es "Borrador de IA" y vale
+    la misma regla de siempre: no cuenta hasta que una persona lo acepta y se aprueba (RN-PT-84). Una cifra que no este en los datos queda marcada.
+63. **Los nombres no salen, salvo que el ano diga otra cosa.** Nombre y NIT del cliente, la matriz y los vinculados se cambian por marcadores y se
+    reponen al recibir. Un marcador desconocido o sin reponer es una falla y no se guarda nada. Otros nombres escritos en texto libre salen como estan,
+    y un archivo se envia completo.
+64. **Lo escrito por el cliente viaja como dato**, dentro de un sobre, y las instrucciones van aparte (RN-PT-83). Si parece una orden, se anota.
+65. **La revision del metodo es una consulta guardada** que no toca la eleccion (RN-PT-60). **Las cifras leidas de un archivo van todas a "lectura por
+    validar"** sin importar la confianza (RN-PT-45); el valor en uso no cambia.
+66. **La llamada va fuera del guardado**: si falla o los datos cambiaron mientras tanto, nada queda a medias y la falla se anota en la bitacora.
+
 ## Pendiente o provisional
 
 - No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.

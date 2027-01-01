@@ -10,12 +10,15 @@
         var (tono, estado) = d.Estado switch { PtDocumentoEstado.Candidato => ("t-green", "Candidato"), PtDocumentoEstado.ListoParaVerificar => ("t-blue", "Listo para verificar"), _ => ("t-amber", "En construcci\u00f3n") };
         <div class="sec" id="doc-cab" style="margin-bottom:12px"><div class="sec-h">@MttoSvg.I("file")<h5>@(Maestro ? "Informe maestro" : "Informe local")</h5><span class="pill @tono" id="doc-estado" data-estado="@d.Estado">@estado</span><span class="src" id="doc-avance">@d.Avance % aprobado</span><span class="sp"></span>
                 @if (Edita && d.Secciones.Any(s => s.Estado == PtSeccionEstado.Pendiente)) { <button class="btn btn-sm" id="doc-todas" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.RedactarAsync(Id, null, 0, maestro: Maestro))">Redactar las pendientes</button> }
+                @if (ConIa && d.Secciones.Any(Pendiente)) { <button class="btn btn-sm" id="doc-ia-todas" disabled="@(Ocupado || _progreso is not null)" @onclick="RedactarTodasConIaAsync">Redactar las pendientes con IA</button> }
                 @if (Edita && d.Secciones.Any(s => s.Residuos.Count > 0)) { <button class="btn btn-sm" id="doc-residuos" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.QuitarResiduosAsync(Id, maestro: Maestro))">Quitar residuos</button> }
                 @if (d.Secciones.Any(s => s.Texto.Length > 0)) { <a class="btn btn-sm" id="doc-word" href="@($"/precios-transferencia/documento/{Id}{(Maestro ? "?maestro=true" : "")}")" target="_blank" rel="noopener">@MttoSvg.I("download")Word (borrador)</a> }
                 @if (Verifica && d.Estado != PtDocumentoEstado.Candidato) { <button class="btn btn-sm btn-primary" id="doc-verificar" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.VerificarDocumentoAsync(Id, maestro: Maestro))">Verificar</button> }</div>
             <div class="src">@if (Maestro) { <text>Cinco secciones del DUR 1625 de 2016, arts. 1.2.2.2.2.1 a 1.2.2.2.2.6. Puede ir en ingl&eacute;s</text> } else { <text>Biblioteca metodol&oacute;gica versi&oacute;n @d.Biblioteca @(d.Anclada ? "(fija desde la activaci\u00f3n)" : "(quedar\u00e1 fija al activar el encargo)")</text> }@if (d.VerificadoPor is not null) { <text>. Verific&oacute; @d.VerificadoPor, @PtFmt.FechaHora(d.VerificadoEn)</text> }</div>
             @if (d.Faltas.Count > 0) { <div class="note amber" id="doc-faltas" style="margin-top:8px">@MttoSvg.I("alert")<div><b>Para quedar en Candidato falta:</b>@foreach (var f in d.Faltas) { <div>@f</div> }</div></div> }
-            <div class="src-box">El borrador lo escribe el sistema con la plantilla y los datos del encargo, sin inteligencia artificial. Ning&uacute;n borrador cuenta hasta que una persona lo acepta y se aprueba.</div></div>
+            @if (_progreso is not null) { <div class="note" id="doc-ia-avance" role="status" style="margin-top:8px">@MttoSvg.I("chart")<div>@_progreso <button class="btn btn-sm" id="doc-ia-detener" style="margin-left:8px" disabled="@_detener" @onclick="() => _detener = true">@(_detener ? "Se detiene al terminar esta" : "Detener")</button></div></div> }
+            @if (Edita && _ia is { Opciones.Redactar: true }) { <PtIaNota Id="doc-ia-nota" Ia="_ia" Que="@("el borrador de la plantilla de cada secci\u00f3n, con sus datos, y sus pautas")" /> }
+            <div class="src-box">@(_ia is { Opciones.Redactar: true } ? "El borrador autom\u00e1tico lo escribe el sistema con la plantilla y los datos del encargo. El borrador de IA lo reescribe un proveedor de inteligencia artificial: una cifra que no est\u00e9 en los datos queda por validar." : "El borrador lo escribe el sistema con la plantilla y los datos del encargo, sin inteligencia artificial.") Ning&uacute;n borrador cuenta hasta que una persona lo acepta y se aprueba.</div></div>
 
         <div class="an-tabs" id="doc-tabs" role="tablist">
             @foreach (var s in d.Secciones)
@@ -29,7 +32,8 @@
         <div class="sec" id="doc-sec" data-seccion="@x.Nodo.Codigo"><div class="sec-h"><h5>@x.Nodo.Titulo</h5><span class="pill @Est(x).Tono">@Est(x).Texto</span><span class="sp"></span>
                 @if (_texto is null)
                 {
-                    @if (Edita && (x.Estado == PtSeccionEstado.Pendiente || x.Desactualizada)) { <button class="btn btn-sm @(x.Estado == PtSeccionEstado.Pendiente ? "btn-primary" : null)" id="doc-redactar" disabled="@(Ocupado || x.Faltan.Any())" @onclick="RedactarAsync">@(x.Estado == PtSeccionEstado.Pendiente ? "Redactar borrador" : "Redactar de nuevo")</button> }
+                    @if (Edita && (x.Estado == PtSeccionEstado.Pendiente || x.Desactualizada || x.BorradorDeIa)) { <button class="btn btn-sm @(x.Estado == PtSeccionEstado.Pendiente ? "btn-primary" : null)" id="doc-redactar" disabled="@(Ocupado || x.Faltan.Any())" @onclick="RedactarAsync">@(x.Estado == PtSeccionEstado.Pendiente ? "Redactar borrador" : x.BorradorDeIa ? "Volver al de la plantilla" : "Redactar de nuevo")</button> }
+                    @if (ConIa && (x.Estado is PtSeccionEstado.Pendiente or PtSeccionEstado.Borrador || x.Desactualizada)) { <button class="btn btn-sm" id="doc-ia" disabled="@(Ocupado || _progreso is not null || x.Faltan.Any())" @onclick="RedactarConIaAsync">@(_pidiendo ? "La IA est\u00e1 escribiendo\u2026" : x.BorradorDeIa ? "Redactar otra vez con IA" : "Redactar con IA")</button> }
                     @if (Edita && x.Estado != PtSeccionEstado.Pendiente) { <button class="btn btn-sm" id="doc-editar" disabled="@Ocupado" @onclick="() => (_texto, _version, _error) = (x.Texto, x.Version, null)">Editar</button> }
                     @if (Edita && x.Estado == PtSeccionEstado.Borrador && !x.Desactualizada) { <button class="btn btn-sm btn-primary" id="doc-aceptar" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.AceptarSeccionAsync(Id, x.Nodo.Codigo, x.Version))">Aceptar borrador</button> }
                     @if (Aprueba && x.Estado == PtSeccionEstado.EnRevision) { <button class="btn btn-sm btn-primary" id="doc-aprobar" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.AprobarSeccionAsync(Id, x.Nodo.Codigo, x.Version))">Aprobar</button> }
@@ -87,6 +91,7 @@
         }
     }
 }
+@implements IDisposable
 @code {
     [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
     [Parameter, EditorRequired] public Guid Id { get; set; }
@@ -105,6 +110,13 @@
     [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
 
     private PtDocumentoDto? _d;
+    private PtIaEncargoDto? _ia;
+    private string? _progreso;
+    private bool _pidiendo, _detener;
+    private bool ConIa => Edita && _ia is { Opciones.Redactar: true, Lista: true };
+    private static bool Pendiente(PtSeccionDto s) => s.Estado == PtSeccionEstado.Pendiente && !s.Faltan.Any();
+    /// <summary>Al salir de la pestana no se piden mas secciones; la que va en camino termina y se guarda.</summary>
+    public void Dispose() => _detener = true;
     private long _leida = -1, _version;
     private string? _codigo, _texto, _error, _dato;
     private int? _marca;
@@ -119,7 +131,7 @@
         await LeerAsync();
     }
 
-    private async Task LeerAsync() => _d = await Runner.Enc(s => s.DocumentoAsync(Id, maestro: Maestro));
+    private async Task LeerAsync() => (_d, _ia) = (await Runner.Enc(s => s.DocumentoAsync(Id, maestro: Maestro)), await Runner.Enc(s => s.IaAsync(Id)));
 
     private void Elegir(string codigo)
     {
@@ -139,6 +151,32 @@
     private Task Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion) => Pedir(accion, false);
     private Task RedactarAsync() { var x = Sel; return Hacer((s, _) => s.RedactarAsync(Id, x.Nodo.Codigo, x.Version)); }
 
+    private async Task RedactarConIaAsync()
+    {
+        var x = Sel;
+        _pidiendo = true;
+        try { await Hacer((s, _) => s.RedactarConIaAsync(Id, x.Nodo.Codigo, x.Version)); }
+        finally { _pidiendo = false; }
+    }
+
+    /// <summary>Una por una: lo escrito queda guardado aunque la siguiente falle, y a la primera falla se detiene.</summary>
+    private async Task RedactarTodasConIaAsync()
+    {
+        var xs = _d!.Secciones.Where(Pendiente).ToList();
+        _detener = false;
+        try
+        {
+            for (var i = 0; i < xs.Count && !_detener; i++)
+            {
+                var x = xs[i];
+                _progreso = $"La IA redacta la secci\u00f3n {x.Nodo.Codigo}, {x.Nodo.Titulo} ({i + 1} de {xs.Count}).";
+                StateHasChanged();
+                if (await Pedir((s, _) => s.RedactarConIaAsync(Id, x.Nodo.Codigo, x.Version), false) is not null) { break; }
+            }
+        }
+        finally { _progreso = null; }
+    }
+
     private async Task GuardarAsync()
     {
         var (codigo, version, texto) = (Sel.Nodo.Codigo, _version, _texto);
@@ -154,7 +192,7 @@
     {
         PtSeccionEstado.Aprobada => ("t-green", "Aprobada"),
         PtSeccionEstado.EnRevision => ("t-blue", "En revisi\u00f3n"),
-        PtSeccionEstado.Borrador => ("t-violet", "Borrador autom\u00e1tico"),
+        PtSeccionEstado.Borrador => ("t-violet", s.BorradorDeIa ? "Borrador de IA" : "Borrador autom\u00e1tico"),
         _ => ("t-slate", "Pendiente"),
     };
 }

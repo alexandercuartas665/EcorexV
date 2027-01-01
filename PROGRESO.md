@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-01 - ECOREX.transferencia.dev: funciones con IA, E10 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Redactar con IA** una seccion o todas las pendientes, en el informe local y el maestro. Estado nuevo "Borrador de IA"; el de la plantilla sigue.
+- **Revisar la eleccion del metodo con IA**: solo consulta, queda guardada junto al F-C3 con quien la pidio y sobre que eleccion.
+- **Leer los estados financieros con IA**: cada cifra queda en "lectura por validar", con archivo, pagina y renglon.
+- Opciones nuevas por ano, **por validar con la firma** y apagadas al inicio: las tres funciones, el agente que se usa y si los datos salen con nombres
+  (inicial: sin nombres ni identificaciones). El archivo de estados financieros se envia completo: **por validar con la firma**.
+- Limites: la IA no consulta fuentes externas; una cifra real puesta en el lugar equivocado no se detecta; solo se ocultan los nombres del cliente, su
+  matriz y sus vinculados; cada llamada tiene el tope de espera del cliente de IA de la plataforma.
+- Migracion aditiva AddPtInteligenciaArtificial (dos proveedores), 11 columnas anulables: `pt_parametros_anio.ia_redactar`, `ia_metodo`, `ia_eeff`,
+  `ia_con_nombres`, `ia_agente_id`; `pt_documento_secciones.de_ia`; `pt_analisis.revision_ia`, `revision_ia_sobre`, `revision_ia_por`,
+  `revision_ia_en`; `pt_encargo_cifras.fuente_leida`.
+- **Pruebas** del modulo: 174 unitarias y 102 de integracion en PostgreSQL, sin fallos. La IA se prueba con un proveedor simulado; la llamada real y las
+  pantallas, por ver.
+
 ## 2026-12-31 - ECOREX.transferencia.dev: el cliente pide reabrir un formulario aceptado, punto 74 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **74** (NV-B01, RN-PT-104): el administrador del cliente pide reabrir un formulario aceptado, con motivo. El gerente lo ve en "Reabrir un formulario

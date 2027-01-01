@@ -479,7 +479,7 @@ public sealed partial class PtEncargosTests_Postgres : IClassFixture<PostgresTen
             var terceros = new TerceroService(ctx, fixture.CreateFactory(tenant), t, new DirectoryVariantService(ctx, t), lookup, new TerceroDefaultsService(ctx, lookup));
             var reloj = new PtReloj(new Reloj(Hoy), []);
             var par = new PtParametrosService(ctx, t, new PtReloj(new Reloj(Hoy), []));
-            var enc = new PtEncargosService(ctx, t, par, terceros, reloj, Disparador(ctx, t, reloj), Archivos, new PtFlujos(ctx, Motor(ctx, t)), new PdfFalso());
+            var enc = new PtEncargosService(ctx, t, par, terceros, reloj, Disparador(ctx, t, reloj), Archivos, new PtFlujos(ctx, Motor(ctx, t)), new PdfFalso(), IaDe(ctx, t));
             return await f(par, enc, new PtEjemplos(ctx, t, terceros, enc, reloj, new PtKitService(ctx, t, par), Archivos));
         }
 

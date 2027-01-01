@@ -177,6 +177,14 @@
                         <div class="sec-h" style="margin-top:10px"><h5>Informe local (por validar)</h5></div>
                         <div class="fld" style="margin-top:8px"><label for="par-aprueba-@ag">&iquest;Quien escribe una secci&oacute;n puede aprobarla?</label><select class="in" id="par-aprueba-@ag" disabled="@(!ed || _busy)" value="@(a.Documento.ApruebaQuienEscribe ? "1" : "0")" @key="@($"capr{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesDocumentoAsync(ag, v, new((string?)e.Value == "1"))))">
                             <option value="1">S&iacute; (inicial)</option><option value="0">No, la aprueba otra persona</option></select></div>
+                        <div class="sec-h" style="margin-top:10px"><h5>Inteligencia artificial (por validar)</h5></div>
+                        @Ia(a, "iaredactar", "\u00bfUsar IA para redactar los informes?", a.Ia.Redactar, "S\u00ed", "No (inicial)", x => a.Ia with { Redactar = x })
+                        @Ia(a, "iametodo", "\u00bfUsar IA para revisar la elecci\u00f3n del m\u00e9todo?", a.Ia.Metodo, "S\u00ed, solo como consulta", "No (inicial)", x => a.Ia with { Metodo = x })
+                        @Ia(a, "iaeeff", "\u00bfUsar IA para leer los estados financieros?", a.Ia.Eeff, "S\u00ed, cada cifra queda por validar", "No (inicial)", x => a.Ia with { Eeff = x })
+                        @Ia(a, "ianombres", "Datos que salen hacia la IA", a.Ia.ConNombres, "Con nombres", "Sin nombres ni identificaciones (inicial)", x => a.Ia with { ConNombres = x })
+                        <div class="fld" style="margin-top:8px"><label for="par-iaagente-@ag">Agente de IA que se usa</label><select class="in" id="par-iaagente-@ag" disabled="@(!ed || _busy)" value="@(a.Ia.AgenteId?.ToString() ?? "")" @key="@($"ciag{_rev}-{_agentes.Count}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesIaAsync(ag, v, a.Ia with { AgenteId = Guid.TryParse((string?)e.Value, out var g) ? g : null })))">
+                            <option value="">El primero activo de la empresa (inicial)</option>@foreach (var (gid, nombre) in _agentes) { <option value="@gid">@nombre</option> }@if (a.Ia.AgenteId is Guid ido && _agentes.All(x => x.Id != ido)) { <option value="@ido">Uno que ya no est&aacute; activo</option> }</select>
+                            <span class="help info">Del agente se toman solo el proveedor y el modelo. Para leer estados financieros, el modelo debe aceptar im&aacute;genes o PDF: el archivo se env&iacute;a completo.</span></div>
                         <div class="sec-h" style="margin-top:10px"><h5>Cierre y conservaci&oacute;n (por validar)</h5></div>
                         @Cierre(a, "archivar", "D\u00edas entre el cierre y el archivo autom\u00e1tico", a.Emision.DiasArchivo, n => a.Emision with { DiasArchivo = n })
                         @Cierre(a, "conservar", "A\u00f1os que se conserva el expediente", a.Emision.Anios, n => a.Emision with { Anios = n })
@@ -370,6 +378,11 @@
     private RenderFragment Despues(PtAnioDto a, string id, string etiqueta, decimal valor, Func<decimal, PtOpcionesDespues> con) =>
         @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><input class="in num" type="number" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || !EsMetodologia || _busy)" value="@valor.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesDespuesAsync(a.AnioGravable, v, con(decimal.TryParse((string?)e.Value, System.Globalization.NumberStyles.AllowDecimalPoint, System.Globalization.CultureInfo.InvariantCulture, out var n) && n < 1_000_000_000 ? n : 0))))" /></div>;
 
+    private IReadOnlyList<(Guid Id, string Nombre)> _agentes = [];
+
+    private RenderFragment Ia(PtAnioDto a, string id, string etiqueta, bool valor, string si, string no, Func<bool, PtOpcionesIa> con) =>
+        @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><select class="in" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || !EsMetodologia || _busy)" value="@(valor ? "1" : "0")" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesIaAsync(a.AnioGravable, v, con((string?)e.Value == "1"))))"><option value="0">@no</option><option value="1">@si</option></select></div>;
+
     private RenderFragment Opcion(PtAnioDto a, string id, string etiqueta, bool valor, string si, string no, Func<bool, PtOpcionesAnalisis> con) =>
         @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><select class="in" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || !EsMetodologia || _busy)" value="@(valor ? "1" : "0")" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesAnalisisAsync(a.AnioGravable, v, con((string?)e.Value == "1"))))"><option value="1">@si</option><option value="0">@no</option></select></div>;
     [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
@@ -415,6 +428,7 @@
         }
         _runner = new PtRunner(ScopeFactory, tenantId, userId);
         _yo = await _runner.Run(s => s.YoAsync());
+        _agentes = await _runner.Run(s => s.AgentesIaAsync());
         await RecargarAsync();
     }
 

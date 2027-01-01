@@ -35,6 +35,12 @@ public sealed class PtAnalisis : TenantEntity
     public string DescartesJson { get; set; } = "{}";
     public string? MetodoPor { get; set; }
     public DateTimeOffset? MetodoEn { get; set; }
+    /// <summary>Segunda opinion de la IA sobre la eleccion (RN-PT-60). Solo consulta: no entra en ningun calculo ni huella.</summary>
+    public string? RevisionIa { get; set; }
+    /// <summary>La eleccion que reviso: metodo e indicador.</summary>
+    public string? RevisionIaSobre { get; set; }
+    public string? RevisionIaPor { get; set; }
+    public DateTimeOffset? RevisionIaEn { get; set; }
 
     // ---- Parte analizada. Una cifra vacia toma la de la hoja de datos cuando la parte es la compania y no hay segmentacion.
     public decimal? Ingresos { get; set; }

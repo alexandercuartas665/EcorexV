@@ -27,7 +27,7 @@
         }
         <div class="src-box">La piden el documentador o calidad y la deciden el socio o el gerente. Los comparables que se escriben a mano no la necesitan.</div></div>
 
-    @if (Sel is { } sel) { <PtAnalisisUno @key="sel.Z.Clave" D="sel" PaqueteViejo="@d.PaqueteViejo" PuedeCargar="d.PuedeCargar" Runner="Runner" Id="Id" Edita="Edita" Ocupado="Ocupado" Accion="Accion" /> }
+    @if (Sel is { } sel) { <PtAnalisisUno @key="sel.Z.Clave" D="sel" PaqueteViejo="@d.PaqueteViejo" PuedeCargar="d.PuedeCargar" Runner="Runner" Id="Id" Edita="Edita" Ocupado="Ocupado" Accion="Accion" Ia="_ia" /> }
 
     @if (d.Jnc.Count > 0)
     {
@@ -59,6 +59,7 @@
     @if (_rechaza is { } rc) { <PtMotivo Titulo="Rechazar la consulta externa" Texto="@rc.Fuente" Boton="Rechazar" Error="@_error" Ocupado="Ocupado" No="() => _rechaza = null" Si="RechazarAsync" /> }
 }
 @code {
+    private PtIaEncargoDto? _ia;
     [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
     [Parameter, EditorRequired] public Guid Id { get; set; }
     /// <summary>Version del encargo: al cambiar se vuelve a leer.</summary>
@@ -87,6 +88,7 @@
         if (_leida == Version) { return; }
         _leida = Version;
         _d = await Runner.Enc(s => s.AnalisisAsync(Id));
+        _ia = await Runner.Enc(s => s.IaAsync(Id));
     }
 
     private async Task Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion) { if (await Accion(accion, false) is not null) { _rev++; } }

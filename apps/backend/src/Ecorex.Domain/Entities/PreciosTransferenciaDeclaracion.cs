@@ -46,6 +46,8 @@ public sealed class PtEncargoCifra : TenantEntity
     public int? Confianza { get; set; }
     /// <summary>Lo que leyo la extraccion y espera validacion.</summary>
     public decimal? ValorLeido { get; set; }
+    /// <summary>De donde salio la lectura que espera. Pasa a ser la fuente cuando una persona la valida.</summary>
+    public string? FuenteLeida { get; set; }
     public string? ValidadaPor { get; set; }
     public DateTimeOffset? ValidadaEn { get; set; }
 }

@@ -44,6 +44,21 @@ else
         @if (_errorFc3 is not null) { <span class="msg" id="fc3-error">@_errorFc3</span> }
         @if (Edita) { <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-sm" id="fc3-sug" @onclick="MotivosTipo">@MttoSvg.I("copy")Motivos tipo</button><span class="src" style="align-self:center">Llena los vac&iacute;os: rev&iacute;selos antes de guardar.</span><span class="sp" style="flex:1"></span><button class="btn btn-sm btn-primary" id="fc3-save" disabled="@Ocupado" @onclick="GuardarFc3Async">Guardar F-C3</button></div> }</div>
 
+    @if (!Prestamo && (A?.RevisionIa is not null || Ia is { Opciones.Metodo: true }))
+    {
+        <div class="sec" id="fc3-ia" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("search")<h5>Revisi&oacute;n de la elecci&oacute;n con IA (solo consulta, RN-PT-60)</h5><span class="sp"></span>
+                @if (Edita && Ia is { Opciones.Metodo: true, Lista: true }) { <button class="btn btn-sm" id="fc3-ia-pedir" disabled="@(Ocupado || A?.MetodoEn is null)" title="@(A?.MetodoEn is null ? "Primero guarde el F-C3" : null)" @onclick="RevisarConIaAsync">@(_pidiendo ? "La IA est\u00e1 revisando\u2026" : "Pedir a la IA que revise la elecci\u00f3n (solo consulta)")</button> }</div>
+            @if (A?.RevisionIa is { } rev)
+            {
+                <div class="src" id="fc3-ia-quien">Sobre @A.RevisionIaSobre. La pidi&oacute; @A.RevisionIaPor, @PtFmt.FechaHora(A.RevisionIaEn)</div>
+                @if (A.MetodoEn > A.RevisionIaEn) { <div class="note amber" id="fc3-ia-vieja" style="margin:8px 0">@MttoSvg.I("alert")<div>El F-C3 se guard&oacute; de nuevo despu&eacute;s de esta revisi&oacute;n: lo que dice es de la elecci&oacute;n anterior.</div></div> }
+                <PtTextoDoc Texto="@rev" />
+            }
+            else if (A?.MetodoEn is null) { <div class="muted">Guarde primero el F-C3: la IA revisa la elecci&oacute;n guardada.</div> }
+            <div class="src-box">La IA opina y no cambia nada: el m&eacute;todo lo decide una persona.</div>
+            @if (Edita && Ia is { Opciones.Metodo: true }) { <PtIaNota Id="fc3-ia-nota" Ia="Ia" Que="@("el m\u00e9todo, el indicador, su justificaci\u00f3n, los descartes y los montos de las operaciones")" /> }</div>
+    }
+
     <div class="sec" id="an-parte" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("calc")<h5>Parte analizada</h5></div>
         <div class="fx" @key="_rev">
             @if (A?.MetodoEn is not null && A.Metodo is not ("PC" or "PU"))
@@ -163,6 +178,17 @@ else
     /// <summary>Aviso de que el ultimo paquete 1125 ya no vale. Null: vale o no hay.</summary>
     [Parameter] public string? PaqueteViejo { get; set; }
     [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+
+    /// <summary>Null: la IA esta apagada en el ano.</summary>
+    [Parameter] public PtIaEncargoDto? Ia { get; set; }
+    private bool _pidiendo;
+
+    private async Task RevisarConIaAsync()
+    {
+        _pidiendo = true;
+        try { await Accion((s, v) => s.RevisarMetodoConIaAsync(Id, v, Clave), false); }
+        finally { _pidiendo = false; }
+    }
 
     private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
     private PtAnalisis? A => D.Z.Analisis;

@@ -4975,6 +4975,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
             b.Property(x => x.Valor).HasPrecision(20, 2);
             b.Property(x => x.ValorLeido).HasPrecision(20, 2);
+            b.Property(x => x.FuenteLeida).HasMaxLength(300);
             b.Property(x => x.Fuente).HasMaxLength(300).IsRequired();
             b.Property(x => x.ValidadaPor).HasMaxLength(200);
             b.HasIndex(x => new { x.EncargoId, x.Clave }).IsUnique();
@@ -4999,6 +5000,9 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
         modelBuilder.Entity<PtAnalisis>(b =>
         {
             b.ToTable("pt_analisis");
+            b.Property(x => x.RevisionIa).HasMaxLength(8000);
+            b.Property(x => x.RevisionIaSobre).HasMaxLength(60);
+            b.Property(x => x.RevisionIaPor).HasMaxLength(200);
             b.Property(x => x.Tipo).HasMaxLength(2).IsRequired();
             b.Property(x => x.Metodo).HasMaxLength(5);
             b.Property(x => x.Pli).HasMaxLength(10);

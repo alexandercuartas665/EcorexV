@@ -52,6 +52,8 @@ public sealed class PtDocumentoSeccion : TenantEntity
     public Guid EscritaPorUserId { get; set; }
     public string Por { get; set; } = string.Empty;
     public DateTimeOffset En { get; set; }
+    /// <summary>El borrador lo escribio la IA. Solo importa mientras siga en borrador.</summary>
+    public bool? DeIa { get; set; }
     /// <summary>Sube con cada texto o decision; es tambien el testigo de concurrencia.</summary>
     public int Numero { get; set; }
 }

@@ -245,7 +245,7 @@ public static partial class PtDocumentoReglas
     private static readonly HashSet<string> Sociedad = ["s", "a", "sas", "sa", "ltda", "c", "i", "e", "u"];
 
     /// <summary>El nombre sin importar mayusculas, tildes ni puntuacion, con o sin su tipo de sociedad.</summary>
-    private static Regex Nombre(string nombre)
+    internal static Regex Nombre(string nombre)
     {
         var xs = PtAnexoExcel.Plano(nombre).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var n = xs.Length;

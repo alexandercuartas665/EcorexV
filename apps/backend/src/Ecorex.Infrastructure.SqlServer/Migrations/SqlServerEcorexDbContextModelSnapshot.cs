@@ -20298,6 +20298,25 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(1000)")
                         .HasColumnName("politica_precio");
 
+                    b.Property<string>("RevisionIa")
+                        .HasMaxLength(8000)
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("revision_ia");
+
+                    b.Property<DateTimeOffset?>("RevisionIaEn")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("revision_ia_en");
+
+                    b.Property<string>("RevisionIaPor")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("revision_ia_por");
+
+                    b.Property<string>("RevisionIaSobre")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("revision_ia_sobre");
+
                     b.Property<Guid?>("SegCertificacionId")
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("seg_certificacion_id");
@@ -21470,6 +21489,10 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("nvarchar(max)")
                         .HasColumnName("datos_json");
 
+                    b.Property<bool?>("DeIa")
+                        .HasColumnType("bit")
+                        .HasColumnName("de_ia");
+
                     b.Property<DateTimeOffset>("En")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("en");
@@ -22084,6 +22107,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)")
                         .HasColumnName("fuente");
+
+                    b.Property<string>("FuenteLeida")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("fuente_leida");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uniqueidentifier")
@@ -23571,6 +23599,26 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                     b.Property<int>("HolguraAmarilla")
                         .HasColumnType("int")
                         .HasColumnName("holgura_amarilla");
+
+                    b.Property<Guid?>("IaAgenteId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("ia_agente_id");
+
+                    b.Property<bool?>("IaConNombres")
+                        .HasColumnType("bit")
+                        .HasColumnName("ia_con_nombres");
+
+                    b.Property<bool?>("IaEeff")
+                        .HasColumnType("bit")
+                        .HasColumnName("ia_eeff");
+
+                    b.Property<bool?>("IaMetodo")
+                        .HasColumnType("bit")
+                        .HasColumnName("ia_metodo");
+
+                    b.Property<bool?>("IaRedactar")
+                        .HasColumnType("bit")
+                        .HasColumnName("ia_redactar");
 
                     b.Property<bool?>("JncSoloTopeJnc")
                         .HasColumnType("bit")

@@ -15,8 +15,20 @@
         </tbody></table>
         @foreach (var c in d.Cifras.Where(c => c.Leido is not null))
         {
-            <div class="note amber" data-lectura="@c.Clave" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@c.Nombre: lectura por validar (RN-PT-45).</b> Se ley&oacute; @PtFmt.Pesos(c.Leido!.Value)@(c.Confianza is int k ? $" con {k} % de confianza" : ""). Nadie la usa hasta que una persona la valide.
+            <div class="note amber" data-lectura="@c.Clave" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@c.Nombre: lectura por validar (RN-PT-45).</b> Se ley&oacute; @PtFmt.Pesos(c.Leido!.Value)@(c.Confianza is int k ? $" con {k} % de confianza" : "")@(c.FuenteLeida is null ? "" : $", en {c.FuenteLeida}"). Nadie la usa hasta que una persona la valide.
                 @if (Edita) { <div style="margin-top:6px;display:flex;gap:6px"><button class="btn btn-sm btn-primary" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, true))">Validar</button><button class="btn btn-sm" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.ResolverLecturaAsync(Id, v, c.Clave, false))">Descartar</button></div> }</div></div>
+        }
+        @if (Edita && _ia is { Opciones.Eeff: true } ia)
+        {
+            <div class="sec-h" style="margin-top:14px"><h5>Leer los estados financieros con IA</h5></div>
+            @if (ia.Archivos.Count == 0) { <div class="muted" id="eeff-vacio">El expediente no tiene PDF ni im&aacute;genes de hasta 15 MB: c&aacute;rguelos en Formularios.</div> }
+            else if (ia.Lista)
+            {
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><select class="in" id="eeff-archivo" aria-label="Archivo de los estados financieros" style="max-width:420px" disabled="@Ocupado" @bind="_eeff"><option value="">Elija el archivo&hellip;</option>@foreach (var (aid, nombre) in ia.Archivos) { <option value="@aid">@nombre</option> }</select>
+                    <button class="btn btn-sm" id="eeff-leer" disabled="@(Ocupado || _eeff is null)" @onclick="LeerConIaAsync">@(_leyendo ? "La IA est\u00e1 leyendo\u2026" : "Leer con IA")</button></div>
+            }
+            <PtIaNota Id="eeff-nota" Ia="ia" Archivo="true" Que="@("el archivo que elija")" />
+            <div class="src-box">Ninguna cifra le&iacute;da por la IA se usa hasta que una persona la valide, aunque la confianza sea alta. Seg&uacute;n el proveedor, de un PDF largo se leen las primeras 10 p&aacute;ginas.</div>
         }
         <div class="src-box">La sujeci&oacute;n y el cuadre de la matriz usan estas cifras. Los egresos con vinculados son los del formulario de la matriz mientras est&eacute; por aceptar; al aceptarla entran todas sus cifras.</div></div>
 
@@ -99,6 +111,17 @@
     [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
 
     private PtDeclaracionDto? _d;
+    private PtIaEncargoDto? _ia;
+    private Guid? _eeff;
+    private bool _leyendo;
+
+    private async Task LeerConIaAsync()
+    {
+        if (_eeff is not Guid archivo) { return; }
+        _leyendo = true;
+        try { await Hacer((s, v) => s.LeerEstadosConIaAsync(Id, v, archivo)); }
+        finally { _leyendo = false; }
+    }
     private long _leida = -1;
     private int _rev;
     private PtCifraHojaDto? _cifra;
@@ -112,6 +135,7 @@
         if (_leida == Version) { return; }
         _leida = Version;
         _d = await Runner.Enc(s => s.DeclaracionAsync(Id));
+        _ia = await Runner.Enc(s => s.IaAsync(Id));
     }
 
     private Task<string?> Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion) => Accion(accion, false);

@@ -423,6 +423,7 @@ public static class DependencyInjection
         // ADR-0264: Precios de Transferencia (parametros del regimen por ano gravable).
         services.AddScoped<PreciosTransferencia.IPtParametrosService, PreciosTransferencia.PtParametrosService>();
         services.AddScoped<PreciosTransferencia.IPtEncargosService, PreciosTransferencia.PtEncargosService>();
+        services.AddScoped<PreciosTransferencia.IPtIa, PreciosTransferencia.PtIa>();
         services.AddSingleton<PreciosTransferencia.IPtReloj, PreciosTransferencia.PtReloj>();
         services.AddScoped<PreciosTransferencia.PtKitService>();
         services.AddScoped<PreciosTransferencia.IPtKitService>(sp => sp.GetRequiredService<PreciosTransferencia.PtKitService>());

@@ -79,7 +79,7 @@ public partial interface IPtEncargosService
 }
 
 public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantContext tenant, IPtParametrosService parametros, ITerceroService terceros, IPtReloj reloj, IPtDisparador disparador,
-    IFileStorageService archivos, IPtFlujos flujos, IQuotePdfRenderer pdf)
+    IFileStorageService archivos, IPtFlujos flujos, IQuotePdfRenderer pdf, IPtIa ia)
     : IPtEncargosService
 {
     private const string Recargar = "Otra persona modific\u00f3 este encargo. Se recarg\u00f3 la ficha: revise y repita el cambio.";

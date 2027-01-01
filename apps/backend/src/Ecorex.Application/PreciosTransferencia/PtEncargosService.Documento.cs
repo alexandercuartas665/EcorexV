@@ -14,6 +14,8 @@ public sealed record PtSeccionDto(PtNodo Nodo, PtSeccionEstado Estado, string Te
     public IReadOnlyList<string> Cambios { get; init; } = [];
     public IReadOnlyList<string> Residuos { get; init; } = [];
     public IReadOnlyList<PtTextoDto> Historial { get; init; } = [];
+    /// <summary>El texto es un borrador que escribio la IA y nadie ha aceptado.</summary>
+    public bool BorradorDeIa { get; init; }
     public bool Desactualizada => Cambios.Count > 0;
     public IReadOnlyList<string> Marcas => PtDocumentoReglas.Marcas(Texto);
     public IEnumerable<PtInsumoDoc> Faltan => Insumos.Where(i => !i.Ok);
@@ -252,6 +254,7 @@ public sealed partial class PtEncargosService
             var s = por.GetValueOrDefault(n.Codigo);
             return new PtSeccionDto(n, s?.Estado ?? PtSeccionEstado.Pendiente, s?.Texto ?? "", s?.Numero ?? 0, s?.Por, s?.En, PtDocumentoReglas.Insumos(n, d.X))
             {
+                BorradorDeIa = s is { DeIa: true, Estado: PtSeccionEstado.Borrador },
                 Cambios = s is null ? [] : PtDocumentoReglas.Cambios(n, s.DatosJson, d.Datos),
                 Residuos = s is null ? [] : PtDocumentoReglas.Residuos(s.Texto, d.Otros),
                 Historial = s is null || textos is null ? [] : textos[s.Id].OrderByDescending(t => t.Numero).Select(t => new PtTextoDto(t.Numero, t.Accion, t.Por, t.Fecha, t.Texto)).ToList(),
@@ -339,7 +342,7 @@ public sealed partial class PtEncargosService
                 // En bloque no se reescribe lo que alguien ya trabajo: una desactualizada se decide de a una.
                 if (codigo is null && x.Estado != PtSeccionEstado.Pendiente) { continue; }
                 if (codigo is not null && x.Version != version) { return Cambio.Mal(OtroGuardo); }
-                if (x.Estado != PtSeccionEstado.Pendiente && !x.Desactualizada) { return Cambio.Mal($"La secci\u00f3n {x.Nodo.Codigo} ya est\u00e1 escrita y al d\u00eda: ed\u00edtela"); }
+                if (x.Estado != PtSeccionEstado.Pendiente && !x.Desactualizada && !x.BorradorDeIa) { return Cambio.Mal($"La secci\u00f3n {x.Nodo.Codigo} ya est\u00e1 escrita y al d\u00eda: ed\u00edtela"); }
                 if (x.Faltan.Select(i => i.Texto).ToList() is { Count: > 0 } f)
                 {
                     if (codigo is not null) { return Cambio.Mal($"La secci\u00f3n {x.Nodo.Codigo} no se redacta (RN-PT-85): {string.Join("; ", f)}"); }
@@ -348,8 +351,8 @@ public sealed partial class PtEncargosService
                 }
                 var s = filas.FirstOrDefault(y => y.Codigo == x.Nodo.Codigo);
                 if (s is null) { db.PtDocumentoSecciones.Add(s = new PtDocumentoSeccion { TenantId = d.X.E.TenantId, EncargoId = id, Codigo = x.Nodo.Codigo }); }
-                s.DatosJson = PtDocumentoReglas.Foto(x.Nodo, d.Datos);
-                Escribir(s, PtSeccionEstado.Borrador, PtDocumentoReglas.Redactar(x.Nodo, d.Datos), x.Desactualizada ? "Redactada de nuevo desde la plantilla" : "Redactada desde la plantilla", yo);
+                (s.DatosJson, s.DeIa) = (PtDocumentoReglas.Foto(x.Nodo, d.Datos), null);
+                Escribir(s, PtSeccionEstado.Borrador, PtDocumentoReglas.Redactar(x.Nodo, d.Datos), x.Desactualizada || x.BorradorDeIa ? "Redactada de nuevo desde la plantilla" : "Redactada desde la plantilla", yo);
                 hechas.Add(x.Nodo.Codigo);
             }
             if (hechas.Count > 0) { return Cambio.Con($"Documento: borrador autom\u00e1tico de {string.Join(", ", hechas)}{(d.Maestro ? " del informe maestro" : $" con la biblioteca v{d.Biblioteca}")}" + (sin.Count > 0 ? $". Sin insumos (RN-PT-85): {string.Join(", ", sin)}" : "")); }
@@ -449,7 +452,7 @@ public sealed partial class PtEncargosService
         var ss = Secciones(d, await db.PtDocumentoSecciones.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct));
         if (ss.All(s => s.Texto.Length == 0)) { return null; }
         var bytes = PtDocumentoWord.Crear(Titulo(d), $"{d.X.Cliente} \u00b7 NIT {PtEncargoTextos.NitConDv(d.X.Nit)} \u00b7 A\u00f1o gravable {d.X.E.AnioGravable} \u00b7 {d.X.E.Codigo}",
-            ss.Select(s => (s.Nodo.Titulo, s.Texto.Length == 0 ? "Secci\u00f3n sin redactar" : s.Desactualizada ? "Desactualizada" : s.Lista ? "" : s.Estado == PtSeccionEstado.Borrador ? "Borrador autom\u00e1tico sin aceptar" : "En revisi\u00f3n", s.Texto)), "BORRADOR");
+            ss.Select(s => (s.Nodo.Titulo, s.Texto.Length == 0 ? "Secci\u00f3n sin redactar" : s.Desactualizada ? "Desactualizada" : s.Lista ? "" : s.Estado == PtSeccionEstado.Borrador ? s.BorradorDeIa ? "Borrador de IA sin aceptar" : "Borrador autom\u00e1tico sin aceptar" : "En revisi\u00f3n", s.Texto)), "BORRADOR");
         return new FileStorageStream(new MemoryStream(bytes), PtDocumentoWord.Tipo, $"{(d.Maestro ? "Informe maestro" : "Informe local")} {d.X.E.Codigo} BORRADOR.docx", bytes.Length);
     }
 

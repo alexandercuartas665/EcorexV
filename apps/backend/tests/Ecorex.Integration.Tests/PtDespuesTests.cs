@@ -12,6 +12,31 @@ public sealed partial class PtEncargosTests_Postgres
     private static async Task<PtDocumentoDto> Maestro(Escenario e, Guid id) => (await e.Como(e.Diego, s => s.DocumentoAsync(id, maestro: true)))!;
 
     [Fact]
+    public async Task NvB01_ReabrirElF6_AvisaDeCAmYDelInformeMaestro()
+    {
+        var (e, id) = await ActivoAsync("PTL Impacto F6");
+        await ListoParaDocumentarAsync(e, id);
+        await Bien(e, id, e.Diego, (s, v) => s.GuardarGrupoAsync(id, v, "matrizDirecta", "Demo Holding B.V."));
+        await Bien(e, id, e.Diego, (s, v) => s.SoporteMatrizAsync(id, v, "certificado.pdf", [1, 2, 3]));
+        await Bien(e, id, e.Sofia, (s, v) => s.AprobarAmAsync(id, v));
+        Assert.True((await e.Como(e.Diego, s => s.RedactarAsync(id, null, 0, maestro: true))).Ok);
+
+        Assert.DoesNotContain(await e.Como(e.Gerente, s => s.ImpactoReaperturaAsync(id, PtForm.F3)), x => x.Contains("C-AM"));
+        var impacto = await e.Como(e.Gerente, s => s.ImpactoReaperturaAsync(id, PtForm.F6));
+        Assert.Contains(impacto, x => x.StartsWith("C-AM vuelve a Pendiente", StringComparison.Ordinal));
+        var secciones = Assert.Single(impacto, x => x.Contains("informe maestro que quedan desactualizadas"));
+
+        // Al reabrirlo pasa lo que se aviso.
+        var r = await Firma(e, id, PtForm.F6, e.Gerente, (s, v) => s.ReabrirAsync(id, PtForm.F6, v, "Cambia el grupo"));
+        Assert.True(r.Ok, r.Mensaje);
+        Assert.False((await Grupo(e, id)).AmAprobada);
+        var viejas = (await Maestro(e, id)).Secciones.Where(s => s.Desactualizada).Select(s => s.Nodo.Codigo).ToList();
+        Assert.NotEmpty(viejas);
+        Assert.Equal(viejas.Count, secciones.Split("; ").Length);
+        Assert.All(viejas, c => Assert.Contains(c + " ", secciones));
+    }
+
+    [Fact]
     public async Task E9_ElInformeMaestro_YElPaisPorPais()
     {
         var (e, id) = await ActivoAsync("PTL Maestro");

@@ -74,6 +74,9 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
         }
         switch (r.Kind)
         {
+            // RN-PT-104 y 105: reabrir un insumo tumba C-ARR y C-EMI a la vez. De Presentar a C-EMI es volver atras, no saltarse C-ARR.
+            case TaskAdvanceKind.RestartFlow when r.TargetBpmnElementId == PtFlujos.CEmi && await EnPresentarAsync(r.TaskItemId, ct):
+                return TaskAdvanceVerdict.Allow;
             case TaskAdvanceKind.RestartFlow:
                 return Antes(r.TargetBpmnElementId) == !ins.ArrAprobada ? TaskAdvanceVerdict.Allow
                     : TaskAdvanceVerdict.Deny(ins.ArrAprobada ? Revierta : "Compuerta C-ARR: " + ins.MotivoArr());
@@ -112,6 +115,9 @@ public sealed class PtAdvanceGuard(IApplicationDbContext db, PtIntentos intentos
     private async Task<PtInsumos> InsumosAsync(Tarea t, CancellationToken ct) => (await PtInsumos.CargarAsync(db, t.EncargoId, false, ct))!;
 
     private Task<bool> EnMarchaAsync(Guid tarea, CancellationToken ct) => db.WorkflowInstances.AnyAsync(i => i.TaskItemId == tarea && i.Status == WorkflowInstanceStatus.Running, ct);
+
+    private Task<bool> EnPresentarAsync(Guid tarea, CancellationToken ct)
+        => db.WorkflowStepHistories.AnyAsync(s => s.Instance!.TaskItemId == tarea && s.IsCurrent && s.Status == WorkflowStepStatus.Pending && s.Node!.BpmnElementId == PtFlujos.Presentar, ct);
 
     private async Task<string> ColumnaAsync(Guid? id, CancellationToken ct) => await db.TaskBoardColumns.AsNoTracking().Where(c => c.Id == id).Select(c => c.Name).FirstOrDefaultAsync(ct) ?? "otra columna";
 

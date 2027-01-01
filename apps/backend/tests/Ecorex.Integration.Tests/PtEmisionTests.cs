@@ -46,6 +46,47 @@ public sealed partial class PtEncargosTests_Postgres
     private static MemoryStream Pdf() => new("%PDF-1.7 acuse simulado"u8.ToArray());
 
     [Fact]
+    public async Task NvB01_ReabrirConLaEmisionAprobada_AvisaDeCEmiYDelPaquete()
+    {
+        var (e, id) = await ActivoAsync("PTK Impacto", Nuevo("900123451") with { GrupoMultinacional = false });
+        var carla = await CalidadAsync(e);
+        await CandidatoAsync(e, id);
+        await Bien(e, id, e.Diego, (s, v) => s.ResponderCasillaAsync(id, v, 88, false));
+        await DejarListoAsync(e, id, carla);
+        Task<IReadOnlyList<string>> Impacto(PtForm k) => e.Como(e.Gerente, s => s.ImpactoReaperturaAsync(id, k));
+        Assert.DoesNotContain(await Impacto(PtForm.F1), x => x.Contains("C-EMI")); // aun sin aprobar
+        await Bien(e, id, e.Sofia, (s, v) => s.AprobarEmisionAsync(id, v));
+
+        foreach (var k in new[] { PtForm.F1, PtForm.F3, PtForm.MAT }) { Assert.Contains(await Impacto(k), x => x.StartsWith("C-EMI queda sin efecto", StringComparison.Ordinal)); }
+        Assert.Contains(await Impacto(PtForm.F1), x => x.Contains("Paquete 1125") && x.Contains("casilla 87"));
+        Assert.Contains(await Impacto(PtForm.MAT), x => x.Contains("Paquete 1125") && x.Contains("lo que se declara"));
+        Assert.DoesNotContain(await Impacto(PtForm.F3), x => x.Contains("Paquete 1125"));
+        Assert.True((await Emision(e, id)).Aprobada); // mirar no cambia nada
+
+        var r = await Firma(e, id, PtForm.F3, e.Gerente, (s, v) => s.ReabrirAsync(id, PtForm.F3, v, "Falta un segmento"));
+        Assert.True(r.Ok, r.Mensaje);
+        Assert.False((await Emision(e, id)).Aprobada);
+        Assert.Equal(PtEncargoEstado.EnRevisionCalidad, (await e.Ficha(id)).Estado);
+        Assert.True((await e.Form(e.Sofia, s => s.InsumosAsync(id)))!.Arr.Reaprobar);
+        Assert.Null(Prog(await e.Ficha(id), PtObligacion.DI).TareaId); // su tarea aun no se dispara
+        Assert.Equal("C_EMI", await PasoActualAsync(e, id, PtObligacion.IL));
+        Assert.False((await Con(e, id, e.Sofia, (s, v) => s.AprobarEmisionAsync(id, v))).Ok);
+
+        // Corregido y aceptado el F3, el camino vuelve a cerrarse hasta la emision.
+        var mario = await ClienteAsync(e, id, "Mario Corrige", PtAccesoRol.Administrador);
+        var ver = await VersionAsync(e, id, PtForm.F3);
+        Assert.True((await e.Form(mario, s => s.EnviarAsync(id, PtForm.F3, ver, true))).Ok);
+        r = await Firma(e, id, PtForm.F3, e.Diego, (s, v) => s.AceptarAsync(id, PtForm.F3, v));
+        Assert.True(r.Ok, r.Mensaje);
+        r = await ArrAsync(e, id, e.Sofia);
+        Assert.True(r.Ok, r.Mensaje);
+        Assert.Equal("C_EMI", await PasoActualAsync(e, id, PtObligacion.IL));
+        await DejarListoAsync(e, id, carla);
+        await Bien(e, id, e.Sofia, (s, v) => s.AprobarEmisionAsync(id, v));
+        Assert.Equal("Presentar", await PasoActualAsync(e, id, PtObligacion.IL));
+    }
+
+    [Fact]
     public async Task E8_DeLaCalidadAlCierre()
     {
         var (e, id) = await ActivoAsync("PTK Emision", Nuevo("900123451") with { GrupoMultinacional = false });

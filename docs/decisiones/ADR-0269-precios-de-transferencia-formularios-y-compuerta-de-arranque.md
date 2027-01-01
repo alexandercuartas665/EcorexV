@@ -171,6 +171,14 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 70. **Primero se guarda la cancelacion y luego se cierran las tareas**, cada una por su servicio. Si una falla, el encargo ya esta cancelado y el mensaje
     dice cual quedo abierta: es preferible a un encargo vivo con tareas cerradas.
 
+### Adenda: respuestas de la DIAN, archivos sueltos e importacion (E11, parte 2)
+
+71. **Los errores de la DIAN los copia el cliente.** El formato del archivo de respuesta no esta confirmado; leerlo solo daria datos inventados.
+72. **Un rechazo no cambia la declaracion.** Se limpia al publicar un XML nuevo o al cargar el acuse. Mientras quede un error por corregir o atender
+    no se genera el paquete: reenviar el mismo XML daria el mismo rechazo.
+73. **Un archivo suelto no sirve de insumo del informe local.** Nadie lo ha aceptado; si hace falta, la firma pide que entre por un formulario.
+74. **Importar nunca borra.** Una fila que falta en el archivo puede ser un olvido. La vista previa se calcula de nuevo al guardar.
+
 ## Pendiente o provisional
 
 - No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.
@@ -178,5 +186,4 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 - Por validar con la firma: anos para corregir, meses para responder un requerimiento, reduccion por subsanar, umbral del tope menor, que UVT
   se usa en la sancion (por defecto, la del ano siguiente al gravable) y si notifica el pais por pais quien no llega al umbral;
   y si una emision devuelta exige un cambio antes de aprobarla. Son parametros del ano.
-- La maqueta deja cargar un archivo suelto para la firma. Aqui los archivos se adjuntan dentro de cada formulario.
 - No hay antivirus: la maqueta lo muestra como simulado y el sistema no tiene uno.

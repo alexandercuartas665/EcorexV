@@ -120,6 +120,7 @@ public interface IApplicationDbContext
     DbSet<PtPublicacion> PtPublicaciones => throw new NotSupportedException();
     DbSet<PtEntregable> PtEntregables => throw new NotSupportedException();
     DbSet<PtDescarga> PtDescargas => throw new NotSupportedException();
+    DbSet<PtRespuestaDian> PtRespuestasDian => throw new NotSupportedException();
     DbSet<PtAcuse> PtAcuses => throw new NotSupportedException();
     DbSet<PtCbcJurisdiccion> PtCbcJurisdicciones => throw new NotSupportedException();
     DbSet<PtCbcEntidad> PtCbcEntidades => throw new NotSupportedException();

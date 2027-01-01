@@ -21913,6 +21913,10 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("version");
 
+                    b.Property<DateTimeOffset?>("XmlRechazadoEn")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("xml_rechazado_en");
+
                     b.HasKey("Id")
                         .HasName("pk_pt_encargos");
 
@@ -24270,6 +24274,91 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_pt_publicaciones_encargo_id_numero");
 
                     b.ToTable("pt_publicaciones", (string)null);
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtRespuestaDian", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Aceptada")
+                        .HasColumnType("boolean")
+                        .HasColumnName("aceptada");
+
+                    b.Property<Guid>("ArchivoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("archivo_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("EncargoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("encargo_id");
+
+                    b.Property<string>("ErroresJson")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("errores_json");
+
+                    b.Property<DateTimeOffset>("Fecha")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("fecha");
+
+                    b.Property<string>("NombreXml")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("nombre_xml");
+
+                    b.Property<int>("Orden")
+                        .HasColumnType("integer")
+                        .HasColumnName("orden");
+
+                    b.Property<Guid>("PaqueteId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("paquete_id");
+
+                    b.Property<string>("Por")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("por");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<int>("VersionPublicada")
+                        .HasColumnType("integer")
+                        .HasColumnName("version_publicada");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pt_respuestas_dian");
+
+                    b.HasIndex("ArchivoId")
+                        .HasDatabaseName("ix_pt_respuestas_dian_archivo_id");
+
+                    b.HasIndex("EncargoId", "Orden")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pt_respuestas_dian_encargo_id_orden");
+
+                    b.ToTable("pt_respuestas_dian", (string)null);
                 });
 
             modelBuilder.Entity("Ecorex.Domain.Entities.PtRevisionCalidad", b =>
@@ -36143,6 +36232,27 @@ namespace Ecorex.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_pt_publicaciones_pt_encargos_encargo_id");
+
+                    b.Navigation("Encargo");
+                });
+
+            modelBuilder.Entity("Ecorex.Domain.Entities.PtRespuestaDian", b =>
+                {
+                    b.HasOne("Ecorex.Domain.Entities.PtArchivo", "Archivo")
+                        .WithMany()
+                        .HasForeignKey("ArchivoId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_respuestas_dian_pt_archivos_archivo_id");
+
+                    b.HasOne("Ecorex.Domain.Entities.PtEncargo", "Encargo")
+                        .WithMany()
+                        .HasForeignKey("EncargoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_pt_respuestas_dian_pt_encargos_encargo_id");
+
+                    b.Navigation("Archivo");
 
                     b.Navigation("Encargo");
                 });

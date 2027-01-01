@@ -109,6 +109,10 @@ public sealed partial class PtEncargosService
     {
         var (e, reglas) = (f.E, f.Reglas);
         var r = Pt1125.Chequear(e, rs, f.Alertas, reglas.CodigosPais, f.Analisis).ToList();
+        if (f.Rechazo is { } x && Rechazo(x, rs).Errores.Where(z => z.Pendiente).ToList() is { Count: > 0 } faltan)
+        {
+            r.Insert(0, new PtChequeoDto("DIAN", "Errores del XML que rechaz\u00f3 la DIAN", PtChequeoEstado.Incumple, $"{faltan.Count} por corregir: {string.Join("; ", faltan.Take(3).Select(z => $"{z.Celda}: {z.Texto}"))}"));
+        }
         if (!reglas.Version1125.Split([' ', '.', ',', '(', ')', 'v', 'V'], StringSplitOptions.RemoveEmptyEntries).Contains("13"))
         {
             r.Insert(0, new PtChequeoDto("Versi\u00f3n", "Versi\u00f3n del formato 1125 del a\u00f1o", PtChequeoEstado.Incumple, $"Los par\u00e1metros del AG {e.AnioGravable} dicen \"{reglas.Version1125}\" y el sistema arma la versi\u00f3n {Pt1125.Version}"));
@@ -122,6 +126,8 @@ public sealed partial class PtEncargosService
         /// <summary>Egresos con vinculados con que se hizo el cuadre.</summary>
         public decimal? EgresosEeff { get; init; }
         public string FuenteEeff { get; init; } = "";
+        /// <summary>Respuesta con que la DIAN rechazo el XML, mientras no se publique otro.</summary>
+        public PtRespuestaDian? Rechazo { get; init; }
         public IReadOnlyList<Pt1125Registro> Registros() => Pt1125.Registros(E, Casilla87, Reglas.CodigosPais, Analisis, Reglas.Analisis);
     }
 
@@ -143,6 +149,7 @@ public sealed partial class PtEncargosService
             FuenteEeff = PtMatrizReglas.Fuente(formularios.FirstOrDefault(x => x.Clave == PtForm.MAT) is { } mat ? PtFormReglas.Leer(mat.DatosJson)[PtMatrizReglas.CifrasArchivo] as System.Text.Json.Nodes.JsonObject : null,
                 "egresosVinc", cruce.EgresosEeff ?? 0).Fuente,
             Analisis = PtAnalisisReglas.Todos(e, await db.PtAnalisisEconomicos.AsNoTracking().Include(a => a.Comparables).ThenInclude(c => c.Cambios).Where(a => a.EncargoId == id).ToListAsync(ct), hoja, reglas.Analisis.Minimo),
+            Rechazo = await UltimoRechazoAsync(e, ct),
         };
     }
 

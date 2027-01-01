@@ -27,7 +27,7 @@
             <div class="note blue" style="margin-bottom:14px">@MttoSvg.I("download")<div>@(p.Encargos.Any(e => e.Publicaciones.Count > 0) ? "" : "La firma todav\u00eda no ha publicado entregables. ")Cada descarga usa un enlace temporal de 15 minutos y queda registrada.</div></div>
             @foreach (var e in p.EnCurso.Concat(p.Anteriores).Where(e => e.VeEntregables)) { <PtPortalEntregables @key="e.Insumos.EncargoId" E="e" Runner="Runner" Empresa="Empresa" Cambio="CambioAsync" /> }
         }
-        else { <PtPortalInicio D="p" Empresa="Empresa" Runner="Runner" Mirar="_mirar" Ir="Ir" Abrir="x => AbrirForm(x.Encargo, x.Form)" Leer="LeerAsync" /> }
+        else { <PtPortalInicio D="p" Empresa="Empresa" Runner="Runner" Mirar="_mirar" Ir="Ir" Abrir="x => AbrirForm(x.Encargo, x.Form)" Leer="LeerAsync" Recargar="RecargarAsync" /> }
     }
 </div>
 

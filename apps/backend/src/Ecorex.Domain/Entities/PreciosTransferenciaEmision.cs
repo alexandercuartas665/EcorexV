@@ -108,6 +108,26 @@ public sealed class PtDescarga : TenantEntity
     public string? Ip { get; set; }
 }
 
+/// <summary>Respuesta de la DIAN a un envio del XML 1125. La carga el cliente, que es quien lo envia; la firma corrige con ella.</summary>
+public sealed class PtRespuestaDian : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    /// <summary>Intento, desde 1.</summary>
+    public int Orden { get; set; }
+    public int VersionPublicada { get; set; }
+    /// <summary>Paquete al que responde: con el se compara la matriz para saber que se corrigio.</summary>
+    public Guid PaqueteId { get; set; }
+    public string NombreXml { get; set; } = string.Empty;
+    public bool Aceptada { get; set; }
+    /// <summary>Errores copiados a mano: registro, casilla, texto, lo que decia y como se atendio.</summary>
+    public string ErroresJson { get; set; } = "[]";
+    public Guid ArchivoId { get; set; }
+    public PtArchivo? Archivo { get; set; }
+    public string Por { get; set; } = string.Empty;
+    public DateTimeOffset Fecha { get; set; }
+}
+
 /// <summary>Soporte de que el cliente presento o notifico una obligacion. Lo carga el cliente; otro posterior es una correccion.</summary>
 public sealed class PtAcuse : TenantEntity
 {

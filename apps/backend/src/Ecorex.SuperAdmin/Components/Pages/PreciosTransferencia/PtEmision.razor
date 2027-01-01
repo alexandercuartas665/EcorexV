@@ -45,6 +45,7 @@
         }
         <div class="src-box">El acuse lo carga el cliente en su portal despu&eacute;s de presentar ante la DIAN.@(d.CargaAcuses ? " Si la firma present\u00f3 por \u00e9l, el gerente o el socio lo cargan aqu\u00ed: el cliente lo ve marcado como cargado por la firma." : "")</div></div>
 
+    <PtDianPortal Runner="Runner" Id="Id" Marca="Version" />
     <div class="sec" id="emi-cierre" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("lock")<h5>Cierre</h5><span class="sp"></span>
             @if (Puede && Rol == PtRol.Socio && Estado == PtEncargoEstado.Entregado) { <button class="btn btn-sm btn-primary" id="emi-cerrar" disabled="@(Ocupado || d.FaltasCierre.Count > 0)" @onclick="() => _cerrar = true">Cerrar el encargo</button> }</div>
         @if (d.CerradoEn is not null) { <div id="emi-cerrado" style="font-size:12.5px">Lo cerr&oacute; @d.CerradoPor, @PtFmt.FechaHora(d.CerradoEn). @(Estado == PtEncargoEstado.Archivado ? "Archivado." : $"Se archiva el {PtFmt.Fecha(d.SeArchiva)}.") Se conserva hasta el @PtFmt.Fecha(d.SeConserva).</div> }

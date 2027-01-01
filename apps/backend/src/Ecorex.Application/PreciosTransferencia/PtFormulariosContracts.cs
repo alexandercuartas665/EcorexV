@@ -112,7 +112,7 @@ public sealed record PtGuardado(bool Ok, string Mensaje, long Version);
 /// <param name="Ruta">Null si no se pudo.</param>
 public sealed record PtEnlaceDto(string? Ruta, string Mensaje);
 
-public interface IPtFormulariosService
+public partial interface IPtFormulariosService
 {
     Task<PtInsumosDto?> InsumosAsync(Guid encargoId, CancellationToken ct = default);
     Task<PtFormularioDto?> AbrirAsync(Guid encargoId, PtForm k, CancellationToken ct = default);

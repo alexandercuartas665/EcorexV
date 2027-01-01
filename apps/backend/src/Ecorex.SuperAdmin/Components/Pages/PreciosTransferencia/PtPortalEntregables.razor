@@ -24,6 +24,7 @@
                 @if (o.Formulario is null) { <span class="src">queda notificado con el Formulario 120</span> }
                 else if (E.CargaAcuses) { <button class="btn btn-sm @(o.Lista ? null : "btn-primary")" data-acuse="@o.Obligacion" @onclick="() => _o = o">@(o.Lista ? "Cargar una correcci\u00f3n" : "Cargar el acuse")</button> }</div>
         }
+        <PtDianPortal Runner="Runner" Id="E.Insumos.EncargoId" Cliente="true" Marca="@((p.Numero, E.Insumos.Estado, E.Acuses.Count(o => o.Lista)))" Cambio="Cambio" />
         @if (E.Publicaciones.Count > 1)
         {
             <details class="p-arch"><summary>Versiones anteriores (@(E.Publicaciones.Count - 1))</summary>@foreach (var v in E.Publicaciones.Skip(1)) { <div style="margin-top:8px;font-size:13px" data-version="@v.Numero"><b>Versi&oacute;n @v.Numero</b> <span class="pill t-slate">Reemplazada</span></div> <PtBajar @key="v.Numero" P="v" Runner="Runner" /> }</details>

@@ -63,7 +63,7 @@ public sealed partial class PtFormulariosService
     }
 
     /// <summary>Lo que llego de otro encargo ya lo conocia la firma: ella lo movio.</summary>
-    private static bool LoVeLaFirma(PtArchivo a, IReadOnlySet<Guid> enviados) => !a.DelCliente || a.MovidoDeArchivoId is not null || enviados.Contains(a.Id);
+    private static bool LoVeLaFirma(PtArchivo a, IReadOnlySet<Guid> enviados) => !a.DelCliente || PtEmisionReglas.EsSuelto(a) || a.MovidoDeArchivoId is not null || enviados.Contains(a.Id);
 
     /// <summary>
     /// Deja en la bitacora el detalle de lo que llega con el envio. Mientras era borrador solo se anoto que hubo un cambio, porque la

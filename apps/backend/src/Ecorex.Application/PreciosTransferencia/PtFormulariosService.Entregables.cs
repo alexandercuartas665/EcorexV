@@ -135,6 +135,7 @@ public sealed partial class PtFormulariosService
         db.PtAcuses.Add(new PtAcuse { TenantId = e.TenantId, EncargoId = encargoId, Obligacion = o, Orden = orden, VersionPublicada = pub!.Numero, Formulario = formulario, Numero = correo ? null : a.Numero!.Trim(), Presentada = a.Fecha!.Value, Extemporanea = tarde, ArchivoId = archivo.Id, DeLaFirma = q.EsCliente ? null : true, PorUserId = q.Yo.UserId, Por = q.Yo.Nombre, Fecha = ahora });
         PtObligacionEstado Nuevo(PtEncargoObligacion x, PtObligacionEstado primera) => PtEncargoTextos.Lista(x.Estado) ? PtObligacionEstado.Corregida : primera;
         fila.Estado = Nuevo(fila, formulario == PtEmisionReglas.PorCorreo ? PtObligacionEstado.Notificada : PtObligacionEstado.Presentada);
+        if (o == PtObligacion.DI) { e.XmlRechazadoEn = null; } // presentado: el rechazo ya no esta vigente
         var ademas = "";
         if (o == PtObligacion.DI && todas.FirstOrDefault(x => x is { Obligacion: PtObligacion.CBC, Presenta: false }) is { } cbc)
         {

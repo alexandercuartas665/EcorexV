@@ -657,7 +657,7 @@ public sealed partial class PtEncargosService
             {
                 foreach (var a in db.PtPublicaciones.Where(p => p.EncargoId == id && p.ReemplazadaEn == null).ToList()) { a.ReemplazadaEn = ahora; }
                 db.PtPublicaciones.Add(pub);
-                e.Estado = PtEncargoEstado.Entregado;
+                (e.Estado, e.XmlRechazadoEn) = (PtEncargoEstado.Entregado, null);
                 PtAvisosCliente.Avisar(db, e, personas, null, numero == 1 ? "Sus entregables est\u00e1n listos" : "Hay una versi\u00f3n nueva de sus entregables",
                     $"La firma public\u00f3 los entregables de precios de transferencia del a\u00f1o gravable {e.AnioGravable}. Desc\u00e1rguelos en su portal y, cuando los presente ante la DIAN, cargue all\u00ed el acuse.", ahora);
                 return Cambio.Con($"Versi\u00f3n {numero} publicada: {string.Join(", ", pub.Entregables.Select(a => $"{a.Nombre} (SHA-256 {a.Sha256[..8]})"))}{(e.MotivoVersion is null ? "" : $". Motivo: {e.MotivoVersion}")}");

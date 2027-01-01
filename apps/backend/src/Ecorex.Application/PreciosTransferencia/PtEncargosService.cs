@@ -116,6 +116,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             e.Estado,
             e.Patrimonio,
             e.Ingresos,
+            e.XmlRechazadoEn,
             Gerente = e.Gerente == null ? null : e.Gerente.PlatformUser!.DisplayName ?? e.Gerente.Email,
             Socio = e.Socio == null ? null : e.Socio.PlatformUser!.DisplayName ?? e.Socio.Email,
         }).ToListAsync(ct);
@@ -131,14 +132,16 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
                 os.FirstOrDefault(o => o.Obligacion == PtObligacion.DI)?.Vence, r?.Ordinal(e.Nit), ops.GetValueOrDefault(e.Id), vinc[e.Id].Count(),
                 r is not null && vinc[e.Id].Any(r.EsJnc), r?.EnUvt(e.Patrimonio) ?? 0, r?.EnUvt(e.Ingresos) ?? 0, e.Gerente, e.Socio)
             {
-                Semaforo = Semaforo(e.Id, e.Estado, os, r, vencidos, hoy),
+                Semaforo = Semaforo(e.Id, e.Estado, os, r, vencidos, hoy, e.XmlRechazadoEn),
                 Reaprobar = reaprobar.Contains(e.Id) && !PtEncargoTextos.Terminado(e.Estado),
             };
         }).OrderBy(e => e.Vence ?? DateOnly.MaxValue).ThenBy(e => e.Codigo, StringComparer.Ordinal).ToList();
     }
 
-    private static PtSemaforoDto Semaforo(Guid id, PtEncargoEstado estado, IReadOnlyList<PtObligacionDto> os, PtReglas? r, ILookup<Guid, PtVencidoDto> vencidos, DateOnly hoy)
-        => r is null ? new(PtColor.Amarillo, "Sin par\u00e1metros del a\u00f1o", null, []) : PtSemaforo.Calcular(estado, Primera(os), hoy, r, vencidos[id].ToList());
+    private static PtSemaforoDto Semaforo(Guid id, PtEncargoEstado estado, IReadOnlyList<PtObligacionDto> os, PtReglas? r, ILookup<Guid, PtVencidoDto> vencidos, DateOnly hoy, DateTimeOffset? rechazado)
+        => r is null ? new(PtColor.Amarillo, "Sin par\u00e1metros del a\u00f1o", null, []) : PtSemaforo.Calcular(estado, Primera(os), hoy, r, vencidos[id].ToList(), VenceXml(os, rechazado));
+
+    private static DateOnly? VenceXml(IEnumerable<PtObligacionDto> os, DateTimeOffset? rechazado) => rechazado is null ? null : os.FirstOrDefault(o => o.Obligacion == PtObligacion.DI && !PtEncargoTextos.Lista(o.Estado))?.Vence;
 
     public async Task<IReadOnlyList<PtClienteRowDto>> ClientesAsync(CancellationToken ct = default)
     {
@@ -202,7 +205,7 @@ public sealed partial class PtEncargosService(IApplicationDbContext db, ITenantC
             ],
             bit.Select(b => new PtBitacoraDto(b.Texto, b.UserNombre, b.Rol, b.Fecha)).ToList())
         {
-            Semaforo = PtSemaforo.Calcular(e.Estado, Primera(obligaciones), reloj.Hoy(), reglas, vencidos[id].ToList()),
+            Semaforo = PtSemaforo.Calcular(e.Estado, Primera(obligaciones), reloj.Hoy(), reglas, vencidos[id].ToList(), VenceXml(obligaciones, e.XmlRechazadoEn)),
             NoAplica = noAplica,
             Lateral = Lateral(e, reglas),
             Derivados = derivados,

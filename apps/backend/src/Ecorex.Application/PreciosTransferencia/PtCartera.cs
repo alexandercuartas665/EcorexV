@@ -25,8 +25,16 @@ public sealed record PtSemaforoDto(PtColor Color, string Motivo, int? Holgura, I
 /// </summary>
 public static class PtSemaforo
 {
-    public static PtSemaforoDto Calcular(PtEncargoEstado estado, DateOnly? vence, DateOnly hoy, PtReglas r, IReadOnlyList<PtVencidoDto> vencidos)
+    public const int DiasXmlRechazado = 5;
+
+    public static PtSemaforoDto Calcular(PtEncargoEstado estado, DateOnly? vence, DateOnly hoy, PtReglas r, IReadOnlyList<PtVencidoDto> vencidos, DateOnly? xmlRechazadoVence = null)
     {
+        // Un XML rechazado pone en rojo tambien lo entregado: la declaracion sigue sin presentar.
+        if (xmlRechazadoVence is DateOnly x && estado is not (PtEncargoEstado.Cerrado or PtEncargoEstado.Archivado or PtEncargoEstado.Cancelado or PtEncargoEstado.Suspendido)
+            && (x < hoy ? 0 : PtCalendario.HabilesEntre(hoy, x, r.Festivos)) is var h5 and <= DiasXmlRechazado)
+        {
+            return new(PtColor.Rojo, x < hoy ? "XML 1125 rechazado y ya venci\u00f3" : $"XML 1125 rechazado y vence en {h5} d\u00eda(s) h\u00e1bil(es)", null, vencidos);
+        }
         if (PtEncargoTextos.Terminado(estado)) { return new(PtColor.Verde, PtEncargoTextos.Estado(estado), null, []); }
         // Mientras no se mida el avance del documento, lo que falta por elaborar son todos los dias que la firma se reserva.
         int? holgura = vence is DateOnly v ? v.DayNumber - hoy.DayNumber - r.DiasElaboracion : null;

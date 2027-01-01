@@ -180,7 +180,7 @@ public sealed partial class PtEncargosService
         var cliente = await db.PtClientes.AsNoTracking().Where(c => c.Id == f.E.ClienteId).Select(c => new { c.Tercero!.Nombre, c.Nit, c.Actividad }).FirstAsync(ct);
         // Un archivo del cliente entra cuando la firma acepta el formulario con que llego.
         var aceptados = ins.Formularios.Where(x => x.Estado == PtFormEstado.Aceptado).Select(x => (PtForm?)x.Clave).ToHashSet();
-        var expediente = (await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == id && a.MovidoAArchivoId == null).ToListAsync(ct)).Where(a => !PtEmisionReglas.Interno(a))
+        var expediente = (await db.PtArchivos.AsNoTracking().Where(a => a.EncargoId == id && a.MovidoAArchivoId == null).ToListAsync(ct)).Where(a => !PtEmisionReglas.Interno(a) && !PtEmisionReglas.EsSuelto(a))
             .Where(a => a.Formulario is null || aceptados.Contains(a.Formulario)).GroupBy(a => a.Numero).Select(g => g.MaxBy(a => a.VersionArchivo)!).OrderBy(a => a.Numero).ToList();
         var nombres = expediente.ToDictionary(a => a.Id, a => $"RI-{a.Numero:00} {a.Nombre}");
         var soportes = await db.PtSoportesJnc.AsNoTracking().Where(s => s.EncargoId == id).ToListAsync(ct);

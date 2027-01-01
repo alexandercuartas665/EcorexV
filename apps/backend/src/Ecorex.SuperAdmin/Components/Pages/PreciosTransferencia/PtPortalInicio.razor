@@ -60,7 +60,8 @@
                         <span class="pill @PtFmt.Tono(f.Estado)"><i class="d"></i>@PtFormTextos.Estado(f.Estado)</span></div>
                 }
             </div>
-            @if (i.Expediente.Count > 0) { <details class="p-arch"><summary>Archivos que su empresa ha enviado (@i.Expediente.Count)</summary><PtExpediente Archivos="i.Expediente" Cliente="true" /></details> }</div></div>
+            @if (i.Expediente.Count > 0) { <details class="p-arch"><summary>Archivos que su empresa ha enviado (@i.Expediente.Count)</summary><PtExpediente Archivos="i.Expediente" Cliente="true" /></details> }
+            @if (e.Rol is PtAccesoRol.Administrador or PtAccesoRol.Colaborador && !PtEncargoTextos.SoloLectura(i.Estado)) { <PtParaFirma Runner="Runner" Id="i.EncargoId" Cambio="Recargar" /> }</div></div>
         <div class="p-step @(pub ? "done" : "lock")" data-paso="2"><span class="p-num">@(pub ? "\u2713" : "2")</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">@(pub ? $"Versi\u00f3n {e.Publicaciones[0].Numero} publicada el {PtFmt.FechaHora(e.Publicaciones[0].Fecha)}." : e.VeEntregables ? "La firma los publica aqu\u00ed cuando termine el an\u00e1lisis." : "Los recibe la empresa que le dio el acceso: usted solo entrega su parte.")</div></div>@if (e.VeEntregables) { <button class="btn btn-sm btn-ghost" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I(pub ? "download" : "eye")@(pub ? "Ver entregables" : "Ver el paso")</button> }</div>
         <div class="p-step @(pub ? "cur" : "lock")" data-paso="3"><span class="p-num">3</span><div><div class="p-t">Confirme la presentaci&oacute;n</div><div class="p-s">@(!e.VeEntregables ? "La confirma la empresa que le dio el acceso." : !pub ? "Se habilita cuando la firma publique los entregables." : $"Presente ante la DIAN y cargue el acuse. Listas {e.Acuses.Count(o => o.Lista)} de {e.Acuses.Count}.")</div></div>@if (pub && e.CargaAcuses) { <button class="btn btn-sm btn-primary" id="ps-@i.Codigo-acuse" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("up")Cargar acuses</button> }</div>
     </div>
@@ -94,6 +95,7 @@
     [Parameter, EditorRequired] public RenderFragment<PtPortalEncargoDto> Empresa { get; set; } = default!;
     /// <summary>Encargo que se pone a la vista al entrar.</summary>
     [Parameter] public Guid? Mirar { get; set; }
+    [Parameter] public EventCallback Recargar { get; set; }
     [Parameter] public EventCallback<string> Ir { get; set; }
     [Parameter] public EventCallback<(Guid Encargo, PtForm Form)> Abrir { get; set; }
     /// <summary>Un aviso, o null para marcarlos todos.</summary>

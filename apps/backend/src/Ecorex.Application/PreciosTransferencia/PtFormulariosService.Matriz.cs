@@ -118,35 +118,13 @@ public sealed partial class PtFormulariosService
         await PtRecalculo.CargarAsync(db, db.PtEncargos.Where(x => x.Id == s.E.Id), ct); // completa el encargo que ya esta rastreado
         var e = s.E;
         var cruce = Cruzar(e, libro);
-        var ids = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
-        foreach (var v in libro.Vinculados)
-        {
-            if (cruce.Vinculado(v) is not { } fila)
-            {
-                db.PtEncargoVinculados.Add(fila = new PtEncargoVinculado { TenantId = e.TenantId, EncargoId = e.Id, Orden = e.Vinculados.Select(x => x.Orden).DefaultIfEmpty().Max() + 1, TipoVinculacion = 5 });
-            }
-            // Una celda vacia no borra lo que la firma ya tenia del vinculado.
-            (fila.Nombre, fila.Pais, fila.TipoVinculacion, fila.TaxId, fila.Ciudad) = (v.Nombre, v.Pais ?? fila.Pais, v.Tipo ?? fila.TipoVinculacion, v.TaxId ?? fila.TaxId, v.Ciudad ?? fila.Ciudad);
-            if (fila.TaxId is not null) { (fila.SinIdMotivo, fila.SinIdPor, fila.SinIdEn, fila.SinIdNumero) = (null, null, null, null); }
-            ids[v.Nombre.Trim()] = fila.Id;
-        }
         foreach (var sobra in cruce.Sobran)
         {
             sobra.IsDeleted = true;
             sobra.DeletedAt = reloj.Ahora();
             sobra.DeletedByTenantUserId = s.Q.TenantUserId;
         }
-        var orden = 0;
-        foreach (var (o, actual) in cruce.Operaciones)
-        {
-            var fila = actual;
-            if (fila is null) { db.PtEncargoOperaciones.Add(fila = new PtEncargoOperacion { TenantId = e.TenantId, EncargoId = e.Id }); }
-            // Una plantilla anterior no trae el saldo ni la naturaleza: no borra lo que ya se tenia.
-            var mismo = fila.Tipo == o.Tipo;
-            (fila.Saldo, fila.Naturaleza, fila.Origen, fila.FilaOrigen) = (o.Saldo ?? (mismo ? fila.Saldo : null), o.Naturaleza ?? (mismo ? fila.Naturaleza : null), PtOrigen.Cliente, o.Fila);
-            if (o.Deducible == false || PtSujecion.Tipo(o.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada) { (fila.Metodo, fila.Pli) = (null, null); }
-            (fila.Orden, fila.VinculadoId, fila.Tipo, fila.Monto, fila.Principal, fila.Tasa, fila.Deducible) = (++orden, ids[o.Vinculado.Trim()], o.Tipo, o.Monto, o.Principal, o.Tasa, o.Deducible);
-        }
+        Volcar(db, e, libro, cruce, PtOrigen.Cliente);
 
         Pt1125.Numerar(e);
         if (cruce.Diferencias.Count > 0) { (e.MatrizConfirmadaEn, e.MatrizConfirmadaPor) = (null, null); }
@@ -159,7 +137,39 @@ public sealed partial class PtFormulariosService
         }
     }
 
-    private static PtMatLibro LeerDe(PtEncargo e, byte[] archivo)
+    /// <summary>Pasa a la matriz las filas del archivo. Las que el archivo no trae no se tocan. No guarda.</summary>
+    internal static void Volcar(IApplicationDbContext db, PtEncargo e, PtMatLibro libro, Cruce cruce, PtOrigen origen)
+    {
+        var ids = new Dictionary<string, Guid>(StringComparer.OrdinalIgnoreCase);
+        foreach (var v in libro.Vinculados)
+        {
+            if (cruce.Vinculado(v) is not { } fila)
+            {
+                db.PtEncargoVinculados.Add(fila = new PtEncargoVinculado { TenantId = e.TenantId, EncargoId = e.Id, Orden = e.Vinculados.Select(x => x.Orden).DefaultIfEmpty().Max() + 1, TipoVinculacion = 5 });
+            }
+            // Una celda vacia no borra lo que la firma ya tenia del vinculado.
+            (fila.Nombre, fila.Pais, fila.TipoVinculacion, fila.TaxId, fila.Ciudad) = (v.Nombre, v.Pais ?? fila.Pais, v.Tipo ?? fila.TipoVinculacion, v.TaxId ?? fila.TaxId, v.Ciudad ?? fila.Ciudad);
+            if (fila.TaxId is not null) { (fila.SinIdMotivo, fila.SinIdPor, fila.SinIdEn, fila.SinIdNumero) = (null, null, null, null); }
+            ids[v.Nombre.Trim()] = fila.Id;
+        }
+        // La plantilla del cliente es la matriz completa y fija el orden; la que importa la firma se suma a lo que hay.
+        var orden = origen == PtOrigen.Cliente ? 0 : e.Operaciones.Where(o => !o.IsDeleted).Select(o => o.Orden).DefaultIfEmpty().Max();
+        foreach (var (o, actual) in cruce.Operaciones)
+        {
+            var fila = actual;
+            if (fila is null) { db.PtEncargoOperaciones.Add(fila = new PtEncargoOperacion { TenantId = e.TenantId, EncargoId = e.Id }); }
+            // Una plantilla anterior no trae el saldo ni la naturaleza: no borra lo que ya se tenia.
+            var mismo = fila.Tipo == o.Tipo;
+            var antes = (fila.Tipo, fila.VinculadoId, fila.Monto, fila.Principal, fila.Saldo, fila.Naturaleza, fila.Tasa, fila.Deducible);
+            (fila.Saldo, fila.Naturaleza) = (o.Saldo ?? (mismo ? fila.Saldo : null), o.Naturaleza ?? (mismo ? fila.Naturaleza : null));
+            if (o.Deducible == false || PtSujecion.Tipo(o.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada) { (fila.Metodo, fila.Pli) = (null, null); }
+            (fila.VinculadoId, fila.Tipo, fila.Monto, fila.Principal, fila.Tasa, fila.Deducible) = (ids[o.Vinculado.Trim()], o.Tipo, o.Monto, o.Principal, o.Tasa, o.Deducible);
+            if (actual is null || origen == PtOrigen.Cliente) { fila.Orden = ++orden; }
+            if (origen == PtOrigen.Cliente || actual is null || antes != (fila.Tipo, fila.VinculadoId, fila.Monto, fila.Principal, fila.Saldo, fila.Naturaleza, fila.Tasa, fila.Deducible)) { (fila.Origen, fila.FilaOrigen) = (origen, o.Fila); }
+        }
+    }
+
+    internal static PtMatLibro LeerDe(PtEncargo e, byte[] archivo)
     {
         var libro = PtMatrizExcel.Leer(archivo);
         // Sin marca (otro programa pudo quitarla) se acepta: los datos se revisan en el resumen.
@@ -187,10 +197,14 @@ public sealed partial class PtFormulariosService
 
     // ============================================== Comparar con el encargo ==============================================
 
-    private sealed record Cruce(IReadOnlyList<(PtMatOperacion Nueva, PtEncargoOperacion? Actual)> Operaciones, IReadOnlyList<PtEncargoOperacion> Sobran,
-        IReadOnlyList<string> Diferencias, Func<PtMatVinculado, PtEncargoVinculado?> Vinculado, Func<string, string?> TaxId);
+    internal sealed record Cruce(IReadOnlyList<(PtMatOperacion Nueva, PtEncargoOperacion? Actual)> Operaciones, IReadOnlyList<PtEncargoOperacion> Sobran,
+        IReadOnlyList<string> Diferencias, Func<PtMatVinculado, PtEncargoVinculado?> Vinculado, Func<string, string?> TaxId)
+    {
+        /// <summary>Lo que trae el archivo, sin contar las filas que no trae.</summary>
+        public IReadOnlyList<string> Cambios { get; init; } = [];
+    }
 
-    private static Cruce Cruzar(PtEncargo e, PtMatLibro libro)
+    internal static Cruce Cruzar(PtEncargo e, PtMatLibro libro)
     {
         var vigentes = e.Vinculados.Where(v => !v.IsDeleted).ToList();
         var pares = new Dictionary<string, PtEncargoVinculado?>(StringComparer.OrdinalIgnoreCase);
@@ -239,12 +253,21 @@ public sealed partial class PtFormulariosService
             if (a.Tasa != n.Tasa) { difs.Add($"{antes}: tasa {a.Tasa?.ToString("0.####", Co) ?? "sin dato"} en el encargo y {n.Tasa?.ToString("0.####", Co) ?? "sin dato"} en el archivo"); }
             if (a.Deducible != n.Deducible) { difs.Add($"{antes}: costo o deducci\u00f3n {Si(a.Deducible)} en el encargo y {Si(n.Deducible)} en el archivo"); }
         }
+        var cambios = difs.ToList();
+        foreach (var v in libro.Vinculados)
+        {
+            if (pares[v.Nombre.Trim()] is not { } x) { continue; }
+            if (x.Nombre != v.Nombre) { cambios.Add($"{x.Nombre}: el nombre en el archivo es {v.Nombre}"); }
+            if (v.TaxId is not null && v.TaxId != x.TaxId) { cambios.Add($"{x.Nombre}: Tax ID {x.TaxId ?? "sin dato"} en el encargo y {v.TaxId} en el archivo"); }
+            if (v.Tipo is int t && t != x.TipoVinculacion) { cambios.Add($"{x.Nombre}: tipo de vinculaci\u00f3n {x.TipoVinculacion} en el encargo y {t} en el archivo"); }
+            if (v.Ciudad is not null && v.Ciudad != x.Ciudad) { cambios.Add($"{x.Nombre}: ciudad {x.Ciudad ?? "sin dato"} en el encargo y {v.Ciudad} en el archivo"); }
+        }
         difs.AddRange(libres.Select(o => $"El archivo no trae: {Op(o.Tipo, Nombre(o.VinculadoId))} por {Pesos(o.Monto)}"));
         // El vinculado no se borra: puede traer datos de otras fuentes. Pero se dice que se queda sin operaciones.
         var conOps = ops.Select(o => pares.GetValueOrDefault(o.Nueva.Vinculado.Trim())?.Id).ToHashSet();
         difs.AddRange(libres.Select(o => o.VinculadoId).Distinct().Where(v => !conOps.Contains(v)).Select(v => $"El archivo ya no trae operaciones con {Nombre(v)}"));
         return new Cruce(ops, libres, difs, v => pares.GetValueOrDefault(v.Nombre.Trim()),
-            n => libro.Vinculados.FirstOrDefault(v => PtMatrizExcel.Igual(v.Nombre, n))?.TaxId ?? pares.GetValueOrDefault(n.Trim())?.TaxId);
+            n => libro.Vinculados.FirstOrDefault(v => PtMatrizExcel.Igual(v.Nombre, n))?.TaxId ?? pares.GetValueOrDefault(n.Trim())?.TaxId) { Cambios = cambios };
     }
 
     // ============================================== Cifras del cliente ==============================================

@@ -1,0 +1,42 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Aviso de la firma: la DIAN rechazo el XML 1125 y que falta por corregir. Solo ASCII. *@
+@if (_r is { } r)
+{
+    <div class="note @(r.Pendientes > 0 ? "red" : "amber")" id="nv-dian-al" style="margin-bottom:12px">@MttoSvg.I("alert")<div style="flex:1"><b>La DIAN rechaz&oacute; el XML 1125</b> (intento @r.Orden, versi&oacute;n @r.VersionPublicada; respuesta cargada por @r.Por).
+        @(r.Pendientes == 0 ? "Los errores ya se corrigieron: genere de nuevo el paquete 1125 y siga con la versi\u00f3n nueva (calidad, C-EMI y publicaci\u00f3n)." : Estado == PtEncargoEstado.Entregado ? "El gerente debe abrir una versi\u00f3n nueva en Emisi\u00f3n y entregables para corregirlo." : "Mientras quede un error por corregir, el paquete 1125 no se genera.")
+        @foreach (var x in r.Errores)
+        {
+            <div class="obl-row" data-dian-error="@x.Indice" data-pendiente="@(x.Pendiente ? "1" : "0")" style="flex-wrap:wrap"><span class="pill @(x.Pendiente ? "t-rose" : "t-green")">@x.Celda</span><span>@x.Texto</span><span class="src">@x.Como</span><span class="sp"></span>
+                @if (x.Pendiente && Edita) { <button class="btn btn-sm" disabled="@Ocupado" @onclick="() => (_de, _error) = (x, null)">Marcar como atendido</button> }</div>
+        }</div></div>
+    @if (_de is { } e) { <PtMotivo Titulo="Marcar el error como atendido" Texto="@($"{e.Celda}: {e.Texto}. \u00daselo cuando el error no se corrige cambiando esa casilla de la matriz.")" Etiqueta="@("C\u00f3mo se atendi\u00f3")" Boton="Marcar como atendido" Ocupado="Ocupado" Error="@_error" Si="AtenderAsync" No="() => _de = null" /> }
+}
+@code {
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter] public long Version { get; set; }
+    [Parameter] public PtEncargoEstado Estado { get; set; }
+    [Parameter] public bool Edita { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+    private PtRechazoDianDto? _r;
+    private PtErrorPorCorregirDto? _de;
+    private string? _error;
+    private long _version = -1;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_version == Version) { return; }
+        _version = Version;
+        _r = await Runner.Enc(s => s.RechazoDianAsync(Id));
+    }
+
+    private async Task AtenderAsync(string nota)
+    {
+        var i = _de!.Indice;
+        _error = await Accion((s, v) => s.AtenderErrorDianAsync(Id, v, i, nota), true);
+        if (_error is null) { _de = null; }
+    }
+}

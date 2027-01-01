@@ -35,12 +35,15 @@ public static class PtEmisionReglas
     private static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
 
     public const string CampoInforme = DeCalidad + " informe", CampoHallazgos = DeCalidad + " hallazgos";
-    public const string CampoMatriz = "propiedad del grupo";
+    public const string CampoMatriz = "propiedad del grupo", CampoRespuesta = "respuesta DIAN", CampoSuelto = "para la firma";
     public static string CampoNoAplica(PtObligacion o) => $"{DeNoAplica} {o}";
     public static string CampoAcuse(PtObligacion o) => $"{DeAcuse} {o}";
 
     /// <summary>Papeles de calidad, acuses y soportes del encargo: estan en el expediente, pero no son insumo del informe local.</summary>
-    public static bool Interno(PtArchivo a) => a.Formulario is null && a.Campo is string c && (c.StartsWith(DeCalidad + " ", StringComparison.Ordinal) || c.StartsWith(DeNoAplica + " ", StringComparison.Ordinal) || c == CampoMatriz || EsAcuse(a));
+    public static bool Interno(PtArchivo a) => a.Formulario is null && a.Campo is string c && (c.StartsWith(DeCalidad + " ", StringComparison.Ordinal) || c.StartsWith(DeNoAplica + " ", StringComparison.Ordinal) || c == CampoMatriz || c == CampoRespuesta || EsAcuse(a));
+    /// <summary>Lo cargo el cliente fuera de los formularios. Nadie lo ha aceptado: no entra solo al documento.</summary>
+    public static bool EsSuelto(PtArchivo a) => a.Formulario is null && a.Campo == CampoSuelto;
+    public static bool EsRespuesta(PtArchivo a) => a.Formulario is null && a.Campo == CampoRespuesta;
     public static bool EsAcuse(PtArchivo a) => a.Formulario is null && a.Campo?.StartsWith(DeAcuse + " ", StringComparison.Ordinal) == true;
 
     // ============================================== Textos ==============================================

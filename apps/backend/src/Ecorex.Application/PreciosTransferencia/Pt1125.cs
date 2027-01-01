@@ -207,11 +207,21 @@ public static class Pt1125
 
     public static string Json(IReadOnlyList<Pt1125Registro> rs) => JsonSerializer.Serialize(rs.Select(r => new { fila = r.Fila, at = Columnas.Where(c => r.At.ContainsKey(c.Atributo)).ToDictionary(c => c.Atributo, c => r[c.Atributo]) }));
 
+    /// <summary>Los registros que guardo un paquete.</summary>
+    public static IReadOnlyList<Pt1125Registro> Leer(string tablaJson)
+    {
+        using var doc = JsonDocument.Parse(tablaJson);
+        return doc.RootElement.EnumerateArray().Select(r => new Pt1125Registro(r.GetProperty("fila").GetInt32(), r.GetProperty("at").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString() ?? ""))).ToList();
+    }
+
+    /// <summary>Lo que dice una casilla; la 58 lleva dos datos. Null si la casilla no es del registro.</summary>
+    public static string? Valor(Pt1125Registro r, int casilla)
+        => Columnas.Where(c => c.Casilla == casilla.ToString(CultureInfo.InvariantCulture)).Select(c => r[c.Atributo]).ToList() is { Count: > 0 } v ? string.Join(' ', v).Trim() : null;
+
     /// <summary>En que se apartan los registros de hoy de los que guardo un paquete.</summary>
     public static IReadOnlyList<string> Diferencias(string tablaJson, IReadOnlyList<Pt1125Registro> hoy)
     {
-        using var doc = JsonDocument.Parse(tablaJson);
-        var antes = doc.RootElement.EnumerateArray().Select(r => new Pt1125Registro(r.GetProperty("fila").GetInt32(), r.GetProperty("at").EnumerateObject().ToDictionary(x => x.Name, x => x.Value.GetString() ?? ""))).ToList();
+        var antes = Leer(tablaJson);
         if (antes.Count != hoy.Count) { return [$"el paquete tiene {antes.Count} registro(s) y la matriz, {hoy.Count}"]; }
         static string V(string s) => s.Length == 0 ? "sin dato" : s;
         return antes.Zip(hoy).SelectMany(x => Columnas.Where(c => x.First[c.Atributo] != x.Second[c.Atributo])

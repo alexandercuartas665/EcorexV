@@ -7,7 +7,7 @@
     {
         var a = x.Archivo;
         <div class="obl-row" data-ri="@a.Referencia" data-v="@a.VersionArchivo" @key="a.Id"><span class="pill t-blue">@a.Referencia</span>
-            <div style="flex:1;min-width:220px;overflow-wrap:anywhere"><a href="@a.Url" target="_blank" rel="noopener">@a.Nombre</a> <span class="src" title="SHA-256 @a.Sha256">v@(a.VersionArchivo) &middot; @a.Tamano &middot; SHA-256 @a.Sha256[..8]&hellip; &middot; @a.Por &middot; @PtFmt.Fecha(a.Fecha)@(x.Campo is null ? null : $" \u00b7 {x.Formulario}: {x.Campo}")</span>
+            <div style="flex:1;min-width:220px;overflow-wrap:anywhere"><a href="@a.Url" target="_blank" rel="noopener">@a.Nombre</a> <span class="src" title="SHA-256 @a.Sha256">v@(a.VersionArchivo) &middot; @a.Tamano &middot; SHA-256 @a.Sha256[..8]&hellip; &middot; @a.Por &middot; @PtFmt.Fecha(a.Fecha)@(x.Campo is null ? null : $" \u00b7 {(x.Formulario is null ? "" : $"{x.Formulario}: ")}{x.Campo}")</span>
                 @foreach (var t in a.Alertas) { <div class="exp-al" style="color:var(--t-rose);font-size:11.5px">@t</div> }
                 @if (x.SaltaVersiones) { <div class="src" data-salto>Versiones intermedias no enviadas</div> }
                 @if (x.Recibido is not null) { <div class="src">@x.Recibido</div> }</div>

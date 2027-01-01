@@ -2,6 +2,15 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-01 - ECOREX.transferencia.dev: respuestas de la DIAN, archivos para la firma e importar la matriz, E11 parte 2 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Respuestas de la DIAN al XML 1125**: las carga el cliente en su portal, con el archivo y los errores copiados a mano. Un rechazo avisa a la firma,
+  no cambia la declaracion y bloquea el paquete nuevo hasta corregir o atender cada error. A cinco dias habiles o menos del vencimiento, semaforo en rojo.
+- **Archivos para la firma**: el cliente carga lo que ningun formulario pide. Quedan en el expediente, sin repetidos, y la firma recibe el aviso.
+- **Importar Excel** en la matriz desde la ficha: muestra los cambios y pide el motivo antes de guardar. Lo que el archivo no trae no se borra.
+- Migracion aditiva AddPtRespuestaDian (dos proveedores): tabla `pt_respuestas_dian` y columna anulable `pt_encargos.xml_rechazado_en`.
+- **Pruebas** del modulo: 174 unitarias y 109 de integracion en PostgreSQL, sin fallos. Las pantallas, por ver.
+
 ## 2027-01-01 - ECOREX.transferencia.dev: pulso, suspender y cancelar, recordatorio, E11 parte 1 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Pulso del encargo** en Resumen: vencimiento, avance, cuenta regresiva, barra de estados y las cuatro compuertas. Todo sale de datos guardados; las

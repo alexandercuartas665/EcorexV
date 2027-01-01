@@ -162,7 +162,7 @@
                                     <div class="src-box">Cada direcci&oacute;n guarda la fuente de donde sali&oacute;. Dos direcciones distintas para el mismo vinculado producen la alerta.</div></div>
                                 break;
                             case "matriz":
-                                <div class="form-head"><h5>Matriz de operaciones (fuente del formato 1125)</h5><span class="sp"></span>@if (Captura) { <button class="btn btn-sm btn-primary" id="op-add" disabled="@_busy" @onclick="() => Hacer((s, v) => s.AgregarOperacionAsync(Id, v))">@MttoSvg.I("plus")Operaci&oacute;n</button> }</div>
+                                <div class="form-head"><h5>Matriz de operaciones (fuente del formato 1125)</h5><span class="sp"></span>@if (Captura) { <PtImportar Runner="Runner" Id="Id" Ocupado="_busy" Accion="DeclararAsync" /> <button class="btn btn-sm btn-primary" id="op-add" disabled="@_busy" @onclick="() => Hacer((s, v) => s.AgregarOperacionAsync(Id, v))">@MttoSvg.I("plus")Operaci&oacute;n</button> }</div>
                                 <table class="dt mtx mtx-ops" id="tab-mtx"><thead><tr><th>Fila</th><th>B &middot; Tipo (casilla 61)</th><th>C &middot; Vinculado</th><th class="num">D &middot; Monto</th><th class="num">E &middot; Principal</th><th class="num">F &middot; Tasa %</th><th>M&eacute;todo</th><th>G &middot; PLI</th><th class="num">H &middot; Saldo a 31-dic</th><th>I &middot; Deducci&oacute;n (66) o naturaleza (64)</th><th></th></tr></thead><tbody>
                                     @{ var fila = 1; }
                                     @foreach (var o in f.Operaciones)
@@ -188,6 +188,7 @@
                                 <div class="sec" id="val-mtx" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("check")<h5>Validaciones de la matriz</h5><span class="sp"></span><span class="pill @(f.Alertas.Any(a => a.Alta) ? "t-rose" : f.Alertas.Count > 0 ? "t-amber" : "t-green")">@(f.Alertas.Count == 0 ? "Sin alertas" : $"{f.Alertas.Count} alerta(s)")</span></div>
                                     @foreach (var a in f.Alertas) { <div class="obl-row" data-val="@a.Codigo"><span class="pill @(a.Alta ? "t-rose" : "t-amber")">@a.Codigo</span><b>@a.Celda</b><span>@a.Texto</span></div> }
                                     <div class="src-box">El cruce con los estados financieros y con el F1 usa lo que el cliente ya envi&oacute;.</div></div>
+                                <PtDianFirma Runner="Runner" Id="Id" Version="f.Version" Estado="f.Estado" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
                                 <PtDeclaracion Runner="Runner" Id="Id" Version="f.Version" Avisos="f.Alertas.Count" Correccion="@(f.Derivado == PtDerivado.Correccion)" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
                                 break;
                             case "analisis":
@@ -200,6 +201,7 @@
                                 <PtCalidad Runner="Runner" Id="Id" Version="f.Version" Puede="@(CanEdit && !f.SoloLectura)" Rol="Yo?.Rol" Ocupado="_busy" Accion="DeclararAsync" />
                                 break;
                             case "emision":
+                                <PtDianFirma Runner="Runner" Id="Id" Version="f.Version" Estado="f.Estado" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
                                 <PtEmision Runner="Runner" Id="Id" Version="f.Version" Estado="f.Estado" Puede="CanEdit" Rol="Yo?.Rol" Ocupado="_busy" Accion="DeclararAsync" />
                                 break;
                             case "maestro":

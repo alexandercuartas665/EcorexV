@@ -160,6 +160,9 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     public string? LateralPor { get; set; }
     public string? LateralMotivo { get; set; }
 
+    /// <summary>La DIAN rechazo el XML 1125 publicado y aun no hay uno nuevo. Null: no hay rechazo vigente.</summary>
+    public DateTimeOffset? XmlRechazadoEn { get; set; }
+
     /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
     public DateOnly? LimiteInsumos { get; set; }
     public DateTimeOffset? ActivadoEn { get; set; }

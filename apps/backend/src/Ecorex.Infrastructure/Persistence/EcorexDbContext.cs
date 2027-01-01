@@ -463,6 +463,7 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtPublicacion> PtPublicaciones => Set<PtPublicacion>();
     public DbSet<PtEntregable> PtEntregables => Set<PtEntregable>();
     public DbSet<PtDescarga> PtDescargas => Set<PtDescarga>();
+    public DbSet<PtRespuestaDian> PtRespuestasDian => Set<PtRespuestaDian>();
     public DbSet<PtAcuse> PtAcuses => Set<PtAcuse>();
     public DbSet<PtCbcJurisdiccion> PtCbcJurisdicciones => Set<PtCbcJurisdiccion>();
     public DbSet<PtCbcEntidad> PtCbcEntidades => Set<PtCbcEntidad>();
@@ -5139,6 +5140,15 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Ip).HasMaxLength(64);
             b.HasIndex(x => x.EntregableId);
             b.HasOne(x => x.Entregable).WithMany().HasForeignKey(x => x.EntregableId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtRespuestaDian>(b =>
+        {
+            b.Property(x => x.NombreXml).HasMaxLength(200).IsRequired();
+            b.Property(x => x.ErroresJson).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Orden }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Archivo).WithMany().HasForeignKey(x => x.ArchivoId).OnDelete(DeleteBehavior.NoAction);
         });
         modelBuilder.Entity<PtAcuse>(b =>
         {

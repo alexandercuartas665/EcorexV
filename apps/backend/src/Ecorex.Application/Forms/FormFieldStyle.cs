@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Text.RegularExpressions;
 
 namespace Ecorex.Application.Forms;
 
@@ -51,8 +50,11 @@ public sealed record FormFieldStyle
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
     };
 
-    private static readonly Regex HexColor = new("^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-        RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+    // Sin Regex: con limite de tiempo fallaba si el servidor estaba ocupado (visto en el CI).
+    private static bool EsHex(string c)
+        => c.Length is 4 or 5 or 7 or 9 && c[0] == '#' && c.AsSpan(1).IndexOfAnyExcept(Hex) < 0;
+
+    private static readonly System.Buffers.SearchValues<char> Hex = System.Buffers.SearchValues.Create("0123456789abcdefABCDEF");
 
     /// <summary>Lee y SANEA el JSON. Invalido / vacio => Empty.</summary>
     public static FormFieldStyle Parse(string? json)
@@ -110,7 +112,7 @@ public sealed record FormFieldStyle
     internal static string? Color(string? c)
     {
         var t = c?.Trim();
-        return !string.IsNullOrEmpty(t) && HexColor.IsMatch(t) ? t.ToLowerInvariant() : null;
+        return !string.IsNullOrEmpty(t) && EsHex(t) ? t.ToLowerInvariant() : null;
     }
 
     /// <summary>

@@ -2115,7 +2115,7 @@ app.MapPost("/webhooks/meta", async (
         if (line is null) { continue; } // numero no registrado en ninguna linea
 
         var payload = new Ecorex.Application.Tenancy.IngestMessageRequest(
-            m.Phone, m.Name, m.ExternalId, m.Body, "text", m.SentAt, line.Id);
+            m.Phone, m.Name, m.ExternalId, m.Body, "text", m.SentAt, line.Id, AdSourceId: m.AdSourceId, AdTitle: m.AdTitle);
         await ingest.IngestTrustedAsync(line.TenantId, payload, cancellationToken: ct);
     }
     return Results.Ok(new { status = "ok" });
@@ -2198,7 +2198,8 @@ app.MapPost("/webhooks/ycloud", async (
         var mediaType = media?.MediaType ?? Ecorex.Domain.Enums.MessageMediaType.None;
         var payload = new Ecorex.Application.Tenancy.IngestMessageRequest(
             m.Phone, m.Name, m.ExternalId, m.Body, media?.MessageType ?? "text", m.SentAt, line.Id, mediaType, media?.Url, media?.Mime,
-            MediaFileName: mediaType == Ecorex.Domain.Enums.MessageMediaType.None ? null : m.MediaFileName);
+            MediaFileName: mediaType == Ecorex.Domain.Enums.MessageMediaType.None ? null : m.MediaFileName,
+            AdSourceId: m.AdSourceId, AdTitle: m.AdTitle);
         var res = await ingest.IngestTrustedAsync(line.TenantId, payload, cancellationToken: ct);
         if (res != Ecorex.Application.Tenancy.ChatIngestResult.Duplicate) { ingested++; }
         log.LogInformation("Webhook YCloud INGERIDO. tenant={Tenant} linea={Line} resultado={Result}", line.TenantId, line.Id, res);

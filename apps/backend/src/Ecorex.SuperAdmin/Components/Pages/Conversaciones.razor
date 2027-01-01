@@ -153,6 +153,10 @@ else
                                 <span class="cv-item-last">@(LastSnippet(c))</span>
                                 <span class="cv-item-tags">
                                     <span class="cv-line-tag">@LineLabel(c.WhatsAppLineId)</span>
+                                    @if (c.OrigenAnuncio is not null)
+                                    {
+                                        <span class="cv-line-tag" title="Llego por el anuncio: @c.OrigenAnuncio"><i class="fa-solid fa-bullhorn"></i> Anuncio</span>
+                                    }
                                     @if (pend is { } p && p.UnansweredCount > 0)
                                     {
                                         <span class="cv-unread">@p.UnansweredCount</span>
@@ -197,7 +201,8 @@ else
                     <span class="cv-avatar lg">@Initials(_active.ContactName ?? _active.ContactPhone)</span>
                     <div style="flex:1;min-width:0;">
                         <div class="cv-th-name">@(_active.ContactName ?? _active.ContactPhone)</div>
-                        <div class="cv-th-sub">@MaskPhone(_active.ContactPhone) &middot; @LineLabel(_active.WhatsAppLineId)</div>
+                        <div class="cv-th-sub">@MaskPhone(_active.ContactPhone) &middot; @LineLabel(_active.WhatsAppLineId)@if (_active.OrigenAnuncio is not null)
+                            {<span> &middot; <i class="fa-solid fa-bullhorn"></i> Llego por el anuncio: @_active.OrigenAnuncio</span>}</div>
                     </div>
                     @if (_activeLead is null && _canEdit)
                     {

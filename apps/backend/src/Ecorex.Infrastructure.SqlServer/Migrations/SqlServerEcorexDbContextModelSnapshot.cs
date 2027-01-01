@@ -7084,6 +7084,20 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasColumnName("lead_id");
 
+                    b.Property<DateTimeOffset?>("OrigenAnuncioAtUtc")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("origen_anuncio_at_utc");
+
+                    b.Property<string>("OrigenAnuncioId")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("origen_anuncio_id");
+
+                    b.Property<string>("OrigenAnuncioTitulo")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("origen_anuncio_titulo");
+
                     b.Property<DateTimeOffset?>("ReactivacionUltimoEnvioAt")
                         .HasColumnType("datetimeoffset")
                         .HasColumnName("reactivacion_ultimo_envio_at");
@@ -7115,6 +7129,9 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_conversations");
+
+                    b.HasIndex("TenantId", "OrigenAnuncioId")
+                        .HasDatabaseName("ix_conversations_tenant_id_origen_anuncio_id");
 
                     b.HasIndex("TenantId", "WhatsAppLineId", "ContactPhone")
                         .IsUnique()
@@ -14490,6 +14507,11 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .HasColumnType("bit")
                         .HasColumnName("is_deleted");
 
+                    b.Property<string>("MensajeBienvenida")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("mensaje_bienvenida");
+
                     b.Property<string>("Moneda")
                         .IsRequired()
                         .HasMaxLength(3)
@@ -14554,6 +14576,15 @@ namespace Ecorex.Infrastructure.SqlServer.Migrations
                         .IsConcurrencyToken()
                         .HasColumnType("bigint")
                         .HasColumnName("version");
+
+                    b.Property<Guid?>("WhatsAppLineId")
+                        .HasColumnType("uniqueidentifier")
+                        .HasColumnName("whats_app_line_id");
+
+                    b.Property<string>("WhatsAppNumero")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasColumnName("whats_app_numero");
 
                     b.HasKey("Id")
                         .HasName("pk_marketing_ad_campaigns");

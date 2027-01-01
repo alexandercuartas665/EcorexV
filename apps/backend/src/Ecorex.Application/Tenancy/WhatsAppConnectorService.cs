@@ -310,6 +310,11 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
 
         var (baseUrl, apiKey) = server.Value;
         var state = await _client.GetStateAsync(baseUrl, apiKey, EvoInstance(line), cancellationToken);
+        if (state.NoExiste && line.Status == WhatsAppLineStatus.Connected)
+        {
+            MarcarDesconectada(line);
+            await _db.SaveChangesAsync(cancellationToken);
+        }
         if (state.Ok)
         {
             var mapped = state.State?.ToLowerInvariant() switch
@@ -327,8 +332,71 @@ public sealed class WhatsAppConnectorService : IWhatsAppConnectorService
                 if (mapped == WhatsAppLineStatus.Connected) { line.LastConnectedAt = now; }
                 await _db.SaveChangesAsync(cancellationToken);
             }
+            // ADR-0276: al quedar conectada, se guarda su numero si aun no lo tiene (Evolution no lo pide al crearla).
+            if (line.Status == WhatsAppLineStatus.Connected && string.IsNullOrWhiteSpace(line.PhoneNumber)
+                && await LeerNumeroEvolutionAsync(line.Id, cancellationToken) is string numero)
+            {
+                line.PhoneNumber = numero;
+                await _db.SaveChangesAsync(cancellationToken);
+            }
         }
         return Map(line);
+    }
+
+    private void MarcarDesconectada(WhatsAppLine line)
+    {
+        line.Status = WhatsAppLineStatus.Disconnected;
+        line.LastStatusAt = _timeProvider.GetUtcNow();
+    }
+
+    public async Task<int> MarcarLineasInexistentesAsync(CancellationToken cancellationToken = default)
+    {
+        // Filtro global de tenant: solo las lineas de la empresa activa.
+        var lineas = await _db.WhatsAppLines
+            .Where(l => l.Provider == WhatsAppProvider.Evolution && l.Status == WhatsAppLineStatus.Connected)
+            .ToListAsync(cancellationToken);
+        if (lineas.Count == 0 || await ResolveServerAsync(cancellationToken) is not { } server) { return 0; }
+        var marcadas = 0;
+        foreach (var l in lineas)
+        {
+            var state = await _client.GetStateAsync(server.baseUrl, server.apiKey, EvoInstance(l), cancellationToken);
+            if (state.NoExiste) { MarcarDesconectada(l); marcadas++; }
+            else if (!state.Ok) { break; } // El servidor no responde: no se insiste linea por linea.
+        }
+        if (marcadas > 0) { await _db.SaveChangesAsync(cancellationToken); }
+        return marcadas;
+    }
+
+    public async Task<int> CompletarNumerosEvolutionAsync(CancellationToken cancellationToken = default)
+    {
+        // Filtro global de tenant: solo las lineas de la empresa activa.
+        var lineas = await _db.WhatsAppLines
+            .Where(l => l.Provider == WhatsAppProvider.Evolution && l.Status == WhatsAppLineStatus.Connected
+                && (l.PhoneNumber == null || l.PhoneNumber == ""))
+            .ToListAsync(cancellationToken);
+        var completadas = 0;
+        foreach (var l in lineas)
+        {
+            if (await LeerNumeroEvolutionAsync(l.Id, cancellationToken) is string numero)
+            {
+                l.PhoneNumber = numero;
+                completadas++;
+            }
+        }
+        if (completadas > 0) { await _db.SaveChangesAsync(cancellationToken); }
+        return completadas;
+    }
+
+    /// <summary>"+57..." desde el ownerJid de la instancia, o null si no se pudo leer (nunca lanza).</summary>
+    private async Task<string?> LeerNumeroEvolutionAsync(Guid lineId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            var owner = await Marketing.WhatsAppStatusAudience.ResolveOwnerJidAsync(this, lineId, cancellationToken);
+            return Marketing.WhatsAppStatusAudience.NumeroDesdeOwnerJid(owner);
+        }
+        catch (HttpRequestException) { return null; }
+        catch (TaskCanceledException) when (!cancellationToken.IsCancellationRequested) { return null; }
     }
 
     public async Task<bool> DisconnectAsync(Guid lineId, Guid actorUserId, CancellationToken cancellationToken = default)

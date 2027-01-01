@@ -1249,6 +1249,10 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.ContactPhone).HasMaxLength(40).IsRequired();
             b.Property(x => x.RemoteJid).HasMaxLength(120);
             b.Property(x => x.ContactName).HasMaxLength(200);
+            // ADR-0276: anuncio de Meta por el que llego el cliente.
+            b.Property(x => x.OrigenAnuncioId).HasMaxLength(64);
+            b.Property(x => x.OrigenAnuncioTitulo).HasMaxLength(200);
+            b.HasIndex(x => new { x.TenantId, x.OrigenAnuncioId });
             // Una conversacion por (tenant, linea, contacto): permite que el mismo numero escriba a
             // dos lineas distintas del tenant como hilos separados (clave de sesion del agente de IA).
             b.HasIndex(x => new { x.TenantId, x.WhatsAppLineId, x.ContactPhone }).IsUnique();
@@ -5661,6 +5665,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.ExternalAdSetId).HasMaxLength(64);
             b.Property(x => x.ExternalCreativeId).HasMaxLength(64);
             b.Property(x => x.ExternalAdId).HasMaxLength(64);
+            b.Property(x => x.WhatsAppNumero).HasMaxLength(20);
+            b.Property(x => x.MensajeBienvenida).HasMaxLength(300);
             b.Property(x => x.EstadoMeta).HasMaxLength(40);
             b.Property(x => x.MotivoRechazo).HasMaxLength(1000);
             b.Property(x => x.AprobadaPorNombre).HasMaxLength(150);

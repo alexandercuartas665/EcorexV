@@ -425,6 +425,38 @@
 - **Por decidir** (vault y maqueta difieren; hoy sigue a la maqueta): si una entidad obligada solo por jurisdiccion documenta
   un tipo que pasa el tope general, y si un tipo 61 a 63 con esas jurisdicciones obliga a declarar.
 - **Siguiente**: simulaciones de Parametros en la sesion coordinadora y respuesta al plan de la firma.
+
+## 2026-12-30 - ECOREX.desarrollo: v0.16.555, las lineas QR que ya no existen se ven desconectadas
+
+- Si la instancia ya no existia en Evolution, ECOREX dejaba el ultimo estado ("conectada") para siempre.
+- Al abrir Lineas y en "Actualizar estado" se marcan desconectadas, solo si el servidor responde que la instancia no existe
+  (`EvolutionInstanceResult.NoExiste`); una falla de red o un corte pasajero no cambia nada. Sin migracion.
+- Para volver a usarlas hay que escanear el QR otra vez.
+- Lineas se muestra de una vez y revisa los estados despues: antes esperaba a Evolution (20 s o mas si no respondia).
+
+## 2026-12-30 - Marketing: conteo por anuncio en YCloud, Cloud y Evolution (adenda ADR-0276)
+
+- En prod v0.16.553 el conteo no funcionaba en ninguna linea. YCloud y Meta Cloud leen `referral` (doc oficial de
+  cada uno, snake_case); Evolution guarda su numero desde el ownerJid al actualizar estado o abrir Lineas/Promocionar
+  (sin re-escanear, sin pisar). CuentaConversaciones = Evolution, YCloud y Cloud; Gupshup no.
+- Programaciones por WhatsApp: no envian desde la linea del propio encargado a su mismo numero.
+- Sin migracion. Rama `feat/marketing-anuncios-referral`.
+- Sale en la v0.16.554 junto con: validar los colores de los formularios ya no tiene limite de tiempo (fallaba con el
+  servidor ocupado, visto en el CI de la 553).
+
+## 2026-12-30 - Marketing: anuncios "Clic a WhatsApp" y origen de la conversacion (ADR-0276)
+
+- Objetivo OPCIONAL "Mensajes por WhatsApp" en Promocionar (los de antes no cambian; Alcance sigue por defecto): se
+  elige una linea de WhatsApp del tenant y un mensaje de bienvenida opcional. Meta recibe ENGAGEMENT + CONVERSATIONS,
+  destino WHATSAPP, el numero en `promoted_object` y el boton WHATSAPP_MESSAGE en el creativo. Resultados = chats iniciados.
+- Evolution: si el mensaje trae `externalAdReply` (anuncio), la conversacion queda con `OrigenAnuncio*` la primera vez;
+  la tarjeta cuenta las conversaciones por anuncio y Conversaciones muestra la etiqueta "Anuncio".
+- Al integrar (v0.16.553): un anuncio con datos danados no pierde el mensaje del cliente, y las lineas que no son de
+  Evolution avisan que ECOREX no cuenta sus conversaciones en vez de mostrar 0.
+- **Lleva migracion dual `AddMarketingAdWhatsApp`** (solo ADD: 6 columnas + 1 indice). Rama `feat/marketing-anuncios-whatsapp`.
+- Siguiente: tras el deploy, vincular la linea a la pagina de Facebook de BITCODE y probar "Crear en pausa" (IG y FB,
+  sin gasto); confirmar con un mensaje real la forma del payload del anuncio.
+
 ## 2026-12-30 - Marketing: "Sugerir con IA" trae industrias e intereses (ajuste 2 ADR-0273)
 
 - Prueba en prod v0.16.550 (BITCODE, sin gasto): sin ruido y ~19 s, pero solo cargos (0 industrias, 0-1 interes).

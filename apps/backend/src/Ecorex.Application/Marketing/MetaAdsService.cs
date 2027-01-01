@@ -326,6 +326,15 @@ public sealed class MetaAdsService : IMetaAdsService
             : new MetaBusquedaPerfiles(r.Hallados);
     }
 
+    public async Task<IReadOnlyList<MetaAdsLineaWhatsAppDto>> LineasWhatsAppAsync(CancellationToken ct = default)
+    {
+        var lineas = await _db.WhatsAppLines.AsNoTracking().Where(x => x.PhoneNumber != null && x.Status != WhatsAppLineStatus.Disabled)
+            .OrderBy(x => x.InstanceName).Select(x => new { x.Id, x.InstanceName, x.PhoneNumber, x.Status, x.Provider }).ToListAsync(ct);
+        return lineas.Select(x => new MetaAdsLineaWhatsAppDto(x.Id, x.InstanceName, MetaAdsRules.SoloDigitos(x.PhoneNumber),
+                x.Status == WhatsAppLineStatus.Connected, MetaAdsRules.LeeOrigenDeAnuncio(x.Provider)))
+            .Where(x => x.Numero.Length >= 8).ToList();
+    }
+
     /// <summary>Tope de la lista completa de una categoria (Meta tiene unas decenas de industrias).</summary>
     private const int MaxCategorias = 200;
 
@@ -428,11 +437,14 @@ public sealed class MetaAdsService : IMetaAdsService
             FinUtc = p.Pedido.FinUtc,
             Publico = MetaAdsRules.PublicoAJson(p.Pedido.Publico),
             Estado = MarketingAdCampaignStatus.Borrador,
-            CreatedByName = await NombreActualAsync(ct)
+            CreatedByName = await NombreActualAsync(ct),
+            WhatsAppLineId = p.Pedido.WhatsApp is null ? null : req.WhatsAppLineId,
+            WhatsAppNumero = p.Pedido.WhatsApp?.Numero,
+            MensajeBienvenida = p.Pedido.WhatsApp?.Bienvenida
         };
         _db.MarketingAdCampaigns.Add(camp);
         _audit.Write(_tenant.UserId ?? Guid.Empty, "meta-ad.create", nameof(MarketingAdCampaign), camp.Id, previousValue: null,
-            newValue: new { camp.PublicationId, camp.Objetivo, camp.PresupuestoTipo, camp.Presupuesto, camp.Moneda, camp.InicioUtc, camp.FinUtc },
+            newValue: new { camp.PublicationId, camp.Objetivo, camp.PresupuestoTipo, camp.Presupuesto, camp.Moneda, camp.InicioUtc, camp.FinUtc, camp.WhatsAppNumero },
             tenantId: tenantId);
         await _db.SaveChangesAsync(ct);
         return await EjecutarPasosAsync(camp, p, ct);
@@ -447,7 +459,7 @@ public sealed class MetaAdsService : IMetaAdsService
             return MarketingResult.Mal("Solo se reintenta una promocion que no termino de crearse.");
         }
         var req = new PromocionarRequest(camp.PublicationId, camp.AdAccountRefId, camp.Objetivo, camp.PresupuestoTipo, camp.Presupuesto,
-            camp.InicioUtc, camp.FinUtc, MetaAdsRules.PublicoDeJson(camp.Publico));
+            camp.InicioUtc, camp.FinUtc, MetaAdsRules.PublicoDeJson(camp.Publico), camp.WhatsAppLineId, camp.MensajeBienvenida);
         // Al reintentar, la fecha de inicio puede haber pasado: Meta arranca ya (no se revalida el inicio).
         var prep = await PrepararAsync(req, ct, validarInicio: false);
         if (prep.Error is not null) { return MarketingResult.Mal(prep.Error); }
@@ -604,6 +616,18 @@ public sealed class MetaAdsService : IMetaAdsService
             .Select(x => new { x.Id, x.PostId, x.Channel, x.Permalink, Titulo = x.Post != null ? x.Post.Titulo : string.Empty }).ToListAsync(ct);
         var cuentas = await _db.MarketingAdAccounts.IgnoreQueryFilters().AsNoTracking()
             .Where(x => x.TenantId == _tenant.TenantId).Select(x => new { x.Id, x.Nombre }).ToListAsync(ct);
+        // ADR-0276: conversaciones de WhatsApp que llegaron por cada anuncio (el mensaje trae el id del anuncio).
+        var adIds = rows.Where(x => x.Objetivo == MarketingAdObjective.MensajesWhatsApp && x.ExternalAdId != null)
+            .Select(x => x.ExternalAdId!).Distinct().ToList();
+        var porAnuncio = adIds.Count == 0
+            ? new Dictionary<string, int>()
+            : await _db.Conversations.AsNoTracking().Where(x => x.OrigenAnuncioId != null && adIds.Contains(x.OrigenAnuncioId))
+                .GroupBy(x => x.OrigenAnuncioId!).Select(g => new { g.Key, N = g.Count() }).ToDictionaryAsync(x => x.Key, x => x.N, ct);
+        var lineaIds = rows.Where(x => x.WhatsAppLineId != null).Select(x => x.WhatsAppLineId!.Value).Distinct().ToList();
+        var sinConteo = lineaIds.Count == 0
+            ? new List<Guid>()
+            : (await _db.WhatsAppLines.AsNoTracking().Where(x => lineaIds.Contains(x.Id)).Select(x => new { x.Id, x.Provider }).ToListAsync(ct))
+                .Where(x => !MetaAdsRules.LeeOrigenDeAnuncio(x.Provider)).Select(x => x.Id).ToList();
         return rows.Select(c =>
         {
             var s = stats.FirstOrDefault(x => x.AdCampaignId == c.Id);
@@ -614,7 +638,8 @@ public sealed class MetaAdsService : IMetaAdsService
                 MetaAdsRules.DescribirPublico(MetaAdsRules.PublicoDeJson(c.Publico)), c.Estado, c.EstadoMeta, c.MotivoRechazo,
                 c.AprobadaPorNombre, c.AprobadaAtUtc, c.Error, c.ExternalCampaignId, c.SincronizadaAtUtc, c.CreatedByName, c.CreatedAt,
                 s?.Gasto ?? 0, s?.Impresiones ?? 0, s?.Alcance ?? 0, s?.Clics ?? 0, s?.Resultados ?? 0, s?.CostoPorResultado, s?.ActualizadoAtUtc,
-                c.Version);
+                c.Version, c.WhatsAppNumero, c.ExternalAdId is string ad && porAnuncio.TryGetValue(ad, out var n) ? n : 0,
+                c.WhatsAppLineId is not Guid lid || !sinConteo.Contains(lid));
         }).ToList();
     }
 
@@ -879,7 +904,21 @@ public sealed class MetaAdsService : IMetaAdsService
         var gastoMes = (await GastoMesPorCuentaAsync(ct)).TryGetValue(cuenta.Id, out var g) ? g : 0m;
         var datosCuenta = new MetaAdsCuenta(cuenta.AdAccountId, cuenta.Moneda, cuenta.EstadoCuenta, cuenta.TieneMedioPago, cuenta.MinimoDiarioMinor,
             cuenta.TopeDiarioMax, cuenta.TopeMensual, cuenta.PausedAtUtc is not null);
-        var pedido = new MetaAdsPedido(req.Objetivo, req.PresupuestoTipo, Math.Round(req.Presupuesto, 2), req.InicioUtc, req.FinUtc, req.Publico);
+        MetaAdsWhatsApp? wa = null;
+        if (req.Objetivo == MarketingAdObjective.MensajesWhatsApp)
+        {
+            // ADR-0276: la linea sale del tenant (filtro global); se copia su numero, que es lo que Meta recibe.
+            var linea = req.WhatsAppLineId is Guid lid
+                ? await _db.WhatsAppLines.AsNoTracking().Where(x => x.Id == lid).Select(x => new { x.PhoneNumber }).FirstOrDefaultAsync(ct)
+                : null;
+            if (req.WhatsAppLineId is not null && linea is null) { return (null, "Esa linea de WhatsApp ya no existe."); }
+            if (linea is not null)
+            {
+                var bienv = string.IsNullOrWhiteSpace(req.MensajeBienvenida) ? null : req.MensajeBienvenida.Trim();
+                wa = new MetaAdsWhatsApp(MetaAdsRules.SoloDigitos(linea.PhoneNumber), bienv);
+            }
+        }
+        var pedido = new MetaAdsPedido(req.Objetivo, req.PresupuestoTipo, Math.Round(req.Presupuesto, 2), req.InicioUtc, req.FinUtc, req.Publico, wa);
         var ahora = _clock.GetUtcNow();
         var err = MetaAdsRules.Validar(pieza, datosCuenta, pedido, validarInicio ? ahora : DateTimeOffset.MinValue.AddDays(1), gastoMes);
         if (err is not null) { return (null, err); }
@@ -903,7 +942,7 @@ public sealed class MetaAdsService : IMetaAdsService
             (() => MetaAdsRules.PasoCampana(v, act, camp.Nombre, p.Pedido.Objetivo), () => camp.ExternalCampaignId, id => camp.ExternalCampaignId = id),
             (() => MetaAdsRules.PasoConjunto(v, act, camp.Nombre, camp.ExternalCampaignId!, p.Pedido, p.Cuenta.Moneda, p.Pieza.Canal, p.Pieza.PageId),
                 () => camp.ExternalAdSetId, id => camp.ExternalAdSetId = id),
-            (() => MetaAdsRules.PasoCreativo(v, act, camp.Nombre, p.Pieza), () => camp.ExternalCreativeId, id => camp.ExternalCreativeId = id),
+            (() => MetaAdsRules.PasoCreativo(v, act, camp.Nombre, p.Pieza, p.Pedido), () => camp.ExternalCreativeId, id => camp.ExternalCreativeId = id),
             (() => MetaAdsRules.PasoAnuncio(v, act, camp.Nombre, camp.ExternalAdSetId!, camp.ExternalCreativeId!), () => camp.ExternalAdId, id => camp.ExternalAdId = id)
         };
         foreach (var (armar, leer, guardar) in pasos)
@@ -1021,8 +1060,11 @@ public sealed class MetaAdsService : IMetaAdsService
         var max = MetaAdsRules.GastoMaximo(p) is decimal m ? $" (maximo {MetaAdsRules.Formato(m, cuenta.Moneda)})" : " (sin fecha de fin: gasta cada dia hasta que la pauses)";
         var aviso = MetaAdsRules.AvisoCuenta(new MetaAdsCuenta(cuenta.AdAccountId, cuenta.Moneda, cuenta.EstadoCuenta, cuenta.TieneMedioPago,
             cuenta.MinimoDiarioMinor, cuenta.TopeDiarioMax, cuenta.TopeMensual, cuenta.PausedAtUtc is not null));
+        var wa = p.WhatsApp is null ? string.Empty
+            : $" Boton \"Enviar mensaje\": abre un chat de WhatsApp con +{p.WhatsApp.Numero}"
+              + (string.IsNullOrWhiteSpace(p.WhatsApp.Bienvenida) ? "." : $" con el mensaje \"{p.WhatsApp.Bienvenida}\".");
         return $"Gastara {monto}{max} del {ini:dd/MM/yyyy HH:mm} al {fin}, en la cuenta {cuenta.Nombre} ({cuenta.AdAccountId}). "
-            + $"Publico: {MetaAdsRules.DescribirPublico(p.Publico)}." + (aviso is null ? string.Empty : " " + aviso);
+            + $"Publico: {MetaAdsRules.DescribirPublico(p.Publico)}." + wa + (aviso is null ? string.Empty : " " + aviso);
     }
 
     private async Task<MarketingResult> GuardarCampanaAsync(MarketingAdCampaign c, CancellationToken ct)

@@ -25,6 +25,19 @@ public interface IWhatsAppConnectorService
     /// <summary>Crea/recupera la instancia de la linea en Evolution y devuelve el QR para escanear.</summary>
     Task<LineConnectResult> ConnectLineAsync(Guid lineId, Guid actorUserId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// ADR-0276: guarda el numero de las lineas de Evolution CONECTADAS que no lo tienen, leyendolo del ownerJid de la
+    /// instancia (sin volver a escanear el QR). Nunca pisa un numero ya guardado. Devuelve cuantas se completaron.
+    /// Implementacion por defecto = no hace nada (los dobles de prueba no necesitan implementarla).
+    /// </summary>
+    Task<int> CompletarNumerosEvolutionAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
+
+    /// <summary>
+    /// Marca como desconectadas las lineas de Evolution que figuran conectadas pero cuya instancia ya no existe en el
+    /// servidor. No toca ninguna otra: ni por una falla de red ni por un corte pasajero. Devuelve cuantas marco.
+    /// </summary>
+    Task<int> MarcarLineasInexistentesAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
+
     /// <summary>Consulta el estado real en Evolution y actualiza el estado de la linea. Null si la linea no existe.</summary>
     Task<WhatsAppLineDto?> RefreshAsync(Guid lineId, Guid actorUserId, CancellationToken cancellationToken = default);
 

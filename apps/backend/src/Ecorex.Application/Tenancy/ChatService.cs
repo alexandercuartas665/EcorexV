@@ -33,7 +33,8 @@ public sealed class ChatService : IChatService
             // modulo); esas "vacias" no se muestran y reaparecen solas al entrar/salir el primer mensaje.
             .Where(c => c.ArchivedAt == null && c.LastMessageAt != null)
             .OrderByDescending(c => c.LastMessageAt)
-            .Select(c => new ConversationDto(c.Id, c.ContactPhone, c.ContactName, c.LeadId, c.LastMessageAt, c.WhatsAppLineId))
+            .Select(c => new ConversationDto(c.Id, c.ContactPhone, c.ContactName, c.LeadId, c.LastMessageAt, c.WhatsAppLineId,
+                c.OrigenAnuncioId == null ? null : (c.OrigenAnuncioTitulo ?? "Anuncio de Meta")))
             .ToListAsync(cancellationToken);
     }
 
@@ -43,7 +44,8 @@ public sealed class ChatService : IChatService
             .AsNoTracking()
             .Where(c => c.ArchivedAt != null)
             .OrderByDescending(c => c.ArchivedAt)
-            .Select(c => new ConversationDto(c.Id, c.ContactPhone, c.ContactName, c.LeadId, c.LastMessageAt, c.WhatsAppLineId))
+            .Select(c => new ConversationDto(c.Id, c.ContactPhone, c.ContactName, c.LeadId, c.LastMessageAt, c.WhatsAppLineId,
+                c.OrigenAnuncioId == null ? null : (c.OrigenAnuncioTitulo ?? "Anuncio de Meta")))
             .ToListAsync(cancellationToken);
     }
 
@@ -194,7 +196,8 @@ public sealed class ChatService : IChatService
             conv.LeadId = leadId;
             await _db.SaveChangesAsync(cancellationToken);
         }
-        return new ConversationDto(conv.Id, conv.ContactPhone, conv.ContactName, conv.LeadId, conv.LastMessageAt, conv.WhatsAppLineId);
+        return new ConversationDto(conv.Id, conv.ContactPhone, conv.ContactName, conv.LeadId, conv.LastMessageAt, conv.WhatsAppLineId,
+            conv.OrigenAnuncioId == null ? null : (conv.OrigenAnuncioTitulo ?? "Anuncio de Meta"));
     }
 
     public async Task<ConversationDto?> GetOrCreateForPhoneAsync(string phone, string? contactName, CancellationToken cancellationToken = default)
@@ -216,7 +219,8 @@ public sealed class ChatService : IChatService
             conv.ContactName = contactName;
             await _db.SaveChangesAsync(cancellationToken);
         }
-        return new ConversationDto(conv.Id, conv.ContactPhone, conv.ContactName, conv.LeadId, conv.LastMessageAt, conv.WhatsAppLineId);
+        return new ConversationDto(conv.Id, conv.ContactPhone, conv.ContactName, conv.LeadId, conv.LastMessageAt, conv.WhatsAppLineId,
+            conv.OrigenAnuncioId == null ? null : (conv.OrigenAnuncioTitulo ?? "Anuncio de Meta"));
     }
 
     public async Task<ChatSendResult> SendViaLineAsync(Guid conversationId, Guid lineId, string body, Guid actorUserId, CancellationToken cancellationToken = default, string? senderLabel = null)
@@ -434,7 +438,8 @@ public sealed class ChatService : IChatService
             conv.ContactName = contactName.Trim();
             await _db.SaveChangesAsync(cancellationToken);
         }
-        return new ConversationDto(conv.Id, conv.ContactPhone, conv.ContactName, conv.LeadId, conv.LastMessageAt, conv.WhatsAppLineId);
+        return new ConversationDto(conv.Id, conv.ContactPhone, conv.ContactName, conv.LeadId, conv.LastMessageAt, conv.WhatsAppLineId,
+            conv.OrigenAnuncioId == null ? null : (conv.OrigenAnuncioTitulo ?? "Anuncio de Meta"));
     }
 
     public async Task<MessageDto?> RecordOutboundAsync(Guid conversationId, Guid lineId, string body, string messageType, string? externalId,

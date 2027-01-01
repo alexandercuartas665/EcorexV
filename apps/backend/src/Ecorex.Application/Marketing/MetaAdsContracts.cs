@@ -37,7 +37,14 @@ public sealed record MetaPromocionableDto(
 /// <summary>Pedido de "Promocionar" desde la UI. Montos en la moneda de la cuenta; fechas en UTC.</summary>
 public sealed record PromocionarRequest(
     Guid PublicationId, Guid AdAccountId, MarketingAdObjective Objetivo, MarketingAdBudgetType PresupuestoTipo, decimal Presupuesto,
-    DateTimeOffset InicioUtc, DateTimeOffset? FinUtc, MetaAdsPublico Publico);
+    DateTimeOffset InicioUtc, DateTimeOffset? FinUtc, MetaAdsPublico Publico, Guid? WhatsAppLineId = null, string? MensajeBienvenida = null);
+
+/// <summary>
+/// ADR-0276: linea de WhatsApp que se puede elegir para "Mensajes por WhatsApp". CuentaConversaciones: la linea informa de
+/// que anuncio llega el cliente (Evolution, YCloud y Meta Cloud; ver MetaAdsRules.LeeOrigenDeAnuncio). En las demas el
+/// conteo de ECOREX quedaria siempre en 0.
+/// </summary>
+public sealed record MetaAdsLineaWhatsAppDto(Guid Id, string Nombre, string Numero, bool Conectada, bool CuentaConversaciones = true);
 
 /// <summary>Resultado del Simular: las llamadas que se harian (sin token) o el problema que lo impide.</summary>
 public sealed record SimulacionAdsDto(bool Ok, string? Error, IReadOnlyList<string> Llamadas, string? Resumen, bool AvisoSalud);
@@ -50,7 +57,8 @@ public sealed record MetaAdCampaignDto(
     string? EstadoMeta, string? MotivoRechazo, string? AprobadaPorNombre, DateTimeOffset? AprobadaAtUtc, string? Error,
     string? ExternalCampaignId, DateTimeOffset? SincronizadaAtUtc, string? CreatedByName, DateTimeOffset CreatedAt,
     decimal Gasto, long Impresiones, long Alcance, long Clics, long Resultados, decimal? CostoPorResultado,
-    DateTimeOffset? CifrasAtUtc, long Version)
+    DateTimeOffset? CifrasAtUtc, long Version, string? WhatsAppNumero = null, int ConversacionesEcorex = 0,
+    bool CuentaConversaciones = true)
 {
     public string EstadoMetaTexto => MetaAdsRules.DescribirEstadoMeta(EstadoMeta);
 
@@ -114,6 +122,9 @@ public interface IMetaAdsService
 
     /// <summary>Valida y arma las llamadas sin enviar nada.</summary>
     Task<SimulacionAdsDto> SimularAsync(PromocionarRequest req, CancellationToken ct = default);
+
+    /// <summary>ADR-0276: lineas de WhatsApp del tenant con numero, para el objetivo "Mensajes por WhatsApp".</summary>
+    Task<IReadOnlyList<MetaAdsLineaWhatsAppDto>> LineasWhatsAppAsync(CancellationToken ct = default);
 
     /// <summary>Crea la promocion en Meta TODO EN PAUSA. Queda PendienteAprobacion; no gasta.</summary>
     Task<MarketingResult> CrearAsync(PromocionarRequest req, CancellationToken ct = default);

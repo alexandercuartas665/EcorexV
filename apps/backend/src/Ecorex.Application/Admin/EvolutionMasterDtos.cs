@@ -16,8 +16,16 @@ public sealed record EvolutionValidationResult(bool Ok, string Message);
 /// <summary>Resultado de comprobar la conexion contra un servidor Evolution API.</summary>
 public sealed record EvolutionPingResult(bool Reachable, bool Authenticated, int? StatusCode, string? Detail);
 
-/// <summary>Resultado de operaciones sobre una instancia (crear/conectar). QrBase64 es el codigo QR a escanear.</summary>
-public sealed record EvolutionInstanceResult(bool Ok, string? QrBase64, string? State, string? PhoneNumber, string? Error);
+/// <summary>
+/// Resultado de operaciones sobre una instancia (crear/conectar). QrBase64 es el codigo QR a escanear. NoExiste: el
+/// servidor respondio que esa instancia ya no existe (no es una falla de red ni de clave).
+/// </summary>
+public sealed record EvolutionInstanceResult(bool Ok, string? QrBase64, string? State, string? PhoneNumber, string? Error, bool NoExiste = false)
+{
+    /// <summary>404 con "instance does not exist"; una ruta mala o un proxy tambien dan 404 y no cuentan.</summary>
+    public static bool DiceQueNoExiste(int statusCode, string? cuerpo)
+        => statusCode == 404 && cuerpo is not null && cuerpo.Contains("instance does not exist", StringComparison.OrdinalIgnoreCase);
+}
 
 public sealed record EvolutionSendResult(bool Ok, string? Error, string? MessageId = null);
 

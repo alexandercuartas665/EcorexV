@@ -8,7 +8,9 @@ public sealed record ConversationDto(
     string? ContactName,
     Guid? LeadId,
     DateTimeOffset? LastMessageAt,
-    Guid? WhatsAppLineId = null);
+    Guid? WhatsAppLineId = null,
+    // ADR-0276: titulo del anuncio de Meta por el que llego el cliente (null si no llego por anuncio).
+    string? OrigenAnuncio = null);
 
 public sealed record MessageDto(
     Guid Id,
@@ -43,7 +45,10 @@ public sealed record IngestMessageRequest(
     string? MediaMimeType = null,
     string? RemoteJid = null,
     // Nombre ORIGINAL del archivo entrante (ej. "Productos.xlsx"), cuando el canal lo entrega (documentos).
-    string? MediaFileName = null);
+    string? MediaFileName = null,
+    // ADR-0276: el cliente escribio desde un anuncio "Clic a WhatsApp" (id del anuncio de Meta y su titulo).
+    string? AdSourceId = null,
+    string? AdTitle = null);
 
 public sealed record SendMessageRequest(string Body);
 

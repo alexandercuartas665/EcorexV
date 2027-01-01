@@ -791,6 +791,34 @@ else
         _canDelete = eff.Can(ModuleKey, PermissionAction.Delete);
         await ReloadAsync();
         _loading = false;
+        // La lista se muestra ya; el servidor de WhatsApp puede tardar o no responder.
+        StateHasChanged();
+        await RevisarLineasQrAsync();
+    }
+
+    /// <summary>ADR-0276: las lineas por QR conectadas guardan su numero (sin volver a escanear) y las que ya no existen en el servidor pasan a desconectadas. Nunca rompe la pagina.</summary>
+    private async Task RevisarLineasQrAsync()
+    {
+        try
+        {
+            if (await TenantIdAsync() is not Guid tg) { return; }
+            var actor = await ActorAsync();
+            using var ambient = Ecorex.SuperAdmin.Auth.AmbientTenantContext.Begin(tg, actor);
+            await using var scope = ScopeFactory.CreateAsyncScope();
+            var connector = scope.ServiceProvider.GetRequiredService<IWhatsAppConnectorService>();
+            var cambios = await connector.MarcarLineasInexistentesAsync();
+            cambios += await connector.CompletarNumerosEvolutionAsync();
+            if (cambios == 0) { return; }
+            foreach (var fresca in await scope.ServiceProvider.GetRequiredService<IWhatsAppLineService>().ListAsync())
+            {
+                var i = _lines.FindIndex(l => l.Id == fresca.Id);
+                if (i >= 0) { _lines[i] = fresca; }
+            }
+        }
+        catch (Exception)
+        {
+            // Dato extra: si Evolution no responde, la pagina carga igual y se intenta en la proxima visita.
+        }
     }
 
     // ===== MCP de WhatsApp por linea (ADR-0164) =====

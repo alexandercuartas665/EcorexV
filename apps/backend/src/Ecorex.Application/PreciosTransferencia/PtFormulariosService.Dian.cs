@@ -102,9 +102,9 @@ public sealed partial class PtFormulariosService
     private async Task<(PtPublicacion? Pub, PtPaquete1125? Paquete, string? No)> ParaDianAsync(PtEncargo e, Quien q, CancellationToken ct)
     {
         var pub = await db.PtPublicaciones.AsNoTracking().Where(p => p.EncargoId == e.Id).OrderByDescending(p => p.Numero).FirstOrDefaultAsync(ct);
-        var lleva = pub is not null && await db.PtEntregables.AsNoTracking().AnyAsync(x => x.PublicacionId == pub.Id && x.Tipo == PtEntregableTipo.Paquete1125, ct);
-        if (!lleva) { return (pub, null, "A\u00fan no hay un XML publicado para enviar"); }
-        var paquete = await db.PtPaquetes1125.AsNoTracking().Where(p => p.EncargoId == e.Id && p.GeneradoEn <= pub!.PublicadaEn).OrderByDescending(p => p.Numero).FirstOrDefaultAsync(ct);
+        var xml = pub is null ? null : await db.PtEntregables.AsNoTracking().Where(x => x.PublicacionId == pub.Id && x.Tipo == PtEntregableTipo.Paquete1125).Select(x => x.Nombre).FirstOrDefaultAsync(ct);
+        if (xml is null) { return (pub, null, "A\u00fan no hay un XML publicado para enviar"); }
+        var paquete = await db.PtPaquetes1125.AsNoTracking().Where(p => p.EncargoId == e.Id && p.NombreXml == xml).OrderByDescending(p => p.Numero).FirstOrDefaultAsync(ct);
         if (!Carga(q, e.Id)) { return (pub, paquete, q.EsCliente ? "La respuesta de la DIAN la cargan el administrador o un colaborador de su empresa" : "La respuesta de la DIAN la carga el cliente, que es quien env\u00eda el XML"); }
         if (await PtEncargosService.CongeladoAsync(db, e.Id, ct) is not null) { return (pub, paquete, "Hay un requerimiento de la DIAN sobre este a\u00f1o: el expediente est\u00e1 congelado hasta responderlo"); }
         if (e.Estado != PtEncargoEstado.Entregado)

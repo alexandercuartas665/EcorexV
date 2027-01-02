@@ -267,7 +267,8 @@ public sealed partial class PtFormulariosService
         var conOps = ops.Select(o => pares.GetValueOrDefault(o.Nueva.Vinculado.Trim())?.Id).ToHashSet();
         difs.AddRange(libres.Select(o => o.VinculadoId).Distinct().Where(v => !conOps.Contains(v)).Select(v => $"El archivo ya no trae operaciones con {Nombre(v)}"));
         return new Cruce(ops, libres, difs, v => pares.GetValueOrDefault(v.Nombre.Trim()),
-            n => libro.Vinculados.FirstOrDefault(v => PtMatrizExcel.Igual(v.Nombre, n))?.TaxId ?? pares.GetValueOrDefault(n.Trim())?.TaxId) { Cambios = cambios };
+            n => libro.Vinculados.FirstOrDefault(v => PtMatrizExcel.Igual(v.Nombre, n))?.TaxId ?? pares.GetValueOrDefault(n.Trim())?.TaxId)
+        { Cambios = cambios };
     }
 
     // ============================================== Cifras del cliente ==============================================

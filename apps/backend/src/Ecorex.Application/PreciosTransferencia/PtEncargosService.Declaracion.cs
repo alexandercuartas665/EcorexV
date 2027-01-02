@@ -77,7 +77,8 @@ public sealed partial class PtEncargosService
                     return new PtCifraHojaDto(c.Key, c.Value, suya, $"{f.FuenteEeff}, sin validar por la firma", null, null, x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza) { FuenteLeida = x?.FuenteLeida };
                 }
                 return new PtCifraHojaDto(c.Key, c.Value, valor, x is { Fuente.Length: > 0 } ? x.Fuente : valor is null ? "Sin dato" : FuenteFirma, x?.ValidadaPor, x?.ValidadaEn,
-                    x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza) { FuenteLeida = x?.FuenteLeida };
+                    x?.Estado == PtCifraEstado.PorValidar ? x.ValorLeido : null, x?.Confianza)
+                { FuenteLeida = x?.FuenteLeida };
             }).ToList(),
             cas87, delCliente, e.CostosCompartidos, e.MatrizConfirmadaEn, e.MatrizConfirmadaPor,
             Reglas(f, rs), rs, Pt1125.Totales(rs), Pt1125.SinAnalisis(f.Analisis),

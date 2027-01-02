@@ -2,6 +2,16 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-02 - ECOREX.transferencia.dev: cierre de E11, respuesta de la DIAN y suite completa (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Arreglo** (ed2da1d1): la respuesta de la DIAN se liga al XML publicado por el nombre de su archivo, no por la hora de generacion.
+- **Suite completa** sobre ed2da1d1: 4.775 pruebas, 0 fallos (Domain 35, Application 3.358, SuperAdmin 511, Integration 871, solo PostgreSQL).
+- `dotnet format` senalo dos saltos de linea, ya corregidos. El cambio es solo de espacios; se repitieron formato y compilacion, no las pruebas.
+- **Visto en pantalla**: partes 1, 2 y 3 de E11, en ENC-24-014 (ficticio nuevo), ENC-25-003 y ENC-25-006.
+- **Solo con prueba automatica**: cargar rechazo o aceptacion de la DIAN, aprobar de verdad con el enlace, enlace usado o vencido, aceptar una
+  propuesta de mejora y el boton del XML ilustrativo.
+- Siguiente: la coordinadora decide encargo para el rechazo, quien enciende el XML ilustrativo de 2025 y el titulo "Anos anteriores" del portal.
+
 ## 2027-01-02 - ECOREX.transferencia.dev: traduccion del maestro, XML ilustrativo, mejora continua y enlace de aprobacion, E11 parte 3 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Idioma del informe maestro** y requerimiento de traduccion oficial: el sistema calcula el vencimiento en dias habiles.

@@ -1,7 +1,7 @@
 # Historias de novedades - Modulo Precios de Transferencia (Capa 12)
 
 > PAQUETE PREPARADO; 48 DE 48 YA SIMULADAS EN LA MAQUETA Y LLEVADAS AL MANUAL CON SUS CAPTURAS
-> (`manual/index.html#novedades`, 962 pasos capturados en el simulador).
+> (`manual/index.html#novedades`, 1.061 pasos capturados en el simulador).
 > correos *.test). Cifras legales con su fuente y [Verificar con asesor]. Reglas nuevas marcadas [PROPUESTA].
 
 ## Por que existe este paquete
@@ -16,7 +16,7 @@ Un sistema construido solo para ir hacia adelante no sabe devolverse. Estas hist
 sepa **suspender, cancelar, reabrir, revertir, corregir y reintentar** sin perder datos ni trazabilidad.
 
 Ya se simularon 48 de las 48: cada una es un caso NV-xx del simulador de la maqueta y cumple junto
-con los 60 casos anteriores. Para las que falten, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
+con los demas casos. Para las que falten, este documento deja listo lo necesario: los ambientes de arranque, el kit de datos malos y, por historia, los pasos y el resultado esperado.
 
 ## Principios que el software debe cumplir (aplican a todas las historias)
 
@@ -79,7 +79,6 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 | KDM-01 | Matriz Excel con las columnas en otro orden y una columna obligatoria faltante (Tax ID) | Importador que no carga a ciegas |
 | KDM-02 | Matriz Excel en formato numerico de EE. UU. (1,234,567.89) | Lectura de separadores |
 | KDM-03 | PDF de EEFF protegido con clave | Archivo que no se puede leer |
-| KDM-04 | Archivo de prueba antivirus EICAR (cadena estandar inofensiva) | Cuarentena |
 | KDM-05 | Archivo de 0 bytes con nombre de contrato | Archivo vacio |
 | KDM-06 | El mismo EEFF subido dos veces (misma huella SHA-256) | Duplicados |
 | KDM-07 | EEFF del ano 2024 cargado como AG 2025 | Periodo equivocado |
@@ -143,14 +142,6 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Pasos:** el cliente carga el certificado desde su portal (entra al expediente con su RI); el gerente marca IM como No aplica; intentarlo sin soporte (bloqueado); elegir el certificado del expediente y escribir el motivo; la socia aprueba; luego revertir a Pendiente, que pide motivo.
 - **Esperado:** con el soporte del expediente, el IM pasa a No aplica y la programacion FLW-PT-IM se cancela; la DI y el IL no cambian. Revertir exige motivo (P3); al revertir, todo vuelve y la programacion queda pausada para revisar (P10).
 - **Reglas:** RN-PT-108, RN-PT-14, P3. **Hoy:** SIMULADA, caso NV-A05 de la maqueta (cumple).
-
-### NV-A06 - El cliente se va a otra firma despues de la emision
-- **Historia:** Como socia quiero entregar el expediente y cerrar el acceso de un cliente que se retira.
-- **Novedad:** el cliente cambia de firma para el ano siguiente.
-- **Ambiente:** AMB-4.
-- **Pasos:** pulsar Cerrar encargo; generar el paquete de entrega del expediente; definir la fecha de fin de acceso al portal.
-- **Esperado:** el paquete lleva los entregables publicados, los acuses y la bitacora de descargas. El acceso del cliente vence en la fecha fijada. Los papeles de trabajo internos no se entregan. El encargo queda Cerrado y no se puede reabrir; se puede consultar.
-- **Reglas:** P2, P5. **Hoy:** SIMULADA, caso NV-A06 de la maqueta (cumple).
 
 ## B. Marcha atras y reapertura
 
@@ -218,6 +209,14 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Esperado:** la tarjeta retrocede y el flujo sale por Devuelto. La tarea muestra el motivo y el responsable recibe el aviso. Un C-ADM no puede retroceder tarjetas.
 - **Reglas:** RN-PT-110. **Hoy:** SIMULADA, caso NV-B08 de la maqueta (cumple).
 
+### NV-B09 - Mientras la firma prepara una version nueva, el cliente conserva la anterior
+- **Historia:** Como administradora del cliente quiero seguir viendo la version publicada mientras la firma corrige, y saber que debo esperar antes de presentar.
+- **Novedad:** la firma abre la version 2 porque el monto de una operacion quedo mal digitado.
+- **Ambiente:** AMB-4.
+- **Pasos:** el gerente pulsa Abrir una version nueva y escribe el motivo; el cliente entra a Entregables; intenta cargar el acuse de la declaracion; descarga el informe local.
+- **Esperado:** la version 1 sigue disponible y se puede descargar; el sistema no recibe el acuse y pide esperar a la version nueva; la descarga queda en la bitacora.
+- **Reglas:** RN-PT-97, P5. **Hoy:** SIMULADA, caso NV-B09 de la maqueta (cumple).
+
 ## C. Datos y archivos malos
 
 ### NV-C01 - Matriz con las columnas en otro orden
@@ -236,12 +235,12 @@ Archivos y valores de prueba que hay que preparar una vez. Todos ficticios.
 - **Esperado:** el sistema detecta que el formato es ambiguo y muestra como leyo cada valor antes de confirmar. Nunca convierte en silencio 1,234,567.89 en 1.234 ni en 1.234.567.890.
 - **Reglas:** RN-PT-51 extendida. **Hoy:** SIMULADA, caso NV-C02 de la maqueta (cumple).
 
-### NV-C03 - Archivo vacio, protegido o con virus
+### NV-C03 - Archivo vacio o protegido
 - **Historia:** Como administradora del cliente quiero saber por que mi archivo no entro.
-- **Novedad:** archivos KDM-03, KDM-04 y KDM-05.
+- **Novedad:** archivos KDM-03 y KDM-05.
 - **Ambiente:** AMB-1.
 - **Pasos:** el cliente carga cada archivo desde su portal (Archivos para la firma); el gerente abre el encargo y ve los avisos.
-- **Esperado:** los tres quedan En cuarentena o rechazados con un motivo claro ("archivo vacio", "protegido con clave", "fallo el analisis de seguridad"). La solicitud no pasa a Cargado y el archivo no entra al expediente. El cliente ve el motivo en su lista y a la firma le llega el mismo aviso con el nombre de quien cargo. La firma no sube archivos del cliente.
+- **Esperado:** los archivos quedan rechazados con un motivo claro ("archivo vacio", "protegido con clave"). La solicitud no pasa a Cargado y el archivo no entra al expediente. El cliente ve el motivo en su lista y a la firma le llega el mismo aviso con el nombre de quien cargo. La firma no sube archivos del cliente.
 - **Reglas:** C09 extendido. **Hoy:** SIMULADA, caso NV-C03 de la maqueta (cumple).
 
 ### NV-C04 - El mismo archivo dos veces y una version nueva

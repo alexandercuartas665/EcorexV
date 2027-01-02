@@ -3,131 +3,120 @@
 window.PORQUE = {
  "A01": {
   "p": {
-   "1": "Se abre un asistente por pasos porque cada dato alimenta el siguiente calculo: identificacion, vinculados, cifras, operaciones, sujecion y programacion; asi nada se concluye sin su insumo.",
-   "10": "El patrimonio se compara con 100.000 UVT porque ese es el primer tope de la via por tama\u00f1o (RN-PT-10); 6.000 millones lo superan y la DI queda activada.",
+   "1": "Se abre un asistente por pasos porque cada dato alimenta el siguiente c\u00e1lculo: identificaci\u00f3n, vinculados, cifras, operaciones, sujeci\u00f3n y programaci\u00f3n; as\u00ed nada se concluye sin su insumo.",
+   "10": "El patrimonio se compara con 100.000 UVT porque ese es el primer tope de la v\u00eda por tama\u00f1o (RN-PT-10); 6.000 millones lo superan y la DI queda activada.",
    "11": "Los ingresos se convierten a UVT con el valor del a\u00f1o gravable declarado y no con la UVT de hoy (RN-PT-03); el tope de ingresos es 61.000 UVT.",
-   "12": "Se piden las operaciones porque el informe local se decide por tipo de operacion y monto acumulado (RN-PT-11), no por el tama\u00f1o de la empresa.",
-   "13": "Agregar la operacion crea una fila con tipo y vinculado porque el tope del informe local se mide por tipo sumando todos los vinculados (RN-PT-11).",
-   "14": "El monto de 2.500 millones supera 45.000 UVT, por eso ese tipo de operacion queda marcado para documentarse en el informe local (RN-PT-11).",
-   "15": "Cada obligacion muestra la regla y la cifra que la activo porque RN-PT-16 exige trazabilidad: quien revise debe ver por que se concluyo DI, IL, IM o CbC.",
-   "16": "La programacion propone dias antes y responsables por obligacion porque cada flujo debe dispararse a tiempo frente al vencimiento por ultimo digito del NIT (RN-PT-20, RN-PT-24).",
-   "17": "El encargo nace en Borrador y pide al socio activarlo porque la activacion ancla la biblioteca y dispara los flujos (RN-PT-04); crear y activar son decisiones separadas.",
-   "2": "La razon social se pide primero porque identifica a la entidad analizada, que debe ser la misma obligada, declarante y titular de los estados financieros (RN-PT-34).",
-   "3": "El sistema calcula el DV solo porque aplica el algoritmo modulo 11 de la DIAN al NIT escrito (RN-PT-30); asi evita que un digito mal copiado llegue al expediente.",
-   "4": "Se bloquea el avance porque el DV digitado no coincide con el del modulo 11 de la DIAN (RN-PT-30): un NIT mal identificado invalidaria la declaracion y el vencimiento.",
-   "5": "El asistente deja seguir porque el DV ya cumple el modulo 11; la regla RN-PT-30 bloquea, no solo avisa, y solo se levanta con el dato correcto.",
-   "6": "Aparece la fila del vinculado porque la sujecion depende de con quien se opera: vinculados del exterior, zona franca o JNC activan la declaracion (RN-PT-10).",
-   "7": "El nombre del vinculado se guarda porque la DI y el informe local lo identifican por operacion; sin el no hay matriz ni casillas 54 a 63 del formato 1125.",
-   "8": "Se pide el Tax ID porque todo vinculado del exterior debe llevar su identificacion fiscal (RN-PT-31) o la declaracion de que no la tiene; sin el, la matriz no se podria enviar mas adelante.",
-   "9": "El asistente pasa a cifras porque la via por tama\u00f1o necesita patrimonio bruto e ingresos brutos del a\u00f1o para compararlos con los topes del art. 260-9 (RN-PT-10)."
+   "12": "Se piden las operaciones porque el informe local se decide por tipo de operaci\u00f3n y monto acumulado (RN-PT-11), no por el tama\u00f1o de la empresa.",
+   "13": "Agregar la operaci\u00f3n crea una fila con tipo y vinculado porque el tope del informe local se mide por tipo sumando todos los vinculados (RN-PT-11).",
+   "14": "El monto de 2.500 millones supera 45.000 UVT, por eso ese tipo de operaci\u00f3n queda marcado para documentarse en el informe local (RN-PT-11).",
+   "15": "Cada obligaci\u00f3n muestra la regla y la cifra que la activ\u00f3 porque RN-PT-16 exige trazabilidad: quien revise debe ver por que se concluyo DI, IL, IM o CbC.",
+   "16": "La programaci\u00f3n propone d\u00edas antes y responsables por obligaci\u00f3n porque cada flujo debe dispararse a tiempo frente al vencimiento por \u00faltimo d\u00edgito del NIT (RN-PT-20, RN-PT-24).",
+   "17": "El encargo nace en Borrador y pide al socio activarlo porque la activaci\u00f3n ancla la biblioteca y dispara los flujos (RN-PT-04); crear y activar son decisiones separadas.",
+   "2": "La raz\u00f3n social se pide primero porque identifica a la entidad analizada, que debe ser la misma obligada, declarante y titular de los estados financieros (RN-PT-34).",
+   "3": "El sistema calcula el DV solo porque aplica el algoritmo m\u00f3dulo 11 de la DIAN al NIT escrito (RN-PT-30); as\u00ed evita que un d\u00edgito mal copiado llegue al expediente.",
+   "4": "Se bloquea el avance porque el DV digitado no coincide con el del m\u00f3dulo 11 de la DIAN (RN-PT-30): un NIT mal identificado invalidaria la declaraci\u00f3n y el vencimiento.",
+   "5": "El asistente deja seguir porque el DV ya cumple el m\u00f3dulo 11; la regla RN-PT-30 bloquea, no solo avisa, y solo se levanta con el dato correcto.",
+   "6": "Aparece la fila del vinculado porque la sujeci\u00f3n depende de con quien se opera: vinculados del exterior, zona franca o JNC activan la declaraci\u00f3n (RN-PT-10).",
+   "7": "El nombre del vinculado se guarda porque la DI y el informe local lo identifican por operaci\u00f3n; sin el no hay matriz ni casillas 54 a 63 del formato 1125.",
+   "8": "Se pide el Tax ID porque todo vinculado del exterior debe llevar su identificaci\u00f3n fiscal (RN-PT-31) o la declaraci\u00f3n de que no la tiene; sin \u00e9l, la matriz no se podr\u00eda enviar m\u00e1s adelante.",
+   "9": "El asistente pasa a cifras porque la v\u00eda por tama\u00f1o necesita patrimonio bruto e ingresos brutos del a\u00f1o para compararlos con los topes del art. 260-9 (RN-PT-10)."
   },
   "q": "Dejar registrado un cliente nuevo con su NIT validado, sus vinculados, cifras y operaciones, para que el sistema calcule las obligaciones y programe los flujos del encargo.",
-  "r": "RN-PT-30 (DV con modulo 11 de la DIAN), RN-PT-10, 11, 14 y 15 (sujecion DI, IL, IM y CbC segun topes en UVT del art. 260-9 y DUR 1.2.2.1.2) y RN-PT-03 (UVT del a\u00f1o gravable).",
-  "s": "El asistente valida el DV, convierte las cifras a UVT del a\u00f1o gravable y las compara con los topes para concluir las obligaciones con su fuente; propone la programacion por obligacion y deja el encargo en Borrador hasta que el socio lo active."
+  "r": "RN-PT-30 (DV con m\u00f3dulo 11 de la DIAN), RN-PT-10, 11, 14 y 15 (sujeci\u00f3n DI, IL, IM y CbC seg\u00fan topes en UVT del art. 260-9 y DUR 1.2.2.1.2) y RN-PT-03 (UVT del a\u00f1o gravable).",
+  "s": "El asistente valida el DV, convierte las cifras a UVT del a\u00f1o gravable y las compara con los topes para concluir las obligaciones con su fuente; propone la programaci\u00f3n por obligaci\u00f3n y deja el encargo en Borrador hasta que el socio lo active."
  },
  "A02": {
   "p": {
-   "1": "El asistente se abre normal porque la validacion del a\u00f1o gravable se hace cuando el calculo la necesita, no antes; asi el gerente puede preparar los datos del cliente.",
+   "1": "El asistente se abre normal porque la validaci\u00f3n del a\u00f1o gravable se hace cuando el c\u00e1lculo la necesita, no antes; as\u00ed el gerente puede preparar los datos del cliente.",
    "2": "Se elige un cliente existente porque la regla que se prueba no depende del cliente sino del a\u00f1o gravable del encargo.",
-   "3": "Al cambiar a 2026 la pantalla se\u00f1ala que ese a\u00f1o esta en borrador porque sus parametros aun no tienen la aprobacion del socio (RN-PT-01).",
-   "4": "El paso de vinculados sigue disponible porque capturar vinculados no usa parametros del a\u00f1o; el bloqueo aplica solo donde empiezan los calculos.",
-   "5": "Se puede agregar el vinculado porque sus datos (nombre, pais, Tax ID) no dependen de UVT ni de topes; solo la lista JNC los afectaria y aun no se evalua.",
-   "6": "El Tax ID se registra igual porque RN-PT-31 es una regla de identificacion del vinculado, independiente del estado de los parametros del a\u00f1o.",
-   "7": "El paso 3 muestra el bloqueo porque alli se convierten cifras a UVT y se comparan con topes; con parametros en borrador el sistema no calcula nada (RN-PT-01).",
-   "8": "No avanza porque RN-PT-01 es una regla que bloquea, no una alerta: hasta que la socia apruebe el AG 2026 no hay sujecion ni programacion posibles."
+   "3": "Al cambiar a 2026 la pantalla se\u00f1ala que ese a\u00f1o est\u00e1 en borrador porque sus par\u00e1metros a\u00fan no tienen la aprobaci\u00f3n del socio (RN-PT-01).",
+   "4": "El paso de vinculados sigue disponible porque capturar vinculados no usa par\u00e1metros del a\u00f1o; el bloqueo aplica solo donde empiezan los c\u00e1lculos.",
+   "5": "Se puede agregar el vinculado porque sus datos (nombre, pa\u00eds, Tax ID) no dependen de UVT ni de topes; solo la lista JNC los afectar\u00eda y a\u00fan no se eval\u00faa.",
+   "6": "El Tax ID se registra igual porque RN-PT-31 es una regla de identificaci\u00f3n del vinculado, independiente del estado de los par\u00e1metros del a\u00f1o.",
+   "7": "El paso 3 muestra el bloqueo porque all\u00ed se convierten cifras a UVT y se comparan con topes; con par\u00e1metros en borrador el sistema no calcula nada (RN-PT-01).",
+   "8": "No avanza porque RN-PT-01 es una regla que bloquea, no una alerta: hasta que la socia apruebe el AG 2026 no hay sujeci\u00f3n ni programaci\u00f3n posibles."
   },
-  "q": "Mostrar que no se puede crear un encargo de un a\u00f1o gravable cuyos parametros siguen en borrador, aunque el cliente y los vinculados ya esten listos.",
-  "r": "RN-PT-01: no se activa ni se calcula un encargo si UVT, topes, plazos, festivos, lista JNC y tarifas del a\u00f1o gravable no estan aprobados por el socio.",
-  "s": "El asistente deja capturar cliente y vinculados, pero al llegar al paso de cifras detiene el avance con el aviso RN-PT-01, porque convertir a UVT o comparar con topes en borrador daria una sujecion no confiable."
+  "q": "Mostrar que no se puede crear un encargo de un a\u00f1o gravable cuyos par\u00e1metros siguen en borrador, aunque el cliente y los vinculados ya est\u00e9n listos.",
+  "r": "RN-PT-01: no se activa ni se calcula un encargo si UVT, topes, plazos, festivos, lista JNC y tarifas del a\u00f1o gravable no est\u00e1n aprobados por el socio.",
+  "s": "El asistente deja capturar cliente y vinculados, pero al llegar al paso de cifras detiene el avance con el aviso RN-PT-01, porque convertir a UVT o comparar con topes en borrador dar\u00eda una sujeci\u00f3n no confiable."
  },
  "A03": {
   "p": {
-   "1": "Se abre Parametros del a\u00f1o porque alli viven UVT, topes, plazos, festivos, JNC y tarifas que RN-PT-01 exige aprobados antes de cualquier encargo.",
-   "2": "El cambio queda guardado con su anotacion porque RN-PT-02 pide fuente y fecha de consulta por parametro; editar es tarea de metodologia.",
-   "3": "Se bloquea porque la aprobacion esta reservada al socio (T-SOC): la firma separa quien prepara de quien aprueba para que un error no pase sin revision independiente.",
-   "4": "El cambio de usuario se registra en pantalla porque la bitacora debe decir quien aprobo; el sistema evalua los permisos con el usuario actual.",
-   "5": "La aprobacion pasa porque el usuario es T-SOC y cada bloque tiene fecha de consulta (RN-PT-02); desde ahi RN-PT-01 deja crear encargos del AG 2026."
+   "1": "Se abre Par\u00e1metros del a\u00f1o gravable porque all\u00ed viven UVT, topes, plazos, festivos, JNC, tarifas y opciones que RN-PT-01 exige aprobados antes de cualquier encargo.",
+   "2": "El cambio queda en el borrador con el nombre de Laura porque editar es tarea de metodolog\u00eda y la lista de cambios es lo que el socio revisa antes de aprobar.",
+   "3": "El bot\u00f3n est\u00e1 deshabilitado y dice \"Lo aprueba el socio\" porque la firma separa quien prepara de quien aprueba: metodolog\u00eda ve que falta la aprobaci\u00f3n, pero no puede darla.",
+   "4": "La petici\u00f3n directa se rechaza porque el permiso no depende de que la pantalla deshabilite el bot\u00f3n: el sistema vuelve a revisar el rol.",
+   "7": "La aprobaci\u00f3n pasa porque quien aprueba es el socio, no edit\u00f3 el a\u00f1o y cada bloque tiene fecha de consulta (RN-PT-02); desde ah\u00ed RN-PT-01 deja calcular obligaciones del AG 2026."
   },
-  "q": "Preparar la UVT del AG 2026 desde metodologia y comprobar que la aprobacion de los parametros la da unicamente el socio de la firma.",
-  "r": "RN-PT-01 y RN-PT-02 (parametros aprobados, cada uno con fuente y fecha de consulta) y la segregacion de funciones de la firma: quien prepara no aprueba.",
-  "s": "Permite a metodologia editar y anotar cada parametro, pero el boton Aprobar verifica el rol y rechaza a T-MET con el motivo; al entrar la socia aprueba y el a\u00f1o pasa a Aprobado, habilitando el calculo de obligaciones."
- },
- "A04": {
-  "p": {
-   "1": "En modo firma la grilla muestra todos los clientes porque la firma administra varios encargos y necesita la vista de cartera completa.",
-   "2": "Al elegir autogestion el sistema cambia el alcance porque la empresa es su propio tenant: solo sus entidades, sin cartera de terceros.",
-   "3": "Las entidades del grupo aparecen porque la autogestion cubre matriz y subsidiarias propias; cada una tiene su sujecion y su encargo.",
-   "4": "Al volver, la grilla muestra 5 encargos porque incluye el a\u00f1o anterior y la correccion de la propia empresa mas dos entidades del grupo; nada de otros clientes."
-  },
-  "q": "Ver como la misma herramienta sirve a una empresa que gestiona sus propios precios de transferencia, mostrando solo las entidades de su grupo.",
-  "r": "Regla de la maqueta (modo Mi empresa, caso CU-13) y el aislamiento por tenant de ECOREX: cada organizacion ve unicamente sus propios datos.",
-  "s": "Al cambiar el tipo de empresa a autogestion el sistema filtra la grilla a los encargos de la propia entidad, su a\u00f1o anterior, su correccion y las entidades del grupo, y oculta la cartera de clientes porque ya no hay firma intermediaria."
+  "q": "Preparar la UVT del AG 2026 desde metodolog\u00eda y comprobar que la aprobaci\u00f3n de los par\u00e1metros la da \u00fanicamente el socio de la firma.",
+  "r": "RN-PT-01 y RN-PT-02 (par\u00e1metros aprobados, cada bloque con fuente y fecha de consulta) y la segregaci\u00f3n de funciones de la firma: quien prepara no aprueba.",
+  "s": "Permite a metodolog\u00eda editar y deja el cambio en el borrador; le muestra el bot\u00f3n de aprobar deshabilitado con \"Lo aprueba el socio\" y rechaza la petici\u00f3n directa; al entrar la socia aprueba y el a\u00f1o pasa a Aprobado."
  },
  "A05": {
   "p": {
-   "1": "El menu lista filtros guardados porque la socia repite la misma consulta cada semana; guardarla evita rearmar las condiciones cada vez.",
-   "2": "Quedan dos encargos porque el filtro usa condicion O: basta que el semaforo sea rojo o amarillo (RN-PT-92) para que la fila permanezca.",
-   "3": "Se abre Agrupar porque la etapa del encargo es la segunda lectura natural de la cartera despues del color del semaforo.",
-   "4": "Agregar agrupacion crea un nivel porque el motor de tabla permite varios niveles anidados; el primero sera la etapa.",
-   "5": "Las filas se reunen por etapa porque asi la socia ve en que fase del proceso se concentran los encargos en riesgo.",
-   "6": "El clic derecho abre el menu de la fila porque marcar con color es una accion de la grilla, no un cambio del encargo.",
-   "7": "La fila queda roja porque la marca es una preferencia visual del usuario; no cambia el semaforo calculado por los hallazgos (RN-PT-92).",
-   "8": "El grupo muestra conteo y subtotales porque la agrupacion resume cada etapa; la fila marcada conserva su color al reagrupar."
+   "1": "El men\u00fa lista filtros guardados porque la socia repite la misma consulta cada semana; guardarla evita rearmar las condiciones cada vez.",
+   "2": "Queda el encargo en rojo porque el filtro usa condici\u00f3n O: basta que el sem\u00e1foro sea rojo o amarillo para que la fila permanezca. Hoy solo ENC-24-012 lo est\u00e1, por holgura negativa.",
+   "3": "Se abre Agrupar porque la etapa del encargo es la segunda lectura natural de la cartera despu\u00e9s del color del sem\u00e1foro.",
+   "4": "Agregar agrupaci\u00f3n crea un nivel porque el motor de tabla permite varios niveles anidados; el primero ser\u00e1 la etapa.",
+   "5": "Las filas se reunen por etapa porque as\u00ed la socia ve en que fase del proceso se concentran los encargos en riesgo.",
+   "6": "El clic derecho abre el men\u00fa de la fila porque marcar con color es una acci\u00f3n de la grilla, no un cambio del encargo.",
+   "7": "La fila queda roja porque la marca es una preferencia visual del usuario; no cambia el sem\u00e1foro, que el sistema calcula con la holgura y los pendientes del cliente.",
+   "8": "El grupo muestra conteo y subtotales porque la agrupaci\u00f3n resume cada etapa; la fila marcada conserva su color al reagrupar."
   },
-  "q": "Encontrar rapido los encargos en riesgo de la cartera: filtrar por color, agrupar por etapa, marcar una fila y leer los subtotales del grupo.",
-  "r": "Practica de la firma para el seguimiento de cartera (CU-14) y el motor de tabla de ECOREX con filtros guardados, agrupacion con subtotales y marcas por usuario.",
-  "s": "Aplica el filtro guardado como condicion O (rojo o amarillo), agrupa las filas restantes por etapa con conteo y subtotales, y guarda la marca de color de la fila como preferencia del usuario sin alterar el semaforo del encargo."
+  "q": "Encontrar r\u00e1pido los encargos en riesgo de la cartera: filtrar por color, agrupar por etapa, marcar una fila y leer los subtotales del grupo.",
+  "r": "Pr\u00e1ctica de la firma para el seguimiento de cartera (CU-14) y el motor de tabla de ECOREX con filtros guardados, agrupaci\u00f3n con subtotales y marcas por usuario.",
+  "s": "Aplica el filtro guardado como condici\u00f3n O (rojo o amarillo), agrupa las filas restantes por etapa con conteo y subtotales, y guarda la marca de color de la fila como preferencia del usuario sin alterar el sem\u00e1foro del encargo."
  },
  "A06": {
   "p": {
    "1": "La ficha abre en Borrador porque el gerente crea y el socio activa; mientras tanto no corren flujos ni se avisa al cliente.",
-   "2": "El arbol es provisional porque RN-PT-04 ancla la version de la biblioteca solo al activar; si metodologia publica otra version antes, el encargo tomara la nueva.",
-   "3": "Los insumos se listan por seccion porque RN-PT-85 impide redactar un nodo sin su formulario fuente aceptado; el gerente sabe desde el inicio que pedir al cliente."
+   "2": "El \u00e1rbol es provisional porque RN-PT-04 ancla la versi\u00f3n de la biblioteca solo al activar; si metodolog\u00eda publica otra versi\u00f3n antes, el encargo tomara la nueva.",
+   "3": "Los insumos se listan por secci\u00f3n porque RN-PT-85 impide redactar un nodo sin su formulario fuente aceptado; el gerente sabe desde el inicio que pedir al cliente."
   },
-  "q": "Comprobar que el encargo recien creado queda en Borrador, sin flujos ni tarjetas, pero ya con el arbol del documento y los insumos que pedira.",
-  "r": "RN-PT-04 (la biblioteca se ancla al activar, por eso el arbol es provisional) y RN-PT-85 (cada seccion depende de su insumo). Regla de la maqueta: Borrador no dispara flujos.",
-  "s": "Al crear el encargo el sistema copia como provisional el arbol de la biblioteca vigente, marca las secciones Pendientes, lista los formularios que cada seccion necesita y no crea tareas porque la activacion es decision del socio."
+  "q": "Comprobar que el encargo reci\u00e9n creado queda en Borrador, sin flujos ni tarjetas, pero ya con el \u00e1rbol del documento y los insumos que pedir\u00e1.",
+  "r": "RN-PT-04 (la biblioteca se ancla al activar, por eso el \u00e1rbol es provisional) y RN-PT-85 (cada secci\u00f3n depende de su insumo). Regla de la maqueta: Borrador no dispara flujos.",
+  "s": "Al crear el encargo el sistema copia como provisional el \u00e1rbol de la biblioteca vigente, marca las secciones Pendientes, lista los formularios que cada secci\u00f3n necesita y no crea tareas porque la activaci\u00f3n es decisi\u00f3n del socio."
  },
  "A07": {
   "p": {
-   "1": "La socia abre el encargo en Borrador porque la activacion es su revision previa: confirma alcance, equipo y programacion antes de comprometer al cliente.",
-   "2": "La vista previa del aviso no trae cifras ni vinculados porque RN-PT-96 prohibe esos datos en correos; el cliente los vera solo dentro del portal autenticado.",
-   "3": "La confirmacion ancla la v3 porque RN-PT-04 fija la biblioteca al activar; crea 3 tarjetas porque esos flujos ya tenian cumplida su fecha de disparo.",
-   "4": "Las tarjetas aparecen en el tablero porque cada flujo programado crea su tarea al dispararse; desde alli el equipo trabaja con las compuertas del flujo."
+   "1": "La socia abre el encargo en Borrador porque la activaci\u00f3n es su revisi\u00f3n previa: confirma alcance, equipo y programaci\u00f3n antes de comprometer al cliente.",
+   "2": "La vista previa del aviso no trae cifras ni vinculados porque RN-PT-96 proh\u00edbe esos datos en correos; el cliente los ver\u00e1 solo dentro del portal autenticado.",
+   "3": "La confirmaci\u00f3n ancla la v3 porque RN-PT-04 fija la biblioteca al activar; crea 3 tarjetas porque esos flujos ya tenian cumplida su fecha de disparo.",
+   "4": "Las tarjetas aparecen en el tablero porque cada flujo programado crea su tarea al dispararse; desde all\u00ed el equipo trabaja con las compuertas del flujo."
   },
-  "q": "Activar el encargo con la revision de la socia: anclar la biblioteca, avisar al cliente sin datos sensibles y poner las tarjetas en el tablero.",
-  "r": "RN-PT-04 (anclaje de la biblioteca al activar), RN-PT-96 (correos sin cifras, nombres de vinculados ni adjuntos) y activacion reservada al socio (practica de la firma).",
-  "s": "Al confirmar, el sistema fija la version v3 de la biblioteca, envia la invitacion al administrador del cliente solo con nombre del encargo y vencimiento, y dispara los flujos cuya fecha ya paso creando sus tarjetas en el tablero."
+  "q": "Activar el encargo con la revisi\u00f3n de la socia: anclar la biblioteca, avisar al cliente sin datos sensibles y poner las tarjetas en el tablero.",
+  "r": "RN-PT-04 (anclaje de la biblioteca al activar), RN-PT-96 (correos sin cifras, nombres de vinculados ni adjuntos) y activaci\u00f3n reservada al socio (pr\u00e1ctica de la firma).",
+  "s": "Al confirmar, el sistema fija la versi\u00f3n v3 de la biblioteca, env\u00eda la invitaci\u00f3n al administrador del cliente solo con nombre del encargo y vencimiento, y dispara los flujos cuya fecha ya paso creando sus tarjetas en el tablero."
  },
  "A08": {
   "p": {
-   "1": "La Biblioteca se abre desde metodologia porque alli se mantienen protocolos, plantillas y el arbol del informe que los encargos copian.",
-   "2": "El subt\u00edtulo nuevo se prepara con su insumo, su protocolo y su plantilla porque cada nodo del \u00e1rbol define de d\u00f3nde salen sus datos y c\u00f3mo se redacta.",
-   "7": "El relevo al gerente se registra porque el sistema aplica permisos y bitacora por usuario; crear encargos es tarea de T-GER.",
-   "8": "El documento de INDUSTRIAS MUESTRA no muestra el 2.9 porque esta anclado a la v3 desde su activacion (RN-PT-04); su cobertura legal ya fue verificada con esa version.",
-   "9": "Cerrar la ficha no cambia nada porque la version anclada es un dato del encargo, no de la sesion del usuario.",
-   "27": "El encargo nuevo trae el 2.9 porque, aun en Borrador, su arbol provisional toma la version vigente, que ahora es la v4 (RN-PT-04).",
-   "10": "El asistente parte de cero porque el nuevo encargo debe pasar por identificacion, vinculados, cifras y operaciones para calcular su propia sujecion.",
-   "11": "La razon social identifica a la entidad analizada, que debe coincidir con la obligada y la titular de los estados financieros (RN-PT-34).",
-   "12": "El DV se calcula solo porque el sistema aplica el modulo 11 de la DIAN al NIT escrito (RN-PT-30).",
-   "13": "Se bloquea porque el DV digitado no cumple el modulo 11 (RN-PT-30); un NIT mal identificado invalidaria la declaracion y el vencimiento.",
-   "14": "El asistente avanza porque el DV ya es correcto; RN-PT-30 bloquea y solo se levanta con el dato valido.",
-   "15": "Se agrega el vinculado porque la sujecion depende de operar con vinculados del exterior, zona franca o JNC (RN-PT-10).",
+   "1": "La Biblioteca se abre desde metodolog\u00eda porque all\u00ed se mantienen protocolos, plantillas y el \u00e1rbol del informe que los encargos copian.",
+   "10": "El asistente parte de cero porque el nuevo encargo debe pasar por identificaci\u00f3n, vinculados, cifras y operaciones para calcular su propia sujeci\u00f3n.",
+   "11": "La raz\u00f3n social identifica a la entidad analizada, que debe coincidir con la obligada y la titular de los estados financieros (RN-PT-34).",
+   "12": "El DV se calcula solo porque el sistema aplica el m\u00f3dulo 11 de la DIAN al NIT escrito (RN-PT-30).",
+   "13": "Se bloquea porque el DV digitado no cumple el m\u00f3dulo 11 (RN-PT-30); un NIT mal identificado invalidaria la declaraci\u00f3n y el vencimiento.",
+   "14": "El asistente avanza porque el DV ya es correcto; RN-PT-30 bloquea y solo se levanta con el dato v\u00e1lido.",
+   "15": "Se agrega el vinculado porque la sujeci\u00f3n depende de operar con vinculados del exterior, zona franca o JNC (RN-PT-10).",
    "16": "El nombre identifica al vinculado en la matriz y en las casillas 54 a 63 del formato 1125; sin el no hay registro.",
-   "17": "El Tax ID es obligatorio para vinculados del exterior (RN-PT-31); sin el la matriz no se podra enviar mas adelante.",
-   "18": "Se piden cifras porque la via por tama\u00f1o compara patrimonio e ingresos con los topes del art. 260-9 (RN-PT-10).",
-   "19": "Los 6.000 millones superan las 100.000 UVT de patrimonio, primer tope de la via por tama\u00f1o (RN-PT-10); la DI queda activada.",
+   "17": "El Tax ID es obligatorio para vinculados del exterior (RN-PT-31); sin \u00e9l la matriz no se podr\u00e1 enviar m\u00e1s adelante.",
+   "18": "Se piden cifras porque la v\u00eda por tama\u00f1o compara patrimonio e ingresos con los topes del art. 260-9 (RN-PT-10).",
+   "19": "Los 6.000 millones superan las 100.000 UVT de patrimonio, primer tope de la v\u00eda por tama\u00f1o (RN-PT-10); la DI queda activada.",
+   "2": "La secci\u00f3n nueva se prepara con su peso, sus normas, su protocolo, su plantilla, los insumos que exige y el contenido m\u00ednimo que cubre, porque cada secci\u00f3n del informe define de d\u00f3nde salen sus datos y c\u00f3mo se redacta.",
    "20": "Los ingresos se convierten con la UVT del a\u00f1o gravable declarado, no con la vigente hoy (RN-PT-03); el tope es 61.000 UVT.",
-   "21": "El informe local se decide por tipo de operacion y monto acumulado (RN-PT-11), por eso el asistente pide las operaciones.",
+   "21": "El informe local se decide por tipo de operaci\u00f3n y monto acumulado (RN-PT-11), por eso el asistente pide las operaciones.",
    "22": "La fila nueva lleva tipo y vinculado porque el tope del informe local suma todos los vinculados por tipo (RN-PT-11).",
-   "23": "Los 2.500 millones superan 45.000 UVT: ese tipo de operacion queda marcado para el informe local (RN-PT-11).",
-   "24": "Cada obligacion muestra la regla y la cifra que la activo porque RN-PT-16 exige trazabilidad de la sujecion.",
-   "25": "La programacion propone dias antes y responsables por obligacion frente al vencimiento por ultimo digito del NIT (RN-PT-20, RN-PT-24).",
-   "26": "Nace en Borrador y pide la activacion del socio porque activar ancla la biblioteca y dispara los flujos (RN-PT-04).",
+   "23": "Los 2.500 millones superan 45.000 UVT: ese tipo de operaci\u00f3n queda marcado para el informe local (RN-PT-11).",
+   "24": "Cada obligaci\u00f3n muestra la regla y la cifra que la activ\u00f3 porque RN-PT-16 exige trazabilidad de la sujeci\u00f3n.",
+   "25": "La programaci\u00f3n propone d\u00edas antes y responsables por obligaci\u00f3n frente al vencimiento por \u00faltimo d\u00edgito del NIT (RN-PT-20, RN-PT-24).",
+   "26": "Nace en Borrador y pide la activaci\u00f3n del socio porque activar ancla la biblioteca y dispara los flujos (RN-PT-04).",
+   "27": "El encargo nuevo trae el 2.9 porque, aun en Borrador, su \u00e1rbol provisional toma la versi\u00f3n vigente, que ahora es la v4 (RN-PT-04).",
    "3": "La v4 queda en aprobaci\u00f3n y no rige todav\u00eda porque el requerimiento separa las dos manos (RF-MET-08): metodolog\u00eda prepara la versi\u00f3n y el socio la aprueba. Mientras tanto sigue vigente la v3.",
    "4": "Entra la socia porque aprobar una versi\u00f3n de la biblioteca es decisi\u00f3n suya: de ella sale la estructura de todos los informes nuevos de la firma.",
    "5": "La versi\u00f3n pendiente aparece arriba, con lo que cambia y qui\u00e9n la prepar\u00f3, para que la socia apruebe con el cambio a la vista y no a ciegas.",
-   "6": "Al aprobar se publica la v4 y el historial guarda qui\u00e9n la prepar\u00f3 y qui\u00e9n la aprob\u00f3. Los encargos activos siguen anclados a la v3 porque RN-PT-04 protege los informes en curso de cambios de estructura a mitad de camino."
+   "6": "Al aprobar se publica la v4 y el historial guarda qui\u00e9n la prepar\u00f3 y qui\u00e9n la aprob\u00f3. Los encargos activos siguen anclados a la v3 porque RN-PT-04 protege los informes en curso de cambios de estructura a mitad de camino.",
+   "7": "El relevo al gerente se registra porque el sistema aplica permisos y bit\u00e1cora por usuario; crear encargos es tarea de T-GER.",
+   "8": "El documento de INDUSTRIAS MUESTRA no muestra el 2.9 porque est\u00e1 anclado a la v3 desde su activaci\u00f3n (RN-PT-04); su cobertura legal ya fue verificada con esa versi\u00f3n.",
+   "9": "Cerrar la ficha no cambia nada porque la versi\u00f3n anclada es un dato del encargo, no de la sesi\u00f3n del usuario."
   },
   "q": "Publicar una nueva versi\u00f3n de la biblioteca, preparada por metodolog\u00eda y aprobada por la socia, y verificar que los encargos activos no cambian mientras el encargo nuevo s\u00ed recibe el subt\u00edtulo 2.9.",
   "r": "RF-MET-08 (nota 10, P-02): metodolog\u00eda prepara la versi\u00f3n de la biblioteca y el socio la aprueba. RN-PT-04: el encargo queda anclado a la versi\u00f3n vigente al activarse; las versiones nuevas solo aplican a los encargos posteriores.",
@@ -135,21 +124,22 @@ window.PORQUE = {
  },
  "A09": {
   "p": {
-   "1": "El AG 2026 figura en Borrador porque sus parametros aun no tienen aprobacion del socio; los encargos de ese a\u00f1o estan bloqueados (RN-PT-01).",
+   "1": "El AG 2026 figura en Borrador porque sus par\u00e1metros a\u00fan no tienen aprobaci\u00f3n del socio; los encargos de ese a\u00f1o est\u00e1n bloqueados (RN-PT-01).",
    "10": "La socia ve los cambios del borrador porque debe aprobar con conocimiento de causa; cada cambio lleva su fuente y fecha de consulta (RN-PT-02).",
-   "11": "La aprobacion aplica los 3 cambios y corre el vencimiento del digito 1 al 10/09/2027 porque el 01/09 dejo de contar como dia habil (RN-PT-20, RN-PT-22).",
-   "2": "Se rechaza porque las obligaciones del AG 2026 vencen en septiembre y diciembre de 2027 (RN-PT-20, RN-PT-21); un festivo de 2026 no afecta esos dias habiles.",
-   "3": "Se rechaza porque un sabado ya no es dia habil (RN-PT-22); agregarlo como festivo no cambiaria ningun vencimiento y solo ensuciaria el catalogo.",
-   "4": "El miercoles se acepta en borrador porque si altera el conteo de dias habiles de septiembre de 2027; el efecto se aplica solo cuando la socia apruebe (RN-PT-01).",
-   "5": "La jurisdiccion entra a la lista del AG 2026 porque la lista JNC es un parametro por a\u00f1o gravable (RN-PT-18); el AG 2025 ya aprobado no cambia.",
-   "6": "Se rechaza la repeticion porque una lista con duplicados daria marcas JNC inconsistentes en los vinculados; el sistema compara por nombre normalizado.",
-   "7": "La tarifa B1 por mes se guarda en borrador porque es la sancion por extemporaneidad de la DI del art. 260-11; cambiarla sin aprobacion alteraria la exposicion calculada.",
+   "11": "La aprobaci\u00f3n deja en firme los cambios y corre el vencimiento del d\u00edgito 1 al 10/09/2027 porque el 01/09 dej\u00f3 de contar como d\u00eda h\u00e1bil (RN-PT-20, RN-PT-22).",
+   "2": "Se rechaza porque las obligaciones del AG 2026 vencen en septiembre y diciembre de 2027 (RN-PT-20, RN-PT-21); un festivo de 2026 no afecta esos d\u00edas h\u00e1biles.",
+   "3": "Se rechaza porque un s\u00e1bado ya no es d\u00eda h\u00e1bil (RN-PT-22); agregarlo como festivo no cambiaria ning\u00fan vencimiento y solo ensuciaria el cat\u00e1logo.",
+   "4": "El mi\u00e9rcoles se acepta en borrador porque si altera el conteo de d\u00edas h\u00e1biles de septiembre de 2027; el efecto se aplica solo cuando la socia apruebe (RN-PT-01).",
+   "5": "La jurisdicci\u00f3n entra a la lista del AG 2026 porque la lista JNC es un par\u00e1metro por a\u00f1o gravable (RN-PT-18); el AG 2025 ya aprobado no cambia.",
+   "6": "Se rechaza la repetici\u00f3n porque una lista con duplicados dar\u00eda marcas JNC inconsistentes en los vinculados; el sistema compara por nombre normalizado.",
+   "7": "La tarifa B1 por mes se guarda en borrador porque es la sanci\u00f3n por extemporaneidad de la DI del art. 260-11; cambiarla sin aprobaci\u00f3n alteraria la exposici\u00f3n calculada.",
    "8": "El sistema pide la fuente porque la tarifa nueva ya no es la del art. 260-11: sin la norma que la respalda, la socia aprobar\u00eda una cifra sin origen.",
-   "9": "Se bloquea porque la aprobacion de parametros es exclusiva del socio: quien prepara no aprueba (segregacion de la firma detras de RN-PT-01)."
+   "9": "El bot\u00f3n est\u00e1 deshabilitado para metodolog\u00eda porque la aprobaci\u00f3n de par\u00e1metros es exclusiva del socio: quien prepara no aprueba (segregaci\u00f3n de la firma detr\u00e1s de RN-PT-01).",
+   "12": "El bloque de vencimientos por \u00faltimo d\u00edgito del NIT muestra el resultado de los par\u00e1metros: es donde se comprueba, sin abrir un encargo, que el festivo nuevo movi\u00f3 la fecha."
   },
-  "q": "Dejar listos los parametros del AG 2026 (festivos, lista JNC y tarifas de sancion) con validaciones que impidan errores y aprobacion solo del socio.",
-  "r": "RN-PT-01 y RN-PT-02 (parametros aprobados con fuente), RN-PT-22 (dia habil sin festivos), RN-PT-18 (lista JNC por a\u00f1o gravable) y la tarifa B1 del art. 260-11 por mes de retardo.",
-  "s": "Valida cada cambio: festivo del a\u00f1o en que vencen las obligaciones y en dia habil, JNC sin repetir, tarifa en borrador y con la fuente del cambio; solo la socia aprueba y con ello se recalculan los vencimientos del AG 2026 sin tocar el AG 2025."
+  "q": "Dejar listos los par\u00e1metros del AG 2026 (festivos, lista JNC y tarifas de sanci\u00f3n) con validaciones que impidan errores y aprobaci\u00f3n solo del socio.",
+  "r": "RN-PT-01 y RN-PT-02 (par\u00e1metros aprobados con fuente), RN-PT-22 (d\u00eda h\u00e1bil sin festivos), RN-PT-18 (lista JNC por a\u00f1o gravable) y la tarifa B1 del art. 260-11 por mes de retardo.",
+  "s": "Valida cada cambio: festivo del a\u00f1o en que vencen las obligaciones y en d\u00eda h\u00e1bil, JNC sin repetir, tarifa en borrador y con la fuente del cambio; metodolog\u00eda no aprueba y la socia s\u00ed; la pantalla muestra los vencimientos que resultan, sin tocar el AG 2025."
  },
  "B01": {
   "p": {
@@ -195,19 +185,29 @@ window.PORQUE = {
   "r": "RN-PT-15 (notificaci\u00f3n CbC para todo integrante de grupo) y el art. 260-5 del ET con el DUR 1.2.2.2.3.3: la matriz residente con ingresos consolidados de 81.000.000 UVT o m\u00e1s presenta el CbC.",
   "s": "El sistema identifica que la entidad es matriz residente en Colombia, convierte los ingresos consolidados del grupo a UVT y los compara con 81.000.000. Al superarlos pone la tarjeta CbC en modo Presenta con fuente y cifra, y mantiene el IM obligatorio."
  },
+ "BB03": {
+  "p": {
+   "10": "La versi\u00f3n describe el cambio (\u00abpeso 4 -> 6\u00bb) para que la socia sepa qu\u00e9 aprueba sin comparar a mano.",
+   "13": "Aprobada, la versi\u00f3n 4 rige para los encargos nuevos; INDUSTRIAS MUESTRA se activ\u00f3 con la 3 y conserva el peso anterior (RN-PT-04).",
+   "4": "No se crea una versi\u00f3n vac\u00eda: el n\u00famero de versi\u00f3n es escaso y cada una debe decir qu\u00e9 cambi\u00f3.",
+   "8": "No se prepara porque RN-PT-90 exige que alguna secci\u00f3n cubra cada numeral del contenido m\u00ednimo: sin IL-1.9 el informe quedar\u00eda incompleto por dise\u00f1o."
+  },
+  "q": "Que un cambio a una secci\u00f3n de la biblioteca pase por las dos manos, no deje huecos en el contenido del informe y no altere los encargos en curso.",
+  "r": "RF-MET-08: metodolog\u00eda prepara y el socio aprueba. RN-PT-90: el informe local cubre todo el contenido m\u00ednimo del DUR 1625 de 2016. RN-PT-04: cada encargo termina con la versi\u00f3n de la biblioteca con que se activ\u00f3.",
+  "s": "\u00abCambiar esta secci\u00f3n\u00bb abre la secci\u00f3n con sus datos; si nada cambia responde \u00abSin cambios\u00bb y no crea versi\u00f3n; si el cambio dejar\u00eda un numeral del contenido m\u00ednimo sin ninguna secci\u00f3n que lo cubra, no lo prepara; preparado, describe qu\u00e9 cambi\u00f3, espera al socio y, aprobado, rige solo para los encargos que se activen despu\u00e9s."
+ },
  "C01": {
   "p": {
    "1": "El portal abre con \"Le faltan N formularios\" porque el cliente debe saber de entrada qu\u00e9 se espera de \u00e9l; N cuenta solo los formularios que aplican al encargo, nunca los marcados No aplica.",
    "2": "Se abre el F1 porque es el formulario que el cliente llena siempre: el an\u00e1lisis funcional (secciones 2.1 a 2.12) es la base del informe local y nunca queda No aplica.",
    "3": "El DV 9 se marca en rojo de inmediato porque RN-PT-30 exige que el d\u00edgito de verificaci\u00f3n cumpla el algoritmo m\u00f3dulo 11 de la DIAN; un NIT mal escrito contaminar\u00eda la declaraci\u00f3n y el informe.",
    "4": "Al corregir el DV desaparece la marca porque la validaci\u00f3n corre campo por campo mientras se escribe; el cliente no tiene que esperar al env\u00edo para enterarse del error.",
-   "5": "El certificado recibe RI-01, versi\u00f3n 1 y huella SHA-256 porque RN-PT-42 exige que todo insumo quede identificado y versionado, nunca sobrescrito; antes pasa por el antimalware (RN-PT-43).",
-   "6": "El relleno de ejemplo es un atajo de la maqueta para no digitar las secciones 2.2 a 2.12; en el sistema real el cliente las llena con autoguardado cada 30 segundos.",
-   "7": "Al pulsar Enviar el sistema todav\u00eda no env\u00eda: abre la declaraci\u00f3n de veracidad porque el requerimiento exige que quien env\u00eda responda por la informaci\u00f3n (Ley 527).",
-   "8": "El F1 pasa a Enviado y la firma recibe el aviso porque la declaraci\u00f3n marcada registra qui\u00e9n declar\u00f3 y cu\u00e1ndo; el correo solo lleva aviso y enlace, sin cifras (RN-PT-96)."
+   "5": "El certificado recibe RI-01, versi\u00f3n 1 y huella SHA-256 porque RN-PT-42 exige que todo insumo quede identificado y versionado, nunca sobrescrito; antes el sistema revisa el tipo, el tama\u00f1o y que el contenido no sea un programa (RN-PT-43). Mientras Mario no env\u00ede, ese archivo es parte de su borrador y la firma no lo ve.",
+   "6": "Al pulsar Enviar el sistema todav\u00eda no env\u00eda: abre la declaraci\u00f3n de veracidad porque el requerimiento exige que quien env\u00eda responda por la informaci\u00f3n (Ley 527).",
+   "7": "El F1 pasa a Enviado y la firma recibe el aviso porque la declaraci\u00f3n marcada registra qui\u00e9n declar\u00f3 y cu\u00e1ndo; el correo solo lleva aviso y enlace, sin cifras (RN-PT-96)."
   },
   "q": "Que Mario, administrador del cliente, entregue a la firma el an\u00e1lisis funcional (F1) completo, con su certificado de existencia, sin errores de identificaci\u00f3n y con declaraci\u00f3n de veracidad.",
-  "r": "RN-PT-30 (DV v\u00e1lido con el m\u00f3dulo 11 de la DIAN), RN-PT-42 (RI-nn y SHA-256 para cada archivo), RN-PT-43 (antimalware) y la declaraci\u00f3n de veracidad del requerimiento (RF-FRM, Ley 527 de 1999).",
+  "r": "RN-PT-30 (DV v\u00e1lido con el m\u00f3dulo 11 de la DIAN), RN-PT-42 (RI-nn y SHA-256 para cada archivo), RN-PT-43 (no se recibe un programa ni un script) y la declaraci\u00f3n de veracidad del requerimiento (RF-FRM, Ley 527 de 1999).",
   "s": "El portal valida cada campo al escribirlo (el DV con el algoritmo de la DIAN), registra cada archivo como insumo con c\u00f3digo RI-nn y huella, y solo pasa el F1 a Enviado cuando el cliente marca la declaraci\u00f3n de veracidad; entonces avisa a la firma."
  },
  "C02": {
@@ -276,22 +276,23 @@ window.PORQUE = {
  "C07": {
   "p": {
    "1": "Formularios de EMPRESA DEMO es donde el gerente revisa lo enviado porque la validaci\u00f3n de insumos corresponde a T-GER.",
-   "10": "Enviar abre la declaraci\u00f3n de veracidad porque cada env\u00edo es una versi\u00f3n nueva que el cliente firma.",
-   "11": "La MAT vuelve a Enviada y la firma recibe el aviso porque el ciclo de revisi\u00f3n empieza de nuevo con la respuesta incluida.",
-   "12": "Entra Andr\u00e9s porque cerrar la observaci\u00f3n y aceptar son decisiones de la firma.",
-   "13": "La pesta\u00f1a Formularios muestra la MAT reenviada porque el estado Enviada la devuelve a la lista de pendientes del gerente.",
-   "14": "La MAT reenviada se abre con la observaci\u00f3n Respondida visible porque el gerente debe leer la respuesta antes de cerrar o insistir.",
-   "15": "Se bloquea la aceptaci\u00f3n con \"1 observaci\u00f3n sin cerrar\" porque aceptar con hilos abiertos dejar\u00eda dudas sin resolver que luego llegar\u00edan al informe.",
-   "16": "La observaci\u00f3n pasa a Cerrada porque el gerente da por satisfecha la respuesta; solo la firma cierra, y queda registrado qui\u00e9n y cu\u00e1ndo.",
-   "17": "La MAT queda Aceptada porque ya no hay observaciones abiertas ni campos vac\u00edos; desde ahora cuenta para la compuerta C-ARR.",
+   "10": "La observaci\u00f3n pasa a Respondida y el sistema pide reenviar porque la respuesta sola no cambia el estado del formulario: la firma necesita una nueva versi\u00f3n enviada.",
+   "11": "Enviar abre la declaraci\u00f3n de veracidad porque cada env\u00edo es una versi\u00f3n nueva que el cliente firma.",
+   "12": "La MAT vuelve a Enviada y la firma recibe el aviso porque el ciclo de revisi\u00f3n empieza de nuevo con la respuesta incluida.",
+   "13": "Entra Andr\u00e9s porque cerrar la observaci\u00f3n y aceptar son decisiones de la firma.",
+   "14": "La pesta\u00f1a Formularios muestra la MAT reenviada porque el estado Enviada la devuelve a la lista de pendientes del gerente.",
+   "15": "La MAT reenviada se abre con la observaci\u00f3n Respondida visible porque el gerente debe leer la respuesta antes de cerrar o insistir.",
+   "16": "Se bloquea la aceptaci\u00f3n con \"1 observaci\u00f3n sin cerrar\" porque aceptar con hilos abiertos dejar\u00eda dudas sin resolver que luego llegar\u00edan al informe.",
+   "17": "La observaci\u00f3n pasa a Cerrada porque el gerente da por satisfecha la respuesta; solo la firma cierra, y queda registrado qui\u00e9n y cu\u00e1ndo.",
+   "18": "La MAT queda Aceptada porque ya no hay observaciones abiertas ni campos vac\u00edos; desde ahora cuenta para la compuerta C-ARR.",
    "2": "La MAT se abre en revisi\u00f3n porque est\u00e1 Enviada y el gerente puede observar campos concretos antes de decidir si la acepta o la devuelve.",
    "3": "Observar en el campo Contratos abre un hilo propio porque la observaci\u00f3n por campo es m\u00e1s precisa que una devoluci\u00f3n general: el cliente sabe exactamente qu\u00e9 corregir.",
    "4": "La observaci\u00f3n queda Abierta en el campo porque as\u00ed empieza su ciclo; seguir\u00e1 visible hasta que la firma la cierre.",
-   "5": "Al devolver, la observaci\u00f3n viaja con el formulario porque est\u00e1 atada a la instancia; el correo simulado avisa sin cifras ni adjuntos (RN-PT-96).",
-   "6": "Entra Mario porque responder corresponde al cliente; la observaci\u00f3n solo la cierra la firma, pero solo el cliente la responde.",
-   "7": "La MAT devuelta muestra el campo observado resaltado porque el cliente debe ir directo a lo que la firma pidi\u00f3.",
-   "8": "Responder abre el hilo de la observaci\u00f3n porque la respuesta debe quedar junto a la pregunta, no en un correo aparte.",
-   "9": "La observaci\u00f3n pasa a Respondida y el sistema pide reenviar porque la respuesta sola no cambia el estado del formulario: la firma necesita una nueva versi\u00f3n enviada."
+   "5": "Devolver abre una ventana que dice qu\u00e9 va a pasar: como hay una observaci\u00f3n por campo, el cliente solo podr\u00e1 cambiar ese campo. La nota adicional es opcional porque la observaci\u00f3n ya dice qu\u00e9 corregir.",
+   "6": "Al confirmar, la observaci\u00f3n viaja con el formulario porque est\u00e1 atada a la instancia; el aviso al cliente no lleva cifras ni adjuntos (RN-PT-96).",
+   "7": "Entra Mario porque responder corresponde al cliente; la observaci\u00f3n solo la cierra la firma, pero solo el cliente la responde.",
+   "8": "La MAT devuelta muestra el campo observado resaltado porque el cliente debe ir directo a lo que la firma pidi\u00f3.",
+   "9": "Responder abre el hilo de la observaci\u00f3n porque la respuesta debe quedar junto a la pregunta, no en un correo aparte."
   },
   "q": "Que la firma pida una correcci\u00f3n puntual en un campo de la MAT y que la matriz solo quede aceptada cuando esa observaci\u00f3n est\u00e9 resuelta y cerrada.",
   "r": "RF-VAL-01 del requerimiento: observaciones a nivel de campo con hilo y estados Abierta, Respondida y Cerrada; regla de la maqueta: no se acepta un formulario con observaciones sin cerrar.",
@@ -311,46 +312,52 @@ window.PORQUE = {
  "C09": {
   "p": {
    "1": "La MAT abre la secci\u00f3n de soportes porque los EEFF, los anexos y los contratos son insumos de la matriz (hoja 10 y validaci\u00f3n V2).",
-   "2": "El PDF de 60 MB se carga por partes y recibe RI-01 porque el requerimiento admite archivos grandes con carga multiparte; la huella SHA-256 garantiza que es el archivo firmado.",
+   "10": "Al confirmar, los archivos del borrador pasan al expediente que ve la firma junto con el formulario: es una sola entrega.",
+   "11": "Entra Andr\u00e9s porque el detalle del hallazgo es informaci\u00f3n de la firma: ella s\u00ed debe saber de qu\u00e9 otro cliente es la hoja para tratar el residuo.",
+   "12": "En el expediente la firma ve la alerta completa con el nombre, junto al RI-nn del archivo, porque cualquier hallazgo posterior debe citar esa evidencia (RN-PT-91).",
+   "2": "El PDF de 60 MB se recibe y queda como RI-01 porque cabe en el tope por archivo (250 MB); la huella SHA-256 garantiza que es el archivo firmado.",
    "3": "El Excel recibe RI-02 y el chequeo RN-PT-44 encuentra una hoja con el nombre de otra empresa y v\u00ednculos externos; es alerta y no bloqueo porque el cliente puede explicar o reemplazar el archivo.",
-   "4": "El aviso al cliente no nombra a nadie porque decirle de qui\u00e9n es la hoja le revelar\u00eda que esa empresa tambi\u00e9n es cliente de la firma: justo lo que la reserva profesional protege.",
-   "5": "Entra Andr\u00e9s porque el detalle del hallazgo es informaci\u00f3n de la firma: ella s\u00ed debe saber de qu\u00e9 otro cliente es la hoja para tratar el residuo.",
-   "6": "En el expediente la firma ve la alerta completa con el nombre, junto al RI-nn del archivo, porque cualquier hallazgo posterior debe citar esa evidencia (RN-PT-91)."
+   "4": "Al cliente solo le llega el aviso t\u00e9cnico de los v\u00ednculos a otros archivos porque decirle que una hoja parece de otra empresa, aun sin nombrarla, le dejar\u00eda deducir que esa empresa tambi\u00e9n es cliente de la firma: justo lo que la reserva profesional protege.",
+   "5": "Entra Andr\u00e9s antes del env\u00edo para comprobar la promesa del portal: lo que Mario carg\u00f3 todav\u00eda es parte de su borrador.",
+   "6": "El expediente de la firma a\u00fan no trae los dos archivos porque pertenecen a un formulario que el cliente no ha enviado: la firma no ve borradores, tampoco sus adjuntos.",
+   "7": "Vuelve Mario porque solo el cliente env\u00eda su formulario; nadie de la firma lo hace en su nombre.",
+   "8": "La MAT se abre con los dos archivos ya cargados porque el borrador se guarda solo, con sus adjuntos.",
+   "9": "Enviar abre la declaraci\u00f3n de veracidad porque quien env\u00eda responde por la informaci\u00f3n, incluidos los archivos."
   },
   "q": "Que el cliente cargue los estados financieros firmados y sus anexos, y que el sistema detecte de una vez si el Excel trae rastros de otra empresa.",
-  "r": "RN-PT-42 (RI-nn, SHA-256, versionado), RN-PT-43 (antimalware), RN-PT-44 (Excel con macros, v\u00ednculos externos, hojas ocultas, #REF! o nombres de otro cliente) y archivos hasta 5 GB por partes (RF-ANX).",
-  "s": "El sistema sube el archivo grande por partes, lo pasa por antimalware y le asigna RI-nn y huella; al Excel le corre el chequeo RN-PT-44 con el diccionario de residuos. Al cliente le avisa, sin nombres, que el libro trae contenido que no parece suyo; el detalle con el nombre queda en el expediente que ve la firma."
+  "r": "RN-PT-42 (RI-nn, SHA-256, versionado), RN-PT-43 (tipos de archivo admitidos y tope de tama\u00f1o), RN-PT-44 (Excel con macros, v\u00ednculos externos, hojas ocultas, #REF! o nombres de otro cliente) y la promesa del portal: la firma solo ve lo que el cliente env\u00eda.",
+  "s": "El sistema recibe cada archivo, le asigna RI-nn, versi\u00f3n y huella; al Excel le corre el chequeo RN-PT-44 con el diccionario de residuos. Al cliente le muestra solo los avisos t\u00e9cnicos (macros, v\u00ednculos a otros archivos, hojas ocultas); que el libro trae una hoja de otra empresa, con su nombre, queda en el expediente que ve la firma, y la firma solo lo ve cuando el cliente env\u00eda el formulario."
  },
  "C10": {
   "p": {
    "1": "La ficha de EMPRESA DEMO muestra C-ARR pendiente porque todos los formularios est\u00e1n Aceptados salvo el F2, que figura Enviado.",
-   "10": "El F2 devuelto se abre editable para que califique probabilidad e impacto de cada riesgo que aplica.",
-   "11": "El relleno de ejemplo califica los 40 riesgos; el sistema calcula solo el inherente (probabilidad por impacto) y el residual (inherente por el factor de control).",
+   "10": "El F2 devuelto se abre editable y muestra el riesgo que qued\u00f3 sin responder.",
+   "11": "Con \"No\" el riesgo queda respondido sin pedir probabilidad ni impacto: as\u00ed el cliente dice que no le aplica, y la matriz queda completa (40 de 40).",
    "12": "Enviar abre la declaraci\u00f3n de veracidad porque es una versi\u00f3n nueva del formulario.",
    "13": "El F2 queda Enviado y la firma recibe el aviso porque el cliente declar\u00f3 la veracidad de las calificaciones.",
    "14": "Entra Andr\u00e9s otra vez porque la revisi\u00f3n del F2 reenviado, como la de cualquier formulario del cliente, es tarea del gerente del encargo.",
    "15": "Formularios muestra el F2 Enviado otra vez en la lista de pendientes del gerente.",
-   "16": "El F2 abre con las calificaciones y el resumen (familia de mayor residual) porque ahora s\u00ed tiene contenido para revisar.",
-   "17": "El F2 queda Aceptado porque ya no est\u00e1 vac\u00edo ni tiene observaciones; con \u00e9l, todos los formularios que aplican est\u00e1n aceptados.",
+   "16": "El F2 abre con los 40 riesgos respondidos y el resumen (familia de mayor residual) porque ahora s\u00ed est\u00e1 completo para revisar.",
+   "17": "El F2 queda Aceptado porque ya no le falta nada ni tiene observaciones; con \u00e9l, todos los formularios que aplican est\u00e1n aceptados.",
    "18": "Entra Sof\u00eda porque la compuerta C-ARR solo la aprueba un socio: el gerente acept\u00f3 los formularios, pero el arranque es decisi\u00f3n de T-SOC.",
-   "19": "La ficha muestra C-ARR lista porque la lista de chequeo de la compuerta ya no tiene formularios vac\u00edos.",
-   "2": "La compuerta se bloquea citando el F2 porque RN-PT-40 impide arrancar con un formulario fuente vac\u00edo: la IA redactar\u00eda los riesgos (nodo 2.5) sin datos.",
+   "19": "La ficha muestra C-ARR lista porque la lista de chequeo de la compuerta ya no tiene formularios sin aceptar.",
+   "2": "La compuerta se bloquea citando el F2 porque RN-PT-40 impide arrancar con un formulario fuente sin aceptar: la IA redactar\u00eda los riesgos (nodo 2.5) con datos incompletos.",
    "20": "C-ARR aprobada pasa el encargo a An\u00e1lisis porque se cumpli\u00f3 la condici\u00f3n de la compuerta; la aprobaci\u00f3n queda en la bit\u00e1cora con qui\u00e9n y cu\u00e1ndo.",
    "3": "Entra Andr\u00e9s porque corregir el estado del F2 es tarea del gerente, no de la socia.",
-   "4": "La pesta\u00f1a Formularios muestra el F2 Enviado porque el sistema lo recibi\u00f3 aunque llegara sin calificaciones.",
-   "5": "El F2 abre con la matriz de 40 riesgos vac\u00eda porque el cliente envi\u00f3 solo el encabezado.",
-   "6": "Se bloquea la aceptaci\u00f3n citando RN-PT-40 porque un formulario vac\u00edo aceptado har\u00eda pasar la compuerta con un hueco en el informe.",
+   "4": "La pesta\u00f1a Formularios muestra el F2 Enviado porque el sistema lo recibi\u00f3 aunque le faltara un riesgo por responder.",
+   "5": "El F2 abre con 39 riesgos respondidos y uno sin marcar: el resumen dice cu\u00e1ntos faltan por responder.",
+   "6": "Se bloquea la aceptaci\u00f3n citando RN-PT-40 y diciendo qu\u00e9 falta, porque un formulario incompleto aceptado har\u00eda pasar la compuerta con un hueco en el informe.",
    "7": "Devolver es el \u00fanico camino porque el gerente no puede llenar el F2 por el cliente: los datos los declara quien los conoce.",
-   "8": "El F2 pasa a Devuelto con el motivo y sale el correo simulado porque el cliente debe saber que tiene que calificar los riesgos.",
+   "8": "El F2 pasa a Devuelto con el motivo y el cliente recibe el aviso porque debe saber que le falta un riesgo por responder.",
    "9": "Entra Mario porque el F2 es un formulario del cliente y solo \u00e9l lo diligencia."
   },
-  "q": "Que la socia no apruebe el arranque del an\u00e1lisis mientras un formulario obligatorio est\u00e9 vac\u00edo, y que el flujo lleve al cliente a completarlo.",
-  "r": "RN-PT-40: un formulario obligatorio enviado vac\u00edo no puede quedar Aceptado y bloquea C-ARR; criterio de aceptaci\u00f3n 3 del requerimiento (un formulario con solo encabezado bloquea la compuerta).",
-  "s": "El sistema revisa la compuerta antes de aprobarla y nombra el formulario que la bloquea; tampoco deja al gerente aceptar un F2 sin calificaciones. Devuelto y calificado por el cliente, el gerente lo acepta y la compuerta queda lista para la socia."
+  "q": "Que la socia no apruebe el arranque del an\u00e1lisis mientras un formulario obligatorio est\u00e9 incompleto, y que el flujo lleve al cliente a completarlo.",
+  "r": "RN-PT-40: un formulario obligatorio al que le faltan datos no puede quedar Aceptado y bloquea C-ARR; criterio de aceptaci\u00f3n 3 del requerimiento. En el F2 cada uno de los 40 riesgos se responde con S\u00ed o No.",
+  "s": "El sistema revisa la compuerta antes de aprobarla y nombra el formulario que la bloquea; tampoco deja al gerente aceptar un F2 con un riesgo sin responder. Devuelto y completado por el cliente, el gerente lo acepta y la compuerta queda lista para la socia."
  },
  "CB01": {
   "p": {
-   "1": "La pesta\u00f1a Maestro y CbC abre con \"integrante que notifica\" porque por defecto toda entidad de grupo multinacional notifica (RN-PT-15); presentar es la excepci\u00f3n.",
+   "1": "La pesta\u00f1a Maestro y pa\u00eds por pa\u00eds abre con \"integrante que notifica\" porque por defecto toda entidad de grupo multinacional notifica (RN-PT-15); presentar es la excepci\u00f3n.",
    "2": "Al elegir sustituta designada sigue en Notifica porque el rol no basta: los ingresos consolidados del grupo todav\u00eda no llegan a 81.000.000 UVT.",
    "3": "Con 5 billones de ingresos consolidados pasa a Presenta porque ya supera el umbral y, como sustituta (num. 2), debe presentar el informe en Colombia.",
    "4": "Vence el 10.o d\u00eda h\u00e1bil de diciembre y la sanci\u00f3n es la del art. 651 porque el pa\u00eds por pa\u00eds tiene plazo propio (RN-PT-21) y no est\u00e1 cubierto por el 260-11."
@@ -361,28 +368,31 @@ window.PORQUE = {
  },
  "CB02": {
   "p": {
-   "1": "La tabla est\u00e1 vac\u00eda porque EMPRESA DEMO acaba de pasar a Presenta; el contenido del pa\u00eds por pa\u00eds se arma por jurisdicci\u00f3n desde cero.",
-   "2": "Se bloquea el XML por tabla sin jurisdicciones porque un informe pa\u00eds por pa\u00eds sin datos no tiene sentido enviarlo; es error A, bloqueante.",
-   "4": "Con Colombia sola quedan tres errores A: falta su lista de entidades, un grupo multinacional no cabe en un solo pa\u00eds y falta la jurisdicci\u00f3n de la matriz \u00faltima (Panam\u00e1). Quien presenta como sustituta informa por todo el grupo, empezando por la matriz que la design\u00f3.",
-   "6": "Los ingresos de Colombia son solo una parte de los consolidados: por eso la tabla todav\u00eda no cuadra.",
-   "8": "Con Panam\u00e1 queda cubierto el pa\u00eds de la matriz; falta su lista de entidades, porque cada jurisdicci\u00f3n debe listar las suyas con su actividad principal.",
-   "10": "La suma de los dos pa\u00edses cuadra con los consolidados del grupo porque el sistema la compara con tolerancia del 1 %; si no cuadrara saldr\u00eda la alerta B.",
-   "11": "El XML ilustrativo se genera porque ya no hay errores A; es ilustrativo porque la estructura oficial del XML queda por verificar contra la DIAN."
+   "1": "Las tablas est\u00e1n vac\u00edas porque EMPRESA DEMO acaba de pasar a Presenta; el pa\u00eds por pa\u00eds se arma por jurisdicci\u00f3n desde cero y el bloque dice qu\u00e9 falta.",
+   "2": "La jurisdicci\u00f3n se elige de la lista de pa\u00edses, no se escribe a mano, para que el mismo pa\u00eds no quede dos veces con nombres distintos.",
+   "3": "Los ingresos y los activos no pueden ser negativos: un signo menos ah\u00ed es un error de digitaci\u00f3n, y el sistema no lo guarda.",
+   "5": "Cero es un dato v\u00e1lido: dice que no hubo ingresos con vinculados. Vac\u00edo, en cambio, es un dato que falta y deja las tablas Incompletas.",
+   "6": "Una p\u00e9rdida se escribe con signo menos: utilidades e impuestos s\u00ed pueden ser negativos.",
+   "12": "Con las nueve cifras ya solo falta la segunda tabla: qu\u00e9 entidades tiene el grupo en esa jurisdicci\u00f3n y a qu\u00e9 se dedican.",
+   "16": "Sin actividad principal la entidad no se guarda: la tabla 2 del informe pide decir qu\u00e9 hace cada entidad.",
+   "18": "Quedan Completas porque cada jurisdicci\u00f3n tiene sus nueve cifras y al menos una entidad con actividad.",
+   "19": "El Excel es siempre un borrador de trabajo para revisar las dos tablas; no es el archivo que se presenta.",
+   "20": "El XML es ilustrativo y su estructura est\u00e1 por verificar: por eso solo aparece si los par\u00e1metros del a\u00f1o lo piden."
   },
-  "q": "Que el documentador arme la tabla del informe pa\u00eds por pa\u00eds con datos completos y coherentes antes de generar el archivo que se enviar\u00eda a la DIAN.",
-  "r": "Contenido del CbC seg\u00fan OCDE Acci\u00f3n 13 y DUR 1.2.2.2.3.x (nota 04): tabla por jurisdicci\u00f3n y lista de entidades. Reglas de la maqueta, por confirmar con la firma: errores A (tabla vac\u00eda, falta Colombia, falta el pa\u00eds de la matriz, un solo pa\u00eds, jurisdicci\u00f3n sin entidades) bloquean el XML; alerta B si no cuadran los ingresos.",
-  "s": "El sistema valida la tabla por jurisdicci\u00f3n: sin filas, sin Colombia, sin el pa\u00eds de la matriz, con un solo pa\u00eds o con una jurisdicci\u00f3n sin entidades marca error A y no genera el XML; compara la suma de ingresos con los consolidados del grupo y, sin errores A, produce el XML ilustrativo."
+  "q": "Que el documentador arme las dos tablas del informe pa\u00eds por pa\u00eds con datos completos antes de emitir.",
+  "r": "Contenido del pa\u00eds por pa\u00eds seg\u00fan OCDE Acci\u00f3n 13 y DUR 1.2.2.2.3.x (nota 04): tabla 1 con nueve cifras por jurisdicci\u00f3n y tabla 2 con las entidades y sus actividades principales. Una cifra vac\u00eda es un dato que falta; cero es un dato v\u00e1lido.",
+  "s": "El sistema cuenta, por jurisdicci\u00f3n, las cifras vac\u00edas y las entidades sin actividad, y muestra Incompleto con la lista de lo que falta. Rechaza un ingreso, un n\u00famero de empleados o unos activos negativos, acepta p\u00e9rdidas con signo menos y, con todo lleno, marca Completo y ofrece el Excel en borrador."
  },
  "CB03": {
   "p": {
-   "1": "Maestro y CbC aparece en FARMA DEMOSTRATIVA porque el encargo pertenece a un grupo con IM y CbC en el alcance; sin grupo la pesta\u00f1a no existir\u00eda.",
+   "1": "Maestro y pa\u00eds por pa\u00eds est\u00e1 en FARMA DEMOSTRATIVA porque el encargo pertenece a un grupo con IM y CbC en el alcance; sin grupo la pesta\u00f1a no existir\u00eda.",
    "2": "Los cinco bloques est\u00e1n Aprobados porque cada uno tuvo su insumo completo y lo aprob\u00f3 el documentador o el gerente; la IA solo redact\u00f3 borradores.",
-   "3": "Las tres jurisdicciones no tienen errores A ni alerta B porque todas listan entidades, incluyen Colombia y sus ingresos cuadran con los consolidados; por eso hay XML.",
+   "3": "Las tablas dicen Completo porque las cuatro jurisdicciones tienen sus nueve cifras y cada una lista sus entidades con la actividad principal.",
    "4": "La notificaci\u00f3n est\u00e1 completa porque, como matriz que presenta, debe informarlo en las casillas 37 a 44 del F120 con entidad, pa\u00eds, NIT y cierre del per\u00edodo."
   },
   "q": "Que la socia confirme que un encargo de matriz colombiana tiene completos el informe maestro y el pa\u00eds por pa\u00eds antes de dar por cumplidas esas obligaciones.",
   "r": "RN-PT-14 (informe maestro si hay IL y grupo multinacional), DUR 1.2.2.2.2.x con los bloques IM-1 a IM-5, DUR 1.2.2.2.3.3 num. 1 (la matriz residente presenta el CbC) y notificaci\u00f3n de la Res. 227 art. 1.6.4.5.",
-  "s": "El sistema muestra en una sola pesta\u00f1a el estado de cada bloque del informe maestro, la tabla por jurisdicci\u00f3n con sus validaciones y el XML, y la notificaci\u00f3n de las casillas 37 a 44; la semilla de FARMA DEMOSTRATIVA trae todo aprobado."
+  "s": "El sistema muestra en una sola pesta\u00f1a el estado de cada bloque del informe maestro, las dos tablas del pa\u00eds por pa\u00eds con lo que les falta, y la notificaci\u00f3n de las casillas 37 a 44; la semilla de FARMA DEMOSTRATIVA trae todo completo."
  },
  "CB04": {
   "p": {
@@ -396,66 +406,64 @@ window.PORQUE = {
  },
  "CB05": {
   "p": {
-   "1": "La pesta\u00f1a indica \"notifica por correo, no en el F120\" porque AGRO no presenta declaraci\u00f3n informativa y por eso no tiene casillas donde notificar.",
-   "2": "El correo no se prepara sin los cuatro datos porque un aviso incompleto a la DIAN no cumple la obligaci\u00f3n; el sistema lista exactamente qu\u00e9 falta.",
-   "3": "Los datos se escriben a mano porque AGRO no figuraba como grupo y por eso no se le pidi\u00f3 el F6: no hay formulario aceptado de d\u00f3nde traerlos. El sistema no inventa la entidad.",
-   "6": "Con entidad, pa\u00eds, TIN y cierre la notificaci\u00f3n queda completa.",
-   "7": "El borrador queda listo pero no se env\u00eda porque la maqueta no manda correos; en el sistema real el env\u00edo quedar\u00eda en la bit\u00e1cora con fecha y destinatario."
+   "1": "La pesta\u00f1a indica que notifica por correo y no en el Formulario 120 porque AGRO no presenta declaraci\u00f3n informativa y por eso no tiene casillas donde notificar. El sistema lista qu\u00e9 datos faltan.",
+   "2": "Los datos se escriben a mano porque AGRO no figuraba como grupo y por eso no se le pidi\u00f3 el F6: no hay formulario aceptado de d\u00f3nde traerlos. El sistema no inventa la entidad.",
+   "5": "Con entidad, pa\u00eds, identificaci\u00f3n fiscal y cierre la notificaci\u00f3n queda completa. El correo lo env\u00eda quien corresponda por fuera del sistema."
   },
-  "q": "Que una entidad de grupo que no declara DI cumpla igual con notificar qui\u00e9n presenta el pa\u00eds por pa\u00eds, por el canal que la DIAN fij\u00f3 para ese caso.",
-  "r": "Res. 227 art. 1.6.4.5 par. 2, modificado por la Res. 5744 de 2024: sin declaraci\u00f3n informativa la notificaci\u00f3n va por correo a preciostransferencia@dian.gov.co; RN-PT-15.",
-  "s": "El sistema detecta que AGRO no est\u00e1 obligada a la DI y cambia el canal de la notificaci\u00f3n a correo; no prepara el borrador sin entidad, pa\u00eds, NIT o TIN y fecha de cierre; con los cuatro datos arma el borrador."
+  "q": "Que una entidad de grupo que no declara DI deje listos los datos para notificar qui\u00e9n presenta el pa\u00eds por pa\u00eds, por el canal que la DIAN fij\u00f3 para ese caso.",
+  "r": "Res. 227 art. 1.6.4.5 par. 2, modificado por la Res. 5744 de 2024: sin declaraci\u00f3n informativa la notificaci\u00f3n va por correo a la DIAN; RN-PT-15.",
+  "s": "El sistema detecta que AGRO no est\u00e1 obligada a la DI y dice que la notificaci\u00f3n va por correo; marca qu\u00e9 falta hasta tener entidad, pa\u00eds, identificaci\u00f3n fiscal y fecha de cierre. No prepara ni env\u00eda el correo."
  },
  "CE01": {
   "p": {
-   "11": "Ahora s\u00ed se redacta porque la decisi\u00f3n humana que faltaba ya est\u00e1 tomada y registrada.",
    "2": "No se redacta porque escribir el informe maestro sin saber si el grupo entreg\u00f3 lo necesario produce un borrador que habr\u00e1 que rehacer.",
-   "3": "El documentador no la aprueba porque es quien va a usar los insumos: la suficiencia la juzga la socia, que responde por la emisi\u00f3n.",
-   "6": "Pide la raz\u00f3n porque hay insumos pendientes: la socia puede decidir seguir, pero su criterio queda escrito para quien revise despu\u00e9s.",
-   "8": "C-AM queda Aprobada con nombre, fecha y nota en la bit\u00e1cora."
+   "3": "El documentador no la aprueba porque es quien va a usar los insumos: la suficiencia la juzga la socia, que responde por la emisi\u00f3n. Por eso no tiene el bot\u00f3n, y la petici\u00f3n forzada se niega.",
+   "6": "C-AM queda Aprobada con nombre y fecha, y anota la matriz \u00faltima y la directa con las que se aprob\u00f3.",
+   "9": "Ahora s\u00ed se redacta porque la decisi\u00f3n humana que faltaba ya est\u00e1 tomada y registrada."
   },
   "q": "Que el informe maestro no empiece a redactarse hasta que la socia decida que los insumos del grupo alcanzan.",
-  "r": "Compuerta C-AM (nota 09): la aprueba el socio, \"insumos del grupo suficientes para el archivo maestro\", solo si el alcance incluye informe maestro; RN-PT-33 la bloquea si falta la matriz \u00faltima o directa con soporte.",
-  "s": "El sistema muestra la lista de insumos del grupo con su estado, impide redactar cualquier bloque del informe maestro sin C-AM aprobada, solo deja decidir a la socia del encargo y, si aprueba con insumos pendientes, le exige escribir por qu\u00e9 alcanzan."
+  "r": "Compuerta C-AM (nota 09): la aprueba el socio del encargo, solo si el alcance incluye informe maestro; RN-PT-33 la bloquea si falta la matriz \u00faltima o directa con soporte, o si el F6 del grupo est\u00e1 sin aceptar.",
+  "s": "El sistema muestra la propiedad del grupo y lo que falta para aprobar, impide redactar cualquier bloque del informe maestro sin C-AM aprobada, solo le ofrece la decisi\u00f3n a la socia del encargo y avisa al documentador y al gerente cuando ya se puede redactar."
  },
  "CE02": {
   "p": {
-   "2": "Sin motivo no se rechaza porque el gerente necesita saber exactamente qu\u00e9 pedirle al cliente.",
-   "4": "El rechazo avisa al gerente porque es quien habla con el cliente y pide los insumos que faltan.",
-   "7": "El IM-1 sigue sin redactarse porque una compuerta rechazada vale lo mismo que una pendiente: no hay decisi\u00f3n favorable."
+   "2": "Devolver abre una ventana que pide el motivo: la socia no aprueba ni deja la compuerta en silencio.",
+   "3": "Sin motivo no se devuelve porque el gerente y el documentador necesitan saber exactamente qu\u00e9 pedirle al cliente.",
+   "4": "La devoluci\u00f3n avisa al gerente y al documentador: uno habla con el cliente y el otro usa los insumos que faltan.",
+   "7": "El IM-1 sigue sin redactarse porque una compuerta devuelta queda Pendiente: no hay decisi\u00f3n favorable."
   },
-  "q": "Que la socia pueda decir \"no alcanza\" y que eso detenga el informe maestro y le llegue al gerente.",
-  "r": "Compuerta C-AM (nota 09): estados Pendiente, Aprobada o Rechazada; una compuerta rechazada devuelve el trabajo al paso anterior, aqu\u00ed pedir m\u00e1s insumos del grupo al cliente.",
-  "s": "El sistema exige el motivo del rechazo, lo deja en la bit\u00e1cora con aviso al gerente, muestra la compuerta en rojo con el motivo y mantiene bloqueada la redacci\u00f3n del informe maestro y la emisi\u00f3n."
+  "q": "Que la socia pueda decir \u00abno alcanza\u00bb y que eso detenga el informe maestro y le llegue al equipo.",
+  "r": "Compuerta C-AM (nota 09): Aprobada o Pendiente; devolverla regresa el trabajo al paso anterior, aqu\u00ed pedir m\u00e1s insumos del grupo al cliente. Cada decisi\u00f3n queda en el historial de la compuerta.",
+  "s": "El sistema exige el motivo de la devoluci\u00f3n, lo deja en el historial de la compuerta y en la bit\u00e1cora con aviso al gerente y al documentador, y mantiene bloqueada la redacci\u00f3n del informe maestro y la emisi\u00f3n."
  },
  "CE03": {
   "p": {
-   "11": "La consulta corre y la bit\u00e1cora dice bajo qu\u00e9 autorizaci\u00f3n se hizo: cada comparable nuevo trae su fuente y su fecha.",
-   "2": "Se bloquea porque sin autorizaci\u00f3n la IA trabaja solo con lo que el cliente entreg\u00f3: consultar afuera tiene costo, riesgo de confidencialidad y cambia la muestra.",
+   "11": "La b\u00fasqueda se carga y la bit\u00e1cora dice bajo qu\u00e9 autorizaci\u00f3n se hizo: cada comparable nuevo trae su fuente y su fecha.",
+   "2": "No carga porque los par\u00e1metros del a\u00f1o exigen la autorizaci\u00f3n antes de traer comparables de una fuente externa: consultar afuera tiene costo, riesgo de confidencialidad y cambia la muestra. Los comparables escritos a mano no la necesitan.",
    "4": "La solicitud lleva fuente y motivo porque quien decide necesita saber qu\u00e9 se va a consultar y para qu\u00e9.",
-   "5": "No puede autorizarse a s\u00ed mismo porque el control existe para que decida alguien distinto del que necesita la consulta.",
+   "5": "Quien pide no decide: los botones Aprobar y Rechazar solo los ven el socio y el gerente, porque el control existe para que decida alguien distinto del que necesita la consulta.",
    "8": "Autoriza el gerente porque la nota 09 da esa decisi\u00f3n al socio o al gerente; queda su nombre en la compuerta."
   },
   "q": "Que la IA no consulte fuentes de fuera del expediente sin que un responsable lo autorice y quede constancia.",
-  "r": "Compuerta C-EXT (nota 09): la aprueban el socio o el gerente; \"autoriza que la IA consulte fuentes externas\"; quien pide no decide (segregaci\u00f3n de funciones).",
+  "r": "Compuerta C-EXT (nota 09): la piden el documentador o calidad y la deciden el socio o el gerente; quien pide no decide (segregaci\u00f3n de funciones). La exige la opci\u00f3n del a\u00f1o \u00abconsulta antes de cargar\u00bb.",
   "s": "El sistema bloquea la consulta a la base externa mientras no haya autorizaci\u00f3n, recibe la solicitud con su fuente y su motivo, no deja que quien la pide se autorice, y al autorizar el gerente registra qui\u00e9n, cu\u00e1ndo y para qu\u00e9; los comparables tra\u00eddos quedan con fuente y fecha de consulta."
  },
  "CE04": {
   "p": {
-   "10": "El rechazo pide motivo porque tambi\u00e9n es una decisi\u00f3n: deja escrito que la muestra del expediente basta.",
-   "12": "Ahora la emisi\u00f3n se aprueba porque todas las compuertas tienen decisi\u00f3n.",
    "4": "Calidad puede pedirla porque tambi\u00e9n usa la IA para contrastar cifras en su revisi\u00f3n.",
-   "7": "La emisi\u00f3n se bloquea porque hay una pregunta abierta sobre los insumos del an\u00e1lisis: no se aprueba un informe con una decisi\u00f3n pendiente."
+   "7": "El bot\u00f3n de aprobar queda apagado porque hay una pregunta abierta sobre los insumos del an\u00e1lisis: no se aprueba un informe con una decisi\u00f3n pendiente, y la lista \u00abPara emitir falta\u00bb lo dice.",
+   "10": "El rechazo pide motivo porque tambi\u00e9n es una decisi\u00f3n: deja escrito que la muestra del expediente basta.",
+   "12": "Ahora la emisi\u00f3n se aprueba porque todas las compuertas tienen decisi\u00f3n."
   },
   "q": "Que una solicitud de consulta externa sin resolver no pase inadvertida al emitir, y que rechazarla tambi\u00e9n quede registrado.",
   "r": "Compuerta C-EXT (socio o gerente) y C-EMI (socio): no se emite con una compuerta pendiente; una compuerta rechazada es una decisi\u00f3n tomada.",
-  "s": "El sistema incluye C-EXT entre lo que revisa al aprobar la emisi\u00f3n: pendiente, la bloquea diciendo qui\u00e9n la pidi\u00f3 y qu\u00e9 falta; rechazada con motivo, deja constancia de que la IA no consulta afuera y permite emitir."
+  "s": "El sistema incluye C-EXT entre lo que revisa al aprobar la emisi\u00f3n: pendiente, la bloquea diciendo qui\u00e9n la pidi\u00f3 y qu\u00e9 falta; rechazada con motivo, deja la constancia y permite emitir."
  },
  "CE05": {
   "p": {
    "2": "Al aprobar se guarda qu\u00e9 se aprob\u00f3, no solo qui\u00e9n y cu\u00e1ndo.",
    "5": "C-EMI vuelve a Pendiente porque la matriz ya no es la que la socia vio; adem\u00e1s el paquete 1125 queda desactualizado y el documento pierde su verificaci\u00f3n.",
-   "8": "Publicar se bloquea y el mensaje dice por qu\u00e9 qued\u00f3 sin efecto la aprobaci\u00f3n anterior: la socia debe volver a aprobar lo que realmente se entrega.",
+   "8": "Publicar queda apagado y el historial de la compuerta dice por qu\u00e9 qued\u00f3 sin efecto la aprobaci\u00f3n anterior: la socia debe volver a aprobar lo que realmente se entrega.",
    "9": "La bit\u00e1cora deja el motivo y el aviso porque una aprobaci\u00f3n que se cae sin rastro es peor que no tener aprobaci\u00f3n."
   },
   "q": "Que lo que se publica al cliente sea exactamente lo que la socia aprob\u00f3.",
@@ -474,58 +482,105 @@ window.PORQUE = {
  },
  "CE07": {
   "p": {
-   "10": "La p\u00e1gina dice que venci\u00f3 y cu\u00e1ndo se envi\u00f3, y manda a pedir uno nuevo al gerente: no aprueba nada.",
-   "2": "El enlace nace con vencimiento a 24 horas porque el encargo puede cambiar y lo que se aprueba debe ser lo actual.",
+   "10": "La p\u00e1gina dice que venci\u00f3, cu\u00e1nto val\u00eda y desde cu\u00e1ndo, y manda a pedir uno nuevo al gerente: no aprueba nada.",
+   "2": "El enlace nace con vencimiento a 24 horas, el valor inicial del a\u00f1o, porque el encargo puede cambiar y lo que se aprueba debe ser lo actual.",
    "5": "Pasan dos d\u00edas: en ese tiempo el encargo pudo cambiar."
   },
   "q": "Que un enlace de aprobaci\u00f3n viejo no sirva para aprobar una emisi\u00f3n.",
-  "r": "Pr\u00e1ctica de seguridad de la firma: el enlace de aprobaci\u00f3n al celular es personal, de un solo uso y vale 24 horas.",
+  "r": "Pr\u00e1ctica de seguridad de la firma: el enlace de aprobaci\u00f3n al celular es personal, de un solo uso y vale las horas que fije el a\u00f1o (24 de entrada).",
   "s": "El sistema guarda cu\u00e1ndo se envi\u00f3 el enlace y hasta cu\u00e1ndo vale; al abrirlo compara con la fecha y hora actuales, muestra que venci\u00f3, lo anula, deja el intento en la bit\u00e1cora y la emisi\u00f3n sigue sin aprobar."
  },
  "D01": {
   "p": {
-   "1": "Se abre la matriz porque es donde entran las operaciones con vinculados que alimentan el formato 1125 y la hoja de datos consolidada.",
-   "2": "El sistema avisa al importar porque valida cada fila nueva de inmediato; una tasa de 720 % casi siempre es un porcentaje escrito como fraccion por mil.",
-   "3": "La alerta RN-PT-51 aparece en la celda de la tasa porque las validaciones senalan hoja, columna y fila para corregir sin buscar en toda la matriz.",
-   "4": "Al escribir 7,2 la alerta desaparece porque la cifra entra en el rango razonable; la matriz recalcula sus validaciones en vivo."
+   "1": "Se abre la matriz porque es la fuente del formato 1125: todo lo que se declara sale de estas filas.",
+   "2": "La ventana pide el motivo porque volver a importar cambia datos ya revisados y debe quedar explicado.",
+   "3": "Sin motivo no importa: la matriz sigue con las mismas filas y el aviso dice qu\u00e9 falta.",
+   "4": "Con el motivo entra la fila nueva y las que ya estaban se conservan, porque la importaci\u00f3n nunca borra lo que no viene en el archivo; el motivo queda en la bit\u00e1cora.",
+   "5": "La alerta RN-PT-51 aparece porque 720 % supera la tasa desde la que el a\u00f1o sospecha un error de escala (7,2 escrito como 720).",
+   "6": "Corregida a 7,2 la alerta desaparece: la validaci\u00f3n se recalcula con cada cambio de la celda."
   },
-  "q": "Importar la matriz de operaciones desde Excel y atrapar una tasa de interes mal escalada antes de que llegue a la declaracion informativa.",
-  "r": "RN-PT-51: una tasa fuera de rango razonable (mayor que 100 o menor que 0,001 por ciento) indica posible error de escala x1.000; nace de un error real registrado en el requerimiento. V1 integridad (RN-PT-47).",
-  "s": "Al importar, el sistema corre V1 y la validacion de escala sobre cada fila nueva; la tasa de 720 % dispara la alerta RN-PT-51 en la celda exacta; al corregir a 7,2 la alerta desaparece porque la cifra vuelve al rango razonable."
+  "q": "Cargar la matriz desde Excel dejando dicho por qu\u00e9, sin perder las filas que ya estaban, y corregir una tasa mal escrita.",
+  "r": "RN-PT-44 (limpieza de lo importado) y RN-PT-51 (tasa con posible error de escala). La importaci\u00f3n exige motivo y no borra las filas que no vienen en el archivo.",
+  "s": "El sistema no importa sin motivo; con motivo agrega la fila nueva, conserva las dem\u00e1s, deja el motivo en la bit\u00e1cora y se\u00f1ala la tasa de 720 % como posible error de escala. Corregida, la alerta desaparece."
  },
  "D02": {
-  "q": "Generar el paquete de soporte del formato 1125 solo cuando cada vinculado del exterior est\u00e1 identificado como la DIAN lo exige.",
-  "r": "RN-PT-31 (el vinculado del exterior lleva su identificaci\u00f3n fiscal), RN-PT-50 y R1125-11: con identificaci\u00f3n va documento 42; el documento 43 con la serie 444444001 es solo para el que de verdad no la tiene.",
-  "s": "Antes de generar, el sistema corre la lista R1125. Un vinculado con operaciones que no tiene Tax ID escrito ni est\u00e1 declarado sin identificaci\u00f3n no se puede poner en el formato: R1125-11 incumple y el paquete no se genera. Con el Tax ID sale con documento 42 y el paquete se genera con sus 5 registros.",
   "p": {
-   "1": "Se abre la matriz porque el paquete 1125 se genera desde ella, con la lista de chequeo R1125 a la vista. El ajuste a la mediana ya est\u00e1 confirmado, as\u00ed que lo \u00fanico pendiente es el vinculado.",
-   "2": "Se bloquea porque R1125-11 incumple: sin Tax ID y sin declarar que no lo tiene, el sistema no sabe si el vinculado va con documento 42 o 43, y no lo adivina (RN-PT-50).",
-   "3": "Se va a Vinculados porque el Tax ID es un dato del vinculado, no de la operaci\u00f3n; se corrige una vez y sirve a todas sus filas.",
-   "4": "Al escribir el Tax ID el vinculado cumple RN-PT-31 y sale con documento 42 en el formato 1125.",
-   "5": "El paquete se genera porque ya ninguna regla incumple; trae 5 registros y los totales de las casillas 27 a 33 del F120."
-  }
+   "1": "Se abre la matriz porque all\u00ed est\u00e1n las validaciones: la del vinculado sin Tax ID aparece en rojo con su celda.",
+   "2": "La matriz no se confirma porque tiene un error: el aviso dice cu\u00e1ntos hay por corregir y el bot\u00f3n del paquete sigue apagado.",
+   "3": "Se va a Vinculados porque el dato que falta es del vinculado, no de la operaci\u00f3n.",
+   "4": "Con el Tax ID el vinculado sale en el 1125 con documento 42 y el error desaparece.",
+   "5": "De vuelta en la matriz queda una alerta, no un error: los egresos de la matriz difieren de los estados financieros m\u00e1s de lo que el a\u00f1o tolera.",
+   "6": "Con una alerta abierta la confirmaci\u00f3n pide una explicaci\u00f3n, porque quien confirma acepta la matriz tal como est\u00e1 y eso queda en la bit\u00e1cora.",
+   "7": "La matriz queda confirmada con el nombre de quien lo hizo y la explicaci\u00f3n de la alerta.",
+   "8": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo.",
+   "9": "El paquete queda en la lista con su n\u00famero, qui\u00e9n lo gener\u00f3 y el nombre del XML; la bit\u00e1cora guarda el mismo dato."
+  },
+  "q": "Comprobar que el paquete 1125 no sale con un vinculado sin identificaci\u00f3n y que la matriz solo se confirma sin errores.",
+  "r": "RN-PT-31 (datos del vinculado que exige el anexo) y R1125-11 (documento 42 o 43). La matriz se confirma antes de generar el paquete; con alertas abiertas pide una explicaci\u00f3n de al menos 10 caracteres.",
+  "s": "El sistema no confirma la matriz mientras tenga un error; corregido el Tax ID, pide explicar la alerta de cuadre que queda, registra la confirmaci\u00f3n y genera el paquete con el n\u00famero de env\u00edo que se le indica."
  },
  "D03": {
   "p": {
-   "1": "La matriz abre con el panel de validaciones porque V1 a V3 corren solas al cargar y cada hallazgo cita su regla y su celda exacta.",
-   "2": "Ir a D3 resalta la celda porque V1 encontro un monto en cero (RN-PT-47); senalar la celda evita buscar el error en toda la hoja."
+   "1": "La matriz abre con el panel de validaciones porque V1 a V3 corren solas al cargar y cada una cita su regla y su celda.",
+   "2": "V1 encontr\u00f3 un monto en cero (RN-PT-47) y nombra la celda D3: as\u00ed no hay que buscar el error en toda la hoja.",
+   "3": "V3 compara los 3 vinculados que declara el F1 con los 4 de la matriz (RN-PT-49)."
   },
-  "q": "Encontrar de inmediato la celda exacta de cada error de la matriz y las diferencias contra los formularios que envio el cliente.",
-  "r": "RN-PT-47 (V1 integridad: montos mayores que cero), RN-PT-48 (V2 contra los EEFF), RN-PT-49 (V3 matriz contra formularios, F1 seccion 2.12) y RN-PT-31 (Tax ID del vinculado).",
-  "s": "El sistema muestra cada hallazgo de validacion con su regla, hoja, columna y fila y un boton Ir; V1 senala el monto en cero en D3 y V3 compara los 3 vinculados del F1 con los 4 de la matriz."
+  "q": "Encontrar de inmediato la celda exacta de cada error de la matriz y las diferencias contra los formularios que envi\u00f3 el cliente.",
+  "r": "RN-PT-47 (V1 integridad: montos mayores que cero), RN-PT-48 (V2 contra los EEFF), RN-PT-49 (V3 matriz contra formularios, F1 secci\u00f3n 2.12) y RN-PT-31 (Tax ID del vinculado).",
+  "s": "El sistema muestra cada validaci\u00f3n con su regla y la celda; V1 se\u00f1ala el monto en cero en D3 y V3 compara los 3 vinculados del F1 con los 4 de la matriz."
  },
  "D04": {
-  "q": "Ver qu\u00e9 contiene el paquete de la declaraci\u00f3n: los totales, la tabla del formato 1125 registro por registro y el archivo XML que el cliente podr\u00e1 cargar.",
-  "r": "Formato 1125 versi\u00f3n 13 y su Anexo t\u00e9cnico T6.3 (Res. DIAN 227 de 2025): registros en el elemento item, un atributo por casilla, nombre Dmuisca. RN-PT-50 (reglas R1125) y decisi\u00f3n de la firma: el XML entra al sistema alineado al anexo.",
-  "s": "El sistema construye la tabla del 1125 desde la matriz validada: un registro por operaci\u00f3n, con el n\u00famero de cada casilla, y solo llena las casillas que aplican a ese registro. Suma las casillas 27 a 33 del F120 y arma el XML con la estructura del anexo. Dice en pantalla lo que falta para un archivo real: la tabla de pa\u00edses de la DIAN y pasarlo por el prevalidador.",
   "p": {
    "1": "Se abre la matriz de INDUSTRIAS MUESTRA porque el paquete se genera por encargo, desde su propia matriz.",
-   "2": "Se genera porque ninguna regla R1125 incumple; los totales 27 a 33 se suman de los mismos 3 registros.",
-   "3": "La tabla existe para que la firma vea campo por campo lo que va a la DIAN: antes el paquete era solo una marca de estado. El rango y el indicador salen \u00fanicamente en el registro del tipo de operaci\u00f3n analizado.",
-   "4": "Se cierra la tabla para pasar al archivo.",
-   "5": "El XML sigue el Anexo T6.3: cabecera, registros item, porcentajes sin signo y con 3 decimales, y solo los atributos que aplican. Lo presenta el cliente, no la firma.",
-   "6": "El nombre Dmuisca_01011251320260... sigue la convenci\u00f3n de la DIAN: concepto 01, formato 01125, versi\u00f3n 13, a\u00f1o y consecutivo. La descarga queda en la bit\u00e1cora."
-  }
+   "2": "Se confirma la matriz porque el paquete solo se arma sobre una matriz que la firma dio por buena; cualquier cambio posterior la deja otra vez sin confirmar.",
+   "3": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo.",
+   "4": "El paquete queda en la lista con su n\u00famero, qui\u00e9n lo gener\u00f3 y el nombre del XML; la bit\u00e1cora guarda el mismo dato.",
+   "5": "La tabla existe para que la firma vea campo por campo lo que va a la DIAN: antes el paquete era solo una marca de estado. El rango y el indicador salen \u00fanicamente en el registro del tipo de operaci\u00f3n analizado.",
+   "6": "Se cierra la tabla para pasar al archivo.",
+   "7": "El XML sigue el Anexo T6.3: cabecera, registros item, porcentajes sin signo y con 3 decimales, y solo los atributos que aplican. Lo presenta el cliente, no la firma.",
+   "8": "El nombre Dmuisca_01011251320260... sigue la convenci\u00f3n de la DIAN: concepto 01, formato 01125, versi\u00f3n 13, a\u00f1o y consecutivo. La descarga queda en la bit\u00e1cora."
+  },
+  "q": "Ver qu\u00e9 contiene el paquete de la declaraci\u00f3n: los totales, la tabla del formato 1125 registro por registro y el archivo XML que el cliente podr\u00e1 cargar.",
+  "r": "Formato 1125 versi\u00f3n 13 y su Anexo t\u00e9cnico T6.3 (Res. DIAN 227 de 2025): registros en el elemento item, un atributo por casilla, nombre Dmuisca. RN-PT-50 (reglas R1125) y decisi\u00f3n de la firma: el XML entra al sistema alineado al anexo.",
+  "s": "El sistema construye la tabla del 1125 desde la matriz validada: un registro por operaci\u00f3n, con el n\u00famero de cada casilla, y solo llena las casillas que aplican a ese registro. Suma las casillas 27 a 33 del F120 y arma el XML con la estructura del anexo. Dice en pantalla lo que falta para un archivo real: la tabla de pa\u00edses de la DIAN y pasarlo por el prevalidador."
+ },
+ "D09": {
+  "p": {
+   "2": "La ventana propone el 2 porque el 1 ya se us\u00f3 en este cliente y a\u00f1o: el n\u00famero sale de los paquetes ya generados.",
+   "5": "No se genera porque el n\u00famero de env\u00edo identifica el archivo ante la DIAN: repetirlo confundir\u00eda dos env\u00edos. El aviso dice cu\u00e1l usar.",
+   "7": "Con el n\u00famero libre el paquete se genera; el anterior no se borra: queda en la lista como antecedente, con qui\u00e9n lo reemplaz\u00f3."
+  },
+  "q": "Que dos archivos del formato 1125 del mismo cliente y a\u00f1o no salgan con el mismo n\u00famero de env\u00edo.",
+  "r": "Anexo T6.3 de la Resoluci\u00f3n DIAN 227 de 2025: el nombre del archivo lleva el concepto, el a\u00f1o y el n\u00famero de env\u00edo, que no se repite. RN-PT-107: una correcci\u00f3n se env\u00eda con concepto 2, reemplazo.",
+  "s": "La ventana \u00abGenerar el paquete 1125\u00bb propone el siguiente n\u00famero libre del cliente en ese a\u00f1o, rechaza uno ya usado diciendo cu\u00e1l sigue y, al generar, deja el paquete anterior en la lista con el motivo \u00abLo reemplaza el paquete\u2026\u00bb."
+ },
+ "D10": {
+  "p": {
+   "2": "Cambiar un monto cambia un registro del formato: lo generado antes ya no es lo que dice la matriz.",
+   "3": "El paquete guarda los registros con que se gener\u00f3; por eso puede decir contra la matriz de hoy qu\u00e9 fila y qu\u00e9 casilla difieren.",
+   "4": "La confirmaci\u00f3n era de la matriz anterior: con el cambio hay que revisarla y confirmarla otra vez antes de generar un paquete nuevo."
+  },
+  "q": "Que nadie presente un paquete 1125 que ya no corresponde a la matriz.",
+  "r": "RN-PT-81: lo que se gener\u00f3 con un dato que cambi\u00f3 queda Desactualizado. El paquete solo se genera con la matriz confirmada.",
+  "s": "Al cambiar cualquier dato de los registros, el sistema marca el paquete como Desactualizado con la fecha y el motivo, lo compara con la matriz de hoy y dice la fila y la casilla que cambi\u00f3, deja la matriz sin confirmar y no permite generar otro hasta confirmarla."
+ },
+ "D11": {
+  "p": {
+   "3": "Sin motivo no se importa porque una carga masiva cambia la matriz de una vez: debe quedar escrito por qu\u00e9 se hizo.",
+   "5": "Entra la fila nueva y las anteriores se conservan; como la matriz cambi\u00f3 despu\u00e9s del arranque, la aprobaci\u00f3n de C-ARR se retira y la socia la decide otra vez."
+  },
+  "q": "Que cargar la matriz desde Excel no borre trabajo ni pase por encima del arranque que ya aprob\u00f3 la socia.",
+  "r": "RN-PT-44: al importar se limpian los residuos de Excel. Compuerta C-ARR: el alcance del encargo lo aprueba el socio; si la matriz cambia despu\u00e9s, se aprueba de nuevo. Toda importaci\u00f3n deja su motivo en la bit\u00e1cora.",
+  "s": "La importaci\u00f3n exige un motivo, agrega las filas nuevas sin borrar las que hab\u00eda, lo anota en la bit\u00e1cora con qui\u00e9n y por qu\u00e9, y si C-ARR ya estaba aprobada la deja para aprobar de nuevo."
+ },
+ "D12": {
+  "p": {
+   "2": "Pide confirmar porque quitar una fila no se deshace y puede cambiar si el cliente declara o documenta.",
+   "3": "Solo ahora se quita: queda en la bit\u00e1cora con el tipo y el monto, y las obligaciones se vuelven a calcular."
+  },
+  "q": "Que una operaci\u00f3n no se quite de la matriz por un clic equivocado.",
+  "r": "Cada operaci\u00f3n de la matriz define obligaciones (RN-PT-10 y 11) y es un registro del formato 1125: quitarla cambia la sujeci\u00f3n y el paquete.",
+  "s": "Al pulsar quitar, el sistema muestra el tipo y el monto de la operaci\u00f3n y espera la confirmaci\u00f3n; confirmada, la quita, lo anota en la bit\u00e1cora, recalcula las obligaciones y deja sin valer el paquete y la confirmaci\u00f3n de la matriz si los hab\u00eda."
  },
  "E01": {
   "q": "Ver c\u00f3mo el sistema calcula el rango intercuartil paso a paso y qu\u00e9 propone cuando la parte analizada queda fuera.",
@@ -540,37 +595,39 @@ window.PORQUE = {
  },
  "E02": {
   "p": {
-   "1": "Se abre el analisis porque la lista de comparables aceptados y rechazados vive alli, junto al rango que producen.",
-   "2": "Rechazar abre el campo de motivo porque RN-PT-65 no permite excluir comparables sin justificacion; la exclusion arbitraria es el reparo mas frecuente de la DIAN.",
-   "3": "Al confirmar, el rango se recalcula con 9 valores y la mediana pasa a 6,80 porque el 14,00 % salio del conjunto; el motivo queda en la bitacora."
+   "1": "Se abre el an\u00e1lisis porque la lista de comparables aceptados y rechazados vive all\u00ed, junto al rango que producen.",
+   "2": "Rechazar abre el campo de motivo porque RN-PT-65 no permite excluir comparables sin justificaci\u00f3n; la exclusi\u00f3n arbitraria es el reparo m\u00e1s frecuente de la DIAN.",
+   "3": "Al confirmar, el rango se recalcula con 9 valores y la mediana pasa a 6,80 porque el 14,00 % sali\u00f3 del conjunto; el motivo queda en la bit\u00e1cora."
   },
   "q": "Excluir un comparable que no es funcionalmente similar, dejando el motivo documentado, y ver que el rango se recalcula con los que quedan.",
-  "r": "RN-PT-65 (rechazados con motivo; DUR 1.2.2.2.1.5 num. 4), RN-PT-67 (recalculo literal del rango) y RN-PT-81 (el cambio del rango desactualiza lo que lo usa).",
-  "s": "Exige un motivo para rechazar, mueve el comparable a la lista de rechazados, recalcula el rango con 9 valores (la mediana baja a 6,80) y deja motivo y autor en la bitacora para que la DIAN pueda ver por que se excluyo."
+  "r": "RN-PT-65 (rechazados con motivo; DUR 1.2.2.2.1.5 num. 4), RN-PT-67 (rec\u00e1lculo literal del rango) y RN-PT-81 (el cambio del rango desactualiza lo que lo usa).",
+  "s": "Exige un motivo para rechazar, mueve el comparable a la lista de rechazados, recalcula el rango con 9 valores (la mediana baja a 6,80) y deja motivo y autor en la bit\u00e1cora para que la DIAN pueda ver por que se excluy\u00f3."
  },
  "E03": {
   "p": {
    "1": "El an\u00e1lisis de INDUSTRIAS MUESTRA abre con el chequeo en rojo porque el F-C3 todav\u00eda no tiene la justificaci\u00f3n del m\u00e9todo (RN-PT-61).",
-   "2": "Se piden los 4 criterios porque el art. 260-3 exige elegir el metodo mas apropiado segun hechos, informacion disponible, comparabilidad y ajustes; sin ellos la eleccion es arbitraria.",
-   "3": "Los motivos tipo se cargan de la biblioteca para ahorrar tiempo, pero el aviso pide revisarlos porque la decision del metodo es humana (RN-PT-60), no una plantilla.",
+   "2": "Se piden los 4 criterios porque el art. 260-3 exige elegir el m\u00e9todo m\u00e1s apropiado seg\u00fan hechos, informaci\u00f3n disponible, comparabilidad y ajustes; sin ellos la elecci\u00f3n es arbitraria.",
+   "3": "Los motivos tipo se cargan de la biblioteca para ahorrar tiempo, pero el aviso pide revisarlos porque la decisi\u00f3n del m\u00e9todo es humana (RN-PT-60), no una plantilla.",
    "4": "El chequeo pasa a verde porque el F-C3 ya tiene justificaci\u00f3n y descartes de los otros m\u00e9todos (RN-PT-61) y todos los comparables tienen fuente.",
-   "5": "Vuelve a quedar incompleto porque RN-PT-65 exige fuente y fecha de consulta por comparable; uno sin fuente no se puede defender ante la DIAN."
+   "5": "El comparable se escribe en una ventana con nombre, valor, fuente y fecha de consulta; la fuente y la fecha no son obligatorias para guardar, pero s\u00ed para que el an\u00e1lisis quede completo.",
+   "6": "El nombre es lo \u00fanico obligatorio junto con el valor; no puede repetir uno que ya est\u00e9 en la lista.",
+   "7": "El an\u00e1lisis vuelve a quedar incompleto porque RN-PT-65 exige fuente y fecha de consulta en cada comparable aceptado: la celda dice \u00abFalta (RN-PT-65)\u00bb."
   },
   "q": "Dejar completo el an\u00e1lisis econ\u00f3mico justificando el m\u00e9todo elegido y asegurando que cada comparable tenga su fuente, para que sea defendible.",
-  "r": "RN-PT-61 (justificacion con 4 criterios y descarte de los demas metodos; art. 260-3 y DUR 1.2.2.2.1.5 num. 2) y RN-PT-65 (cada comparable con fuente y fecha de consulta).",
+  "r": "RN-PT-61 (justificaci\u00f3n con 4 criterios y descarte de los dem\u00e1s m\u00e9todos; art. 260-3 y DUR 1.2.2.2.1.5 num. 2) y RN-PT-65 (cada comparable con fuente y fecha de consulta).",
   "s": "Calcula solo el chequeo \"An\u00e1lisis econ\u00f3mico completo\" con dos condiciones: F-C3 completo (justificaci\u00f3n m\u00e1s descartes) y comparables con fuente y fecha; carga motivos tipo de la biblioteca para revisarlos, lo pone en verde al guardar y lo devuelve a incompleto si entra un comparable sin fuente. No es una compuerta: nadie lo aprueba, lo mide el sistema."
  },
  "E04": {
   "p": {
-   "1": "Se abre el analisis porque el F-C3 (metodo, parte analizada y PLI) vive alli; es el formulario interno que el cliente nunca ve (RN-PT-95).",
-   "2": "Se bloquea porque falta la justificacion con los 4 criterios: RN-PT-61 impide guardar un F-C3 sin explicar por que ese metodo es el mas apropiado.",
-   "3": "Se bloquea otra vez porque RN-PT-61 tambien exige descartar cada metodo no elegido (PC, PR, CA, PU); la DIAN ha objetado informes que solo justifican el elegido.",
-   "4": "Los motivos tipo se cargan porque la biblioteca guarda razones estandar de descarte; el aviso pide revisarlos porque la decision es de una persona (RN-PT-60).",
-   "5": "Se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque justificacion y descartes estan completos y los comparables tienen fuente (RN-PT-61, RN-PT-65)."
+   "1": "Se abre el an\u00e1lisis porque el F-C3 (m\u00e9todo, parte analizada y PLI) vive all\u00ed; es el formulario interno que el cliente nunca ve (RN-PT-95).",
+   "2": "Se bloquea porque falta la justificaci\u00f3n con los 4 criterios: RN-PT-61 impide guardar un F-C3 sin explicar por qu\u00e9 ese m\u00e9todo es el m\u00e1s apropiado.",
+   "3": "Se bloquea otra vez porque RN-PT-61 tambi\u00e9n exige descartar cada m\u00e9todo no elegido (PC, PR, CA, PU); la DIAN ha objetado informes que solo justifican el elegido.",
+   "4": "Los motivos tipo se cargan porque la biblioteca guarda razones est\u00e1ndar de descarte; el aviso pide revisarlos porque la decisi\u00f3n es de una persona (RN-PT-60).",
+   "5": "Se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque justificaci\u00f3n y descartes est\u00e1n completos y los comparables tienen fuente (RN-PT-61, RN-PT-65)."
   },
-  "q": "Comprobar que el F-C3 no se guarda incompleto: ni vacio ni con el metodo elegido sin descartar los demas, y que con todo completo el an\u00e1lisis econ\u00f3mico queda completo.",
-  "r": "RN-PT-61: justificacion del metodo con los 4 criterios y descarte de cada metodo no elegido (art. 260-3, DUR 1.2.2.2.1.5 num. 2, sentencia del Consejo de Estado 28256).",
-  "s": "Al guardar el F-C3 valida primero la justificacion y luego los descartes de PC, PR, CA y PU; cada ausencia bloquea con su motivo. Ofrece los motivos tipo de la biblioteca para revisarlos y, con todo completo, guarda y deja completo el chequeo del an\u00e1lisis econ\u00f3mico."
+  "q": "Comprobar que el F-C3 no se guarda incompleto: ni vac\u00edo ni con el m\u00e9todo elegido sin descartar los dem\u00e1s, y que con todo completo el an\u00e1lisis econ\u00f3mico queda completo.",
+  "r": "RN-PT-61: justificaci\u00f3n del m\u00e9todo con los 4 criterios y descarte de cada m\u00e9todo no elegido (art. 260-3, DUR 1.2.2.2.1.5 num. 2, sentencia del Consejo de Estado 28256).",
+  "s": "Al guardar el F-C3 valida primero la justificaci\u00f3n y luego los descartes de PC, PR, CA y PU; cada ausencia bloquea con su motivo. Ofrece los motivos tipo de la biblioteca para revisarlos y, con todo completo, guarda y deja completo el chequeo del an\u00e1lisis econ\u00f3mico."
  },
  "E05": {
   "q": "Llevar el ajuste de precios de transferencia a la declaraci\u00f3n solo cuando una persona lo revis\u00f3 y lo confirm\u00f3.",
@@ -586,148 +643,164 @@ window.PORQUE = {
  },
  "E06": {
   "p": {
-   "1": "Se abre la matriz porque el paquete 1125 se genera desde alli; el caso necesita un entregable vigente que luego quede desactualizado.",
-   "2": "El paquete se genera porque la matriz pasa las reglas R1125 (RN-PT-50); desde aqui existe un entregable que depende del rango.",
-   "3": "Se va al analisis porque el rango es un dato canonico alimentado por los comparables; cambiarlo afecta el documento y la declaracion.",
-   "4": "Rechazar pide motivo porque RN-PT-65 no permite excluir comparables sin una justificacion que la DIAN pueda leer.",
-   "5": "Al confirmar, el aviso RN-PT-81 marca 3 secciones y el paquete DI como Desactualizados porque todos citan el rango que acaba de cambiar; nadie emite con cifras viejas.",
-   "6": "El Documento muestra las secciones Desactualizadas para que el documentador las regenere; el documento sale de Candidato hasta que vuelvan a aprobarse."
+   "1": "Se abre la matriz para ver el punto de partida: el paquete de la declaraci\u00f3n est\u00e1 Generado, al d\u00eda con los datos.",
+   "2": "Se va al an\u00e1lisis porque el rango es un dato can\u00f3nico alimentado por los comparables; cambiarlo afecta el documento y la declaraci\u00f3n.",
+   "3": "Rechazar pide motivo porque RN-PT-65 no permite excluir comparables sin una justificaci\u00f3n que la DIAN pueda leer.",
+   "4": "Al confirmar, el aviso RN-PT-81 marca 3 secciones y el paquete DI como Desactualizados porque todos citan el rango que acaba de cambiar; nadie emite con cifras viejas.",
+   "5": "El Documento muestra las secciones Desactualizadas para que el documentador las regenere; el documento sale de Candidato hasta que vuelvan a aprobarse."
   },
-  "q": "Ver que un cambio en el rango no deja entregables viejos como si estuvieran vigentes: secciones y paquete de la declaracion quedan marcados Desactualizados.",
-  "r": "RN-PT-81: el cambio de un dato canonico pasa a Desactualizado los nodos y entregables que lo usan (resumen, 3.10, capitulo 4, paquete DI); RN-PT-80 (fuente unica de cifras).",
-  "s": "Tras generar el paquete, al rechazar un comparable recalcula el rango y, como cambio el dato canonico, marca Desactualizadas las tres secciones que lo citan y el paquete DI, saca el documento de Candidato y deja el motivo en la bitacora."
+  "q": "Ver que un cambio en el rango no deja entregables viejos como si estuvieran vigentes: secciones y paquete de la declaraci\u00f3n quedan marcados Desactualizados.",
+  "r": "RN-PT-81: el cambio de un dato can\u00f3nico pasa a Desactualizado los nodos y entregables que lo usan (resumen, 3.10, cap\u00edtulo 4, paquete DI); RN-PT-80 (fuente \u00fanica de cifras).",
+  "s": "Tras generar el paquete, al rechazar un comparable recalcula el rango y, como cambi\u00f3 el dato can\u00f3nico, marca Desactualizadas las tres secciones que lo citan y el paquete DI, saca el documento de Candidato y deja el motivo en la bit\u00e1cora."
+ },
+ "E10": {
+  "p": {
+   "10": "El comparable entra aceptado, con fuente y fecha, y el rango se vuelve a calcular con uno m\u00e1s.",
+   "5": "No entra porque el nombre ya est\u00e1 en la lista: dos filas del mismo comparable pesar\u00edan doble en el rango.",
+   "7": "Con los valores por a\u00f1o el sistema deja el promedio: 4,1 y 4,3 dan 4,2."
+  },
+  "q": "Que la lista de comparables no tenga repetidos y que cada uno quede con su valor, su fuente y su fecha de consulta.",
+  "r": "RN-PT-65: cada comparable lleva fuente y fecha de consulta. El rango intercuartil se calcula sobre los aceptados (DUR 1625 de 2016, art. 1.2.2.2.4.5).",
+  "s": "La ventana \u00abNuevo comparable\u00bb exige nombre y valor, rechaza un nombre que ya est\u00e1 en la lista, admite el valor directo o por a\u00f1o (deja el promedio), no acepta una fecha de consulta futura, anota el alta en la bit\u00e1cora y recalcula el rango."
  },
  "F01": {
   "p": {
-   "1": "El programador lista las programaciones por encargo y obligacion con su fecha de disparo, calculada desde el vencimiento legal de cada una.",
-   "2": "Se filtran las que esperan porque solo esas puede disparar el worker; las ya disparadas o pausadas no se repiten.",
-   "3": "Al adelantar 10 dias el worker diario encuentra cinco programaciones DI cuya fecha (60 dias antes del vencimiento de septiembre) ya llego y las dispara.",
-   "4": "Se cierra el reloj porque el adelanto simulado ya hizo correr el worker; el estado nuevo queda guardado en la maqueta.",
+   "1": "El programador lista las programaciones por encargo y obligaci\u00f3n con su fecha de disparo, calculada desde el vencimiento legal de cada una.",
+   "2": "Se filtran las que esperan porque solo esas puede disparar el proceso diario; las ya disparadas o pausadas no se repiten.",
+   "3": "Al adelantar 10 d\u00edas el proceso diario encuentra cinco programaciones DI cuya fecha (60 d\u00edas antes del vencimiento de septiembre) ya lleg\u00f3 y las dispara.",
+   "4": "Se cierra el reloj porque el adelanto simulado ya hizo correr el proceso diario; el estado nuevo queda guardado en la maqueta.",
    "5": "Las tarjetas nuevas aparecen porque cada disparo crea una tarea en el tablero del encargo, en la etapa inicial de su flujo."
   },
-  "q": "Que los flujos de cada obligacion arranquen solos con la anticipacion configurada, sin que nadie tenga que acordarse de crear las tareas.",
-  "r": "RN-PT-20 (vencimiento por ultimo digito del NIT), RN-PT-24 (recordatorios configurables) y practica de la firma: cada obligacion tiene una programacion con dias de anticipacion que un worker diario evalua.",
-  "s": "El worker corre cada dia, compara la fecha con el vencimiento menos los dias antes de cada programacion en espera y dispara las que llegaron: crea la tarea en el tablero, pasa la programacion a Disparada y lo anota en la bitacora."
+  "q": "Que los flujos de cada obligaci\u00f3n arranquen solos con la anticipaci\u00f3n configurada, sin que nadie tenga que acordarse de crear las tareas.",
+  "r": "RN-PT-20 (vencimiento por \u00faltimo d\u00edgito del NIT), RN-PT-24 (recordatorios configurables) y pr\u00e1ctica de la firma: cada obligaci\u00f3n tiene una programaci\u00f3n con d\u00edas de anticipaci\u00f3n que el proceso diario eval\u00faa.",
+  "s": "El proceso diario corre cada d\u00eda, compara la fecha con el vencimiento menos los d\u00edas antes de cada programaci\u00f3n en espera y dispara las que llegaron: crea la tarea en el tablero, pasa la programaci\u00f3n a Disparada y lo anota en la bit\u00e1cora."
  },
  "F02": {
   "p": {
    "1": "El programador muestra la programaci\u00f3n del pa\u00eds por pa\u00eds de EMPRESA DEMO con 45 d\u00edas antes del 09/09/2026: como solo notifica, su fecha es la de la declaraci\u00f3n informativa, en la que viaja.",
-   "2": "Se abre la programacion porque los dias antes y el estado (activa o pausada) se editan programacion por programacion.",
+   "2": "Se abre la programaci\u00f3n porque los d\u00edas antes y el estado (activa o pausada) se editan programaci\u00f3n por programaci\u00f3n.",
    "3": "El sistema recalcula el 21/07/2026 porque resta 50 d\u00edas al vencimiento del 09/09/2026; la fecha no se escribe, se calcula.",
-   "4": "Se reabre para usar la accion manual; la programacion sigue en espera porque la fecha nueva de disparo aun no llego.",
-   "5": "Disparar ahora ejecuta el flujo sin esperar al worker: crea la tarea T-PT-0028 en el tablero y la programacion pasa a Disparada."
+   "4": "Se reabre para usar la acci\u00f3n manual; la programaci\u00f3n sigue en espera porque la fecha nueva de disparo a\u00fan no lleg\u00f3.",
+   "5": "Disparar ahora ejecuta el flujo sin esperar al proceso diario: crea la tarea T-PT-0028 en el tablero y la programaci\u00f3n pasa a Disparada."
   },
-  "q": "Ajustar la anticipacion de una programacion y, cuando haga falta, disparar el flujo de inmediato sin esperar al worker diario.",
+  "q": "Ajustar la anticipaci\u00f3n de una programaci\u00f3n y, cuando haga falta, disparar el flujo de inmediato sin esperar al proceso diario diario.",
   "r": "Res. 227 art. 1.6.4.5 (la notificaci\u00f3n del pa\u00eds por pa\u00eds va con la declaraci\u00f3n informativa) y RN-PT-24: los d\u00edas de anticipaci\u00f3n son par\u00e1metro configurable por programaci\u00f3n; el disparo manual es regla de la maqueta.",
-  "s": "El sistema recalcula la fecha de disparo como vencimiento menos los dias indicados, la guarda y, con Disparar ahora, ejecuta el flujo FLW-PT-CBC creando la tarea en el tablero y marcando la programacion como Disparada."
+  "s": "El sistema recalcula la fecha de disparo como vencimiento menos los d\u00edas indicados, la guarda y, con Disparar ahora, ejecuta el flujo FLW-PT-CBC creando la tarea en el tablero y marcando la programaci\u00f3n como Disparada."
  },
  "F03": {
   "p": {
    "1": "El tablero muestra las tareas por etapa del flujo; las columnas son las etapas y pasar de una a otra exige cumplir la compuerta de salida.",
    "2": "Se rechaza porque C-ARR exige los formularios enviados y aceptados (RN-PT-40); el arrastre en el tablero no puede saltarse la regla del flujo."
   },
-  "q": "Impedir que una tarea avance a Analisis arrastrandola en el tablero cuando el cliente todavia no ha enviado los formularios.",
-  "r": "RN-PT-40 y compuerta C-ARR: ningun encargo pasa a analisis sin los formularios que aplican aceptados o declarados como brecha, y con la aprobacion del socio.",
-  "s": "El tablero consulta la compuerta del flujo antes de mover la tarjeta; como faltan F1 a F6, rechaza el movimiento, deja la tarjeta en su columna y escribe el intento en la bitacora con el motivo."
+  "q": "Impedir que una tarea avance a An\u00e1lisis arrastrandola en el tablero cuando el cliente todav\u00eda no ha enviado los formularios.",
+  "r": "RN-PT-40 y compuerta C-ARR: ning\u00fan encargo pasa a an\u00e1lisis sin los formularios que aplican aceptados o declarados como brecha, y con la aprobaci\u00f3n del socio.",
+  "s": "El tablero consulta la compuerta del flujo antes de mover la tarjeta; como faltan F1 a F6, rechaza el movimiento, deja la tarjeta en su columna y escribe el intento en la bit\u00e1cora con el motivo."
  },
  "F04": {
   "p": {
-   "1": "El programador es el punto de partida porque de alli nacen las tareas de cada obligacion del encargo.",
-   "2": "Se abre la programacion CbC porque es la que se va a disparar a mano para ver la tarea que crea.",
+   "1": "El programador es el punto de partida porque de all\u00ed nacen las tareas de cada obligaci\u00f3n del encargo.",
+   "2": "Se abre la programaci\u00f3n CbC porque es la que se va a disparar a mano para ver la tarea que crea.",
    "3": "El disparo crea la tarea porque el flujo FLW-PT-CBC empieza con una actividad que el sistema materializa como tarjeta en el tablero.",
-   "4": "La tarjeta aparece en el tablero del sistema porque las tareas de PT son tareas comunes de ECOREX (Administrar actividades), no un modulo aparte.",
+   "4": "La tarjeta aparece en el tablero del sistema porque las tareas de PT son tareas comunes de ECOREX (Administrar actividades), no un m\u00f3dulo aparte.",
    "5": "El modal muestra el diagrama con la etapa actual porque la tarea carga la instancia del flujo BPMN y marca en que nodo va.",
-   "6": "Aplicaciones muestra el F6 (FORX-206) porque el flujo CbC lo vincula como formulario del paso; es el mismo catalogo del constructor."
+   "6": "Aplicaciones muestra el F6 (FORX-206) porque el flujo CbC lo vincula como formulario del paso; es el mismo cat\u00e1logo del constructor.",
+   "7": "El formulario se abre en la ficha del encargo porque all\u00ed viven la revisi\u00f3n campo por campo y las versiones; si la tarea guardara sus propias respuestas habr\u00eda dos copias y una quedar\u00eda sin revisar."
   },
-  "q": "Ver que la tarea que crea el flujo vive en el tablero general del sistema, con su diagrama BPMN y los formularios del constructor.",
-  "r": "Regla del producto ECOREX: tarea es igual a actividad; el flujo BPMN y el formulario (FORX-206) se configuran sin codigo y se vinculan a la tarea (nota 11, mapeo a ECOREX).",
-  "s": "Al disparar, el sistema crea la tarea T-PT-0028 en el tablero PRY-0071, le asocia el flujo FLW-PT-CBC con la etapa actual y vincula el F6 (FORX-206) del constructor en la pestana Aplicaciones de la tarea."
+  "q": "Ver que la tarea que crea el flujo vive en el tablero general del sistema, con su diagrama BPMN y su formulario del constructor, y que ese formulario se llena en el encargo.",
+  "r": "Regla del producto ECOREX: tarea es igual a actividad; el flujo BPMN y el formulario (FORX-206) se configuran sin c\u00f3digo y se vinculan a la tarea (nota 11, mapeo a ECOREX).",
+  "s": "Al disparar, el sistema crea la tarea en el tablero PT (Precios de Transferencia), le asocia el flujo FLW-PT-CBC con la etapa actual y muestra el F6 (FORX-206) en la pesta\u00f1a Aplicaciones como un enlace a la ficha del encargo: la tarea no guarda respuestas propias."
  },
  "F05": {
   "p": {
-   "1": "El tablero es el acceso a la tarea; la prueba usa otra via de avance para demostrar que la regla es una sola.",
-   "2": "Se abre la tarjeta porque el modal ofrece un selector de Avance que tambien permite cambiar de etapa.",
-   "3": "Se rechaza con el mismo motivo porque la compuerta C-ARR esta en el flujo (RN-PT-40): da igual arrastrar o elegir en el selector."
+   "1": "El tablero es el acceso a la tarea; la prueba usa otra v\u00eda de avance para demostrar que la regla es una sola.",
+   "2": "Se abre la tarjeta porque el modal ofrece un selector de Avance que tambi\u00e9n permite cambiar de etapa.",
+   "3": "Se rechaza con el mismo motivo porque la compuerta C-ARR est\u00e1 en el flujo (RN-PT-40): da igual arrastrar o elegir en el selector."
   },
   "q": "Confirmar que cambiar el avance desde el modal de la tarea respeta la misma compuerta que el arrastre en el tablero.",
-  "r": "RN-PT-40 y compuerta C-ARR: la regla vive en el flujo y no en la pantalla, asi que cualquier via de avance la consulta antes de mover.",
-  "s": "El selector de Avance del modal llama a la misma validacion del flujo; como faltan los formularios del cliente, el sistema rechaza el cambio, la tarjeta no se mueve y el intento queda en la bitacora."
+  "r": "RN-PT-40 y compuerta C-ARR: la regla vive en el flujo y no en la pantalla, as\u00ed que cualquier v\u00eda de avance la consulta antes de mover.",
+  "s": "El selector de Avance del modal llama a la misma validaci\u00f3n del flujo; como faltan los formularios del cliente, el sistema rechaza el cambio, la tarjeta no se mueve y el intento queda en la bit\u00e1cora."
  },
  "F06": {
   "p": {
-   "1": "Flujos del proceso lista los flujos BPMN del tenant, entre ellos FLW-PT-IL, porque el proceso se configura sin codigo.",
-   "2": "El disenador abre el diagrama porque alli se ven nodos, cargos y reglas de salida tal como el motor los ejecuta.",
-   "3": "El panel muestra tipo Aprobacion, cargo T-SOC y salidas Aprobado o Devuelto porque asi se modela una compuerta: una decision humana que enruta el flujo."
+   "1": "Flujos del proceso lista los flujos BPMN del tenant, entre ellos FLW-PT-IL, porque el proceso se configura sin c\u00f3digo.",
+   "2": "El dise\u00f1ador abre el diagrama porque all\u00ed se ven nodos, cargos y reglas de salida tal como el motor los ejecuta.",
+   "3": "El panel muestra tipo Aprobaci\u00f3n, cargo T-SOC y salidas Aprobado o Devuelto porque as\u00ed se modela una compuerta: una decisi\u00f3n humana que enruta el flujo."
   },
-  "q": "Entender en el disenador de flujos como esta configurada la compuerta C-ARR: quien la aprueba y hacia donde sale cada decision.",
+  "q": "Entender en el dise\u00f1ador de flujos como est\u00e1 configurada la compuerta C-ARR: quien la aprueba y hacia donde sale cada decisi\u00f3n.",
   "r": "Nota 10 del requerimiento: cada compuerta es un gateway BPMN que solo aprueba el rol indicado (C-ARR, el socio) y enruta Aprobado o Devuelto; el rechazo reactiva el paso previo.",
-  "s": "El disenador BPMN (modulo 000291) muestra el nodo C-ARR como actividad de tipo Aprobacion con cargo T-SOC y dos reglas de salida: Aprobado hacia el analisis y Devuelto hacia Solicitar insumos."
+  "s": "El dise\u00f1ador BPMN (m\u00f3dulo 000291) muestra el nodo C-ARR como actividad de tipo Aprobaci\u00f3n con cargo T-SOC y dos reglas de salida: Aprobado hacia el an\u00e1lisis y Devuelto hacia Solicitar insumos."
  },
  "F07": {
   "p": {
-   "1": "Formularios muestra el catalogo porque los ocho formularios de PT viven en el constructor del sistema con su codigo FORX.",
-   "2": "Se abre el F4 porque es el formulario de financiamiento donde el cliente declara la tasa del prestamo principal (bloque 2).",
+   "1": "Formularios muestra el cat\u00e1logo porque los ocho formularios de PT viven en el constructor del sistema con su c\u00f3digo FORX.",
+   "2": "Se abre el F4 porque es el formulario de financiamiento donde el cliente declara la tasa del pr\u00e9stamo principal (bloque 2).",
    "3": "Se selecciona Tasa pactada porque es el campo con el error real de escala que el requerimiento documenta como evidencia.",
-   "4": "Reglas muestra la condicion (visible si hay prestamos) y la validacion RN-PT-51 porque el motor las evalua al escribir; cambiar la regla no exige programar."
+   "4": "Reglas muestra la condici\u00f3n (visible si hay pr\u00e9stamos) y la validaci\u00f3n RN-PT-51 porque el motor las eval\u00faa al escribir; cambiar la regla no exige programar."
   },
-  "q": "Ver en el constructor de formularios que la regla de la tasa del prestamo esta configurada en el campo, no escrita en codigo.",
+  "q": "Ver en el constructor de formularios que la regla de la tasa del pr\u00e9stamo est\u00e1 configurada en el campo, no escrita en c\u00f3digo.",
   "r": "RN-PT-51: una tasa fuera de rango razonable (mayor que 100 o menor que 0,001 por ciento) alerta posible error de escala x1.000; los campos condicionales y validaciones se configuran (RF-FRM).",
-  "s": "El constructor (motor EAV, modulo 000131) muestra el F4 con el campo Tasa pactada, su condicion de visibilidad (si hay prestamos con vinculados) y la validacion RN-PT-51 en la pestana Reglas, editable sin programar."
+  "s": "El constructor (motor EAV, m\u00f3dulo 000131) muestra el F4 con el campo Tasa pactada, su condici\u00f3n de visibilidad (si hay pr\u00e9stamos con vinculados) y la validaci\u00f3n RN-PT-51 en la pesta\u00f1a Reglas, editable sin programar."
  },
  "G01": {
   "p": {
    "1": "Se abre el encargo porque los hallazgos se registran dentro del expediente al que pertenecen; la revisora necesita ver su estado y las evidencias disponibles.",
-   "2": "Aparece el formulario del hallazgo porque Calidad es el unico rol que registra hallazgos, con severidad, tipo y evidencia obligatorios desde el inicio.",
-   "3": "Se rechaza el guardado porque RN-PT-91 exige que todo hallazgo apunte a una evidencia RI-nn del expediente; sin ella nadie podria verificarlo despues.",
-   "4": "El tipo AL-DI clasifica el hallazgo como una diferencia entre el informe local y la declaracion informativa; ese tipo luego alimenta la mejora continua (RN-PT-94).",
+   "2": "Aparece el formulario del hallazgo porque Calidad es el \u00fanico rol que registra hallazgos, con severidad, tipo y evidencia obligatorios desde el inicio.",
+   "3": "Se rechaza el guardado porque RN-PT-91 exige que todo hallazgo apunte a una evidencia RI-nn del expediente; sin ella nadie podr\u00eda verificarlo despu\u00e9s.",
+   "4": "El tipo AL-DI clasifica el hallazgo como una diferencia entre el informe local y la declaraci\u00f3n informativa; ese tipo luego alimenta la mejora continua (RN-PT-94).",
    "5": "La capa (C2) dice en qu\u00e9 parte de la revisi\u00f3n de calidad se encontr\u00f3 el error. Es obligatoria porque el c\u00f3digo del hallazgo se arma con ella: este ser\u00e1 el C2-1.",
-   "6": "Con la evidencia RI-07 el hallazgo se guarda y, por ser de severidad A y estar abierto, RN-PT-92 pone el semaforo del encargo en rojo."
+   "6": "Con la evidencia RI-07 el hallazgo se guarda con su c\u00f3digo C2-1 y queda abierto. El sem\u00e1foro del encargo no cambia: sale de la holgura y de los pendientes del cliente, y los hallazgos de calidad todav\u00eda no cuentan."
   },
-  "q": "Registrar un hallazgo de calidad sobre el encargo de modo que quede amarrado a una evidencia del expediente y se refleje de inmediato en el semaforo.",
-  "r": "RN-PT-91: un hallazgo sin referencia de evidencia RI-nn no se guarda. RN-PT-92: un hallazgo de severidad A abierto pone el semaforo del encargo en rojo.",
-  "s": "El sistema exige severidad, capa, tipo y una evidencia RI-nn antes de guardar el hallazgo; al guardarlo recalcula el semaforo del encargo y, por ser severidad A, lo pone en rojo para que la socia y el gerente lo vean en la cartera."
+  "q": "Registrar un hallazgo de calidad sobre el encargo de modo que quede amarrado a una evidencia del expediente, con su c\u00f3digo.",
+  "r": "RN-PT-91: un hallazgo sin referencia de evidencia RI-nn no se guarda. Sem\u00e1foro del encargo: holgura y pendientes del cliente; los hallazgos de calidad todav\u00eda no cuentan (lo dice la leyenda de la cartera).",
+  "s": "El sistema exige severidad, capa, tipo y una evidencia RI-nn antes de guardar el hallazgo y le arma el c\u00f3digo con la capa. El sem\u00e1foro del encargo queda igual: no mira los hallazgos."
  },
  "G02": {
   "p": {
-   "1": "Diego abre el encargo porque la maqueta muestra la misma ficha a cada rol, pero las acciones disponibles dependen del cargo de quien entra.",
-   "2": "Se rechaza porque RN-PT-93 reserva la compuerta C-EMI a un socio distinto del documentador: quien redacta el informe no puede aprobar su propio trabajo.",
-   "3": "El cambio de usuario simula el relevo real entre roles; la bitacora registra quien actua en cada paso para probar la segregacion de funciones.",
-   "4": "La socia abre el encargo porque la aprobacion de la emision se hace desde el resumen, donde se ven compuertas, hallazgos y residuos.",
-   "5": "La socia es el rol correcto, pero C-EMI se bloquea porque RN-PT-92 marca rojo cualquier hallazgo A abierto y la firma no emite en rojo.",
-   "6": "Se rechaza porque solo Calidad cierra hallazgos (control interno de la firma): la socia no puede levantar el bloqueo que la revision independiente impuso.",
-   "7": "Vuelve el documentador porque corregir el fondo del hallazgo es tarea de elaboracion, no de la socia ni de la revisora de calidad.",
-   "8": "Se abre la matriz porque el hallazgo AL-DI senala que la declaracion informativa difiere del informe; la DI se corrige en la matriz de operaciones.",
-   "9": "Se corrige el metodo de la fila 2 porque el cotejo exige el mismo metodo en la matriz 1125 y en el informe local (R1125-15, RN-PT-87).",
-   "10": "El paquete 1125 se regenera porque sale de la matriz: al cambiar una fila el anterior queda Desactualizado (RN-PT-81) y con un paquete viejo la emisi\u00f3n no se aprueba.",
-   "11": "Se va a Analisis porque el cambio de metodo debe quedar justificado en el F-C3, el formulario interno donde una persona decide el metodo (RN-PT-60).",
-   "12": "La justificacion es obligatoria porque RN-PT-61 exige explicar el metodo elegido con los cuatro criterios de comparabilidad del articulo 260-3 del ET.",
-   "13": "El sistema carga motivos tipo de la biblioteca porque RN-PT-61 tambien exige descartar cada metodo no elegido; la IA no decide: la persona revisa y elige.",
-   "14": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay metodo justificado, descartes y comparables con fuente, que es lo que mide ese chequeo.",
-   "15": "Se va a Documento porque el cambio en la DI y en el F-C3 obliga a verificar de nuevo la coherencia del informe antes de la emision.",
-   "16": "La verificacion cruzada pasa porque ya no hay diferencias AL-DI ni marcas pendientes (RN-PT-86 y 87); el documento vuelve al estado Candidato.",
-   "17": "Entra Calidad porque el hallazgo sigue abierto aunque la causa este corregida: solo la revisora puede constatar la correccion y cerrarlo.",
-   "18": "Carla abre el encargo para ver el hallazgo A que ella registro y la evidencia nueva que la correccion dejo en el expediente.",
-   "19": "Aparece el formulario de cierre porque cerrar exige describir la correccion y elegir una evidencia RI-nn; no basta un clic para cerrar.",
-   "20": "Se escribe la evidencia porque la practica de la firma exige dejar constancia verificable de como se corrigio, para la trazabilidad del expediente.",
-   "21": "Con la evidencia RI-02 el hallazgo se cierra y RN-PT-92 recalcula el semaforo: sin hallazgos A ni B abiertos queda en verde.",
-   "22": "Calidad emite el informe de revisi\u00f3n porque cerrar el hallazgo no basta: la emisi\u00f3n exige una revisi\u00f3n de calidad vigente, con su informe y su matriz de hallazgos en el expediente. Al cerrar el hallazgo cambi\u00f3 el estado de la revisi\u00f3n y por eso hay que emitirla.",
-   "23": "Vuelve la socia porque, cerrado el hallazgo y con el documento en Candidato, ya se cumplen las condiciones de la compuerta C-EMI.",
-   "24": "La socia abre el encargo para confirmar en el resumen el semaforo verde, cero residuos y el documento en Candidato antes de aprobar.",
-   "25": "C-EMI se aprueba porque se cumplen todas sus condiciones: socia distinta del documentador, sin hallazgos A, sin residuos y documento en Candidato."
+   "1": "Diego abre el encargo y no encuentra el bot\u00f3n de aprobar: la compuerta C-EMI solo se le ofrece a quien la decide, el socio del encargo o su suplente vigente.",
+   "2": "Se rechaza porque RN-PT-93 reserva la compuerta C-EMI a un socio distinto del documentador: quien redacta el informe no puede aprobar su propio trabajo. Aunque la petici\u00f3n llegue sin pasar por la pantalla, el sistema la niega.",
+   "3": "El cambio de usuario simula el relevo real entre roles; la bit\u00e1cora registra quien act\u00faa en cada paso para probar la segregaci\u00f3n de funciones.",
+   "4": "La socia abre la pesta\u00f1a Emisi\u00f3n y entregables porque all\u00ed est\u00e1 la compuerta C-EMI, con lo que falta para emitir.",
+   "5": "La socia es el rol correcto, pero el bot\u00f3n queda apagado porque RN-PT-92 marca rojo cualquier hallazgo A abierto y la firma no emite en rojo; la lista \u00abPara emitir falta\u00bb lo dice.",
+   "6": "Los hallazgos y las rondas de revisi\u00f3n viven en la pesta\u00f1a Calidad de la ficha, igual que en el sistema real.",
+   "7": "Se rechaza porque solo Calidad cierra hallazgos (control interno de la firma): la socia no puede levantar el bloqueo que la revisi\u00f3n independiente impuso.",
+   "8": "Vuelve el documentador porque corregir el fondo del hallazgo es tarea de elaboraci\u00f3n, no de la socia ni de la revisora de calidad.",
+   "9": "Se abre la matriz porque el hallazgo AL-DI se\u00f1ala que la declaraci\u00f3n informativa difiere del informe; la DI se corrige en la matriz de operaciones.",
+   "10": "Se corrige el m\u00e9todo de la fila 2 porque el cotejo exige el mismo m\u00e9todo en la matriz 1125 y en el informe local (R1125-15, RN-PT-87).",
+   "11": "Al cambiar el m\u00e9todo la matriz qued\u00f3 sin confirmar y el paquete n.\u00ba 1 dej\u00f3 de valer: se confirma de nuevo antes de generar otro.",
+   "12": "La ventana propone el n\u00famero que sigue a los ya generados para el cliente: un n\u00famero de env\u00edo no se repite.",
+   "13": "El paquete nuevo reemplaza al anterior, que queda en la lista como desactualizado con el motivo.",
+   "14": "Se va a An\u00e1lisis porque el cambio de m\u00e9todo debe quedar justificado en el F-C3, el formulario interno donde una persona decide el m\u00e9todo (RN-PT-60).",
+   "15": "La justificaci\u00f3n es obligatoria porque RN-PT-61 exige explicar el m\u00e9todo elegido con los cuatro criterios de comparabilidad del art\u00edculo 260-3 del ET.",
+   "16": "El sistema carga motivos tipo de la biblioteca porque RN-PT-61 tambi\u00e9n exige descartar cada m\u00e9todo no elegido; la IA no decide: la persona revisa y elige.",
+   "17": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay m\u00e9todo justificado, descartes y comparables con fuente, que es lo que mide ese chequeo.",
+   "18": "Se va a Documento porque el cambio en la DI y en el F-C3 obliga a verificar de nuevo la coherencia del informe antes de la emisi\u00f3n.",
+   "19": "La verificaci\u00f3n cruzada pasa porque ya no hay diferencias AL-DI ni marcas pendientes (RN-PT-86 y 87); el documento vuelve al estado Candidato.",
+   "20": "Entra Calidad porque el hallazgo sigue abierto aunque la causa este corregida: solo la revisora puede constatar la correcci\u00f3n y cerrarlo.",
+   "21": "Carla abre el encargo para ver el hallazgo A que ella registro y la evidencia nueva que la correcci\u00f3n dej\u00f3 en el expediente.",
+   "22": "Aparece el formulario de cierre porque cerrar exige describir la correcci\u00f3n y elegir una evidencia RI-nn; no basta un clic para cerrar.",
+   "23": "Se escribe la evidencia porque la pr\u00e1ctica de la firma exige dejar constancia verificable de como se corrigi\u00f3, para la trazabilidad del expediente.",
+   "24": "Con la evidencia RI-02 el hallazgo se cierra y RN-PT-92 recalcula el sem\u00e1foro: sin hallazgos A ni B abiertos queda en verde.",
+   "25": "La ronda pide la conclusi\u00f3n porque el informe de revisi\u00f3n tiene que decir, en palabras de Calidad, qu\u00e9 encontr\u00f3: el sem\u00e1foro solo no lo explica.",
+   "26": "Calidad emite el informe de revisi\u00f3n porque cerrar el hallazgo no basta: la emisi\u00f3n exige una revisi\u00f3n de calidad vigente, con su informe y su matriz de hallazgos en el expediente. Al cerrar el hallazgo cambi\u00f3 el estado de la revisi\u00f3n y por eso hay que emitirla.",
+   "27": "Vuelve la socia porque, cerrado el hallazgo y con el documento en Candidato, ya se cumplen las condiciones de la compuerta C-EMI.",
+   "28": "La socia vuelve a Emisi\u00f3n y entregables para confirmar que ya no falta nada (sem\u00e1foro verde, cero residuos, documento en Candidato) antes de aprobar.",
+   "29": "C-EMI se aprueba porque se cumplen todas sus condiciones: socia distinta del documentador, sin hallazgos A, sin residuos y documento en Candidato."
   },
-  "q": "Lograr que la emision del informe de SERVICIOS PRUEBA se apruebe solo cuando la persona correcta lo haga y el hallazgo A este cerrado con evidencia.",
-  "r": "RN-PT-93 (C-EMI la aprueba un socio distinto del documentador), RN-PT-92 (A abierto es rojo), RN-PT-87 (cotejo AL-DI), RN-PT-61 (justificacion del metodo) y la compuerta C-EMI.",
-  "s": "El sistema bloquea la aprobacion de C-EMI a quien no es socio y a la socia mientras haya un hallazgo A abierto; obliga a corregir la causa en la matriz, reverificar el documento y que Calidad cierre con evidencia y emita su informe de revisi\u00f3n antes de aprobar. Como la correcci\u00f3n cambia la matriz, tambi\u00e9n exige regenerar el paquete 1125 antes de aprobar."
+  "q": "Lograr que la emisi\u00f3n del informe de SERVICIOS PRUEBA se apruebe solo cuando la persona correcta lo haga y el hallazgo A este cerrado con evidencia.",
+  "r": "RN-PT-93 (C-EMI la aprueba un socio distinto del documentador), RN-PT-92 (A abierto es rojo), RN-PT-87 (cotejo AL-DI), RN-PT-61 (justificaci\u00f3n del m\u00e9todo) y la compuerta C-EMI.",
+  "s": "El sistema bloquea la aprobaci\u00f3n de C-EMI a quien no es socio y a la socia mientras haya un hallazgo A abierto; obliga a corregir la causa en la matriz, reverificar el documento y que Calidad cierre con evidencia y emita su informe de revisi\u00f3n antes de aprobar. Como la correcci\u00f3n cambia la matriz, tambi\u00e9n exige regenerar el paquete 1125 antes de aprobar."
  },
  "G03": {
   "p": {
-   "11": "La fecha de presentaci\u00f3n se toma del acuse porque el plazo se mide con el d\u00eda en que el cliente present\u00f3, no con el d\u00eda en que lo carg\u00f3.",
-   "12": "La DI queda Presentada, con el acuse en el expediente y ligada a la versi\u00f3n 1; el encargo sigue abierto porque faltan los acuses de las otras obligaciones.",
    "2": "C-EMI se aprueba porque el documento est\u00e1 en Candidato, no hay hallazgos A ni residuos, el paquete est\u00e1 al d\u00eda y la socia no es la documentadora (RN-PT-93).",
-   "5": "Publica el gerente porque es quien entrega al cliente; la versi\u00f3n queda inmutable para que lo que se presente sea exactamente lo que la socia aprob\u00f3.",
-   "7": "El paso 3 se abre al cliente porque ya hay versi\u00f3n publicada: antes no hab\u00eda nada que presentar.",
-   "8": "El sistema dice qu\u00e9 acuse espera (formulario, NIT, a\u00f1o y versi\u00f3n) porque el acuse solo sirve si corresponde a esa obligaci\u00f3n.",
-   "9": "Se pide el archivo porque el acuse es el soporte de la presentaci\u00f3n: un n\u00famero suelto no prueba nada ante la DIAN."
+   "5": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "6": "Publica el gerente porque es quien entrega al cliente; la versi\u00f3n queda inmutable para que lo que se presente sea exactamente lo que la socia aprob\u00f3.",
+   "8": "El paso 3 se abre al cliente porque ya hay versi\u00f3n publicada: antes no hab\u00eda nada que presentar.",
+   "9": "La ventana dice de qu\u00e9 formulario se copian los datos porque el acuse solo sirve si corresponde a esa obligaci\u00f3n.",
+   "10": "Se pide el archivo porque el acuse es el soporte de la presentaci\u00f3n: un n\u00famero suelto no prueba nada ante la DIAN.",
+   "12": "El NIT y el a\u00f1o se copian tal como salen en el acuse: el sistema no lee el archivo, compara lo que la persona escribe con la obligaci\u00f3n (admite el NIT con su d\u00edgito de verificaci\u00f3n).",
+   "14": "La fecha de presentaci\u00f3n se toma del acuse porque el plazo se mide con el d\u00eda en que el cliente present\u00f3, no con el d\u00eda en que lo carg\u00f3.",
+   "15": "La DI queda Presentada, con el acuse en el expediente y ligada a la versi\u00f3n 1; el encargo sigue abierto porque faltan los acuses de las otras obligaciones."
   },
   "q": "Cerrar el ciclo del encargo con cada quien haciendo lo suyo: la socia aprueba, el gerente publica y el cliente presenta ante la DIAN y deja el acuse.",
   "r": "Compuerta C-EMI (RN-PT-93); P-14: el gerente publica la versi\u00f3n; la presentaci\u00f3n ante la DIAN la hace el contribuyente con su firma electr\u00f3nica, no la firma asesora; cada obligaci\u00f3n se sigue por separado (Concepto DIAN 4026/2026).",
@@ -735,125 +808,128 @@ window.PORQUE = {
  },
  "G04": {
   "p": {
-   "1": "El encargo aparece vencido porque el reloj de la maqueta paso el 10/09 y el sistema calcula el vencimiento por el ultimo digito del NIT (RN-PT-20).",
-   "12": "Queda EXTEMPOR\u00c1NEA porque la fecha del acuse (25/09) es posterior al vencimiento legal (10/09); la bit\u00e1cora lo deja escrito y la firma lo ve.",
-   "14": "Se va a Sanciones porque la firma debe mostrar al socio la exposicion economica del retraso, aunque la sancion la liquide el contribuyente ante la DIAN.",
-   "15": "Con 15 d\u00edas de retraso, m\u00e1s de 5 h\u00e1biles, aplica B1b: 0,1 % por mes o fracci\u00f3n sobre las operaciones (los pr\u00e9stamos por su principal), limitado por el tope mensual de 1.250 UVT del par\u00e1metro.",
-   "16": "Solo se ofrece la reducci\u00f3n del art. 640 porque la del 260-11 (literal B num. 6) no cubre la extemporaneidad; depende de los antecedentes del contribuyente, no de aceptar ni de subsanar, y el m\u00ednimo de 10 UVT rige tambi\u00e9n para la sanci\u00f3n reducida.",
-   "2": "C-EMI se aprueba igual porque el vencimiento no impide emitir: presentar tarde cuesta una sancion, pero no presentar cuesta mucho mas (260-11 B5).",
-   "5": "El gerente publica aunque el plazo ya pas\u00f3 porque sin versi\u00f3n publicada el cliente no tiene qu\u00e9 presentar.",
-   "7": "El cliente entra a su paso 3 porque presentar y cargar el acuse es tarea suya, tambi\u00e9n cuando va tarde."
+   "1": "El encargo aparece vencido porque el reloj de la maqueta paso el 10/09 y el sistema calcula el vencimiento por el \u00faltimo d\u00edgito del NIT (RN-PT-20).",
+   "2": "C-EMI se aprueba igual porque el vencimiento no impide emitir: presentar tarde cuesta una sanci\u00f3n, pero no presentar cuesta mucho m\u00e1s (260-11 B5).",
+   "5": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "6": "El gerente publica aunque el plazo ya pas\u00f3 porque sin versi\u00f3n publicada el cliente no tiene qu\u00e9 presentar.",
+   "8": "El cliente entra a su paso 3 porque presentar y cargar el acuse es tarea suya, tambi\u00e9n cuando va tarde.",
+   "12": "El NIT y el a\u00f1o se copian tal como salen en el acuse: el sistema no lee el archivo, compara lo que la persona escribe con la obligaci\u00f3n (admite el NIT con su d\u00edgito de verificaci\u00f3n).",
+   "15": "Queda EXTEMPOR\u00c1NEA porque la fecha del acuse (25/09) es posterior al vencimiento legal (10/09); la bit\u00e1cora lo deja escrito y la firma lo ve.",
+   "17": "Se vuelve al encargo porque la firma debe mostrar al socio la exposici\u00f3n econ\u00f3mica del retraso, aunque la sanci\u00f3n la liquide el contribuyente ante la DIAN.",
+   "18": "La calculadora vive en el Resumen, plegada: es una estimaci\u00f3n de apoyo, no un paso del encargo, y por eso no ocupa una pesta\u00f1a.",
+   "19": "Con la fecha real de presentaci\u00f3n la calculadora cuenta los d\u00edas h\u00e1biles de retraso: m\u00e1s de 5, as\u00ed que aplica el 0,1 % por mes o fracci\u00f3n sobre las operaciones (los pr\u00e9stamos por su principal), con su tope. Presentar tarde no tiene reducci\u00f3n: por eso no aparece la pregunta de subsanar."
   },
-  "q": "Registrar una presentacion tardia y conocer cuanto costaria la sancion por extemporaneidad antes de que la DIAN la liquide.",
-  "r": "Articulo 260-11 del ET, literal B1: extemporaneidad de la declaracion informativa; hasta 5 dias habiles 0,02 % con tope 313 UVT, despues 0,1 % por mes o fraccion con topes; reducci\u00f3n solo por el art. 640, seg\u00fan antecedentes; m\u00ednimo de 10 UVT (art. 639) tambi\u00e9n para la reducida.",
-  "s": "El sistema toma la fecha de presentaci\u00f3n del acuse que carga el cliente, la compara con el vencimiento, marca EXTEMPOR\u00c1NEA en la bit\u00e1cora y, en Sanciones, calcula la exposici\u00f3n B1 con base, tarifa, tope y norma usando los par\u00e1metros del a\u00f1o, con la opci\u00f3n de simular una reducci\u00f3n."
+  "q": "Registrar una presentaci\u00f3n tard\u00eda y conocer cu\u00e1nto costar\u00eda la sanci\u00f3n por extemporaneidad antes de que la DIAN la liquide.",
+  "r": "Art\u00edculo 260-11 del ET, literal B num. 1: extemporaneidad de la declaraci\u00f3n informativa; hasta 5 d\u00edas h\u00e1biles 0,02 % con tope 313 UVT, despu\u00e9s 0,1 % por mes o fracci\u00f3n con topes. Sanci\u00f3n m\u00ednima de 10 UVT (art. 639). Las tarifas y topes salen de los par\u00e1metros del a\u00f1o.",
+  "s": "El sistema toma la fecha de presentaci\u00f3n del acuse que carga el cliente, la compara con el vencimiento, marca EXTEMPOR\u00c1NEA en la bit\u00e1cora y, en la Calculadora de exposici\u00f3n del Resumen, estima la sanci\u00f3n con base, retraso en d\u00edas h\u00e1biles, tarifa y tope de los par\u00e1metros del a\u00f1o."
  },
  "G05": {
   "p": {
-   "1": "El panel muestra protocolo, insumos, plantilla y normas porque cada nodo del arbol trae su ficha de construccion de la biblioteca anclada al encargo (RN-PT-04).",
-   "10": "Aceptar lo pasa a En revision porque el documentador asume la autoria del texto; la marca sigue pendiente y debe resolverse aparte.",
-   "11": "No se aprueba porque RN-PT-82 prohibe aprobar una seccion con marcas [[validacion]] abiertas: una cifra sin fuente no entra al informe.",
+   "1": "El panel muestra protocolo, insumos, plantilla y normas porque cada nodo del \u00e1rbol trae su ficha de construcci\u00f3n de la biblioteca anclada al encargo (RN-PT-04).",
+   "10": "Aceptar lo pasa a En revisi\u00f3n porque el documentador asume la autor\u00eda del texto; la marca sigue pendiente y debe resolverse aparte.",
+   "11": "No se aprueba porque RN-PT-82 proh\u00edbe aprobar una secci\u00f3n con marcas [[validaci\u00f3n]] abiertas: una cifra sin fuente no entra al informe.",
    "12": "Validar la cifra abre dos campos vac\u00edos, el dato y el soporte, porque quien valida debe leer el n\u00famero en el documento; un valor precargado se aceptar\u00eda sin mirar.",
    "13": "El dato se escribe tal como lo respalda el soporte porque es el que queda en el texto del informe.",
    "14": "Sin soporte no se valida porque RN-PT-82 proh\u00edbe cifras sin fuente: la marca solo se cierra con un RI del expediente.",
    "15": "El soporte se elige del expediente del encargo porque toda cifra del informe debe poder rastrearse a un archivo recibido (RI-nn).",
    "16": "La marca desaparece y la cifra queda con su RI al lado porque as\u00ed cualquier revisor ve de d\u00f3nde sali\u00f3.",
    "17": "La secci\u00f3n se aprueba porque ya no tiene marcas de validaci\u00f3n abiertas (RN-PT-82); el avance sube por el peso de la secci\u00f3n.",
-   "2": "Se bloquea porque RN-PT-85 impide redactar un nodo sin su insumo: el resumen ejecutivo depende del F-C3, que trae metodo, rango y conclusion.",
-   "3": "Se va a Analisis porque el insumo que falta, el F-C3, se diligencia alli: es el formulario interno del analisis economico que el cliente no ve.",
-   "4": "La justificacion del metodo es obligatoria porque RN-PT-61 exige los cuatro criterios del articulo 260-3; sin ella el F-C3 no se guarda.",
-   "5": "El sistema propone motivos tipo de la biblioteca porque hay que descartar cada metodo no elegido (RN-PT-61); la IA no decide: decide la persona (RN-PT-60).",
-   "6": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay metodo justificado, descartes y comparables con fuente; el resumen ejecutivo ya tiene su insumo.",
-   "7": "Se vuelve a Documento porque la redaccion continua en el arbol de secciones, ahora con el F-C3 disponible como insumo para el resumen ejecutivo.",
-   "8": "Se elige el 2.2 (negocio) porque su insumo, el F1 aceptado, ya esta listo; cada seccion se redacta cuando sus insumos estan completos.",
-   "9": "El texto queda como Borrador IA porque RN-PT-84 exige aceptacion humana; la cifra que no esta en la HDC sale con marca [[validacion]] (RN-PT-82)."
+   "2": "Se bloquea porque RN-PT-85 impide redactar un nodo sin su insumo: el resumen ejecutivo depende del F-C3, que trae m\u00e9todo, rango y conclusi\u00f3n.",
+   "3": "Se va a An\u00e1lisis porque el insumo que falta, el F-C3, se diligencia all\u00ed: es el formulario interno del an\u00e1lisis econ\u00f3mico que el cliente no ve.",
+   "4": "La justificaci\u00f3n del m\u00e9todo es obligatoria porque RN-PT-61 exige los cuatro criterios del art\u00edculo 260-3; sin ella el F-C3 no se guarda.",
+   "5": "El sistema propone motivos tipo de la biblioteca porque hay que descartar cada m\u00e9todo no elegido (RN-PT-61); la IA no decide: decide la persona (RN-PT-60).",
+   "6": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque ya hay m\u00e9todo justificado, descartes y comparables con fuente; el resumen ejecutivo ya tiene su insumo.",
+   "7": "Se vuelve a Documento porque la redacci\u00f3n continua en el \u00e1rbol de secciones, ahora con el F-C3 disponible como insumo para el resumen ejecutivo.",
+   "8": "Se elige el 2.2 (negocio) porque su insumo, el F1 aceptado, ya est\u00e1 listo; cada secci\u00f3n se redacta cuando sus insumos est\u00e1n completos.",
+   "9": "El texto queda como Borrador de IA porque RN-PT-84 exige aceptaci\u00f3n humana; la cifra que no est\u00e1 en la HDC sale con marca [[validaci\u00f3n]] (RN-PT-82)."
   },
-  "q": "Redactar una seccion del informe local con ayuda de la IA sin que entre al documento ninguna cifra sin fuente y sin saltarse los insumos.",
-  "r": "RN-PT-85 (un nodo no se redacta sin su insumo), RN-PT-84 (todo texto de IA es borrador hasta que una persona lo acepta) y RN-PT-82 (ninguna cifra sin fuente: marca [[validacion]]).",
+  "q": "Redactar una secci\u00f3n del informe local con ayuda de la IA sin que entre al documento ninguna cifra sin fuente y sin saltarse los insumos.",
+  "r": "RN-PT-85 (un nodo no se redacta sin su insumo), RN-PT-84 (todo texto de IA es borrador hasta que una persona lo acepta) y RN-PT-82 (ninguna cifra sin fuente: marca [[validaci\u00f3n]]).",
   "s": "El sistema abre el panel con protocolo e insumos, bloquea redactar el resumen ejecutivo sin F-C3, genera el borrador del 2.2 marcando la cifra sin fuente, impide aprobar con marcas y, resuelta la fuente, aprueba y sube el avance por peso."
  },
  "G06": {
   "p": {
-   "1": "Se abre la matriz porque es la fuente de la declaracion informativa (formato 1125); alli vive el metodo por operacion que la DI va a reportar.",
-   "2": "Cambiar la fila 2 a CA deja la DI distinta del informe (TU): asi se reproduce el error tipico de transcripcion que el cotejo debe atrapar.",
-   "3": "Se va a Documento porque la verificacion cruzada es una accion del documento: revisa el informe contra la HDC y contra la matriz de la DI.",
-   "4": "Se crea el hallazgo A y se niega Candidato porque RN-PT-87 exige que informe y DI coincidan; una diferencia de metodo es inconsistencia sancionable (260-11 B2).",
-   "5": "El resumen muestra el hallazgo y el rojo porque RN-PT-92 pinta rojo todo A abierto; el reporte de cotejo quedo en el expediente como evidencia RI-08."
+   "1": "Se abre la matriz porque es la fuente de la declaraci\u00f3n informativa (formato 1125); all\u00ed vive el m\u00e9todo por operaci\u00f3n que la DI va a reportar.",
+   "2": "Cambiar la fila 2 a CA deja la DI distinta del informe (TU): as\u00ed se reproduce el error t\u00edpico de transcripci\u00f3n que el cotejo debe atrapar.",
+   "3": "Se va a Documento porque la verificaci\u00f3n cruzada es una acci\u00f3n del documento: revisa el informe contra la HDC y contra la matriz de la DI.",
+   "4": "Se crea el hallazgo A y se niega Candidato porque RN-PT-87 exige que informe y DI coincidan; una diferencia de m\u00e9todo es inconsistencia sancionable (260-11 B2).",
+   "5": "El resumen muestra el hallazgo A autom\u00e1tico; el reporte de cotejo qued\u00f3 en el expediente como evidencia RI-08. El sem\u00e1foro no cambia: no cuenta hallazgos."
   },
-  "q": "Detectar antes de emitir que la declaracion informativa y el informe local dicen metodos distintos para la misma operacion con vinculados.",
+  "q": "Detectar antes de emitir que la declaraci\u00f3n informativa y el informe local dicen m\u00e9todos distintos para la misma operaci\u00f3n con vinculados.",
   "r": "RN-PT-87 (cotejo del informe local con la declaraci\u00f3n; bloquea C-EMI si hay A), R1125-15 (cada registro documentado coincide con el informe) y RN-PT-86 (verificaci\u00f3n cruzada antes de Candidato).",
-  "s": "Al correr la verificaci\u00f3n cruzada el sistema compara m\u00e9todo, indicador, rango, monto del tipo analizado, tipo de vinculaci\u00f3n y deducibilidad de la matriz contra lo que el informe dice; si hay diferencia deja un reporte de cotejo en el expediente, abre un hallazgo A autom\u00e1tico, pone el sem\u00e1foro en rojo y niega Candidato."
+  "s": "Al correr la verificaci\u00f3n cruzada el sistema compara m\u00e9todo, indicador, rango, monto del tipo analizado, tipo de vinculaci\u00f3n y deducibilidad de la matriz contra lo que el informe dice; si hay diferencia deja un reporte de cotejo en el expediente, abre un hallazgo A autom\u00e1tico y niega Candidato."
  },
  "G07": {
   "p": {
-   "1": "Se abre el documento porque el 2.5 es la unica seccion pendiente; el arbol muestra que todas las demas ya estan aprobadas.",
-   "10": "Vuelve el documentador porque limpiar el texto es tarea de elaboracion; la socia no edita las secciones del informe.",
-   "11": "Se abre el documento para localizar la seccion donde la verificacion senalo el residuo y corregirla alli.",
-   "12": "Se elige el 2.5 porque el reporte de la verificacion indico que el residuo F3.1 esta en esa seccion.",
-   "13": "El sistema retira el residuo y lo registra porque toda correccion de texto queda en la bitacora de la seccion con quien y cuando.",
-   "14": "La verificacion ahora pasa porque hay cero residuos, cero marcas y cotejo AL-DI limpio (RN-PT-86, 87 y 88); el documento queda en Candidato.",
-   "2": "Se elige el 2.5 (funciones, activos y riesgos) porque sus insumos, el F1 y el F2 aceptados, ya estan completos y la seccion puede redactarse.",
-   "3": "El texto queda como Borrador IA porque RN-PT-84 exige que una persona lo acepte; el borrador arrastra una referencia interna al cuestionario del cliente.",
-   "4": "Aceptar lo pasa a En revision porque el documentador toma la autoria; el residuo no se detecta aqui sino en la verificacion global del documento.",
-   "5": "El avance llega a 100 % porque todas las secciones estan aprobadas; el avance mide aprobacion por peso, no la limpieza del texto.",
-   "6": "La verificacion detecta el residuo porque RN-PT-88 busca codigos internos tipo F3.1 en todo el texto; con residuos el documento no pasa a Candidato.",
-   "7": "Entra la socia para mostrar que el bloqueo no depende del rol: la compuerta C-EMI lee el estado del documento, no quien la pulsa.",
-   "8": "La socia abre el encargo porque la aprobacion se intenta desde el resumen, donde se ven las compuertas, los residuos y los hallazgos.",
-   "9": "C-EMI se bloquea porque RN-PT-88 impide emitir con residuos: un codigo interno en el informe que llega a la DIAN desacredita el trabajo de la firma."
+   "1": "Se abre el documento porque el 2.5 es la \u00fanica secci\u00f3n pendiente; el \u00e1rbol muestra que todas las dem\u00e1s ya est\u00e1n aprobadas.",
+   "10": "Se abre el documento para localizar la secci\u00f3n donde qued\u00f3 el residuo y corregirla all\u00ed.",
+   "11": "Se elige el 2.5 porque el aviso de residuos nombra esa secci\u00f3n.",
+   "12": "El sistema retira el residuo y lo registra porque toda correcci\u00f3n de texto queda en la bit\u00e1cora con qui\u00e9n y cu\u00e1ndo.",
+   "13": "Ahora s\u00ed se aprueba porque el texto qued\u00f3 limpio; el avance llega a 100 % porque todas las secciones est\u00e1n aprobadas.",
+   "14": "La verificaci\u00f3n pasa porque hay cero residuos, cero marcas y el cotejo con la declaraci\u00f3n est\u00e1 limpio (RN-PT-86, 87 y 88); el documento queda en Candidato.",
+   "2": "Se elige el 2.5 (funciones, activos y riesgos) porque sus insumos, el F1 y el F2 aceptados, ya est\u00e1n completos y la secci\u00f3n puede redactarse.",
+   "3": "El texto queda como Borrador de IA porque RN-PT-84 exige que una persona lo acepte; el borrador arrastra una referencia interna al cuestionario del cliente y el sistema la se\u00f1ala como residuo.",
+   "4": "Aceptar lo pasa a En revisi\u00f3n porque el documentador toma la autor\u00eda; aceptar no limpia el texto.",
+   "5": "La secci\u00f3n no se aprueba porque RN-PT-88 no deja aprobar un texto con c\u00f3digos internos tipo F3.1: sigue En revisi\u00f3n y el aviso dice cu\u00e1ntos residuos tiene.",
+   "6": "Entra la socia para mostrar que el bloqueo no depende del rol: la compuerta C-EMI lee el estado del documento, no qui\u00e9n la pulsa.",
+   "7": "La socia abre la pesta\u00f1a Emisi\u00f3n y entregables porque la aprobaci\u00f3n se intenta all\u00ed, donde la compuerta lista lo que la detiene.",
+   "8": "C-EMI se bloquea porque RN-PT-88 impide emitir con residuos: un c\u00f3digo interno en el informe que llega a la DIAN desacredita el trabajo de la firma.",
+   "9": "Vuelve el documentador porque limpiar el texto es tarea de elaboraci\u00f3n; la socia no edita las secciones del informe."
   },
-  "q": "Terminar el ultimo nodo del informe y llevar el documento a Candidato sin que quede ningun codigo interno o residuo del trabajo en el texto.",
-  "r": "RN-PT-88: el detector de residuos (nombres de otros clientes, resaltados, codigos internos tipo F3.1, notas) impide Candidato y bloquea C-EMI. RN-PT-84 para el borrador de la IA.",
-  "s": "El sistema deja aprobar el 2.5 y sube el avance a 100 %, pero al verificar encuentra el residuo F3.1, deja el documento fuera de Candidato y bloquea C-EMI a la socia; retirado el residuo, la verificacion lo pasa a Candidato."
+  "q": "Terminar la \u00faltima secci\u00f3n del informe y llevar el documento a Candidato sin que quede ning\u00fan c\u00f3digo interno o residuo del trabajo en el texto.",
+  "r": "RN-PT-88: un residuo (nombres de otros clientes, resaltados, c\u00f3digos internos tipo F3.1, notas) no deja aprobar la secci\u00f3n, impide Candidato y bloquea C-EMI. RN-PT-84 para el borrador de la IA.",
+  "s": "El sistema redacta el 2.5 con IA y se\u00f1ala el residuo F3.1; no deja aprobar la secci\u00f3n ni le deja a la socia aprobar la emisi\u00f3n. Retirado el residuo, la secci\u00f3n se aprueba, el avance llega a 100 % y la verificaci\u00f3n deja el documento en Candidato."
  },
  "G08": {
   "p": {
-   "1": "El semaforo esta amarillo porque RN-PT-92 pinta amarillo cuando hay un hallazgo B abierto y ningun hallazgo A.",
-   "2": "Se rechaza porque solo Calidad cierra hallazgos: el gerente que dirige el encargo no puede levantar las observaciones de la revision independiente.",
-   "3": "Entra Carla porque ella es la revisora de calidad del encargo, el unico rol con permiso para cerrar hallazgos.",
-   "4": "Carla abre el encargo para ver el hallazgo B abierto y la evidencia de la correccion disponible en el expediente.",
-   "5": "Aparece el formulario de cierre porque cerrar pide descripcion de la correccion y una evidencia RI-nn, igual que el registro del hallazgo.",
-   "6": "Se bloquea porque cerrar sin evidencia dejaria un hallazgo resuelto sin prueba; la practica de la firma exige constancia verificable de la correccion.",
-   "7": "Se escribe la evidencia para que quien audite el expediente entienda que se corrigio y donde esta el soporte de la correccion.",
-   "8": "Con la evidencia RI-06 el hallazgo se cierra y el semaforo pasa a verde porque ya no quedan hallazgos A ni B abiertos (RN-PT-92).",
-   "9": "Se registra otro hallazgo para demostrar que una severidad menor no cambia el color del semaforo del encargo.",
-   "10": "La severidad C es menor (forma o estilo); RN-PT-92 la considera verde porque no afecta el fondo tecnico del informe.",
-   "11": "El tipo Formato clasifica el hallazgo para la bitacora de mejora continua; los tipos repetidos en tres encargos disparan la alerta RN-PT-94.",
-   "12": "La evidencia RI-01 es obligatoria incluso para una C porque RN-PT-91 no distingue severidades: ningun hallazgo se guarda sin RI-nn.",
+   "1": "El encargo tiene un hallazgo B abierto. Su sem\u00e1foro no lo refleja: sale de la holgura y de los pendientes del cliente.",
+   "2": "Se rechaza porque solo Calidad cierra hallazgos: el gerente que dirige el encargo no puede levantar las observaciones de la revisi\u00f3n independiente.",
+   "3": "Entra Carla porque ella es la revisora de calidad del encargo, el \u00fanico rol con permiso para cerrar hallazgos.",
+   "4": "Carla abre el encargo para ver el hallazgo B abierto y la evidencia de la correcci\u00f3n disponible en el expediente.",
+   "5": "Aparece el formulario de cierre porque cerrar pide descripci\u00f3n de la correcci\u00f3n y una evidencia RI-nn, igual que el registro del hallazgo.",
+   "6": "Se bloquea porque cerrar sin evidencia dejar\u00eda un hallazgo resuelto sin prueba; la pr\u00e1ctica de la firma exige constancia verificable de la correcci\u00f3n.",
+   "7": "Se escribe la evidencia para que quien audite el expediente entienda que se corrigi\u00f3 y donde est\u00e1 el soporte de la correcci\u00f3n.",
+   "8": "Con la evidencia RI-06 el hallazgo se cierra. El sem\u00e1foro queda como estaba: los hallazgos de calidad todav\u00eda no cuentan.",
+   "9": "Se registra otro hallazgo para ver que tampoco uno nuevo mueve el sem\u00e1foro del encargo.",
+   "10": "La severidad C es menor (forma o estilo): no afecta el fondo t\u00e9cnico del informe.",
+   "11": "El tipo Formato clasifica el hallazgo para la bit\u00e1cora de mejora continua; los tipos repetidos en tres encargos disparan la alerta RN-PT-94.",
+   "12": "La evidencia RI-01 es obligatoria incluso para una C porque RN-PT-91 no distingue severidades: ning\u00fan hallazgo se guarda sin RI-nn.",
    "13": "La capa C5 se elige porque sin capa el hallazgo no recibe c\u00f3digo, sea cual sea su severidad.",
-   "14": "El hallazgo C se guarda y el semaforo sigue verde porque RN-PT-92 solo lo cambia con hallazgos A (rojo) o B (amarillo)."
+   "14": "El hallazgo C se guarda y el sem\u00e1foro sigue igual: ning\u00fan hallazgo lo cambia."
   },
-  "q": "Cerrar un hallazgo de calidad con la persona y la evidencia correctas, y ver como cada severidad mueve el semaforo del encargo.",
-  "r": "RN-PT-92: semaforo rojo con A abierto, amarillo con B sin A, verde con solo C o D. Practica de la firma: solo Calidad cierra hallazgos y con evidencia RI-nn de la correccion.",
-  "s": "El sistema rechaza el cierre del gerente, exige a Calidad evidencia de la correccion antes de cerrar, recalcula el semaforo tras cada cambio (B cerrado da verde) y deja registrar un hallazgo C sin alterar el color."
+  "q": "Cerrar un hallazgo de calidad con la persona y la evidencia correctas, y comprobar que el sem\u00e1foro del encargo no depende de los hallazgos.",
+  "r": "Pr\u00e1ctica de la firma: solo Calidad cierra hallazgos y con evidencia RI-nn de la correcci\u00f3n. Sem\u00e1foro del encargo: holgura y pendientes del cliente; los hallazgos de calidad todav\u00eda no cuentan.",
+  "s": "El sistema rechaza el cierre del gerente, exige a Calidad evidencia de la correcci\u00f3n antes de cerrar y deja registrar un hallazgo C. El sem\u00e1foro es el mismo antes y despu\u00e9s."
  },
  "G09": {
   "p": {
-   "1": "La socia abre el encargo porque C-EMI, el ultimo control antes de publicar, se aprueba desde el resumen del encargo.",
-   "2": "C-EMI se aprueba porque el documento esta en Candidato, sin hallazgos A ni residuos, y la socia no es la documentadora (RN-PT-93).",
-   "3": "Se rechaza porque publicar es del gerente del encargo (proceso P-14): quien aprueba la emision no es quien la entrega, por segregacion de funciones.",
+   "1": "La socia abre la pesta\u00f1a Emisi\u00f3n y entregables porque C-EMI, el \u00faltimo control antes de publicar, se aprueba all\u00ed.",
+   "2": "C-EMI se aprueba porque el documento est\u00e1 en Candidato, sin hallazgos A ni residuos, y la socia no es la documentadora (RN-PT-93).",
+   "3": "La socia no encuentra el bot\u00f3n Publicar porque publicar es del gerente del encargo (proceso P-14): quien aprueba la emisi\u00f3n no es quien la entrega. La petici\u00f3n forzada se rechaza por segregaci\u00f3n de funciones.",
    "4": "Entra el gerente porque es el rol que arma los entregables y los publica al portal del cliente.",
-   "5": "Se abre el documento porque la publicacion se hace desde la pestana Documento, donde estan los entregables ya ensamblados.",
-   "6": "Se publica la version 1 con SHA-256 por archivo porque RN-PT-42 y RN-PT-89 exigen huella y versionado; el cliente ya ve los entregables en su portal.",
-   "7": "No se sobrescribe porque lo publicado es inmutable (RN-PT-89): una correccion exige una version 2 nueva con su propia huella y su bitacora."
+   "5": "Se abre la pesta\u00f1a Emisi\u00f3n y entregables porque all\u00ed est\u00e1n la compuerta C-EMI y el bot\u00f3n Publicar los entregables, que solo ve el gerente.",
+   "6": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "7": "Se publica la versi\u00f3n 1 con SHA-256 por archivo porque RN-PT-42 y RN-PT-89 exigen huella y versionado; el cliente ya ve los entregables en su portal.",
+   "8": "No se sobrescribe porque lo publicado es inmutable (RN-PT-89): ya entregada la versi\u00f3n, el bot\u00f3n de publicar desaparece; una correcci\u00f3n exige abrir una versi\u00f3n 2 con su propia huella y su bit\u00e1cora."
   },
-  "q": "Publicar la version definitiva del informe para el cliente con la aprobacion de la socia y la garantia de que nadie podra alterarla.",
+  "q": "Publicar la versi\u00f3n definitiva del informe para el cliente con la aprobaci\u00f3n de la socia y la garant\u00eda de que nadie podr\u00e1 alterarla.",
   "r": "RN-PT-89 (publicado es inmutable), RN-PT-42 (SHA-256 por archivo, nunca sobrescribe, versiona), RN-PT-93 (C-EMI del socio) y proceso P-14: el gerente publica, el socio aprueba.",
-  "s": "El sistema aprueba C-EMI con la socia, niega publicar a quien no es gerente, genera la version 1 con huella SHA-256 por archivo y la marca inmutable; un segundo intento no la sobrescribe, exigiria una version nueva."
+  "s": "El sistema aprueba C-EMI con la socia, niega publicar a quien no es gerente, genera la versi\u00f3n 1 con huella SHA-256 por archivo y la marca inmutable; un segundo intento no la sobrescribe, exigir\u00eda una versi\u00f3n nueva."
  },
  "G10": {
   "p": {
-   "1": "Carla abre el encargo porque el hallazgo se registra en el expediente donde ocurrio, aunque su efecto termine siendo transversal.",
+   "1": "Carla abre el encargo porque el hallazgo se registra en el expediente donde ocurri\u00f3, aunque su efecto termine siendo transversal.",
+   "10": "Aceptada por metodolog\u00eda, la propuesta se convierte en la versi\u00f3n 4 por aprobar: todo cambio de la biblioteca pasa por las dos manos (RF-MET-08), tambi\u00e9n el que nace de un hallazgo.",
+   "11": "Entra la socia porque la versi\u00f3n no rige hasta que ella la apruebe.",
+   "13": "Sube a v4 con el control nuevo en el protocolo del 3.2. Los encargos activos siguen anclados a su versi\u00f3n (RN-PT-04) y los nuevos usan la v4.",
    "2": "Aparece el formulario porque Calidad registra hallazgos con severidad, tipo y evidencia obligatorios en cada encargo.",
    "3": "El tipo AL-DI es la clave del caso: el sistema cuenta hallazgos por tipo para detectar patrones entre encargos (RN-PT-94).",
-   "4": "La evidencia RI-07 es obligatoria por RN-PT-91; sin ella el hallazgo no existe y no cuenta para el patron de la mejora continua.",
+   "4": "La evidencia RI-07 es obligatoria por RN-PT-91; sin ella el hallazgo no existe y no cuenta para el patr\u00f3n de la mejora continua.",
    "5": "El hallazgo lleva su capa de revisi\u00f3n porque el requerimiento lo cita por un c\u00f3digo C{capa}-{n}: con la capa elegida nace el c\u00f3digo con que aparecer\u00e1 en la matriz de hallazgos.",
-   "6": "Se guarda y el semaforo pasa a rojo porque es severidad A (RN-PT-92); con este ya son tres encargos con hallazgos AL-DI.",
+   "6": "Se guarda y el sem\u00e1foro pasa a rojo porque es severidad A (RN-PT-92); con este ya son tres encargos con hallazgos AL-DI.",
    "7": "La alerta aparece porque RN-PT-94 considera que tres encargos con el mismo tipo son un defecto del proceso, no un error individual.",
-   "8": "La propuesta va al 3.2 porque ese nodo (metodo) es donde el protocolo puede exigir el cotejo con la DI antes de aprobar la seccion.",
-   "9": "Entra Laura porque solo Metodologia modifica la biblioteca; Calidad propone y Metodologia decide (RF-MET-08).",
-   "10": "Aceptada por metodolog\u00eda, la propuesta se convierte en la versi\u00f3n 4 en aprobaci\u00f3n: todo cambio de la biblioteca pasa por las dos manos (RF-MET-08), tambi\u00e9n el que nace de un hallazgo.",
-   "11": "Entra la socia porque la versi\u00f3n no rige hasta que ella la apruebe.",
-   "13": "Sube a v4 con el control nuevo en el protocolo del 3.2. Los encargos activos siguen anclados a su versi\u00f3n (RN-PT-04) y los nuevos usan la v4."
+   "8": "La propuesta va al 3.2 porque ese nodo (m\u00e9todo) es donde el protocolo puede exigir el cotejo con la DI antes de aprobar la secci\u00f3n.",
+   "9": "Entra Laura porque solo Metodolog\u00eda modifica la biblioteca; Calidad propone y Metodolog\u00eda decide (RF-MET-08)."
   },
   "q": "Convertir un error que se repite en varios encargos en una mejora del protocolo de la biblioteca, para que no vuelva a pasar.",
   "r": "RN-PT-94: el mismo tipo de hallazgo en tres encargos genera una alerta de defecto del proceso. RF-MET-08: metodolog\u00eda prepara el cambio de la biblioteca y el socio lo aprueba. RN-PT-04: los encargos activos no cambian.",
@@ -861,26 +937,45 @@ window.PORQUE = {
  },
  "G11": {
   "p": {
-   "1": "Carla abre el encargo listo para emision porque Calidad puede ver todo el expediente para revisarlo, sin restricciones de lectura.",
-   "2": "Se rechaza porque la aprobacion de la emision es la revision independiente del socio (RN-PT-93); Calidad ya opino con sus hallazgos.",
-   "3": "Se va a Documento porque desde alli se publica; el intento sirve para probar el segundo control de rol de la emision.",
-   "4": "Se rechaza porque publicar es del gerente del encargo (P-14): tres roles distintos revisan, aprueban y entregan el informe."
+   "1": "Carla abre la pesta\u00f1a Emisi\u00f3n y entregables del encargo listo para emitir: Calidad puede ver todo el expediente, sin restricciones de lectura.",
+   "2": "Se rechaza porque la aprobaci\u00f3n de la emisi\u00f3n es la revisi\u00f3n independiente del socio (RN-PT-93); Calidad ya opino con sus hallazgos.",
+   "3": "Se rechaza porque publicar es del gerente del encargo (P-14): tres roles distintos revisan, aprueban y entregan el informe. Carla no tiene ninguno de los dos botones; las peticiones forzadas se niegan igual."
   },
-  "q": "Comprobar que la revisora de calidad puede revisar todo el encargo, pero no puede aprobar la emision ni publicar el informe.",
-  "r": "RN-PT-93 y segregacion de funciones del proceso (nota 10): el socio aprueba C-EMI, el gerente publica (P-14) y Calidad solo revisa y gestiona hallazgos.",
-  "s": "El sistema identifica el rol de Carla y rechaza con mensaje explicito los dos intentos sin cambiar el estado del encargo; cada intento queda en la bitacora como control de segregacion de funciones."
+  "q": "Comprobar que la revisora de calidad puede revisar todo el encargo, pero no puede aprobar la emisi\u00f3n ni publicar el informe.",
+  "r": "RN-PT-93 y segregaci\u00f3n de funciones del proceso (nota 10): el socio aprueba C-EMI, el gerente publica (P-14) y Calidad solo revisa y gestiona hallazgos.",
+  "s": "El sistema identifica el rol de Carla: no le ofrece los botones de aprobar ni de publicar y rechaza con mensaje expl\u00edcito las dos peticiones forzadas, sin cambiar el estado del encargo."
  },
  "G12": {
   "p": {
-   "1": "Carla abre el encargo porque el hallazgo A pertenece a ese expediente y alli esta la evidencia de la correccion.",
-   "2": "Aparece el formulario de cierre porque cerrar exige descripcion y evidencia; no es un simple cambio de estado.",
-   "3": "Se bloquea porque sin evidencia nadie podria verificar despues que la correccion ocurrio; el hallazgo seguiria abierto en la practica.",
-   "4": "Se escribe la evidencia para que la bitacora explique que se corrigio y como se comprobo la correccion.",
-   "5": "Con la RI-02 el hallazgo queda Cerrado a nombre de Carla y el semaforo pasa a verde (RN-PT-92): la socia ya puede aprobar C-EMI."
+   "1": "Carla abre el encargo porque el hallazgo A pertenece a ese expediente y all\u00ed est\u00e1 la evidencia de la correcci\u00f3n.",
+   "2": "Aparece el formulario de cierre porque cerrar exige descripci\u00f3n y evidencia; no es un simple cambio de estado.",
+   "3": "Se bloquea porque sin evidencia nadie podr\u00eda verificar despu\u00e9s que la correcci\u00f3n ocurri\u00f3; el hallazgo seguir\u00eda abierto en la pr\u00e1ctica.",
+   "4": "Se escribe la evidencia para que la bit\u00e1cora explique que se corrigi\u00f3 y como se comprob\u00f3 la correcci\u00f3n.",
+   "5": "Con la RI-02 el hallazgo queda Cerrado a nombre de Carla y el sem\u00e1foro pasa a verde (RN-PT-92): la socia ya puede aprobar C-EMI."
   },
-  "q": "Cerrar el hallazgo A que bloquea la emision de SERVICIOS PRUEBA dejando prueba de que la correccion realmente existe.",
-  "r": "RN-PT-92 (un A abierto bloquea C-EMI con semaforo rojo), RN-PT-91 (evidencia RI-nn obligatoria) y practica de la firma: solo Calidad cierra, con evidencia de la correccion.",
-  "s": "El sistema impide cerrar sin evidencia, exige la descripcion y una RI-nn, registra el cierre a nombre de Carla con fecha y recalcula el semaforo a verde, con lo que la compuerta C-EMI deja de estar bloqueada."
+  "q": "Cerrar el hallazgo A que bloquea la emisi\u00f3n de SERVICIOS PRUEBA dejando prueba de que la correcci\u00f3n realmente existe.",
+  "r": "RN-PT-92 (un A abierto bloquea C-EMI con sem\u00e1foro rojo), RN-PT-91 (evidencia RI-nn obligatoria) y pr\u00e1ctica de la firma: solo Calidad cierra, con evidencia de la correcci\u00f3n.",
+  "s": "El sistema impide cerrar sin evidencia, exige la descripci\u00f3n y una RI-nn, registra el cierre a nombre de Carla con fecha y recalcula el sem\u00e1foro a verde, con lo que la compuerta C-EMI deja de estar bloqueada."
+ },
+ "G14": {
+  "p": {
+   "3": "Quien redacta el borrador queda como la persona que escribi\u00f3 la secci\u00f3n: es el dato que despu\u00e9s usa la regla.",
+   "5": "No se aprueba porque los par\u00e1metros del a\u00f1o piden que la apruebe otra persona; el intento queda en la bit\u00e1cora y la secci\u00f3n sigue en revisi\u00f3n.",
+   "9": "Andr\u00e9s no la escribi\u00f3, as\u00ed que la regla no lo detiene: la secci\u00f3n queda aprobada por \u00e9l y sigue figurando que la escribi\u00f3 Diego."
+  },
+  "q": "Que la firma pueda exigir cuatro ojos en el informe: quien escribe una secci\u00f3n no la aprueba.",
+  "r": "Par\u00e1metros del a\u00f1o gravable, \u00ab\u00bfQuien escribe una secci\u00f3n puede aprobarla?\u00bb (por validar): S\u00ed de inicio; con No, la aprueba otra persona. RN-PT-84: el texto lo acepta y lo aprueba una persona de la firma.",
+  "s": "El sistema guarda qui\u00e9n escribi\u00f3 cada secci\u00f3n y, con la opci\u00f3n en No, no deja que esa misma persona la apruebe: le dice por qu\u00e9, lo anota en la bit\u00e1cora y deja la secci\u00f3n en revisi\u00f3n para que la apruebe otra persona con permiso. Aprobar no cambia qui\u00e9n la escribi\u00f3."
+ },
+ "G15": {
+  "p": {
+   "2": "Solo se redactan las secciones que tienen sus insumos; las dem\u00e1s quedan pendientes y el aviso dice cu\u00e1les (RN-PT-85).",
+   "4": "El texto de la IA reemplaza el de la plantilla y la secci\u00f3n pasa a \u00abBorrador de IA\u00bb; el anterior queda guardado como versi\u00f3n.",
+   "5": "\u00abVolver al de la plantilla\u00bb solo aparece en un borrador de IA: repone el de la plantilla y el historial muestra los tres textos en orden."
+  },
+  "q": "Que el documentador pueda avanzar r\u00e1pido con la plantilla, probar la IA en una secci\u00f3n y devolverse sin perder ning\u00fan texto.",
+  "r": "RN-PT-84: todo borrador, de plantilla o de IA, queda por aceptar. RN-PT-85: una secci\u00f3n sin sus insumos no se redacta. Cada guardado de una secci\u00f3n es una versi\u00f3n del texto.",
+  "s": "\u00abRedactar las pendientes\u00bb escribe con la plantilla todas las secciones que tienen sus insumos y dice cu\u00e1les no; en una secci\u00f3n con borrador, \u00abRedactar otra vez con IA\u00bb lo reemplaza por el de la IA y \u00abVolver al de la plantilla\u00bb lo repone; cada texto queda en \u00abVersiones del texto\u00bb con qui\u00e9n y cu\u00e1ndo."
  },
  "H01": {
   "p": {
@@ -896,12 +991,12 @@ window.PORQUE = {
  "H02": {
   "p": {
    "1": "Los KPIs resumen la cartera por color y etapa porque la socia supervisa muchos encargos y necesita ver primero el conjunto.",
-   "2": "Clic en Sem\u00e1foro rojo filtra la grilla a SERVICIOS PRUEBA porque es el \u00fanico con un hallazgo A abierto; el indicador es un filtro, no solo un n\u00famero.",
-   "3": "Al abrir el encargo se ve el hallazgo A que lo pone en rojo porque RN-PT-92 exige que el color tenga causa visible; cuando Calidad cierre el hallazgo, el color cambiar\u00e1 solo."
+   "2": "Clic en Sem\u00e1foro rojo filtra la grilla a ENC-24-012 de EMPRESA DEMO porque es el \u00fanico con holgura negativa; el indicador es un filtro, no solo un n\u00famero. SERVICIOS PRUEBA tiene un hallazgo A abierto y no aparece: los hallazgos no cuentan.",
+   "3": "Al abrir el encargo se ve el motivo del rojo, la holgura negativa: faltan menos d\u00edas para el vencimiento que los que la firma se reserva para elaborar."
   },
   "q": "Que la socia detecte en segundos qu\u00e9 encargo de la cartera est\u00e1 en riesgo y llegue a \u00e9l sin recorrer la lista completa.",
-  "r": "RN-PT-92: sem\u00e1foro rojo si hay hallazgo A abierto, amarillo si B sin A, verde si solo C o D; sem\u00e1foro del encargo de la nota 13 (holgura y atrasos); indicadores que filtran la grilla (RF-RPT).",
-  "s": "El sistema calcula el color de cada encargo con los hallazgos abiertos, la holgura y los pendientes vencidos del cliente, resume la cartera en KPIs y, al pulsar uno, filtra la grilla a los encargos que lo componen; al abrir el encargo se ve el motivo del rojo."
+  "r": "Sem\u00e1foro del encargo (nota 13): rojo con holgura negativa o con un pendiente del cliente que pas\u00f3 los d\u00edas de atraso permitidos; amarillo con poca holgura o alg\u00fan pendiente vencido. Los hallazgos de calidad todav\u00eda no cuentan. Indicadores que filtran la grilla (RF-RPT).",
+  "s": "El sistema calcula el color de cada encargo con la holgura y los pendientes vencidos del cliente, resume la cartera en KPIs y, al pulsar uno, filtra la grilla a los encargos que lo componen; al abrir el encargo se ve el motivo del rojo."
  },
  "H03": {
   "p": {
@@ -954,50 +1049,48 @@ window.PORQUE = {
  "H07": {
   "p": {
    "1": "Ver entregables est\u00e1 en el paso 2 porque, en el lenguaje del cliente, el paso 2 es \"recibir\": aqu\u00ed aparece lo que la firma public\u00f3.",
-   "2": "El enlace vence en 15 minutos porque un enlace permanente podr\u00eda reenviarse o filtrarse; el plazo corto limita ese riesgo (RF-EXP-03).",
-   "3": "La descarga queda en la bit\u00e1cora porque RN-PT-97 exige auditar qui\u00e9n descarg\u00f3 qu\u00e9 y cu\u00e1ndo; es la evidencia de entrega al cliente.",
-   "4": "Adelantar 16 minutos usa el reloj de la maqueta para simular el paso del tiempo sin esperar de verdad.",
-   "5": "El enlace vencido se rechaza porque la firma del enlace incluye su hora l\u00edmite; el sistema no lo acepta aunque la persona sea la misma.",
-   "6": "Generar otro enlace es la salida normal: el acceso no se perdi\u00f3, solo el enlace; el nuevo vuelve a durar 15 minutos.",
-   "7": "La segunda descarga tambi\u00e9n queda en la bit\u00e1cora porque cada descarga es un evento propio; la versi\u00f3n del informe es la misma e inmutable."
+   "2": "No hay un paso aparte para generar el enlace: al pulsar Descargar el sistema pide un enlace personal de 15 minutos y baja el archivo. Un enlace permanente podr\u00eda reenviarse o filtrarse (RF-EXP-03). La descarga queda en la bit\u00e1cora porque RN-PT-97 exige auditar qui\u00e9n descarg\u00f3 qu\u00e9 y cu\u00e1ndo.",
+   "3": "El enlace vencido se rechaza porque lleva su hora l\u00edmite: no sirve aunque lo abra la misma persona, y el intento queda en la bit\u00e1cora.",
+   "5": "La segunda descarga tambi\u00e9n queda en la bit\u00e1cora porque cada descarga es un evento propio; la versi\u00f3n del informe es la misma e inmutable."
   },
   "q": "Que Tatiana descargue el informe publicado de forma segura, con enlaces que caducan y un registro de cada descarga.",
   "r": "RN-PT-97: toda visualizaci\u00f3n y descarga auditada (usuario, fecha, IP, objeto) y enlaces firmados de 15 minutos (RF-EXP-03); RN-PT-89: lo publicado es inmutable.",
-  "s": "El sistema genera un enlace firmado con vencimiento a 15 minutos, registra cada descarga en la bit\u00e1cora del encargo y, pasado el plazo, rechaza el enlace y pide generar otro; el archivo descargado es la versi\u00f3n publicada con su huella."
+  "s": "Al pulsar Descargar el sistema pide un enlace firmado que vence a los 15 minutos, baja el archivo y registra la descarga en la bit\u00e1cora del encargo; pasado el plazo rechaza ese enlace y deja registrado el intento: basta pulsar Descargar otra vez."
  },
  "H08": {
   "p": {
    "1": "Cargar acuses est\u00e1 en el paso 3 porque, en el lenguaje del cliente, el paso 3 es \"presentar\": la presentaci\u00f3n ante la DIAN la hace el cliente, no la firma.",
-   "13": "El informe local tiene su propio acuse (formato 1729) porque es una obligaci\u00f3n distinta aunque venza el mismo d\u00eda que la DI.",
-   "18": "Con el \u00faltimo acuse todas las obligaciones quedan Presentadas porque ya no queda ninguna del alcance sin soporte de presentaci\u00f3n. El encargo sigue Entregado hasta que la socia lo cierre.",
    "4": "Sin el archivo no se registra porque el acuse es la prueba de la presentaci\u00f3n; el n\u00famero solo no demuestra nada.",
-   "7": "La DI queda Presentada con qui\u00e9n carg\u00f3 el acuse, cu\u00e1ndo present\u00f3 y sobre qu\u00e9 versi\u00f3n: es la evidencia que la firma guarda.",
-   "8": "El pa\u00eds por pa\u00eds queda Notificado sin cargar nada m\u00e1s porque la notificaci\u00f3n viaja en las casillas 37 a 44 del Formulario 120: su soporte es el mismo acuse de la declaraci\u00f3n."
+   "6": "El NIT y el a\u00f1o se copian tal como salen en el acuse: el sistema no lee el archivo, compara lo que la persona escribe con la obligaci\u00f3n (admite el NIT con su d\u00edgito de verificaci\u00f3n).",
+   "9": "La DI queda Presentada con qui\u00e9n carg\u00f3 el acuse, cu\u00e1ndo present\u00f3 y sobre qu\u00e9 versi\u00f3n: es la evidencia que la firma guarda.",
+   "10": "El pa\u00eds por pa\u00eds queda Notificado sin cargar nada m\u00e1s porque la notificaci\u00f3n viaja en las casillas 37 a 44 del Formulario 120: su soporte es el mismo acuse de la declaraci\u00f3n.",
+   "17": "El informe local tiene su propio acuse (formato 1729) porque es una obligaci\u00f3n distinta aunque venza el mismo d\u00eda que la DI.",
+   "24": "Con el \u00faltimo acuse todas las obligaciones quedan Presentadas porque ya no queda ninguna del alcance sin soporte de presentaci\u00f3n. El encargo sigue Entregado hasta que la socia lo cierre."
   },
   "q": "Que la cliente registre, con su soporte, los acuses que la DIAN le dio por cada obligaci\u00f3n para que cada obligaci\u00f3n quede formalmente Presentada y la firma lo sepa.",
   "r": "La presentaci\u00f3n la hace el contribuyente; el estado Presentada solo nace con un acuse que tenga archivo, n\u00famero y fecha, sobre una versi\u00f3n publicada. Res. 227 art. 1.6.4.5 par. 1: quien declara notifica el pa\u00eds por pa\u00eds en las casillas 37 a 44 del Formulario 120.",
-  "s": "El sistema muestra una fila por obligaci\u00f3n, pide el archivo del acuse, su n\u00famero y la fecha de presentaci\u00f3n, lee del archivo NIT, a\u00f1o y formulario y lo guarda en el expediente ligado a la versi\u00f3n publicada. La notificaci\u00f3n del pa\u00eds por pa\u00eds queda cubierta con el acuse de la declaraci\u00f3n informativa, porque va dentro de ella; al completar DI, IL e IM el encargo pasa a Presentado."
+  "s": "El sistema muestra una fila por obligaci\u00f3n, pide el archivo del acuse, su n\u00famero y la fecha de presentaci\u00f3n, compara el NIT y el a\u00f1o que la persona copia del acuse con los de la obligaci\u00f3n y lo guarda en el expediente ligado a la versi\u00f3n publicada. La notificaci\u00f3n del pa\u00eds por pa\u00eds queda cubierta con el acuse de la declaraci\u00f3n informativa, porque va dentro de ella; al completar DI, IL e IM el encargo pasa a Presentado."
  },
  "H09": {
   "p": {
    "1": "Cartera muestra barras por etapa y vencimientos por semana porque la socia planea capacidad: cu\u00e1ntos encargos hay en cada etapa y qu\u00e9 vence pronto.",
-   "2": "Adelantar 40 d\u00edas corre el worker y salen 3 recordatorios porque RN-PT-24 programa avisos a 7, 3 y 1 d\u00eda del vencimiento; al saltar el tiempo, los que correspond\u00edan se disparan.",
+   "2": "Adelantar 40 d\u00edas corre el proceso diario y salen 3 recordatorios porque RN-PT-24 programa avisos a 7, 3 y 1 d\u00eda del vencimiento; al saltar el tiempo, los que correspond\u00edan se disparan.",
    "3": "Cerrar el reloj deja la cartera recalculada con la nueva fecha; el reloj es una herramienta de la maqueta para ver el efecto del tiempo.",
    "4": "Cada encargo en rojo dice su motivo: holgura negativa, cuando los d\u00edas que faltan al vencimiento ya son menos que los d\u00edas de trabajo que quedan, o pendientes del cliente con m\u00e1s de cinco d\u00edas de atraso."
   },
   "q": "Que la socia vea la carga de trabajo por etapa, los vencimientos de las pr\u00f3ximas semanas y qu\u00e9 encargos no alcanzan a terminar a tiempo.",
-  "r": "Sem\u00e1foro del encargo de la nota 13: holgura = d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n restantes; rojo si la holgura es negativa o si un pendiente del cliente lleva m\u00e1s de 5 d\u00edas de atraso; recordatorios de RN-PT-24 que el worker env\u00eda al pasar la fecha.",
-  "s": "El sistema dibuja barras por etapa y los vencimientos de 6 semanas; al adelantar el reloj corre el worker, que env\u00eda los recordatorios vencidos y recalcula la holgura y los pendientes vencidos del cliente; los encargos en riesgo pasan a rojo con su motivo."
+  "r": "Sem\u00e1foro del encargo de la nota 13: holgura = d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n restantes; rojo si la holgura es negativa o si un pendiente del cliente lleva m\u00e1s de 5 d\u00edas de atraso; recordatorios de RN-PT-24 que el proceso diario env\u00eda al pasar la fecha.",
+  "s": "El sistema dibuja barras por etapa y los vencimientos de 6 semanas; al adelantar el reloj corre el proceso diario, que env\u00eda los recordatorios vencidos y recalcula la holgura y los pendientes vencidos del cliente; los encargos en riesgo pasan a rojo con su motivo."
  },
  "H10": {
   "p": {
-   "1": "La pesta\u00f1a Sanciones de COMERCIAL EJEMPLO abre con el vencimiento del encargo porque la exposici\u00f3n se calcula sobre esa fecha y sobre las operaciones sujetas de su matriz.",
-   "2": "Elegir d\u00edas h\u00e1biles cambia la cuenta porque la ley mide la extemporaneidad corta en 5 d\u00edas h\u00e1biles; con festivos de por medio la fecha calendario es distinta.",
-   "3": "Con 12 d\u00edas h\u00e1biles la presentaci\u00f3n cae m\u00e1s all\u00e1 de los 5 d\u00edas, as\u00ed que aplica la tarifa B1b (0,1 % por mes o fracci\u00f3n) con su tope, y la exposici\u00f3n sale con su fuente."
+   "1": "El gerente abre el Resumen de COMERCIAL EJEMPLO porque all\u00ed est\u00e1 la Calculadora de exposici\u00f3n, junto a las obligaciones del encargo.",
+   "2": "La calculadora vive en el Resumen, plegada: es una estimaci\u00f3n de apoyo, no un paso del encargo, y por eso no ocupa una pesta\u00f1a. Abre con la fecha en que venc\u00eda la declaraci\u00f3n de este encargo.",
+   "3": "Con 12 d\u00edas h\u00e1biles la presentaci\u00f3n cae m\u00e1s all\u00e1 de los 5 d\u00edas, as\u00ed que aplica el 0,1 % por mes o fracci\u00f3n con su tope; el c\u00e1lculo lo dice paso a paso."
   },
   "q": "Que el gerente estime cu\u00e1nto costar\u00eda presentar la declaraci\u00f3n informativa 12 d\u00edas h\u00e1biles tarde, con la tarifa y la fuente que aplican.",
   "r": "Art. 260-11 ET, sanci\u00f3n B1 de la nota 07: extemporaneidad de la DI; hasta 5 d\u00edas h\u00e1biles 0,02 % (tope 313 UVT), despu\u00e9s 0,1 % por mes o fracci\u00f3n con tope; RN-PT-22.",
-  "s": "La calculadora de sanciones toma el vencimiento del encargo, cuenta el retardo en d\u00edas h\u00e1biles o calendario seg\u00fan se elija, ubica la fecha de presentaci\u00f3n, aplica la tarifa B1 que corresponde a ese retardo sobre las operaciones con vinculados (los pr\u00e9stamos por su principal) y muestra tope, resultado y norma."
+  "s": "La calculadora toma el vencimiento del encargo, cuenta en d\u00edas h\u00e1biles el retraso hasta la fecha en que se present\u00f3, aplica la tarifa que corresponde a ese retraso sobre las operaciones con vinculados (los pr\u00e9stamos por su principal) y muestra tope y resultado."
  },
  "H11": {
   "p": {
@@ -1060,64 +1153,114 @@ window.PORQUE = {
   "r": "Segregaci\u00f3n dentro del cliente: C-ADM invita y administra, C-COL diligencia solo lo asignado (roles del requerimiento); autorizaci\u00f3n en el servidor por rol y recurso (RF-IAM); auditor\u00eda de intentos (RN-PT-97).",
   "s": "El sistema no muestra Mi equipo a Paula y, ante una petici\u00f3n forzada de enviar el F1 desde su sesi\u00f3n, verifica la asignaci\u00f3n del formulario en el servidor, la rechaza con el motivo y la deja en la bit\u00e1cora; el F1 no cambia de estado."
  },
+ "IA-01": {
+  "p": {
+   "2": "No aparecen \u00abRedactar con IA\u00bb ni \u00abRedactar las pendientes con IA\u00bb porque la opci\u00f3n del a\u00f1o est\u00e1 apagada: el bot\u00f3n no se ofrece si no se puede usar.",
+   "3": "El borrador sale de la plantilla de la biblioteca con los datos del encargo: es el camino que siempre existe, con IA o sin ella.",
+   "4": "Sin la opci\u00f3n, el bloque de revisi\u00f3n del m\u00e9todo con IA no se muestra; el F-C3 lo sigue decidiendo una persona.",
+   "5": "Sin la opci\u00f3n, la hoja de datos solo se corrige a mano con su fuente: no se ofrece leer los estados financieros con IA."
+  },
+  "q": "Que la firma pueda trabajar un a\u00f1o entero sin IA: apagarla no le quita nada al encargo.",
+  "r": "Par\u00e1metros del a\u00f1o gravable, bloque \u00abInteligencia artificial (por validar)\u00bb: las tres funciones son opciones del a\u00f1o y vienen apagadas. RN-PT-84: el borrador, venga de donde venga, lo acepta una persona.",
+  "s": "El sistema lee las opciones del a\u00f1o del encargo: apagadas, no muestra los botones de IA ni la nota de datos que salen; deja el borrador de la plantilla, la hoja de datos a mano y el F-C3 sin revisi\u00f3n, y no registra ning\u00fan pedido a un proveedor."
+ },
+ "IA-02": {
+  "p": {
+   "2": "El laboratorio de la maqueta provoca que el pr\u00f3ximo borrador traiga una cifra que no estaba en los datos: as\u00ed se puede ver la regla sin depender de un proveedor.",
+   "5": "La cifra 12,5 % no estaba en los datos que salieron, as\u00ed que no entra al texto como un dato m\u00e1s: queda entre marcas y aparece en la lista \u00abPor validar\u00bb.",
+   "7": "No se aprueba porque RN-PT-82 no permite aprobar una secci\u00f3n con marcas de validaci\u00f3n sin resolver: alguien debe poner la fuente o quitar la cifra.",
+   "8": "La verificaci\u00f3n cruzada tampoco pasa: mientras quede una marca por validar el informe no llega a Candidato."
+  },
+  "q": "Que una cifra inventada por la IA no llegue al informe sin que una persona la revise.",
+  "r": "RN-PT-82: ninguna cifra sin fuente; la que no estaba en los datos enviados queda como marca por validar. RN-PT-84: todo texto de IA es borrador hasta que una persona lo acepta. RN-PT-86: la verificaci\u00f3n cruzada no deja pasar marcas abiertas.",
+  "s": "El sistema compara las cifras del texto que devuelve la IA con las de los datos enviados: la que no estaba la convierte en una marca \u00abcifra sin respaldo en los datos\u00bb, lo anota en la bit\u00e1cora con el valor, y con la marca abierta no aprueba la secci\u00f3n ni pasa el informe a Candidato."
+ },
+ "IA-03": {
+  "p": {
+   "2": "El laboratorio de la maqueta hace que el pr\u00f3ximo pedido a la IA agote el tiempo: as\u00ed se ve qu\u00e9 pasa cuando el proveedor falla.",
+   "4": "No cambia nada porque la revisi\u00f3n es solo una consulta y el pedido no se complet\u00f3: el m\u00e9todo, el indicador y la justificaci\u00f3n siguen como los guard\u00f3 Diego, y la bit\u00e1cora guarda el intento fallido.",
+   "5": "Al reintentar la respuesta llega y se muestra en su bloque, con qui\u00e9n la pidi\u00f3: sigue sin tocar los selectores del F-C3."
+  },
+  "q": "Que una falla del proveedor de IA no deje el an\u00e1lisis a medias ni se pierda sin rastro.",
+  "r": "RN-PT-60: la IA no decide el m\u00e9todo, solo opina. Cada pedido a la IA queda registrado, tambi\u00e9n el que falla: qui\u00e9n lo pidi\u00f3, a qu\u00e9 proveedor y qu\u00e9 pas\u00f3.",
+  "s": "Si el proveedor no responde, el sistema no cambia nada del F-C3, registra en la bit\u00e1cora \u00abIA, revisi\u00f3n del m\u00e9todo\u2026: no se complet\u00f3\u00bb con el proveedor y el modelo, deja el intento en el registro de uso y dice c\u00f3mo seguir; al reintentar, la revisi\u00f3n se guarda aparte como consulta."
+ },
+ "IA-04": {
+  "p": {
+   "1": "La nota nombra el proveedor y el modelo del agente elegido porque el archivo sale completo, con los nombres que traiga: quien lo pide debe saber a d\u00f3nde va.",
+   "3": "No se lee porque ese modelo solo recibe texto. La hoja de datos queda como estaba y el pedido fallido queda registrado; se sigue a mano o se cambia el agente en los par\u00e1metros."
+  },
+  "q": "Que el sistema no finja una lectura cuando el modelo elegido no puede leer el archivo.",
+  "r": "Par\u00e1metros del a\u00f1o, \u00abAgente de IA que se usa\u00bb: para leer estados financieros el modelo debe aceptar im\u00e1genes o PDF, porque el archivo se env\u00eda completo. RN-PT-45: ninguna cifra le\u00edda se usa sin validarla una persona.",
+  "s": "El sistema toma del agente elegido el proveedor y el modelo, los muestra en la nota de datos que salen y, si el modelo no lee im\u00e1genes ni PDF, no hace la lectura: no cambia la hoja de datos, deja el intento en la bit\u00e1cora y dice que se elija otro agente en los par\u00e1metros."
+ },
+ "IA-05": {
+  "p": {
+   "2": "La revisi\u00f3n queda con qui\u00e9n la pidi\u00f3 y sobre qu\u00e9 elecci\u00f3n; en ese momento coincide con el F-C3 guardado y no lleva aviso.",
+   "4": "Al guardar de nuevo el F-C3, la revisi\u00f3n ya no corresponde a lo guardado: se conserva como antecedente, con el aviso de que es de la elecci\u00f3n anterior."
+  },
+  "q": "Que nadie lea una opini\u00f3n de la IA creyendo que habla de la elecci\u00f3n actual cuando ya se cambi\u00f3.",
+  "r": "RN-PT-60: la revisi\u00f3n de la IA es consultiva y se refiere a la elecci\u00f3n guardada en el momento en que se pidi\u00f3.",
+  "s": "El sistema guarda con la revisi\u00f3n el n\u00famero de guardado del F-C3 sobre el que se pidi\u00f3; si el F-C3 se guarda de nuevo, la revisi\u00f3n se conserva pero muestra el aviso de que lo que dice es de la elecci\u00f3n anterior."
+ },
  "IM01": {
   "p": {
-   "1": "Aparecen los cinco bloques porque el DUR 1.2.2.2.2 define el informe maestro en cinco partes; cada una muestra que insumo necesita y si ya esta.",
+   "1": "Aparecen los cinco bloques porque el DUR 1.2.2.2.2 define el informe maestro en cinco partes; cada una muestra que insumo necesita y si ya est\u00e1.",
    "2": "El IM-1 tiene insumo completo porque el arranque del encargo est\u00e1 aprobado, el F6 del grupo est\u00e1 aceptado (de ah\u00ed sale el organigrama), RN-PT-33 ya exigi\u00f3 la matriz \u00faltima en Vinculados y la socia aprob\u00f3 la compuerta C-AM.",
-   "3": "El borrador queda en Borrador IA porque RN-PT-84 exige que una persona de la firma lo revise y acepte antes de aprobarlo.",
-   "4": "Al aprobar, el sistema cuenta 1 de 5 porque el informe maestro se completa por bloques; los demas siguen pendientes de su insumo."
+   "3": "El borrador queda en Borrador de IA porque RN-PT-84 exige que una persona de la firma lo revise y acepte antes de aprobarlo.",
+   "4": "Al aprobar, el sistema cuenta 1 de 5 porque el informe maestro se completa por bloques; los dem\u00e1s siguen pendientes de su insumo."
   },
   "q": "Redactar y aprobar el primer bloque del informe maestro, la estructura del grupo, con el insumo que la norma exige.",
-  "r": "DUR 1.2.2.2.2.2 (IM-1: organigrama legal y de propiedad del grupo), RN-PT-14 (informe maestro si hay informe local y grupo multinacional), RN-PT-33 (matriz ultima y directa con soporte) y RN-PT-84.",
-  "s": "La pestana Maestro y CbC arma los cinco bloques IM-1 a IM-5 con su insumo; como el IM-1 tiene matriz ultima y organigrama, permite el borrador de IA, lo deja en Borrador IA hasta que Diego lo apruebe y cuenta los aprobados."
+  "r": "DUR 1.2.2.2.2.1 (IM-1: organigrama legal y de propiedad del grupo), RN-PT-14 (informe maestro si hay informe local y grupo multinacional), RN-PT-33 (matriz \u00faltima y directa con soporte) y RN-PT-84.",
+  "s": "La pesta\u00f1a Maestro y pa\u00eds por pa\u00eds arma los cinco bloques IM-1 a IM-5 con su insumo; como el IM-1 tiene matriz \u00faltima y organigrama, permite el borrador de IA, lo deja en Borrador IA hasta que Diego lo apruebe y cuenta los aprobados."
  },
  "IM02": {
   "p": {
-   "1": "La pestana muestra el IM-2 sin insumo porque falta la lista de productos que la norma pide para describir el negocio.",
-   "2": "Se bloquea porque RN-PT-85 impide redactar sin insumo y el DUR exige los cinco principales productos y los que pasen del 5 % de la facturacion.",
-   "3": "Trae 6 productos de la MAT porque esa es la fuente ya validada; que sumen 100 % permite calcular cuales superan el 5 % (RN-PT-46).",
-   "4": "Ahora se redacta porque el insumo esta completo; queda en Borrador IA hasta que una persona lo revise y apruebe (RN-PT-84)."
+   "1": "La pesta\u00f1a muestra el IM-2 sin insumo porque falta la lista de productos que la norma pide para describir el negocio.",
+   "2": "Se bloquea porque RN-PT-85 impide redactar sin insumo y el DUR exige los cinco principales productos y los que pasen del 5 % de la facturaci\u00f3n.",
+   "3": "Trae 6 productos de la MAT porque esa es la fuente ya validada; que sumen 100 % permite calcular cu\u00e1les superan el 5 % (RN-PT-46).",
+   "4": "Ahora se redacta porque el insumo est\u00e1 completo; queda en Borrador IA hasta que una persona lo revise y apruebe (RN-PT-84)."
   },
-  "q": "Redactar la descripcion del negocio del grupo con la lista de productos que la norma exige, sin inventarla ni dejarla incompleta.",
-  "r": "DUR 1.2.2.2.2.3 (IM-2): cadena de suministro de los cinco principales productos o servicios y de los que superen el 5 por ciento de la facturacion del grupo. RN-PT-85: sin insumo no se redacta.",
+  "q": "Redactar la descripci\u00f3n del negocio del grupo con la lista de productos que la norma exige, sin inventarla ni dejarla incompleta.",
+  "r": "DUR 1.2.2.2.2.2 (IM-2): cadena de suministro de los cinco principales productos o servicios y de los que superen el 5 por ciento de la facturaci\u00f3n del grupo. RN-PT-85: sin insumo no se redacta.",
   "s": "El sistema bloquea el IM-2 mientras no exista la lista de productos; ofrece traerla de la MAT (ventas por producto), verifica que sumen 100 % y solo entonces genera el borrador de IA del bloque."
  },
  "IM03": {
   "p": {
    "1": "El informe maestro del a\u00f1o 2024 se present\u00f3 en ingl\u00e9s, como lo prepara el grupo. La pantalla lo dice y avisa que la DIAN puede pedir la traducci\u00f3n oficial.",
-   "2": "El requerimiento se registra en el encargo del a\u00f1o al que corresponde el informe, cuando la DIAN ya lo pidi\u00f3: es un hecho, no una previsi\u00f3n.",
-   "3": "El sistema cuenta 20 d\u00edas h\u00e1biles desde el 10 de julio, de lunes a viernes y sin los festivos del par\u00e1metro (RN-PT-22), y deja el vencimiento en la bit\u00e1cora."
+   "2": "La fecha se escribe en el mismo aviso: es la del requerimiento de la DIAN, un hecho que ya ocurri\u00f3, no una previsi\u00f3n.",
+   "3": "El sistema cuenta desde el 10 de julio los d\u00edas h\u00e1biles que fijan los par\u00e1metros del a\u00f1o (20 de entrada), de lunes a viernes y sin festivos (RN-PT-22), deja el vencimiento en la bit\u00e1cora y avisa al gerente, al documentador y al socio."
   },
   "q": "Controlar el plazo cuando la DIAN pide la traducci\u00f3n oficial de un informe maestro que se present\u00f3 en ingl\u00e9s.",
-  "r": "Reglas generales del DUR sobre documentaci\u00f3n comprobatoria (nota 04): el informe maestro puede ir en ingl\u00e9s, pero la DIAN puede pedir traducci\u00f3n oficial, que se entrega en 20 d\u00edas h\u00e1biles; RN-PT-22 define el d\u00eda h\u00e1bil.",
+  "r": "Reglas generales del DUR sobre documentaci\u00f3n comprobatoria (nota 04): el informe maestro puede ir en ingl\u00e9s, pero la DIAN puede pedir traducci\u00f3n oficial; el plazo es una opci\u00f3n del a\u00f1o (20 d\u00edas h\u00e1biles de entrada); RN-PT-22 define el d\u00eda h\u00e1bil.",
   "s": "El sistema muestra el idioma del informe y el aviso de la traducci\u00f3n; al registrar el requerimiento con la fecha en que la DIAN lo pidi\u00f3, calcula el vencimiento sumando 20 d\u00edas h\u00e1biles con los festivos del par\u00e1metro y lo deja en la bit\u00e1cora del encargo."
  },
  "IM04": {
   "p": {
-   "1": "La pestana muestra IM-3, IM-4 e IM-5 sin insumo porque cada bloque exige un dato distinto del grupo multinacional.",
-   "2": "Marcar sin intangibles es valido porque la norma pide listar los intangibles importantes; si no hay, debe quedar dicho, no vacio.",
-   "3": "El motivo es obligatorio porque RN-PT-90 exige que todo No aplica lleve su justificacion, para probar la cobertura legal del informe.",
-   "4": "El IM-3 se redacta porque su insumo es la declaracion con motivo; queda en Borrador IA hasta aprobarse (RN-PT-84).",
+   "1": "La pesta\u00f1a muestra IM-3, IM-4 e IM-5 sin insumo porque cada bloque exige un dato distinto del grupo multinacional.",
+   "2": "Marcar sin intangibles es v\u00e1lido porque la norma pide listar los intangibles importantes; si no hay, debe quedar dicho, no vac\u00edo.",
+   "3": "El motivo es obligatorio porque RN-PT-90 exige que todo No aplica lleve su justificaci\u00f3n, para probar la cobertura legal del informe.",
+   "4": "El IM-3 se redacta porque su insumo es la declaraci\u00f3n con motivo; queda en Borrador IA hasta aprobarse (RN-PT-84).",
    "5": "Se bloquea porque el IM-4 necesita saber qu\u00e9 entidad cumple la funci\u00f3n central de financiaci\u00f3n del grupo; el F4 del cliente ya est\u00e1 aceptado, pero ese dato no viene ah\u00ed. RN-PT-85 no redacta sin insumo.",
    "6": "Adjuntar los EEFF consolidados cubre la primera parte del IM-5, que la norma exige como estados financieros anuales del grupo.",
    "7": "Anotar que no hay APA ni resoluciones completa el IM-5: la norma pide listarlos y, si no existen, dejarlo declarado expresamente.",
    "8": "El IM-5 se redacta porque ya tiene sus dos insumos; el IM-4 sigue bloqueado hasta que se registre la entidad que financia al grupo."
   },
   "q": "Completar los bloques IM-3, IM-4 e IM-5 del informe maestro, cada uno con el insumo que la norma pide, o con el motivo si no aplica.",
-  "r": "DUR 1.2.2.2.2.4 (intangibles), 1.2.2.2.2.5 (actividades financieras: entidad con funcion central de financiacion) y 1.2.2.2.2.6 (EEFF consolidados y APA); RN-PT-85 y RN-PT-90 (No aplica con motivo).",
+  "r": "DUR 1.2.2.2.2.3 (intangibles), 1.2.2.2.2.4 (actividades financieras: entidad con funci\u00f3n central de financiaci\u00f3n) y 1.2.2.2.2.5 (EEFF consolidados y APA); RN-PT-85 y RN-PT-90 (No aplica con motivo).",
   "s": "El sistema deja redactar cada bloque solo cuando su insumo est\u00e1: el IM-3 con la declaraci\u00f3n de sin intangibles y su motivo, el IM-5 con los EEFF consolidados y la nota de APA; bloquea el IM-4 porque falta la entidad con la funci\u00f3n central de financiaci\u00f3n."
  },
  "IM05": {
   "p": {
-   "1": "El gerente abre la pestana porque decidir como se cumple el informe maestro es una definicion de alcance del encargo.",
-   "2": "Marcar un solo informe del grupo es valido porque la norma lo permite; el sistema deja de exigir la redaccion bloque por bloque.",
+   "1": "El gerente abre la pesta\u00f1a porque decidir como se cumple el informe maestro es una definici\u00f3n de alcance del encargo.",
+   "2": "Marcar un solo informe del grupo es v\u00e1lido porque la norma lo permite; el sistema deja de exigir la redacci\u00f3n bloque por bloque.",
    "3": "Entra Diego porque adjuntar documentos al expediente es tarea del documentador, no del gerente del encargo.",
-   "4": "Diego abre la pestana y encuentra el modo de informe unico ya marcado, con la accion de adjuntar habilitada.",
+   "4": "Diego abre la pesta\u00f1a y encuentra el modo de informe \u00fanico ya marcado, con la acci\u00f3n de adjuntar habilitada.",
    "5": "El informe entra como RI-08 porque RN-PT-42 exige huella y referencia para todo archivo; con el, los cinco bloques IM-1 a IM-5 quedan cubiertos."
   },
-  "q": "Cumplir la obligacion de informe maestro adjuntando el que prepara la matriz del grupo, sin redactar los bloques uno a uno.",
+  "q": "Cumplir la obligaci\u00f3n de informe maestro adjuntando el que prepara la matriz del grupo, sin redactar los bloques uno a uno.",
   "r": "DUR 1.2.2.2.2.1 (nota 04): puede presentarse un solo informe maestro del grupo. RN-PT-42: todo archivo entra al expediente con huella SHA-256 y referencia RI-nn.",
-  "s": "Al marcar que el grupo presenta un solo informe maestro, el sistema cambia el modo de la pestana; cuando el documentador adjunta el informe del grupo, lo registra en el expediente (RI-08) y da por cubiertos los cinco bloques."
+  "s": "Al marcar que el grupo presenta un solo informe maestro, el sistema cambia el modo de la pesta\u00f1a; cuando el documentador adjunta el informe del grupo, lo registra en el expediente (RI-08) y da por cubiertos los cinco bloques."
  },
  "M01": {
   "p": {
@@ -1146,7 +1289,7 @@ window.PORQUE = {
   "p": {
    "1": "El bloque 7 calcula 2,5 a 1 y alerta porque 7.500 millones de deuda sobre 3.000 de patrimonio supera el l\u00edmite del art. 118-1; RN-PT-73 pide revisar la deducibilidad.",
    "2": "El env\u00edo se bloquea porque la certificaci\u00f3n de la entidad acreedora del bloque 10 es obligatoria cuando hay deuda con vinculados: es la prueba que el art. 118-1 exige para los intereses.",
-   "3": "El archivo entra con RI, hash SHA-256 y antimalware OK porque RN-PT-42 y 43 versionan y verifican todo soporte antes de aceptarlo.",
+   "3": "El archivo entra con RI, y hash SHA-256 porque RN-PT-42 versiona y verifica todo soporte antes de aceptarlo.",
    "4": "El bot\u00f3n de enviar ya abre la confirmaci\u00f3n porque el \u00fanico campo con error era la certificaci\u00f3n y qued\u00f3 cargada.",
    "5": "Se exige la declaraci\u00f3n de veracidad porque el cliente responde por las cifras de deuda y patrimonio; el F4 pasa a Enviado y la firma recibe aviso sin cifras (RN-PT-96)."
   },
@@ -1208,32 +1351,36 @@ window.PORQUE = {
  },
  "NR04": {
   "p": {
-   "1": "La base muestra $ 7.350 millones y aclara que el pr\u00e9stamo cuenta por su principal: con los $ 95 millones de intereses la base ser\u00eda $ 5.645 millones.",
-   "2": "Con 12 d\u00edas aplica el 0,1 % por mes o fracci\u00f3n sobre esa base: la socia decide con la cifra que la norma define."
+   "1": "La socia abre el Resumen porque all\u00ed est\u00e1 la Calculadora de exposici\u00f3n.",
+   "2": "El valor de las operaciones afectadas abre en $ 7.350 millones: el pr\u00e9stamo cuenta por su principal. Con los $ 95 millones de intereses habr\u00eda sido $ 5.645 millones.",
+   "3": "Con 12 d\u00edas aplica el 0,1 % por mes o fracci\u00f3n sobre esa base: la socia decide con la cifra que la norma define."
   },
   "q": "Calcular la exposici\u00f3n por presentar tarde sin subestimarla cuando hay pr\u00e9stamos con vinculados.",
   "r": "ET 260-11 par\u00e1grafo 2: en los pr\u00e9stamos la base de la sanci\u00f3n es el monto del principal y no el de los intereses; literal B num. 1 para la extemporaneidad de la declaraci\u00f3n.",
-  "s": "El sistema suma las operaciones con vinculados tomando, en los tipos 13 y 42, el principal en lugar de los intereses, lo dice en el r\u00f3tulo de la base y aplica sobre esa cifra la tarifa de la conducta."
+  "s": "El sistema suma las operaciones con vinculados tomando, en los tipos 13 y 42, el principal en lugar de los intereses, propone esa cifra como valor de las operaciones afectadas y aplica sobre ella la tarifa de la conducta."
  },
  "NR05": {
   "p": {
-   "2": "Con 3 d\u00edas la tarifa es 0,02 % de $ 210 millones: $ 42.000, muy por debajo de 10 UVT.",
-   "3": "Reducida dar\u00eda $ 21.000, pero el m\u00ednimo rige tambi\u00e9n para las sanciones reducidas: queda en 10 UVT. Aplicar la reducci\u00f3n despu\u00e9s del m\u00ednimo habr\u00eda dado 5 UVT, que la norma no permite."
+   "1": "La socia abre el Resumen porque all\u00ed est\u00e1 la Calculadora de exposici\u00f3n.",
+   "2": "La calculadora vive en el Resumen, plegada: es una estimaci\u00f3n de apoyo, no un paso del encargo, y por eso no ocupa una pesta\u00f1a.",
+   "3": "Con 3 d\u00edas h\u00e1biles la tarifa es 0,02 % de $ 210 millones: $ 42.000, muy por debajo de 10 UVT. El sistema sube la cifra al m\u00ednimo y lo dice. La pregunta de subsanar no aparece: presentar tarde no se reduce."
   },
-  "q": "Comprobar que una sanci\u00f3n peque\u00f1a, aun reducida, no queda por debajo del m\u00ednimo legal.",
-  "r": "ET 639: el valor m\u00ednimo de cualquier sanci\u00f3n, incluidas las reducidas, es 10 UVT. ET 640: reducci\u00f3n seg\u00fan antecedentes.",
-  "s": "El sistema calcula la tarifa, aplica la reducci\u00f3n elegida y solo al final compara con el m\u00ednimo de 10 UVT; si el resultado queda por debajo, lo sube al m\u00ednimo y lo explica."
+  "q": "Comprobar que una sanci\u00f3n peque\u00f1a no queda por debajo del m\u00ednimo legal.",
+  "r": "ET 639: el valor m\u00ednimo de cualquier sanci\u00f3n es 10 UVT. La sanci\u00f3n m\u00ednima y la UVT con que se liquida salen de los par\u00e1metros del a\u00f1o.",
+  "s": "El sistema calcula la tarifa sobre el valor de las operaciones, compara con el m\u00ednimo de 10 UVT y, si el resultado queda por debajo, lo sube al m\u00ednimo, lo marca como limitada y lo explica en los pasos."
  },
  "NR06": {
   "p": {
-   "1": "En la extemporaneidad la lista solo trae las dos del art. 640: el 260-11 no reduce el presentar tarde.",
-   "3": "La base es lo que la persona escribe como omitido: un porcentaje supuesto de las operaciones no es un dato.",
-   "4": "Lo omitido con jurisdicci\u00f3n no cooperante lleva su propia tarifa (2,6 %); no se aplica a toda la base por el hecho de tener un vinculado en esa lista.",
-   "5": "En la omisi\u00f3n s\u00ed aparece la reducci\u00f3n del 260-11 por corregir antes del pliego, y la exposici\u00f3n baja a la mitad."
+   "1": "La socia abre el Resumen porque all\u00ed est\u00e1 la Calculadora de exposici\u00f3n.",
+   "2": "Al presentar tarde la calculadora no pregunta por subsanar: el 260-11 no reduce la extemporaneidad.",
+   "3": "En la omisi\u00f3n s\u00ed aparece la pregunta: corregir antes de requerimiento, pliego o resoluci\u00f3n reduce la sanci\u00f3n.",
+   "4": "La base es lo que la persona escribe como valor afectado: un porcentaje supuesto de las operaciones no es un dato.",
+   "5": "Con \u00abS\u00ed\u00bb la exposici\u00f3n baja en el porcentaje que fija el a\u00f1o en Par\u00e1metros (50 %).",
+   "6": "Lo omitido con no cooperantes es otra conducta, con su propia tarifa (2,6 %) y su tope; no se mezcla con la omisi\u00f3n com\u00fan."
   },
   "q": "Saber qu\u00e9 reducci\u00f3n cabe en cada conducta y sobre qu\u00e9 base se calcula la omisi\u00f3n de operaciones.",
-  "r": "ET 260-11 literal B num. 3 y 4 (omisi\u00f3n: 1,3 % y, con jurisdicci\u00f3n no cooperante, 2,6 %, cada una con su tope) y num. 6 (reducci\u00f3n al 50 % por corregir antes del pliego, solo para los numerales 2, 3 y 4). ET 640 para las dem\u00e1s.",
-  "s": "El sistema ofrece en cada conducta solo las reducciones que la norma cubre y nunca dos a la vez. En la omisi\u00f3n pide el valor omitido, separa la parte con jurisdicci\u00f3n no cooperante y aplica a cada parte su tarifa y su tope."
+  "r": "ET 260-11 literal B num. 3 y 4 (omisi\u00f3n: 1,3 % y, con no cooperantes, 2,6 %, cada una con su tope) y num. 6 (reducci\u00f3n por corregir antes del pliego, solo para las conductas que la admiten). El porcentaje de la reducci\u00f3n es una opci\u00f3n del a\u00f1o.",
+  "s": "El sistema pregunta por subsanar solo en las conductas que admiten reducci\u00f3n. La omisi\u00f3n se calcula sobre el valor que se escribe; la que toca a no cooperantes se elige como conducta aparte y lleva su tarifa y su tope."
  },
  "NR07": {
   "p": {
@@ -1259,11 +1406,12 @@ window.PORQUE = {
  "NR09": {
   "p": {
    "2": "El resumen muestra una diferencia: el principal del pr\u00e9stamo es $ 4.400 millones en el archivo y $ 1.800 millones en el encargo. El cliente la ve antes de confirmar.",
-   "3": "Manda el archivo: el principal pasa a $ 4.400 millones, el tipo 42 pasa a documentarse y el gerente recibe el aviso del cambio de alcance."
+   "3": "Queda en el borrador de Mario: la firma todav\u00eda no ve el archivo y el encargo sigue con $ 1.800 millones. La firma solo ve lo que el cliente env\u00eda.",
+   "5": "Con el env\u00edo manda el archivo: el principal pasa a $ 4.400 millones, el tipo 42 pasa a documentarse y el gerente recibe el aviso del cambio de alcance."
   },
   "q": "Que lo que el cliente diligenci\u00f3 en su Excel sea lo que queda en la matriz, y que se vea en qu\u00e9 difiere de lo que ten\u00eda la firma.",
-  "r": "Requerimiento de formularios: la plantilla xlsx se relee y se confirma con un resumen de lo le\u00eddo. RN-PT-12: el principal del pr\u00e9stamo decide si el tipo se documenta.",
-  "s": "El sistema lee las filas del archivo, las compara con las del encargo y muestra las diferencias antes de guardar. Al confirmar, las filas del archivo pasan a ser la matriz, se recalcula la sujeci\u00f3n y, si cambia el alcance del informe local, avisa al gerente."
+  "r": "Requerimiento de formularios: la plantilla xlsx se relee y se confirma con un resumen de lo le\u00eddo. La firma solo ve lo que el cliente env\u00eda. RN-PT-12: el principal del pr\u00e9stamo decide si el tipo se documenta.",
+  "s": "El sistema lee las filas del archivo, las compara con las del encargo y muestra las diferencias antes de guardar. Al confirmar quedan en el borrador del cliente. Cuando el cliente env\u00eda la MAT, las filas del archivo pasan a ser la matriz, se recalcula la sujeci\u00f3n y, si cambia el alcance del informe local, avisa al gerente."
  },
  "NR10": {
   "p": {
@@ -1276,95 +1424,94 @@ window.PORQUE = {
  },
  "NV-A01": {
   "p": {
-   "1": "El sistema abre la ficha del encargo en su estado actual porque la suspensi\u00f3n s\u00f3lo se decide con el contexto completo a la vista: etapa, compuertas y programaciones.",
-   "10": "El sistema cambia de usuario al administrador del cliente porque hay que verificar lo que ve el portal, que es la \u00fanica cara que el cliente conoce.",
-   "11": "El portal muestra el encargo suspendido con el aviso de contactar a la firma porque el cliente debe enterarse sin ver detalles internos ni perder lo ya entregado (P8, RN-PT-95).",
-   "2": "Aparece la lista de impacto antes de confirmar porque el principio P4 exige mostrar qu\u00e9 programaciones, tareas y accesos se van a afectar antes de cualquier marcha atr\u00e1s.",
-   "3": "Se bloquea la confirmaci\u00f3n sin motivo porque el principio P3 obliga a que toda marcha atr\u00e1s quede explicada por escrito en la bit\u00e1cora del encargo.",
-   "4": "El sistema suspende el encargo y conserva todo porque RN-PT-100 cambia el estado con motivo, fecha y autor, y el principio P2 proh\u00edbe borrar lo hecho.",
-   "5": "Al cerrar la ficha la grilla ya muestra el estado Suspendido porque el cambio se guard\u00f3 en la misma transacci\u00f3n y no depende de refrescar la pantalla.",
-   "6": "El tablero se abre para comprobar la compensaci\u00f3n porque el principio P6 exige que las tareas del encargo reflejen la suspensi\u00f3n de inmediato, no s\u00f3lo la ficha.",
-   "7": "El tablero rechaza el movimiento porque las tareas de un encargo suspendido llevan la etiqueta Suspendido y no se pueden avanzar hasta que la socia reanude (RN-PT-100, P6).",
-   "8": "El worker dispara flujos de otros encargos pero ninguno de EMPRESA DEMO porque sus programaciones quedaron Pausadas; el reloj avanza para probar que nada se cuela.",
-   "9": "Se cierra el reloj para volver a la vista normal; la fecha simulada queda adelantada y servir\u00e1 luego para ver la holgura legal que sigue corriendo (P8)."
+   "1": "La ficha abre con el bot\u00f3n Suspender porque quien entra es la socia del encargo: de entrada solo ella, o su suplente vigente, lo suspende.",
+   "10": "Se cierra el reloj. El vencimiento legal qued\u00f3 20 d\u00edas m\u00e1s cerca: la DIAN no espera.",
+   "11": "Se entra como el administrador del cliente para ver lo que \u00e9l ve.",
+   "12": "El portal le dice que el encargo est\u00e1 suspendido y que se comunique con la firma, sin mostrarle el motivo interno.",
+   "2": "Antes de decidir, la ventana cuenta lo que se afecta: las programaciones que quedan en pausa y las tareas que no podr\u00e1n avanzar. Tambi\u00e9n recuerda que el vencimiento legal sigue corriendo.",
+   "3": "Sin motivo no se suspende: el aviso sale en la misma ventana y nada cambia.",
+   "4": "El motivo es obligatorio porque queda en la bit\u00e1cora: es lo que explica despu\u00e9s por qu\u00e9 el trabajo se detuvo.",
+   "5": "El encargo queda Suspendido y la nota del panel dice desde cu\u00e1ndo, qui\u00e9n lo decidi\u00f3 y por qu\u00e9. No se borra nada (RN-PT-100).",
+   "6": "Al cerrar la ficha, la grilla ya muestra el encargo como Suspendido.",
+   "7": "Se abre el tablero para comprobar que la suspensi\u00f3n tambi\u00e9n lleg\u00f3 a las tareas del encargo.",
+   "8": "El tablero no deja mover la tarjeta: las tareas de un encargo suspendido no avanzan hasta que se reanude.",
+   "9": "El proceso diario dispara flujos de otros encargos pero ninguno de este: sus programaciones no se tocaron, sencillamente no salen mientras el encargo est\u00e9 suspendido."
   },
   "q": "La socia quiere frenar el trabajo de un encargo con factura vencida a 60 d\u00edas sin perder lo avanzado ni dejar al cliente sin informaci\u00f3n.",
-  "r": "RN-PT-100 (encargo Suspendido por el socio) con los principios P3 motivo obligatorio, P6 compensar flujos y tareas en la misma transacci\u00f3n y P8 lo legal sigue corriendo.",
-  "s": "El sistema exige motivo, cambia el encargo a Suspendido, pausa las programaciones, bloquea el tablero y muestra el aviso en el portal, sin borrar nada; el vencimiento legal sigue visible porque la DIAN no espera."
+  "r": "RN-PT-100: el encargo se suspende con motivo obligatorio; lo decide el socio del encargo o su suplente vigente (y el gerente, solo si el a\u00f1o lo permite). Lo legal sigue corriendo.",
+  "s": "El sistema muestra el impacto, exige el motivo, deja el encargo Suspendido con qui\u00e9n, cu\u00e1ndo y por qu\u00e9, no dispara sus programaciones ni deja avanzar sus tareas, y le muestra al cliente \"Encargo suspendido: comun\u00edquese con la firma\". No borra nada."
  },
  "NV-A02": {
-  "q": "El cliente pag\u00f3 cinco meses despu\u00e9s y la socia quiere reanudar. Antes necesita saber qu\u00e9 plazos legales se pasaron mientras el encargo estuvo quieto.",
-  "s": "Antes de reanudar, el sistema muestra las obligaciones que vencieron durante la suspensi\u00f3n, con los d\u00edas de retraso y la exposici\u00f3n estimada por extemporaneidad, y exige que la socia deje escrita su decisi\u00f3n. Luego el encargo vuelve a la etapa en que estaba. Las programaciones que vencieron no se disparan solas: se deciden una por una y no se duplican tareas. En la cabecera queda el aviso de lo que ya venci\u00f3.",
-  "r": "RN-PT-101 (reanudar vuelve a la etapa previa), principio P8 (lo legal sigue corriendo y el sistema muestra la exposici\u00f3n), P10 (nada se dispara en r\u00e1faga) y ET 260-11 para la extemporaneidad [Verificar con asesor].",
+  "q": "El cliente pag\u00f3 m\u00e1s de cuatro meses despu\u00e9s y la socia quiere reanudar. Antes necesita saber qu\u00e9 plazos legales se pasaron mientras el encargo estuvo quieto.",
+  "s": "Antes de reanudar, el sistema muestra las obligaciones que vencieron durante la suspensi\u00f3n, con los d\u00edas de retraso y la exposici\u00f3n estimada, y exige que la socia deje escrita su decisi\u00f3n. Luego el encargo vuelve al estado en que estaba. Lo que debi\u00f3 salir durante la suspensi\u00f3n no sale solo: queda Por revisar en Flujos y tareas y se decide uno por uno, sin duplicar tareas.",
+  "r": "RN-PT-101 (reanudar vuelve al estado previo; lo atrasado queda por revisar, sin r\u00e1faga) y ET 260-11 para la extemporaneidad [Verificar con asesor].",
   "p": {
-   "1": "El encargo abre en Suspendido, con el bot\u00f3n de reanudar para la socia.",
-   "2": "Antes de reanudar, el sistema muestra las obligaciones ya vencidas con sus d\u00edas de retraso y su exposici\u00f3n porque suspender no detuvo el calendario de la DIAN (P8).",
-   "3": "Sin la decisi\u00f3n escrita no se reanuda porque retomar un encargo con plazos vencidos es una decisi\u00f3n de la socia que debe quedar en la bit\u00e1cora.",
-   "4": "Con la decisi\u00f3n, el encargo vuelve a la etapa en que estaba (Insumos del cliente) y lo que venci\u00f3 queda en espera.",
-   "5": "Las programaciones vencidas aparecen en una lista y ninguna se dispar\u00f3 sola porque P10 proh\u00edbe la r\u00e1faga: se decide una por una.",
-   "6": "Al disparar la vencida se crea una sola tarea, y la cabecera conserva el aviso de las obligaciones ya vencidas: se presentar\u00e1n extempor\u00e1neas."
+   "1": "El encargo abre Suspendido, con el bot\u00f3n Reanudar para la socia.",
+   "2": "La ventana dice a qu\u00e9 estado vuelve el encargo, qu\u00e9 flujos debieron salir mientras estuvo suspendido y qu\u00e9 obligaciones ya vencieron, con sus d\u00edas de retraso y su exposici\u00f3n: suspender no detuvo el calendario de la DIAN.",
+   "3": "Sin la decisi\u00f3n escrita no se reanuda: retomar un encargo con plazos vencidos es una decisi\u00f3n de la socia que debe quedar en la bit\u00e1cora.",
+   "4": "La decisi\u00f3n queda con sus palabras: qu\u00e9 se hace con lo vencido y qui\u00e9n asume la sanci\u00f3n.",
+   "5": "El encargo vuelve al estado en que estaba y ninguna tarea sali\u00f3 sola.",
+   "6": "Los flujos que debieron salir quedaron Por revisar: el sistema no los dispara en r\u00e1faga, los deja para decidir uno por uno.",
+   "7": "La programaci\u00f3n explica por qu\u00e9 est\u00e1 por revisar y ofrece dispararla ahora u omitirla con motivo.",
+   "8": "Al dispararla sale una sola tarea, marcada como tard\u00eda con la fecha en que le tocaba."
   }
  },
  "NV-A03": {
   "p": {
-   "1": "La ficha abre en la etapa de elaboraci\u00f3n para que la socia vea cu\u00e1nto se avanz\u00f3: ese dato quedar\u00e1 congelado como soporte de lo facturable tras cancelar.",
-   "2": "Aparece la lista de impacto antes de confirmar porque el principio P4 exige mostrar programaciones, tareas abiertas y las invitaciones que solo daban acceso a este encargo; las del otro encargo del cliente se conservan.",
-   "3": "El sistema cancela con motivo y anuncia los 30 d\u00edas de deshacer porque RN-PT-102 exige motivo y RN-PT-103 fija esa ventana para corregir una cancelaci\u00f3n errada.",
-   "4": "Al cerrar la ficha la grilla muestra Cancelado porque el cambio y sus compensaciones se guardaron juntos en la misma transacci\u00f3n (principio P6).",
-   "5": "Las tarjetas aparecen en Cancelada y no desaparecen porque el principio P2 proh\u00edbe borrar: las tareas se cierran con ese estado y conservan su historial.",
-   "6": "El sistema cambia al administrador del cliente porque hay que comprobar que el portal refleja la cancelaci\u00f3n y que s\u00f3lo quedan descargables los entregables ya publicados.",
-   "7": "El portal muestra el encargo cancelado y conserva lo ya entregado porque solo se revocan las invitaciones de este encargo (P6) pero los archivos se guardan por el t\u00e9rmino de conservaci\u00f3n de la nota 06."
+   "1": "La ficha abre con el trabajo en curso: Cancelar encargo lo tiene la socia.",
+   "2": "Antes de confirmar, la ventana cuenta lo que se afecta: programaciones que se detienen, tareas abiertas que se cierran sin borrarse e invitaciones sin usar de este encargo que se anulan. Tambi\u00e9n dice durante cu\u00e1ntos d\u00edas se puede deshacer.",
+   "3": "Sin motivo no se cancela: el aviso sale en la misma ventana y nada cambia.",
+   "4": "El motivo es obligatorio porque queda en la bit\u00e1cora.",
+   "5": "El encargo queda Cancelado y la nota del panel dice hasta qu\u00e9 fecha se puede deshacer (RN-PT-102 y RN-PT-103).",
+   "6": "Al cerrar la ficha, la grilla ya muestra el encargo como Cancelado.",
+   "7": "Las tarjetas aparecen en Cancelada y no desaparecen: las tareas se cierran y conservan su historial.",
+   "8": "Se entra como el administrador del cliente para ver lo que \u00e9l ve.",
+   "9": "El portal le dice que el encargo est\u00e1 cancelado. Solo se anul\u00f3 la invitaci\u00f3n sin usar de este encargo; la del otro a\u00f1o sigue en pie."
   },
-  "q": "La socia quiere cancelar un encargo que el cliente ya no quiere, cerrando todo lo pendiente y dejando el avance como base para facturar lo ejecutado.",
-  "r": "RN-PT-102 (encargo Cancelado por el socio con motivo y confirmaci\u00f3n) y los principios P2 nada se borra, P4 impacto visible antes de confirmar y P6 compensar sin hu\u00e9rfanos.",
-  "s": "El sistema lista programaciones, tareas e invitaciones que se afectar\u00e1n, exige motivo, cierra las tareas como Cancelada, detiene flujos y revoca solo las invitaciones que daban acceso a este encargo, todo en una sola transacci\u00f3n; conserva archivos y avance por etapa."
+  "q": "La socia quiere cancelar un encargo que el cliente ya no quiere, cerrando todo lo pendiente sin perder el expediente.",
+  "r": "RN-PT-102: el socio del encargo, o su suplente vigente, cancela con motivo obligatorio; el expediente se conserva. RN-PT-103 fija los d\u00edas para deshacer (opci\u00f3n del a\u00f1o, 30 de entrada).",
+  "s": "El sistema muestra lo que se afectar\u00e1, exige el motivo, cierra las tareas abiertas sin borrarlas, detiene las programaciones y anula solo las invitaciones sin usar de este encargo. Al cliente le muestra \"Encargo cancelado\"."
  },
  "NV-A04": {
   "p": {
-   "1": "La ficha abre en Cancelado con el motivo y la fecha porque el principio P2 conserva el registro y el sistema necesita esa fecha para contar los 30 d\u00edas.",
-   "2": "El sistema deshace la cancelaci\u00f3n y pide revisar las programaciones porque RN-PT-103 restaura el estado previo y el principio P10 las deja Pausadas para evitar disparos en r\u00e1faga.",
-   "3": "Se vuelve a pulsar Cancelar para montar la variante del l\u00edmite: el sistema muestra otra vez la lista de impacto (P4) como en cualquier cancelaci\u00f3n.",
-   "4": "El sistema cancela de nuevo con motivo y recuerda la ventana de 30 d\u00edas porque RN-PT-102 y RN-PT-103 aplican igual en cada cancelaci\u00f3n, sin importar cu\u00e1ntas veces ocurra.",
-   "5": "Al adelantar 31 d\u00edas el worker env\u00eda recordatorios de vencimiento de otros encargos porque RN-PT-24 sigue corriendo: lo legal no se detiene por una cancelaci\u00f3n (P8).",
-   "6": "Se cierra el reloj para volver a la ficha con la fecha simulada ya 31 d\u00edas adelante, que es lo que el sistema comparar\u00e1 contra la fecha de cancelaci\u00f3n.",
-   "7": "El sistema bloquea el deshacer y ofrece clonar porque RN-PT-103 limita la reversa a 30 d\u00edas; despu\u00e9s, lo cancelado queda como historia y el trabajo nuevo nace en otro encargo."
+   "1": "La ficha abre Cancelado, con la nota que dice hasta cu\u00e1ndo se puede deshacer y el bot\u00f3n Deshacer cancelaci\u00f3n.",
+   "10": "Se adelantan 31 d\u00edas: uno m\u00e1s que el plazo para deshacer.",
+   "11": "Se cierra el reloj para volver al encargo.",
+   "12": "Pasado el plazo, el bot\u00f3n Deshacer cancelaci\u00f3n ya no aparece y la nota deja de ofrecer fecha.",
+   "13": "Aunque alguien lo pida sin el bot\u00f3n, el sistema lo rechaza y dice c\u00f3mo seguir: con un encargo nuevo.",
+   "2": "La ventana dice a qu\u00e9 estado vuelve el encargo y advierte lo que no vuelve: las tareas cerradas no se reabren y las invitaciones anuladas no regresan.",
+   "3": "El encargo vuelve al estado que ten\u00eda. Las tareas que se cerraron siguen cerradas y la invitaci\u00f3n anulada no reaparece: hay que invitar de nuevo.",
+   "4": "Los flujos cuya tarea se cerr\u00f3 quedaron Por revisar; las programaciones que todav\u00eda no deb\u00edan salir siguen activas, con su fecha.",
+   "5": "La programaci\u00f3n explica por qu\u00e9 est\u00e1 por revisar y ofrece dispararla ahora u omitirla con motivo.",
+   "6": "Al dispararla sale una tarea nueva: la anterior, cerrada, queda como historia.",
+   "7": "Para probar el l\u00edmite se cancela otra vez: la ventana vuelve a mostrar lo que se afecta.",
+   "8": "El motivo es obligatorio en cada cancelaci\u00f3n.",
+   "9": "El encargo queda Cancelado otra vez y la cuenta de los d\u00edas empieza de nuevo."
   },
-  "q": "La socia quiere deshacer una cancelaci\u00f3n hecha sobre el encargo equivocado y volver al estado previo sin recrear nada; luego se prueba el l\u00edmite de tiempo.",
-  "r": "RN-PT-103: un encargo Cancelado vuelve a su estado previo si han pasado menos de 30 d\u00edas; despu\u00e9s s\u00f3lo se puede clonar en un encargo nuevo. Principio P10 al reanudar.",
-  "s": "El sistema restaura el estado previo, reabre las tareas y deja las programaciones Pausadas para revisarlas una por una; las invitaciones revocadas no reviven solas. Pasados 30 d\u00edas bloquea el deshacer y ofrece clonar."
+  "q": "La socia quiere deshacer una cancelaci\u00f3n hecha sobre el encargo equivocado y volver al estado previo; luego se prueba el l\u00edmite de tiempo.",
+  "r": "RN-PT-103: un encargo Cancelado vuelve a su estado previo dentro de los d\u00edas que fije el a\u00f1o (30 de entrada). Las programaciones futuras siguen activas y las que ya deb\u00edan salir quedan por revisar, una por una; las tareas cerradas no se reabren y las invitaciones anuladas no vuelven.",
+  "s": "El sistema restaura el estado previo, deja por revisar los flujos cuya tarea se cerr\u00f3 y los que ya deb\u00edan salir, mantiene activas las programaciones futuras y no revive tareas ni invitaciones. Pasado el plazo oculta el bot\u00f3n y rechaza la petici\u00f3n."
  },
  "NV-A05": {
   "q": "El cliente informa que ya no pertenece a un grupo multinacional, as\u00ed que el informe maestro deja de aplicarle. La firma necesita sacarlo del alcance con un soporte que se pueda mostrar.",
-  "s": "El soporte lo carga el cliente desde su portal y entra al expediente con su RI. El gerente pide el No aplica eligiendo ese archivo y escribiendo el motivo; sin soporte no se pide. La socia aprueba: solo cambia esa obligaci\u00f3n, su programaci\u00f3n se cancela y sus tareas se cierran. Revertir exige motivo y deja la programaci\u00f3n pausada para revisar. Si el informe maestro lo prepara la casa matriz, la obligaci\u00f3n no desaparece: se cumple adjuntando el del grupo.",
+  "s": "El cliente carga el certificado por su portal. El gerente pide que la obligaci\u00f3n no aplique con el motivo y el soporte adjunto; sin soporte no se pide. La socia aprueba: solo cambia esa obligaci\u00f3n, su programaci\u00f3n se pausa y su tarea se cierra. Revertir exige motivo, lo recibe el gerente y deja la programaci\u00f3n pausada para revisar.",
   "r": "RN-PT-108 (No aplica de una obligaci\u00f3n con soporte y aprobaci\u00f3n del socio), RN-PT-14 (el informe maestro aplica al obligado a informe local que pertenece a un grupo multinacional) [Verificar con asesor] y P3 (toda marcha atr\u00e1s lleva motivo).",
   "p": {
    "1": "El portal abre la secci\u00f3n Archivos para la firma porque el soporte es un documento del cliente.",
    "2": "Se abre la carga de un documento de soporte: cartas y certificados entran por el portal, no por fuera del sistema.",
    "3": "El certificado queda en el expediente con su RI porque el No aplica se va a apoyar en un archivo que cualquiera pueda abrir despu\u00e9s.",
    "4": "Entra el gerente porque es quien pide sacar la obligaci\u00f3n del alcance.",
-   "5": "La ficha muestra las obligaciones del encargo con el bot\u00f3n No aplica en cada una.",
-   "6": "El sistema explica el impacto y advierte que, si el maestro lo prepara la casa matriz, la obligaci\u00f3n sigue y se cumple adjuntando el informe del grupo.",
+   "5": "El Resumen muestra la secci\u00f3n \u00abObligaci\u00f3n exigida que no aplica\u00bb: al gerente le lista las obligaciones que la ley exige y siguen pendientes, con el bot\u00f3n para pedir que no apliquen.",
+   "6": "La ventana pide el porqu\u00e9 y un soporte: el c\u00e1lculo exige la obligaci\u00f3n, as\u00ed que sacarla necesita una raz\u00f3n escrita y un documento.",
    "7": "Sin soporte no se pide porque RN-PT-108 no admite un No aplica de palabra.",
-   "8": "Con el archivo del expediente elegido, el pedido va a la socia.",
+   "8": "Con el certificado adjunto el pedido queda \u00abPor decidir\u00bb y va a la socia; el soporte entra al expediente con su RI y su versi\u00f3n.",
    "9": "Entra la socia porque reducir el alcance es decisi\u00f3n del socio.",
-   "10": "La ficha muestra el pedido con su soporte.",
-   "11": "Al aprobar, solo el informe maestro pasa a No aplica; su programaci\u00f3n se cancela y la DI y el informe local no cambian.",
-   "12": "Revertir abre una ventana de motivo porque es una marcha atr\u00e1s.",
+   "10": "La socia ve el pedido con su motivo, su soporte y qui\u00e9n lo pidi\u00f3.",
+   "11": "Al aprobar, solo el informe maestro pasa a No aplica; su programaci\u00f3n se pausa, su tarea se cierra y la DI y el informe local no cambian.",
+   "12": "Revertir abre la ventana \u00abs\u00ed aplica\u00bb con motivo obligatorio porque es una marcha atr\u00e1s.",
    "13": "Sin motivo no se revierte (P3).",
    "14": "Con el motivo, el informe maestro vuelve a Pendiente y su programaci\u00f3n queda pausada para que alguien la revise antes de reactivarla."
   }
- },
- "NV-A06": {
-  "p": {
-   "1": "La ficha abre en Presentado con los acuses cargados porque s\u00f3lo un encargo con todo presentado se puede cerrar y entregar; antes corresponder\u00eda cancelar.",
-   "2": "El sistema muestra el contenido del paquete antes de confirmar porque el principio P4 exige ver qu\u00e9 se entrega: entregables, acuses y bit\u00e1cora, nunca borradores ni hallazgos (RN-PT-95).",
-   "3": "Al confirmar, el expediente se genera y el encargo queda Cerrado sin botones de reapertura porque el principio P5 congela lo presentado; la socia fija la fecha en que termina el acceso del cliente al portal.",
-   "4": "Al adelantar 31 d\u00edas el worker env\u00eda recordatorios de otros encargos porque RN-PT-24 sigue aplicando a la cartera; el encargo cerrado ya no genera nada.",
-   "5": "Al cerrar el reloj el acceso del cliente aparece vencido porque la fecha fijada ya pas\u00f3; el expediente entregado sigue en su poder y la bit\u00e1cora de descargas en la firma."
-  },
-  "q": "La socia quiere cerrar el encargo de un cliente que cambia de firma, entregarle su expediente completo y fijar cu\u00e1ndo pierde el acceso al portal.",
-  "r": "Principios P2 nada se borra y P5 lo presentado no se toca; RN-PT-97 auditor\u00eda de descargas. El fin del acceso del cliente que se retira lo fija la socia al cerrar; el requerimiento no trae una regla numerada para ese plazo.",
-  "s": "El sistema arma el paquete con entregables publicados, acuses y bit\u00e1cora de descargas, excluye los papeles de trabajo internos, deja el encargo Cerrado s\u00f3lo para consulta y vence el acceso del cliente en la fecha fijada."
  },
  "NV-B01": {
   "p": {
@@ -1382,12 +1529,12 @@ window.PORQUE = {
    "1": "La ficha abre en An\u00e1lisis con C-ARR Aprobada porque la reversa se hace desde el encargo que avanz\u00f3 indebidamente, con la compuerta a la vista.",
    "2": "Aparece la lista de impacto porque el principio P4 exige mostrar qu\u00e9 tareas volver\u00e1n atr\u00e1s y qu\u00e9 trabajo de la etapa siguiente quedar\u00e1 marcado antes de confirmar.",
    "3": "Se bloquea la reversa sin motivo porque el principio P3 exige explicar toda marcha atr\u00e1s; una compuerta es una decisi\u00f3n del socio y su reversa tambi\u00e9n.",
-   "4": "El sistema devuelve C-ARR a Pendiente y conserva la aprobaci\u00f3n original porque RN-PT-105 crea un contra-asiento (P2) en lugar de borrar; las tareas salen por Devuelto (RN-PT-110).",
+   "4": "El sistema devuelve C-ARR a Pendiente y conserva la aprobaci\u00f3n original porque RN-PT-105 crea un contra-asiento (P2) en lugar de borrar. Las tareas de la declaraci\u00f3n y del informe local vuelven a la compuerta; la del informe maestro no pasa por C-ARR y se queda donde est\u00e1.",
    "5": "La compuerta se ve en Pendiente con el historial de aprobaci\u00f3n y reversa porque la bit\u00e1cora muestra ambos movimientos con autor, fecha y motivo."
   },
   "q": "La socia quiere revertir la aprobaci\u00f3n de C-ARR que dio al encargo equivocado, sin borrar el registro de la aprobaci\u00f3n original ni perder trabajo posterior.",
   "r": "RN-PT-105 (compuerta Aprobada vuelve a Pendiente por el socio) y RN-PT-110 (las tareas retroceden y el flujo sale por Devuelto); principio P9 quien puede devolverse.",
-  "s": "El sistema exige motivo, crea un registro de reversa sin tocar la aprobaci\u00f3n original, devuelve C-ARR a Pendiente, regresa las tareas a Validaci\u00f3n (C-ARR) y marca el trabajo hecho en la etapa siguiente."
+  "s": "El sistema exige motivo, crea un registro de reversa sin tocar la aprobaci\u00f3n original, devuelve C-ARR a Pendiente y regresa a Validaci\u00f3n (C-ARR) las tareas de la declaraci\u00f3n y del informe local."
  },
  "NV-B03": {
   "p": {
@@ -1400,7 +1547,7 @@ window.PORQUE = {
    "7": "Al guardar, C-EMI vuelve sola a Pendiente y el sem\u00e1foro pasa a rojo porque RN-PT-105 se dispara autom\u00e1ticamente con un hallazgo A posterior a la aprobaci\u00f3n; la aprobaci\u00f3n original queda en el historial.",
    "8": "El sistema cambia al gerente para probar que el bloqueo no depende de qui\u00e9n mira: el estado de la compuerta manda sobre cualquier rol.",
    "9": "El documento abre con la marca de agua BORRADOR de nuevo porque RN-PT-89 la exige en todo lo no aprobado, y la compuerta ya no est\u00e1 aprobada.",
-   "10": "Se bloquea Publicar porque falta la aprobaci\u00f3n C-EMI del socio: el hallazgo A la revirti\u00f3 y RN-PT-87 impide emitir mientras exista un A abierto."
+   "10": "Publicar queda apagado porque falta la aprobaci\u00f3n C-EMI del socio: el hallazgo A la revirti\u00f3 y RN-PT-87 impide emitir mientras exista un A abierto."
   },
   "q": "La revisora de calidad quiere registrar un hallazgo A encontrado despu\u00e9s de aprobada la emisi\u00f3n y evitar que el informe se publique con el error.",
   "r": "RN-PT-105 aplicada de forma autom\u00e1tica (compuerta Aprobada vuelve a Pendiente), RN-PT-91 hallazgo con evidencia RI-nn, RN-PT-92 sem\u00e1foro rojo con A abierto y RN-PT-87 bloquea C-EMI con hallazgo A.",
@@ -1412,12 +1559,12 @@ window.PORQUE = {
   "r": "RN-PT-106: lo publicado es inmutable y una correcci\u00f3n sale en versi\u00f3n nueva con motivo; RN-PT-86 verificaci\u00f3n cruzada; RN-PT-93 segregaci\u00f3n entre quien corrige, quien revisa y quien aprueba.",
   "p": {
    "1": "El documento abre en Publicado porque el error apareci\u00f3 despu\u00e9s de entregar la versi\u00f3n 1.",
-   "2": "Se pide una versi\u00f3n nueva porque la publicada no se puede editar: su huella ya est\u00e1 en manos del cliente.",
+   "2": "Se pide una versi\u00f3n nueva porque la publicada no se puede editar: su huella ya est\u00e1 en manos del cliente, que la conserva hasta que se publique la siguiente.",
    "3": "Sin motivo no se abre porque toda versi\u00f3n nueva explica por qu\u00e9 existe (P3).",
    "4": "Con el motivo se abre la versi\u00f3n 2 y la cabecera avisa que a\u00fan no tiene ninguna correcci\u00f3n.",
    "5": "Entra la socia para comprobar un control: \u00bfse puede aprobar la versi\u00f3n 2 tal como est\u00e1?",
    "6": "La ficha muestra la compuerta de emisi\u00f3n en Pendiente.",
-   "7": "El sistema bloquea la aprobaci\u00f3n porque la versi\u00f3n 2 es id\u00e9ntica a la 1: cambiar el n\u00famero no es corregir.",
+   "7": "El bot\u00f3n de aprobar queda apagado porque la versi\u00f3n 2 es id\u00e9ntica a la 1: cambiar el n\u00famero no es corregir.",
    "8": "Entra el documentador porque el error est\u00e1 en una secci\u00f3n del informe, que es su trabajo.",
    "9": "El documento abre con sus secciones porque la correcci\u00f3n se hace en la secci\u00f3n que tiene el error.",
    "10": "Se elige la secci\u00f3n 3.2, la que se\u00f1al\u00f3 el cliente.",
@@ -1434,50 +1581,58 @@ window.PORQUE = {
    "21": "La socia aprueba la emisi\u00f3n de la versi\u00f3n 2.",
    "22": "Entra el gerente porque publicar es su paso.",
    "23": "El documento muestra el bot\u00f3n de publicar.",
-   "24": "La versi\u00f3n 2 se publica y la 1 queda Reemplazada con su huella intacta.",
-   "25": "Entra el cliente para ver qu\u00e9 recibe.",
-   "26": "Los entregables muestran la versi\u00f3n 2 vigente y la 1 Reemplazada, todav\u00eda descargable, porque el cliente puede necesitar demostrar qu\u00e9 ten\u00eda en cada fecha."
+   "24": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "25": "La versi\u00f3n 2 se publica y la 1 queda Reemplazada con su huella intacta.",
+   "26": "Entra el cliente para ver qu\u00e9 recibe.",
+   "27": "Los entregables muestran la versi\u00f3n 2 vigente y la 1 Reemplazada, todav\u00eda descargable, porque el cliente puede necesitar demostrar qu\u00e9 ten\u00eda en cada fecha."
   }
  },
  "NV-B05": {
-  "q": "Despu\u00e9s de presentar la declaraci\u00f3n informativa se descubre que falt\u00f3 una operaci\u00f3n. Hay que corregirla sin tocar lo presentado y saber cu\u00e1nto cuesta.",
-  "s": "El sistema crea un encargo de correcci\u00f3n enlazado y deja intacto el original. El documentador agrega la operaci\u00f3n omitida y el sistema calcula la sanci\u00f3n sobre ese valor, con la reducci\u00f3n del 50 % por corregir antes del pliego. El XML se genera con concepto 2 (reemplazo). La socia aprueba, el gerente publica y la declaraci\u00f3n original pasa a Corregida solo cuando el cliente carga el acuse de la correcci\u00f3n.",
-  "r": "RN-PT-107 (corregir lo presentado con un encargo enlazado), ET 260-11 literal B numerales 3, 4 y 6 (omisi\u00f3n de operaciones y reducci\u00f3n del 50 %) y Resoluci\u00f3n 227 (concepto 2: reemplazo) [Verificar con asesor].",
   "p": {
    "1": "El encargo abre en Presentado porque la correcci\u00f3n solo existe para lo que ya se present\u00f3.",
-   "2": "El sistema explica c\u00f3mo se sanciona y qu\u00e9 recorre la correcci\u00f3n antes de crearla porque la socia decide sabiendo el costo y el camino (P4).",
-   "3": "Se crea el encargo de correcci\u00f3n enlazado y el original sigue Presentado porque lo presentado no se toca (P5): la correcci\u00f3n vive en su propio encargo.",
-   "4": "Entra el documentador porque la correcci\u00f3n empieza en la matriz.",
-   "5": "La matriz de la correcci\u00f3n trae las operaciones del original y avisa que falta agregar la omitida.",
-   "6": "Se agrega una fila porque la operaci\u00f3n omitida no estaba en lo presentado.",
-   "7": "Al escribir el monto el sistema calcula la sanci\u00f3n sobre lo omitido, ya con la reducci\u00f3n del 50 %, porque la base es el valor de la operaci\u00f3n que falt\u00f3, no un porcentaje supuesto.",
-   "9": "El paquete se genera con concepto 2 porque el XML de una correcci\u00f3n reemplaza al presentado, no se suma a \u00e9l.",
-   "10": "Entra la socia porque la correcci\u00f3n tambi\u00e9n pasa por la compuerta de emisi\u00f3n.",
-   "11": "La ficha muestra la emisi\u00f3n lista para aprobar.",
-   "12": "La socia aprueba porque el sistema comprob\u00f3 que la correcci\u00f3n cambia algo y que el XML de reemplazo est\u00e1 generado.",
-   "13": "Entra el gerente porque publicar es su paso.",
-   "14": "La ficha de la correcci\u00f3n muestra el bot\u00f3n de publicar.",
-   "15": "Al publicar, el cliente ya puede presentar la correcci\u00f3n.",
-   "16": "Entra el cliente porque la declaraci\u00f3n la presenta \u00e9l y el acuse lo carga \u00e9l.",
-   "17": "El portal muestra la correcci\u00f3n como un encargo m\u00e1s, con su paso de acuses.",
-   "18": "Se abre la carga del acuse de la DI.",
-   "19": "Se elige el archivo del acuse porque el sistema valida NIT, a\u00f1o y formulario contra el encargo.",
-   "20": "El n\u00famero del formulario queda como referencia del acuse.",
-   "21": "La fecha de presentaci\u00f3n se escribe porque queda en el registro.",
-   "22": "Con el acuse cargado la correcci\u00f3n queda Presentada y la declaraci\u00f3n original pasa a Corregida: nadie en la firma marca la presentaci\u00f3n a mano.",
-   "8": "La operaci\u00f3n omitida es un egreso: Diego responde la casilla 66 con el dato del cliente, porque el sistema no asume que fue deducible."
-  }
+   "2": "La ventana pregunta en qu\u00e9 momento se corrige porque de eso depende la sanci\u00f3n: no es lo mismo corregir por iniciativa propia que despu\u00e9s de un requerimiento.",
+   "3": "Con \u00abVoluntaria\u00bb la ventana estima la exposici\u00f3n si la correcci\u00f3n tocara todas las operaciones: la socia decide sabiendo el costo (P4). Es una estimaci\u00f3n, no una liquidaci\u00f3n oficial.",
+   "4": "Se abre el encargo de correcci\u00f3n enlazado, con una copia de la matriz, el an\u00e1lisis y el texto, y el original sigue Presentado porque lo presentado no se toca (P5).",
+   "5": "Entra el documentador porque la correcci\u00f3n empieza en la matriz.",
+   "6": "La matriz de la correcci\u00f3n trae las operaciones del original y avisa que falta agregar la omitida.",
+   "7": "Se agrega una fila porque la operaci\u00f3n omitida no estaba en lo presentado.",
+   "8": "Al escribir el monto el sistema calcula la sanci\u00f3n sobre lo omitido, ya con la reducci\u00f3n del 50 %, porque la base es el valor de la operaci\u00f3n que falt\u00f3, no un porcentaje supuesto.",
+   "9": "La operaci\u00f3n omitida es un egreso: Diego responde la casilla 66 con el dato del cliente, porque el sistema no asume que fue deducible.",
+   "10": "El F1 declaraba una operaci\u00f3n menos que la matriz corregida: es una alerta, y con alertas abiertas la confirmaci\u00f3n pide una explicaci\u00f3n.",
+   "11": "La matriz de la correcci\u00f3n queda confirmada y la explicaci\u00f3n, en la bit\u00e1cora.",
+   "12": "En una correcci\u00f3n la ventana propone el concepto 2, reemplazo (RN-PT-107), y el n\u00famero de env\u00edo que sigue al de la declaraci\u00f3n original.",
+   "13": "El XML sale con concepto 2 porque reemplaza lo ya presentado; el n\u00famero de env\u00edo va en el nombre del archivo.",
+   "14": "Entra la socia porque la correcci\u00f3n tambi\u00e9n pasa por la compuerta de emisi\u00f3n.",
+   "15": "La ficha muestra la emisi\u00f3n lista para aprobar.",
+   "16": "La socia aprueba porque el sistema comprob\u00f3 que la correcci\u00f3n cambia algo y que el XML de reemplazo est\u00e1 generado.",
+   "17": "Entra el gerente porque publicar es su paso.",
+   "18": "La ficha de la correcci\u00f3n muestra el bot\u00f3n de publicar.",
+   "19": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "20": "Al publicar, el cliente ya puede presentar la correcci\u00f3n.",
+   "21": "Entra el cliente porque la declaraci\u00f3n la presenta \u00e9l y el acuse lo carga \u00e9l.",
+   "22": "El portal muestra la correcci\u00f3n como un encargo m\u00e1s, con su paso de acuses.",
+   "23": "Se abre la carga del acuse de la DI.",
+   "24": "Se elige el archivo del acuse porque el sistema valida NIT, a\u00f1o y formulario contra el encargo.",
+   "25": "El n\u00famero del formulario queda como referencia del acuse.",
+   "26": "El NIT y el a\u00f1o se copian tal como salen en el acuse: el sistema no lee el archivo, compara lo que la persona escribe con la obligaci\u00f3n (admite el NIT con su d\u00edgito de verificaci\u00f3n).",
+   "28": "La fecha de presentaci\u00f3n se escribe porque queda en el registro.",
+   "29": "Con el acuse cargado la correcci\u00f3n queda Presentada y la declaraci\u00f3n original pasa a Corregida: nadie en la firma marca la presentaci\u00f3n a mano."
+  },
+  "q": "Despu\u00e9s de presentar la declaraci\u00f3n informativa se descubre que falt\u00f3 una operaci\u00f3n. Hay que corregirla sin tocar lo presentado y saber cu\u00e1nto cuesta.",
+  "r": "RN-PT-107 (corregir lo presentado con un encargo enlazado), ET 260-11 literal B numerales 3, 4 y 6 (omisi\u00f3n de operaciones y reducci\u00f3n del 50 %) y Resoluci\u00f3n 227 (concepto 2: reemplazo) [Verificar con asesor].",
+  "s": "El sistema crea un encargo de correcci\u00f3n enlazado y deja intacto el original. El documentador agrega la operaci\u00f3n omitida y el sistema calcula la sanci\u00f3n sobre ese valor, con la reducci\u00f3n del 50 % por corregir antes del pliego. El XML se genera con concepto 2 (reemplazo). La socia aprueba, el gerente publica y la declaraci\u00f3n original pasa a Corregida solo cuando el cliente carga el acuse de la correcci\u00f3n."
  },
  "NV-B06": {
   "p": {
-   "1": "La ficha abre en Presentado porque la calculadora de correcci\u00f3n s\u00f3lo aplica a un IL ya presentado; el momento procesal define la tarifa.",
-   "2": "El sistema muestra 1 % del valor de las operaciones que se corrigen con tope 5.000 UVT porque la correcci\u00f3n voluntaria cae en el 260-11 A7 primera parte [Verificar con asesor]; el tope se calcula con la UVT de la sanci\u00f3n que traen los Par\u00e1metros, que no siempre es la del a\u00f1o gravable [Verificar con asesor].",
-   "3": "Al cambiar a despu\u00e9s de requerimiento la tarifa sube a 4 % con tope 20.000 UVT porque el 260-11 A7 castiga m\u00e1s la correcci\u00f3n provocada por la DIAN [Verificar con asesor].",
-   "4": "Se bloquea la correcci\u00f3n porque, seg\u00fan la nota 07 del requerimiento, tras la liquidaci\u00f3n oficial o la resoluci\u00f3n sanci\u00f3n ya no procede corregir; el sistema lo dice con la fuente y la marca Verificar."
+   "1": "El Resumen del encargo presentado trae la secci\u00f3n \u00abDespu\u00e9s de presentar\u00bb, con Corregir en cada obligaci\u00f3n que ya tiene acuse.",
+   "2": "La ventana pregunta en qu\u00e9 momento se corrige porque de eso depende la sanci\u00f3n.",
+   "3": "La estimaci\u00f3n usa 1 % del valor de las operaciones con tope 5.000 UVT porque la correcci\u00f3n voluntaria cae en el 260-11 A7 primera parte [Verificar con asesor]; el tope se calcula con la UVT de la sanci\u00f3n que traen los Par\u00e1metros, que no siempre es la del a\u00f1o gravable [Verificar con asesor].",
+   "4": "Al cambiar a despu\u00e9s de requerimiento la estimaci\u00f3n sube: 4 % con tope 20.000 UVT porque el 260-11 A7 castiga m\u00e1s la correcci\u00f3n provocada por la DIAN [Verificar con asesor].",
+   "5": "Se bloquea porque tras la liquidaci\u00f3n oficial o la resoluci\u00f3n sanci\u00f3n ya no procede corregir: el camino es el recurso (RN-PT-107)."
   },
   "q": "La socia quiere saber cu\u00e1nto cuesta corregir el informe local presentado seg\u00fan el momento en que se corrige, y cu\u00e1ndo la correcci\u00f3n ya no procede.",
   "r": "RN-PT-107 y ET 260-11 literal A7: correcci\u00f3n que cambia m\u00e9todo, precio, comparabilidad o rango paga 1 % con tope 5.000 UVT; tras requerimiento o pliego 4 % con tope 20.000 UVT [Verificar con asesor].",
-  "s": "El sistema calcula la sanci\u00f3n seg\u00fan el momento elegido (voluntaria o despu\u00e9s de requerimiento) con la UVT de la sanci\u00f3n de los Par\u00e1metros, muestra el tope y bloquea la correcci\u00f3n cuando ya hubo liquidaci\u00f3n oficial o resoluci\u00f3n sanci\u00f3n."
+  "s": "El sistema estima la exposici\u00f3n seg\u00fan el momento elegido (voluntaria o despu\u00e9s de requerimiento) con las tarifas, topes y UVT de los Par\u00e1metros del a\u00f1o, y no deja abrir la correcci\u00f3n cuando ya hubo liquidaci\u00f3n oficial o resoluci\u00f3n sanci\u00f3n."
  },
  "NV-B07": {
   "p": {
@@ -1496,16 +1651,21 @@ window.PORQUE = {
  },
  "NV-B08": {
   "p": {
-   "1": "El tablero abre con las columnas del flujo porque la devoluci\u00f3n se hace donde est\u00e1 la tarea, y el sistema distingue avanzar de retroceder.",
-   "2": "Al arrastrar hacia atr\u00e1s el tablero pide motivo porque RN-PT-110 trata el retroceso como marcha atr\u00e1s, distinta de avanzar, que no requiere explicaci\u00f3n.",
-   "3": "Se bloquea la devoluci\u00f3n sin motivo porque el principio P3 exige que quede escrito por qu\u00e9 el trabajo no sirvi\u00f3; el responsable debe saber qu\u00e9 corregir.",
-   "4": "El sistema devuelve la tarea, saca el flujo por Devuelto y avisa al responsable porque RN-PT-110 une tablero y flujo, y el aviso evita que la devoluci\u00f3n pase inadvertida.",
-   "5": "El sistema cambia al administrador del cliente para probar que el l\u00edmite de rol se aplica aunque el cliente no vea el tablero en su portal.",
-   "6": "La petici\u00f3n forzada se rechaza porque RN-PT-110 reserva el retroceso al gerente y RN-PT-95 impide al cliente operar el tablero: la validaci\u00f3n est\u00e1 en el servidor, no s\u00f3lo en la pantalla."
+   "1": "El tablero abre con las columnas del flujo: la tarjeta est\u00e1 donde el flujo la tiene.",
+   "10": "Entra el administrador del cliente para probar que el l\u00edmite de rol se aplica aunque el cliente no vea el tablero en su portal.",
+   "11": "La petici\u00f3n forzada se rechaza porque el cliente no mueve tareas del tablero (RN-PT-95): la validaci\u00f3n est\u00e1 en el servidor, no solo en la pantalla.",
+   "2": "Al arrastrar hacia atr\u00e1s el tablero no mueve la tarjeta y responde \u00abLa tarjeta la mueve el flujo: complete el paso o devu\u00e9lvalo desde la tarea\u00bb; el intento queda en la bit\u00e1cora.",
+   "3": "Se abre la tarjeta porque lo que se puede hacer con el paso est\u00e1 en la tarea.",
+   "4": "Reabrir actividad se rechaza porque el paso anterior es la compuerta C-ARR y ya est\u00e1 aprobada: esa decisi\u00f3n es del socio y se revierte en la ficha del encargo, con su propio registro.",
+   "5": "Se cierra la tarea: nada cambi\u00f3.",
+   "6": "La tarea de COMERCIAL EJEMPLO est\u00e1 en la compuerta C-ARR: una compuerta ofrece dos salidas, Aprobado y Devuelto.",
+   "7": "Devuelto pide el motivo porque una devoluci\u00f3n sin explicaci\u00f3n no le dice al responsable qu\u00e9 corregir.",
+   "8": "Sin motivo no devuelve: el mensaje pide escribirlo y la tarea sigue en la compuerta.",
+   "9": "Con motivo la tarea vuelve al paso anterior, Solicitar insumos al cliente, y el motivo queda en el registro de la tarea."
   },
-  "q": "El gerente quiere devolver una tarea a la etapa anterior porque el borrador se hizo con el rango viejo, dejando claro el motivo y avisando al responsable.",
-  "r": "RN-PT-110: una tarjeta vuelve a la columna anterior s\u00f3lo por el gerente, con motivo, y el flujo BPMN sale por Devuelto; RN-PT-95 el cliente no opera el tablero.",
-  "s": "El sistema pide motivo al arrastrar hacia atr\u00e1s, bloquea el movimiento sin \u00e9l, registra la devoluci\u00f3n, saca el flujo por Devuelto y avisa al responsable; rechaza cualquier intento del cliente de mover tarjetas."
+  "q": "El gerente quiere devolver una tarea dejando claro el motivo, y el sistema debe impedir que la tarjeta retroceda por fuera del flujo.",
+  "r": "La tarjeta la mueve el flujo: una tarea solo vuelve atr\u00e1s por la salida Devuelto de una compuerta, con motivo (RN-PT-110). Una compuerta ya aprobada no se devuelve desde la tarea: C-ARR la revierte el socio en la ficha (RN-PT-105). RN-PT-95: el cliente no opera el tablero.",
+  "s": "El sistema no mueve la tarjeta que se arrastra; rechaza reabrir un paso anterior a C-ARR aprobada y dice d\u00f3nde se revierte; en la compuerta ofrece la salida Devuelto, pide el motivo, no devuelve sin \u00e9l y deja el motivo en la tarea; rechaza cualquier intento del cliente de mover tarjetas."
  },
  "NV-C01": {
   "p": {
@@ -1532,22 +1692,19 @@ window.PORQUE = {
   "s": "El sistema detecta el formato ambiguo, muestra una vista previa de cinco filas con la lectura propuesta, no carga nada hasta que el documentador confirme el formato y s\u00f3lo entonces importa con separadores colombianos."
  },
  "NV-C03": {
-  "q": "Mario, administrador del cliente, necesita saber por qu\u00e9 tres de sus archivos no entraron, y la firma necesita enterarse sin que nadie los use por error.",
-  "s": "El sistema analiza cada archivo cuando el cliente lo carga desde su portal: rechaza el PDF protegido porque no se puede leer, pone en cuarentena el que trae firma EICAR y rechaza el de cero bytes. Ninguno entra al expediente; el motivo queda en la lista del cliente y el mismo aviso le llega a la firma con el nombre de quien carg\u00f3.",
-  "r": "RN-PT-43: el archivo con malware va a cuarentena con aviso; RN-PT-42: todo archivo recibe huella SHA-256, que no sirve sobre cero bytes ni sobre contenido cifrado; los insumos los carga el cliente por su portal, no la firma en su nombre.",
+  "q": "Mario, administrador del cliente, necesita saber por qu\u00e9 dos de sus archivos no entraron, y la firma necesita enterarse sin que nadie los use por error.",
+  "s": "El sistema revisa cada archivo cuando el cliente lo carga desde su portal: rechaza el PDF protegido porque no se puede leer y rechaza el de cero bytes. Ninguno entra al expediente; el motivo queda en la lista del cliente y el mismo aviso le llega a la firma con el nombre de quien carg\u00f3.",
+  "r": "RN-PT-42: todo archivo recibe huella SHA-256, que no sirve sobre cero bytes ni sobre contenido cifrado; los insumos los carga el cliente por su portal, no la firma en su nombre.",
   "p": {
    "1": "El portal abre la secci\u00f3n Archivos para la firma porque los insumos los carga quien los tiene, el cliente, y no alguien de la firma en su nombre.",
-   "2": "Se abre el selector porque toda carga pasa por el analizador de archivos antes de guardarse como soporte.",
+   "2": "Se abre el selector porque toda carga se revisa antes de guardarse como soporte.",
    "3": "El PDF protegido se rechaza porque el sistema no puede leerlo ni extraer cifras: un soporte que nadie puede abrir no sirve como evidencia ante la DIAN.",
-   "4": "El aviso se cierra y el archivo queda en la lista de Mario como rechazado con su motivo porque el principio P2 conserva el intento aunque no entre al expediente.",
+   "4": "El aviso se cierra y el archivo queda en la lista de Mario como rechazado con su motivo: el intento se conserva aunque no entre al expediente.",
    "5": "Se abre el selector de nuevo porque cada archivo se eval\u00faa por separado: el rechazo anterior no afecta al siguiente.",
-   "6": "El archivo con firma EICAR entra en cuarentena, no al expediente, porque RN-PT-43 exige aislar el malware y avisar.",
-   "7": "El aviso se cierra y el archivo queda marcado En cuarentena porque el cliente debe saber que lo que envi\u00f3 no lleg\u00f3 a manos de nadie.",
-   "8": "Se abre el selector otra vez para el tercer archivo; la cuarentena del anterior no bloquea la pantalla porque cada carga es independiente.",
-   "9": "El archivo de cero bytes se rechaza porque no tiene contenido que respaldar: la huella SHA-256 de RN-PT-42 no identificar\u00eda ning\u00fan documento real.",
-   "10": "Los tres quedan en la lista de Mario con su motivo y ninguno en Cargado porque el principio P2 registra lo que pas\u00f3 y la solicitud del anexo sigue pendiente para \u00e9l.",
-   "11": "Entra el gerente porque el aviso de un archivo que no entr\u00f3 tambi\u00e9n es de la firma: sin \u00e9l, la firma seguir\u00eda esperando un insumo que el cliente cree entregado.",
-   "12": "La secci\u00f3n Archivos del cliente muestra los tres avisos con el nombre de quien los carg\u00f3 porque la firma solo lee lo que lleg\u00f3: no puede subir ni reemplazar archivos del cliente."
+   "6": "El archivo de cero bytes se rechaza porque no tiene contenido que respaldar: la huella SHA-256 de RN-PT-42 no identificar\u00eda ning\u00fan documento real.",
+   "7": "Los dos quedan en la lista de Mario con su motivo y ninguno en Cargado: la solicitud sigue pendiente para \u00e9l.",
+   "8": "Entra el gerente porque el aviso de un archivo que no entr\u00f3 tambi\u00e9n es de la firma: sin \u00e9l, la firma seguir\u00eda esperando un insumo que el cliente cree entregado.",
+   "9": "La firma ve los dos avisos con el nombre de quien los carg\u00f3: solo lee lo que lleg\u00f3, no sube ni reemplaza archivos del cliente."
   }
  },
  "NV-C04": {
@@ -1644,15 +1801,16 @@ window.PORQUE = {
  },
  "NV-C11": {
   "p": {
-   "1": "La pantalla de formularios abre porque el insumo est\u00e1 ligado a la solicitud de anexo del encargo y desde all\u00ed se marca como de otra entidad.",
-   "2": "El selector de destino permite elegir cualquier encargo para probar la frontera: la validaci\u00f3n real ocurre al intentar mover, en el servidor.",
-   "3": "Se bloquea el movimiento porque INDUSTRIAS MUESTRA es otro cliente: la regla inviolable 1 impide que un documento cruce entre clientes aunque la misma firma los atienda.",
-   "4": "Al elegir la entidad del grupo el destino es v\u00e1lido porque comparte cliente o grupo con el origen; RN-PT-34 exige que cada archivo quede con su entidad correcta.",
-   "5": "El archivo pasa al encargo ENC-25-010 con su RI-nn y su huella, y el origen lo muestra como Movido porque el principio P2 conserva la trazabilidad de d\u00f3nde estuvo."
+   "1": "La pesta\u00f1a Formularios trae el expediente del encargo porque all\u00ed est\u00e1n los archivos que el cliente envi\u00f3, cada uno con su RI-nn, su versi\u00f3n y su huella.",
+   "2": "Mover est\u00e1 en la fila del archivo, y solo para gerente y socio, porque cambiar un insumo de encargo es una decisi\u00f3n de quien responde por el expediente.",
+   "3": "La lista deja elegir cualquier encargo para probar la frontera: la validaci\u00f3n real ocurre al intentar mover, en el servidor.",
+   "4": "Se bloquea el movimiento porque INDUSTRIAS MUESTRA es otro cliente: la regla inviolable 1 impide que un documento cruce entre clientes aunque la misma firma los atienda. El mensaje nombra los dos clientes y el intento queda en la bit\u00e1cora.",
+   "5": "Al elegir la entidad del grupo el destino es v\u00e1lido porque comparte cliente o grupo con el origen; RN-PT-34 exige que cada archivo quede con su entidad correcta.",
+   "6": "El archivo pasa al encargo ENC-25-010 con su huella y all\u00ed recibe su propio RI-nn; el origen lo muestra como Movido porque el principio P2 conserva la trazabilidad de d\u00f3nde estuvo."
   },
   "q": "El gerente quiere mover un insumo que el cliente carg\u00f3 en la entidad equivocada del grupo al encargo correcto, sin pedirlo de nuevo al cliente y sin que cruce a otro cliente.",
   "r": "Regla inviolable 1 de ECOREX (aislamiento por tenant y por cliente), RN-PT-34 unidad de entidad y principio P2: el origen conserva el registro como Movido, no borrado.",
-  "s": "El sistema s\u00f3lo ofrece como destino encargos de entidades del mismo cliente o grupo, bloquea cualquier otro cliente, mueve el archivo con su RI-nn y su huella al encargo correcto y deja en el origen una marca de Movido con fecha y autor."
+  "s": "Cada archivo del expediente trae su bot\u00f3n Mover. El sistema comprueba el destino al mover: bloquea cualquier otro cliente con un mensaje que nombra los dos clientes y anota el intento en la bit\u00e1cora; si el destino es del mismo cliente o grupo, el archivo queda en el origen como Movido, con fecha y autor, y en el destino entra con su propio RI-nn, la misma huella y la nota de d\u00f3nde vino."
  },
  "NV-D01": {
   "p": {
@@ -1699,17 +1857,19 @@ window.PORQUE = {
   "p": {
    "1": "La pantalla de accesos del cliente abre con Mario como \u00fanico C-ADM porque la transferencia se gestiona desde la lista de personas del portal.",
    "2": "Se bloquea revocar primero porque el cliente quedar\u00eda sin administrador: la regla de la firma exige que siempre exista un C-ADM que responda por los formularios.",
-   "3": "Al transferir, Paula queda como C-ADM y Mario pierde el acceso porque la transferencia y la revocaci\u00f3n van juntas; lo que Mario envi\u00f3 sigue a su nombre en la bit\u00e1cora (P2)."
+   "3": "Transferir pide un motivo porque cambiar qui\u00e9n administra el portal del cliente es una decisi\u00f3n que debe poder explicarse despu\u00e9s: el motivo queda en la bit\u00e1cora.",
+   "4": "Sin motivo la transferencia no se hace: Paula sigue como colaboradora y el intento no cambia nada.",
+   "5": "Al transferir, Paula queda como C-ADM y Mario pierde el acceso porque la transferencia y la revocaci\u00f3n van juntas; lo que Mario envi\u00f3 sigue a su nombre en la bit\u00e1cora (P2)."
   },
   "q": "El gerente quiere pasar el rol de administradora del cliente a otra persona cuando la actual renuncia, sin que el cliente quede ni un momento sin administrador.",
   "r": "Pr\u00e1ctica de control interno extendida del caso H05: nunca hay un cliente sin C-ADM; RN-PT-98 acceso externo con vencimiento; las invitaciones son de la empresa y conservan qui\u00e9n las hizo.",
-  "s": "El sistema bloquea revocar a la administradora actual mientras sea la \u00fanica, exige transferir primero el rol, deja vigentes las invitaciones que ella hizo con su autor\u00eda en la bit\u00e1cora y le quita el acceso al completar la transferencia."
+  "s": "El sistema bloquea revocar a la administradora actual mientras sea la \u00fanica, exige transferir primero el rol y pide el motivo; deja vigentes las invitaciones que ella hizo con su autor\u00eda en la bit\u00e1cora y le quita el acceso al completar la transferencia."
  },
  "NV-D05": {
   "p": {
    "1": "El paso 3 del portal no ofrece cargar acuses porque el orden del encargo es emitir, publicar, presentar y luego dejar el acuse; la pantalla sigue ese orden.",
    "2": "La petici\u00f3n forzada se bloquea diciendo qu\u00e9 falta y qui\u00e9n lo tiene porque la validaci\u00f3n vive en el servidor, no en que el bot\u00f3n est\u00e9 o no a la vista.",
-   "6": "Publicar se bloquea porque sin C-EMI aprobada por la socia no existe un informe emitido que la firma pueda entregar al cliente.",
+   "6": "Publicar est\u00e1 apagado porque sin C-EMI aprobada por la socia no existe un informe emitido que la firma pueda entregar al cliente; el bot\u00f3n lo dice al pasar el cursor.",
    "9": "El tablero rechaza el arrastre porque Presentado no es una opini\u00f3n de quien mueve la tarjeta: solo se llega con el acuse que carga el cliente."
   },
   "q": "La firma quiere que ni el cliente ni el gerente puedan adelantarse a pasos que todav\u00eda no tocan: cargar acuses antes de publicar, publicar sin la aprobaci\u00f3n de la socia o dar por presentado un encargo moviendo la tarjeta.",
@@ -1741,18 +1901,19 @@ window.PORQUE = {
  "NV-D08": {
   "p": {
    "1": "La pantalla de formularios abre porque la observaci\u00f3n se hace sobre un campo concreto del formulario, no sobre el encargo.",
-   "10": "El sistema cambia al gerente porque revisar la respuesta y decidir si el dato qued\u00f3 bien es tarea de la firma.",
-   "11": "La pantalla de formularios abre con la MAT reenviada porque el flujo vuelve a la firma tras la respuesta del cliente.",
-   "12": "La observaci\u00f3n dice que el dato no cambi\u00f3 porque el sistema compar\u00f3 el valor guardado al observar con el valor recibido: son iguales, y lo se\u00f1ala para que el gerente no cierre a ciegas.",
-   "13": "El gerente reabre la observaci\u00f3n porque la respuesta no corrigi\u00f3 el campo; el historial conserva la respuesta del cliente y la reapertura con su motivo (P2, P3).",
+   "10": "El sistema guarda la respuesta y pide reenviar el formulario porque la observaci\u00f3n pasa a Respondida, no a Cerrada: s\u00f3lo la firma cierra tras revisar el dato.",
+   "11": "El sistema cambia al gerente porque revisar la respuesta y decidir si el dato qued\u00f3 bien es tarea de la firma.",
+   "12": "La pantalla de formularios abre con la MAT reenviada porque el flujo vuelve a la firma tras la respuesta del cliente.",
+   "13": "La observaci\u00f3n dice que el dato no cambi\u00f3 porque el sistema compar\u00f3 el valor guardado al observar con el valor recibido: son iguales, y lo se\u00f1ala para que el gerente no cierre a ciegas.",
+   "14": "El gerente reabre la observaci\u00f3n porque la respuesta no corrigi\u00f3 el campo; el historial conserva la respuesta del cliente y la reapertura con su motivo (P2, P3).",
    "2": "La MAT abre en modo revisi\u00f3n porque el gerente revisa lo enviado por el cliente campo por campo antes de aceptarlo.",
    "3": "Aparece el cuadro de observaci\u00f3n sobre Contratos porque la firma observa por campo para que el cliente sepa exactamente qu\u00e9 corregir.",
    "4": "La observaci\u00f3n queda abierta sobre el campo porque el sistema guarda el valor actual del dato: con \u00e9l comparar\u00e1 cuando el cliente responda.",
-   "5": "La MAT vuelve al cliente en Devuelto con la observaci\u00f3n por campo porque RN-PT-104 y el flujo del formulario devuelven el insumo para corregirlo; el correo no lleva cifras (RN-PT-96).",
-   "6": "El sistema cambia al administrador del cliente porque la respuesta a la observaci\u00f3n es una acci\u00f3n del portal.",
-   "7": "La MAT devuelta abre mostrando la observaci\u00f3n en el campo Contratos porque el cliente debe ver qu\u00e9 se le pidi\u00f3 y d\u00f3nde.",
-   "8": "Se abre el cuadro de respuesta porque el cliente puede explicar, pero la respuesta no equivale a corregir: el estado destino es Respondida.",
-   "9": "El sistema guarda la respuesta y pide reenviar el formulario porque la observaci\u00f3n pasa a Respondida, no a Cerrada: s\u00f3lo la firma cierra tras revisar el dato."
+   "5": "Devolver abre la ventana de confirmaci\u00f3n porque la firma debe ver, antes de devolver, que el cliente solo podr\u00e1 cambiar el campo observado; la nota adicional es opcional.",
+   "6": "La MAT vuelve al cliente en Devuelto con la observaci\u00f3n por campo porque RN-PT-104 y el flujo del formulario devuelven el insumo para corregirlo; el aviso no lleva cifras (RN-PT-96).",
+   "7": "El sistema cambia al administrador del cliente porque la respuesta a la observaci\u00f3n es una acci\u00f3n del portal.",
+   "8": "La MAT devuelta abre mostrando la observaci\u00f3n en el campo Contratos porque el cliente debe ver qu\u00e9 se le pidi\u00f3 y d\u00f3nde.",
+   "9": "Se abre el cuadro de respuesta porque el cliente puede explicar, pero la respuesta no equivale a corregir: el estado destino es Respondida."
   },
   "q": "El gerente quiere que una observaci\u00f3n sobre un campo no se cierre s\u00f3lo porque el cliente respondi\u00f3, sino cuando el dato realmente cambi\u00f3.",
   "r": "Pr\u00e1ctica de la firma extendida del caso C07: observaci\u00f3n por campo con estados Abierta, Respondida y Cerrada; s\u00f3lo la firma cierra; RN-PT-96 el correo al cliente no lleva cifras.",
@@ -1857,7 +2018,7 @@ window.PORQUE = {
    "1": "La ficha abre en Formularios porque los datos del cliente se cambian desde el encargo.",
    "2": "Se abre el cambio de raz\u00f3n social porque el NIT es el mismo: no es un cliente nuevo.",
    "3": "Al guardar, el nombre anterior queda en el historial con su fecha.",
-   "4": "Se pasa al documento, que sigue publicado con el nombre anterior.",
+   "4": "Se pasa a Emisi\u00f3n y entregables, donde sigue publicada la versi\u00f3n 1 con el nombre anterior.",
    "5": "Se pide una versi\u00f3n nueva porque la publicada no se edita.",
    "6": "Con el motivo se abre la versi\u00f3n 2 y la cabecera muestra que ya tiene un cambio frente a la 1: la raz\u00f3n social.",
    "7": "Entra calidad porque toda versi\u00f3n nueva pasa por su revisi\u00f3n antes de la socia.",
@@ -1868,8 +2029,9 @@ window.PORQUE = {
    "12": "La compuerta de emisi\u00f3n no tiene pendientes.",
    "13": "La socia aprueba de nuevo.",
    "14": "Entra el gerente a publicar.",
-   "15": "El documento muestra el bot\u00f3n de publicar.",
-   "16": "La versi\u00f3n 2 sale con el nombre nuevo y la 1 conserva el anterior porque cada versi\u00f3n dice la verdad de su fecha."
+   "15": "La pesta\u00f1a Emisi\u00f3n y entregables muestra el bot\u00f3n de publicar.",
+   "16": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "17": "La versi\u00f3n 2 sale con el nombre nuevo y la 1 conserva el anterior porque cada versi\u00f3n dice la verdad de su fecha."
   }
  },
  "NV-E06": {
@@ -1895,9 +2057,6 @@ window.PORQUE = {
   "s": "El sistema reabre el a\u00f1o con autorizaci\u00f3n del socio, agrega el festivo en borrador, exige fuente y lista de impacto, y al aprobar recalcula los vencimientos que contaban ese d\u00eda un d\u00eda h\u00e1bil adelante sin tocar los anteriores."
  },
  "NV-F01": {
-  "q": "La DIAN rechaz\u00f3 el XML del formato 1125 a cuatro d\u00edas h\u00e1biles del vencimiento. El cliente necesita un XML que s\u00ed pase y la firma necesita saber exactamente qu\u00e9 corregir.",
-  "s": "La respuesta la carga quien envi\u00f3 el XML, el cliente. El sistema lee los errores por casilla, marca las celdas en la matriz, pone el sem\u00e1foro en rojo y avisa a la firma; no cambia el estado de la DI. Mientras las celdas no cambien, el paquete no se genera. El XML corregido sale en una versi\u00f3n nueva: el documentador corrige, calidad revisa la correcci\u00f3n, la socia aprueba y el gerente publica. Cada intento queda con su respuesta y con quien la carg\u00f3.",
-  "r": "RN-PT-81 (paquete de soporte de la DI), RN-PT-106 (lo publicado no se edita: se emite una versi\u00f3n nueva con motivo) y RN-PT-93 (segregaci\u00f3n: quien corrige no se revisa). La firma no env\u00eda el XML ni registra respuestas de la DIAN.",
   "p": {
    "1": "El portal abre la presentaci\u00f3n porque el XML lo env\u00eda el cliente por el portal de la DIAN y es \u00e9l quien recibe la respuesta.",
    "2": "Se abre la carga de la respuesta porque el sistema necesita el archivo que devolvi\u00f3 la DIAN, no un resumen dictado.",
@@ -1909,86 +2068,101 @@ window.PORQUE = {
    "8": "Con el motivo se abre la versi\u00f3n 2 y la aprobaci\u00f3n de la socia vuelve a Pendiente porque lo que ella aprob\u00f3 fue la versi\u00f3n 1.",
    "9": "Entra el documentador porque el dato rechazado est\u00e1 en la matriz, que es su trabajo.",
    "10": "La matriz abre con el aviso de las celdas que rechaz\u00f3 la DIAN porque el error se corrige en el dato, no en el XML.",
-   "11": "El paquete no se genera sin corregir porque el sistema no deja volver a emitir el mismo XML que la DIAN ya rechaz\u00f3.",
-   "12": "Al cambiar el monto de la fila 2 la celda deja de estar marcada y la bit\u00e1cora guarda el valor anterior y el nuevo.",
-   "13": "Lo mismo con la fila 3: cada celda se libera solo cuando su dato cambia.",
-   "14": "Con las dos celdas corregidas el paquete 1125 se genera de nuevo porque ya no queda ning\u00fan error que bloquee.",
-   "15": "Se pasa al documento porque el informe cita los montos de la matriz y tiene que coincidir con ella.",
-   "16": "La verificaci\u00f3n cruzada se repite porque la matriz cambi\u00f3 despu\u00e9s de la verificaci\u00f3n anterior (RN-PT-86).",
-   "17": "Entra calidad porque una versi\u00f3n nueva no se aprueba sin que alguien distinto de quien corrigi\u00f3 revise la correcci\u00f3n.",
-   "18": "La ficha muestra que la versi\u00f3n 2 est\u00e1 corregida y espera la revisi\u00f3n de calidad.",
-   "19": "El sistema le muestra a calidad qu\u00e9 cambi\u00f3 frente a la versi\u00f3n 1 porque se revisa la diferencia, no todo el encargo otra vez.",
-   "20": "Con la conclusi\u00f3n escrita la correcci\u00f3n queda revisada y la versi\u00f3n puede ir a la socia.",
-   "21": "Entra la socia porque la emisi\u00f3n de la versi\u00f3n 2 necesita su aprobaci\u00f3n.",
-   "22": "La ficha muestra la compuerta de emisi\u00f3n lista, sin pendientes.",
-   "23": "La socia aprueba de nuevo porque el sistema ya comprob\u00f3 que hubo correcci\u00f3n y que calidad la revis\u00f3.",
-   "24": "Entra el gerente porque publicar es su paso.",
-   "25": "El documento muestra el bot\u00f3n de publicar porque la emisi\u00f3n est\u00e1 aprobada.",
-   "26": "La versi\u00f3n 2 se publica con el XML corregido y la versi\u00f3n 1 queda Reemplazada, sin borrarse.",
-   "27": "Entra el cliente porque el XML nuevo lo env\u00eda \u00e9l.",
-   "28": "El portal abre la presentaci\u00f3n con las respuestas anteriores a la vista.",
-   "29": "Se abre la carga de la respuesta del segundo env\u00edo.",
-   "30": "El sistema lee EXITOSO y lo registra como intento 2 sobre la versi\u00f3n 2; la DI sigue Pendiente porque falta presentar el Formulario 120 y cargar su acuse."
-  }
+   "11": "La ventana se abre porque la matriz estaba confirmada; la revisi\u00f3n se hace al pulsar Generar.",
+   "12": "El paquete no se genera porque las celdas que rechaz\u00f3 la DIAN siguen sin corregir: la ventana dice cu\u00e1les.",
+   "13": "Se cierra la ventana para corregir las celdas en la matriz.",
+   "14": "Al cambiar el monto de la fila 2 la celda deja de estar marcada y la bit\u00e1cora guarda el valor anterior y el nuevo.",
+   "15": "Lo mismo con la fila 3: cada celda se libera solo cuando su dato cambia.",
+   "16": "Los montos cambiaron, as\u00ed que la matriz qued\u00f3 sin confirmar: se confirma de nuevo antes del paquete.",
+   "17": "Se propone el env\u00edo n.\u00ba 2 porque el n.\u00ba 1 ya se us\u00f3 con el archivo que la DIAN rechaz\u00f3.",
+   "18": "El paquete queda en la lista con su n\u00famero, qui\u00e9n lo gener\u00f3 y el nombre del XML; la bit\u00e1cora guarda el mismo dato.",
+   "19": "Se pasa al documento porque el informe cita los montos de la matriz y tiene que coincidir con ella.",
+   "20": "La verificaci\u00f3n cruzada se repite porque la matriz cambi\u00f3 despu\u00e9s de la verificaci\u00f3n anterior (RN-PT-86).",
+   "21": "Entra calidad porque una versi\u00f3n nueva no se aprueba sin que alguien distinto de quien corrigi\u00f3 revise la correcci\u00f3n.",
+   "22": "La ficha muestra que la versi\u00f3n 2 est\u00e1 corregida y espera la revisi\u00f3n de calidad.",
+   "23": "El sistema le muestra a calidad qu\u00e9 cambi\u00f3 frente a la versi\u00f3n 1 porque se revisa la diferencia, no todo el encargo otra vez.",
+   "24": "Con la conclusi\u00f3n escrita la correcci\u00f3n queda revisada y la versi\u00f3n puede ir a la socia.",
+   "25": "Entra la socia porque la emisi\u00f3n de la versi\u00f3n 2 necesita su aprobaci\u00f3n.",
+   "26": "La ficha muestra la compuerta de emisi\u00f3n lista, sin pendientes.",
+   "27": "La socia aprueba de nuevo porque el sistema ya comprob\u00f3 que hubo correcci\u00f3n y que calidad la revis\u00f3.",
+   "28": "Entra el gerente porque publicar es su paso.",
+   "29": "El documento muestra el bot\u00f3n de publicar porque la emisi\u00f3n est\u00e1 aprobada.",
+   "30": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "31": "La versi\u00f3n 2 se publica con el XML corregido y la versi\u00f3n 1 queda Reemplazada, sin borrarse.",
+   "32": "Entra el cliente porque el XML nuevo lo env\u00eda \u00e9l.",
+   "33": "El portal abre la presentaci\u00f3n con las respuestas anteriores a la vista.",
+   "34": "Se abre la carga de la respuesta del segundo env\u00edo.",
+   "35": "El sistema lee EXITOSO y lo registra como intento 2 sobre la versi\u00f3n 2; la DI sigue Pendiente porque falta presentar el Formulario 120 y cargar su acuse."
+  },
+  "q": "La DIAN rechaz\u00f3 el XML del formato 1125 a cuatro d\u00edas h\u00e1biles del vencimiento. El cliente necesita un XML que s\u00ed pase y la firma necesita saber exactamente qu\u00e9 corregir.",
+  "r": "RN-PT-81 (paquete de soporte de la DI), RN-PT-106 (lo publicado no se edita: se emite una versi\u00f3n nueva con motivo) y RN-PT-93 (segregaci\u00f3n: quien corrige no se revisa). La firma no env\u00eda el XML ni registra respuestas de la DIAN.",
+  "s": "La respuesta la carga quien envi\u00f3 el XML, el cliente. El sistema lee los errores por casilla, marca las celdas en la matriz, pone el sem\u00e1foro en rojo y avisa a la firma; no cambia el estado de la DI. Mientras las celdas no cambien, el paquete no se genera. El XML corregido sale en una versi\u00f3n nueva: el documentador corrige, calidad revisa la correcci\u00f3n, la socia aprueba y el gerente publica. Cada intento queda con su respuesta y con quien la carg\u00f3."
  },
  "NV-F02": {
   "p": {
-   "1": "Al adelantar un d\u00eda el worker crea la tarea y env\u00eda el recordatorio porque se cumple la fecha del hito de RN-PT-23 (tres d\u00edas h\u00e1biles antes) y RN-PT-24 avisa en ese mismo punto.",
-   "2": "El reloj se cierra para ver la tarea creada en el tablero del cliente, en espera de que la marque.",
-   "3": "Al adelantar otro d\u00eda el worker no dispara flujos nuevos, pero detecta que la tarea sigue sin marcar porque el hito pas\u00f3 sin confirmaci\u00f3n.",
-   "4": "La tarea escala a la socia porque un IFE vencido impide presentar y el principio P8 obliga a que la exposici\u00f3n legal suba de nivel cuando el cliente no responde.",
-   "5": "La cartera muestra la exposici\u00f3n del encargo porque el sem\u00e1foro de riesgo se alimenta de hitos vencidos, no s\u00f3lo de hallazgos: el socio ve de un vistazo qu\u00e9 puede no presentarse."
+   "1": "Al adelantar un d\u00eda se cumple la fecha del hito (tres d\u00edas h\u00e1biles antes del vencimiento) y el proceso diario crea la tarea.",
+   "2": "Se cierra el reloj para ir a ver la tarea.",
+   "3": "El Programador de flujos tiene el bot\u00f3n que corre el proceso diario a mano.",
+   "4": "Correr otra vez el proceso no crea otra tarea: es una por encargo.",
+   "5": "La tarea est\u00e1 en la primera columna del tablero Precios de Transferencia: es una tarea com\u00fan del sistema, sin flujo.",
+   "6": "La tarea es del gerente del encargo y dice qu\u00e9 verificar y cu\u00e1ndo vence la declaraci\u00f3n; su bot\u00f3n fijo lleva al encargo.",
+   "7": "El bot\u00f3n abre la ficha del encargo, donde est\u00e1n el cliente y sus datos.",
+   "8": "En Flujos y tareas el aviso de RUT e IFE figura Enviado, con el n\u00famero de la tarea que lo atiende."
   },
-  "q": "El gerente quiere enterarse a tiempo de que el representante legal del cliente no podr\u00e1 firmar porque su instrumento de firma electr\u00f3nica vence antes del plazo.",
-  "r": "RN-PT-23: hito RUT e IFE verificados a m\u00e1s tardar 3 d\u00edas h\u00e1biles antes del vencimiento (Res. DIAN 227 de 2025, art. 1.6.4.10 seg\u00fan la nota 06); RN-PT-24 recordatorios; principio P8 lo legal sigue corriendo.",
-  "s": "El worker crea la tarea Verificar RUT e IFE tres d\u00edas h\u00e1biles antes del vencimiento, env\u00eda el recordatorio, y si nadie la marca al d\u00eda siguiente la escala a la socia y muestra la exposici\u00f3n del encargo en la cartera."
+  "q": "Que el gerente se entere a tiempo de que hay que verificar el RUT y la firma electr\u00f3nica del representante antes de presentar.",
+  "r": "RN-PT-23: hito RUT e IFE verificados a m\u00e1s tardar 3 d\u00edas h\u00e1biles antes del vencimiento (Res. DIAN 227 de 2025, art. 1.6.4.10 seg\u00fan la nota 06). Los d\u00edas son una opci\u00f3n del a\u00f1o.",
+  "s": "El proceso diario crea una sola vez la tarea \u00abVerificar RUT e IFE del representante\u00bb el d\u00eda del hito, a nombre del gerente del encargo, con un bot\u00f3n que lleva al encargo; la muestra en el tablero y en Flujos y tareas, y la deja en la bit\u00e1cora."
  },
  "NV-F03": {
   "p": {
-   "2": "El di\u00e1logo dice qu\u00e9 acuse se espera porque as\u00ed el cliente puede comparar antes de cargar.",
+   "2": "La ventana dice de qu\u00e9 formulario se copian los datos porque el acuse solo sirve si corresponde a esa obligaci\u00f3n.",
    "3": "El cliente elige por error el archivo de otra declaraci\u00f3n: es el descuido real que este control atrapa.",
-   "6": "Se rechaza con las tres diferencias porque un acuse ajeno no prueba la presentaci\u00f3n de esta obligaci\u00f3n; la DI sigue Pendiente y el intento queda registrado."
+   "5": "El NIT y el a\u00f1o se copian tal como salen en el acuse: el sistema no lee el archivo, compara lo que la persona escribe con la obligaci\u00f3n (admite el NIT con su d\u00edgito de verificaci\u00f3n).",
+   "8": "Se rechaza con las dos diferencias porque un acuse ajeno no prueba la presentaci\u00f3n de esta obligaci\u00f3n; la DI sigue Pendiente y el intento queda registrado."
   },
-  "q": "Que el sistema rechace un acuse de la DIAN de otro NIT, otro a\u00f1o u otro formulario antes de que cambie el estado de la obligaci\u00f3n.",
-  "r": "NIT, a\u00f1o gravable y formulario del acuse deben coincidir con la obligaci\u00f3n (RN-PT-34, unidad de entidad); el estado Presentada solo nace con un acuse v\u00e1lido.",
-  "s": "El sistema lee del archivo el NIT, el a\u00f1o y el formulario, los compara con la obligaci\u00f3n del encargo, rechaza el archivo listando cada diferencia, deja el intento en la bit\u00e1cora y la DI no cambia de estado."
+  "q": "Que el sistema rechace un acuse de la DIAN de otro NIT o de otro a\u00f1o antes de que cambie el estado de la obligaci\u00f3n.",
+  "r": "NIT y a\u00f1o gravable del acuse deben coincidir con la obligaci\u00f3n (RN-PT-34, unidad de entidad); se admite el NIT con su d\u00edgito de verificaci\u00f3n y el tipo de formulario no se revisa; el estado Presentada solo nace con un acuse v\u00e1lido.",
+  "s": "El sistema compara el NIT, el a\u00f1o y la fecha que la persona copi\u00f3 del acuse con la obligaci\u00f3n del encargo, rechaza la carga listando cada diferencia, deja el intento en la bit\u00e1cora y la DI no cambia de estado."
  },
  "NV-F04": {
   "p": {
    "1": "La ficha abre en Presentado con sus acuses porque el requerimiento s\u00f3lo puede recaer sobre una obligaci\u00f3n ya presentada ante la DIAN.",
-   "2": "Se abre el registro del requerimiento con fecha de notificaci\u00f3n porque de esa fecha dependen el plazo de respuesta y la tarifa de una eventual correcci\u00f3n.",
+   "2": "Se abre el registro del requerimiento con la fecha de notificaci\u00f3n porque de ella depende el plazo de respuesta, que la ventana calcula con los meses del a\u00f1o.",
    "3": "Nace el encargo ENC-25-008-R1 porque la atenci\u00f3n se gestiona aparte, con su plazo y tareas, mientras el original queda como evidencia inmutable (RN-PT-107, P5).",
-   "4": "Se bloquea subir archivos al expediente original porque est\u00e1 congelado: lo que se present\u00f3 debe poder compararse con lo que la DIAN tiene; los soportes nuevos van al encargo de atenci\u00f3n.",
+   "4": "Se bloquea subir archivos al expediente original porque est\u00e1 congelado: lo que se present\u00f3 debe poder compararse con lo que la DIAN tiene; los soportes nuevos van al encargo de respuesta.",
    "5": "La consola t\u00e9cnica se cierra sin cambios porque la petici\u00f3n rechazada no alter\u00f3 el expediente.",
-   "6": "La ficha abre mostrando el requerimiento registrado y el enlace al encargo de atenci\u00f3n porque el original conserva la referencia sin modificarse.",
-   "7": "Al pulsar Corregir la tarifa ya es 4 % con tope 20.000 UVT porque hay requerimiento notificado y el 260-11 A7 castiga m\u00e1s la correcci\u00f3n posterior [Verificar con asesor]."
+   "6": "La ficha abre mostrando el requerimiento registrado y el enlace al encargo de respuesta porque el original conserva la referencia sin modificarse.",
+   "7": "Corregir sigue disponible: la ventana pregunta en qu\u00e9 momento se corrige.",
+   "8": "Se elige voluntaria para comprobar que el sistema no la admite con un requerimiento abierto.",
+   "9": "Se rechaza porque la DIAN ya requiri\u00f3 esa obligaci\u00f3n: la correcci\u00f3n dej\u00f3 de ser voluntaria y debe abrirse como posterior al requerimiento, que cuesta m\u00e1s (260-11 A7) [Verificar con asesor]."
   },
-  "q": "La socia quiere atender un requerimiento ordinario de la DIAN sobre un informe ya presentado, con el expediente original congelado y un encargo de atenci\u00f3n con plazo propio.",
+  "q": "La socia quiere atender un requerimiento ordinario de la DIAN sobre un informe ya presentado, con el expediente original congelado y un encargo de respuesta con plazo propio.",
   "r": "RN-PT-107 y principio P5: lo presentado no se toca, se atiende desde un encargo enlazado; ET 260-11 A7: tras requerimiento la correcci\u00f3n paga 4 % con tope 20.000 UVT [Verificar con asesor].",
-  "s": "El sistema registra el requerimiento con su fecha, crea un encargo de atenci\u00f3n enlazado con plazo y tareas, bloquea cualquier cambio sobre el expediente original y, si se corrige, aplica la tarifa posterior al requerimiento."
+  "s": "El sistema registra el requerimiento con su fecha y su n\u00famero, crea un encargo de respuesta enlazado con plazo y tarea, bloquea cualquier cambio sobre el expediente original y no deja abrir una correcci\u00f3n voluntaria de esa obligaci\u00f3n."
  },
  "NV-G01": {
   "p": {
-   "1": "El worker dispara tres flujos marcados tard\u00edos porque encuentra programaciones vencidas mientras estuvo ca\u00eddo; cada una sale una sola vez con la fecha que le tocaba (P10).",
-   "2": "El disparo cuya etapa ya pas\u00f3 se omite con motivo porque el principio P10 ofrece decidir uno por uno en lugar de crear tareas que nadie va a usar.",
-   "3": "La lista se cierra con las decisiones registradas porque cada disparo u omisi\u00f3n queda en la bit\u00e1cora con autor y fecha.",
-   "4": "El reloj se cierra sin mover la fecha porque la prueba siguiente es correr el worker otra vez el mismo d\u00eda.",
-   "5": "El worker no dispara nada porque las programaciones ya procesadas tienen su llave registrada: el principio P7 garantiza que repetir la corrida no duplica tareas.",
-   "6": "El reloj se cierra y el tablero muestra las tareas tard\u00edas una sola vez, con su marca, como evidencia de que la reanudaci\u00f3n fue ordenada."
+   "1": "El Programador de flujos tiene el bot\u00f3n \u00abRevisar vencidas ahora\u00bb, que corre el proceso diario sin esperar al d\u00eda siguiente.",
+   "2": "El proceso dispara tres flujos marcados tard\u00edos, cada uno con la fecha que le tocaba, y deja dos Por revisar porque sus encargos ya pasaron la primera etapa.",
+   "3": "La ventana de la programaci\u00f3n explica por qu\u00e9 qued\u00f3 Por revisar y ofrece omitirla o dispararla.",
+   "4": "Omitir pide el motivo porque dejar de crear una tarea es una decisi\u00f3n que debe quedar explicada.",
+   "5": "Sin motivo no se omite: la programaci\u00f3n sigue Por revisar.",
+   "6": "Con motivo queda Omitida y el motivo va a la bit\u00e1cora del encargo; no se crea tarea.",
+   "7": "Repetir el proceso no dispara nada: cada programaci\u00f3n sale una sola vez (P7).",
+   "8": "La pesta\u00f1a Flujos y tareas del encargo dice que el flujo sali\u00f3 tarde y en qu\u00e9 fecha le tocaba."
   },
-  "q": "El gerente quiere que, al volver el worker tras diez d\u00edas ca\u00eddo, lo vencido se dispare una sola vez como tard\u00edo y lo que perdi\u00f3 sentido se pueda omitir.",
-  "r": "Principios P7 idempotencia y P10 reanudar sin r\u00e1faga: cada programaci\u00f3n vencida dispara una vez con la fecha que le tocaba; la llave encargo m\u00e1s obligaci\u00f3n m\u00e1s programaci\u00f3n impide duplicados.",
-  "s": "El worker revisa las programaciones vencidas entre la \u00faltima corrida y hoy, dispara cada una una sola vez marc\u00e1ndola disparo tard\u00edo con su fecha original, ofrece omitir las que perdieron sentido y, al correr otra vez, no repite nada."
+  "q": "Que, al volver el proceso diario tras diez d\u00edas sin correr, lo vencido salga una sola vez como tard\u00edo y lo que perdi\u00f3 sentido lo decida el gerente.",
+  "r": "Principios P7 idempotencia y P10 reanudar sin r\u00e1faga: cada programaci\u00f3n vencida dispara una vez, con la fecha que le tocaba. Si el encargo ya pas\u00f3 la primera etapa, el disparo atrasado queda Por revisar y solo se omite con motivo.",
+  "s": "El proceso diario revisa las programaciones vencidas, dispara una sola vez las que todav\u00eda sirven y las marca como tard\u00edas con su fecha original; las de encargos que ya pasaron la primera etapa quedan Por revisar, y el gerente las omite con motivo o las dispara. Al correr otra vez no repite nada."
  },
  "NV-G02": {
   "p": {
-   "1": "La simulaci\u00f3n se configura como empresa que gestiona sus propias entidades porque DEMO ENSAMBLES lleva su estudio y el flujo de la DI corre sobre su propio encargo.",
-   "2": "El programador abre con las programaciones por obligaci\u00f3n porque desde all\u00ed se dispara manualmente un flujo y se ve su llave.",
-   "3": "La programaci\u00f3n de la DI abre mostrando su estado y su pr\u00f3ximo disparo porque la prueba necesita una programaci\u00f3n concreta que disparar dos veces.",
-   "4": "El primer disparo crea la tarea T-PT-0028 en el tablero porque la programaci\u00f3n estaba pendiente y la llave no exist\u00eda todav\u00eda.",
-   "5": "El reintento con la misma llave no crea otra tarea porque el principio P7 reconoce el disparo ya hecho y devuelve la tarea existente.",
-   "6": "La consola t\u00e9cnica se cierra mostrando dos peticiones y una sola tarea, prueba de que la segunda fue absorbida por la idempotencia.",
-   "7": "El tablero muestra una sola tarjeta de la DI porque s\u00f3lo hubo una creaci\u00f3n; el reintento qued\u00f3 en la bit\u00e1cora sin efecto sobre el tablero."
+   "1": "El programador abre con las programaciones por obligaci\u00f3n porque desde all\u00ed se dispara manualmente un flujo y se ve su llave.",
+   "2": "La programaci\u00f3n de la DI abre mostrando su estado y su pr\u00f3ximo disparo porque la prueba necesita una programaci\u00f3n concreta que disparar dos veces.",
+   "3": "El primer disparo crea la tarea T-PT-0028 en el tablero porque la programaci\u00f3n estaba pendiente y la llave no exist\u00eda todav\u00eda.",
+   "4": "El reintento con la misma llave no crea otra tarea porque el principio P7 reconoce el disparo ya hecho y devuelve la tarea existente.",
+   "5": "La consola t\u00e9cnica se cierra mostrando dos peticiones y una sola tarea, prueba de que la segunda fue absorbida por la idempotencia.",
+   "6": "El tablero muestra una sola tarjeta de la DI porque s\u00f3lo hubo una creaci\u00f3n; el reintento qued\u00f3 en la bit\u00e1cora sin efecto sobre el tablero."
   },
   "q": "El gerente quiere una sola tarea en el tablero aunque el disparo del flujo se reintente por un error de red que ocult\u00f3 la primera respuesta.",
   "r": "Principio P7 idempotencia: la llave encargo m\u00e1s obligaci\u00f3n m\u00e1s programaci\u00f3n identifica el disparo; regla inviolable 4 de ECOREX: la creaci\u00f3n de la tarea y su registro van en una transacci\u00f3n.",
@@ -1996,30 +2170,35 @@ window.PORQUE = {
  },
  "NV-G03": {
   "p": {
-   "1": "El tablero abre con la tarjeta del flujo de EMPRESA DEMO porque la prueba parte de una tarea viva creada por una programaci\u00f3n.",
-   "2": "La tarjeta abre mostrando que fue creada por el flujo porque esa relaci\u00f3n es la que el encargo vigila para detectar hu\u00e9rfanos.",
-   "3": "Al archivar, la tarjeta sale del tablero pero no se borra porque la regla inviolable 5 exige soft-delete: sigue existiendo con su historial.",
-   "4": "El encargo muestra la alerta de tarea del flujo archivada porque el principio P6 obliga a avisar cuando el flujo pierde su tarea visible; el flujo no sigue a ciegas.",
-   "5": "Restaurar devuelve la tarjeta a su columna porque el archivado fue un cambio de estado reversible, no una eliminaci\u00f3n.",
-   "6": "La ficha se cierra y la alerta desaparece porque la tarea del flujo volvi\u00f3 a estar visible.",
-   "7": "El tablero muestra la tarjeta con su historial completo porque nunca se borr\u00f3: comentarios, adjuntos y movimientos siguen asociados a la misma tarea."
+   "1": "El tablero abre con la tarjeta de EMPRESA DEMO, que sigue su flujo.",
+   "10": "Restaurar devuelve la tarjeta porque el archivado fue un cambio de estado reversible, no una eliminaci\u00f3n.",
+   "11": "La ficha se cierra y la alerta desaparece.",
+   "12": "El tablero muestra la tarjeta otra vez, con su historial completo.",
+   "2": "La tarea muestra el bot\u00f3n Archivar, como cualquier tarea del sistema.",
+   "3": "Archivar pregunta antes porque saca la tarea del tablero.",
+   "4": "No se archiva: la tarea sigue un flujo de Precios de Transferencia y se cierra cuando el flujo termina o cuando se cancela el encargo.",
+   "5": "Se cierra la tarea: la tarjeta sigue en su columna.",
+   "6": "La tarea de FARMA DEMOSTRATIVA ya termin\u00f3 su flujo: es una tarea m\u00e1s del tablero.",
+   "7": "El sistema vuelve a pedir confirmaci\u00f3n.",
+   "8": "Ahora s\u00ed se archiva: sale del tablero pero no se borra (soft-delete); sigue existiendo con su historial.",
+   "9": "El encargo muestra la alerta de tarea archivada porque el principio P6 obliga a avisar cuando una tarea suya deja de estar visible."
   },
-  "q": "El gerente quiere que el flujo no quede hu\u00e9rfano si alguien archiva la tarjeta que ese flujo cre\u00f3, y poder restaurarla con todo su historial.",
-  "r": "Principio P2 nada se borra (regla inviolable 5 de ECOREX, soft-delete) y principio P6: el encargo detecta y avisa cuando una tarea de su flujo deja de estar visible.",
-  "s": "El sistema archiva la tarjeta sin borrarla, muestra en el encargo la alerta de tarea del flujo archivada, y al restaurarla la devuelve al tablero en su columna con historial, comentarios y adjuntos intactos."
+  "q": "Que nadie saque del tablero, archiv\u00e1ndola, una tarea que todav\u00eda sigue su flujo; y que la que s\u00ed se archiva nunca se pierda.",
+  "r": "La tarea de un flujo de Precios de Transferencia se cierra cuando el flujo termina o cuando se cancela el encargo: mientras corre no se archiva ni se saca del tablero. Principio P2 nada se borra (regla inviolable 5 de ECOREX, soft-delete) y principio P6: el encargo avisa cuando una tarea suya deja de estar visible.",
+  "s": "El sistema pide confirmaci\u00f3n para archivar. Con el flujo en marcha lo rechaza y dice por qu\u00e9. Con el flujo terminado archiva la tarjeta sin borrarla, muestra en el encargo la alerta de tarea archivada y, al restaurarla, la devuelve al tablero con su historial."
  },
  "NV-G04": {
   "p": {
    "1": "El an\u00e1lisis abre en el F-C3 porque la justificaci\u00f3n del m\u00e9todo se decide antes de redactar nodos: la IA no puede elegirlo (RN-PT-60).",
-   "10": "El reintento trae el borrador con una cifra marcada [[validaci\u00f3n]] porque RN-PT-82 se\u00f1ala toda cifra sin fuente; RN-PT-84 lo deja como borrador IA pendiente de aceptar.",
+   "10": "El reintento trae el borrador con una cifra marcada [[validaci\u00f3n]] porque RN-PT-82 se\u00f1ala toda cifra sin fuente; RN-PT-84 lo deja como borrador de IA pendiente de aceptar.",
    "11": "Aceptar el borrador pasa el 2.2 a En revisi\u00f3n porque RN-PT-84 exige la aceptaci\u00f3n humana del texto, pero la marca de validaci\u00f3n sigue abierta.",
    "12": "Se bloquea aprobar porque RN-PT-82 no permite aprobar un nodo con marcas [[validaci\u00f3n]] sin resolver: alguien debe poner la fuente o quitar la cifra.",
    "2": "La justificaci\u00f3n se escribe a mano porque RN-PT-61 exige los cuatro criterios y el descarte de los otros m\u00e9todos como decisi\u00f3n de una persona.",
    "3": "Los motivos tipo de la biblioteca se cargan s\u00f3lo como sugerencia porque la IA y la biblioteca proponen; el documentador decide y revisa antes de guardar (RN-PT-60).",
    "4": "El F-C3 se guarda y el an\u00e1lisis econ\u00f3mico queda completo porque m\u00e9todo, parte analizada y PLI quedaron decididos por una persona con justificaci\u00f3n completa.",
-   "5": "Se va a formularios para preparar la simulaci\u00f3n de la falla del proveedor de IA desde la consola t\u00e9cnica.",
-   "6": "El sistema anuncia que el pr\u00f3ximo borrador fallar\u00e1 porque la prueba necesita reproducir un tiempo agotado del proveedor de forma controlada.",
-   "7": "El documento abre con las secciones y su estado porque el borrador IA se pide por nodo.",
+   "5": "Se va a Formularios porque all\u00ed est\u00e1 el laboratorio de novedades de la maqueta, que permite provocar la falla del proveedor de IA a voluntad.",
+   "6": "El laboratorio anuncia que el pr\u00f3ximo pedido a la IA no se completar\u00e1: la prueba necesita reproducir un tiempo agotado del proveedor de forma controlada.",
+   "7": "El documento abre con las secciones y su estado porque el borrador de IA se pide por nodo.",
    "8": "La secci\u00f3n 2.2 se elige porque est\u00e1 En edici\u00f3n; un nodo con formulario fuente vac\u00edo no se podr\u00eda redactar (RN-PT-85).",
    "9": "El error deja el 2.2 como estaba porque la generaci\u00f3n es una transacci\u00f3n: si la IA no responde no se escribe nada a medias; el intento queda en AiUsageLog."
   },
@@ -2039,31 +2218,31 @@ window.PORQUE = {
  },
  "OP01": {
   "p": {
-   "1": "La matriz es el origen del XML: cada fila es un registro de la hoja 2 del formato 1125, por eso el chequeo se abre desde alli.",
+   "1": "La matriz es el origen del XML: cada fila es un registro de la hoja 2 del formato 1125, por eso el chequeo se abre desde all\u00ed.",
    "2": "El XML se muestra antes de descargar para que el documentador vea el nombre Dmuisca_, la cabecera y los registros item tal como los pide el anexo.",
-   "3": "Aparece el boton Chequear porque lo que se presenta es el archivo, no la matriz; la lista R1125 de la matriz no garantiza que el archivo descargado siga vigente.",
+   "3": "Aparece el bot\u00f3n Chequear porque lo que se presenta es el archivo, no la matriz; la lista R1125 de la matriz no garantiza que el archivo descargado siga vigente.",
    "4": "Pasa sin errores porque el archivo sali\u00f3 de la matriz vigente: codificaci\u00f3n ISO-8859-1, nombre y cabecera correctos, documentos 42 y 43 bien usados y CantReg cuadrado (R1125-11, R1125-14).",
    "5": "Cada chequeo muestra su detalle porque RN-PT-50 exige saber que regla se evaluo; los que no aplican dicen el motivo en vez de darse por cumplidos."
   },
-  "q": "Asegurarse de que el archivo XML del formato 1125 que se va a presentar esta bien formado, cumple las reglas del formato y corresponde a la matriz vigente.",
+  "q": "Asegurarse de que el archivo XML del formato 1125 que se va a presentar est\u00e1 bien formado, cumple las reglas del formato y corresponde a la matriz vigente.",
   "r": "Anexo t\u00e9cnico T6.3 del formato 1125 (Res. DIAN 227 de 2025) y RN-PT-50 con las reglas R1125 que se pueden ver en el archivo, m\u00e1s el chequeo X15 de cuadre con la matriz (regla de la maqueta).",
   "s": "Al descargar el XML el sistema ofrece revisarlo: estructura del archivo seg\u00fan el anexo, reglas R1125 visibles en el XML y cuadre con la matriz vigente. Cada chequeo dice si cumple, incumple o no aplica y por qu\u00e9. No reemplaza al prevalidador de la DIAN."
  },
  "OP02": {
   "p": {
-   "1": "Se abre la matriz porque es la fuente unica de la que se arma el XML del formato 1125 (RN-PT-80).",
+   "1": "Se abre la matriz porque es la fuente \u00fanica de la que se arma el XML del formato 1125 (RN-PT-80).",
    "2": "Ver el XML permite confirmar que el archivo a descargar trae los 3 registros que la matriz tiene en ese momento.",
-   "3": "La descarga queda registrada con nombre y fecha porque el sistema necesita saber contra que version de la matriz se armo el archivo.",
-   "4": "Cerrar el XML no lo invalida; el archivo descargado conserva su huella para compararlo despues con la matriz vigente.",
-   "5": "La fila nueva en la matriz es un cambio al dato canonico: a partir de aqui el XML descargado deja de corresponder (RN-PT-81).",
-   "6": "El monto completa la operacion y cambia la suma total, que es uno de los tres datos que el chequeo X15 compara con el archivo.",
-   "8": "Incumple un chequeo porque X15 encuentra 4 operaciones en la matriz y 3 en el XML: el archivo ya no refleja el dato canonico (RN-PT-81).",
+   "3": "La descarga queda registrada con nombre y fecha porque el sistema necesita saber contra que versi\u00f3n de la matriz se arm\u00f3 el archivo.",
+   "4": "Cerrar el XML no lo invalida; el archivo descargado conserva su huella para compararlo despu\u00e9s con la matriz vigente.",
+   "5": "La fila nueva en la matriz es un cambio al dato can\u00f3nico: a partir de aqu\u00ed el XML descargado deja de corresponder (RN-PT-81).",
+   "6": "El monto completa la operaci\u00f3n y cambia la suma total, que es uno de los tres datos que el chequeo X15 compara con el archivo.",
+   "8": "Incumple un chequeo porque X15 encuentra 4 operaciones en la matriz y 3 en el XML: el archivo ya no refleja el dato can\u00f3nico (RN-PT-81).",
    "9": "Regenerar desde la matriz pasa sin errores porque el XML se arma de nuevo con las 4 operaciones y CantReg y ValorTotal recalculados (R1125-14).",
    "7": "La fila nueva es un egreso: hay que responder la casilla 66 para que la matriz quede sin errores y el XML se pueda regenerar."
   },
-  "q": "Detectar que un XML ya descargado quedo viejo porque la matriz cambio despues, y regenerarlo desde la matriz antes de presentarlo.",
-  "r": "RN-PT-80 y RN-PT-81: las cifras salen de una sola fuente y un cambio en el dato canonico desactualiza los entregables que lo usan; chequeo X15 de la maqueta.",
-  "s": "Guarda la huella del XML descargado; al agregar una operacion a la matriz, el chequeo X15 compara numero de operaciones, suma y a\u00f1o, marca el archivo como desactualizado y ofrece regenerarlo para que vuelva a cuadrar con la matriz."
+  "q": "Detectar que un XML ya descargado qued\u00f3 viejo porque la matriz cambio despu\u00e9s, y regenerarlo desde la matriz antes de presentarlo.",
+  "r": "RN-PT-80 y RN-PT-81: las cifras salen de una sola fuente y un cambio en el dato can\u00f3nico desactualiza los entregables que lo usan; chequeo X15 de la maqueta.",
+  "s": "Guarda la huella del XML descargado; al agregar una operaci\u00f3n a la matriz, el chequeo X15 compara n\u00famero de operaciones, suma y a\u00f1o, marca el archivo como desactualizado y ofrece regenerarlo para que vuelva a cuadrar con la matriz."
  },
  "OP03": {
   "q": "Revisar un XML armado en el sistema anterior de la firma antes de entregarlo, para encontrar los errores de formato que la DIAN rechazar\u00eda.",
@@ -2081,24 +2260,28 @@ window.PORQUE = {
  },
  "OP04": {
   "p": {
-   "1": "Se abre el encargo porque la bitacora es por encargo: cada evento queda ligado al expediente que lo produjo.",
-   "2": "El paquete se genera porque la matriz no tiene errores A (RN-PT-50); el evento queda en la bitacora con la hora exacta en que ocurrio.",
-   "3": "La bitacora muestra 08:00 hora Colombia porque es la zona del tenant; asi la firma y el cliente leen la misma hora que marca su reloj.",
-   "4": "Al cambiar a UTC dice 13:00 porque Colombia es UTC-5 todo el a\u00f1o; el instante guardado es uno solo y solo cambia la forma de mostrarlo."
+   "1": "Se abre el encargo porque la bit\u00e1cora es por encargo: cada evento queda ligado al expediente que lo produjo.",
+   "2": "Se confirma la matriz porque el paquete solo se arma sobre una matriz que la firma dio por buena; cualquier cambio posterior la deja otra vez sin confirmar.",
+   "3": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo.",
+   "4": "El paquete se genera poco despu\u00e9s de las 08:00: ese evento es el que se busca en la bit\u00e1cora.",
+   "5": "La bit\u00e1cora muestra la hora Colombia porque es la zona del tenant; as\u00ed la firma y el cliente leen la misma hora que marca su reloj.",
+   "6": "Al cambiar a UTC la hora sube cinco (de las 08 a las 13) porque Colombia es UTC-5 todo el a\u00f1o; el instante guardado es uno solo y solo cambia la forma de mostrarlo."
   },
-  "q": "Ver que la bitacora guarda la hora exacta de cada evento y la puede mostrar en hora Colombia o en UTC sin ambiguedad.",
-  "r": "Regla 9 de ECOREX (zona horaria del tenant mas UTC para toda fecha) y practica de la firma de bitacora auditable con usuario y fecha (RN-PT-97).",
-  "s": "Al generar el paquete el sistema registra el evento con fecha y hora en UTC y lo presenta en hora Colombia (UTC-5, sin horario de verano); el selector cambia la vista a UTC y muestra 13:00 para el mismo instante."
+  "q": "Ver que la bit\u00e1cora guarda la hora exacta de cada evento y la puede mostrar en hora Colombia o en UTC sin ambig\u00fcedad.",
+  "r": "Regla 9 de ECOREX (zona horaria del tenant m\u00e1s UTC para toda fecha) y pr\u00e1ctica de la firma de bit\u00e1cora auditable con usuario y fecha (RN-PT-97).",
+  "s": "Al generar el paquete el sistema registra el evento con fecha y hora en UTC y lo presenta en hora Colombia (UTC-5, sin horario de verano); el selector cambia la vista a UTC y muestra cinco horas m\u00e1s para el mismo instante."
  },
  "OP05": {
   "p": {
-   "17": "Queda en plazo porque el vencimiento es una fecha del calendario colombiano sin hora (RN-PT-20): la presentaci\u00f3n del 16/09 es del 16/09 a cualquier hora.",
-   "19": "La bit\u00e1cora muestra 16/09 23:40 hora Colombia porque es la zona del tenant y la que usan la DIAN y el cliente.",
    "2": "C-EMI se aprueba porque no hay hallazgos A abiertos, residuos ni documento fuera de Candidato; sin esta compuerta no se publica.",
-   "20": "En UTC dice 17/09 04:40 porque el instante se guarda en UTC; cambia la vista, no el hecho ni el plazo.",
-   "5": "Se publica antes de mover el reloj porque el cliente necesita la versi\u00f3n para presentar.",
-   "8": "Se fija 23:40 porque la prueba busca el caso l\u00edmite: a\u00fan dentro del d\u00eda colombiano, pero ya en el d\u00eda siguiente en UTC.",
-   "9": "Las 23:40 de Colombia son las 04:40 UTC del 17/09: un sistema que contara el plazo en UTC dir\u00eda que ya venci\u00f3."
+   "5": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "6": "Se publica antes de mover el reloj porque el cliente necesita la versi\u00f3n para presentar.",
+   "9": "Se fija 23:40 porque la prueba busca el caso l\u00edmite: a\u00fan dentro del d\u00eda colombiano, pero ya en el d\u00eda siguiente en UTC.",
+   "10": "Las 23:40 de Colombia son las 04:40 UTC del 17/09: un sistema que contara el plazo en UTC dir\u00eda que ya venci\u00f3.",
+   "17": "El NIT y el a\u00f1o se copian tal como salen en el acuse: el sistema no lee el archivo, compara lo que la persona escribe con la obligaci\u00f3n (admite el NIT con su d\u00edgito de verificaci\u00f3n).",
+   "20": "Queda en plazo porque el vencimiento es una fecha del calendario colombiano sin hora (RN-PT-20): la presentaci\u00f3n del 16/09 es del 16/09 a cualquier hora.",
+   "22": "La bit\u00e1cora muestra 16/09 23:40 hora Colombia porque es la zona del tenant y la que usan la DIAN y el cliente.",
+   "23": "En UTC dice 17/09 04:40 porque el instante se guarda en UTC; cambia la vista, no el hecho ni el plazo."
   },
   "q": "Comprobar que un acuse cargado a las 23:40 del d\u00eda del vencimiento cuenta como en plazo aunque en UTC ya sea el d\u00eda siguiente.",
   "r": "RN-PT-20 (vencimiento = d\u00eda h\u00e1bil del calendario colombiano, sin hora) y regla 9 de ECOREX: fecha del tenant para contar el plazo, UTC para el registro.",
@@ -2106,88 +2289,109 @@ window.PORQUE = {
  },
  "OP06": {
   "p": {
-   "1": "Equipo y suplencias muestra socio, gerente y documentador por encargo porque la segregacion de C-EMI se evalua con esos roles (RN-PT-93).",
-   "2": "Nueva suplencia abre el formulario con suplente, fechas y motivo porque una delegacion sin fechas ni motivo no seria auditable.",
-   "3": "Solo se ofrece a Ricardo como suplente porque la revision independiente del socio no puede recaer en un gerente ni en el documentador (RN-PT-93).",
-   "4": "Queda Vigente porque las fechas no superan 60 dias ni se cruzan con otra suplencia; vencera sola el 31/07 sin intervencion de nadie.",
-   "5": "La tabla del equipo muestra a Ricardo como suplente para que el gerente sepa a quien pedir la aprobacion mientras Sofia no esta."
+   "1": "Equipo y suplencias muestra socio, gerente y documentador por encargo porque la segregaci\u00f3n de C-EMI se eval\u00faa con esos roles (RN-PT-93).",
+   "2": "Nueva suplencia abre el formulario con suplente, fechas y motivo porque una delegaci\u00f3n sin fechas ni motivo no ser\u00eda auditable.",
+   "3": "La lista solo ofrece a Ricardo porque la revisi\u00f3n independiente del socio no puede recaer en un gerente ni en el documentador (RN-PT-93); el suplente se elige, no viene marcado.",
+   "4": "Queda Vigente porque las fechas no superan 60 d\u00edas ni se cruzan con otra suplencia; vencera sola el 31/07 sin intervenci\u00f3n de nadie.",
+   "5": "La tabla del equipo muestra a Ricardo como suplente para que el gerente sepa a quien pedir la aprobaci\u00f3n mientras Sof\u00eda no est\u00e1."
   },
-  "q": "Dejar cubierta la aprobacion de la emision durante las vacaciones de la socia, delegandola en otro socio por fechas y con motivo.",
-  "r": "RN-PT-93 (C-EMI la aprueba un socio distinto del documentador) y la regla de suplencias de la maqueta: solo un socio delega, en otro socio, maximo 60 dias, sin cruces.",
+  "q": "Dejar cubierta la aprobaci\u00f3n de la emisi\u00f3n durante las vacaciones de la socia, delegandola en otro socio por fechas y con motivo.",
+  "r": "RN-PT-93 (C-EMI la aprueba un socio distinto del documentador) y la regla de suplencias de la maqueta: solo un socio delega, en otro socio, m\u00e1ximo 60 d\u00edas, sin cruces.",
   "s": "Registra la suplencia con suplente, fechas y motivo, valida que el suplente sea socio y que no se cruce con otra, la deja Vigente y la muestra en la tabla del equipo para que todos sepan quien aprueba C-EMI en esas fechas."
  },
  "OP07": {
   "p": {
-   "1": "Ricardo abre el encargo porque el boton de aprobar la emision solo le aparece habilitado si es socio del encargo o suplente vigente.",
-   "2": "C-EMI se aprueba porque la suplencia esta vigente (15 a 31 de julio) y el documento cumple las condiciones de emision; sin suplencia habria sido rechazado.",
-   "3": "La bitacora dice en suplencia de Sofia Socia con las fechas porque la trazabilidad de C-EMI exige saber quien aprobo y con que autoridad (RN-PT-97)."
+   "1": "Ricardo abre el encargo porque el bot\u00f3n de aprobar la emisi\u00f3n solo le aparece habilitado si es socio del encargo o suplente vigente.",
+   "2": "C-EMI se aprueba porque la suplencia est\u00e1 vigente (15 a 31 de julio) y el documento cumple las condiciones de emisi\u00f3n; sin suplencia habr\u00eda sido rechazado.",
+   "3": "La bit\u00e1cora dice en suplencia de Sof\u00eda Socia con las fechas porque la trazabilidad de C-EMI exige saber quien aprob\u00f3 y con que autoridad (RN-PT-97)."
   },
-  "q": "Aprobar la emision del encargo mientras la socia titular esta de vacaciones, dejando claro en la bitacora que se hizo en suplencia.",
+  "q": "Aprobar la emisi\u00f3n del encargo mientras la socia titular est\u00e1 de vacaciones, dejando claro en la bit\u00e1cora que se hizo en suplencia.",
   "r": "RN-PT-93 (socio distinto del documentador) y la regla de suplencias de la maqueta: el suplente vigente aprueba con las mismas validaciones de C-EMI.",
-  "s": "Verifica que Ricardo tenga suplencia vigente de la socia del encargo en la fecha actual, corre las validaciones de C-EMI (hallazgos A, residuos, Candidato) y registra la aprobacion con el texto en suplencia y el rango de fechas."
+  "s": "Verifica que Ricardo tenga suplencia vigente de la socia del encargo en la fecha actual, corre las validaciones de C-EMI (hallazgos A, residuos, Candidato) y registra la aprobaci\u00f3n con el texto en suplencia y el rango de fechas."
  },
  "OP08": {
   "p": {
-   "1": "El reloj permite llegar a una fecha posterior al fin de la suplencia para probar que vence de forma automatica.",
-   "2": "Se avanzan 5 dias hasta el 20/07 porque la suplencia terminaba el 17/07; tres dias despues ya no debe valer.",
-   "3": "El worker dispara 3 flujos porque al avanzar encontro programaciones cuyo dia de inicio ya paso (RN-PT-24); la suplencia tambien se reevalua con la fecha nueva.",
+   "1": "El reloj permite llegar a una fecha posterior al fin de la suplencia para probar que vence de forma autom\u00e1tica.",
+   "2": "Se avanzan 5 d\u00edas hasta el 20/07 porque la suplencia terminaba el 17/07; tres d\u00edas despu\u00e9s ya no debe valer.",
+   "3": "El proceso diario dispara 3 flujos porque al avanzar encontr\u00f3 programaciones cuyo d\u00eda de inicio ya paso (RN-PT-24); la suplencia tambi\u00e9n se reeval\u00faa con la fecha nueva.",
    "4": "Cerrar el reloj fija el 20/07 como fecha vigente para todas las validaciones que siguen.",
-   "5": "Ricardo abre el encargo y la ficha ya no lo reconoce como suplente porque la fecha actual supera el fin de la suplencia.",
-   "6": "Se bloquea con el motivo porque solo la socia del encargo o un suplente vigente aprueban C-EMI; la suplencia vencio el 17/07 y no se renueva sola.",
-   "7": "La suplencia figura Vencida porque el estado se calcula por fechas, no por una accion manual; Sofia tendria que crear otra si la necesita."
+   "5": "Ricardo abre el encargo y la ficha ya no lo reconoce como suplente porque la fecha actual supera el fin de la suplencia: no le ofrece el bot\u00f3n y le dice qui\u00e9n decide.",
+   "6": "Se bloquea con el motivo porque solo la socia del encargo o un suplente vigente aprueban C-EMI; la suplencia venci\u00f3 el 17/07 y no se renueva sola.",
+   "7": "La suplencia figura Vencida porque el estado se calcula por fechas, no por una acci\u00f3n manual; Sof\u00eda tendr\u00eda que crear otra si la necesita."
   },
-  "q": "Comprobar que una suplencia vencida no sigue dando poder de aprobacion y que el sistema explica el motivo del bloqueo.",
+  "q": "Comprobar que una suplencia vencida no sigue dando poder de aprobaci\u00f3n y que el sistema explica el motivo del bloqueo.",
   "r": "Regla de suplencias de la maqueta (vence sola por fechas) y RN-PT-93: la C-EMI queda reservada al socio del encargo o a su suplente vigente.",
-  "s": "Al pasar el reloj al 20/07 el worker dispara flujos pendientes; al intentar aprobar, el sistema compara la fecha con el fin de la suplencia (17/07), la marca Vencida y bloquea con el motivo, dejando a Sofia como unica aprobadora."
+  "s": "Al pasar el reloj al 20/07 el proceso diario dispara flujos pendientes; al intentar aprobar, el sistema compara la fecha con el fin de la suplencia (17/07), la marca Vencida y bloquea con el motivo, dejando a Sof\u00eda como \u00fanica aprobadora."
  },
  "OP09": {
   "p": {
-   "1": "El gerente abre el encargo porque pedir la aprobacion es parte de su rol de coordinar la emision con el socio.",
-   "2": "El enlace se envia a Sofia porque es la socia del encargo (o iria a su suplente vigente); nadie mas puede usarlo y vence en 24 horas.",
-   "3": "El relevo a Sofia simula que ella toma su telefono; el sistema evalua el enlace contra el usuario que lo abre.",
-   "4": "Pegar un enlace simula abrirlo desde el celular; la pagina es la misma que recibiria por push o por correo.",
-   "5": "El enlace lleva el codigo del encargo y un token personal; con ellos el sistema sabe que encargo mostrar y a quien se lo muestra.",
-   "6": "La pagina muestra compuertas, hallazgos A y residuos porque la socia debe aprobar con la misma informacion que en el escritorio (RN-PT-88, RN-PT-92).",
-   "7": "Aprobar pide una confirmacion adicional porque es una decision que compromete a la firma frente al cliente y a la DIAN.",
-   "8": "C-EMI se aprueba porque la huella confirma la identidad y las validaciones pasaron; la bitacora anota desde el celular con la hora (RN-PT-97).",
-   "9": "La ficha permite publicar porque C-EMI aprobada es la condicion para generar la version inmutable (RN-PT-89); el enlace usado ya no sirve."
+   "1": "El gerente abre el encargo porque pedir la aprobaci\u00f3n es parte de su rol de coordinar la emisi\u00f3n con el socio.",
+   "2": "El enlace es para Sof\u00eda, la socia del encargo (o ir\u00eda a su suplente vigente). Es personal y vale las horas que fije el a\u00f1o: 24 de entrada.",
+   "3": "El relevo a Sof\u00eda simula que ella toma su tel\u00e9fono, con su sesi\u00f3n iniciada: el sistema eval\u00faa el enlace contra el usuario que lo abre.",
+   "4": "Pegar un enlace simula abrirlo desde el celular: a Sof\u00eda le llega como aviso dentro del sistema.",
+   "5": "El enlace lleva el c\u00f3digo del encargo; el sistema sabe a qui\u00e9n se lo envi\u00f3.",
+   "6": "La p\u00e1gina muestra compuertas, hallazgos A y residuos porque la socia debe aprobar con la misma informaci\u00f3n que en el escritorio (RN-PT-88, RN-PT-92).",
+   "7": "Aprobar pide un segundo paso en la pantalla porque es una decisi\u00f3n que compromete a la firma frente al cliente y a la DIAN.",
+   "8": "Al confirmar, C-EMI queda aprobada con su nombre, la fecha y la hora; la bit\u00e1cora anota que fue desde el celular (RN-PT-97).",
+   "9": "La ficha permite publicar porque C-EMI aprobada es la condici\u00f3n para generar la versi\u00f3n inmutable (RN-PT-89); el enlace usado ya no sirve."
   },
-  "q": "Lograr que la socia apruebe la emision desde su telefono, con un enlace personal y confirmacion biometrica, sin perder las validaciones de C-EMI.",
-  "r": "RN-PT-93 (socio distinto del documentador), RN-PT-97 (accesos auditados y enlaces con vencimiento) y regla de la maqueta: enlace personal de 24 horas con confirmacion por huella o PIN.",
-  "s": "El gerente pide la aprobacion; el sistema genera un enlace unico para la socia del encargo, le presenta en pantalla de celular compuertas, hallazgos y residuos, exige confirmar con la huella, corre las validaciones de C-EMI y anula el enlace usado."
+  "q": "Lograr que la socia apruebe la emisi\u00f3n desde su tel\u00e9fono, con un enlace personal y un segundo paso de confirmaci\u00f3n, sin perder las validaciones de C-EMI.",
+  "r": "RN-PT-93 (socio distinto del documentador), RN-PT-97 (accesos auditados y enlaces con vencimiento) y regla de la maqueta: enlace personal, con vigencia en horas que fija el a\u00f1o (24 de entrada), que llega como aviso dentro del sistema y exige haber iniciado sesi\u00f3n. El sistema real todav\u00eda no lo tiene.",
+  "s": "El gerente pide la aprobaci\u00f3n; el sistema genera un enlace para la socia del encargo, le presenta en pantalla de celular compuertas, hallazgos y residuos, pide confirmar en un segundo paso, corre las validaciones de C-EMI y anula el enlace usado."
  },
  "OP10": {
   "p": {
-   "1": "Pegar un enlace simula que Diego recibio el mensaje reenviado; el sistema no confia en el enlace sino en quien lo abre.",
-   "2": "El enlace es el mismo de Sofia; el sistema lo reconoce pero no decide nada hasta saber quien lo abre.",
-   "3": "Acceso denegado porque el token esta ligado a Sofia Socia; ademas un documentador no puede aprobar C-EMI por segregacion (RN-PT-93).",
-   "4": "Cerrar no borra nada: el enlace sigue vigente para Sofia porque el intento ajeno no lo consume ni lo anula.",
-   "5": "El intento queda en la bitacora con usuario y hora porque RN-PT-97 exige auditar cada acceso, exitoso o denegado."
+   "1": "Pegar un enlace simula que Diego consigui\u00f3 el enlace de Sof\u00eda; el sistema no conf\u00eda en el enlace sino en quien lo abre.",
+   "2": "El enlace es el mismo de Sof\u00eda; el sistema lo reconoce pero no decide nada hasta saber quien lo abre.",
+   "3": "Acceso denegado porque el enlace es personal de Sof\u00eda Socia; adem\u00e1s un documentador no puede aprobar C-EMI por segregaci\u00f3n (RN-PT-93).",
+   "4": "Cerrar no borra nada: el enlace sigue vigente para Sof\u00eda porque el intento ajeno no lo consume ni lo anula.",
+   "5": "El intento queda en la bit\u00e1cora con usuario y hora porque RN-PT-97 exige auditar cada acceso, exitoso o denegado."
   },
-  "q": "Verificar que el enlace de aprobacion enviado a la socia no le sirve a nadie mas y que el intento ajeno queda registrado en el encargo.",
-  "r": "RN-PT-97 (toda visualizacion auditada con usuario y fecha) y RN-PT-93 (la aprobacion de C-EMI es personal del socio); regla de la maqueta de enlace personal.",
-  "s": "Al abrir el enlace con otro usuario, el sistema compara el token con el socio destinatario, niega el acceso con el motivo, registra el intento en la bitacora del encargo y mantiene el enlace valido para Sofia."
+  "q": "Verificar que el enlace de aprobaci\u00f3n enviado a la socia no le sirve a nadie m\u00e1s y que el intento ajeno queda registrado en el encargo.",
+  "r": "RN-PT-97 (toda visualizaci\u00f3n auditada con usuario y fecha) y RN-PT-93 (la aprobaci\u00f3n de C-EMI es personal del socio); regla de la maqueta de enlace personal.",
+  "s": "Al abrir el enlace con otro usuario, el sistema compara qui\u00e9n lo abre con el socio destinatario, niega el acceso con el motivo, registra el intento en la bit\u00e1cora del encargo y mantiene el enlace v\u00e1lido para Sof\u00eda."
  },
  "P01": {
   "p": {
-   "1": "El F5 figura No aplica con motivo porque COMERCIAL EJEMPLO solo tiene compra y venta de inventarios; el sistema lo decidio desde los tipos de operacion.",
-   "2": "C-ARR no exige el F5 porque la compuerta solo cuenta formularios que aplican (RN-PT-40); pedir uno que no aplica retrasaria el arranque sin razon."
+   "1": "El F5 figura No aplica con motivo porque COMERCIAL EJEMPLO solo tiene compra y venta de inventarios; el sistema lo decidi\u00f3 desde los tipos de operaci\u00f3n.",
+   "2": "C-ARR no exige el F5 porque la compuerta solo cuenta formularios que aplican (RN-PT-40); pedir uno que no aplica retrasaria el arranque sin raz\u00f3n."
   },
   "q": "Confirmar que un encargo sin servicios ni intangibles no exige el F5 y que la compuerta C-ARR no lo pide como requisito.",
-  "r": "Catalogo de formularios: el F5 (propuesta) queda No aplica si no hay operaciones de servicios (04, 05, 33, 34, 36) ni de intangibles (25, 26, 54, 55); RN-PT-40 define que exige C-ARR.",
-  "s": "Al crear el encargo revisa los tipos de operacion y marca el F5 como No aplica con el motivo; C-ARR evalua solo los formularios que aplican y por eso lista como pendientes F1 y MAT sin mencionar el F5."
+  "r": "Cat\u00e1logo de formularios: el F5 (propuesta) queda No aplica si no hay operaciones de servicios (04, 05, 33, 34, 36) ni de intangibles (25, 26, 54, 55); RN-PT-40 define que exige C-ARR.",
+  "s": "Al crear el encargo revisa los tipos de operaci\u00f3n y marca el F5 como No aplica con el motivo; C-ARR eval\u00faa solo los formularios que aplican y por eso lista como pendientes F1 y MAT sin mencionar el F5."
  },
  "P02": {
   "p": {
-   "1": "El F5 abre con los servicios diligenciados pero sin adjunto; el caso prueba la regla de la prueba de prestacion.",
-   "2": "Se bloquea porque RN-PT-72 exige demostrar que el servicio se presto; sin esa prueba la DIAN rechaza la deduccion del pago al vinculado.",
-   "3": "El archivo queda con RI-01, SHA-256 y antimalware OK porque RN-PT-42 versiona cada evidencia y RN-PT-43 la revisa antes de aceptarla como soporte.",
-   "4": "Enviar abre la confirmacion porque el envio es un acto formal del cliente hacia la firma.",
-   "5": "La declaracion de veracidad se pide porque el cliente responde por el contenido; al confirmar el F5 queda Enviado y la firma es notificada."
+   "1": "El F5 abre con los servicios diligenciados pero sin adjunto; el caso prueba la regla de la prueba de prestaci\u00f3n.",
+   "2": "Se bloquea porque RN-PT-72 exige demostrar que el servicio se presto; sin esa prueba la DIAN rechaza la deducci\u00f3n del pago al vinculado.",
+   "3": "El archivo queda con RI-01, y SHA-256 porque RN-PT-42 versiona cada evidencia antes de aceptarla como soporte.",
+   "4": "Enviar abre la confirmaci\u00f3n porque el envio es un acto formal del cliente hacia la firma.",
+   "5": "La declaraci\u00f3n de veracidad se pide porque el cliente responde por el contenido; al confirmar el F5 queda Enviado y la firma es notificada."
   },
-  "q": "Evitar que el cliente envie el F5 de servicios intragrupo sin la prueba de que el servicio realmente se presto.",
-  "r": "RN-PT-72: los servicios intragrupo deben acreditar prestacion efectiva, beneficio, no duplicidad y esfuerzo (art. 260-3 par. 2); RN-PT-42 para el archivo con SHA-256 y RI-nn.",
-  "s": "Al enviar valida que, si hay servicios, exista la prueba de prestacion; bloquea se\u00f1alando el campo. Al adjuntar, versiona el archivo con huella SHA-256, RI-01 y antimalware, y entonces deja enviar con la declaracion de veracidad."
+  "q": "Evitar que el cliente env\u00ede el F5 de servicios intragrupo sin la prueba de que el servicio realmente se presto.",
+  "r": "RN-PT-72: los servicios intragrupo deben acreditar prestaci\u00f3n efectiva, beneficio, no duplicidad y esfuerzo (art. 260-3 par. 2); RN-PT-42 para el archivo con SHA-256 y RI-nn.",
+  "s": "Al enviar valida que, si hay servicios, exista la prueba de prestaci\u00f3n; bloquea se\u00f1alando el campo. Al adjuntar, versiona el archivo con huella SHA-256 y RI-01, y entonces deja enviar con la declaraci\u00f3n de veracidad."
+ },
+ "PA-25": {
+  "p": {
+   "1": "Las tres vienen en \u00abNo (inicial)\u00bb: un a\u00f1o nuevo no usa IA hasta que la firma lo decida.",
+   "2": "Cada funci\u00f3n se enciende por separado: redactar informes no enciende la revisi\u00f3n del m\u00e9todo ni la lectura de estados financieros.",
+   "3": "Del agente solo se toman el proveedor y el modelo; para leer estados financieros el modelo debe aceptar im\u00e1genes o PDF.",
+   "5": "El AG 2025 ya est\u00e1 aprobado: para cambiar sus opciones hay que reabrirlo con motivo y aprobaci\u00f3n del socio."
+  },
+  "q": "Que usar IA sea una decisi\u00f3n de la firma, por a\u00f1o y por funci\u00f3n, y no algo que venga encendido.",
+  "r": "Par\u00e1metros del a\u00f1o gravable, bloque \u00abInteligencia artificial (por validar)\u00bb: redactar informes, revisar la elecci\u00f3n del m\u00e9todo y leer estados financieros son tres opciones, apagadas de inicio; los datos salen sin nombres ni identificaciones salvo que se diga lo contrario. Las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01).",
+  "s": "El sistema muestra las tres funciones apagadas, deja encender cada una por separado y escoger el agente (del que toma solo proveedor y modelo), anota cada cambio en el borrador del a\u00f1o con qui\u00e9n lo hizo y no deja editar un a\u00f1o ya aprobado."
+ },
+ "PA-26": {
+  "p": {
+   "12": "El XML de hoy ya sale con las dos opciones nuevas: el mismo encargo, sin tocar la matriz, produce un archivo distinto porque cambi\u00f3 el criterio del a\u00f1o.",
+   "2": "El Anexo describe el valor total como suma de la casilla pa\u00eds; la opci\u00f3n inicial suma los montos. La firma escoge cu\u00e1l rige en el a\u00f1o.",
+   "3": "Si las operaciones bajo el tope no llevan an\u00e1lisis, enviar m\u00e9todo e indicador es discutible: la firma decide por a\u00f1o."
+  },
+  "q": "Que las lecturas del Anexo T6.3 que la firma a\u00fan no confirma se puedan cambiar por a\u00f1o sin tocar el programa.",
+  "r": "Resoluci\u00f3n DIAN 227 de 2025, Anexo T6.3 (estructura del XML 1125). Son opciones del a\u00f1o \u00abpor validar\u00bb: el valor total del encabezado (suma de montos o suma de la casilla pa\u00eds) y si las operaciones bajo el tope env\u00edan m\u00e9todo e indicador (casillas 69 y 70). RN-PT-01: las propone metodolog\u00eda y las aprueba el socio.",
+  "s": "Al armar el XML el sistema lee las opciones del a\u00f1o del encargo: calcula el valor total del encabezado con la regla escogida y, si as\u00ed se decidi\u00f3, omite las casillas 69 y 70 en las operaciones que no superan el tope."
  },
  "PC01": {
   "p": {
@@ -2201,9 +2405,10 @@ window.PORQUE = {
  },
  "PC02": {
   "p": {
-   "1": "La compuerta dice \"Figuran aceptados sin lo obligatorio: F4\" porque un estado heredado de una migraci\u00f3n no prueba que el formulario tenga datos.",
-   "2": "La aprobaci\u00f3n se bloquea y queda en la bit\u00e1cora: la socia no puede dar arranque sobre un insumo que no existe.",
-   "3": "En Formularios el F4 lleva la marca \"Sin lo obligatorio\" para que el gerente sepa cu\u00e1l devolver al cliente."
+   "1": "El bot\u00f3n est\u00e1 deshabilitado y al lado dice \"Figuran aceptados sin lo obligatorio: F4\" porque un estado heredado de una migraci\u00f3n no prueba que el formulario tenga datos.",
+   "2": "La regla no vive solo en el bot\u00f3n: una petici\u00f3n que llegue sin pasar por \u00e9l tambi\u00e9n se rechaza y queda en la bit\u00e1cora.",
+   "3": "La consola t\u00e9cnica se cierra: la petici\u00f3n rechazada no cambi\u00f3 nada.",
+   "4": "En Formularios el F4 lleva la marca \"Sin lo obligatorio\" para que el gerente sepa cu\u00e1l devolver al cliente. El bloque de la compuerta repite all\u00ed el mismo motivo."
   },
   "q": "Que el arranque del estudio no se apruebe porque los formularios dicen \"Aceptado\" cuando uno de ellos no tiene contenido.",
   "r": "RN-PT-40 y criterio de aceptaci\u00f3n 3 del requerimiento: un formulario con solo el encabezado bloquea C-ARR. La compuerta es una decisi\u00f3n de la socia (nota 10).",
@@ -2233,11 +2438,12 @@ window.PORQUE = {
  },
  "PC05": {
   "p": {
-   "15": "La firma lee \"Cambi\u00f3: Contratos\" porque el sistema compar\u00f3 la versi\u00f3n devuelta con la reenviada; no tiene que buscar a ojo qu\u00e9 m\u00e1s se movi\u00f3.",
+   "16": "La firma lee \"Cambi\u00f3: Contratos\" porque el sistema compar\u00f3 la versi\u00f3n devuelta con la reenviada; no tiene que buscar a ojo qu\u00e9 m\u00e1s se movi\u00f3.",
    "4": "No admitir la brecha crea una observaci\u00f3n en Contratos con el motivo: el cliente sabr\u00e1 exactamente qu\u00e9 se le pide.",
-   "5": "La MAT vuelve con un solo campo abierto porque el resto ya fue revisado; reabrir todo obligar\u00eda a revisar todo otra vez.",
-   "7": "Mario ve qu\u00e9 campo le devolvieron y los dem\u00e1s aparecen bloqueados: no puede cambiar, ni por error, un dato ya revisado.",
-   "8": "Al adjuntar el archivo la brecha desaparece: el documento s\u00ed exist\u00eda."
+   "5": "Devolver abre la ventana que lo anuncia: con una observaci\u00f3n por campo, la MAT vuelve con un solo campo abierto porque el resto ya fue revisado; reabrir todo obligar\u00eda a revisar todo otra vez.",
+   "6": "Se confirma sin nota adicional porque la observaci\u00f3n del campo ya le dice al cliente qu\u00e9 corregir; sin observaciones, la nota ser\u00eda obligatoria.",
+   "8": "Mario ve qu\u00e9 campo le devolvieron y los dem\u00e1s aparecen bloqueados: no puede cambiar, ni por error, un dato ya revisado.",
+   "9": "Al adjuntar el archivo la brecha desaparece: el documento s\u00ed exist\u00eda."
   },
   "q": "Que cuando la firma no admite una brecha el cliente corrija solo eso, sin poder cambiar lo que ya fue revisado, y que la firma vea qu\u00e9 cambi\u00f3.",
   "r": "Nota 10, P-08 (la firma valida y puede devolver) y requerimiento de formularios: la devoluci\u00f3n va por campo y debe verse la diferencia entre versiones.",
@@ -2266,58 +2472,58 @@ window.PORQUE = {
  "Q01": {
   "p": {
    "1": "El F6 figura No aplica porque el sistema lo marco al crear el encargo: la entidad no pertenece a un grupo multinacional (RN-PT-14).",
-   "2": "Reactivar lo pone Pendiente porque la firma puede corregir la marca automatica; desde ese momento cuenta para C-ARR y el cliente lo ve pendiente.",
-   "3": "Aparece el cuadro de motivo porque un No aplica manual debe justificarse; la decision queda registrada con quien la tomo y por que.",
+   "2": "Reactivar lo pone Pendiente porque la firma puede corregir la marca autom\u00e1tica; desde ese momento cuenta para C-ARR y el cliente lo ve pendiente.",
+   "3": "Aparece el cuadro de motivo porque un No aplica manual debe justificarse; la decisi\u00f3n queda registrada con quien la tom\u00f3 y por qu\u00e9.",
    "4": "Con el motivo vuelve a No aplica y deja de contar para la compuerta C-ARR (RN-PT-40) y para los formularios que le faltan al cliente."
   },
   "q": "Que el F6 solo se le exija al cliente cuando pertenece a un grupo multinacional, y que la firma pueda corregir esa marca con motivo.",
-  "r": "RN-PT-14 (informe maestro solo con grupo multinacional) y catalogo de formularios: el F6 queda No aplica sin grupo; RN-PT-40 y C-ARR solo exigen los formularios que aplican; el No aplica manual lleva motivo.",
+  "r": "RN-PT-14 (informe maestro solo con grupo multinacional) y cat\u00e1logo de formularios: el F6 queda No aplica sin grupo; RN-PT-40 y C-ARR solo exigen los formularios que aplican; el No aplica manual lleva motivo.",
   "s": "Al crear el encargo el sistema marca el F6 No aplica por falta de grupo; si el gerente lo reactiva vuelve a Pendiente y cuenta para C-ARR y el portal; al marcarlo No aplica otra vez exige motivo y registra quien y por que."
  },
  "Q02": {
   "p": {
-   "1": "El umbral se evalua con el dato del encargo porque la UVT es parametro del ano gravable (RN-PT-03); el formulario no trae cifras escritas a mano.",
-   "2": "Con 5 billones el campo calculado avisa porque la cifra supera 81.000.000 UVT convertidos a pesos; hay informe pais por pais (RN-PT-15).",
-   "3": "Enviar abre la confirmacion porque todo envio del cliente exige la declaracion de veracidad de quien lo envia, con nombre y fecha.",
-   "4": "Al confirmar, el F6 queda Enviado, la firma recibe el aviso y la bitacora guarda que el grupo supera el umbral del pais por pais."
+   "1": "El umbral se eval\u00faa con el dato del encargo porque la UVT es par\u00e1metro del a\u00f1o gravable (RN-PT-03); el formulario no trae cifras escritas a mano.",
+   "2": "Con 5 billones el campo calculado dice que los ingresos superan el umbral porque la cifra pasa de las UVT del par\u00e1metro convertidas a pesos; hay informe pa\u00eds por pa\u00eds (RN-PT-15). No hay un aviso aparte: el resultado se lee en el mismo campo calculado.",
+   "3": "Enviar abre la confirmaci\u00f3n porque todo envio del cliente exige la declaraci\u00f3n de veracidad de quien lo env\u00eda, con nombre y fecha.",
+   "4": "Al confirmar, el F6 queda Enviado, la firma recibe el aviso y la bit\u00e1cora guarda que los ingresos consolidados superan el umbral y hay informe pa\u00eds por pa\u00eds."
   },
-  "q": "Saber desde el formulario del cliente si el grupo supera el umbral del informe pais por pais y dejar constancia al enviarlo.",
-  "r": "RN-PT-15 y articulo 260-5 del ET: informe pais por pais si el grupo tuvo ingresos consolidados de 81.000.000 UVT o mas en el ano anterior; RN-PT-03: la UVT es la del ano gravable, parametro aprobado.",
-  "s": "El F6 compara los ingresos consolidados con el umbral en pesos (81.000.000 UVT por la UVT del parametro del encargo), muestra el resultado en un campo calculado y, al enviar, deja el aviso en la bitacora para la firma."
+  "q": "Saber desde el formulario del cliente si el grupo supera el umbral del informe pa\u00eds por pa\u00eds y dejar constancia al enviarlo.",
+  "r": "RN-PT-15 y art\u00edculo 260-5 del ET: informe pa\u00eds por pa\u00eds si el grupo tuvo ingresos consolidados de 81.000.000 UVT o m\u00e1s en el a\u00f1o anterior; RN-PT-03: la UVT es la del a\u00f1o gravable, par\u00e1metro aprobado.",
+  "s": "El F6 compara los ingresos consolidados con el umbral en pesos (las UVT del umbral por la UVT del a\u00f1o anterior, las dos par\u00e1metros del a\u00f1o del encargo), muestra el resultado en un campo calculado y, al enviar, deja la anotaci\u00f3n en la bit\u00e1cora para la firma."
  },
  "R01": {
   "p": {
-   "1": "El F2 muestra 40 riesgos en 7 familias porque el analisis funcional exige describir los riesgos asumidos por la entidad; el catalogo los estandariza.",
-   "2": "Al marcar Si aparecen probabilidad, impacto y control porque solo los riesgos que aplican se califican; los demas no exigen datos.",
-   "3": "La probabilidad va de 1 a 5 porque la escala del catalogo permite comparar riesgos entre familias y entre encargos.",
-   "4": "El inherente queda en 20 porque se calcula como probabilidad por impacto (4 x 5) sin considerar todavia los controles.",
+   "1": "El F2 muestra 40 riesgos en 7 familias porque el an\u00e1lisis funcional exige describir los riesgos asumidos por la entidad; el cat\u00e1logo los estandariza.",
+   "2": "Al marcar Si aparecen probabilidad, impacto y control porque solo los riesgos que aplican se califican; los dem\u00e1s no exigen datos.",
+   "3": "La probabilidad va de 1 a 5 porque la escala del cat\u00e1logo permite comparar riesgos entre familias y entre encargos.",
+   "4": "El inherente queda en 20 porque se calcula como probabilidad por impacto (4 x 5) sin considerar todav\u00eda los controles.",
    "5": "El residual queda en 12 porque el control Parcial aplica el factor 0,6 sobre 20; el resumen cuenta 1 riesgo que aplica."
   },
   "q": "Calificar un riesgo del F2 y ver como el sistema calcula el riesgo inherente y el residual con el control que lo mitiga.",
-  "r": "Catalogo de formularios: F2 con 40 riesgos en 7 familias, inherente = probabilidad x impacto y residual = inherente x factor del control (1, 0,6 o 0,3); analisis de riesgos del DUR 1.2.2.3.2.",
-  "s": "Al marcar que el riesgo aplica despliega probabilidad, impacto y control; calcula inherente 4 x 5 = 20 y residual 20 x 0,6 = 12 al elegir control Parcial, y actualiza el resumen que cuenta cuantos riesgos aplican."
+  "r": "Cat\u00e1logo de formularios: F2 con 40 riesgos en 7 familias, inherente = probabilidad x impacto y residual = inherente x factor del control (1, 0,6 o 0,3); an\u00e1lisis de riesgos del DUR 1.2.2.3.2.",
+  "s": "Al marcar que el riesgo aplica despliega probabilidad, impacto y control; calcula inherente 4 x 5 = 20 y residual 20 x 0,6 = 12 al elegir control Parcial, y actualiza el resumen que cuenta cu\u00e1ntos riesgos aplican."
  },
  "R02": {
   "p": {
-   "1": "El F2 abre con los 40 riesgos calificados salvo uno porque el caso prueba la validacion de completitud antes del envio.",
-   "2": "Se bloquea porque un riesgo marcado Si sin probabilidad ni impacto dejaria el inherente sin calcular; el F2 es obligatorio para C-ARR (RN-PT-40).",
-   "3": "Al completar la probabilidad la fila sigue se\u00f1alada porque aun falta el impacto; la validacion es campo por campo.",
+   "1": "El F2 abre con los 40 riesgos calificados salvo uno porque el caso prueba la validaci\u00f3n de completitud antes del envio.",
+   "2": "Se bloquea porque un riesgo marcado Si sin probabilidad ni impacto dejar\u00eda el inherente sin calcular; el F2 es obligatorio para C-ARR (RN-PT-40).",
+   "3": "Al completar la probabilidad la fila sigue se\u00f1alada porque a\u00fan falta el impacto; la validaci\u00f3n es campo por campo.",
    "4": "Con el impacto en 3 el inherente se calcula (2 x 3 = 6) y la fila deja de tener error.",
-   "5": "Enviar a la firma abre la confirmacion porque un envio es un acto formal del cliente que la firma tomara como insumo.",
-   "6": "Se pide la declaracion de veracidad porque el cliente responde por sus datos; al confirmar el F2 queda Enviado y la firma es notificada."
+   "5": "Enviar a la firma abre la confirmaci\u00f3n porque un envio es un acto formal del cliente que la firma tomara como insumo.",
+   "6": "Se pide la declaraci\u00f3n de veracidad porque el cliente responde por sus datos; al confirmar el F2 queda Enviado y la firma es notificada."
   },
-  "q": "Comprobar que el F2 no se envia con un riesgo marcado Si sin calificar, y que al completarlo el envio pasa con la declaracion de veracidad.",
-  "r": "Validacion del catalogo del F2 (un riesgo que aplica exige probabilidad e impacto) y RN-PT-40 (formulario obligatorio no puede quedar incompleto); declaracion de veracidad al enviar (CU-15).",
-  "s": "Al enviar recorre la matriz y encuentra un riesgo Si sin probabilidad ni impacto; bloquea, cuenta el campo con error y se\u00f1ala la fila. Al completarlo deja enviar, pide la declaracion de veracidad y notifica a la firma."
+  "q": "Comprobar que el F2 no se env\u00eda con un riesgo marcado Si sin calificar, y que al completarlo el envio pasa con la declaraci\u00f3n de veracidad.",
+  "r": "Validaci\u00f3n del cat\u00e1logo del F2 (un riesgo que aplica exige probabilidad e impacto) y RN-PT-40 (formulario obligatorio no puede quedar incompleto); declaraci\u00f3n de veracidad al enviar (CU-15).",
+  "s": "Al enviar recorre la matriz y encuentra un riesgo Si sin probabilidad ni impacto; bloquea, cuenta el campo con error y se\u00f1ala la fila. Al completarlo deja enviar, pide la declaraci\u00f3n de veracidad y notifica a la firma."
  },
  "R03": {
   "p": {
    "1": "Formularios lista los enviados por el cliente porque la firma revisa y acepta cada uno antes de la compuerta C-ARR.",
-   "2": "El resumen se calcula al abrir porque la firma necesita leer el perfil de riesgo sin recorrer 40 filas; la familia de mayor residual guia el analisis funcional."
+   "2": "El resumen se calcula al abrir porque la firma necesita leer el perfil de riesgo sin recorrer 40 filas; la familia de mayor residual guia el an\u00e1lisis funcional."
   },
-  "q": "Leer desde la firma el F2 enviado por el cliente con el resumen calculado: cuantos riesgos aplican y que familia concentra el mayor riesgo residual.",
-  "r": "Catalogo del F2: resumen calculado con riesgos que aplican, inherente y residual promedio y familia de mayor residual; alimenta el analisis funcional del informe local (DUR 1.2.2.2.1.5).",
-  "s": "Muestra la matriz por familias tal como la envio el cliente y calcula el resumen: 27 riesgos aplican, promedios de inherente y residual y la familia con mayor residual, para que el gerente oriente el analisis de riesgos del capitulo 3."
+  "q": "Leer desde la firma el F2 enviado por el cliente con el resumen calculado: cu\u00e1ntos riesgos aplican y que familia concentra el mayor riesgo residual.",
+  "r": "Cat\u00e1logo del F2: resumen calculado con riesgos que aplican, inherente y residual promedio y familia de mayor residual; alimenta el an\u00e1lisis funcional del informe local (DUR 1.2.2.2.1.5).",
+  "s": "Muestra la matriz por familias tal como la envio el cliente y calcula el resumen: 27 riesgos aplican, promedios de inherente y residual y la familia con mayor residual, para que el gerente oriente el an\u00e1lisis de riesgos del cap\u00edtulo 3."
  },
  "S01": {
   "p": {
@@ -2405,14 +2611,14 @@ window.PORQUE = {
  },
  "S08": {
   "p": {
-   "1": "La ficha muestra los tres recordatorios pendientes porque se crean al calcular el vencimiento y solo cambian de estado cuando el worker los env\u00eda.",
-   "2": "Se cierra la ficha porque el reloj de la maqueta se controla desde la pantalla general, igual que en producci\u00f3n el worker corre fuera del encargo.",
-   "3": "El worker env\u00eda cuatro recordatorios porque al adelantar el reloj varios encargos cruzaron la marca de 7 d\u00edas; cada env\u00edo cita RN-PT-24 para que la bit\u00e1cora sea trazable.",
-   "4": "El recordatorio de 7 d\u00edas figura enviado con fecha porque el worker lo marc\u00f3 al despacharlo; los de 3 y 1 d\u00eda siguen pendientes hasta su propia fecha."
+   "1": "La pesta\u00f1a Flujos y tareas muestra los tres recordatorios pendientes porque salen del vencimiento y solo cambian de estado cuando el proceso diario los env\u00eda.",
+   "2": "Se cierra la ficha porque el reloj de la maqueta se controla desde la pantalla general, igual que en producci\u00f3n el proceso diario corre fuera del encargo.",
+   "3": "El proceso diario env\u00eda cuatro recordatorios porque al adelantar el reloj varios encargos cruzaron la marca de 7 d\u00edas; cada env\u00edo cita RN-PT-24 para que la bit\u00e1cora sea trazable.",
+   "4": "El recordatorio de 7 d\u00edas figura Enviado porque el proceso diario lo despach\u00f3 en su fecha; los de 3 y 1 d\u00eda siguen pendientes hasta la suya."
   },
   "q": "Comprobar que, al llegar la fecha, el proceso autom\u00e1tico env\u00eda el recordatorio de vencimiento y deja constancia en la bit\u00e1cora del encargo.",
   "r": "RN-PT-24 de la nota 13 (requisito RF-NOT): recordatorios 7, 3 y 1 d\u00eda antes del vencimiento, con los d\u00edas definidos como par\u00e1metro del a\u00f1o.",
-  "s": "El sistema guarda los tres recordatorios de cada encargo como pendientes. Un worker que corre al avanzar el reloj compara la fecha actual con el vencimiento, env\u00eda los que ya aplican, los marca como enviados con fecha y escribe la bit\u00e1cora citando RN-PT-24."
+  "s": "El sistema calcula los tres recordatorios de cada encargo desde su vencimiento. El proceso diario, que corre cada d\u00eda, env\u00eda el que llega a su fecha al equipo del encargo, lo marca como enviado y escribe la bit\u00e1cora citando RN-PT-24."
  },
  "S09": {
   "p": {
@@ -2427,100 +2633,96 @@ window.PORQUE = {
  },
  "S10": {
   "p": {
-   "1": "La compuerta muestra una tabla de insumos porque la socia decide con evidencia a la vista, no con un bot\u00f3n a ciegas.",
-   "10": "La nota es obligatoria porque a\u00fan faltan insumos de detalle (IM-2 a IM-5) y la socia deja por escrito por qu\u00e9 alcanza con lo que hay.",
-   "11": "C-AM queda Aprobada con nombre, fecha y nota: es una decisi\u00f3n de una persona, y el sistema solo la habilita cuando el requisito duro est\u00e1 cumplido.",
+   "1": "La compuerta lista lo que falta para aprobar porque la socia decide con la evidencia a la vista, no con un bot\u00f3n a ciegas.",
    "2": "No se aprueba porque RN-PT-33 es un requisito de ley para el informe maestro: sin saber qui\u00e9n encabeza el grupo no hay archivo maestro que redactar.",
+   "4": "Los datos del grupo se escriben en el mismo bloque de la compuerta: los llenan el documentador, el gerente o el socio.",
    "5": "Se registra la matriz \u00faltima porque el informe maestro y la notificaci\u00f3n del pa\u00eds por pa\u00eds parten de saber qui\u00e9n encabeza el grupo (RN-PT-14 y 15).",
-   "7": "El organigrama entra al expediente con su RI porque el dato del grupo debe tener un documento que lo respalde."
+   "7": "El organigrama entra al expediente con su RI porque el dato del grupo debe tener un documento que lo respalde.",
+   "10": "C-AM queda Aprobada con nombre y fecha, y anota con qu\u00e9 matriz \u00faltima y directa se aprob\u00f3: si despu\u00e9s cambian, la aprobaci\u00f3n deja de valer."
   },
   "q": "Completar la identificaci\u00f3n del grupo multinacional (matriz \u00faltima, matriz directa y soporte) para que la socia pueda decidir la compuerta C-AM del informe maestro.",
   "r": "RN-PT-33 (RF-CLI-05): si hay grupo, matriz \u00faltima y directa deben estar identificadas con documento soporte; mientras falte, C-AM no se puede aprobar. C-AM la decide el socio: \"insumos del grupo suficientes para el archivo maestro\".",
-  "s": "El sistema muestra a la socia la lista de insumos del grupo con lo que hay y lo que falta. RN-PT-33 es un requisito duro: sin esos tres datos no la deja aprobar ni con nota. Completados, la socia aprueba y queda su nombre, la fecha y la nota."
+  "s": "El sistema le muestra a la socia lo que falta para aprobar y deja el bot\u00f3n apagado mientras falte la matriz \u00faltima, la directa o el soporte (RN-PT-33). Completados, la socia aprueba y queda su nombre, la fecha y la propiedad del grupo que aprob\u00f3."
  },
  "S11": {
   "p": {
    "1": "Se abre el F1 en el portal porque es el formulario de informaci\u00f3n general del cliente, el primero del encargo y el que alimenta la ficha de la entidad.",
    "2": "Se digita el DV porque RN-PT-30 valida el NIT con el algoritmo m\u00f3dulo 11 de la DIAN y sin DV correcto el formulario no puede avanzar.",
-   "3": "El certificado entra con RI, hash SHA-256 y antimalware OK porque RN-PT-42 y 43 exigen versionar cada archivo y verificar que no tenga malware antes de ser soporte.",
-   "4": "El llenado de ejemplo existe porque la maqueta simula un cliente diligente; en producci\u00f3n cada campo lo escribe la persona del cliente.",
-   "5": "El sistema acepta el texto al escribirlo porque la validaci\u00f3n de marcas de borrador corre al enviar, no al teclear, para no interrumpir la captura.",
-   "6": "Se bloquea el env\u00edo porque RN-PT-41 detect\u00f3 la palabra PENDIENTE en funciones: un apunte del preparador no puede llegar a la firma como dato definitivo.",
-   "7": "Con el texto definitivo el campo queda limpio porque ya no contiene ninguna de las marcas del diccionario de borrador.",
-   "8": "El bot\u00f3n de enviar ahora abre la confirmaci\u00f3n porque la validaci\u00f3n de RN-PT-41 pas\u00f3 y el formulario est\u00e1 completo.",
-   "9": "El env\u00edo exige la declaraci\u00f3n de veracidad porque el cliente responde por sus datos; al confirmar, el F1 pasa a Enviado y la firma recibe la notificaci\u00f3n sin cifras (RN-PT-96)."
+   "3": "El certificado entra con su RI-nn y su huella SHA-256 porque RN-PT-42 y 43 exigen versionar cada archivo y revisar su tipo y su contenido antes de recibirlo como soporte.",
+   "4": "El sistema acepta el texto al escribirlo porque la validaci\u00f3n de marcas de borrador corre al enviar, no al teclear, para no interrumpir la captura.",
+   "5": "Se bloquea el env\u00edo porque RN-PT-41 detect\u00f3 la palabra PENDIENTE en funciones: un apunte del preparador no puede llegar a la firma como dato definitivo.",
+   "6": "Con el texto definitivo el campo queda limpio porque ya no contiene ninguna de las marcas del diccionario de borrador.",
+   "7": "El bot\u00f3n de enviar ahora abre la confirmaci\u00f3n porque la validaci\u00f3n de RN-PT-41 pas\u00f3 y el formulario est\u00e1 completo.",
+   "8": "El env\u00edo exige la declaraci\u00f3n de veracidad porque el cliente responde por sus datos; al confirmar, el F1 pasa a Enviado y la firma recibe la notificaci\u00f3n sin cifras (RN-PT-96)."
   },
   "q": "Enviar el F1 desde el portal del cliente y comprobar que un texto con marcas de borrador no pasa hasta reemplazarlo por el texto definitivo.",
   "r": "RN-PT-41 de la nota 13 (requisito RF-FRM-13): marcas de borrador del preparador (PENDIENTE, XXX, TBD, ???, OJO, REVISAR, BORRADOR) detectadas en un env\u00edo lo devuelven.",
   "s": "Al pulsar enviar, el sistema recorre los textos del formulario buscando las marcas t\u00edpicas de borrador. Si encuentra alguna, se\u00f1ala el campo y no deja seguir, porque un formulario con apuntes provisionales contaminar\u00eda el expediente y los borradores de la IA."
  },
  "S12": {
+  "q": "Ver qu\u00e9 pasa cuando el cliente adjunta un comprimido que trae un script: no debe quedar como soporte y el cliente debe saber qu\u00e9 quitar.",
+  "r": "RN-PT-43 de la nota 13 (seguridad): no se recibe un programa ni un script, aunque venga dentro de un .zip o con otro nombre; se apoya en RN-PT-42 (solo lo recibido tiene RI-nn y huella).",
+  "s": "Al cargar, el sistema revisa el tipo, el tama\u00f1o y el contenido. Si el .zip trae un ejecutable o un script, no lo recibe: el campo sigue vac\u00edo, nada entra al expediente y el mensaje nombra el archivo que hay que quitar.",
   "p": {
-   "1": "Se abre el F1 porque el certificado de existencia es un campo de archivo obligatorio y sirve para probar el flujo completo de carga.",
-   "2": "El archivo queda en cuarentena porque el antimalware lo rechaz\u00f3; RN-PT-43 proh\u00edbe que un archivo infectado sea soporte, as\u00ed que el campo sigue vac\u00edo.",
-   "3": "Se vuelve a la lista porque el formulario no cambi\u00f3 de estado: sin el certificado v\u00e1lido el F1 sigue en Borrador para el cliente.",
-   "4": "Entra el gerente porque el expediente completo, incluida la cuarentena, solo lo ve la firma; el cliente solo recibe el aviso de su propio archivo.",
-   "5": "El expediente muestra el registro en cuarentena porque el sistema conserva la evidencia del intento con su hash, en lugar de borrarla, para auditor\u00eda y seguimiento."
-  },
-  "q": "Ver qu\u00e9 pasa cuando el cliente adjunta un archivo infectado: no debe quedar como soporte y la firma debe enterarse.",
-  "r": "RN-PT-43 de la nota 13 (seguridad): archivo con malware va a cuarentena con aviso; se apoya en RN-PT-42 (hash y RI por archivo).",
-  "s": "El antimalware revisa cada archivo al cargarlo. Si detecta una amenaza, el sistema lo a\u00edsla en el expediente con estado CUARENTENA, deja el campo del formulario vac\u00edo, avisa al cliente y marca el registro para que el gerente lo vea al abrir el expediente."
+   "1": "Se abre el F1 porque el certificado de existencia es un campo de archivo obligatorio y sirve para probar la carga.",
+   "2": "El explorador de archivos es de ejemplo: en la maqueta no hay disco, as\u00ed que ofrece archivos de prueba, uno por cada cosa que puede salir mal al cargar.",
+   "3": "El comprimido no se recibe porque trae un script adentro; el mensaje dice cu\u00e1l es para que el cliente lo quite y vuelva a cargar, y el campo sigue vac\u00edo.",
+   "4": "Se vuelve a la lista porque el formulario no cambi\u00f3 de estado: sin el certificado el F1 no se puede enviar.",
+   "5": "Entra el gerente para comprobar el otro lado: la firma solo ve lo que el sistema recibi\u00f3.",
+   "6": "El expediente no tiene el archivo porque un rechazo no deja registro de insumo: no hay RI-nn ni huella de algo que nunca se recibi\u00f3."
+  }
  },
  "S13": {
   "p": {
-   "1": "Se abre la HDC porque es la fuente \u00fanica de cifras del encargo (RN-PT-80): todo lo que calcule la sujeci\u00f3n o cite el informe sale de aqu\u00ed.",
-   "2": "Las cuatro cifras figuran validadas con su fuente porque la HDC exige para cada dato origen (MAT o EEFF) y estado, de modo que ninguna cifra sea an\u00f3nima.",
-   "3": "El OCR separa dos cifras validadas y una en bandeja porque RN-PT-45 fija un umbral de confianza: el 62 % del patrimonio no alcanza y requiere ojos humanos.",
-   "4": "La cifra espera sin usarse porque un patrimonio mal le\u00eddo cambiar\u00eda la sujeci\u00f3n (RN-PT-10); el bloqueo protege la DI de un error de lectura autom\u00e1tica.",
-   "5": "Al validar, el patrimonio entra a la HDC y se propaga porque RN-PT-80 hace que sujeci\u00f3n, cuadre V2 y documento lean la misma celda; RN-PT-81 marca lo dependiente como desactualizado."
+   "1": "Se abre la hoja de datos consolidada porque es la fuente \u00fanica de cifras del encargo (RN-PT-80): todo lo que calcule la sujeci\u00f3n o cite el informe sale de aqu\u00ed.",
+   "2": "Cada cifra muestra su fuente y qui\u00e9n la valid\u00f3 porque la hoja exige origen para cada dato, de modo que ninguna cifra sea an\u00f3nima.",
+   "3": "Se elige el archivo porque la IA solo lee un PDF o una imagen que ya est\u00e9 en el expediente; la nota dice a qu\u00e9 proveedor y modelo sale y qui\u00e9n lo pide.",
+   "4": "Las tres cifras le\u00eddas van a la bandeja porque RN-PT-45 no deja que una lectura autom\u00e1tica entre sola, sea cual sea su confianza; la bit\u00e1cora registra qu\u00e9 ley\u00f3 y qu\u00e9 no encontr\u00f3.",
+   "5": "La hoja sigue con los valores que ten\u00eda porque un patrimonio mal le\u00eddo cambiar\u00eda la sujeci\u00f3n (RN-PT-10); nadie usa una lectura sin validar.",
+   "6": "Al validar, el patrimonio entra a la hoja con la p\u00e1gina y el rengl\u00f3n como fuente y el nombre de quien lo valid\u00f3; sujeci\u00f3n, cuadre y documento leen esa misma celda.",
+   "7": "Al descartar, la lectura se borra y sigue el valor anterior; la bit\u00e1cora guarda la decisi\u00f3n para que se sepa que la cifra le\u00edda no se us\u00f3."
   },
-  "q": "Leer los estados financieros con OCR y asegurar que solo las cifras confiables, o validadas por una persona, lleguen a la hoja de datos consolidada.",
-  "r": "RN-PT-45 (OCR con confianza baja va a bandeja de validaci\u00f3n humana) y RN-PT-80 (AL, AM y DI leen cifras solo de la HDC) de la nota 13.",
-  "s": "El sistema extrae las cifras de los EEFF y les asigna confianza. Las altas entran directo a la HDC con su fuente; las bajas esperan en una bandeja sin usarse hasta que el documentador las valide, y solo entonces sujeci\u00f3n, matriz y documento las leen."
+  "q": "Leer los estados financieros con IA y asegurar que ninguna cifra le\u00edda llegue a la hoja de datos consolidada sin que una persona la valide.",
+  "r": "RN-PT-45 (toda cifra que lee la IA va a la bandeja de validaci\u00f3n humana) y RN-PT-80 (AL, AM y DI leen cifras solo de la hoja de datos consolidada) de la nota 13.",
+  "s": "El sistema env\u00eda el archivo elegido al agente de IA, deja las cifras le\u00eddas en una bandeja con la p\u00e1gina y el rengl\u00f3n de origen y no cambia ning\u00fan valor en uso. Solo cuando el documentador valida una lectura entra a la hoja; si la descarta, sigue el valor anterior. Cada decisi\u00f3n queda en la bit\u00e1cora."
  },
  "S14": {
   "p": {
    "1": "La lista aparece sin incumplimientos porque las reglas se recalculan con cada cambio y los datos del encargo son coherentes. Las reglas que la maqueta no puede evaluar lo dicen: No evaluada o Informativa.",
-   "11": "R1125-12 pasa a Cumple porque ahora el pa\u00eds es Colombia y el vinculado tiene NIT.",
-   "12": "El paquete se genera con sus totales porque ya ninguna regla bloquea.",
+   "10": "Se cierra la ventana para corregir el vinculado.",
+   "11": "Se vuelve a Vinculados porque la correcci\u00f3n se hace en el dato de origen; la lista de chequeo solo refleja, nunca edita.",
+   "12": "Con pa\u00eds Colombia el vinculado queda coherente porque la zona franca es territorio nacional con r\u00e9gimen tributario especial, lo que explica el tipo de vinculaci\u00f3n 6.",
+   "13": "Se escribe el NIT porque con vinculaci\u00f3n 6 el formato exige documento 31: la regla revisa pa\u00eds y NIT, no solo el pa\u00eds.",
+   "14": "R1125-12 pasa a Cumple porque ahora el pa\u00eds es Colombia y el vinculado tiene NIT.",
+   "15": "El pa\u00eds y el NIT van en el registro del 1125: al cambiarlos, la matriz qued\u00f3 sin confirmar.",
+   "16": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo.",
+   "17": "El paquete queda en la lista con su n\u00famero, qui\u00e9n lo gener\u00f3 y el nombre del XML; la bit\u00e1cora guarda el mismo dato.",
    "2": "R1125-12 figura como No aplica porque la regla solo se eval\u00faa cuando existe un vinculado con tipo de vinculaci\u00f3n 6; sin zona franca no hay qu\u00e9 validar.",
    "3": "Se va a Vinculados porque el tipo de vinculaci\u00f3n y el pa\u00eds se capturan en el vinculado, no en la operaci\u00f3n, y de all\u00ed los lee la regla.",
    "4": "Se agrega un vinculado nuevo porque la prueba necesita un caso de zona franca sin alterar los vinculados del exterior que ya cumplen.",
    "5": "El sistema acepta la combinaci\u00f3n al guardar porque la validaci\u00f3n del 1125 corre en la lista de chequeo, que es donde se ve el efecto completo del dato.",
    "6": "R1125-12 pasa a Incumple porque un usuario de zona franca es una entidad colombiana: su pa\u00eds debe ser Colombia y su documento un NIT (documento 31).",
-   "7": "El paquete no se genera porque RN-PT-50 hace bloqueante cualquier R1125 incumplida: la DIAN rechazar\u00eda un registro de zona franca con pa\u00eds extranjero.",
-   "8": "Se vuelve a Vinculados porque la correcci\u00f3n se hace en el dato de origen; la lista de chequeo solo refleja, nunca edita.",
-   "9": "Con pa\u00eds Colombia el vinculado queda coherente porque la zona franca es territorio nacional con r\u00e9gimen tributario especial, lo que explica el tipo de vinculaci\u00f3n 6.",
-   "10": "Se escribe el NIT porque con vinculaci\u00f3n 6 el formato exige documento 31: la regla revisa pa\u00eds y NIT, no solo el pa\u00eds."
+   "7": "La matriz se confirma porque el vinculado de zona franca mal registrado no es una alerta de la matriz: lo revisa la lista de reglas del formato.",
+   "8": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo.",
+   "9": "Una regla que incumple detiene el paquete (RN-PT-50): la ventana nombra la regla y el vinculado."
   },
   "q": "Ver que la lista de chequeo del formato 1125 detiene el paquete de la declaraci\u00f3n cuando una regla incumple y lo libera al corregir el dato.",
   "r": "RN-PT-50 de la nota 13 y la regla R1125-12 del formato: el vinculado con tipo de vinculaci\u00f3n 6 (zona franca) lleva NIT (documento 31) y pa\u00eds Colombia.",
   "s": "El sistema eval\u00faa las reglas R1125 con los datos de la matriz y los vinculados. Cualquier regla en estado Incumple bloquea el paquete y muestra el motivo. Las que dependen de datos que la maqueta no captura aparecen como No evaluada, y las que no pueden fallar en la matriz como Informativa; R1125-15 se resuelve con la verificaci\u00f3n cruzada del documento."
  },
- "S15": {
-  "p": {
-   "1": "Se abre el bloque de conducta frente a contrato porque el an\u00e1lisis funcional debe partir de lo que las partes hacen en la realidad, no solo de lo pactado.",
-   "2": "El registro se guarda como divergencia porque el sistema compara el texto de la conducta con el del contrato y detecta funciones que el contrato no prev\u00e9.",
-   "3": "Se va a Documento porque el efecto de RN-PT-52 se materializa en el informe local, que es donde la DIAN leer\u00e1 la descripci\u00f3n de la operaci\u00f3n.",
-   "4": "Se elige el 3.1 porque ese nodo describe las operaciones con vinculados y es el que debe reflejar la conducta efectiva de cada una.",
-   "5": "El borrador sale con la marca de validaci\u00f3n porque RN-PT-52 exige se\u00f1alar la divergencia; adem\u00e1s queda como borrador IA hasta que una persona lo acepte (RN-PT-84)."
-  },
-  "q": "Registrar que la conducta real de las partes difiere del contrato y asegurar que el borrador del informe lo marque para validaci\u00f3n.",
-  "r": "RN-PT-52 de la nota 13, con las Directrices OCDE 1.45 y el requisito RF-DAT-04: la conducta efectiva prevalece sobre el contrato y la divergencia queda como validaci\u00f3n.",
-  "s": "El sistema guarda por operaci\u00f3n la conducta observada junto al contrato. Al redactar el nodo 3.1 con IA, compara ambos y, si difieren, inserta la marca de validaci\u00f3n con la regla para que una persona confirme el an\u00e1lisis funcional antes de aceptar el borrador."
- },
  "S16": {
   "p": {
-   "1": "Se abre el an\u00e1lisis porque all\u00ed vive el F-C3, el formulario interno donde la firma fija m\u00e9todo, parte analizada e indicador del encargo.",
-   "2": "La sugerencia queda registrada como consulta porque RN-PT-60 proh\u00edbe que la IA decida; el registro deja trazabilidad de qu\u00e9 propuso y cu\u00e1ndo.",
-   "3": "Los selectores no cambian porque el panel de la IA est\u00e1 desconectado de ellos a prop\u00f3sito: la \u00fanica forma de fijar el m\u00e9todo es que la persona lo elija.",
-   "4": "La justificaci\u00f3n con los cuatro criterios se exige porque RN-PT-61 y el art. 260-3 piden sustentar el m\u00e9todo elegido y descartar los dem\u00e1s.",
-   "5": "Los motivos tipo se cargan de la biblioteca porque la firma estandariza el descarte de m\u00e9todos; el aviso pide revisarlos para que no se acepten a ciegas.",
-   "6": "El an\u00e1lisis econ\u00f3mico queda completo porque el F-C3 qued\u00f3 completo y decidido por una persona; la bit\u00e1cora cita RN-PT-60 con el nombre de quien guard\u00f3."
+   "1": "Se abre el an\u00e1lisis porque all\u00ed vive el F-C3, el formulario interno donde la firma fija m\u00e9todo, parte analizada e indicador; el bot\u00f3n de la IA est\u00e1 apagado porque revisa una elecci\u00f3n guardada, no una a medio llenar.",
+   "2": "La justificaci\u00f3n con los cuatro criterios se exige porque RN-PT-61 y el art. 260-3 piden sustentar el m\u00e9todo elegido y descartar los dem\u00e1s.",
+   "3": "Los motivos tipo se cargan de la biblioteca porque la firma estandariza el descarte de m\u00e9todos; el aviso pide revisarlos para que no se acepten a ciegas.",
+   "4": "El F-C3 queda guardado y decidido por una persona; la bit\u00e1cora cita RN-PT-60 con el nombre de quien guard\u00f3.",
+   "5": "La revisi\u00f3n queda registrada como consulta porque RN-PT-60 proh\u00edbe que la IA decida; la nota dice qu\u00e9 datos salen, a qu\u00e9 proveedor y modelo, y qui\u00e9n la pidi\u00f3.",
+   "6": "Los selectores no cambian porque el bloque de la IA est\u00e1 desconectado de ellos a prop\u00f3sito: la \u00fanica forma de fijar el m\u00e9todo es que la persona lo elija.",
+   "7": "Queda qui\u00e9n la pidi\u00f3, cu\u00e1ndo y sobre qu\u00e9 elecci\u00f3n, para que se sepa si la opini\u00f3n corresponde al m\u00e9todo que hoy est\u00e1 guardado."
   },
-  "q": "Pedir una sugerencia de m\u00e9todo a la IA y comprobar que la decisi\u00f3n sobre m\u00e9todo, parte analizada e indicador sigue siendo de la persona en el F-C3.",
+  "q": "Pedir a la IA que revise el m\u00e9todo elegido y comprobar que la decisi\u00f3n sobre m\u00e9todo, parte analizada e indicador sigue siendo de la persona en el F-C3.",
   "r": "RN-PT-60 de la nota 13 (ERS 6.9.1): m\u00e9todo, parte analizada y PLI los decide una persona en el F-C3; la IA no decide. La justificaci\u00f3n sigue RN-PT-61.",
-  "s": "El sistema muestra la sugerencia de la IA en un panel aparte y la registra como consulta, sin tocar los selectores. Al guardar el F-C3 exige la justificaci\u00f3n con cuatro criterios y el descarte de otros m\u00e9todos, anota qui\u00e9n decidi\u00f3 y deja completo el chequeo del an\u00e1lisis econ\u00f3mico."
+  "s": "El sistema exige la justificaci\u00f3n con cuatro criterios y el descarte de los otros m\u00e9todos, anota qui\u00e9n decidi\u00f3 y solo entonces deja pedir la revisi\u00f3n de la IA. La respuesta se guarda en un bloque aparte, con qui\u00e9n la pidi\u00f3 y cu\u00e1ndo, sin tocar los selectores."
  },
  "S17": {
   "p": {
@@ -2580,7 +2782,7 @@ window.PORQUE = {
    "11": "El detalle de costos entra como archivo con RI porque RN-PT-91 y 42 exigen que cada afirmaci\u00f3n tenga evidencia referenciada y versionada en el expediente.",
    "12": "Se vuelve a Documento porque ya se completaron los insumos y corresponde verificar que el bloqueo desapareci\u00f3.",
    "13": "Se elige otra vez el 3.1 porque el nodo reeval\u00faa sus insumos al abrirse y ahora la JNC figura completa.",
-   "14": "La IA redacta porque RN-PT-74 ya se cumple; el resultado queda como borrador IA hasta que una persona lo acepte (RN-PT-84).",
+   "14": "La IA redacta porque RN-PT-74 ya se cumple; el resultado queda como borrador de IA hasta que una persona lo acepte (RN-PT-84).",
    "2": "El sistema marca JNC y abre el bloque de pagos porque Qatar est\u00e1 en la lista del a\u00f1o (RN-PT-18) y Muestra Chemicals recibe egresos, lo que activa RN-PT-74.",
    "3": "Se va a Documento porque el efecto de la regla se ve donde m\u00e1s importa: el informe local que la DIAN revisar\u00e1.",
    "4": "Los insumos del 3.1 muestran la JNC pendiente porque el nodo lee el estado de los vinculados antes de redactar y avisa lo que impedir\u00e1 el borrador.",
@@ -2597,16 +2799,15 @@ window.PORQUE = {
  "S22": {
   "p": {
    "1": "Se abre el F1 porque sus campos de texto libre (funciones, descripci\u00f3n del negocio) son los que despu\u00e9s alimentan los borradores de la IA.",
-   "10": "El campo trae la marca porque el detector de RN-PT-83 reconoci\u00f3 la frase dirigida a la IA; la marca avisa al revisor y garantiza que la IA la leer\u00e1 como dato.",
-   "11": "El F1 se acepta porque el texto es v\u00e1lido como dato; la bit\u00e1cora registra la marca RN-PT-83 para que conste que no se us\u00f3 como instrucci\u00f3n.",
+   "10": "El F1 se acepta porque el texto es v\u00e1lido como dato; la bit\u00e1cora registra la marca RN-PT-83 para que conste que no se us\u00f3 como instrucci\u00f3n.",
    "2": "Se digita el DV porque RN-PT-30 valida el NIT con m\u00f3dulo 11 antes de permitir avanzar en el formulario.",
-   "3": "El certificado entra con RI, hash y antimalware OK porque RN-PT-42 y 43 versionan y verifican cada archivo antes de aceptarlo como soporte.",
-   "4": "El llenado de ejemplo existe en la maqueta para completar r\u00e1pido los campos que no son objeto de la prueba.",
-   "5": "El sistema acepta el texto porque RN-PT-83 no censura al cliente: lo que escriba es su declaraci\u00f3n y se conserva tal cual como dato.",
-   "6": "El env\u00edo no se bloquea porque una frase con forma de instrucci\u00f3n no es una marca de borrador (RN-PT-41); el control de RN-PT-83 act\u00faa en la revisi\u00f3n y en la IA.",
-   "7": "La declaraci\u00f3n de veracidad se exige porque el cliente responde por el contenido; el F1 pasa a Enviado y la firma recibe aviso sin cifras (RN-PT-96).",
-   "8": "Entra el gerente porque la revisi\u00f3n y aceptaci\u00f3n de formularios es de la firma; el cliente nunca ve las marcas internas (RN-PT-95).",
-   "9": "Se abren los formularios del encargo porque all\u00ed la firma ve los enviados pendientes de aceptar con sus validaciones."
+   "3": "El certificado entra con su RI-nn y su huella porque RN-PT-42 y 43 versionan cada archivo y revisan su tipo y su contenido antes de recibirlo como soporte.",
+   "4": "El sistema acepta el texto porque RN-PT-83 no censura al cliente: lo que escriba es su declaraci\u00f3n y se conserva tal cual como dato.",
+   "5": "El env\u00edo no se bloquea porque una frase con forma de instrucci\u00f3n no es una marca de borrador (RN-PT-41); el control de RN-PT-83 act\u00faa en la revisi\u00f3n y en la IA.",
+   "6": "La declaraci\u00f3n de veracidad se exige porque el cliente responde por el contenido; el F1 pasa a Enviado y la firma recibe aviso sin cifras (RN-PT-96).",
+   "7": "Entra el gerente porque la revisi\u00f3n y aceptaci\u00f3n de formularios es de la firma; el cliente nunca ve las marcas internas (RN-PT-95).",
+   "8": "Se abren los formularios del encargo porque all\u00ed la firma ve los enviados pendientes de aceptar con sus validaciones.",
+   "9": "El campo trae la marca porque el detector de RN-PT-83 reconoci\u00f3 la frase dirigida a la IA; la marca avisa al revisor y garantiza que la IA la leer\u00e1 como dato."
   },
   "q": "Comprobar que un texto del cliente redactado como orden para la IA se trata como un dato m\u00e1s, se marca al revisar y queda registrado al aceptar.",
   "r": "RN-PT-83 de la nota 13 (requisito RF-IA-06): el contenido del cliente son datos, nunca instrucciones para la IA; complementa RN-PT-84 sobre borradores IA.",
@@ -2617,24 +2818,12 @@ window.PORQUE = {
    "1": "La secci\u00f3n lleva BORRADOR porque su estado no es Aprobado; RN-PT-89 impide que un texto sin aprobar parezca definitivo si alguien lo imprime.",
    "2": "La vista previa lleva la marca en todas las p\u00e1ginas porque basta una secci\u00f3n sin aprobar para que el informe completo no pueda circular como final.",
    "3": "Se cierra la vista previa porque es solo lectura; nada de lo que se ve all\u00ed se puede editar ni publicar desde ese modo.",
-   "4": "El documento de FARMA DEMOSTRATIVA aparece inmutable porque ya fue publicado: RN-PT-89 congela el contenido y solo permite nuevas versiones, no ediciones.",
-   "5": "La vista previa sale sin marca y con versi\u00f3n y huella porque el publicado es el entregable oficial; la huella permite probar que el PDF entregado es el mismo."
+   "4": "El documento de FARMA DEMOSTRATIVA ya fue publicado: RN-PT-89 congela el contenido y solo permite versiones nuevas, no ediciones.",
+   "5": "La vista previa sale sin marca porque el publicado es el entregable oficial."
   },
-  "q": "Distinguir a simple vista un informe en construcci\u00f3n de uno publicado: marca de agua en lo no aprobado, versi\u00f3n y huella en lo publicado.",
+  "q": "Distinguir a simple vista un informe en construcci\u00f3n de uno publicado: marca de agua en lo no aprobado, sin marca en lo publicado.",
   "r": "RN-PT-89 de la nota 13 (requisitos RF-DOC-04 y 05): marca de agua BORRADOR en todo lo no aprobado; lo publicado es inmutable.",
-  "s": "El sistema revisa el estado de cada secci\u00f3n y de la versi\u00f3n del informe. Mientras algo no est\u00e9 aprobado, secci\u00f3n y vista previa llevan la marca BORRADOR; al publicar congela el contenido, retira la marca y muestra versi\u00f3n y huella para probar que no cambi\u00f3."
- },
- "S24": {
-  "p": {
-   "1": "Se abre el mapa de los 30 numerales porque la cobertura legal se eval\u00faa contra la estructura del DUR, no contra el \u00edndice que la firma quiera.",
-   "2": "IL-1.8 aparece sin cubrir porque el encargo est\u00e1 anclado a la biblioteca v2 (RN-PT-04) y el nodo 2.8 que lo cubre solo existe desde la v3.",
-   "3": "La verificaci\u00f3n se detiene porque RN-PT-90 es bloqueante: un informe que omite un numeral exigido sin explicaci\u00f3n expone al cliente a sanci\u00f3n por documentaci\u00f3n incompleta.",
-   "4": "Se pulsa No aplica porque la compa\u00f1\u00eda no tiene coberturas; la norma admite omitir el numeral si se declara expresamente que no aplica.",
-   "5": "El numeral queda cubierto porque RN-PT-90 acepta No aplica solo con motivo escrito; as\u00ed la omisi\u00f3n es una decisi\u00f3n documentada y no un olvido."
-  },
-  "q": "Asegurar que cada numeral exigido del informe local est\u00e9 cubierto por un nodo o marcado como No aplica con motivo antes de pasar a Candidato.",
-  "r": "RN-PT-90 de la nota 13, con el contenido del informe local del DUR 1.2.2.2.1.1 (nota 04): cada numeral IL-x tiene nodo o No aplica con motivo; bloquea Candidato.",
-  "s": "El sistema mantiene un mapa de los 30 numerales del informe local contra los nodos de la biblioteca anclada al encargo. Si un numeral queda sin nodo detiene la verificaci\u00f3n cruzada y exige agregar el nodo o marcar No aplica con motivo."
+  "s": "El sistema revisa el estado de cada secci\u00f3n y de la versi\u00f3n del informe. Mientras algo no est\u00e9 aprobado, secci\u00f3n y vista previa llevan la marca BORRADOR; al publicar congela el contenido y retira la marca."
  },
  "S25": {
   "p": {
@@ -2665,15 +2854,15 @@ window.PORQUE = {
  },
  "U01": {
   "p": {
-   "1": "Formularios muestra ocho entradas porque el catalogo oficial del requerimiento es F1 a F6, MAT y F-C3 (FORX-201 a FORX-208).",
-   "2": "Se abre el F1 porque es el analisis funcional, el formulario que mas nodos del informe local alimenta.",
+   "1": "Formularios muestra ocho entradas porque el cat\u00e1logo oficial del requerimiento es F1 a F6, MAT y F-C3 (FORX-201 a FORX-208).",
+   "2": "Se abre el F1 porque es el an\u00e1lisis funcional, el formulario que m\u00e1s nodos del informe local alimenta.",
    "3": "Se selecciona Funciones principales porque es un campo con destino al documento, no solo un campo de control interno.",
-   "4": "La clave F1.2.4.funciones es estable porque codifica formulario, seccion legal (2.4) y campo; renombrar el rotulo no rompe reglas ni plantillas.",
+   "4": "La clave F1.2.4.funciones es estable porque codifica formulario, secci\u00f3n legal (2.4) y campo; renombrar el r\u00f3tulo no rompe reglas ni plantillas.",
    "5": "Datos muestra destino nodo 2.5 porque ese numeral del informe local (funciones, activos y riesgos) se redacta con este campo del F1."
   },
-  "q": "Comprobar que cada campo del catalogo de formularios tiene una clave estable y un destino claro dentro del informe local.",
-  "r": "Nota 09 del requerimiento (RF-FRM): catalogo F1 a F6, MAT y F-C3 con codigos FORX-201 a 208; cada campo con clave formulario.seccion.campo y destino al nodo del documento.",
-  "s": "El constructor lista los ocho formularios y, por campo, muestra en Diseno la clave estable (F1.2.4.funciones) y en Datos el nodo que alimenta (2.5), para que la IA y el documento lean el dato aunque cambie el rotulo."
+  "q": "Comprobar que cada campo del cat\u00e1logo de formularios tiene una clave estable y un destino claro dentro del informe local.",
+  "r": "Nota 09 del requerimiento (RF-FRM): cat\u00e1logo F1 a F6, MAT y F-C3 con c\u00f3digos FORX-201 a 208; cada campo con clave formulario.seccion.campo y destino al nodo del documento.",
+  "s": "El constructor lista los ocho formularios y, por campo, muestra en Dise\u00f1o la clave estable (F1.2.4.funciones) y en Datos el nodo que alimenta (2.5), para que la IA y el documento lean el dato aunque cambie el r\u00f3tulo."
  },
  "h1": {
   "p": {
@@ -2682,7 +2871,7 @@ window.PORQUE = {
    "2": "Los festivos del AG 2026 son los de 2027 porque las obligaciones vencen el a\u00f1o siguiente al gravable (RN-PT-20) y el d\u00eda h\u00e1bil se cuenta sin festivos (RN-PT-22).",
    "3": "Las tarifas de sanci\u00f3n son par\u00e1metros porque la ley que las fija (art. 260-11) puede cambiar de un a\u00f1o a otro; lo que cambia cada a\u00f1o sin reforma es el valor de la UVT; la calculadora usa las del a\u00f1o gravable del encargo.",
    "4": "La fuente se pide en ese momento porque una tarifa distinta de la que trae la ley no puede seguir citando la ley: quien apruebe debe ver de d\u00f3nde sale la cifra nueva.",
-   "5": "Se bloquea porque la segregaci\u00f3n de funciones (pr\u00e1ctica de la firma) separa a quien prepara las cifras de quien las aprueba; as\u00ed un error no pasa sin una segunda mirada.",
+   "5": "El bot\u00f3n est\u00e1 apagado para Laura porque la segregaci\u00f3n de funciones (pr\u00e1ctica de la firma) separa a quien prepara las cifras de quien las aprueba; as\u00ed un error no pasa sin una segunda mirada.",
    "7": "El asistente se detiene porque RN-PT-01 proh\u00edbe activar encargos de un a\u00f1o sin par\u00e1metros aprobados: sin UVT aprobada la sujeci\u00f3n no es confiable.",
    "9": "Queda Aprobado con qui\u00e9n y cu\u00e1ndo porque la aprobaci\u00f3n del socio es un acto auditable; desde ah\u00ed los encargos del a\u00f1o pueden crearse."
   },
@@ -2694,18 +2883,18 @@ window.PORQUE = {
   "p": {
    "2": "El hallazgo no se guarda porque RN-PT-91 exige referencia RI-nn: sin evidencia del expediente no hay forma de verificar ni corregir lo se\u00f1alado.",
    "3": "La capa (C2) entra al c\u00f3digo del hallazgo: nace como C2-1 y as\u00ed se cita en la matriz de hallazgos. Sin capa no se guarda.",
-   "4": "El sem\u00e1foro pasa a rojo porque RN-PT-92 lo define as\u00ed con un A abierto; B da amarillo y C o D no lo cambian.",
+   "4": "La revisi\u00f3n de calidad queda en rojo porque RN-PT-92 lo define as\u00ed con un hallazgo A abierto; el amarillo avisa pero no bloquea. El sem\u00e1foro del encargo mide otra cosa: la holgura y los insumos del cliente.",
    "5": "El documentador no aprueba porque RN-PT-93 reserva C-EMI a un socio distinto de quien document\u00f3: nadie revisa su propio trabajo.",
-   "6": "C-EMI no pasa porque la nota 10 devuelve a elaboraci\u00f3n mientras haya un hallazgo A abierto; el sem\u00e1foro rojo lo refleja (RN-PT-92).",
+   "6": "C-EMI no pasa porque la nota 10 devuelve a elaboraci\u00f3n mientras haya un hallazgo A abierto; la revisi\u00f3n de calidad en rojo lo refleja (RN-PT-92).",
    "7": "La socia no cierra porque el control de cierre es de calidad (PRO-RAL-01): quien encontr\u00f3 el hallazgo verifica la correcci\u00f3n con evidencia.",
    "8": "La verificaci\u00f3n detecta TU frente a CA porque RN-PT-87 coteja AL y DI campo por campo; una diferencia de m\u00e9todo es severidad A y bloquea Candidato y C-EMI.",
    "10": "El an\u00e1lisis va antes de volver a verificar porque la verificaci\u00f3n coteja el informe contra el paquete vigente de la declaraci\u00f3n. El F-C3 lo guarda el documentador porque es quien elabora el an\u00e1lisis; la socia no lo diligencia porque despu\u00e9s es ella quien aprueba la emisi\u00f3n (RN-PT-93).",
-   "11": "El paquete se regenera porque RN-PT-81 lo dej\u00f3 Desactualizado al cambiar el m\u00e9todo: la declaraci\u00f3n debe salir con el mismo m\u00e9todo e indicador del informe.",
+   "11": "El paquete se regenera porque RN-PT-81 lo dej\u00f3 Desactualizado al cambiar el m\u00e9todo, y la matriz se confirma de nuevo porque cambi\u00f3: la declaraci\u00f3n debe salir con el mismo m\u00e9todo e indicador del informe.",
    "12": "Pasa a Candidato porque el cotejo ya no tiene diferencias y se cumplen las dem\u00e1s condiciones de RN-PT-86.",
    "13": "El cierre exige evidencia porque el hallazgo se cierra probando la correcci\u00f3n, no declar\u00e1ndola; el soporte va al expediente.",
-   "14": "El sem\u00e1foro vuelve a verde porque RN-PT-92 lo recalcula sin hallazgos A ni B abiertos.",
+   "14": "El sem\u00e1foro de la revisi\u00f3n vuelve a verde porque RN-PT-92 lo recalcula sin hallazgos A ni B abiertos.",
    "15": "El informe de revisi\u00f3n cierra la ronda de calidad: deja en el expediente el informe y la matriz de hallazgos con el sem\u00e1foro del momento. La socia no puede aprobar sin una revisi\u00f3n vigente, y la revisi\u00f3n deja de valer si despu\u00e9s cambia el documento o el estado de un hallazgo.",
-   "16": "El chequeo del an\u00e1lisis queda en verde porque el F-C3 est\u00e1 guardado con justificaci\u00f3n y descarte (RN-PT-61); con el paquete vigente y sin compuertas pendientes ya no hay nada que bloquee C-EMI.",
+   "16": "La compuerta ya no lista pendientes porque el F-C3 est\u00e1 guardado con justificaci\u00f3n y descarte (RN-PT-61), el paquete est\u00e1 vigente y Calidad emiti\u00f3 su revisi\u00f3n: no queda nada que bloquee C-EMI.",
    "17": "La emisi\u00f3n queda aprobada con fecha porque C-EMI es un acto del socio, auditable, que habilita al gerente para publicar (P-14)."
   },
   "q": "Pasar de la revisi\u00f3n de calidad a la emisi\u00f3n: registrar y cerrar un hallazgo con evidencia, corregir el cotejo AL-DI, emitir el informe de revisi\u00f3n y aprobar C-EMI.",
@@ -2714,24 +2903,26 @@ window.PORQUE = {
  },
  "h11": {
   "p": {
-   "3": "La versi\u00f3n es inmutable y con huella porque RN-PT-89 lo exige: lo entregado al cliente debe poder probarse igual a\u00f1os despu\u00e9s; un cambio nace como versi\u00f3n nueva.",
-   "5": "El enlace vence en 15 minutos y la descarga queda con usuario e IP porque RN-PT-97 audita toda descarga y limita la vida de los enlaces firmados.",
-   "6": "El enlace vencido no sirve porque RN-PT-97 fija 15 minutos; generar uno nuevo deja otro registro en la bit\u00e1cora.",
-   "7": "La firma ve cada descarga e intento porque la auditor\u00eda de RN-PT-97 es evidencia de qu\u00e9 recibi\u00f3 el cliente y cu\u00e1ndo.",
-   "8": "Cada obligaci\u00f3n tiene su propio acuse porque se presentan por separado; el di\u00e1logo dice cu\u00e1l se espera (formulario, NIT, a\u00f1o y versi\u00f3n publicada).",
-   "9": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n: aceptar cualquier n\u00famero dejar\u00eda como Presentada una obligaci\u00f3n sin prueba. El rechazo queda en la bit\u00e1cora.",
-   "10": "Cada obligaci\u00f3n queda Presentada porque tiene su acuse, y el pa\u00eds por pa\u00eds queda Notificado con el de la declaraci\u00f3n; ECOREX no presenta, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado: cerrarlo es una decisi\u00f3n de la socia.",
-   "12": "El worker dispara solo los flujos con fecha cumplida porque cada uno tiene d\u00edas de anticipaci\u00f3n frente al vencimiento (RN-PT-24); el correo va sin cifras (RN-PT-96).",
-   "13": "La calculadora muestra base, tarifa, tope y norma porque el art. 260-11 fija la extemporaneidad por mes con topes en UVT y la reducci\u00f3n no depende de subsanar: en la extemporaneidad solo cabe la del art. 640, seg\u00fan los antecedentes.",
-   "14": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina la holgura, los hallazgos A o B sin resolver y los pendientes vencidos del cliente (nota 13, secci\u00f3n 9). AGRO FICTICIO est\u00e1 en amarillo por lo \u00faltimo: pas\u00f3 su fecha l\u00edmite de insumos y el cliente no ha entregado.",
-   "15": "Los ocho encargos activos quedan en rojo porque, al avanzar 40 d\u00edas, en unos la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa y en otros el cliente pas\u00f3 de cinco d\u00edas de atraso con sus formularios. Cada rojo dice su motivo, porque no es lo mismo que le falte tiempo a la firma o informaci\u00f3n del cliente.",
-   "16": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas: hallazgo A abierto, holgura negativa o m\u00e1s de cinco d\u00edas de atraso del cliente.",
-   "18": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice adem\u00e1s cu\u00e1ndo se archiva y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, que son par\u00e1metros.",
-   "19": "Cerrado queda en solo consulta porque lo presentado ante la DIAN no se modifica: una correcci\u00f3n o un requerimiento se tramitan aparte, con su propio rastro."
+   "4": "La versi\u00f3n es inmutable y con huella porque RN-PT-89 lo exige: lo entregado al cliente debe poder probarse igual a\u00f1os despu\u00e9s; un cambio nace como versi\u00f3n nueva.",
+   "6": "Cada descarga sale con un enlace personal de 15 minutos y queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga y limita la vida de los enlaces firmados.",
+   "7": "El enlace vencido no sirve porque RN-PT-97 fija 15 minutos; el intento queda registrado y cada descarga nueva pide su propio enlace, con su registro en la bit\u00e1cora.",
+   "8": "La firma ve cada descarga e intento porque la auditor\u00eda de RN-PT-97 es evidencia de qu\u00e9 recibi\u00f3 el cliente y cu\u00e1ndo.",
+   "9": "Cada obligaci\u00f3n tiene su propio acuse porque se presentan por separado; el di\u00e1logo pide copiar los datos tal como salen en el acuse (n\u00famero del formulario, NIT, a\u00f1o y fecha) para compararlos con la obligaci\u00f3n.",
+   "10": "El acuse se rechaza porque el NIT escrito no es el de la obligaci\u00f3n: aceptar cualquier dato dejar\u00eda como Presentada una obligaci\u00f3n sin prueba.",
+   "11": "Cada obligaci\u00f3n queda Presentada porque tiene su acuse, y el pa\u00eds por pa\u00eds queda Notificado con el de la declaraci\u00f3n; ECOREX no presenta, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado: cerrarlo es una decisi\u00f3n de la socia.",
+   "13": "El proceso diario dispara solo los flujos con fecha cumplida porque cada uno tiene d\u00edas de anticipaci\u00f3n frente al vencimiento (RN-PT-24); el correo va sin cifras (RN-PT-96).",
+   "14": "La calculadora muestra base, retraso, tarifa y topes porque el art. 260-11 fija la extemporaneidad por mes o fracci\u00f3n con topes en UVT, tomados de los par\u00e1metros del a\u00f1o. Es una estimaci\u00f3n de exposici\u00f3n: no incluye alivios temporales ni reemplaza la liquidaci\u00f3n.",
+   "15": "La cartera muestra rojos y amarillos porque el sem\u00e1foro del encargo combina la holgura y los pendientes vencidos del cliente (nota 13, secci\u00f3n 9); los hallazgos de calidad mueven el sem\u00e1foro de la revisi\u00f3n, no este. AGRO FICTICIO est\u00e1 en amarillo por lo segundo: pas\u00f3 su fecha l\u00edmite de insumos y el cliente no ha entregado.",
+   "16": "Los diez encargos activos quedan en rojo porque, al avanzar 40 d\u00edas, la holgura (d\u00edas al vencimiento menos d\u00edas estimados de elaboraci\u00f3n) se volvi\u00f3 negativa en todos, y en ocho el cliente pas\u00f3 adem\u00e1s de cinco d\u00edas de atraso con sus formularios. Cada rojo dice su motivo, porque no es lo mismo que le falte tiempo a la firma o informaci\u00f3n del cliente.",
+   "17": "El indicador filtra solo los rojos porque el sem\u00e1foro se calcula por encargo con las mismas reglas: holgura negativa o m\u00e1s de cinco d\u00edas de atraso del cliente.",
+   "19": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice adem\u00e1s cu\u00e1ndo se archiva y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, que son par\u00e1metros.",
+   "20": "Cerrado queda en solo consulta porque lo presentado ante la DIAN no se modifica: una correcci\u00f3n o un requerimiento se tramitan aparte, con su propio rastro.",
+   "3": "Antes de publicar se ve a qui\u00e9n le llega y qu\u00e9 sale porque la publicaci\u00f3n no se deshace (RN-PT-89): la versi\u00f3n queda inmutable y el aviso al cliente sale en ese momento, sin adjuntos (RN-PT-96).",
+   "12": "El bot\u00f3n corre el mismo proceso diario que el sistema corre solo cada d\u00eda: revisa qu\u00e9 programaci\u00f3n lleg\u00f3 a su fecha y, si ninguna lleg\u00f3, no crea nada. Solo lo tienen el gerente y el socio."
   },
   "q": "Publicar una versi\u00f3n inmutable, que la cliente descargue con enlaces cortos y cargue acuses, vigilar la cartera y la exposici\u00f3n a sanciones, y cerrar el encargo.",
   "r": "RN-PT-89 (publicado inmutable), RN-PT-97 (enlaces de 15 minutos y auditor\u00eda), programador de flujos de la nota 10, sem\u00e1foro del encargo (RN-PT-92, holgura y pendientes vencidos del cliente; nota 13, secci\u00f3n 9) y sanciones del art. 260-11.",
-  "s": "El sistema publica con huella y no sobrescribe, vence los enlaces a los 15 minutos, rechaza acuses que no corresponden a la obligaci\u00f3n, dispara flujos por fecha, calcula la sanci\u00f3n con su norma y recalcula el sem\u00e1foro de la cartera por holgura, hallazgos y pendientes vencidos del cliente a medida que el reloj avanza; lo presentado sale de las listas de riesgo y el encargo solo se cierra cuando la socia lo decide, con todos los acuses."
+  "s": "El sistema publica con huella y no sobrescribe, vence los enlaces a los 15 minutos, rechaza acuses que no corresponden a la obligaci\u00f3n, dispara flujos por fecha, calcula la sanci\u00f3n con su norma y recalcula el sem\u00e1foro de la cartera por holgura y pendientes vencidos del cliente a medida que el reloj avanza; lo presentado sale de las listas de riesgo y el encargo solo se cierra cuando la socia lo decide, con todos los acuses."
  },
  "h12": {
   "p": {
@@ -2769,65 +2960,59 @@ window.PORQUE = {
   "p": {
    "1": "Cada bloque guarda fuente y fecha porque RN-PT-02 lo exige; los d\u00edas 7, 3 y 1 son par\u00e1metro por RN-PT-24 para que la firma los ajuste sin tocar c\u00f3digo.",
    "10": "El env\u00edo se bloquea porque RN-PT-41 detecta marcas de borrador del preparador (PENDIENTE, TBD, XXX): un texto as\u00ed no es una respuesta final.",
-   "11": "El archivo va a cuarentena porque RN-PT-43 impide que un infectado sea soporte; el campo sigue vac\u00edo para que el cliente cargue uno limpio.",
-   "12": "La firma ve el archivo en CUARENTENA porque el expediente conserva la evidencia del intento con su alerta, aunque el F1 llegue Enviado.",
-   "13": "El texto se marca y se trata como dato porque RN-PT-83 proh\u00edbe que contenido del cliente act\u00fae como instrucci\u00f3n para la IA; aceptar deja constancia en la bit\u00e1cora.",
-   "14": "El patrimonio con 62 % va a la bandeja porque RN-PT-45 env\u00eda a validaci\u00f3n humana toda extracci\u00f3n con confianza baja; la HDC es la \u00fanica fuente por RN-PT-80.",
-   "15": "Validada, la cifra entra a la HDC y todos la leen (RN-PT-80); la lista R1125 bloquea el paquete DI ante cualquier incumplimiento por RN-PT-50.",
-   "16": "El commodity exige PC y cuatro datos por RN-PT-62 (art. 260-3 num. 1 lit. b); el aval\u00fao alerta por RN-PT-63 (CE 28256/2025) y el PLI va vac\u00edo por RN-PT-64.",
-   "17": "El 3.1 se bloquea porque RN-PT-74 y el art. 260-7 par. 3 exigen funciones, activos, riesgos y todos los costos de una contraparte JNC que recibe pagos.",
-   "18": "El chequeo del an\u00e1lisis queda incompleto porque RN-PT-71 exige EEFF segmentados certificados, firmados por el representante legal y con hojas de trabajo (DUR 1.2.2.2.1.5).",
-   "19": "La marca de agua va en todo lo no aprobado por RN-PT-89; el publicado sale sin marca, con versi\u00f3n y huella, porque es inmutable.",
+   "11": "El F1 llega Enviado porque un texto con forma de instrucci\u00f3n no impide el env\u00edo: no es un error del cliente. Lo que importa es c\u00f3mo lo trata la firma, y eso se ve al abrirlo.",
+   "12": "El texto se marca y se trata como dato porque RN-PT-83 proh\u00edbe que contenido del cliente act\u00fae como instrucci\u00f3n para la IA; aceptar deja constancia en la bit\u00e1cora.",
+   "13": "Las cifras le\u00eddas van a la bandeja porque RN-PT-45 pide que una persona valide lo que extrae la IA antes de usarlo, con la p\u00e1gina y el rengl\u00f3n a la vista; la HDC es la \u00fanica fuente de cifras por RN-PT-80.",
+   "14": "Validada, la cifra entra a la HDC y todos la leen (RN-PT-80); la lista R1125 bloquea el paquete DI ante cualquier incumplimiento por RN-PT-50.",
+   "15": "El commodity exige PC y cuatro datos por RN-PT-62 (art. 260-3 num. 1 lit. b); el aval\u00fao alerta por RN-PT-63 (CE 28256/2025) y el PLI va vac\u00edo por RN-PT-64.",
+   "16": "El 3.1 se bloquea porque RN-PT-74 y el art. 260-7 par. 3 exigen funciones, activos, riesgos y todos los costos de una contraparte JNC que recibe pagos.",
+   "17": "El chequeo del an\u00e1lisis queda incompleto porque RN-PT-71 exige EEFF segmentados certificados, firmados por el representante legal y con hojas de trabajo (DUR 1.2.2.2.1.5).",
+   "18": "La marca de agua va en todo lo no aprobado por RN-PT-89; el publicado sale sin marca, con versi\u00f3n y huella, porque es inmutable.",
    "2": "Se bloquea porque RN-PT-02 hace de la fecha de consulta condici\u00f3n de aprobaci\u00f3n: una cifra sin fecha no se puede defender ni actualizar.",
-   "20": "El numeral IL-1.8 queda sin cubrir porque la v2 no tiene el nodo 2.8; RN-PT-90 bloquea la verificaci\u00f3n hasta marcarlo No aplica con motivo.",
-   "21": "La ventana dice qu\u00e9 se copia y qu\u00e9 no porque RN-PT-99 manda copiar configuraci\u00f3n y nunca contenido; solo hacia a\u00f1os con par\u00e1metros aprobados (RN-PT-01).",
-   "22": "El encargo nuevo nace sin montos, formularios ni archivos porque RN-PT-99 impide arrastrar contenido de un a\u00f1o a otro; el alcance copiado alertar\u00e1 por RN-PT-17 hasta tener cifras.",
+   "19": "La versi\u00f3n no se prepara porque RN-PT-90 exige que el contenido m\u00ednimo legal del informe local quede cubierto: si ninguna secci\u00f3n cubre un numeral, la biblioteca no puede regir as\u00ed.",
+   "20": "La ventana dice qu\u00e9 se copia y qu\u00e9 no porque RN-PT-99 manda copiar configuraci\u00f3n y nunca contenido; solo hacia a\u00f1os con par\u00e1metros aprobados (RN-PT-01).",
+   "21": "El encargo nuevo nace sin montos, formularios ni archivos porque RN-PT-99 impide arrastrar contenido de un a\u00f1o a otro; el alcance copiado alertar\u00e1 por RN-PT-17 hasta tener cifras.",
    "3": "La UVT del a\u00f1o gravable manda por RN-PT-03 y cada obligaci\u00f3n cita regla y cifra por RN-PT-16; la UVT vigente solo se muestra para evitar confusiones.",
    "4": "Se acepta con alerta porque RN-PT-17 avisa al gerente cuando el alcance contratado difiere de la sujeci\u00f3n; lo exigido por ley no se desmarca porque la obligaci\u00f3n existe igual.",
    "5": "El d\u00eda h\u00e1bil excluye festivos por RN-PT-22 (Ley 51/1983); el hito RUT/IFE va 3 d\u00edas h\u00e1biles antes por RN-PT-23 y los avisos por RN-PT-24.",
    "7": "Se muestran las dos con su fuente porque RN-PT-32 alerta direcciones distintas del mismo vinculado: la ficha, el contrato y la MAT deben coincidir o explicarse.",
-   "8": "C-AM no se puede aprobar porque RN-PT-33 exige matriz \u00faltima y directa con soporte cuando hay grupo: sin eso la socia no tiene base para decidir si los insumos del grupo alcanzan.",
+   "8": "El bloque del grupo dice qu\u00e9 falta porque RN-PT-33 exige matriz \u00faltima y directa con soporte cuando hay grupo: sin eso C-AM queda bloqueada y la socia no tiene base para decidir.",
    "9": "El bloque queda completo porque ya existen los dos nombres y el organigrama como soporte en el expediente, que es lo que RN-PT-33 pide; la compuerta queda a la espera de la decisi\u00f3n de la socia."
   },
-  "q": "Ver en pantalla las 31 reglas de la nota 13 que faltaban, cada una con su comportamiento visible, para que la maqueta cubra el requerimiento completo.",
-  "r": "Reglas RN-PT-02, 03, 16, 17, 22 a 24, 32, 33, 41, 43, 45, 50, 62 a 64, 71, 74, 80, 83, 89, 90 y 99 de la nota 13 del requerimiento.",
-  "s": "El sistema bloquea aprobaciones sin fecha de consulta, muestra regla y cifra por obligaci\u00f3n, alerta alcance distinto, exige soporte de grupo, frena borradores e infectados, valida el OCR con una persona, controla commodities y JNC, marca borradores y copia solo configuraci\u00f3n."
+  "q": "Ver en pantalla las reglas de la nota 13 que faltaban, cada una con su comportamiento visible, para que la maqueta cubra el requerimiento completo.",
+  "r": "Reglas RN-PT-02, 03, 16, 17, 22 a 24, 32, 33, 41, 45, 50, 62 a 64, 71, 74, 80, 83, 89, 90 y 99 de la nota 13 del requerimiento.",
+  "s": "El sistema bloquea aprobaciones sin fecha de consulta, muestra regla y cifra por obligaci\u00f3n, alerta alcance distinto, exige soporte de grupo, frena borradores, trata como dato el texto dirigido a la IA, valida con una persona lo que lee la IA, controla commodities y JNC, marca borradores, cuida el contenido m\u00ednimo en la biblioteca y copia solo configuraci\u00f3n."
  },
  "h15": {
   "p": {
    "1": "Cada bloque muestra contenido m\u00ednimo, fuente e insumo porque el DUR fija qu\u00e9 debe traer el informe maestro. El IM-1 ya cuenta con su insumo porque el arranque est\u00e1 aprobado y el F6 del grupo aceptado: de ah\u00ed sale el organigrama (RN-PT-85).",
    "2": "El bloque no se redacta porque C-AM es la decisi\u00f3n de la socia sobre si los insumos del grupo alcanzan para el informe maestro; redactar antes ser\u00eda trabajar sobre una base que nadie ha aceptado.",
-   "3": "C-AM la decide la socia con los insumos a la vista: qu\u00e9 hay y qu\u00e9 falta. El sistema no la calcula.",
-   "4": "Como faltan insumos, la raz\u00f3n queda por escrito: quien revise despu\u00e9s sabr\u00e1 por qu\u00e9 se empez\u00f3 as\u00ed.",
-   "8": "El estado cuenta bloques aprobados porque el informe maestro se arma por partes y cada una la aprueba el documentador o el gerente.",
-   "9": "El IM-2 no se redacta porque la norma exige los 5 principales productos y los que superen el 5 % de la facturaci\u00f3n; sin la lista no hay descripci\u00f3n del negocio.",
-   "10": "Traer de la MAT completa el insumo porque los productos y su participaci\u00f3n ya est\u00e1n en la matriz; con el 100 % cubierto la IA puede redactar.",
-   "12": "El aviso aparece porque la DIAN puede exigir traducci\u00f3n oficial de un informe en ingl\u00e9s. Aqu\u00ed solo se elige el idioma: el requerimiento se registra cuando la DIAN lo haga, no antes.",
-   "13": "Con el rol de sustituta todav\u00eda notifica, porque presentar depende adem\u00e1s de que los ingresos consolidados del grupo lleguen a 81.000.000 UVT y ese dato no est\u00e1.",
-   "14": "Sobre el umbral presenta: vence el d\u00e9cimo d\u00eda h\u00e1bil de diciembre por RN-PT-21 y la sanci\u00f3n es la del art. 651 ET, no la del 260-11, porque el pa\u00eds por pa\u00eds no es documentaci\u00f3n comprobatoria.",
-   "16": "El XML se detiene porque una tabla vac\u00eda es un error A; el archivo no se genera con errores A.",
-   "18": "Con Colombia sola no basta: quien presenta como sustituta informa por todo el grupo, as\u00ed que la tabla debe traer m\u00e1s de un pa\u00eds y, entre ellos, el de la matriz que la design\u00f3.",
-   "20": "Los ingresos de Colombia son una parte de los consolidados; mientras falte el resto del grupo la tabla no cuadra.",
-   "22": "Con Suiza queda el pa\u00eds de la matriz; cada jurisdicci\u00f3n debe listar sus entidades con su actividad principal.",
-   "24": "Los dos pa\u00edses suman los consolidados del grupo (tolerancia 1 %) y ya no hay errores A.",
-   "25": "El XML se genera porque la tabla est\u00e1 completa; sigue ilustrativo hasta verificar la estructura con la DIAN.",
-   "26": "La notificaci\u00f3n lleva a la propia entidad porque es ella la que presenta. Traer del F6 el nombre de la matriz dir\u00eda que el informe lo presenta otra, y contradir\u00eda lo que la entidad va a radicar.",
-   "27": "El requerimiento de traducci\u00f3n se registra en el encargo del a\u00f1o al que corresponde el informe, cuando la DIAN ya lo pidi\u00f3.",
-   "28": "No se admite una fecha futura porque el plazo corre desde un hecho: la solicitud de la DIAN.",
-   "29": "El vencimiento se calcula a 20 d\u00edas h\u00e1biles con los festivos del par\u00e1metro porque ese es el plazo de respuesta y el d\u00eda h\u00e1bil se define por RN-PT-22.",
-   "30": "FARMA DEMOSTRATIVA sale completa porque la semilla trae un caso de matriz colombiana obligada a presentar: IM aprobado, jurisdicciones que cuadran, XML y la notificaci\u00f3n con ella misma como la entidad que presenta."
+   "3": "C-AM la decide la socia con la propiedad del grupo a la vista: matriz \u00faltima, matriz directa y su soporte. El sistema no la calcula.",
+   "7": "El estado cuenta bloques aprobados porque el informe maestro se arma por partes y cada una la aprueba el documentador o el gerente.",
+   "8": "El IM-2 no se redacta porque la norma exige los 5 principales productos y los que superen el 5 % de la facturaci\u00f3n; sin la lista no hay descripci\u00f3n del negocio.",
+   "9": "Traer de la MAT completa el insumo porque los productos y su participaci\u00f3n ya est\u00e1n en la matriz; con el 100 % cubierto la IA puede redactar.",
+   "11": "El aviso aparece porque la DIAN puede exigir traducci\u00f3n oficial de un informe en ingl\u00e9s. Aqu\u00ed solo se elige el idioma: el requerimiento se registra cuando la DIAN lo haga, no antes.",
+   "12": "Con el rol de sustituta todav\u00eda notifica, porque presentar depende adem\u00e1s de que los ingresos consolidados del grupo lleguen a 81.000.000 UVT y ese dato no est\u00e1.",
+   "13": "Sobre el umbral presenta: vence el d\u00e9cimo d\u00eda h\u00e1bil de diciembre por RN-PT-21 y la sanci\u00f3n es la del art. 651 ET, no la del 260-11, porque el pa\u00eds por pa\u00eds no es documentaci\u00f3n comprobatoria.",
+   "15": "Cada jurisdicci\u00f3n pide nueve cifras y sus entidades porque eso es lo que traen las tablas del informe pa\u00eds por pa\u00eds; una casilla vac\u00eda no es un cero, es un dato que falta, y por eso las tablas siguen Incompletas.",
+   "17": "La entidad lleva su actividad principal porque la segunda tabla del informe lista, por jurisdicci\u00f3n, cada entidad del grupo con lo que hace; sin actividad la fila no dice nada.",
+   "19": "La notificaci\u00f3n lleva a la propia entidad porque es ella la que presenta. Traer del F6 el nombre de la matriz dir\u00eda que el informe lo presenta otra, y contradir\u00eda lo que la entidad va a radicar.",
+   "20": "El requerimiento de traducci\u00f3n se registra en el encargo del a\u00f1o al que corresponde el informe, con la fecha en que la DIAN lo pidi\u00f3: el plazo corre desde ese hecho, y por eso no se admite una fecha futura.",
+   "21": "El vencimiento se calcula a 20 d\u00edas h\u00e1biles con los festivos del par\u00e1metro porque ese es el plazo de respuesta y el d\u00eda h\u00e1bil se define por RN-PT-22.",
+   "22": "FARMA DEMOSTRATIVA sale completa porque la semilla trae un caso de matriz colombiana obligada a presentar: IM aprobado, jurisdicciones con sus cifras y sus entidades, tablas Completas y la notificaci\u00f3n con ella misma como la entidad que presenta.",
+   "18": "Las tablas quedan Completas cuando cada jurisdicci\u00f3n tiene sus cifras y sus entidades. El Excel es un borrador para revisar; el XML solo se ofrece si los par\u00e1metros del a\u00f1o lo piden."
   },
-  "q": "Preparar el informe maestro por bloques y resolver el pa\u00eds por pa\u00eds seg\u00fan el rol de la entidad y el umbral, hasta el XML y la notificaci\u00f3n.",
-  "r": "Nota 04 del requerimiento (DUR 1.2.2.2.2.1 a 1.2.2.2.2.6 para el IM; Res. 227 art. 1.6.4.5 y Res. 5744/2024 para CbC), RN-PT-14, RN-PT-15, RN-PT-21 y RN-PT-85.",
-  "s": "El sistema no redacta el informe maestro sin el arranque aprobado ni sin la decisi\u00f3n de la socia en C-AM, exige el insumo m\u00ednimo de cada bloque, calcula la traducci\u00f3n a 20 d\u00edas h\u00e1biles desde la fecha real del requerimiento, decide presentar o notificar seg\u00fan rol y umbral, valida que la tabla traiga a Colombia y al pa\u00eds de la matriz antes del XML y llena la notificaci\u00f3n con la entidad que de verdad presenta."
+  "q": "Preparar el informe maestro por bloques y resolver el pa\u00eds por pa\u00eds seg\u00fan el rol de la entidad y el umbral, hasta las tablas completas y la notificaci\u00f3n.",
+  "r": "Nota 04 del requerimiento (DUR 1.2.2.2.2.1 a 1.2.2.2.2.5 para el IM; Res. 227 art. 1.6.4.5 y Res. 5744/2024 para CbC), RN-PT-14, RN-PT-15, RN-PT-21 y RN-PT-85.",
+  "s": "El sistema no redacta el informe maestro sin el arranque aprobado ni sin la decisi\u00f3n de la socia en C-AM, exige el insumo m\u00ednimo de cada bloque, calcula la traducci\u00f3n a 20 d\u00edas h\u00e1biles desde la fecha real del requerimiento, decide presentar o notificar seg\u00fan rol y umbral, pide por cada jurisdicci\u00f3n sus nueve cifras y sus entidades antes de dar las tablas por completas y llena la notificaci\u00f3n con la entidad que de verdad presenta."
  },
  "h16": {
   "p": {
    "1": "La secci\u00f3n revisa el archivo y no la matriz porque lo que se presenta ante la DIAN es el XML; la lista R1125 de la matriz no detecta errores de codificaci\u00f3n o encabezado.",
    "10": "La suplencia queda Vigente con fechas porque solo un socio delega en otro socio, m\u00e1ximo 60 d\u00edas, con motivo; vence sola para que la delegaci\u00f3n no quede abierta.",
-   "12": "El enlace va al suplente porque la aprobaci\u00f3n est\u00e1 reservada al socio del encargo o a su suplente vigente; es personal y vence en 24 horas.",
+   "12": "El enlace va al suplente porque la aprobaci\u00f3n est\u00e1 reservada al socio del encargo o a su suplente vigente; es personal, llega como aviso dentro del sistema y vale 24 horas.",
    "14": "La p\u00e1gina muestra compuertas, hallazgos A y residuos porque son las condiciones de C-EMI (RN-PT-86, 88 y 92): el socio decide con la misma informaci\u00f3n que en el escritorio.",
-   "15": "Se pide la huella o el PIN porque aprobar la emisi\u00f3n es un acto del socio y el enlace por s\u00ed solo no prueba qui\u00e9n lo tiene en la mano.",
+   "15": "Se pide confirmar en un segundo paso porque aprobar la emisi\u00f3n es un acto del socio: el enlace es personal y exige haber iniciado sesi\u00f3n.",
    "16": "La emisi\u00f3n queda aprobada con hora Colombia y el enlace se anula porque corre las mismas validaciones de C-EMI; usado, ya no sirve, para evitar una segunda aprobaci\u00f3n.",
    "17": "La bit\u00e1cora registra suplencia, fechas y canal porque RN-PT-93 exige saber qui\u00e9n aprob\u00f3 y la trazabilidad debe mostrar en nombre de qui\u00e9n y desde d\u00f3nde.",
    "2": "El XML sale con la estructura del Anexo T6.3 (cabecera y un registro item por operaci\u00f3n); se descarga para tener un archivo que revisar, que es lo que el cliente va a presentar.",
@@ -2838,7 +3023,7 @@ window.PORQUE = {
   },
   "q": "Chequear el XML 1125 como archivo antes de presentarlo, leer la bit\u00e1cora en hora Colombia o UTC, registrar una suplencia y aprobar la emisi\u00f3n desde el celular.",
   "r": "RN-PT-50 aplicado al archivo (chequeos de estructura X01 a X16 y reglas R1125 del Anexo T6.3), regla 9 de ECOREX (fechas en UTC mostradas en hora del tenant), RN-PT-93 y la suplencia de C-EMI como pr\u00e1ctica de la firma (PROPUESTA).",
-  "s": "El sistema revisa estructura, codificaci\u00f3n y reglas R1125 del XML y lo cruza con la matriz vigente, guarda cada evento con hora y la muestra en dos zonas, permite delegar C-EMI solo a otro socio con fechas y aprueba desde un enlace personal con huella."
+  "s": "El sistema revisa estructura, codificaci\u00f3n y reglas R1125 del XML y lo cruza con la matriz vigente, guarda cada evento con hora y la muestra en dos zonas, permite delegar C-EMI solo a otro socio con fechas y aprueba desde un enlace personal con un segundo paso de confirmaci\u00f3n."
  },
  "h2": {
   "p": {
@@ -2852,7 +3037,7 @@ window.PORQUE = {
    "19": "La bit\u00e1cora registra qui\u00e9n activ\u00f3 y el aviso porque toda acci\u00f3n del socio es auditable; la biblioteca queda anclada (RN-PT-04) desde este momento.",
    "20": "Las tarjetas se crean solo para los flujos con fecha cumplida porque cada flujo tiene d\u00edas de anticipaci\u00f3n; todo corre en el tablero del sistema, no en uno aparte.",
    "21": "Las compuertas aparecen como rombos porque el flujo es BPMN: C-ARR, C-EXT y C-EMI son gateways que avanzan o devuelven la tarea seg\u00fan quien apruebe.",
-   "2": "El subt\u00edtulo nuevo trae insumo, protocolo y plantilla porque cada nodo del \u00e1rbol define de d\u00f3nde salen sus datos y c\u00f3mo se redacta; sin eso la IA no tendr\u00eda base.",
+   "2": "La secci\u00f3n nueva trae norma, insumos, protocolo y plantilla porque cada nodo del \u00e1rbol define de d\u00f3nde salen sus datos y c\u00f3mo se redacta; sin eso la IA no tendr\u00eda base.",
    "22": "Los formularios del constructor se conectan al primer nodo porque son los insumos del cliente del cat\u00e1logo oficial; el portal los renderiza con el mismo motor.",
    "5": "Los encargos activos siguen en la v3 porque RN-PT-04 fija la versi\u00f3n al activarse: cambiar el \u00e1rbol a mitad de un informe romper\u00eda su cobertura y su verificaci\u00f3n.",
    "8": "El asistente bloquea el DV porque RN-PT-30 exige un d\u00edgito v\u00e1lido con el m\u00f3dulo 11 de la DIAN; un NIT errado ir\u00eda al 1125 y a los cruces con la DIAN.",
@@ -2906,7 +3091,7 @@ window.PORQUE = {
    "13": "El sistema muestra qu\u00e9 cambi\u00f3 frente a la versi\u00f3n devuelta para que la firma revise solo eso. No se puede aceptar con observaci\u00f3n abierta porque aceptar significa que la firma est\u00e1 conforme.",
    "14": "C-ARR no pasa porque la compuerta exige todos los formularios que aplican Aceptados o en No aplica justificado; el F2 sigue pendiente.",
    "16": "El encargo pasa a Validaci\u00f3n porque con todo lo aplicable aceptado se cumple la condici\u00f3n de la compuerta; ahora solo falta la decisi\u00f3n del socio.",
-   "18": "La compuerta queda aprobada por la socia porque la nota 10 reserva C-ARR al socio; el encargo pasa a An\u00e1lisis como siguiente etapa del flujo.",
+   "18": "La compuerta queda aprobada por la socia porque la nota 10 reserva C-ARR al socio; el encargo queda en Arranque aprobado y desde ah\u00ed sigue el an\u00e1lisis.",
    "19": "La firma no invita a terceros porque los datos son del cliente: quien abre esa puerta es su administrador. La firma solo consulta qui\u00e9n tiene acceso, que es lo que RN-PT-97 le pide vigilar.",
    "3": "La MAT vuelve al cliente con la observaci\u00f3n en el campo porque el proceso P-08 trabaja observaci\u00f3n por campo: el cliente corrige lo se\u00f1alado y nada m\u00e1s.",
    "4": "El cliente ve la observaci\u00f3n en el mismo campo y solo ese campo queda abierto, porque la devoluci\u00f3n es sobre lo observado: lo dem\u00e1s ya fue revisado y no se puede cambiar.",
@@ -2927,32 +3112,34 @@ window.PORQUE = {
    "3": "El aviso de arriba dice que solo se pueden cambiar los campos observados porque lo dem\u00e1s ya fue revisado por la firma.",
    "5": "El resumen aparece antes de confirmar porque nada se guarda sin que el cliente vea lo le\u00eddo: as\u00ed las alertas de validaci\u00f3n se ven por fila antes de comprometer la matriz.",
    "6": "La plantilla recibe RI-nn y huella porque RN-PT-42 exige identificar y versionar cada soporte; marcar las 10 hojas le\u00eddas prueba que la carga fue completa.",
-   "7": "Se sube por partes y pasa el antimalware porque RN-PT-43 bloquea archivos infectados y RN-PT-42 exige huella SHA-256 para probar integridad.",
-   "8": "El sistema revisa cada Excel con el diccionario de residuos (RN-PT-44). Al cliente le avisa sin nombres, porque decirle de qui\u00e9n es la hoja le revelar\u00eda datos de otra empresa; el detalle queda en el expediente para la firma."
+   "7": "El archivo queda con su versi\u00f3n y en el expediente recibe RI-nn y huella porque RN-PT-42 exige identificar cada soporte y poder probar despu\u00e9s que no cambi\u00f3.",
+   "8": "El sistema revisa cada Excel con el diccionario de residuos (RN-PT-44). Al cliente solo le avisa lo t\u00e9cnico, los v\u00ednculos a otros archivos: decirle de qui\u00e9n parece la hoja le revelar\u00eda datos de otra empresa; ese detalle queda en el expediente para la firma."
   },
   "q": "Recibir la matriz en la plantilla oficial, archivos grandes y un Excel con residuos, y proponer una brecha cuando el soporte no existe.",
-  "r": "RN-PT-42 (SHA-256 y RI-nn), RN-PT-43 (antimalware), RN-PT-44 (residuos en Excel), brecha propuesta por el cliente y decidida por la firma antes de C-ARR (nota 10) y RN-PT-95 (el cliente no ve papeles de la firma).",
-  "s": "El sistema muestra lo le\u00eddo antes de guardar, marca las 10 hojas le\u00eddas, sube por partes y da huella a cada archivo, avisa al cliente sin nombres de los residuos en los anexos, deja la brecha como propuesta y oculta los papeles de trabajo al cliente."
+  "r": "RN-PT-42 (SHA-256 y RI-nn), RN-PT-44 (residuos en Excel), brecha propuesta por el cliente y decidida por la firma antes de C-ARR (nota 10) y RN-PT-95 (el cliente no ve papeles de la firma).",
+  "s": "El sistema muestra lo le\u00eddo antes de guardar, marca las 10 hojas le\u00eddas, da versi\u00f3n y huella a cada archivo, avisa al cliente de los v\u00ednculos externos de los anexos sin nombrar a otras empresas, deja la brecha como propuesta y oculta los papeles de trabajo al cliente."
  },
  "h7": {
   "p": {
    "1": "Cada validaci\u00f3n trae regla y celda porque la correcci\u00f3n debe ser exacta: V1 revisa integridad (RN-PT-47) y V2 cuadra contra los EEFF (RN-PT-48).",
-   "2": "El cursor salta a la celda porque la validaci\u00f3n guarda la posici\u00f3n de origen; as\u00ed el documentador no busca a ojo en una hoja grande.",
+   "2": "La importaci\u00f3n pide el motivo porque cambia la matriz de un encargo en curso y debe quedar dicho por qu\u00e9; las filas que ya estaban no se borran.",
    "3": "La tasa 720 % se marca porque RN-PT-51 toma por error de escala x1.000 cualquier tasa mayor que 100 por ciento.",
    "5": "Se ajusta el principal porque RN-PT-12 mide el tope de los pr\u00e9stamos (tipos 13 y 42) con el principal y no con los intereses.",
    "6": "El tipo 42 pasa a documentarse porque RN-PT-11 obliga el informe local por tipo cuyo acumulado supere 45.000 UVT; la sujeci\u00f3n se recalcula sola.",
-   "7": "El paquete no se genera porque RN-PT-50 lo bloquea con cualquier regla incumplida: la R1125-11 exige identificar al vinculado del exterior (RN-PT-31, casillas 54 y 55) y la R1125-10 no admite un resultado fuera del rango sin ajuste confirmado.",
+   "7": "La matriz no se confirma porque tiene un error por corregir: RN-PT-31 exige identificar al vinculado del exterior (R1125-11, casillas 54 y 55). Y sin la matriz confirmada RN-PT-50 no deja generar el paquete.",
    "8": "Con Tax ID el vinculado sale con documento 42. El documento 43 con la serie 444444001 es solo para quien de verdad no tiene identificaci\u00f3n fiscal, y por eso lo declara el gerente o la socia con su motivo: no es un atajo para saltarse el dato.",
    "9": "El ajuste es una propuesta porque el sistema lo calcula seg\u00fan el indicador (aqu\u00ed el margen sobre costos y gastos) y muestra la f\u00f3rmula; decidir que esa es la cifra que va a la renta le toca a una persona [Verificar con asesor].",
    "11": "La confirmaci\u00f3n guarda nombre y fecha porque la casilla 86 es una cifra que el cliente lleva a su declaraci\u00f3n de renta; con ella la R1125-10 pasa a Cumple.",
-   "12": "Los totales 27 a 33 se suman de los mismos registros porque la R1125-14 exige que el encabezado cuadre con la hoja 2; ECOREX no presenta nada ante la DIAN.",
-   "13": "La tabla deja ver que el rango, el indicador y el ajuste van solo en el registro del tipo analizado: el ajuste es uno por tipo de operaci\u00f3n y no se reparte entre las dem\u00e1s (RN-PT-69).",
-   "14": "El XML se arma con la estructura del Anexo T6.3 (cabecera y registros item) y el nombre Dmuisca_ del est\u00e1ndar; el aviso dice lo que falta para un archivo real: la tabla de pa\u00edses de la DIAN y el prevalidador.",
-   "15": "La descarga queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga con usuario, fecha y objeto."
+   "14": "Los totales 27 a 33 se suman de los mismos registros porque la R1125-14 exige que el encabezado cuadre con la hoja 2; ECOREX no presenta nada ante la DIAN.",
+   "15": "La tabla deja ver que el rango, el indicador y el ajuste van solo en el registro del tipo analizado: el ajuste es uno por tipo de operaci\u00f3n y no se reparte entre las dem\u00e1s (RN-PT-69).",
+   "16": "El XML se arma con la estructura del Anexo T6.3 (cabecera y registros item) y el nombre Dmuisca_ del est\u00e1ndar; el aviso dice lo que falta para un archivo real: la tabla de pa\u00edses de la DIAN y el prevalidador.",
+   "17": "La descarga queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga con usuario, fecha y objeto.",
+   "12": "La alerta que queda abierta no impide confirmar, pero el sistema exige explicarla: quien revise despu\u00e9s sabr\u00e1 por qu\u00e9 la matriz se acept\u00f3 con esa diferencia frente a los estados financieros (RN-PT-48).",
+   "13": "El paquete solo se genera con la matriz confirmada (RN-PT-50). El concepto y el n\u00famero de env\u00edo van en el nombre del archivo; el n\u00famero es un consecutivo del cliente en el a\u00f1o."
   },
   "q": "Dejar la matriz de operaciones limpia, confirmar el ajuste a la mediana y generar el paquete del formato 1125 con sus totales, su tabla y su XML, viendo cada validaci\u00f3n en su celda.",
   "r": "RN-PT-47 y 48 (V1, V2), RN-PT-51 (escala), RN-PT-12 (pr\u00e9stamos por principal), RN-PT-31 con R1125-11 (identificaci\u00f3n del vinculado), RN-PT-68 con R1125-10 (ajuste confirmado) y RN-PT-50 con R1125-14 (totales 27 a 33).",
-  "s": "El sistema ubica cada validaci\u00f3n en hoja, columna y fila, detecta tasas mal escaladas, recalcula la sujeci\u00f3n por tipo con el principal, bloquea el paquete sin identificaci\u00f3n del vinculado o sin ajuste confirmado, cuadra los totales con la hoja 2 y arma la tabla y el XML del formato."
+  "s": "El sistema ubica cada validaci\u00f3n en su regla y su celda, detecta tasas mal escaladas, recalcula la sujeci\u00f3n por tipo con el principal, no confirma la matriz con un vinculado sin identificar, pide confirmar el ajuste, no genera el paquete sin la matriz confirmada, cuadra los totales con la hoja 2 y arma la tabla y el XML del formato."
  },
  "h8": {
   "p": {
@@ -2973,7 +3160,7 @@ window.PORQUE = {
   "p": {
    "1": "El panel muestra protocolo, normas, insumos y plantilla porque cada nodo de la biblioteca define c\u00f3mo se redacta y de d\u00f3nde salen sus cifras.",
    "10": "El residuo se detecta porque RN-PT-88 busca c\u00f3digos internos como F3.1, nombres de otros clientes y notas; el cotejo con la DI pas\u00f3 limpio (RN-PT-87).",
-   "11": "La socia queda bloqueada porque C-EMI lista todo lo pendiente del encargo y el residuo es uno de ellos (RN-PT-88): un c\u00f3digo interno en un informe entregado es un error visible ante la DIAN.",
+   "11": "La emisi\u00f3n no se puede aprobar porque C-EMI lista todo lo pendiente del encargo y el documento con un residuo no llega a Candidato (RN-PT-88): un c\u00f3digo interno en un informe entregado es un error visible ante la DIAN.",
    "13": "Pasa a Candidato porque RN-PT-86 exige cotejo con la DI, marcas y residuos en cero; solo entonces el socio puede firmar.",
    "16": "Se desactualizan porque RN-PT-81 marca todo nodo que use un dato can\u00f3nico que cambi\u00f3; el documento sale de Candidato porque la verificaci\u00f3n ya no es v\u00e1lida.",
    "17": "El paquete queda Desactualizado porque el 1125 lleva rango y ajuste; si no se regenera, la DI contradir\u00eda al informe (R1125-15).",
@@ -2982,11 +3169,11 @@ window.PORQUE = {
    "5": "Aceptar el borrador es obligatorio porque RN-PT-84 deja todo texto de IA como borrador hasta que un usuario de la firma lo asume; con marcas no se aprueba por RN-PT-82.",
    "6": "La ventana llega vac\u00eda y pide el dato y el soporte del expediente porque validar es afirmar que una persona lo ley\u00f3 all\u00ed; esa trazabilidad es lo que sostiene el informe ante una revisi\u00f3n.",
    "7": "El avance sube 8 % porque cada nodo tiene un peso en la biblioteca y el porcentaje del documento es la suma de pesos aprobados.",
-   "8": "Las dem\u00e1s salen como Borrador IA porque RN-PT-84 no permite que un texto generado cuente como aprobado sin revisi\u00f3n humana.",
+   "8": "Las dem\u00e1s salen como Borrador de IA porque RN-PT-84 no permite que un texto generado cuente como aprobado sin revisi\u00f3n humana.",
    "9": "El documento queda Listo para verificar porque el 100 % aprobado es condici\u00f3n previa de la verificaci\u00f3n cruzada global (RN-PT-86)."
   },
   "q": "Construir el informe local secci\u00f3n por secci\u00f3n, con cifras validadas, hasta llevarlo a Candidato, y ver qu\u00e9 pasa cuando cambia el rango.",
-  "r": "RN-PT-85 (sin insumo no se redacta), RN-PT-82 y 84 (cifras con fuente, borrador IA aceptado), RN-PT-86 (verificaci\u00f3n cruzada), RN-PT-88 (residuos) y RN-PT-81 (Desactualizado).",
+  "r": "RN-PT-85 (sin insumo no se redacta), RN-PT-82 y 84 (cifras con fuente, borrador de IA aceptado), RN-PT-86 (verificaci\u00f3n cruzada), RN-PT-88 (residuos) y RN-PT-81 (Desactualizado).",
   "s": "El sistema niega la redacci\u00f3n sin insumo, marca las cifras sin fuente, impide aprobar con marcas, suma el avance por peso, detecta residuos antes de Candidato y, al cambiar el rango, marca secciones y paquete como Desactualizados."
  },
  "t1": {
@@ -3001,7 +3188,7 @@ window.PORQUE = {
    "12": "Los flujos se programan hacia atr\u00e1s desde el vencimiento, que RN-PT-20 fija por el \u00faltimo d\u00edgito del NIT: 90, 75 y 60 d\u00edas antes para el informe local, el maestro y la declaraci\u00f3n. La notificaci\u00f3n del pa\u00eds por pa\u00eds viaja dentro de la declaraci\u00f3n, por eso su flujo cuenta 45 d\u00edas desde esa misma fecha y no desde diciembre.",
    "13": "Nace en Borrador porque la activaci\u00f3n es una decisi\u00f3n del socio (P-05 del proceso): hasta entonces no se avisa al cliente ni se dispara ning\u00fan flujo.",
    "16": "La vista previa del aviso aparece porque RN-PT-96 proh\u00edbe correos con cifras, nombres de vinculados o adjuntos; la socia confirma que el mensaje cumple antes de enviarlo. Como el encargo se activa en marzo, ning\u00fan flujo ha llegado a su fecha: el programador los dispara cuando toque, no al activar. La fecha l\u00edmite de insumos viene propuesta: 30 d\u00edas h\u00e1biles desde el d\u00eda en que el primer flujo le pedir\u00e1 los formularios al cliente. Desde esa fecha, lo que siga en manos del cliente cuenta como pendiente vencido en el sem\u00e1foro.",
-   "17": "Se ancla la biblioteca (RN-PT-04) para que un cambio posterior de metodolog\u00eda no altere este encargo. El encargo queda en \u00abPor iniciar\u00bb porque activar no dispara flujos: cada uno espera su fecha. La invitaci\u00f3n vale 72 horas (RN-PT-98); con ella el administrador del cliente crea su propia contrase\u00f1a y registra un segundo factor.",
+   "17": "Se ancla la biblioteca (RN-PT-04) para que un cambio posterior de metodolog\u00eda no altere este encargo. El encargo queda Activo y sin tarjetas en el tablero porque activar no dispara flujos: cada uno espera su fecha. La invitaci\u00f3n vale 72 horas (RN-PT-98); con ella el administrador del cliente crea su propia contrase\u00f1a y registra un segundo factor.",
    "20": "Entre marzo y junio no hay nada que hacer en este encargo, y por eso el reloj salta. El proceso diario revisa cada d\u00eda qu\u00e9 programaci\u00f3n lleg\u00f3 a su fecha y dispara solo esa: aqu\u00ed la del informe local, 90 d\u00edas antes del vencimiento. El flujo es el que le pide los formularios al cliente; antes de esa fecha no recibe nada.",
    "21": "La tarjeta aparece sola porque la crea el programador al disparar el flujo: nadie la da de alta a mano. Cada obligaci\u00f3n corre como un flujo BPMN sobre una tarea del sistema, en el mismo motor de tableros que usan los dem\u00e1s m\u00f3dulos; las otras tres tarjetas llegar\u00e1n en sus fechas.",
    "22": "La compuerta C-ARR espera porque, seg\u00fan la nota 10, el arranque solo lo aprueba el socio cuando los formularios obligatorios est\u00e9n aceptados o justificados.",
@@ -3022,15 +3209,15 @@ window.PORQUE = {
    "45": "El campo compara los ingresos consolidados con 81.000.000 UVT porque ese es el umbral del informe pa\u00eds por pa\u00eds (art. 260-5 num. 2 del ET y Res. 5744/2024, en los par\u00e1metros del a\u00f1o). Por debajo no hay informe; lo que s\u00ed queda es la notificaci\u00f3n de qui\u00e9n lo presenta, que RN-PT-15 exige a todo integrante de un grupo multinacional.",
    "47": "El resumen aparece antes de guardar porque nada entra a la matriz sin que el cliente confirme lo le\u00eddo; as\u00ed las alertas V1 y de escala se ven por celda antes de comprometer datos.",
    "48": "La hoja 10 llega en blanco porque sus cifras son manifestaci\u00f3n del cliente sobre sus estados financieros: con ellas la validaci\u00f3n V2 (RN-PT-48) cuadra la matriz y la sujeci\u00f3n deja de apoyarse en el estimado de la firma.",
-   "49": "El archivo se sube por partes y recibe huella porque RN-PT-42 exige SHA-256 y RI-nn para todo soporte: la huella prueba despu\u00e9s que el archivo no cambi\u00f3.",
-   "50": "El sistema revisa cada Excel (RN-PT-44) buscando contenido de otra empresa, v\u00ednculos externos, macros y errores. Al cliente le avisa sin nombres, porque decirle de qui\u00e9n es la hoja ser\u00eda revelarle datos de otro cliente; el detalle lo ve la firma.",
+   "49": "El archivo queda con su versi\u00f3n y en el expediente recibe RI-nn y huella porque RN-PT-42 exige SHA-256 y RI-nn para todo soporte: la huella prueba despu\u00e9s que el archivo no cambi\u00f3.",
+   "50": "El sistema revisa cada Excel (RN-PT-44) buscando contenido de otra empresa, v\u00ednculos externos, macros y errores. Al cliente solo le avisa lo t\u00e9cnico, los v\u00ednculos: decirle de qui\u00e9n parece una hoja ser\u00eda revelarle datos de otro cliente; ese detalle lo ve la firma.",
    "51": "El indicador se calcula al enviar la MAT porque la parte analizada usa cifras del a\u00f1o de la hoja 10; con TU el margen sobre costos y gastos sale de ingresos y costos.",
    "52": "El flujo del informe maestro se dispara 75 d\u00edas antes, en su propia fecha. Su \u00fanico formulario es el F6, que ya se hab\u00eda pedido con el flujo del informe local: el sistema lleva la cuenta de qu\u00e9 formulario se pidi\u00f3 y no repite el correo al cliente.",
    "53": "El campo marca 6800 porque RN-PT-51 considera posible error de escala toda tasa mayor que 100 o menor que 0,001 por ciento; el bloque 1 ya sabe que hay pr\u00e9stamos por la matriz.",
    "55": "El bloque 7 calcula deuda sobre patrimonio porque el art. 118-1 del ET limita la deducci\u00f3n de intereses sobre 2 a 1 (RN-PT-73); por debajo, la certificaci\u00f3n del bloque 10 no se exige.",
    "56": "El inherente y el residual se calculan solos porque el F2 define inherente = probabilidad por impacto y residual = inherente por factor de control (1, 0,6 o 0,3).",
    "58": "El aviso aparece porque RN-PT-46 exige que las participaciones porcentuales sumen 100 %; es alerta y no bloqueo porque el cliente puede tener redondeos que explicar.",
-   "59": "El portal cuenta solo los formularios que aplican porque el No aplica fijado al crear el encargo no entra en la compuerta C-ARR ni en el conteo de lo que le falta al cliente.",
+   "59": "Su encargo cuenta solo los formularios que aplican porque el No aplica fijado al crear el encargo no entra en la compuerta C-ARR ni en el conteo de lo que le falta al cliente.",
    "61": "El tablero impide mover la tarjeta porque la compuerta C-ARR exige formularios aceptados, no solo enviados; el estado del flujo manda sobre el arrastre manual y el intento queda en la bit\u00e1cora.",
    "62": "La firma ve qui\u00e9n declar\u00f3 la veracidad y cu\u00e1ndo porque esa declaraci\u00f3n es la base legal del insumo; el F5 figura No aplica para que nadie lo espere.",
    "64": "La observaci\u00f3n queda pegada al campo porque el proceso P-08 maneja observaciones por campo (Abierta, Respondida, Cerrada); devolver reabre el formulario solo para corregir eso.",
@@ -3041,23 +3228,23 @@ window.PORQUE = {
    "70": "La brecha la decide la firma porque admitirla es aceptar que el estudio sigue con esa limitaci\u00f3n; mientras nadie la decida el F6 no se puede aceptar, y la decisi\u00f3n queda con nombre y fecha.",
    "71": "La aceptaci\u00f3n de cada formulario es necesaria porque la compuerta C-ARR cuenta formularios Aceptados o No aplica; con observaciones abiertas o brechas sin decidir el sistema no deja aceptar.",
    "72": "El expediente muestra RI, versi\u00f3n, tama\u00f1o y huella porque RN-PT-42 los exige, y las alertas RN-PT-44 quedan visibles para que calidad y el socio las consideren.",
-   "73": "El gerente no puede aprobar C-ARR porque la nota 10 reserva esa compuerta al socio. La sujeci\u00f3n ya figura en firme porque se recalcul\u00f3 con las cifras de la matriz y del F1 aceptados, no con el estimado del alta.",
+   "73": "El gerente no tiene c\u00f3mo aprobar C-ARR porque la nota 10 reserva esa compuerta al socio. La sujeci\u00f3n ya figura en firme porque se recalcul\u00f3 con las cifras de la matriz y del F1 aceptados, no con el estimado del alta.",
    "74": "El resumen de brechas aparece antes de aprobar porque la nota 10 pide que el socio decida el arranque sabiendo qu\u00e9 insumo no existe, por qu\u00e9 y qui\u00e9n lo admiti\u00f3.",
-   "75": "La socia s\u00ed aprueba porque todos los formularios que aplican est\u00e1n Aceptados y la brecha fue admitida; la bit\u00e1cora deja escrito con qu\u00e9 brecha se dio el arranque y el encargo pasa a An\u00e1lisis.",
+   "75": "La socia s\u00ed aprueba porque todos los formularios que aplican est\u00e1n Aceptados y la brecha fue admitida; la bit\u00e1cora deja escrito con qu\u00e9 brecha se dio el arranque y el encargo queda en Arranque aprobado.",
    "76": "El flujo de la declaraci\u00f3n se dispara 60 d\u00edas antes aunque el informe local ya vaya adelante: cada obligaci\u00f3n tiene su tarjeta y su responsable. El proceso diario corre tambi\u00e9n los domingos, y los formularios no se piden dos veces.",
    "77": "El bloque queda incompleto porque RN-PT-33 exige identificar matriz \u00faltima y directa con documento soporte cuando hay grupo: sin eso la socia no tiene base para decidir la compuerta C-AM.",
-   "78": "RN-PT-33 exige la matriz \u00faltima y la directa con un soporte. El organigrama es una brecha que la firma admiti\u00f3, as\u00ed que el sistema no lo vuelve a pedir ni acepta uno que llegue por fuera: ofrece un documento que ya est\u00e1 en el expediente, con su RI, donde consta la situaci\u00f3n de control. Lo que no pas\u00f3 por el portal no existe para el expediente.",
+   "78": "RN-PT-33 exige la matriz \u00faltima y la directa con un soporte. El organigrama es una brecha que la firma admiti\u00f3, as\u00ed que el sistema no lo vuelve a pedir ni acepta uno que llegue por fuera: ofrece un documento que ya est\u00e1 en el expediente, con su RI, donde consta la situaci\u00f3n de control. Lo que no pas\u00f3 por el portal no existe para el expediente. La ciudad de cada vinculado la pide el formato 1125 (RN-PT-31).",
    "79": "La matriz muestra V1 y V2 porque RN-PT-47 revisa integridad (tipos, montos, duplicados) y RN-PT-48 cuadra totales con los EEFF; las R1125 anticipan errores del formato.",
    "81": "La validaci\u00f3n marca 6800 porque RN-PT-51 detecta tasas fuera del rango razonable como error de escala x1.000, igual que lo hizo el F4 del cliente.",
-   "82": "El cursor salta a la celda porque cada validaci\u00f3n guarda hoja, columna y fila de origen: as\u00ed la correcci\u00f3n es exacta y no se busca a ojo en la hoja.",
+   "82": "Cada validaci\u00f3n dice la regla y la fila que la produce: as\u00ed la correcci\u00f3n es exacta y no se busca a ojo en la hoja.",
    "83": "El principal se exige porque RN-PT-12 mide el tope de los pr\u00e9stamos (tipos 13 y 42) con el principal, y la R1125-05 pide principal y saldo en el formato.",
-   "84": "El paquete no se genera porque RN-PT-50 bloquea la declaraci\u00f3n ante cualquier regla del formato incumplida: la R1125-07 exige indicador de rentabilidad con PR, CA y TU (RN-PT-64), y la casilla 88 no admite quedar en blanco porque va en cada registro.",
+   "84": "La matriz no se confirma porque RN-PT-50 bloquea la declaraci\u00f3n ante cualquier regla del formato incumplida: la R1125-07 exige indicador de rentabilidad con PR, CA y TU (RN-PT-64). Sin matriz confirmada no hay paquete, y la casilla 88 no admite quedar en blanco porque va en cada registro.",
    "85": "Las alertas A desaparecen porque con el PLI asignado las dos operaciones con TU ya cumplen la R1125-07; para el paquete falta todav\u00eda la casilla 88.",
    "86": "Las casillas 87 y 88 son datos del encargo que se repiten en cada registro del 1125. La 87 la trae el F1 del cliente; la 88 la responde una persona de la firma porque el sistema no puede suponer que no hay acuerdo de costos compartidos: un NO puesto por defecto ser\u00eda una afirmaci\u00f3n ante la DIAN que nadie hizo.",
-   "87": "El paquete arma el 1125 con el total del F120 porque la R1125-14 exige que los totales del encabezado cuadren con la suma de registros; ECOREX no presenta ante la DIAN.",
+   "87": "El paquete arma el 1125 con el total del F120 porque la R1125-14 exige que los totales del encabezado cuadren con la suma de registros; el concepto y el n\u00famero de env\u00edo van en el nombre del archivo. ECOREX no presenta ante la DIAN.",
    "88": "La tabla muestra lo mismo que llevar\u00e1 el archivo, casilla por casilla, porque as\u00ed se revisa con el formulario en la mano: la deducibilidad de los egresos (casilla 66) y el saldo del pr\u00e9stamo (casilla 68) vienen del archivo del cliente; el sistema no los supone.",
    "89": "El XML sigue la estructura del Anexo T6.3 de la DIAN (cabecera y un registro item por operaci\u00f3n) porque es el archivo que el cliente va a cargar. El aviso deja dicho lo que la maqueta no tiene: la tabla de pa\u00edses de la DIAN y el paso por el prevalidador.",
-   "91": "La consulta no corre porque C-EXT es la compuerta que limita a la IA: traer datos de una fuente externa necesita la autorizaci\u00f3n de una persona, con motivo, antes de ejecutarse.",
+   "91": "La consulta no corre porque C-EXT es la compuerta de las fuentes externas: traer datos de afuera necesita la autorizaci\u00f3n del socio o del gerente, con motivo, antes de cargarlos.",
    "92": "La solicitud lleva motivo porque quien autoriza debe saber para qu\u00e9 se consulta; quien la pide no se la puede autorizar a s\u00ed mismo, por segregaci\u00f3n de funciones.",
    "93": "Autoriza el gerente porque C-EXT la decide el socio o el gerente del encargo; queda escrito qui\u00e9n pidi\u00f3 y qui\u00e9n autoriz\u00f3, que es lo que se revisa despu\u00e9s.",
    "94": "Cada comparable trae fuente y fecha porque RN-PT-65 lo exige, y el rango sigue el algoritmo del DUR 1.2.2.2.4.5 (RN-PT-67). La consulta queda en el expediente con su RI porque RN-PT-82 no admite cifras sin fuente: los comparables son cifras y su fuente es esa consulta. El paquete del 1125 queda Desactualizado por RN-PT-81.",
@@ -3072,53 +3259,53 @@ window.PORQUE = {
    "104": "Las tasas entran con fuente y fecha de consulta porque RN-PT-65 pide lo mismo de cualquier comparable, y bajo la autorizaci\u00f3n C-EXT porque salen de una fuente externa. El rango se calcula igual que el de los m\u00e1rgenes.",
    "105": "El an\u00e1lisis lo confirma una persona porque el sistema calcula el rango pero no decide. Queda atado a la tasa, al principal y a las tasas comparables de ese momento: si alguno cambia, la confirmaci\u00f3n deja de valer.",
    "106": "El 3.1 queda bloqueado porque RN-PT-74 y el art. 260-7 par. 3 exigen documentar funciones, activos, riesgos y todos los costos de una contraparte JNC que recibe pagos.",
-   "108": "El paquete se genera de nuevo porque RN-PT-81 marc\u00f3 Desactualizado el anterior al cambiar el rango. La casilla 86 sale del ajuste confirmado, y un paquete armado antes del an\u00e1lisis no lo tra\u00eda: si se quedara ese, la declaraci\u00f3n dir\u00eda una cosa y el informe otra.",
+   "108": "El paquete se genera de nuevo porque RN-PT-81 marc\u00f3 Desactualizado el anterior al cambiar el rango. La casilla 86 sale del ajuste confirmado, y un paquete armado antes del an\u00e1lisis no lo tra\u00eda: si se quedar\u00e1 ese, la declaraci\u00f3n dir\u00eda una cosa y el informe otra.",
    "109": "La notificaci\u00f3n del pa\u00eds por pa\u00eds tiene su propio flujo, 45 d\u00edas antes, porque viaja dentro de la declaraci\u00f3n y vence con ella. Su \u00fanico formulario (el F6) ya estaba pedido y aceptado, as\u00ed que la tarjeta nace sin nada pendiente del cliente.",
    "111": "El borrador marca en amarillo las cifras porque RN-PT-82 proh\u00edbe cifras sin fuente en un texto de IA: cada una queda como marca de validaci\u00f3n hasta que alguien la respalde.",
    "112": "No se aprueba con marcas porque RN-PT-82 y RN-PT-84 exigen que una persona de la firma valide cada cifra y acepte el texto de IA antes de que cuente como aprobado.",
    "113": "La ventana llega vac\u00eda porque validar es afirmar que una persona ley\u00f3 el dato en un soporte: si el sistema lo trajera precargado, la validaci\u00f3n ser\u00eda un clic y no una lectura (RN-PT-82).",
-   "114": "El avance sube porque cada subt\u00edtulo tiene un peso en la biblioteca y el porcentaje del documento es la suma de los pesos aprobados.",
+   "114": "El avance sube porque cada secci\u00f3n tiene un peso en la biblioteca y el porcentaje del documento es la suma de los pesos aprobados.",
    "117": "La verificaci\u00f3n detecta el c\u00f3digo F3.1 porque RN-PT-88 busca c\u00f3digos internos, nombres de otros clientes y notas; un residuo as\u00ed bloquea Candidato y, despu\u00e9s, C-EMI.",
    "119": "El documento queda Candidato porque RN-PT-86 exige verificaci\u00f3n cruzada global limpia: cifras consistentes, cero marcas, cotejo AL-DI sin diferencias (RN-PT-87) y sin residuos.",
    "121": "El informe maestro puede ser uno solo para todo el grupo: si lo prepara la casa matriz, la firma no lo redacta, pero debe quedar dicho por qui\u00e9n decide el alcance, que es el gerente o la socia.",
    "122": "El documento del grupo se adjunta al expediente porque es la evidencia de que la obligaci\u00f3n est\u00e1 cubierta; sin \u00e9l la emisi\u00f3n seguir\u00eda bloqueada por informe maestro sin terminar.",
    "123": "La notificaci\u00f3n se completa ahora porque viaja en las casillas 37 a 44 de la declaraci\u00f3n informativa y vence con ella (RN-PT-15); sin esos datos la emisi\u00f3n no pasa.",
-   "124": "C-AM la decide la socia porque es un juicio: si los insumos del grupo alcanzan para sostener el informe maestro. El sistema muestra qu\u00e9 hay y qu\u00e9 falta, pero no decide.",
+   "124": "C-AM la decide la socia porque es un juicio: si lo que se sabe del grupo alcanza para sostener el informe maestro. El sistema muestra la matriz \u00faltima, la directa y su soporte, pero no decide.",
    "125": "La compuerta queda con nombre, fecha y motivo porque toda decisi\u00f3n de compuerta es auditable; sin C-AM aprobada la emisi\u00f3n no pasa.",
    "128": "El hallazgo no se guarda porque RN-PT-91 exige referencia de evidencia RI-nn: un hallazgo sin soporte no es verificable ni defendible ante una revisi\u00f3n posterior.",
-   "129": "El hallazgo lleva un soporte del expediente (su RI) para que la objeci\u00f3n se pueda comprobar: aqu\u00ed la consulta de la base de comparables, donde consta la actividad del comparable objetado. La capa C6 (consultas externas) le da el c\u00f3digo C6-1 y solo cabe porque este encargo s\u00ed tuvo una consulta autorizada. El sem\u00e1foro cambia porque RN-PT-92 lo pone en rojo con un hallazgo A abierto: calidad manda sobre la emisi\u00f3n mientras no se corrija.",
-   "130": "La ronda de revisi\u00f3n se cierra aunque haya un hallazgo abierto porque el informe de revisi\u00f3n deja constancia de lo que Calidad encontr\u00f3 en esta versi\u00f3n: el informe y la matriz de hallazgos entran al expediente con el sem\u00e1foro en rojo. No habilita la emisi\u00f3n; la documenta.",
+   "129": "El hallazgo lleva un soporte del expediente (su RI) para que la objeci\u00f3n se pueda comprobar: aqu\u00ed la consulta de la base de comparables, donde consta la actividad del comparable objetado. La capa C6 (consultas externas) le da el c\u00f3digo C6-1 y solo cabe porque este encargo s\u00ed tuvo una consulta autorizada. El sem\u00e1foro de la revisi\u00f3n de calidad pasa a rojo porque RN-PT-92 lo pone as\u00ed con un hallazgo A abierto: calidad manda sobre la emisi\u00f3n mientras no se corrija.",
+   "130": "La ronda de revisi\u00f3n se cierra aunque haya un hallazgo abierto porque el informe de revisi\u00f3n deja constancia de lo que Calidad encontr\u00f3 en esta versi\u00f3n: el informe y la matriz de hallazgos entran al expediente con el sem\u00e1foro de calidad en rojo. No habilita la emisi\u00f3n; la documenta.",
    "131": "C-EMI no pasa porque la nota 10 y RN-PT-92 impiden emitir con un hallazgo A abierto: el flujo devuelve el encargo a elaboraci\u00f3n.",
    "132": "El documentador no puede aprobar porque RN-PT-93 exige que C-EMI la apruebe un socio distinto de quien document\u00f3: segregaci\u00f3n de funciones.",
    "133": "Solo calidad cierra porque el ciclo de hallazgos (PRO-RAL-01) pide control de cierre independiente con evidencia de la correcci\u00f3n; el autor no se revisa a s\u00ed mismo.",
-   "134": "El hallazgo A deja la emisi\u00f3n bloqueada (RN-PT-92) todo el tiempo que tarde la correcci\u00f3n: el reloj corre, el sem\u00e1foro sigue en rojo y nadie puede aprobar por encima de calidad.",
+   "134": "El hallazgo A deja la emisi\u00f3n bloqueada (RN-PT-92) todo el tiempo que tarde la correcci\u00f3n: el reloj corre, el sem\u00e1foro de calidad sigue en rojo y nadie puede aprobar por encima de calidad.",
    "136": "Las secciones y el paquete pasan a Desactualizado porque RN-PT-81 marca todo lo que usa un dato can\u00f3nico que cambi\u00f3; el documento sale de Candidato porque ya no est\u00e1 verificado.",
    "137": "La confirmaci\u00f3n cae porque estaba atada a la mediana anterior: con otro rango la cifra confirmada ya no es la que resulta, y el sistema no la lleva a la declaraci\u00f3n sin que alguien la mire de nuevo.",
    "139": "El ajuste confirmado con el rango vigente es el que leer\u00e1n el 3.10 y la casilla 86, para que informe y declaraci\u00f3n digan la misma cifra (R1125-15).",
    "142": "La verificaci\u00f3n coteja el informe contra el paquete de la declaraci\u00f3n, campo por campo (RN-PT-87). Con el paquete Desactualizado (RN-PT-81) ese cotejo dir\u00eda que todo cuadra contra cifras viejas; por eso el sistema se detiene y pide generarlo de nuevo antes de verificar.",
    "143": "El paquete se regenera porque el 1125 lleva el rango y el ajuste (casillas 78 a 86): con el rango vigente la declaraci\u00f3n y el informe dicen la misma cifra (R1125-15).",
    "144": "Vuelve a Candidato porque la verificaci\u00f3n cruzada (RN-PT-86) se repite sobre la versi\u00f3n nueva y encuentra cero residuos y cero diferencias con la declaraci\u00f3n.",
-   "147": "El cierre queda con qui\u00e9n, cu\u00e1ndo y evidencia porque el hallazgo es parte de la bit\u00e1cora de calidad; el sem\u00e1foro se recalcula seg\u00fan RN-PT-92.",
+   "147": "El cierre queda con qui\u00e9n, cu\u00e1ndo y evidencia porque el hallazgo es parte de la bit\u00e1cora de calidad; el sem\u00e1foro de la revisi\u00f3n de calidad se recalcula seg\u00fan RN-PT-92.",
    "148": "Hace falta una segunda revisi\u00f3n porque la primera describ\u00eda un documento con un hallazgo A abierto, y desde entonces cambiaron el rango, el ajuste y tres secciones. La nueva trae el control de cierre: qu\u00e9 pas\u00f3 con cada hallazgo de la ronda anterior. Sin revisi\u00f3n vigente la socia no puede aprobar.",
    "150": "La socia ve la cifra antes de aprobar porque el ajuste a la mediana cambia la renta del cliente: es una decisi\u00f3n de la firma, no un dato t\u00e9cnico escondido en un cap\u00edtulo. La pantalla dice qui\u00e9n lo confirm\u00f3, cu\u00e1ndo y con qu\u00e9 rango. Esta vista es una propuesta de la maqueta para validar con la firma.",
    "151": "C-EMI pasa porque se cumplen todas sus condiciones: sin hallazgos A abiertos (RN-PT-92), sin residuos (RN-PT-88), documento en Candidato (RN-PT-86), paquete de la declaraci\u00f3n vigente (RN-PT-81), informe maestro cubierto, notificaci\u00f3n completa, C-AM y C-EXT decididas y un socio distinto del documentador (RN-PT-93). La bit\u00e1cora deja dicho que aprob\u00f3 con el ajuste a la vista.",
-   "152": "La calculadora muestra la sanci\u00f3n con su fuente porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o; la reducci\u00f3n es la del art. 640 del ET y el m\u00ednimo se respeta despu\u00e9s de reducir. Es una estimaci\u00f3n de exposici\u00f3n, no una liquidaci\u00f3n.",
+   "152": "La calculadora muestra la sanci\u00f3n con su base, el retraso y los topes porque las tarifas y topes del art. 260-11 son par\u00e1metros del a\u00f1o. Es una estimaci\u00f3n de exposici\u00f3n, no una liquidaci\u00f3n: no incluye alivios temporales.",
    "154": "La versi\u00f3n publicada lleva huella y es inmutable porque RN-PT-89 lo exige; el aviso sale sin adjuntos porque RN-PT-96 proh\u00edbe archivos y cifras en correos.",
-   "156": "El enlace vence a los 15 minutos porque RN-PT-97 exige enlaces firmados de corta vida y registro de cada descarga con usuario, fecha e IP.",
+   "156": "Cada descarga sale con un enlace personal de 15 minutos porque RN-PT-97 exige enlaces firmados de corta vida y registro de cada descarga con usuario, fecha e IP.",
    "157": "El enlace vencido se rechaza y queda en la bit\u00e1cora porque RN-PT-97 audita toda descarga e intento: un enlace reenviado por correo no debe servir indefinidamente.",
    "158": "El cliente ve el resultado en el portal porque la cifra afecta su declaraci\u00f3n de renta y no deber\u00eda enterarse busc\u00e1ndola en un cap\u00edtulo del informe. Se muestra solo dentro del portal: RN-PT-96 proh\u00edbe cifras en los correos. Esta vista es una propuesta de la maqueta para validar con la firma.",
    "159": "\u00abEnterado\u00bb deja escrito qui\u00e9n lo vio y cu\u00e1ndo: si despu\u00e9s hay diferencias sobre el ajuste, la firma puede mostrar que el cliente lo conoci\u00f3 antes de presentar.",
-   "160": "Los recordatorios salen 7, 3 y 1 d\u00eda antes del vencimiento (RN-PT-24; los d\u00edas se configuran en los par\u00e1metros del a\u00f1o) y solo mientras el encargo no est\u00e9 presentado. Van al equipo y al cliente, sin cifras.",
-   "161": "RN-PT-23 pide verificar el RUT y la firma electr\u00f3nica a m\u00e1s tardar tres d\u00edas h\u00e1biles antes del vencimiento, porque son los dos motivos por los que un cliente no logra presentar el \u00faltimo d\u00eda. El sistema crea la tarea ese d\u00eda; si nadie la marca, al d\u00eda siguiente sube a la socia.",
-   "162": "La tarea es del cliente porque el RUT y la firma electr\u00f3nica son suyos: la firma no puede verificarlos por \u00e9l, solo ver si la marc\u00f3 y cu\u00e1ndo.",
+   "160": "Los recordatorios de vencimiento (RN-PT-24; los d\u00edas se configuran en los par\u00e1metros del a\u00f1o) salen mientras el encargo est\u00e1 en curso en la firma. Entregado el estudio, lo que falta es del cliente: el sistema ya no empuja al equipo.",
+   "161": "RN-PT-23 pide verificar el RUT y la firma electr\u00f3nica a m\u00e1s tardar tres d\u00edas h\u00e1biles antes del vencimiento, porque son los dos motivos por los que un cliente no logra presentar el \u00faltimo d\u00eda. El sistema crea la tarea ese d\u00eda, una sola vez, a nombre del gerente.",
+   "162": "La tarea es del gerente porque es quien habla con el cliente: el RUT y la firma electr\u00f3nica son del cliente, y la firma deja constancia de que lo confirm\u00f3 antes del vencimiento.",
    "163": "El sistema no presenta ante la DIAN: el cliente lo hace con su firma electr\u00f3nica y despu\u00e9s carga el acuse. Presentar dos d\u00edas antes del vencimiento deja margen por si la DIAN rechaza el archivo.",
-   "164": "El di\u00e1logo dice qu\u00e9 acuse se espera porque el acuse es la prueba de que el cliente present\u00f3 esa obligaci\u00f3n y no otra: formulario, NIT, a\u00f1o y la versi\u00f3n publicada.",
-   "165": "El acuse se rechaza porque el archivo no corresponde a la obligaci\u00f3n; aceptar cualquier n\u00famero dejar\u00eda como Presentada una obligaci\u00f3n sin prueba. El rechazo queda en la bit\u00e1cora.",
+   "164": "El di\u00e1logo pide copiar los datos del acuse porque el acuse es la prueba de que el cliente present\u00f3 esa obligaci\u00f3n y no otra: n\u00famero del formulario, NIT, a\u00f1o y fecha se comparan con la obligaci\u00f3n.",
+   "165": "El acuse se rechaza porque el NIT escrito no corresponde a la obligaci\u00f3n; aceptar cualquier dato dejar\u00eda como Presentada una obligaci\u00f3n sin prueba. El rechazo queda en la bit\u00e1cora.",
    "166": "La obligaci\u00f3n pasa a Presentada porque el acuse corresponde y queda ligado a la versi\u00f3n publicada. El pa\u00eds por pa\u00eds queda Notificado con ese acuse porque la notificaci\u00f3n va dentro de la declaraci\u00f3n.",
    "167": "Todas las obligaciones quedan Presentadas porque cada una tiene su acuse; ECOREX no presenta ante la DIAN, registra la prueba de que el cliente present\u00f3. El encargo sigue Entregado hasta que la socia lo cierre.",
    "169": "Las tarjetas terminan en la columna Presentado porque el estado del flujo BPMN mueve la columna del tablero; nadie las arrastr\u00f3 a mano.",
    "171": "La biblioteca cuenta hallazgos por tipo porque RN-PT-94 alerta un defecto del proceso cuando el mismo tipo aparece en tres encargos; con dos a\u00fan no se enciende.",
-   "172": "La cartera cuenta el encargo en Presentados porque ya tiene todos sus acuses y no le queda vencimiento pendiente; por estado figura en Entregado, a la espera del cierre. Los dem\u00e1s encargos no se movieron mientras el reloj avanz\u00f3 seis meses: el sem\u00e1foro se recalcula con la holgura, los hallazgos y los pendientes vencidos del cliente, y por eso casi todos pasan a rojo.",
+   "172": "La cartera cuenta el encargo en Terminados porque ya fue entregado y tiene todos sus acuses; por estado figura en Entregado, a la espera del cierre. Los dem\u00e1s encargos no se movieron mientras el reloj avanz\u00f3 seis meses: el sem\u00e1foro del encargo se recalcula con la holgura y los pendientes vencidos del cliente, y por eso todos los activos pasan a rojo.",
    "174": "El cierre lo firma la socia del encargo (decisi\u00f3n del usuario) y solo cabe con el acuse de todas las obligaciones y sin hallazgos por resolver. La ventana le dice cu\u00e1ndo se archiva solo y hasta cu\u00e1ndo se conserva: 30 d\u00edas y 10 a\u00f1os, los dos como par\u00e1metros.",
    "175": "Cerrado queda en solo consulta porque lo presentado ante la DIAN no se modifica. A los 30 d\u00edas el sistema lo archiva sin que nadie lo pida; una correcci\u00f3n o un requerimiento de la DIAN se tramitan aparte."
   },
@@ -3142,41 +3329,49 @@ window.PORQUE = {
   }
  },
  "D06": {
-  "q": "Evitar que un egreso salga en la declaraci\u00f3n como deducible sin que nadie lo haya dicho.",
-  "r": "Casilla 66 del formato 1125 (costo o deducci\u00f3n solicitado en renta: SI o NO; obligatoria en los tipos 30 a 58) y regla R1125-03; RN-PT-50 la hace bloqueante.",
-  "s": "La matriz tiene la columna I para la casilla 66. Lo que viene en el archivo del cliente trae su respuesta; lo que teclea la firma no tiene respuesta por defecto. Mientras falte, la validaci\u00f3n marca la celda, R1125-03 incumple y el paquete no se genera.",
   "p": {
    "1": "La matriz de INDUSTRIAS MUESTRA est\u00e1 sin errores: sus tres operaciones vienen del archivo del cliente con la casilla 66 respondida.",
+   "10": "El paquete queda en la lista con su n\u00famero, qui\u00e9n lo gener\u00f3 y el nombre del XML; la bit\u00e1cora guarda el mismo dato.",
    "2": "La fila nueva es un egreso (36, otros servicios) tecleado por la firma.",
    "3": "Se escribe el monto para que la fila sea una operaci\u00f3n completa.",
    "4": "La validaci\u00f3n marca la celda I5 porque el sistema no asume que el egreso fue deducible: con NO, el registro no lleva m\u00e9todo ni rango, as\u00ed que la respuesta cambia lo que se declara.",
-   "5": "El paquete no se genera porque R1125-03 incumple (RN-PT-50).",
+   "5": "La matriz no se confirma porque la casilla 66 sin responder es un error: sin confirmar, el bot\u00f3n del paquete sigue apagado y la regla R1125-03 figura por corregir.",
    "6": "Diego responde SI con el dato del cliente; queda en la bit\u00e1cora qui\u00e9n lo respondi\u00f3.",
-   "7": "Con la casilla respondida el paquete se genera."
-  }
+   "7": "Ya no hay errores, pero la fila nueva deja dos alertas: los egresos ya no cuadran con los estados financieros y el F1 declaraba una operaci\u00f3n menos. Con alertas abiertas la confirmaci\u00f3n pide una explicaci\u00f3n.",
+   "8": "La matriz queda confirmada con la explicaci\u00f3n en la bit\u00e1cora: quien lea despu\u00e9s sabe por qu\u00e9 se acept\u00f3 con las alertas abiertas.",
+   "9": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo."
+  },
+  "q": "Evitar que un egreso salga en la declaraci\u00f3n como deducible sin que nadie lo haya dicho.",
+  "r": "Casilla 66 del formato 1125 (costo o deducci\u00f3n solicitado en renta: SI o NO; obligatoria en los tipos 30 a 58) y regla R1125-03; RN-PT-50 la hace bloqueante.",
+  "s": "La matriz tiene la columna I para la casilla 66. Lo que viene en el archivo del cliente trae su respuesta; lo que teclea la firma no tiene respuesta por defecto. Mientras falte, la validaci\u00f3n marca la celda, R1125-03 incumple y el paquete no se genera."
  },
  "D07": {
   "q": "Declarar un pr\u00e9stamo con vinculados con sus tres datos: principal, saldo al cierre y tasa.",
   "r": "Casillas 67 (monto del principal) y 68 (saldo del principal a 31 de diciembre) del formato 1125 y regla R1125-05: en los tipos 13 y 42 son obligatorias y el monto de la operaci\u00f3n es el inter\u00e9s.",
-  "s": "La matriz tiene la columna H para el saldo. Si falta, el sistema no repite el principal: marca la celda, lleva a ella y bloquea el paquete hasta que se escriba el dato.",
+  "s": "La matriz tiene la columna H para el saldo. Si falta, el sistema no repite el principal: nombra la celda y bloquea el paquete hasta que se escriba el dato.",
   "p": {
    "1": "La validaci\u00f3n marca la celda H5: el pr\u00e9stamo trae principal y tasa pero no el saldo a 31 de diciembre.",
-   "2": "El bot\u00f3n Ir lleva a la celda exacta para no buscarla en la tabla.",
+   "2": "La validaci\u00f3n nombra la celda exacta, H5, para no buscarla en la tabla.",
    "3": "Diego escribe el saldo que inform\u00f3 el cliente: es menor que el principal porque hubo abonos en el a\u00f1o.",
    "4": "Sin errores en el pr\u00e9stamo: la casilla 67 lleva el principal y la 68 el saldo, cada una con su dato."
   }
  },
  "D08": {
-  "q": "No declarar por omisi\u00f3n que la empresa no tiene acuerdos de costos compartidos ni reestructuraciones.",
-  "r": "Casillas 87 (reestructuraci\u00f3n empresarial) y 88 (acuerdo de costos compartidos) del formato 1125: SI o NO, obligatorias en cada registro. Que falte una bloquee el paquete es RN-PT-50 aplicada por la maqueta.",
-  "s": "La casilla 87 se toma de la respuesta del cliente en su formulario F1 cuando ya la dio; la 88 la responde la firma en la pesta\u00f1a Matriz. El sistema no escribe NO por defecto: si falta una, el paquete no se genera.",
   "p": {
    "1": "Los datos del encargo que van en cada registro est\u00e1n junto a la matriz, porque se declaran una vez y se repiten en todos los registros.",
+   "10": "El paquete queda en la lista con su n\u00famero, qui\u00e9n lo gener\u00f3 y el nombre del XML; la bit\u00e1cora guarda el mismo dato.",
    "2": "La casilla 88 est\u00e1 sin responder y el sistema lo dice.",
-   "3": "El paquete no se genera: un NO que nadie respondi\u00f3 ser\u00eda una afirmaci\u00f3n ante la DIAN sin respaldo.",
-   "4": "Diego responde NO con lo que confirm\u00f3 el cliente; queda en la bit\u00e1cora.",
-   "5": "Con las dos casillas respondidas el paquete se genera y los tres registros llevan la misma respuesta."
-  }
+   "3": "La matriz se confirma porque la casilla 88 no es una alerta de la matriz: es un dato del encargo que revisa la lista de reglas del formato.",
+   "4": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo.",
+   "5": "El paquete no se genera porque una regla del formato incumple: la ventana dice cu\u00e1l y qu\u00e9 falta, y no cambia nada.",
+   "6": "Se cierra la ventana para responder la casilla en la misma pesta\u00f1a.",
+   "7": "Diego responde NO con lo que confirm\u00f3 el cliente; queda en la bit\u00e1cora.",
+   "8": "Hay que confirmar de nuevo porque la casilla 88 va en cada registro: al cambiarla, la matriz qued\u00f3 otra vez sin confirmar.",
+   "9": "La ventana pide el concepto (inicial o reemplazo) y el n\u00famero de env\u00edo porque ese n\u00famero es un consecutivo del cliente ante la DIAN y va en el nombre del archivo."
+  },
+  "q": "No declarar por omisi\u00f3n que la empresa no tiene acuerdos de costos compartidos ni reestructuraciones.",
+  "r": "Casillas 87 (reestructuraci\u00f3n empresarial) y 88 (acuerdo de costos compartidos) del formato 1125: SI o NO, obligatorias en cada registro. Que falte una bloquee el paquete es RN-PT-50 aplicada por la maqueta.",
+  "s": "La casilla 87 se toma de la respuesta del cliente en su formulario F1 cuando ya la dio; la 88 la responde la firma en la pesta\u00f1a Matriz. El sistema no escribe NO por defecto: si falta una, el paquete no se genera."
  },
  "E07": {
   "q": "Usar en la declaraci\u00f3n la cifra de ajuste que calcul\u00f3 el asesor, dejando rastro de por qu\u00e9 no es la del sistema.",
@@ -3192,17 +3387,17 @@ window.PORQUE = {
   }
  },
  "E08": {
-  "q": "Que un ajuste confirmado no siga valiendo cuando cambian los datos con los que se calcul\u00f3.",
-  "r": "RN-PT-81 (un cambio en un dato de origen desactualiza lo que depende de \u00e9l), RN-PT-68 y R1125-10.",
-  "s": "La confirmaci\u00f3n guarda con qu\u00e9 rango, indicador y cifras se dio. Si alguno cambia, la confirmaci\u00f3n deja de valer: el ajuste vuelve a quedar por confirmar con la nueva propuesta y el paquete se bloquea.",
   "p": {
    "1": "El ajuste aparece confirmado con la propuesta del sistema.",
    "2": "Rechazar un comparable pide motivo (RN-PT-65).",
    "3": "Con un comparable menos el rango y la mediana cambian.",
    "4": "El ajuste queda otra vez por confirmar: la cifra anterior era para otra mediana.",
    "5": "R1125-10 incumple porque el resultado sigue fuera del rango y no hay ajuste confirmado para el rango vigente.",
-   "6": "El paquete no se genera hasta que alguien confirme el ajuste nuevo."
-  }
+   "6": "Con R1125-10 en incumple el paquete no se genera: la lista de reglas lo dice y el bot\u00f3n pide adem\u00e1s confirmar la matriz."
+  },
+  "q": "Que un ajuste confirmado no siga valiendo cuando cambian los datos con los que se calcul\u00f3.",
+  "r": "RN-PT-81 (un cambio en un dato de origen desactualiza lo que depende de \u00e9l), RN-PT-68 y R1125-10.",
+  "s": "La confirmaci\u00f3n guarda con qu\u00e9 rango, indicador y cifras se dio. Si alguno cambia, la confirmaci\u00f3n deja de valer: el ajuste vuelve a quedar por confirmar con la nueva propuesta y el paquete se bloquea."
  },
  "E09": {
   "q": "Impedir que el indicador de la parte analizada sea un n\u00famero escrito a mano que no corresponde a sus cifras.",
@@ -3225,26 +3420,28 @@ window.PORQUE = {
    "2": "El monto de la operaci\u00f3n analizada cambia despu\u00e9s de aprobado el informe: el m\u00e9todo y el indicador siguen iguales.",
    "3": "La verificaci\u00f3n cruzada se corre desde el documento.",
    "4": "El cotejo encuentra que el monto del tipo analizado en la declaraci\u00f3n no es el que el informe analiz\u00f3; antes solo comparaba m\u00e9todo e indicador y esto pasaba sin verse.",
-   "5": "El resumen muestra el hallazgo A y el sem\u00e1foro en rojo (RN-PT-92)."
+   "5": "El resumen muestra el hallazgo A autom\u00e1tico. El sem\u00e1foro no cambia: no cuenta hallazgos."
   }
  },
  "TP01": {
   "p": {
-   "1": "La grilla muestra para cada flujo cu\u00e1ntos d\u00edas antes del vencimiento se dispara y en qu\u00e9 fecha cae: el programador no dispara nada antes de ese d\u00eda.",
+   "1": "El Programador de flujos muestra para cada flujo cu\u00e1ntos d\u00edas antes del vencimiento se dispara y en qu\u00e9 fecha cae: nada sale antes de ese d\u00eda.",
    "3": "Se adelantan 20 d\u00edas de una vez para ver qu\u00e9 hace el proceso diario cuando el salto cubre dos fechas de disparo distintas.",
    "4": "El proceso diario corre cada d\u00eda del salto, no una sola vez al final: cada flujo se dispara el d\u00eda que le tocaba y la tarea nace con esa fecha.",
-   "6": "La bit\u00e1cora deja cada disparo con su propia fecha (18 de julio y 2 de agosto), no con la del d\u00eda al que salt\u00f3 el reloj. Y dice que los formularios ya estaban pedidos: el cliente no recibe dos veces el mismo pedido."
+   "6": "La bit\u00e1cora deja cada disparo con su propia fecha (18 de julio y 2 de agosto), no con la del d\u00eda al que salt\u00f3 el reloj, y dice la tarea que cre\u00f3. El disparo no le env\u00eda nada al cliente."
   },
-  "q": "Que la bit\u00e1cora y el tablero cuenten lo que pas\u00f3 el d\u00eda en que pas\u00f3, aunque el reloj de la maqueta salte varias semanas, y que el cliente no reciba pedidos repetidos.",
+  "q": "Que la bit\u00e1cora y el tablero cuenten lo que pas\u00f3 el d\u00eda en que pas\u00f3, aunque el reloj de la maqueta salte varias semanas.",
   "r": "Nota 10: el programador dispara cada flujo N d\u00edas antes del vencimiento de su obligaci\u00f3n (RN-PT-20 fija el vencimiento). Trazabilidad de la bit\u00e1cora: cada hecho con su fecha.",
-  "s": "El sistema recorre los d\u00edas del salto, dispara cada flujo en su fecha y fecha la tarea y la bit\u00e1cora con ese d\u00eda. Lleva la cuenta de qu\u00e9 formularios se pidieron y con cu\u00e1l flujo, y no los vuelve a pedir."
+  "s": "El sistema recorre los d\u00edas del salto, dispara cada flujo en su fecha y fecha la tarea y la bit\u00e1cora con ese d\u00eda. El disparo solo crea la tarea en el tablero."
  },
  "TP02": {
   "p": {
    "1": "Los cap\u00edtulos est\u00e1n aprobados, pero el documento no est\u00e1 verificado: el cambio del rango tumb\u00f3 la verificaci\u00f3n anterior (RN-PT-81).",
    "2": "El sistema se detiene antes de cotejar porque el paquete de la declaraci\u00f3n est\u00e1 Desactualizado: comparar el informe con cifras viejas dar\u00eda un \"sin diferencias\" que no es cierto.",
-   "4": "El paquete se genera de nuevo desde la Matriz porque de ah\u00ed salen el rango y el ajuste que van en las casillas 78 a 86.",
-   "6": "Con el paquete vigente el cotejo s\u00ed corre (RN-PT-87): sin diferencias, sin marcas y sin residuos, el documento pasa a Candidato."
+   "4": "El rango va en las casillas 79 a 84 del registro: al cambiar, el paquete dej\u00f3 de valer y la matriz qued\u00f3 sin confirmar.",
+   "5": "Se propone el n.\u00ba 2 porque el n.\u00ba 1 ya se us\u00f3: un n\u00famero de env\u00edo no se repite en el cliente.",
+   "6": "El paquete queda en la lista con su n\u00famero, qui\u00e9n lo gener\u00f3 y el nombre del XML; la bit\u00e1cora guarda el mismo dato.",
+   "8": "Con el paquete vigente el cotejo s\u00ed corre (RN-PT-87): sin diferencias, sin marcas y sin residuos, el documento pasa a Candidato."
   },
   "q": "Que el informe local nunca quede Candidato habiendo sido cotejado contra un paquete de la declaraci\u00f3n que ya no corresponde al an\u00e1lisis.",
   "r": "RN-PT-81 (lo que depende de un dato que cambi\u00f3 queda Desactualizado), RN-PT-86 (verificaci\u00f3n cruzada antes de Candidato) y RN-PT-87 (cotejo del informe contra la declaraci\u00f3n, campo por campo).",
@@ -3273,9 +3470,9 @@ window.PORQUE = {
  },
  "BB01": {
   "p": {
-   "3": "La versi\u00f3n queda en aprobaci\u00f3n porque metodolog\u00eda prepara y el socio aprueba (RF-MET-08). Mientras tanto la biblioteca vigente sigue siendo la v3 y los encargos que se activen hoy se anclan a ella.",
-   "4": "Laura no puede aprobar lo que ella misma prepar\u00f3: si la misma persona prepara y aprueba, la aprobaci\u00f3n no controla nada.",
-   "7": "Al aprobar la socia, la v4 se publica y el historial guarda las dos firmas: qui\u00e9n la prepar\u00f3 y qui\u00e9n la aprob\u00f3."
+   "3": "La versi\u00f3n queda por aprobar porque metodolog\u00eda prepara y el socio aprueba (RF-MET-08). Mientras tanto la biblioteca vigente sigue siendo la 3 y los encargos que se activen hoy se fijan a ella.",
+   "4": "Laura no ve los botones Aprobar y Devolver porque no decide lo que ella misma prepar\u00f3: si la misma persona prepara y aprueba, la aprobaci\u00f3n no controla nada. Tampoco puede preparar otra versi\u00f3n mientras esta espera.",
+   "7": "Al aprobar la socia, la versi\u00f3n 4 pasa a regir y la lista de versiones guarda los dos nombres: qui\u00e9n la prepar\u00f3 y qui\u00e9n la decidi\u00f3."
   },
   "q": "Que una versi\u00f3n nueva de la biblioteca no empiece a regir con la sola mano de metodolog\u00eda.",
   "r": "Nota 10, P-02 y RF-MET-08: la biblioteca aprobada es de versi\u00f3n N; metodolog\u00eda prepara y publica, y el socio aprueba los cambios. RN-PT-04: los encargos se anclan a la versi\u00f3n vigente.",
@@ -3283,12 +3480,14 @@ window.PORQUE = {
  },
  "BB02": {
   "p": {
-   "6": "Sin motivo no se devuelve porque metodolog\u00eda necesita saber qu\u00e9 corregir; una devoluci\u00f3n muda obliga a adivinar.",
-   "8": "La v4 no se publica: el 2.9 sale del \u00e1rbol, sigue rigiendo la v3 y el historial guarda qui\u00e9n la devolvi\u00f3 y por qu\u00e9. Metodolog\u00eda puede preparar otra con la correcci\u00f3n."
+   "6": "Devolver abre una ventana con el cambio que se devuelve y un campo para el motivo: la decisi\u00f3n queda escrita junto a la versi\u00f3n.",
+   "7": "Sin motivo no se devuelve porque metodolog\u00eda necesita saber qu\u00e9 corregir; una devoluci\u00f3n muda obliga a adivinar.",
+   "8": "La v4 no se publica: el 2.9 sale del \u00e1rbol, sigue rigiendo la v3 y el historial guarda qui\u00e9n la devolvi\u00f3 y por qu\u00e9. Metodolog\u00eda puede preparar otra con la correcci\u00f3n.",
+   "9": "La versi\u00f3n 4 no pasa a regir: el 2.9 sale de la lista, sigue rigiendo la 3 y la lista de versiones guarda qui\u00e9n la devolvi\u00f3 y por qu\u00e9. El n\u00famero 4 no se vuelve a usar: la siguiente que prepare metodolog\u00eda ser\u00e1 la 5."
   },
   "q": "Que la socia pueda decir que no a una versi\u00f3n de la biblioteca y que eso quede escrito.",
   "r": "RF-MET-08 (nota 10, P-02): el socio aprueba los cambios de la biblioteca; aprobar supone poder devolver. RN-PT-04: lo que no se publica no llega a ning\u00fan encargo.",
-  "s": "El sistema exige el motivo de la devoluci\u00f3n, retira el cambio preparado, mantiene la versi\u00f3n vigente y deja la versi\u00f3n devuelta en el historial con el nombre de la socia y su nota."
+  "s": "El sistema exige el motivo de la devoluci\u00f3n, retira el cambio preparado, mantiene la versi\u00f3n vigente y deja la versi\u00f3n devuelta en la lista de versiones con el nombre de la socia y su nota."
  },
  "IM06": {
   "p": {
@@ -3332,7 +3531,7 @@ window.PORQUE = {
    "3": "No se registra porque el requerimiento es un hecho que ya ocurri\u00f3: la DIAN lo pidi\u00f3 en una fecha. Con una fecha futura el sistema calcular\u00eda un vencimiento que no existe y lo pondr\u00eda en el calendario."
   },
   "q": "Que el plazo de la traducci\u00f3n oficial se calcule desde una fecha real.",
-  "r": "Nota 04: la traducci\u00f3n oficial se entrega dentro de los 20 d\u00edas h\u00e1biles siguientes a la solicitud de la DIAN. Que no se admita una fecha futura es una regla de la maqueta, por confirmar con la firma.",
+  "r": "Nota 04: la traducci\u00f3n oficial se entrega dentro de los d\u00edas h\u00e1biles que fijan los par\u00e1metros del a\u00f1o (20 de entrada), contados desde la solicitud de la DIAN. El requerimiento se registra cuando la DIAN ya lo pidi\u00f3: no se admite una fecha futura.",
   "s": "El sistema compara la fecha escrita con la de hoy; si es posterior no registra el requerimiento, lo explica y deja el intento en la bit\u00e1cora."
  },
  "MC05": {
@@ -3359,8 +3558,9 @@ window.PORQUE = {
    "5": "Parcial sigue contando como sin resolver porque una correcci\u00f3n a medias no quita el riesgo: el estado sirve para dejar escrito qu\u00e9 se corrigi\u00f3 y qu\u00e9 falta.",
    "6": "Calidad no puede aceptar porque aceptar es asumir el riesgo, y eso le corresponde a quien firma el informe. Quien encontr\u00f3 el error no decide que no importa.",
    "9": "La emisi\u00f3n sigue bloqueada porque RN-PT-92 mira los hallazgos A sin resolver, y Parcial lo es.",
-   "12": "Dos letras no bastan porque la motivaci\u00f3n va al informe de revisi\u00f3n y debe entenderse sola, por alguien que lo lea a\u00f1os despu\u00e9s.",
-   "14": "El hallazgo deja de bloquear porque Aceptado con motivaci\u00f3n es un estado resuelto: la socia asumi\u00f3 el riesgo con su nombre y su fecha. El hallazgo no desaparece: queda en la matriz con el motivo."
+   "10": "Los hallazgos y las rondas de revisi\u00f3n viven en la pesta\u00f1a Calidad de la ficha, igual que en el sistema real.",
+   "13": "Dos letras no bastan porque la motivaci\u00f3n va al informe de revisi\u00f3n y debe entenderse sola, por alguien que lo lea a\u00f1os despu\u00e9s.",
+   "15": "El hallazgo deja de bloquear porque Aceptado con motivaci\u00f3n es un estado resuelto: la socia asumi\u00f3 el riesgo con su nombre y su fecha. El hallazgo no desaparece: queda en la matriz con el motivo."
   },
   "q": "Decidir qu\u00e9 pasa con un hallazgo A que no se pudo corregir del todo: dejarlo en Parcial o que la socia lo acepte con su motivaci\u00f3n.",
   "r": "Estados del hallazgo del requerimiento: Abierto, Parcial, Cerrado y Aceptado con motivaci\u00f3n. RN-PT-92: un hallazgo A sin resolver bloquea la emisi\u00f3n. Criterio de la maqueta, por confirmar con la firma: acepta solo la socia del encargo, con una motivaci\u00f3n de al menos 20 caracteres.",
@@ -3368,10 +3568,12 @@ window.PORQUE = {
  },
  "CA-03": {
   "p": {
-   "2": "La revisi\u00f3n 1 sale en amarillo porque hay un hallazgo B abierto: el informe no espera a que todo est\u00e9 limpio, deja constancia de lo que Calidad encontr\u00f3 en esta versi\u00f3n.",
-   "3": "No se emite otra porque nada cambi\u00f3 desde la revisi\u00f3n 1: dos informes iguales no le dicen nada nuevo a la socia.",
-   "7": "La revisi\u00f3n 1 queda sin efecto porque describe un hallazgo abierto que ya no lo est\u00e1: lo que diga el informe tiene que coincidir con el estado real.",
-   "8": "La revisi\u00f3n 2 trae el control de cierre porque la socia necesita ver, hallazgo por hallazgo, qu\u00e9 pas\u00f3 con lo que estaba sin resolver en la ronda anterior."
+   "2": "La ronda pide la conclusi\u00f3n porque el informe de revisi\u00f3n tiene que decir, en palabras de Calidad, qu\u00e9 encontr\u00f3: el sem\u00e1foro solo no lo explica.",
+   "3": "La revisi\u00f3n 1 sale en amarillo porque hay un hallazgo B abierto: el informe no espera a que todo est\u00e9 limpio, deja constancia de lo que Calidad encontr\u00f3 en esta versi\u00f3n.",
+   "4": "No se emite otra porque nada cambi\u00f3 desde la revisi\u00f3n 1: dos informes iguales no le dicen nada nuevo a la socia.",
+   "8": "La revisi\u00f3n 1 queda sin efecto porque describe un hallazgo abierto que ya no lo est\u00e1: lo que diga el informe tiene que coincidir con el estado real.",
+   "9": "La ronda pide la conclusi\u00f3n porque el informe de revisi\u00f3n tiene que decir, en palabras de Calidad, qu\u00e9 encontr\u00f3: el sem\u00e1foro solo no lo explica.",
+   "10": "La revisi\u00f3n 2 trae el control de cierre porque la socia necesita ver, hallazgo por hallazgo, qu\u00e9 pas\u00f3 con lo que estaba sin resolver en la ronda anterior."
   },
   "q": "Dejar cada ronda de revisi\u00f3n de calidad cerrada con sus dos entregables y saber qu\u00e9 pas\u00f3 con los hallazgos de la ronda anterior.",
   "r": "Entregables de calidad del requerimiento: Informe_Revision_AL_{Cliente}_{AG}.docx y Matriz_Hallazgos_AL_{Cliente}_{AG}.xlsx, con control de cierre entre versiones. Criterio de la maqueta, por confirmar con la firma: una revisi\u00f3n vale mientras no cambien el documento ni el estado de un hallazgo.",
@@ -3380,8 +3582,9 @@ window.PORQUE = {
  "CA-04": {
   "p": {
    "2": "La socia no puede aprobar porque no hay informe de revisi\u00f3n: que no haya hallazgos registrados no prueba que alguien revis\u00f3.",
-   "5": "Sale en verde porque no hay hallazgos sin resolver; el informe deja escrito que Calidad revis\u00f3 esta versi\u00f3n del documento, y qui\u00e9n lo hizo.",
-   "8": "Ahora la emisi\u00f3n pasa porque se cumple la condici\u00f3n que faltaba: una revisi\u00f3n de calidad vigente, hecha por alguien distinto de quien document\u00f3 y de quien aprueba."
+   "5": "La ronda pide la conclusi\u00f3n porque el informe de revisi\u00f3n tiene que decir, en palabras de Calidad, qu\u00e9 encontr\u00f3: el sem\u00e1foro solo no lo explica.",
+   "6": "Sale en verde porque no hay hallazgos sin resolver; el informe deja escrito que Calidad revis\u00f3 esta versi\u00f3n del documento, y qui\u00e9n lo hizo.",
+   "9": "Ahora la emisi\u00f3n pasa porque se cumple la condici\u00f3n que faltaba: una revisi\u00f3n de calidad vigente, hecha por alguien distinto de quien document\u00f3 y de quien aprueba."
   },
   "q": "Que la emisi\u00f3n no se apruebe sin que Calidad haya cerrado su revisi\u00f3n, aunque no haya hallazgos.",
   "r": "Compuerta C-EMI de la nota 10 y RN-PT-93 (aprueba un socio distinto de quien document\u00f3). Criterio de la maqueta, por confirmar con la firma: C-EMI exige una revisi\u00f3n de calidad vigente.",
@@ -3392,7 +3595,8 @@ window.PORQUE = {
    "2": "El hallazgo lo abre el sistema porque la diferencia entre la declaraci\u00f3n y el informe es un hecho que el cotejo comprueba (RN-PT-87). Nace sin capa porque el sistema no sabe en qu\u00e9 parte de la revisi\u00f3n se habr\u00eda encontrado.",
    "5": "El informe no se emite porque la matriz de hallazgos lista cada uno por su c\u00f3digo, y este todav\u00eda no lo tiene.",
    "6": "Al elegir la capa el hallazgo recibe el c\u00f3digo C2-1: desde aqu\u00ed se cita igual que uno registrado a mano.",
-   "7": "La revisi\u00f3n sale en rojo porque el hallazgo A sigue abierto: clasificarlo no lo corrige."
+   "7": "La ronda pide la conclusi\u00f3n porque el informe de revisi\u00f3n tiene que decir, en palabras de Calidad, qu\u00e9 encontr\u00f3: el sem\u00e1foro solo no lo explica.",
+   "8": "La revisi\u00f3n sale en rojo porque el hallazgo A sigue abierto: clasificarlo no lo corrige."
   },
   "q": "Que un hallazgo que abre el sistema quede clasificado por Calidad antes de entrar al informe de revisi\u00f3n.",
   "r": "RN-PT-87 (cotejo entre el informe local y la declaraci\u00f3n), RN-PT-92 y el c\u00f3digo C{capa}-{n} del requerimiento. Criterio de la maqueta, por confirmar con la firma: el hallazgo autom\u00e1tico nace sin capa, porque la capa es un juicio de Calidad.",
@@ -3401,9 +3605,11 @@ window.PORQUE = {
  "ES-01": {
   "p": {
    "1": "Est\u00e1 en Emisi\u00f3n aprobada porque la socia ya aprob\u00f3 y falta publicar: el estado se deduce de lo que pas\u00f3 en el encargo, nadie lo escoge de una lista.",
-   "3": "La versi\u00f3n 1 se publica con su huella y no se puede cambiar (RN-PT-89).",
-   "4": "El encargo pasa a Entregado porque el trabajo de la firma termin\u00f3. No dice Presentado: presentar es del cliente, y por eso cada obligaci\u00f3n queda Entregada al cliente.",
-   "6": "El cliente ve que falta presentarla porque la presentaci\u00f3n ante la DIAN la hace \u00e9l con su firma electr\u00f3nica; despu\u00e9s carga el acuse."
+   "2": "La publicaci\u00f3n est\u00e1 en la pesta\u00f1a Emisi\u00f3n y entregables, junto a la compuerta C-EMI que la habilita.",
+   "3": "Antes de publicar, la ventana dice a qui\u00e9n le llega el aviso y la lista exacta de archivos: la versi\u00f3n queda inmutable, as\u00ed que se confirma a la vista.",
+   "4": "La versi\u00f3n 1 se publica con su huella y no se puede cambiar (RN-PT-89).",
+   "5": "El encargo pasa a Entregado porque el trabajo de la firma termin\u00f3. No dice Presentado: presentar es del cliente, y por eso cada obligaci\u00f3n queda Entregada al cliente.",
+   "7": "El cliente ve que falta presentarla porque la presentaci\u00f3n ante la DIAN la hace \u00e9l con su firma electr\u00f3nica; despu\u00e9s carga el acuse."
   },
   "q": "Saber en qu\u00e9 estado quedan el encargo y cada obligaci\u00f3n cuando la firma entrega.",
   "r": "Estados del encargo del requerimiento (Borrador, Activo, En recolecci\u00f3n, En validaci\u00f3n, Arranque aprobado, En elaboraci\u00f3n, En revisi\u00f3n de calidad, Emisi\u00f3n aprobada, Entregado, Cerrado y Archivado) y estados de la obligaci\u00f3n (Pendiente, Documentada, Entregada al cliente, Presentada, Corregida). RN-PT-89: lo publicado es inmutable.",
@@ -3413,7 +3619,7 @@ window.PORQUE = {
   "p": {
    "2": "La ventana resume obligaciones, calidad y retenci\u00f3n porque cerrar es una decisi\u00f3n con consecuencias: desde ah\u00ed el encargo no se modifica.",
    "3": "Queda en solo consulta porque lo presentado ante la DIAN no se toca: un cambio posterior va por correcci\u00f3n o por requerimiento, con su propio rastro.",
-   "5": "Agregar una operaci\u00f3n se rechaza porque cambiar\u00eda la matriz de un encargo cuya declaraci\u00f3n ya se present\u00f3.",
+   "5": "En un encargo cerrado la matriz queda en solo consulta: no hay bot\u00f3n para agregar operaciones y los campos no admiten cambios.",
    "6": "El reloj salta 30 d\u00edas porque ese es el plazo de archivo que fija el par\u00e1metro.",
    "7": "Lo archiv\u00f3 el proceso diario, no una persona. Se conserva 10 a\u00f1os contados desde el cierre; el plazo es un par\u00e1metro que fija la firma."
   },
@@ -3423,8 +3629,8 @@ window.PORQUE = {
  },
  "ES-03": {
   "p": {
-   "2": "El gerente no cierra porque el cierre es de la socia del encargo: es quien responde por el informe que se entreg\u00f3.",
-   "5": "Sin los acuses no se cierra porque el acuse es la \u00fanica prueba de que el cliente present\u00f3: cerrar antes dejar\u00eda el encargo terminado con una obligaci\u00f3n en el aire.",
+   "2": "El gerente no cierra porque el cierre es de la socia del encargo: es quien responde por el informe que se entreg\u00f3. Por eso ni siquiera ve el bot\u00f3n, y la petici\u00f3n forzada se niega.",
+   "5": "Sin los acuses no se cierra porque el acuse es la \u00fanica prueba de que el cliente present\u00f3: cerrar antes dejar\u00eda el encargo terminado con una obligaci\u00f3n en el aire. El bot\u00f3n queda apagado y el bloque dice qu\u00e9 falta.",
    "7": "Un hallazgo C tampoco deja cerrar porque est\u00e1 sin resolver: Calidad lo cierra con evidencia o la socia lo acepta con su motivaci\u00f3n, pero alguien tiene que decidirlo antes de archivar."
   },
   "q": "Que un encargo no se cierre antes de tiempo ni por quien no debe.",
@@ -3453,12 +3659,11 @@ window.PORQUE = {
  "RL-02": {
   "p": {
    "2": "Ve los entregables porque descargar lo publicado es justo para lo que existe su rol: un revisor fiscal o un auditor interno, por ejemplo.",
-   "3": "El enlace vence a los 15 minutos (RN-PT-97) para que no sirva si alguien lo reenv\u00eda.",
-   "4": "La descarga queda con su nombre porque la firma debe poder decir qui\u00e9n recibi\u00f3 el informe, tambi\u00e9n si fue un lector."
+   "3": "Cada descarga pide su enlace de 15 minutos (RN-PT-97), que no sirve si alguien lo reenv\u00eda, y queda con su nombre porque la firma debe poder decir qui\u00e9n recibi\u00f3 el informe, tambi\u00e9n si fue un lector."
   },
   "q": "Que el lector descargue lo que la firma public\u00f3 y quede constancia.",
   "r": "Rol C-LEC del requerimiento: consulta lo que su empresa entreg\u00f3 y descarga lo publicado; no diligencia, no env\u00eda, no invita ni carga acuses. RN-PT-97: toda descarga o intento queda auditado. RN-PT-89: lo publicado es inmutable.",
-  "s": "El sistema le genera un enlace de 15 minutos, entrega el archivo y escribe en la bit\u00e1cora qui\u00e9n descarg\u00f3, qu\u00e9 archivo y desde d\u00f3nde."
+  "s": "El sistema pide un enlace personal de 15 minutos, entrega el archivo y escribe en la bit\u00e1cora qui\u00e9n descarg\u00f3, qu\u00e9 archivo y desde d\u00f3nde."
  },
  "RL-03": {
   "p": {
@@ -3475,12 +3680,13 @@ window.PORQUE = {
  "RL-04": {
   "p": {
    "1": "Ve la fecha de vencimiento porque RN-PT-98 no admite un invitado externo sin ella.",
-   "2": "El F1 est\u00e1 con candado porque a ella solo le asignaron el F6: lo dem\u00e1s lo llena la empresa.",
+   "2": "Solo aparece el F6 porque a ella solo le asignaron esa secci\u00f3n: los dem\u00e1s formularios de la empresa ni siquiera se le listan.",
+   "4": "Escribe lo que le faltaba porque el formulario solo se env\u00eda completo; lo dem\u00e1s ya estaba guardado en su borrador.",
    "6": "Declara la veracidad porque lo que entrega va al informe igual que lo del cliente; queda con su nombre y su fecha."
   },
   "q": "Que alguien de fuera de la empresa (aqu\u00ed, de la casa matriz) entregue la parte que solo ella conoce.",
-  "r": "Rol C-INV del requerimiento: invitado externo, por encargo y por secci\u00f3n, con vencimiento obligatorio (RN-PT-98). RN-PT-97: todo acceso o intento queda auditado.",
-  "s": "El portal le muestra un solo encargo y la secci\u00f3n que le asignaron, deja con candado los dem\u00e1s formularios y le recibe el F6 con la misma declaraci\u00f3n de veracidad que a cualquier usuario del cliente."
+  "r": "Rol C-INV del requerimiento: invitado externo, por encargo y por secci\u00f3n, con vencimiento obligatorio (RN-PT-98). RN-PT-97: todo acceso o intento queda auditado. Criterio confirmado por el usuario: el invitado externo no ve los entregables que publica la firma.",
+  "s": "El portal le muestra un solo encargo y, de \u00e9l, solo el formulario que le asignaron; no le ofrece el men\u00fa ni el paso de Entregables y le recibe el F6 con la misma declaraci\u00f3n de veracidad que a cualquier usuario del cliente."
  },
  "RL-05": {
   "p": {
@@ -3505,61 +3711,32 @@ window.PORQUE = {
  },
  "RL-07": {
   "p": {
-   "2": "Ve rol, alcance y estado de cada acceso porque eso es lo que administra.",
-   "3": "De los encargos ve solo lo necesario para saber a qu\u00e9 se refiere un usuario cuando pide ayuda: ni cifras ni vinculados ni documentos.",
-   "6": "El 403 le aplica aunque sea administrador porque administrar accesos no da derecho a leer: son permisos distintos."
+   "1": "Ve Par\u00e1metros en consulta porque las cifras del a\u00f1o no son informaci\u00f3n de ning\u00fan cliente; no tiene botones de aprobar ni de reabrir porque no tiene rol en el m\u00f3dulo.",
+   "2": "Tiene el bot\u00f3n Roles del equipo porque administra la empresa: decide qui\u00e9n cumple cada rol, sin tener \u00e9l uno.",
+   "6": "El 403 le aplica aunque administre la empresa porque asignar roles no da derecho a leer: son permisos distintos."
   },
-  "q": "Que quien administra los accesos haga su trabajo sin ver los datos de ning\u00fan cliente.",
-  "r": "Rol T-ADM del requerimiento: administra usuarios, roles y accesos de la plataforma y no lee el contenido de los encargos. RN-PT-97: todo intento queda auditado.",
-  "s": "El sistema le da una sola pantalla con personas, rol, alcance y estado de cada acceso; de los encargos le muestra c\u00f3digo, cliente, estado y responsables, y le niega cualquier archivo con un 403 que queda en la bit\u00e1cora."
- },
- "RL-08": {
-  "p": {
-   "2": "Sin motivo no se bloquea porque dejar a alguien sin acceso en plena temporada tiene que poder explicarse despu\u00e9s.",
-   "5": "Paula no entra aunque su contrase\u00f1a sea v\u00e1lida: el bloqueo se revisa en cada ingreso.",
-   "7": "La reactivaci\u00f3n devuelve el acceso tal como estaba: mismo encargo y mismas secciones."
-  },
-  "q": "Cortar de inmediato un acceso comprometido y devolverlo cuando el problema se resuelve.",
-  "r": "Rol T-ADM del requerimiento: administra usuarios, roles y accesos de la plataforma y no lee el contenido de los encargos. RN-PT-97: todo intento queda auditado. Criterio de la maqueta, por confirmar con la firma: el bloqueo exige motivo y se anota en los encargos de la empresa.",
-  "s": "El sistema no bloquea sin motivo, cierra el portal del usuario bloqueado con un mensaje que le dice a qui\u00e9n acudir, y deja el bloqueo y la reactivaci\u00f3n en la bit\u00e1cora de cada encargo de la empresa."
+  "q": "Que quien administra la empresa pueda asignar los roles del equipo sin ver los datos de ning\u00fan cliente.",
+  "r": "Quien no tiene uno de los cinco roles de Precios de Transferencia (metodolog\u00eda, gerente, socio, documentador, calidad) no lee el contenido de ning\u00fan encargo. RN-PT-97: todo intento queda auditado. Los roles del equipo los asigna un administrador de la empresa, en Par\u00e1metros.",
+  "s": "El sistema le deja una sola pantalla del m\u00f3dulo, Par\u00e1metros del a\u00f1o gravable en consulta, con el bot\u00f3n Roles del equipo; le niega cualquier archivo con un 403 que queda en la bit\u00e1cora del encargo."
  },
  "RL-09": {
   "p": {
-   "2": "La apertura forzada se rechaza y queda en la bit\u00e1cora del encargo porque un intento de leer contenido por parte de quien administra accesos es justo lo que una auditor\u00eda quiere ver.",
-   "4": "La Cartera lo devuelve a su pantalla porque ninguna vista con datos de encargos est\u00e1 en su rol."
+   "2": "La apertura forzada se rechaza y queda en la bit\u00e1cora del encargo porque un intento de leer contenido por parte de quien no tiene rol es justo lo que una auditor\u00eda quiere ver.",
+   "4": "La Cartera lo devuelve a Par\u00e1metros porque ninguna vista con datos de encargos est\u00e1 a su alcance."
   },
-  "q": "Comprobar que el l\u00edmite del administrador de plataforma no depende de que el men\u00fa esconda las opciones.",
-  "r": "Rol T-ADM del requerimiento: administra usuarios, roles y accesos de la plataforma y no lee el contenido de los encargos. RN-PT-97: todo intento queda auditado.",
-  "s": "El servidor rechaza por rol la apertura de un encargo y lo anota en la bit\u00e1cora de ese encargo; la petici\u00f3n de otra pantalla lo devuelve a Usuarios y accesos."
- },
- "RL-10": {
-  "p": {
-   "2": "Aparece como Invitado porque la invitaci\u00f3n sali\u00f3 y todav\u00eda no la usa.",
-   "4": "Vence sola a las 72 horas: una invitaci\u00f3n vieja en un correo es una puerta abierta.",
-   "5": "Soporte puede reenviarla porque no cambia a qui\u00e9n se le da acceso ni a qu\u00e9: solo renueva el plazo de una invitaci\u00f3n que la firma ya hab\u00eda decidido."
-  },
-  "q": "Destrabar a un usuario que dej\u00f3 vencer su invitaci\u00f3n, sin tocar nada m\u00e1s.",
-  "r": "Rol T-SOP del requerimiento: ayuda a los usuarios a entrar; no decide accesos ni lee contenido. Invitaci\u00f3n v\u00e1lida por 72 horas (requerimiento del portal).",
-  "s": "El sistema muestra a soporte el estado de cada acceso, marca la invitaci\u00f3n como vencida al pasar las 72 horas y, al reenviarla, la deja v\u00e1lida otras 72 horas con el nombre de quien la reenvi\u00f3 en la bit\u00e1cora."
- },
- "RL-11": {
-  "p": {
-   "1": "No hay botones de bloqueo porque bloquear es decidir sobre el acceso de un usuario, y soporte no decide accesos.",
-   "2": "La petici\u00f3n forzada se rechaza por rol y el acceso de Paula sigue activo."
-  },
-  "q": "Dejar claro hasta d\u00f3nde llega soporte.",
-  "r": "Rol T-SOP del requerimiento: ayuda a los usuarios a entrar; no decide accesos ni lee contenido. Invitaci\u00f3n v\u00e1lida por 72 horas (requerimiento del portal). Bloquear y reactivar es del administrador de plataforma (T-ADM).",
-  "s": "El sistema no le muestra a soporte los botones de bloqueo y rechaza por rol la petici\u00f3n directa; el acceso queda como estaba."
+  "q": "Comprobar que el l\u00edmite de quien no tiene rol en Precios de Transferencia no depende de que el men\u00fa esconda las opciones.",
+  "r": "Quien no tiene uno de los cinco roles de Precios de Transferencia (metodolog\u00eda, gerente, socio, documentador, calidad) no lee el contenido de ning\u00fan encargo. RN-PT-97: todo intento queda auditado.",
+  "s": "El sistema rechaza la apertura de un encargo y lo anota en la bit\u00e1cora de ese encargo; la petici\u00f3n de otra pantalla lo devuelve a Par\u00e1metros."
  },
  "RL-12": {
   "p": {
-   "1": "Ve c\u00f3digo, cliente, estado y responsables porque con eso ubica el caso del usuario que llama.",
+   "1": "Ve solo Par\u00e1metros, en consulta, y no tiene el bot\u00f3n Roles del equipo porque ni tiene rol en el m\u00f3dulo ni administra la empresa.",
    "4": "El 403 aplica igual que a un extra\u00f1o: ser de la firma no da acceso al expediente.",
    "7": "El intento queda registrado en el encargo, que es donde lo buscar\u00eda quien revise qui\u00e9n quiso ver esos datos."
   },
   "q": "Comprobar que para ayudar a entrar no hace falta ver los datos.",
-  "r": "Rol T-SOP del requerimiento: ayuda a los usuarios a entrar; no decide accesos ni lee contenido. Invitaci\u00f3n v\u00e1lida por 72 horas (requerimiento del portal). RN-PT-97: todo intento queda auditado.",
-  "s": "El servidor le niega a soporte el archivo por enlace directo y la apertura del encargo, y deja los dos intentos en la bit\u00e1cora de ese encargo."
+  "r": "Quien no tiene uno de los cinco roles de Precios de Transferencia (metodolog\u00eda, gerente, socio, documentador, calidad) no lee el contenido de ning\u00fan encargo. RN-PT-97: todo intento queda auditado.",
+  "s": "El sistema le niega a soporte el archivo por enlace directo y la apertura del encargo, y deja los dos intentos en la bit\u00e1cora de ese encargo."
  },
  "PR-01": {
   "p": {
@@ -3668,11 +3845,12 @@ window.PORQUE = {
  "IN-05": {
   "p": {
    "1": "El cliente ve su fecha y sus formularios vencidos; lo interno de la firma (hallazgos, compuertas) sigue oculto (RN-PT-95).",
+   "3": "Responde el riesgo que le faltaba porque el F2 solo se env\u00eda con los 40 riesgos respondidos con S\u00ed o No.",
    "5": "El F2 deja de estar vencido porque ya no est\u00e1 en manos del cliente: desde el env\u00edo el tiempo corre para la firma, que debe revisarlo."
   },
   "q": "Que el cliente sepa qu\u00e9 tiene vencido sin que la firma tenga que llamarlo, y que entregar le quite el pendiente de inmediato.",
   "r": "Nota 13, secci\u00f3n 9 (sem\u00e1foro del encargo) y RF-RPT-05 (umbrales configurables). Pendiente del cliente es el formulario que aplica y sigue en sus manos: Pendiente, En diligenciamiento o Devuelto. RN-PT-95: el cliente no ve borradores, hallazgos ni compuertas. Declaraci\u00f3n de veracidad al enviar.",
-  "s": "El portal muestra la fecha l\u00edmite y marca cada formulario vencido con sus d\u00edas; al enviar uno, pasa a manos de la firma y deja de contar como pendiente del cliente."
+  "s": "El portal muestra la fecha l\u00edmite y hace cu\u00e1nto venci\u00f3, y marca cada formulario vencido con sus d\u00edas; al enviar uno, pasa a manos de la firma y deja de contar como pendiente del cliente."
  },
  "IN-06": {
   "p": {
@@ -3689,8 +3867,8 @@ window.PORQUE = {
    "2": "El intento queda registrado porque mover esa fecha puede apagar un rojo: un control que cualquiera puede saltarse no es un control."
   },
   "q": "Que la fecha contra la que se mide al cliente no la mueva quien no responde por el encargo.",
-  "r": "Tabla de roles de la maqueta: cambiar la fecha l\u00edmite de insumos es de quien puede activar el encargo (gerente o socia).",
-  "s": "El sistema no abre la ventana, avisa que la acci\u00f3n no corresponde al rol y deja el intento en la bit\u00e1cora; la fecha no cambia."
+  "r": "Cambiar la fecha l\u00edmite de insumos es del gerente o del socio: el bot\u00f3n est\u00e1 a la vista de toda la firma, pero a los dem\u00e1s roles el sistema les responde con el motivo y deja el intento en la bit\u00e1cora.",
+  "s": "El sistema no abre la ventana, avisa que solo el gerente o el socio cambian la fecha l\u00edmite y deja el intento en la bit\u00e1cora; la fecha no cambia."
  },
  "IN-08": {
   "p": {
@@ -3709,5 +3887,1072 @@ window.PORQUE = {
   "q": "Que los plazos y umbrales del sem\u00e1foro los fije la firma por a\u00f1o y no queden escritos en el programa.",
   "r": "RF-RPT-05: los umbrales del sem\u00e1foro son configurables. Los cuatro valores (plazo de insumos, plazo de correcci\u00f3n, d\u00edas de atraso para rojo y holgura para amarillo) son de ejemplo, por validar con la firma. Los par\u00e1metros del a\u00f1o los edita metodolog\u00eda y los aprueba la socia.",
   "s": "El sistema muestra los cuatro valores con su fuente, guarda el cambio en el a\u00f1o que est\u00e1 en Borrador y no toca el a\u00f1o ya aprobado."
+ },
+ "R04": {
+  "p": {
+   "1": "El avance marca 98 % porque hay 39 de 40 riesgos respondidos: un riesgo sin respuesta no es lo mismo que un riesgo que no aplica.",
+   "2": "El env\u00edo se bloquea porque la firma necesita saber de cada riesgo si aplica o no; el mensaje dice cu\u00e1ntos faltan para que el cliente no tenga que buscarlos.",
+   "3": "Responder \"No\" completa el formulario porque decir que un riesgo no aplica tambi\u00e9n es informaci\u00f3n: lo que no se admite es dejarlo en blanco."
+  },
+  "q": "Comprobar que el F2 solo se da por completo cuando el cliente respondi\u00f3 los 40 riesgos, y que responder \"No\" en todos es una respuesta v\u00e1lida.",
+  "r": "Regla del producto, por validar con la firma: el F2 llega al 100 % con los 40 riesgos respondidos, sea \"S\u00ed\" con probabilidad e impacto o \"No\"; con riesgos sin responder no se env\u00eda. RN-PT-40: la compuerta C-ARR exige el formulario completo.",
+  "s": "El sistema cuenta los riesgos respondidos sobre 40, muestra el avance proporcional, bloquea el env\u00edo diciendo cu\u00e1ntos faltan y acepta el formulario cuando los 40 tienen respuesta."
+ },
+ "C11": {
+  "p": {
+   "1": "La observaci\u00f3n aparece arriba porque es lo primero que el cliente debe leer para saber qu\u00e9 corregir.",
+   "4": "El aviso ya no aparece porque el formulario est\u00e1 otra vez en manos de la firma: mostrar \"Devuelto\" en algo ya reenviado confundir\u00eda sobre a qui\u00e9n le toca."
+  },
+  "q": "Ver que la observaci\u00f3n de una devoluci\u00f3n acompa\u00f1a al cliente mientras corrige y deja de mostrarse cuando ya reenvi\u00f3.",
+  "r": "Regla de pantalla del portal: el aviso \"Devuelto por la firma\" describe el estado actual del formulario. Una vez reenviado, la devoluci\u00f3n queda en la bit\u00e1cora del encargo.",
+  "s": "El sistema muestra la observaci\u00f3n mientras el formulario est\u00e1 Devuelto o en correcci\u00f3n, la retira al pasar a Enviado y conserva el registro de la devoluci\u00f3n en la bit\u00e1cora."
+ },
+ "C12": {
+  "p": {
+   "1": "La lista muestra el avance del F3 y la fecha del \u00faltimo cambio del cliente porque saber cu\u00e1nto lleva le sirve a la firma para hacer seguimiento sin leer lo que todav\u00eda es un borrador.",
+   "2": "La firma ve las preguntas pero no las respuestas porque un borrador no es una respuesta: el cliente a\u00fan puede cambiarlo y no ha declarado que sea veraz. El aviso dice el avance del borrador para que el gerente sepa cu\u00e1nto falta."
+  },
+  "q": "Comprobar que la firma no puede leer lo que el cliente escribi\u00f3 en un formulario que todav\u00eda no ha enviado.",
+  "r": "Promesa del portal al cliente: \"La firma solo ve lo que usted env\u00eda\". La firma ve las preguntas del formulario, el avance del borrador y el \u00faltimo cambio; lo escrito, solo cuando el cliente lo env\u00eda.",
+  "s": "El sistema le muestra a la firma el formulario con sus preguntas y lo que el sistema ya sab\u00eda, el porcentaje de avance del borrador y la fecha del \u00faltimo cambio, y no entrega nada de lo que el cliente escribi\u00f3 mientras no haya un env\u00edo."
+ },
+ "C13": {
+  "p": {
+   "2": "El cambio se guarda solo y el formulario pasa a En diligenciamiento porque el cliente ya empez\u00f3 a corregir, pero todav\u00eda no ha reenviado.",
+   "5": "La firma ve el valor anterior porque es el que el cliente envi\u00f3 y declar\u00f3 veraz; el nuevo todav\u00eda es un borrador."
+  },
+  "q": "Ver qu\u00e9 le muestra el sistema a la firma cuando el cliente est\u00e1 corrigiendo un formulario devuelto.",
+  "r": "La firma solo ve lo que el cliente envi\u00f3. Un formulario devuelto conserva su \u00faltima versi\u00f3n enviada; los cambios en curso llegan con el reenv\u00edo, que adem\u00e1s marca qu\u00e9 cambi\u00f3.",
+  "s": "El sistema guarda la \u00faltima versi\u00f3n enviada, se la muestra a la firma con el aviso de que el cliente la est\u00e1 corrigiendo y con el n\u00famero de esa versi\u00f3n, y solo la reemplaza cuando el cliente reenv\u00eda."
+ },
+ "IN-10": {
+  "p": {
+   "1": "El calendario abre en septiembre porque es el mes de los vencimientos legales del a\u00f1o gravable 2025.",
+   "3": "EMPRESA DEMO aparece el 28 de julio porque esa es la fecha l\u00edmite que se le fij\u00f3 al activar el encargo, con tiempo para que la firma elabore antes del vencimiento."
+  },
+  "q": "Ver en un solo calendario los vencimientos legales y el d\u00eda en que cada cliente debe entregar su informaci\u00f3n.",
+  "r": "Cada encargo tiene una fecha l\u00edmite de insumos (RF-RPT-05). El calendario de la firma la muestra como aviso \"Insumos\"; el calendario del cliente no cambia.",
+  "s": "El sistema pinta, adem\u00e1s de vencimientos y disparos, un aviso \"Insumos\" con el nombre del cliente el d\u00eda de su fecha l\u00edmite, para los encargos activos sin presentar."
+ },
+ "PA-01": {
+  "p": {
+   "2": "La opci\u00f3n queda en el borrador con el nombre de Laura porque los par\u00e1metros los propone metodolog\u00eda y los aprueba el socio: quien edita no aprueba.",
+   "4": "La pantalla explica c\u00f3mo se combinan porque si los tipos 61 a 63 obligan a declarar, una entidad que no declaraba pasa a declarar y sus dem\u00e1s operaciones se miden con la primera opci\u00f3n.",
+   "5": "El AG 2025 no se edita porque ya fue aprobado y con \u00e9l se calcularon obligaciones: para cambiarlo hay que reabrirlo."
+  },
+  "q": "Dejar escogida, por a\u00f1o, la lectura de dos puntos de la norma que la firma todav\u00eda no confirma.",
+  "r": "Las cifras y criterios legales son par\u00e1metros del a\u00f1o con su fuente (RN-PT-01). Dos lecturas quedan como opci\u00f3n: el tope de quien declara solo por operaciones con jurisdicciones no cooperantes (ET 260-7; DUR 1.2.2.1.2) y si los tipos 61 a 63 con esas jurisdicciones obligan a declarar. Por validar con la firma.",
+  "s": "El sistema ofrece cada lectura como opci\u00f3n del a\u00f1o con su valor inicial marcado, explica c\u00f3mo se combinan, registra qui\u00e9n la cambi\u00f3 y la deja en borrador hasta que el socio apruebe; un a\u00f1o aprobado no se edita."
+ },
+ "PA-02": {
+  "p": {
+   "1": "La ficha avisa y no recalcula porque cambiar las obligaciones de un encargo en curso sin que nadie lo decida podr\u00eda mover su alcance sin que el equipo se entere; por eso dice tambi\u00e9n qu\u00e9 efecto tendr\u00eda.",
+   "2": "La l\u00ednea de criterio est\u00e1 en el Resumen porque quien revise la sujeci\u00f3n debe saber con qu\u00e9 opciones se calcul\u00f3, no con cu\u00e1les rige hoy el a\u00f1o.",
+   "4": "Se pide motivo porque la decisi\u00f3n cambia con qu\u00e9 opciones se mide el encargo; quien revise despu\u00e9s debe saber por qu\u00e9.",
+   "5": "La bit\u00e1cora guarda qu\u00e9 opci\u00f3n cambi\u00f3, de qu\u00e9 valor a cu\u00e1l, y el motivo: es la prueba de la decisi\u00f3n."
+  },
+  "q": "Aplicar a un encargo ya activado una opci\u00f3n que la firma cambi\u00f3 despu\u00e9s, dejando constancia.",
+  "r": "Un encargo activado conserva las seis opciones con las que se activ\u00f3 (tope JNC, tipos 61 a 63, certificaci\u00f3n y relaci\u00f3n del art. 118-1, notificaci\u00f3n y UVT del pa\u00eds por pa\u00eds): un cambio de par\u00e1metros no recalcula encargos en silencio. Las aplica el gerente o el socio, encargo por encargo, con motivo y registro en la bit\u00e1cora.",
+  "s": "El sistema avisa en la ficha que las opciones del a\u00f1o cambiaron y qu\u00e9 efecto tendr\u00edan, mantiene las del encargo hasta que alguien con autoridad las aplica, pide motivo, recalcula las obligaciones y lo registra en la bit\u00e1cora."
+ },
+ "PA-03": {
+  "p": {
+   "1": "Diego ve el aviso porque todo el equipo debe saber que el encargo va con opciones distintas de las del a\u00f1o; no tiene bot\u00f3n porque la decisi\u00f3n no es suya.",
+   "2": "El sistema rechaza la petici\u00f3n directa y la anota porque las opciones definen qu\u00e9 obligaciones tiene el cliente: esa decisi\u00f3n es de quien responde por el encargo."
+  },
+  "q": "Comprobar que un documentador no puede cambiar las opciones con las que se mide un encargo.",
+  "r": "Aplicar las opciones del a\u00f1o a un encargo es decisi\u00f3n del gerente o del socio; los dem\u00e1s roles ven el aviso y no la ejecutan. Todo intento bloqueado queda en la bit\u00e1cora.",
+  "s": "El sistema muestra el aviso a todo el equipo con el texto \"Las aplica el gerente o el socio.\", rechaza la petici\u00f3n de quien no lo es, registra el intento y deja el encargo con sus opciones."
+ },
+ "PA-04": {
+  "p": {
+   "2": "La relaci\u00f3n deuda a patrimonio es una cifra del a\u00f1o porque el art. 118-1 puede cambiar y la firma debe poder ajustarla sin tocar el sistema.",
+   "3": "Cu\u00e1ndo se pide la certificaci\u00f3n es una opci\u00f3n porque la norma no deja claro si basta superar la relaci\u00f3n o si se exige siempre que haya pr\u00e9stamos.",
+   "5": "La lista de impacto se ve antes de aprobar porque el socio debe saber qu\u00e9 encargos quedan con opciones por aplicar.",
+   "11": "EMPRESA DEMO sigue con 2 a 1 porque un encargo activado conserva sus opciones: el a\u00f1o cambi\u00f3, el encargo no.",
+   "13": "Al aplicarlas con motivo, el encargo pasa a 3 a 1 y a certificaci\u00f3n siempre, y queda en la bit\u00e1cora qui\u00e9n lo decidi\u00f3.",
+   "15": "Con 3 a 1, una relaci\u00f3n de 2,5 a 1 ya no supera el l\u00edmite: el aviso del bloque 7 desaparece.",
+   "16": "La certificaci\u00f3n se exige de todos modos porque la opci\u00f3n del a\u00f1o la pide siempre que haya pr\u00e9stamos con vinculados."
+  },
+  "q": "Que la relaci\u00f3n del art. 118-1 y la exigencia de su certificaci\u00f3n se fijen por a\u00f1o, y que un encargo ya activado las tome solo cuando el gerente lo decide.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). Un encargo activado conserva las seis opciones con las que se activ\u00f3 (tope JNC, tipos 61 a 63, certificaci\u00f3n y relaci\u00f3n del art. 118-1, notificaci\u00f3n y UVT del pa\u00eds por pa\u00eds): un cambio de par\u00e1metros no recalcula encargos en silencio. Las aplica el gerente o el socio, encargo por encargo, con motivo y registro en la bit\u00e1cora. ET 118-1 y RN-PT-73 [Verificar con asesor].",
+  "s": "El sistema guarda las dos opciones en el a\u00f1o, las deja en firme cuando el socio aprueba, avisa en la ficha del encargo activado que hay opciones por aplicar y, una vez aplicadas, mide el F4 con la relaci\u00f3n nueva y exige la certificaci\u00f3n seg\u00fan la opci\u00f3n."
+ },
+ "PA-05": {
+  "p": {
+   "2": "Avisar o impedir es una opci\u00f3n porque la firma a\u00fan no decide si una suma distinta de 100 % debe frenar al cliente o solo advertirle.",
+   "3": "La diferencia aceptada por redondeo es una cifra del a\u00f1o: con 0 cualquier decimal suelto avisar\u00eda.",
+   "12": "Con la opci\u00f3n nueva el 90 % ya no es un aviso: es un error que impide enviar el formulario.",
+   "13": "Con 99,5 % la diferencia es de medio punto, dentro del punto aceptado: ni avisa ni impide."
+  },
+  "q": "Que la firma decida, por a\u00f1o, si las participaciones que no suman 100 % en el F1 y el F3 solo avisan o impiden enviar, y cu\u00e1nto redondeo acepta.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). RN-PT-46: las participaciones de ventas deben sumar 100 %. La opci\u00f3n y la diferencia aceptada rigen al guardarlas, para todos los encargos del a\u00f1o.",
+  "s": "El sistema compara la suma con 100 % usando la diferencia aceptada del a\u00f1o; si no cuadra, avisa siempre y adem\u00e1s impide el env\u00edo cuando la opci\u00f3n lo exige."
+ },
+ "PA-06": {
+  "p": {
+   "2": "La tasa desde la que se sospecha un error de escala es una cifra del a\u00f1o: con 100 %, un 68 % escrito por 6,8 % pasar\u00eda sin aviso.",
+   "3": "La diferencia aceptada entre la matriz y los estados financieros es una cifra del a\u00f1o porque la firma decide cu\u00e1nta diferencia considera normal.",
+   "11": "V2 deja de se\u00f1alar la diferencia porque 3,1 % est\u00e1 dentro del 5 % aceptado.",
+   "14": "La tasa de 68 % supera el umbral de 50 % y se marca como posible error de escala (RN-PT-51): el cliente debe corregirla antes de enviar."
+  },
+  "q": "Que los umbrales con que el sistema avisa (tasa sospechosa y diferencia con los estados financieros) los fije la firma por a\u00f1o.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). RN-PT-51 (escala de la tasa) y validaci\u00f3n V2 de la matriz (cuadre con los estados financieros). Los dos umbrales rigen al guardarlos.",
+  "s": "El sistema lee los dos umbrales del a\u00f1o del encargo: con ellos decide si la matriz se\u00f1ala V2 y si la tasa del F4 se marca como posible error de escala."
+ },
+ "PA-07": {
+  "p": {
+   "2": "La lista de formularios fijos es una opci\u00f3n del a\u00f1o porque la firma decide cu\u00e1les considera indispensables; de entrada son el F1, el F6 y la MAT.",
+   "11": "El bot\u00f3n queda deshabilitado con el motivo a la vista: dice qu\u00e9 obligaciones del encargo necesitan ese formulario.",
+   "12": "La petici\u00f3n directa se rechaza con el mismo motivo porque la regla no depende de que la pantalla deshabilite el bot\u00f3n."
+  },
+  "q": "Que la firma decida, por a\u00f1o, qu\u00e9 formularios no se pueden marcar No aplica mientras el encargo tenga una obligaci\u00f3n que los necesite.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). Un formulario fijo no se marca No aplica mientras el encargo tenga una obligaci\u00f3n; el F6, solo si aplica el informe maestro o el pa\u00eds por pa\u00eds.",
+  "s": "El sistema deshabilita Marcar No aplica en los formularios fijos del a\u00f1o, muestra el motivo con las obligaciones que lo necesitan y rechaza la petici\u00f3n directa con ese mismo motivo."
+ },
+ "PA-08": {
+  "p": {
+   "2": "Menos de 2 se rechaza porque con un solo comparable no hay rango.",
+   "11": "Con 10 comparables aceptados y un m\u00ednimo de 12, el chequeo del an\u00e1lisis deja de pasar: el encargo no avanza hasta completar la muestra."
+  },
+  "q": "Que el m\u00ednimo de comparables aceptados por an\u00e1lisis lo fije la firma por a\u00f1o.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). El an\u00e1lisis econ\u00f3mico necesita comparables aceptados suficientes para calcular el rango (RN-PT-61 a RN-PT-65). El m\u00ednimo rige al guardarlo.",
+  "s": "El sistema valida el m\u00ednimo entre 2 y 20 y lo usa en el chequeo del an\u00e1lisis econ\u00f3mico de los encargos del a\u00f1o."
+ },
+ "PA-09": {
+  "p": {
+   "2": "Los d\u00edas entre el cierre y el archivo son una opci\u00f3n del a\u00f1o: dejaron de ser un valor fijo del sistema.",
+   "3": "Los a\u00f1os de conservaci\u00f3n tambi\u00e9n: la firma los fija seg\u00fan su pol\u00edtica y la norma que le aplique.",
+   "11": "La ventana de cierre muestra los dos plazos del a\u00f1o para que el socio sepa qu\u00e9 pasa con el expediente antes de confirmar.",
+   "12": "El encargo cerrado queda con su fecha de archivo y de conservaci\u00f3n calculadas con las opciones del a\u00f1o."
+  },
+  "q": "Que los plazos de archivo y de conservaci\u00f3n del expediente los fije la firma por a\u00f1o.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). Al cerrar, el encargo queda en solo consulta, se archiva solo y se conserva el tiempo que fije la firma.",
+  "s": "El sistema calcula la fecha de archivo y la de conservaci\u00f3n con los d\u00edas y los a\u00f1os del a\u00f1o del encargo, y los muestra en la ventana de cierre y en el encargo cerrado."
+ },
+ "PA-10": {
+  "p": {
+   "2": "La reducci\u00f3n por subsanar a tiempo es una opci\u00f3n porque su lectura (ET 260-11 lit. B num. 6) est\u00e1 por validar con el asesor.",
+   "3": "El umbral bajo el que rige el tope menor tambi\u00e9n: decide qu\u00e9 tope se le aplica a la omisi\u00f3n.",
+   "12": "La calculadora vive en el Resumen, plegada: es una estimaci\u00f3n de apoyo, no un paso del encargo, y por eso no ocupa una pesta\u00f1a.",
+   "14": "Con operaciones por 60.443 UVT y un umbral de 50.000, ahora rige el tope mayor; el c\u00e1lculo lo dice paso a paso.",
+   "15": "Con la reducci\u00f3n del 30 % se paga el 70 % de la sanci\u00f3n plena."
+  },
+  "q": "Que la reducci\u00f3n por corregir a tiempo y el umbral del tope menor por omisi\u00f3n se fijen por a\u00f1o.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). ET 260-11 lit. B num. 3, 4 y 6 [Verificar con asesor]. La calculadora es de exposici\u00f3n, no una liquidaci\u00f3n.",
+  "s": "El sistema toma la reducci\u00f3n y el umbral del a\u00f1o del encargo, elige el tope seg\u00fan las operaciones del a\u00f1o y aplica la reducci\u00f3n al elegirla."
+ },
+ "PA-11": {
+  "p": {
+   "2": "Los a\u00f1os para corregir son una opci\u00f3n del a\u00f1o porque el t\u00e9rmino del art. 588 puede cambiar.",
+   "3": "Los meses para responder un requerimiento tambi\u00e9n (ET 707).",
+   "11": "La ventana pregunta en qu\u00e9 momento se corrige porque de eso depende la sanci\u00f3n.",
+   "13": "La correcci\u00f3n nace con su plazo: el vencimiento m\u00e1s los a\u00f1os para corregir que fija el a\u00f1o en Par\u00e1metros. Vencido ese plazo el sistema ya no la abre.",
+   "14": "La ventana del requerimiento dice hasta cu\u00e1ndo se responde: la notificaci\u00f3n m\u00e1s los meses del a\u00f1o.",
+   "15": "El encargo de respuesta nace con la fecha l\u00edmite calculada con los meses del a\u00f1o."
+  },
+  "q": "Que los plazos de despu\u00e9s de presentar (corregir y responder un requerimiento) se fijen por a\u00f1o.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). ET 588 y ET 707 [Verificar con asesor].",
+  "s": "El sistema calcula el plazo para corregir con los a\u00f1os del a\u00f1o del encargo y la fecha l\u00edmite del requerimiento sumando los meses del a\u00f1o a la fecha de notificaci\u00f3n."
+ },
+ "PA-12": {
+  "p": {
+   "2": "Menos de 3 d\u00edas se rechaza porque RN-PT-23 pide verificar al menos 3 d\u00edas h\u00e1biles antes del vencimiento.",
+   "12": "El hito del calendario se mueve a 5 d\u00edas h\u00e1biles antes porque se calcula con la cifra del a\u00f1o."
+  },
+  "q": "Que la firma pueda pedir la verificaci\u00f3n de RUT e IFE con m\u00e1s anticipaci\u00f3n que el m\u00ednimo de la norma.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). RN-PT-23: el RUT y la firma electr\u00f3nica del cliente se verifican antes del vencimiento, al menos 3 d\u00edas h\u00e1biles [Verificar con asesor].",
+  "s": "El sistema valida que la cifra no baje de 3 y calcula con ella el hito RUT/IFE del calendario y la tarea del cliente."
+ },
+ "PA-13": {
+  "p": {
+   "2": "Si notifica quien no llega al umbral es una opci\u00f3n porque la lectura del art. 260-5 est\u00e1 por validar.",
+   "4": "La lista de impacto marca \"Opci\u00f3n por aplicar\" en los encargos activados: conservan su opci\u00f3n y no se recalculan solos.",
+   "10": "La ficha dice el efecto, no solo el cambio: con la opci\u00f3n del a\u00f1o, la ley ya no le exigir\u00eda el pa\u00eds por pa\u00eds.",
+   "12": "Al aplicarla con motivo, el pa\u00eds por pa\u00eds deja de aplicarle y queda en la bit\u00e1cora."
+  },
+  "q": "Que la firma decida, por a\u00f1o, si el integrante de un grupo que no llega al umbral del pa\u00eds por pa\u00eds notifica, y ver su efecto en un encargo ya activado.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111). Un encargo activado conserva las seis opciones con las que se activ\u00f3 (tope JNC, tipos 61 a 63, certificaci\u00f3n y relaci\u00f3n del art. 118-1, notificaci\u00f3n y UVT del pa\u00eds por pa\u00eds): un cambio de par\u00e1metros no recalcula encargos en silencio. Las aplica el gerente o el socio, encargo por encargo, con motivo y registro en la bit\u00e1cora. ET 260-5 num. 2 [Verificar con asesor].",
+  "s": "El sistema guarda la opci\u00f3n en el a\u00f1o, muestra en el impacto qu\u00e9 encargos la tienen por aplicar, avisa en cada ficha el efecto que tendr\u00eda y recalcula la obligaci\u00f3n cuando el gerente la aplica."
+ },
+ "PA-22": {
+  "p": {
+   "12": "Mover se pulsa en la fila del archivo: el sistema valida el destino al confirmar, con la opci\u00f3n del a\u00f1o que rija.",
+   "13": "El traslado a otra entidad del grupo se bloquea con el mensaje de los par\u00e1metros y el intento queda en la bit\u00e1cora: es un archivo que habr\u00eda cambiado de cliente.",
+   "2": "Entre qu\u00e9 encargos se mueve un archivo es una opci\u00f3n porque la firma decide si el grupo cuenta como un solo cliente para este fin."
+  },
+  "q": "Que la firma decida, por a\u00f1o, si un archivo se puede mover a un encargo de otra entidad del mismo grupo o solo entre encargos del mismo cliente.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). La de mover archivos rige al guardarla; entre a\u00f1os con opci\u00f3n distinta manda la m\u00e1s estricta. RN-PT-97: todo intento bloqueado queda auditado.",
+  "s": "El sistema lee la opci\u00f3n del a\u00f1o de los dos encargos, bloquea el traslado a otro cliente cuando rige la estricta y deja el intento en la bit\u00e1cora del encargo de origen."
+ },
+ "PA-23": {
+  "p": {
+   "2": "Exigir o no la autorizaci\u00f3n es una opci\u00f3n porque la firma decide cu\u00e1nto control quiere sobre las consultas a fuentes externas.",
+   "11": "La consulta corre sin la compuerta C-EXT y la bit\u00e1cora lo deja dicho: no fue un salto del control, fue la opci\u00f3n del a\u00f1o."
+  },
+  "q": "Que la firma decida, por a\u00f1o, si cargar una b\u00fasqueda externa exige la autorizaci\u00f3n C-EXT.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). Compuerta C-EXT: las consultas a fuentes externas las autorizan el socio o el gerente; la opci\u00f3n inicial la exige.",
+  "s": "El sistema lee la opci\u00f3n del a\u00f1o del encargo: si la exige, bloquea la consulta sin C-EXT aprobada; si no, la deja correr y anota en la bit\u00e1cora que los par\u00e1metros del a\u00f1o no la exigen."
+ },
+ "PA-14": {
+  "p": {
+   "2": "La ventana lista a cada persona de la empresa con su rol: es el \u00fanico lugar donde se asignan.",
+   "3": "Cada persona tiene un solo rol: al elegir otro, reemplaza al anterior.",
+   "5": "Con el rol Documentador, Sara deja de estar limitada a Par\u00e1metros y entra al m\u00f3dulo."
+  },
+  "q": "Dar a una persona de la empresa su rol en Precios de Transferencia.",
+  "r": "Los cinco roles de Precios de Transferencia (metodolog\u00eda, gerente, socio, documentador, calidad) los asigna un administrador de la empresa en Par\u00e1metros, ventana Roles del equipo. Una persona tiene un solo rol.",
+  "s": "El sistema muestra el bot\u00f3n Roles del equipo solo a quien administra la empresa, guarda el rol al elegirlo y desde ese momento la persona ve el m\u00f3dulo seg\u00fan su rol."
+ },
+ "PA-15": {
+  "p": {
+   "1": "No tiene el bot\u00f3n porque no administra la empresa.",
+   "2": "La petici\u00f3n directa se rechaza porque el permiso se revisa en el sistema, no en la pantalla: nadie se asigna un rol a s\u00ed mismo."
+  },
+  "q": "Comprobar que solo un administrador de la empresa asigna los roles.",
+  "r": "Los cinco roles de Precios de Transferencia (metodolog\u00eda, gerente, socio, documentador, calidad) los asigna un administrador de la empresa en Par\u00e1metros, ventana Roles del equipo. Una persona tiene un solo rol.",
+  "s": "El sistema no le muestra la ventana a quien no administra la empresa y rechaza la petici\u00f3n directa; el rol queda como estaba."
+ },
+ "PA-16": {
+  "p": {
+   "1": "A la vista quedan los dos \u00faltimos a\u00f1os; con m\u00e1s de dos, los chips dejan mostrar u ocultar cada uno.",
+   "2": "El a\u00f1o nuevo nace en Borrador con las cifras del \u00faltimo porque casi todas se repiten; as\u00ed metodolog\u00eda solo revisa lo que cambi\u00f3.",
+   "3": "No copia las fechas de consulta porque cada bloque debe verificarse de nuevo contra su fuente antes de aprobar (RN-PT-02)."
+  },
+  "q": "Preparar un a\u00f1o gravable nuevo a partir del anterior y manejar qu\u00e9 a\u00f1os se ven en pantalla.",
+  "r": "RN-PT-01 y RN-PT-02: cada a\u00f1o tiene sus par\u00e1metros, con fuente y fecha de consulta por bloque, y nace en Borrador. Solo metodolog\u00eda crea el a\u00f1o.",
+  "s": "El sistema copia las cifras del \u00faltimo a\u00f1o, borra las fechas de consulta, carga los festivos del a\u00f1o en que vencen las obligaciones y deja el a\u00f1o en Borrador; los chips muestran u ocultan cada a\u00f1o."
+ },
+ "PA-17": {
+  "p": {
+   "1": "El gerente ve todo en consulta: las opciones aparecen, pero no las puede cambiar.",
+   "2": "La petici\u00f3n directa se rechaza con el mensaje del rol porque el permiso se revisa en el sistema, no en la pantalla.",
+   "5": "En un a\u00f1o aprobado las cifras no son campos: para cambiarlas hay que reabrirlo.",
+   "6": "Ni metodolog\u00eda cambia un a\u00f1o aprobado: con \u00e9l ya se calcularon obligaciones."
+  },
+  "q": "Comprobar que los par\u00e1metros los edita solo metodolog\u00eda y solo con el a\u00f1o en Borrador.",
+  "r": "RN-PT-01: los par\u00e1metros los propone metodolog\u00eda y los aprueba el socio. Un a\u00f1o aprobado solo se cambia reabri\u00e9ndolo (RN-PT-111).",
+  "s": "El sistema muestra los par\u00e1metros en consulta a quien no es metodolog\u00eda, rechaza su petici\u00f3n directa con \"Esta acci\u00f3n es de metodolog\u00eda\", y a metodolog\u00eda le rechaza cualquier cambio sobre un a\u00f1o aprobado."
+ },
+ "PA-18": {
+  "p": {
+   "2": "La fuente no puede quedar vac\u00eda porque una cifra sin norma que la respalde no se puede defender.",
+   "4": "Una fecha de consulta futura se rechaza: la consulta ya tuvo que hacerse.",
+   "6": "Los recordatorios son d\u00edas antes del vencimiento, entre 1 y 365: otra cosa no se puede programar."
+  },
+  "q": "Mantener al d\u00eda la fuente y la fecha de consulta de cada bloque de par\u00e1metros, y los d\u00edas de aviso.",
+  "r": "RN-PT-02: cada bloque de par\u00e1metros lleva su fuente normativa y la fecha en que se consult\u00f3; sin fecha no se aprueba el a\u00f1o. RN-PT-24: recordatorios antes de cada vencimiento.",
+  "s": "El sistema valida la fuente, la fecha y los recordatorios, y deja cada cambio v\u00e1lido en la lista de cambios del borrador."
+ },
+ "PA-19": {
+  "p": {
+   "2": "Se muestran los cinco m\u00e1s recientes para que la pantalla no crezca con cada cambio.",
+   "3": "El historial completo est\u00e1 a un clic porque el socio aprueba con todos los cambios a la vista."
+  },
+  "q": "Consultar el historial de cambios de un a\u00f1o sin que llene la pantalla.",
+  "r": "Cada cambio de los par\u00e1metros queda registrado con qui\u00e9n y cu\u00e1ndo (RN-PT-02, RN-PT-111).",
+  "s": "El sistema lista los cinco cambios m\u00e1s recientes y ofrece \"Ver los N cambios\" y \"Ver menos\" para desplegar o recoger el resto."
+ },
+ "PA-20": {
+  "p": {
+   "1": "A quien no es metodolog\u00eda la pantalla le dice qui\u00e9n carga los valores: no le ofrece el bot\u00f3n.",
+   "4": "Los a\u00f1os nacen en Borrador porque los valores base traen fuentes por verificar: nada rige hasta que el socio apruebe."
+  },
+  "q": "Arrancar el m\u00f3dulo en una empresa que todav\u00eda no tiene par\u00e1metros.",
+  "r": "RN-PT-01: sin par\u00e1metros aprobados no se calculan obligaciones. Los valores base son un punto de partida con fuentes marcadas [Verificar].",
+  "s": "El sistema ofrece a metodolog\u00eda cargar los a\u00f1os 2024 a 2026 en Borrador, deja registrado qui\u00e9n los carg\u00f3 y espera la aprobaci\u00f3n del socio."
+ },
+ "PA-21": {
+  "p": {
+   "3": "Sin motivo no se pide porque reabrir un a\u00f1o aprobado mueve encargos: tiene que poder explicarse.",
+   "5": "El bot\u00f3n de aprobar la reapertura est\u00e1 deshabilitado para quien no es socio, con el texto \"Lo aprueba el socio\".",
+   "6": "La petici\u00f3n directa se rechaza porque quien pide la reapertura no la aprueba: la decide el socio."
+  },
+  "q": "Comprobar que reabrir un a\u00f1o aprobado exige motivo y la aprobaci\u00f3n del socio.",
+  "r": "RN-PT-111: un a\u00f1o aprobado se reabre con motivo; la reapertura la pide metodolog\u00eda y la aprueba el socio, y el a\u00f1o sigue Aprobado hasta entonces.",
+  "s": "El sistema exige el motivo, deja la reapertura pedida a la espera del socio, muestra el bot\u00f3n de aprobarla deshabilitado a los dem\u00e1s y rechaza la petici\u00f3n directa."
+ },
+ "FI-01": {
+  "p": {
+   "1": "Las once pesta\u00f1as est\u00e1n siempre, tenga o no obligaciones el encargo: as\u00ed cada cosa se busca en el mismo sitio y nadie se pregunta por qu\u00e9 en un encargo falta una pesta\u00f1a.",
+   "2": "Los hallazgos y las rondas de revisi\u00f3n tienen pesta\u00f1a propia porque Calidad trabaja all\u00ed sin pasar por el Resumen.",
+   "3": "La emisi\u00f3n re\u00fane en una sola pesta\u00f1a lo que antes estaba repartido en la cabecera: la compuerta C-EMI, lo publicado, la presentaci\u00f3n con sus acuses y el cierre, en el orden en que ocurren.",
+   "4": "Este encargo no debe informe maestro ni pa\u00eds por pa\u00eds: la pesta\u00f1a lo dice con su motivo en vez de desaparecer."
+  },
+  "q": "Que la ficha del encargo tenga siempre la misma forma, sin pesta\u00f1as que aparecen y desaparecen.",
+  "r": "Ficha del encargo del sistema: once pesta\u00f1as fijas y en orden; Calidad y Emisi\u00f3n y entregables con pesta\u00f1a propia.",
+  "s": "El sistema muestra las once pesta\u00f1as en todos los encargos y, cuando una no tiene qu\u00e9 mostrar, explica por qu\u00e9 en lugar de ocultarla."
+ },
+ "FI-02": {
+  "p": {
+   "1": "Se parte de la compuerta Aprobada y sin aviso para que se vea que el aviso nace de la reapertura.",
+   "2": "Antes de reabrir se muestra el impacto porque del F2 dependen c\u00e1lculos ya hechos (P4).",
+   "3": "El aviso queda en la ficha, junto al estado, porque el arranque se aprob\u00f3 con un insumo que ya no es el mismo: la aprobaci\u00f3n anterior no cubre el F2 nuevo.",
+   "4": "La grilla lo marca para que el gerente y la socia lo encuentren sin abrir encargo por encargo.",
+   "6": "A la socia le vuelve el bot\u00f3n, deshabilitado y con el motivo al lado: no puede re-aprobar hasta que el cliente reenv\u00ede el F2 y la firma lo acepte."
+  },
+  "q": "Que nadie pase por alto que un encargo con el arranque aprobado volvi\u00f3 a necesitar esa aprobaci\u00f3n.",
+  "r": "RN-PT-104 (reabrir un formulario aceptado) y RN-PT-40 (C-ARR revisa el contenido de los formularios): tocar un insumo esencial deja C-ARR en \u00abRequiere re-aprobaci\u00f3n\u00bb.",
+  "s": "El sistema marca el encargo en la ficha (\u00abC-ARR requiere re-aprobaci\u00f3n\u00bb), en el bloque de la compuerta y en la grilla (\u00abRequiere re-aprobaci\u00f3n\u00bb), y le devuelve a la socia el bot\u00f3n de aprobar con lo que falta."
+ },
+ "FI-03": {
+  "p": {
+   "1": "El gerente no ve el bot\u00f3n porque aprobar el arranque no es una acci\u00f3n suya: no se le muestra algo que nunca podr\u00e1 pulsar.",
+   "2": "El bloque de la compuerta le muestra el estado y lo que falta, sin bot\u00f3n.",
+   "4": "Ricardo es socio y por eso ve el bot\u00f3n, pero C-ARR la decide el socio de este encargo: la suplencia cubre la emisi\u00f3n, no el arranque.",
+   "5": "La regla no vive solo en el bot\u00f3n: una petici\u00f3n que llegue sin pasar por \u00e9l tambi\u00e9n se rechaza.",
+   "8": "A Sof\u00eda el bot\u00f3n le dice qu\u00e9 falta en lugar de dejarla pulsar y fallar.",
+   "9": "El mismo bot\u00f3n y el mismo motivo est\u00e1n en Formularios, que es donde se revisan los insumos."
+  },
+  "q": "Que el arranque del estudio lo apruebe quien responde por el encargo, y que cada quien vea por qu\u00e9 no puede.",
+  "r": "C-ARR la decide el socio del encargo (RN-PT-40); la suplencia vigente cubre la aprobaci\u00f3n de la emisi\u00f3n, no la del arranque.",
+  "s": "El sistema muestra \u00abAprobar C-ARR\u00bb solo a los socios, lo deshabilita con el motivo al lado (\u00abLa decide el socio de este encargo\u00bb o lo que falta aceptar) y rechaza la petici\u00f3n directa de quien no es el socio del encargo."
+ },
+ "FI-04": {
+  "p": {
+   "1": "El equipo trae un selector por rol para el gerente y el socio: asignar es decidir a qui\u00e9n se le avisa y qui\u00e9n responde.",
+   "2": "El cambio queda en la bit\u00e1cora con el rol y el nombre.",
+   "4": "Desde el cambio, Ricardo es el socio del encargo: a \u00e9l le toca C-ARR y el bot\u00f3n le dice qu\u00e9 falta.",
+   "6": "Sof\u00eda deja de decidirla aunque siga siendo socia de la firma.",
+   "8": "El documentador ve qui\u00e9n est\u00e1 en el equipo, pero no lo cambia."
+  },
+  "q": "Que el encargo tenga un responsable por rol y que las decisiones del socio sigan al socio asignado.",
+  "r": "Equipo del encargo: lo asignan el gerente o el socio; C-ARR y el cierre los decide el socio asignado al encargo.",
+  "s": "El sistema ofrece un selector por rol, registra el cambio en la bit\u00e1cora y aplica de inmediato la nueva asignaci\u00f3n a qui\u00e9n puede aprobar C-ARR."
+ },
+ "FI-05": {
+  "p": {
+   "1": "Las dos cifras est\u00e1n en el Resumen, junto a la sujeci\u00f3n que dependen de ellas, con su equivalente en UVT.",
+   "2": "Un texto que no es un valor en pesos no cambia nada: la cifra anterior se conserva.",
+   "3": "Con ingresos de 70.283 UVT se supera el tope de 61.000 UVT y, como hay operaciones con vinculados, la declaraci\u00f3n informativa pasa a exigirse (RN-PT-10).",
+   "5": "El documentador ve las cifras pero no las cambia: de ellas depende qu\u00e9 obligaciones tiene el cliente."
+  },
+  "q": "Corregir el patrimonio o los ingresos brutos del cliente sin rehacer el encargo, viendo de inmediato el efecto en sus obligaciones.",
+  "r": "ET 260-9 y RN-PT-10, RN-PT-16: los topes de patrimonio e ingresos, en UVT del a\u00f1o gravable, deciden si hay declaraci\u00f3n informativa. Las cifras las cambian el gerente o el socio.",
+  "s": "El sistema valida que sea un valor en pesos, guarda el cambio en la bit\u00e1cora con el valor anterior y el nuevo, y recalcula la sujeci\u00f3n con los par\u00e1metros del a\u00f1o."
+ },
+ "FI-06": {
+  "p": {
+   "1": "La tabla trae la columna Persona porque el formato 1125 pide distinguir personas jur\u00eddicas y naturales.",
+   "2": "El vinculado nuevo nace \u00abSin operaciones\u00bb: no cuenta en los cruces de la matriz ni sale en el informe local mientras no tenga ninguna.",
+   "3": "Con el mismo nombre no se ofrece unir: dos sociedades distintas pueden llamarse igual (RN-PT-47).",
+   "4": "El mismo Tax ID s\u00ed identifica a la misma sociedad: el sistema lo avisa y ofrece unir.",
+   "5": "Al unir queda un solo vinculado y su operaci\u00f3n pasa al que se conserva; el registro que sobra no se borra, se guarda.",
+   "6": "La bit\u00e1cora dice qui\u00e9n qued\u00f3, cu\u00e1ntas operaciones se reasignaron y que el registro original se conserva."
+  },
+  "q": "Que un vinculado registrado dos veces no parta en dos sus operaciones ni distorsione los cruces de la matriz.",
+  "r": "RN-PT-47: los vinculados se identifican por su Tax ID, nunca por el nombre.",
+  "s": "El sistema detecta dos vinculados con el mismo Tax ID, ofrece \u00abUnir\u00bb, reasigna las operaciones al que queda, conserva el registro original y lo deja en la bit\u00e1cora."
+ },
+ "FI-07": {
+  "p": {
+   "2": "Al elegir \u00abNatural\u00bb aparecen los cuatro campos porque el formato 1125 reporta a las personas naturales por apellidos y nombres, no por raz\u00f3n social.",
+   "3": "Cada dato queda en el vinculado y en la bit\u00e1cora.",
+   "5": "Al volver a \u00abJur\u00eddica\u00bb los apellidos y nombres se borran: una sociedad no los lleva y no deben salir en el formato."
+  },
+  "q": "Registrar correctamente a un vinculado que es persona natural.",
+  "r": "Formato 1125 de la DIAN: las personas naturales se reportan con primer y segundo apellido, primer nombre y otros nombres.",
+  "s": "El sistema muestra los apellidos y nombres solo cuando el vinculado es persona natural, los guarda con su registro en la bit\u00e1cora y los elimina si vuelve a ser persona jur\u00eddica."
+ },
+ "FI-08": {
+  "p": {
+   "2": "La calculadora vive en el Resumen, plegada: es una estimaci\u00f3n de apoyo, no una liquidaci\u00f3n oficial, y trae las trece conductas del art. 260-11.",
+   "3": "No presentar la documentaci\u00f3n no admite reducci\u00f3n: por eso no aparece la pregunta de subsanar.",
+   "4": "Cuando hay operaciones con jurisdicciones no cooperantes la conducta es otra, con tarifa y tope propios.",
+   "5": "Omitir operaciones s\u00ed se puede subsanar: aparece la pregunta y la reducci\u00f3n es la del a\u00f1o.",
+   "6": "Corregir por iniciativa propia cuesta menos que hacerlo despu\u00e9s de un requerimiento.",
+   "7": "Despu\u00e9s del requerimiento o del pliego de cargos la tarifa y el tope suben.",
+   "8": "No presentar la declaraci\u00f3n informativa tras el emplazamiento tiene su propia tarifa y su propio tope."
+  },
+  "q": "Estimar la exposici\u00f3n del cliente por cualquiera de las conductas sancionables, no solo por presentar tarde.",
+  "r": "ET 260-11, literales A y B: cada conducta tiene su tarifa y su tope en UVT; tarifas, topes, sanci\u00f3n m\u00ednima y reducci\u00f3n salen de los Par\u00e1metros del a\u00f1o [Verificar con asesor].",
+  "s": "El sistema calcula cada conducta con la tarifa y el tope del a\u00f1o del encargo, aplica la sanci\u00f3n m\u00ednima, ofrece la reducci\u00f3n solo donde la norma la admite y muestra el paso a paso."
+ },
+ "FI-09": {
+  "p": {
+   "1": "Al gerente la secci\u00f3n le lista las obligaciones exigidas y pendientes, con el bot\u00f3n para pedir que no apliquen.",
+   "3": "El soporte es obligatorio: sacar una obligaci\u00f3n que el c\u00e1lculo exige necesita un documento que lo respalde.",
+   "4": "El pedido queda \u00abPor decidir\u00bb: mientras la socia no decida, la obligaci\u00f3n se sigue trabajando.",
+   "6": "La socia ve el motivo, el soporte y qui\u00e9n lo pidi\u00f3, con las dos salidas: aprobar o no aceptar.",
+   "8": "No aceptar exige motivo porque el gerente tiene que saber por qu\u00e9 sigue la obligaci\u00f3n.",
+   "9": "El pedido desaparece y nada cambi\u00f3: la obligaci\u00f3n sigue exigida y su programaci\u00f3n activa.",
+   "11": "El gerente puede volver a pedirlo con un soporte mejor."
+  },
+  "q": "Que una obligaci\u00f3n exigida solo deje de trabajarse con un soporte que la socia acepte, y que rechazarlo no deje rastro a medias.",
+  "r": "RN-PT-108: el gerente pide que una obligaci\u00f3n exigida no aplique, con motivo y soporte; el socio aprueba o no acepta, con motivo.",
+  "s": "El sistema guarda el pedido con su soporte en el expediente, exige motivo para no aceptarlo, lo retira sin tocar la obligaci\u00f3n ni su programaci\u00f3n y lo deja en la bit\u00e1cora."
+ },
+ "FI-10": {
+  "p": {
+   "3": "Al registrar el requerimiento nace el encargo de respuesta y el expediente original queda congelado.",
+   "5": "El encargo de respuesta no lleva Suspender ni Cancelar encargo en la cabecera, y el gerente no ve \u00abCancelar este encargo\u00bb: esa decisi\u00f3n es del socio.",
+   "8": "Cancelar un derivado pide motivo porque deja sin efecto un requerimiento o una correcci\u00f3n registrados.",
+   "9": "Sin motivo no se cancela.",
+   "10": "La cancelaci\u00f3n es definitiva: no ofrece deshacer. Si hiciera falta, se registra de nuevo.",
+   "11": "El encargo original deja de estar congelado y conserva el derivado en su lista, como Cancelado."
+  },
+  "q": "Deshacer un requerimiento o una correcci\u00f3n registrados por error sin dejar congelado el encargo original.",
+  "r": "Los encargos derivados (correcci\u00f3n o respuesta a un requerimiento) los cancela el socio, con motivo y de forma definitiva; no pasan por Suspender, Cancelar encargo ni Deshacer cancelaci\u00f3n.",
+  "s": "El sistema cancela el derivado, cierra su tarea, libera el encargo original y deja el derivado visible como Cancelado, con el motivo en la bit\u00e1cora."
+ },
+ "FI-11": {
+  "p": {
+   "1": "Mientras el cliente entrega, la fecha l\u00edmite cuenta los d\u00edas que faltan.",
+   "2": "En validaci\u00f3n ya no corre el plazo del cliente: la firma est\u00e1 revisando lo recibido.",
+   "3": "Con el arranque aprobado los insumos est\u00e1n recibidos y la fecha deja de ser una alerta.",
+   "5": "El reloj se cierra para volver a la ficha.",
+   "6": "El d\u00eda del vencimiento lo dice sin ambig\u00fcedad: \u00abVence hoy\u00bb."
+  },
+  "q": "Que la fecha l\u00edmite de insumos diga en qu\u00e9 va el encargo, no solo una fecha.",
+  "r": "Fecha l\u00edmite de insumos del encargo: su aviso depende del estado (en recolecci\u00f3n, en validaci\u00f3n, arranque aprobado) y de los d\u00edas que faltan.",
+  "s": "El sistema muestra \u00abFaltan N d\u00eda(s)\u00bb, \u00abVence hoy\u00bb, \u00abVencida\u00bb, \u00abEn revisi\u00f3n\u00bb o \u00abRecibidos\u00bb seg\u00fan el estado del encargo y la fecha de hoy."
+ },
+ "FT-01": {
+  "p": {
+   "1": "El tablero Precios de Transferencia tiene una tarjeta por flujo disparado.",
+   "2": "Hacia adelante no se mueve y el mensaje nombra la compuerta que se quiso saltar: falta la aprobaci\u00f3n de la emisi\u00f3n.",
+   "3": "Hacia atr\u00e1s tampoco: devolver es una salida del flujo, no un movimiento libre.",
+   "4": "La tarea muestra el paso en que va y lo que se puede hacer con \u00e9l.",
+   "5": "Cambiar el avance a mano es lo mismo que arrastrar: el sistema lo rechaza y lo anota.",
+   "6": "Completar el paso s\u00ed la mueve: el flujo cierra \u00abValidar la matriz y calcular la sujeci\u00f3n\u00bb y abre el paso siguiente.",
+   "7": "En el tablero la tarjeta qued\u00f3 en la columna de su nuevo paso, sin que nadie la arrastrara."
+  },
+  "q": "Que nadie adelante ni atrase a mano una tarjeta que sigue su flujo: la etapa debe decir lo que de verdad est\u00e1 hecho.",
+  "r": "Decisi\u00f3n del producto: mientras el flujo corre, la tarjeta no se arrastra. La mueve el flujo cuando el paso se cumple; el tablero responde \u00abLa tarjeta la mueve el flujo: complete el paso o devu\u00e9lvalo desde la tarea\u00bb, o la compuerta que falta si se intenta saltarla.",
+  "s": "El tablero rechaza el movimiento en cualquier sentido, explica por qu\u00e9 y lo deja en la bit\u00e1cora del encargo. La tarjeta cambia de columna solo cuando el paso se completa."
+ },
+ "FT-02": {
+  "p": {
+   "1": "Faltan por aceptar dos formularios: las tarjetas est\u00e1n en Insumos del cliente.",
+   "10": "La aprobaci\u00f3n queda con su autora y su fecha.",
+   "11": "Se cierra la ficha.",
+   "12": "Las dos tarjetas pasaron solas a An\u00e1lisis.",
+   "13": "El registro de la tarea dice qu\u00e9 la movi\u00f3: los insumos completos primero y la aprobaci\u00f3n de C-ARR despu\u00e9s.",
+   "2": "Se abre el F1 para revisarlo.",
+   "3": "Al aceptarlo todav\u00eda falta la MAT: la tarea no se mueve.",
+   "4": "Se abre la MAT.",
+   "5": "Con el \u00faltimo formulario aceptado los insumos quedan completos y el encargo llega a la compuerta.",
+   "6": "Se cierra la ficha sin haber tocado el tablero.",
+   "7": "Las tarjetas de la declaraci\u00f3n y del informe local ya est\u00e1n en Validaci\u00f3n (C-ARR): las movi\u00f3 el flujo.",
+   "8": "La compuerta la decide la socia.",
+   "9": "C-ARR se aprueba en la ficha del encargo, no en la tarea."
+  },
+  "q": "Que el equipo trabaje en la ficha del encargo y el tablero se actualice solo.",
+  "r": "El flujo avanza cuando el paso se cumple en la ficha: los insumos se cierran cuando los formularios est\u00e1n completos y aceptados; la compuerta C-ARR, cuando el socio la aprueba (RN-PT-40). Nadie mueve la tarjeta.",
+  "s": "Cada vez que algo cambia en el encargo, el sistema revisa sus tareas y cierra los pasos que ya se cumplieron; deja en el registro de la tarea qu\u00e9 la movi\u00f3."
+ },
+ "FT-03": {
+  "p": {
+   "1": "El tablero muestra las tarjetas de los flujos en marcha.",
+   "2": "La tarea del informe local est\u00e1 en su primer paso: solicitar los insumos al cliente.",
+   "3": "No se completa: el cliente no ha enviado sus formularios, y el mensaje dice cu\u00e1les.",
+   "4": "Se cierra la tarea: sigue en Insumos del cliente.",
+   "5": "La tarea de TECNOLOG\u00cdA SIMULADA est\u00e1 en la compuerta C-EMI, con sus dos salidas.",
+   "6": "Aprobado no pasa: la emisi\u00f3n la aprueba el socio en Calidad y emisi\u00f3n, en la ficha del encargo, con la revisi\u00f3n de calidad a la vista.",
+   "7": "Se cierra la tarea: sigue en la compuerta.",
+   "8": "La bit\u00e1cora del encargo guarda el intento con el paso, la tarea y el motivo."
+  },
+  "q": "Que un paso no se pueda dar por hecho desde la tarea cuando el trabajo no est\u00e1 hecho, y que el mensaje diga qu\u00e9 falta.",
+  "r": "El flujo no deja completar un paso que no se cumple en la ficha: los insumos dependen de los formularios del cliente y la compuerta C-EMI la decide el socio en Calidad y emisi\u00f3n (RN-PT-93). Cada intento queda en la bit\u00e1cora.",
+  "s": "Al pulsar Completar paso o Aprobado, el sistema revisa el encargo; si falta algo no mueve la tarea, dice qu\u00e9 falta y d\u00f3nde se hace, y anota el intento."
+ },
+ "FT-04": {
+  "p": {
+   "1": "El tablero muestra las tareas del documentador y de su equipo.",
+   "2": "La tarea de la declaraci\u00f3n trae el bot\u00f3n \u00abENC-25-001 \u00b7 Formularios\u00bb.",
+   "3": "El bot\u00f3n abre la ficha del encargo en la pesta\u00f1a Formularios.",
+   "4": "Se cierra la ficha.",
+   "5": "En el informe maestro el bot\u00f3n dice \u00abFormulario F6\u00bb: el insumo de ese flujo es la informaci\u00f3n del grupo.",
+   "6": "El bot\u00f3n abre directamente el F6 del encargo.",
+   "7": "Se cierra la ficha.",
+   "8": "La tarea terminada conserva el bot\u00f3n y ya no ofrece completar ni reabrir pasos."
+  },
+  "q": "Que desde cualquier tarea se llegue en un clic a los formularios de su encargo.",
+  "r": "Toda tarea de un flujo de Precios de Transferencia trae un bot\u00f3n fijo con el c\u00f3digo del encargo: \u00abFormularios\u00bb, o \u00abFormulario F6\u00bb en el informe maestro y en el pa\u00eds por pa\u00eds. La tarea no guarda respuestas propias: el trabajo vive en la ficha.",
+  "s": "El sistema pone el bot\u00f3n al crear la tarea y lo conserva cuando el flujo termina; al pulsarlo abre la ficha del encargo en la pesta\u00f1a Formularios o en el F6."
+ },
+ "FT-05": {
+  "p": {
+   "1": "El Programador de flujos muestra el bot\u00f3n al gerente y al socio.",
+   "2": "Hoy no hay nada vencido: el sistema lo dice.",
+   "3": "Se abre la programaci\u00f3n del pa\u00eds por pa\u00eds, que dispara el 26 de julio.",
+   "4": "Con 56 d\u00edas antes la fecha de disparo pasa a ser hoy.",
+   "5": "Ahora el proceso encuentra una programaci\u00f3n en su fecha: crea la tarea y lo informa.",
+   "6": "Repetirlo no crea otra tarea.",
+   "7": "Entra el documentador.",
+   "8": "El documentador ve el Programador, pero no tiene el bot\u00f3n.",
+   "9": "Aunque la petici\u00f3n llegue sin pasar por la pantalla, el sistema la rechaza: la regla est\u00e1 en el servidor."
+  },
+  "q": "Poder correr el proceso diario en el momento, sin esperar al d\u00eda siguiente, y que solo lo haga quien gestiona las programaciones.",
+  "r": "Cada d\u00eda el sistema crea las tareas que llegaron a su fecha (nota 10, RN-PT-20). \u00abRevisar vencidas ahora\u00bb corre ese mismo proceso a mano; solo el gerente o el socio lo corren. Cada programaci\u00f3n dispara una sola vez (P7).",
+  "s": "El bot\u00f3n revisa las programaciones vencidas, los recordatorios y los avisos de hoy; dispara lo que lleg\u00f3 a su fecha y responde con el resumen de lo que hizo, o \u00abProceso diario: nada pendiente\u00bb."
+ },
+ "FT-06": {
+  "p": {
+   "1": "El Programador lista una programaci\u00f3n por obligaci\u00f3n de cada encargo.",
+   "10": "La de la declaraci\u00f3n ya cre\u00f3 su tarea: los d\u00edas quedan bloqueados y no hay Disparar ni Pausar; la ventana enlaza la tarea.",
+   "11": "Se cierra la ventana.",
+   "12": "Entra el documentador.",
+   "13": "El documentador tambi\u00e9n ve el Programador.",
+   "14": "La ventana le muestra todo, con los campos bloqueados y sin Guardar ni Pausar.",
+   "15": "Aunque pida guardar sin tener el bot\u00f3n, el sistema responde que solo el gerente o el socio cambian las programaciones.",
+   "2": "La ventana muestra el estado, la tarea si ya existe, los d\u00edas y el responsable.",
+   "3": "400 d\u00edas se rechaza: el rango va de 0 a 365.",
+   "4": "Se corrige el dato.",
+   "5": "La programaci\u00f3n queda sin responsable: la grilla dice \u00abSin asignar\u00bb y la bit\u00e1cora lo registra con la nueva fecha de disparo.",
+   "6": "Se abre otra vez para pausarla.",
+   "7": "En pausa el proceso diario no la dispara.",
+   "8": "Disparar ahora queda deshabilitado y dice por qu\u00e9: primero hay que reanudarla.",
+   "9": "Al reanudar vuelve a Programada."
+  },
+  "q": "Ajustar cu\u00e1ndo sale un flujo y qui\u00e9n responde, sin poder da\u00f1ar uno que ya sali\u00f3.",
+  "r": "Ventana Programaci\u00f3n: los d\u00edas antes del vencimiento van de 0 a 365; el responsable puede quedar sin asignar; una programaci\u00f3n en pausa no dispara; con la tarea creada los d\u00edas ya no cambian. Solo el gerente o el socio cambian las programaciones.",
+  "s": "El sistema valida los d\u00edas, recalcula la fecha de disparo, deja el cambio en la bit\u00e1cora, deshabilita Disparar ahora mientras est\u00e1 en pausa y bloquea los d\u00edas cuando el flujo ya cre\u00f3 su tarea. A los dem\u00e1s roles les muestra la ventana sin botones de cambio."
+ },
+ "FT-07": {
+  "p": {
+   "1": "El encargo est\u00e1 en Borrador, listo para activar.",
+   "2": "No se activa: faltan los flujos, y el mensaje dice d\u00f3nde se instalan.",
+   "3": "Se cierra la ficha: el encargo sigue en Borrador.",
+   "4": "El Programador muestra el aviso de que faltan los flujos. El gerente no tiene el bot\u00f3n: los instala un administrador o el socio.",
+   "5": "Aunque el gerente lo pida sin tener el bot\u00f3n, el sistema lo rechaza."
+  },
+  "q": "Que una empresa que apenas empieza no active encargos sin tener d\u00f3nde caigan sus tareas.",
+  "r": "Para activar encargos la empresa necesita el tablero Precios de Transferencia, los cuatro flujos, sus conceptos y los cargos. Los instala un administrador de la empresa o el socio, una sola vez.",
+  "s": "Al activar, el sistema revisa primero que los flujos existan; si faltan no activa y manda al Programador, donde un aviso explica qu\u00e9 falta y qui\u00e9n lo instala."
+ },
+ "FT-08": {
+  "p": {
+   "1": "La socia ve el aviso con el bot\u00f3n para instalarlos.",
+   "2": "Un clic instala el tablero, los cuatro flujos y sus conceptos; el aviso desaparece y aparece el bot\u00f3n del proceso diario.",
+   "3": "El encargo segu\u00eda esperando en Borrador.",
+   "4": "Ahora Activar abre la confirmaci\u00f3n: dice qu\u00e9 flujos salen de una vez y muestra el aviso al cliente, sin cifras.",
+   "5": "El encargo queda activo y la bit\u00e1cora guarda la biblioteca anclada y la fecha l\u00edmite de insumos.",
+   "6": "Las tarjetas del encargo est\u00e1n en el tablero."
+  },
+  "q": "Dejar lista la empresa para trabajar Precios de Transferencia con un solo bot\u00f3n.",
+  "r": "\u00abInstalar los flujos\u00bb crea el tablero Precios de Transferencia, los cuatro flujos (uno por obligaci\u00f3n), sus conceptos y los cargos; despu\u00e9s se ajustan en sus propias pantallas. Lo hace un administrador de la empresa o el socio.",
+  "s": "El sistema instala lo que falta, quita el aviso, muestra \u00abRevisar vencidas ahora\u00bb y desde ese momento deja activar encargos. Al activar muestra qu\u00e9 flujos salen y el aviso que recibe el cliente."
+ },
+ "FT-09": {
+  "p": {
+   "1": "El Programador tiene el bot\u00f3n que corre el proceso diario.",
+   "2": "El proceso se pone al d\u00eda: entre sus avisos est\u00e1 el recordatorio de 3 d\u00edas de EMPRESA DEMO, y no el de 7.",
+   "3": "En Flujos y tareas el de 7 d\u00edas figura como Fecha pasada, el de 3 como Enviado y el de 1 sigue Pendiente."
+  },
+  "q": "Que un aviso atrasado no confunda al equipo: si el proceso no corri\u00f3, debe salir solo el recordatorio que sirve hoy.",
+  "r": "RN-PT-24: recordatorios 7, 3 y 1 d\u00eda antes del vencimiento (los d\u00edas son par\u00e1metro del a\u00f1o). En cada corrida sale solo el m\u00e1s cercano de los que ya llegaron; los anteriores quedan como \u00abFecha pasada\u00bb.",
+  "s": "El proceso diario mira qu\u00e9 recordatorios ya llegaron a su fecha, env\u00eda \u00fanicamente el m\u00e1s cercano al vencimiento y no manda los que quedaron atr\u00e1s. La pesta\u00f1a Flujos y tareas muestra cada uno con su estado."
+ },
+ "FT-10": {
+  "p": {
+   "1": "La pesta\u00f1a muestra cuatro tarjetas, una por obligaci\u00f3n, y la fecha l\u00edmite de insumos.",
+   "2": "La declaraci\u00f3n ya sali\u00f3: muestra su estado, la tarea y los pasos del flujo en texto.",
+   "3": "El bot\u00f3n abre la tarea del tablero, sin salir de la ficha.",
+   "4": "Se cierra la tarea.",
+   "5": "El pa\u00eds por pa\u00eds a\u00fan no sale: su tarjeta dice cu\u00e1ndo dispara y qui\u00e9n responde, y abre la programaci\u00f3n.",
+   "6": "Se cierra la ventana.",
+   "7": "Abajo est\u00e1n los tres recordatorios y el aviso de RUT e IFE, cada uno con su fecha y su estado."
+  },
+  "q": "Ver en un solo lugar en qu\u00e9 va cada obligaci\u00f3n del encargo y llegar a su tarea o a su programaci\u00f3n.",
+  "r": "Pesta\u00f1a Flujos y tareas de la ficha: una tarjeta por obligaci\u00f3n con su flujo, su estado y sus pasos; cada fecha sale del vencimiento menos los d\u00edas indicados. Debajo, los recordatorios (RN-PT-24) y el aviso de RUT e IFE (RN-PT-23).",
+  "s": "El sistema arma una tarjeta por cada programaci\u00f3n del encargo: si ya sali\u00f3 muestra los pasos con el actual resaltado y el bot\u00f3n de la tarea; si no, la fecha de disparo y el responsable. Calcula los avisos desde el vencimiento."
+ },
+ "FT-11": {
+  "p": {
+   "1": "La cartera muestra sus indicadores; el \u00faltimo se llama Terminados.",
+   "2": "La leyenda explica de d\u00f3nde sale cada color y avisa que los hallazgos de calidad todav\u00eda no cuentan.",
+   "3": "SERVICIOS PRUEBA tiene un hallazgo A abierto y su sem\u00e1foro est\u00e1 verde: le sobra holgura y el cliente est\u00e1 al d\u00eda.",
+   "4": "Se cierra la ficha.",
+   "5": "Pasa la fecha l\u00edmite de insumos de EMPRESA DEMO sin que el cliente entregue.",
+   "6": "Se cierra el reloj.",
+   "7": "El cliente aparece con cada formulario pendiente, su fecha l\u00edmite y los d\u00edas de atraso.",
+   "8": "\u00abAbrir\u00bb lleva a la ficha en Formularios, que es donde se resuelve el atraso."
+  },
+  "q": "Que la socia lea la cartera sin equ\u00edvocos: qu\u00e9 significa cada color y qu\u00e9 le falta entregar a cada cliente.",
+  "r": "Sem\u00e1foro del encargo (nota 13, RF-RPT-05): rojo con holgura negativa o con un pendiente del cliente que pas\u00f3 los d\u00edas de atraso permitidos; amarillo con poca holgura o alg\u00fan pendiente vencido. La holgura son los d\u00edas que faltan para el vencimiento menos los que la firma se reserva para elaborar. Los hallazgos de calidad todav\u00eda no cuentan.",
+  "s": "El sistema calcula el color con la holgura y los pendientes del cliente, cuenta como Terminados los encargos entregados, cerrados, archivados o cancelados, y lista cada cliente atrasado con sus formularios, la fecha l\u00edmite y los d\u00edas."
+ },
+ "FT-12": {
+  "p": {
+   "1": "El calendario abre en septiembre, el mes de los vencimientos.",
+   "2": "El d\u00eda 9 tiene m\u00e1s de tres eventos: muestra tres y \u00ab+3 m\u00e1s\u00bb.",
+   "3": "Al pulsarlo se ven todos y el bot\u00f3n cambia a \u00abver menos\u00bb.",
+   "4": "\u00abver menos\u00bb los recoge otra vez.",
+   "5": "Se retrocede un mes con la flecha.",
+   "6": "\u00abHoy\u00bb devuelve el calendario al mes de la fecha actual."
+  },
+  "q": "Leer un d\u00eda cargado del calendario sin perder eventos y volver r\u00e1pido a la fecha de hoy.",
+  "r": "Calendario de vencimientos de la firma: vencimientos por \u00faltimo d\u00edgito del NIT (RN-PT-20), flujos por salir y avisos. Cada d\u00eda muestra tres eventos; los dem\u00e1s quedan detr\u00e1s de \u00ab+N m\u00e1s\u00bb.",
+  "s": "El sistema pinta los eventos de cada d\u00eda, recoge los que pasan de tres tras un \u00ab+N m\u00e1s\u00bb que los despliega y se vuelve \u00abver menos\u00bb, y con \u00abHoy\u00bb lleva al mes de la fecha actual."
+ },
+ "FT-13": {
+  "p": {
+   "1": "La secci\u00f3n muestra las ocho p\u00e1ginas: Encargos, Clientes de precios de transferencia, Programador de flujos, Calendario de vencimientos, Cartera de encargos, Equipo y suplencias, Biblioteca metodol\u00f3gica y Par\u00e1metros del a\u00f1o gravable.",
+   "2": "El Programador de flujos abre con su t\u00edtulo y su descripci\u00f3n.",
+   "3": "Equipo y suplencias muestra qui\u00e9n es socio, gerente y documentador."
+  },
+  "q": "Encontrar cada p\u00e1gina de Precios de Transferencia donde el sistema la tiene.",
+  "r": "Men\u00fa del sistema: la secci\u00f3n Precios de Transferencia tiene ocho p\u00e1ginas en un orden fijo. El tablero, el dise\u00f1ador de flujos y el constructor de formularios son m\u00f3dulos generales de ECOREX y quedan en sus propias secciones.",
+  "s": "El men\u00fa lista las ocho p\u00e1ginas en su orden y cada una abre con su t\u00edtulo y su descripci\u00f3n."
+ },
+ "FT-14": {
+  "p": {
+   "1": "La suplencia de Ricardo est\u00e1 Vigente y la socia que deleg\u00f3 tiene el bot\u00f3n Revocar.",
+   "10": "Se rechaza porque ya habr\u00eda vencido; no queda registrada.",
+   "2": "Revocar pregunta antes y dice qu\u00e9 cambia: desde hoy Ricardo deja de aprobar la emisi\u00f3n en su lugar.",
+   "3": "Al cancelar no pasa nada: la suplencia sigue Vigente.",
+   "4": "Se pulsa Revocar otra vez.",
+   "5": "Al confirmar queda Revocada: desde hoy aprueba solo la socia.",
+   "6": "Se abre el formulario de una suplencia nueva.",
+   "7": "El suplente se elige de la lista de los otros socios.",
+   "8": "La fecha inicial queda en el pasado.",
+   "9": "La fecha final tambi\u00e9n: la suplencia terminar\u00eda antes de hoy."
+  },
+  "q": "Terminar antes una suplencia sin hacerlo por accidente, y no dejar registrar una que no servir\u00eda.",
+  "r": "Suplencias de la aprobaci\u00f3n de la emisi\u00f3n (RN-PT-93): solo quien deleg\u00f3 revoca, con confirmaci\u00f3n; una suplencia que termina antes de hoy ya habr\u00eda vencido y no se registra.",
+  "s": "El sistema pregunta antes de revocar y dice qu\u00e9 cambia; al confirmar deja la suplencia Revocada y lo anota en los encargos del socio. Al registrar valida suplente, fechas y motivo y rechaza las fechas vencidas."
+ },
+ "FT-15": {
+  "p": {
+   "1": "La secci\u00f3n \u00abDespu\u00e9s de presentar\u00bb ofrece corregir cada obligaci\u00f3n presentada.",
+   "2": "Corregir abre la ventana con la situaci\u00f3n y la estimaci\u00f3n de la sanci\u00f3n.",
+   "3": "La situaci\u00f3n define la sanci\u00f3n estimada.",
+   "4": "Nace ENC-25-008-C1: el c\u00f3digo del original con -C y el consecutivo 1.",
+   "5": "Se corrige tambi\u00e9n el informe local.",
+   "6": "Se elige la misma situaci\u00f3n.",
+   "7": "La segunda correcci\u00f3n toma el consecutivo siguiente: ENC-25-008-C2.",
+   "8": "Se cierra la ficha.",
+   "9": "La tarjeta de la primera correcci\u00f3n est\u00e1 en An\u00e1lisis: el flujo ya dej\u00f3 atr\u00e1s los insumos y la compuerta C-ARR, que conserva la aprobaci\u00f3n del original."
+  },
+  "q": "Que cada correcci\u00f3n posterior a la presentaci\u00f3n sea un encargo propio, reconocible por su c\u00f3digo, y que arranque donde de verdad empieza su trabajo.",
+  "r": "RN-PT-107: la correcci\u00f3n es un encargo derivado; lo presentado no cambia. Su c\u00f3digo es el del original m\u00e1s -C (correcci\u00f3n) o -R (requerimiento) y un consecutivo. Nace con el arranque aprobado porque usa los mismos insumos, y su flujo sale de una vez.",
+  "s": "El sistema crea el encargo derivado con su c\u00f3digo, conserva la aprobaci\u00f3n de C-ARR del original, dispara el flujo de la obligaci\u00f3n que se corrige y deja la tarea despu\u00e9s de la compuerta: no vuelve a pedirle insumos al cliente."
+ },
+ "FC-01": {
+  "q": "Que el cliente no pueda enviar el F5 con la tabla de servicios recibidos vac\u00eda, a medias o con un monto mal escrito, y que el mensaje le diga exactamente d\u00f3nde est\u00e1 el problema.",
+  "r": "RN-PT-72: los servicios recibidos del grupo se sustentan uno por uno (servicio, prestador y monto del a\u00f1o). En esa tabla el formulario pide filas completas; el monto solo admite n\u00fameros.",
+  "s": "El sistema valida la tabla al guardar cada celda: sin filas pide al menos una completa; con una fila a medias dice la fila y las columnas que faltan; con una celda mal escrita dice la fila, la columna y el error. Mientras haya un error, el env\u00edo se bloquea nombrando el campo.",
+  "p": {
+   "1": "Se abre el F5 porque es el formulario donde el cliente declara los servicios que recibe del grupo; lo dem\u00e1s ya estaba guardado en su borrador.",
+   "10": "El F5 queda Enviado con una fila completa; la firma ya puede revisarlo.",
+   "2": "Sin filas no se env\u00eda porque decir que s\u00ed recibe servicios y no listar ninguno deja al an\u00e1lisis sin qu\u00e9 probar: el mensaje pide al menos una fila completa y nombra sus columnas.",
+   "3": "Agregar la fila no basta: una fila en blanco es lo mismo que no tener filas.",
+   "4": "Con solo el servicio la fila queda a medias y el mensaje dice la fila y lo que falta (prestador y monto del a\u00f1o): as\u00ed el cliente no tiene que adivinar.",
+   "5": "Al escribir el prestador el mensaje se acorta a lo \u00fanico que sigue faltando.",
+   "6": "El monto con letras se marca en la celda y el mensaje del campo dice fila, columna y error: solo n\u00fameros, porque esa cifra se cruza despu\u00e9s con la matriz de operaciones.",
+   "7": "El env\u00edo se bloquea diciendo cu\u00e1ntos campos hay por completar o corregir y cu\u00e1l es, en lugar de un \"revise el formulario\" gen\u00e9rico.",
+   "8": "Con el monto en n\u00fameros la fila queda completa y el error desaparece solo: la validaci\u00f3n corre en cada cambio.",
+   "9": "Enviar abre la declaraci\u00f3n de veracidad porque quien env\u00eda responde por la informaci\u00f3n."
+  }
+ },
+ "FC-02": {
+  "q": "Que el porcentaje de avance de un formulario diga la verdad: un dato escrito pero equivocado no puede contar como entregado.",
+  "r": "Regla de avance: de lo que el formulario pide, cuenta solo lo que est\u00e1 bien; con cualquier error el avance no pasa de 99 %. RN-PT-30: el DV debe corresponder al NIT (m\u00f3dulo 11 de la DIAN).",
+  "s": "El sistema recalcula el avance en cada cambio contando solo los campos obligatorios sin error; muestra el mismo n\u00famero en el formulario y en la lista, y bloquea el env\u00edo diciendo cu\u00e1ntos campos hay por corregir y cu\u00e1les.",
+  "p": {
+   "1": "El F1 marca 100 % porque todo lo que pide est\u00e1 escrito y sin errores.",
+   "2": "Con el DV errado el avance baja porque ese campo dej\u00f3 de contar: est\u00e1 lleno, pero mal. Si contara, el cliente y la firma ver\u00edan 100 % en un formulario que no se puede enviar.",
+   "3": "El env\u00edo se bloquea diciendo que hay 1 campo por corregir y nombr\u00e1ndolo: el cliente sabe a d\u00f3nde ir.",
+   "4": "La lista muestra el mismo porcentaje que el formulario porque las dos pantallas usan la misma cuenta; la firma hace seguimiento con ese n\u00famero.",
+   "6": "Corregido el DV el formulario vuelve a 100 %: el avance se mueve con los datos, sin pasos manuales."
+  }
+ },
+ "FC-03": {
+  "q": "Que la firma pueda ver qu\u00e9 dec\u00eda un formulario en cada env\u00edo del cliente, sin confundir una versi\u00f3n vieja con la que est\u00e1 revisando.",
+  "r": "Principio P2 de trazabilidad y RN-PT-42 (nada se sobrescribe): cada env\u00edo del cliente y cada reapertura de un formulario aceptado guardan su versi\u00f3n.",
+  "s": "El sistema guarda una versi\u00f3n en cada env\u00edo y en cada reapertura, las lista numeradas al pie del formulario y abre cualquiera en solo consulta, con un aviso que dice cu\u00e1l es; las decisiones (aceptar o devolver) solo se ofrecen sobre la versi\u00f3n actual.",
+  "p": {
+   "1": "Formularios es donde el gerente revisa lo que el cliente envi\u00f3.",
+   "2": "La MAT trae dos versiones guardadas porque el cliente la envi\u00f3 dos veces: la original y la corregida tras la devoluci\u00f3n.",
+   "3": "La versi\u00f3n 1 muestra el total de costos original y no ofrece aceptar ni devolver: una versi\u00f3n vieja se consulta, no se decide sobre ella.",
+   "4": "\"Ver la actual\" regresa a la versi\u00f3n en revisi\u00f3n, con el total corregido y los botones de decisi\u00f3n: as\u00ed no hay riesgo de aceptar creyendo que se mira otra cosa."
+  }
+ },
+ "FC-04": {
+  "q": "Que el cliente tenga un camino formal para pedir que se reabra un formulario ya aceptado, y que la respuesta de la firma, aunque sea negativa, le llegue con su motivo.",
+  "r": "RN-PT-104: un formulario aceptado solo lo reabre la firma, con motivo. El administrador del cliente puede pedirla y el gerente responde (reabrir o no reabrir), los dos con motivo.",
+  "s": "El sistema ofrece \"Pedir reapertura\" solo al administrador del cliente y solo en formularios aceptados; exige motivo, muestra el pedido al gerente en la lista de formularios y, si responde que no, deja el formulario aceptado, avisa al cliente y le muestra el motivo dentro del formulario.",
+  "p": {
+   "1": "El F3 aceptado se abre en consulta y ofrece \"Pedir reapertura\": el cliente no puede cambiarlo por su cuenta porque la firma ya trabaja con esos datos.",
+   "10": "Al abrir el aviso llega al formulario, lee el motivo y el aviso queda le\u00eddo; puede pedir de nuevo si tiene un argumento distinto.",
+   "2": "Pedir abre una ventana con el motivo porque la firma decide con \u00e9l.",
+   "3": "Sin motivo el pedido no sale: un \"\u00e1branlo\" sin explicaci\u00f3n obligar\u00eda a la firma a llamar para preguntar.",
+   "4": "El pedido queda anotado en el formulario y en la bit\u00e1cora; mientras la firma no responda no se puede pedir otra vez.",
+   "5": "Entra Andr\u00e9s porque reabrir o no es decisi\u00f3n del gerente del encargo.",
+   "6": "La lista de formularios muestra qui\u00e9n pide reabrir, cu\u00e1ndo y por qu\u00e9, junto al bot\u00f3n para responder.",
+   "7": "\"No reabrir\" tambi\u00e9n pide motivo: el cliente tiene derecho a saber por qu\u00e9 su pedido no procede.",
+   "8": "El pedido sale de los pendientes del gerente y el F3 sigue aceptado: no se movi\u00f3 ninguna compuerta.",
+   "9": "Mario ve el aviso en su portal porque la respuesta de la firma no debe depender de un correo."
+  }
+ },
+ "FC-05": {
+  "q": "Que la firma, antes de reabrir un formulario aceptado a pedido del cliente, vea qu\u00e9 se afecta, y que quede constancia de qui\u00e9n lo pidi\u00f3.",
+  "r": "RN-PT-104 (reapertura con motivo; la versi\u00f3n aceptada se conserva) y RN-PT-40 (C-ARR exige todos los formularios aceptados).",
+  "s": "El sistema calcula con el estado del encargo lo que la reapertura afecta y lo lista antes de confirmar; exige motivo, guarda la versi\u00f3n aceptada, deja el formulario Devuelto, anota en la bit\u00e1cora a pedido de qui\u00e9n fue y avisa al cliente.",
+  "p": {
+   "1": "El pedido de Mario est\u00e1 en la lista de formularios porque es ah\u00ed donde el gerente decide.",
+   "2": "Antes de reabrir, el sistema dice qu\u00e9 se afecta (aqu\u00ed, que C-ARR no se puede aprobar hasta aceptar el F3 otra vez): reabrir no es gratis y el gerente debe saberlo.",
+   "3": "Sin motivo no se reabre: el cliente ver\u00e1 ese texto y la bit\u00e1cora lo conserva.",
+   "4": "El F3 vuelve a Devuelto y su versi\u00f3n aceptada queda guardada; la bit\u00e1cora dice que fue a pedido de Mario.",
+   "5": "Mario recibe el aviso en su portal: la firma reabri\u00f3 el F3.",
+   "6": "Al abrirlo puede corregir y enviar de nuevo; el motivo de la reapertura est\u00e1 arriba del formulario."
+  }
+ },
+ "FC-06": {
+  "q": "Que cuando dos personas del cliente trabajan el mismo formulario, ninguna pise sin darse cuenta lo que la otra acaba de guardar.",
+  "r": "Regla 8 de ECOREX (concurrencia optimista): cada guardado lleva la versi\u00f3n que ten\u00eda la pantalla; si otra persona guard\u00f3 despu\u00e9s, el cambio no entra.",
+  "s": "El sistema compara la versi\u00f3n del formulario que ten\u00eda la pantalla con la guardada. Si no coinciden, rechaza el cambio, recarga la pantalla con lo \u00faltimo guardado y avisa para que la persona revise y repita.",
+  "p": {
+   "1": "Mario abre el F4: su pantalla queda con la versi\u00f3n del formulario de ese momento.",
+   "2": "Paula guarda desde su propia sesi\u00f3n. Es una prueba t\u00e9cnica porque ocurre en otra pesta\u00f1a, fuera de la pantalla de Mario.",
+   "3": "La pantalla de Mario no se entera sola: sigue mostrando el dato anterior.",
+   "4": "El cambio de Mario no entra porque se hizo sobre una versi\u00f3n vieja; el sistema recarga con lo que guard\u00f3 Paula y se lo dice. Sin esto, el dato de Paula desaparecer\u00eda sin que nadie lo notara.",
+   "5": "Sobre la pantalla recargada el cambio s\u00ed se guarda: Mario decide sabiendo lo que escribi\u00f3 Paula."
+  }
+ },
+ "FC-07": {
+  "q": "Que la firma no devuelva un formulario sin decir qu\u00e9 corregir, y que el cliente se entere por su portal.",
+  "r": "Devoluci\u00f3n con observaci\u00f3n (RF-VAL-01): sin observaciones por campo, la observaci\u00f3n general es obligatoria. RN-PT-96: el aviso no lleva cifras ni adjuntos.",
+  "s": "El sistema abre la ventana de devoluci\u00f3n diciendo qu\u00e9 podr\u00e1 cambiar el cliente; sin observaciones por campo exige el texto. Al devolver, el formulario queda Devuelto y el cliente ve un aviso sin leer en su portal, que lo lleva al formulario y queda le\u00eddo.",
+  "p": {
+   "2": "La MAT enviada ofrece aceptar o devolver porque est\u00e1 en revisi\u00f3n de la firma.",
+   "3": "La ventana dice que el cliente podr\u00e1 cambiar todo el formulario: no hay observaciones por campo que limiten la correcci\u00f3n.",
+   "4": "Sin texto no se devuelve: el cliente recibir\u00eda un formulario devuelto sin saber qu\u00e9 hacer.",
+   "5": "Con la observaci\u00f3n la MAT queda Devuelta y el texto viaja con ella.",
+   "6": "Mario ve el aviso sin leer en su portal: \"la firma devolvi\u00f3 el MAT\".",
+   "7": "El aviso lo lleva directo al formulario, con la observaci\u00f3n arriba.",
+   "8": "Al volver, el aviso ya figura le\u00eddo: el contador de sin leer baj\u00f3 en uno."
+  }
+ },
+ "AR-01": {
+  "q": "Que el cliente no pueda cargar tipos de archivo que la firma no recibe, y que el mensaje le diga cu\u00e1les s\u00ed.",
+  "r": "RN-PT-43 y la opci\u00f3n del a\u00f1o \"Tipos de archivo que puede cargar el cliente\" (Par\u00e1metros del a\u00f1o gravable). Los programas y scripts no se reciben nunca.",
+  "s": "Al cargar, el sistema mira la extensi\u00f3n contra la lista del a\u00f1o del encargo: rechaza lo que no est\u00e9 en ella y cualquier programa, con un mensaje que lista los tipos vigentes; lo que s\u00ed entra queda como versi\u00f3n 1 del campo.",
+  "p": {
+   "2": "El explorador de archivos es una herramienta de la maqueta (no hay disco): ofrece archivos de prueba y dice qu\u00e9 tipos y qu\u00e9 tama\u00f1o se reciben, le\u00eddos de los par\u00e1metros del a\u00f1o.",
+   "3": "El video no se recibe porque .mp4 no est\u00e1 en la lista del a\u00f1o; el mensaje lista los tipos que s\u00ed.",
+   "5": "El instalador tampoco: un programa no se recibe aunque alguien agregara .exe a la lista.",
+   "7": "El PDF entra y queda como versi\u00f3n 1 del certificado, parte del borrador del cliente."
+  }
+ },
+ "AR-02": {
+  "q": "Que un archivo demasiado grande se rechace con un mensaje claro y no quede una carga a medias.",
+  "r": "Tope del m\u00f3dulo: 250 MB por archivo. RN-PT-42: solo lo recibido tiene RI-nn y huella.",
+  "s": "El sistema compara el tama\u00f1o con el tope antes de recibir; si lo supera no guarda nada, deja el campo vac\u00edo y dice cu\u00e1l es el tope.",
+  "p": {
+   "2": "El explorador de ejemplo muestra el tope por archivo junto a los tipos admitidos.",
+   "3": "El comprimido de 310 MB no se recibe: el mensaje dice el tope (250 MB) para que el cliente lo parta o env\u00ede solo lo pedido."
+  }
+ },
+ "AR-03": {
+  "q": "Que un archivo vac\u00edo o una carga que se corta no dejen en el expediente un archivo que nadie puede abrir.",
+  "r": "RN-PT-42: cada insumo recibido tiene su huella SHA-256; un archivo vac\u00edo o incompleto no es un insumo.",
+  "s": "El sistema rechaza el archivo de 0 KB por vac\u00edo y, si la carga se interrumpe, descarta lo recibido y pide intentarlo de nuevo; en ninguno de los dos casos crea registro en el expediente.",
+  "p": {
+   "3": "El PDF de 0 KB no se recibe: el esc\u00e1ner no guard\u00f3 nada y aceptarlo dejar\u00eda un soporte que no soporta nada.",
+   "5": "La carga que se corta no deja medio archivo: el mensaje pide intentarlo de nuevo y el campo sigue vac\u00edo."
+  }
+ },
+ "AR-04": {
+  "q": "Que un programa no entre al expediente escondido detr\u00e1s de un nombre de documento.",
+  "r": "RN-PT-43 (seguridad de archivos): no se reciben programas ni scripts; el sistema revisa el contenido, no solo la extensi\u00f3n.",
+  "s": "Despu\u00e9s de validar el nombre y el tama\u00f1o, el sistema lee el comienzo del archivo; si es el de un programa o un script lo rechaza aunque la extensi\u00f3n sea de un tipo admitido.",
+  "p": {
+   "3": "El supuesto PDF no se recibe porque por dentro es un programa: cambiarle el nombre no cambia lo que es."
+  }
+ },
+ "AR-05": {
+  "q": "Que el cliente pueda corregir un archivo antes de enviar sin que la firma reciba el equivocado, y que quede constancia de que hubo un reemplazo.",
+  "r": "RN-PT-42 (cada carga es una versi\u00f3n nueva del mismo campo; nada se sobrescribe) y la promesa del portal: la firma solo ve lo que el cliente env\u00eda.",
+  "s": "El sistema numera las cargas por formulario y campo. Al enviar, la firma recibe la \u00faltima versi\u00f3n de cada campo; las anteriores no le llegan y la fila enviada dice que hubo versiones intermedias no enviadas.",
+  "p": {
+   "2": "El primer archivo queda como versi\u00f3n 1 del certificado, dentro del borrador.",
+   "3": "Quitarlo del campo no lo borra del registro: la carga ocurri\u00f3 y conserva su huella.",
+   "5": "El archivo correcto queda como versi\u00f3n 2 del mismo campo: no reemplaza a la 1, la sigue.",
+   "7": "Al enviar, el formulario sale con la versi\u00f3n 2: es la que el cliente declar\u00f3 veraz.",
+   "9": "La firma ve solo la versi\u00f3n 2, con la nota de versiones intermedias no enviadas: sabe que hubo un reemplazo sin ver el archivo que el cliente descart\u00f3."
+  }
+ },
+ "AR-06": {
+  "q": "Que un archivo no salga de un formulario que la firma ya acept\u00f3 sin que antes se reabra el formulario.",
+  "r": "RN-PT-104 (un formulario aceptado solo cambia reabri\u00e9ndolo) y RN-PT-34 (cada archivo en su entidad).",
+  "s": "Al mover, el sistema comprueba primero que el destino sea del mismo cliente o grupo y despu\u00e9s que el archivo no sea el soporte vigente de un formulario aceptado; si lo es, bloquea y dice que hay que reabrir el formulario.",
+  "p": {
+   "1": "El expediente trae el certificado que lleg\u00f3 con el F1, con su bot\u00f3n Mover.",
+   "3": "DEMO LOG\u00cdSTICA es del mismo grupo: por cliente, el traslado ser\u00eda v\u00e1lido.",
+   "4": "Se bloquea porque el F1 est\u00e1 aceptado con ese archivo: moverlo dejar\u00eda un formulario aceptado sin su soporte. El camino es reabrir el F1 y que el cliente cargue el correcto."
+  }
+ },
+ "PA-24": {
+  "q": "Que la firma decida, por a\u00f1o, qu\u00e9 tipos de archivo puede cargar el cliente, y que el portal lo aplique desde que la decisi\u00f3n queda aprobada.",
+  "r": "Las opciones del a\u00f1o viven en Par\u00e1metros del a\u00f1o gravable: las propone metodolog\u00eda con el a\u00f1o en Borrador y las aprueba el socio (RN-PT-01). RN-PT-43: tipos de archivo admitidos.",
+  "s": "El sistema guarda la lista de tipos en los par\u00e1metros del a\u00f1o y la lee en cada carga del cliente: lo que no est\u00e9 en la lista vigente se rechaza con un mensaje que la muestra.",
+  "p": {
+   "11": "El .zip ya no se recibe y el mensaje lista los tipos vigentes: la opci\u00f3n aprobada gobierna la carga de inmediato.",
+   "2": "La lista de tipos es un campo de los par\u00e1metros porque cada firma decide qu\u00e9 recibe; quitar zip obliga a que los contratos lleguen en PDF.",
+   "9": "Entra Mario: para \u00e9l nada cambi\u00f3 en la pantalla, la regla vive en el servidor."
+  }
+ },
+ "EQ-01": {
+  "q": "Que el administrador del cliente reparta los formularios entre su gente y que cada persona solo abra y env\u00ede lo que le asignaron.",
+  "r": "Acceso del cliente por encargo y por secci\u00f3n (nota 09) y RN-PT-97: todo intento bloqueado queda en la bit\u00e1cora.",
+  "s": "El sistema guarda las secciones de cada persona por encargo. Un formulario que no le toca aparece como de otra persona de su empresa; si pide abrirlo por un enlace, responde \"Ese formulario lo llena otra persona de su empresa\" y anota el intento.",
+  "p": {
+   "1": "Mi equipo muestra a cada persona con su rol y sus formularios: Paula tiene la MAT y el F4.",
+   "2": "Secciones abre la lista de formularios que Paula puede diligenciar.",
+   "3": "Se desmarca el F4: lo llenar\u00e1 tesorer\u00eda.",
+   "4": "Al guardar, la fila de Paula dice solo MAT y la bit\u00e1cora registra el cambio con el antes y el despu\u00e9s.",
+   "5": "En el portal de Paula el F4 figura como de otra persona de su empresa: lo ve en la lista, pero no lo abre.",
+   "6": "El enlace guardado tampoco le sirve: la regla se aplica en el servidor y el intento queda en la bit\u00e1cora."
+  }
+ },
+ "EQ-02": {
+  "q": "Que quitarle el acceso a una persona del cliente tenga efecto inmediato y que esa persona sepa a qui\u00e9n acudir.",
+  "r": "Acceso del cliente por encargo (nota 09), RN-PT-97 (intentos en bit\u00e1cora) y P2: lo que la persona hizo queda a su nombre.",
+  "s": "El sistema quita los encargos del acceso de la persona, la saca de la lista del equipo y anota qui\u00e9n lo hizo. Su portal queda sin encargos, con un mensaje que dice a qui\u00e9n escribir, y cualquier enlace guardado responde \"No tiene acceso a ese formulario\".",
+  "p": {
+   "1": "Luis aparece en Mi equipo como lector: consulta, no diligencia.",
+   "2": "Quitar acceso pide confirmaci\u00f3n diciendo qu\u00e9 va a pasar: deja de ver los encargos de su empresa.",
+   "3": "Luis sale de la lista y la bit\u00e1cora registra que Mario le quit\u00f3 el acceso.",
+   "4": "El portal de Luis no muestra encargos y le dice a qui\u00e9n escribir: no lo deja frente a una pantalla vac\u00eda sin explicaci\u00f3n.",
+   "5": "El enlace que ten\u00eda guardado no abre nada y el intento queda en la bit\u00e1cora del encargo."
+  }
+ },
+ "EQ-03": {
+  "q": "Que el administrador del cliente no duplique invitaciones por descuido y pueda anular una que ya no quiere.",
+  "r": "Accesos del cliente: una persona tiene un solo acceso por encargo; la invitaci\u00f3n pendiente se puede anular.",
+  "s": "Al invitar, el sistema busca el correo entre las invitaciones y los accesos de ese encargo y rechaza el repetido. Anular borra la invitaci\u00f3n pendiente, lo anota en la bit\u00e1cora y permite invitar de nuevo m\u00e1s adelante.",
+  "p": {
+   "1": "Invitar abre la ventana con el encargo al que entra la persona: el acceso es por encargo.",
+   "2": "Se elige el F4 porque toda invitaci\u00f3n nace con al menos una secci\u00f3n.",
+   "3": "La invitaci\u00f3n queda en Mi equipo como pendiente, con su fecha.",
+   "6": "El mismo correo no se invita dos veces al mismo encargo: el mensaje lo dice y no se crea otra invitaci\u00f3n.",
+   "8": "Anular pide confirmaci\u00f3n y aclara que se puede volver a invitar.",
+   "9": "La invitaci\u00f3n sale de la lista y la bit\u00e1cora registra qui\u00e9n la anul\u00f3."
+  }
+ },
+ "PO-01": {
+  "q": "Que el portal le diga al cliente cu\u00e1nto le falta contando solo lo que de verdad debe entregar, y que se entere si la firma vuelve a exigir un formulario.",
+  "r": "RN-PT-40: los formularios marcados No aplica no cuentan. Solo el gerente o el socio marcan o reactivan, con motivo visible para el cliente.",
+  "s": "El sistema cuenta \"N de M formularios enviados\" sobre los que aplican al encargo; un formulario en No aplica sale de la cuenta y muestra su motivo. Si la firma lo reactiva vuelve a contar y el cliente recibe el aviso \"ahora aplica\".",
+  "p": {
+   "2": "Marcar No aplica pide motivo porque el cliente lo va a leer en su portal.",
+   "3": "El F3 queda en No aplica: ya no cuenta para la compuerta C-ARR.",
+   "4": "El portal de Mario pasa a \"1 de 6\": el F3 sali\u00f3 de la cuenta y muestra el motivo en su fila.",
+   "7": "Al reactivarlo el F3 vuelve a Pendiente y a exigirse.",
+   "8": "El portal vuelve a \"1 de 7\" y Mario recibe el aviso de que el F3 ahora aplica: un cambio de la firma que le crea trabajo no puede pasar en silencio."
+  }
+ },
+ "CE08": {
+  "p": {
+   "1": "Todo est\u00e1 listo para aprobar: por eso la socia tiene a la vista las dos decisiones, Devolver y Aprobar la emisi\u00f3n.",
+   "3": "Sin motivo no se devuelve porque el gerente y el documentador necesitan saber qu\u00e9 corregir: una devoluci\u00f3n muda no sirve.",
+   "4": "La devoluci\u00f3n queda en el historial de la compuerta, no solo en la bit\u00e1cora, porque es una decisi\u00f3n del socio sobre la emisi\u00f3n, igual que aprobar.",
+   "7": "Publicar sigue apagado porque devolver no es aprobar: sin la aprobaci\u00f3n del socio no hay nada que entregar."
+  },
+  "q": "Que el socio pueda devolver la emisi\u00f3n al equipo en vez de limitarse a no aprobarla, y que quede escrito por qu\u00e9.",
+  "r": "RN-PT-93: la emisi\u00f3n la decide el socio del encargo; toda decisi\u00f3n de una compuerta queda con qui\u00e9n, cu\u00e1ndo y por qu\u00e9 (RN-PT-95).",
+  "s": "El sistema exige el motivo, anota la devoluci\u00f3n en el historial de la compuerta C-EMI y en la bit\u00e1cora, avisa al gerente y a quien documenta, y deja la emisi\u00f3n Pendiente: Publicar sigue apagado."
+ },
+ "CE09": {
+  "p": {
+   "2": "Es una opci\u00f3n del a\u00f1o porque la norma no lo manda: cada firma decide qu\u00e9 tan estricta es con sus devoluciones. El valor inicial es No.",
+   "12": "Queda apagado porque, con la opci\u00f3n, devolver compromete a corregir: se vuelve a aprobar cuando haya un cambio en el encargo o una ronda nueva de calidad."
+  },
+  "q": "Hay firmas que no quieren que una emisi\u00f3n devuelta se apruebe minutos despu\u00e9s sin que nadie haya corregido nada.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abAprobar una emisi\u00f3n devuelta exige un cambio o una ronda nueva\u00bb (por validar); RN-PT-93 y RN-PT-105.",
+  "s": "Con la opci\u00f3n del a\u00f1o activa, despu\u00e9s de una devoluci\u00f3n el sistema compara el estado del encargo con el que ten\u00eda al devolver: si nada cambi\u00f3, apaga Aprobar la emisi\u00f3n y lo dice en la lista de lo que falta."
+ },
+ "CE10": {
+  "p": {
+   "2": "La ventana lista los archivos con el nombre que va a ver el cliente porque, una vez publicada, la versi\u00f3n no se edita: lo que se confirma es exactamente lo que se entrega.",
+   "3": "Cancelar no deja rastro ni cambia el encargo: la publicaci\u00f3n solo ocurre al confirmar.",
+   "6": "La huella SHA-256 la ve la firma, no el cliente: sirve para probar despu\u00e9s que el archivo entregado no cambi\u00f3."
+  },
+  "q": "Publicar es irreversible: el gerente necesita ver a qui\u00e9n le llega y qu\u00e9 archivos salen antes de confirmar.",
+  "r": "RN-PT-89: lo publicado es inmutable; P-14: publica el gerente; RN-PT-97: integridad de los entregables.",
+  "s": "El sistema muestra una ventana con el cliente, cu\u00e1ntas personas de su portal reciben el aviso y la lista de archivos con su nombre real; solo al confirmar crea la versi\u00f3n, calcula la huella SHA-256 de cada archivo y avisa al cliente."
+ },
+ "H16": {
+  "p": {
+   "2": "Es una opci\u00f3n del a\u00f1o, apagada de entrada, porque por regla el acuse lo carga quien present\u00f3: el cliente.",
+   "10": "El bot\u00f3n aparece solo con la opci\u00f3n activa y solo para el gerente o el socio: son quienes responden por el encargo.",
+   "14": "El NIT y el a\u00f1o se copian del acuse igual que lo har\u00eda el cliente: la validaci\u00f3n no cambia por ser de la firma.",
+   "19": "El portal lo marca como Cargado por la firma para que el cliente sepa que ese acuse no lo subi\u00f3 nadie de su empresa."
+  },
+  "q": "A veces la firma presenta ante la DIAN por el cliente. Hace falta que pueda registrar ese acuse sin hacerse pasar por \u00e9l.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abLa firma puede cargar el acuse en nombre del cliente\u00bb (por validar); RN-PT-34 (el acuse debe corresponder a la obligaci\u00f3n); RN-PT-95 (trazabilidad de qui\u00e9n hizo qu\u00e9).",
+  "s": "Con la opci\u00f3n del a\u00f1o activa, la ficha le ofrece Cargar acuse al gerente y al socio; el acuse pasa por las mismas validaciones, queda con el nombre de quien lo carg\u00f3 y marcado como de la firma, y el portal del cliente lo muestra como Cargado por la firma."
+ },
+ "H17": {
+  "p": {
+   "1": "Todo est\u00e1 en la tarjeta, sin abrir el encargo, porque para el cliente entregables y presentaci\u00f3n son el mismo momento.",
+   "2": "No hay un paso aparte para pedir el enlace: Descargar lo pide y baja el archivo; queda en la bit\u00e1cora qui\u00e9n y cu\u00e1ndo.",
+   "6": "El NIT y el a\u00f1o se copian tal como salen en el acuse: el sistema no lee el archivo, compara lo que la persona escribe con la obligaci\u00f3n.",
+   "10": "Despu\u00e9s del primer acuse el bot\u00f3n cambia porque lo que sigue ya no es presentar, sino corregir lo presentado.",
+   "17": "Queda Corregida, no Presentada otra vez, para que la firma sepa que la declaraci\u00f3n vigente ante la DIAN es la segunda."
+  },
+  "q": "El cliente quiere resolver todo desde una sola p\u00e1gina: bajar sus archivos y dejar constancia de que present\u00f3.",
+  "r": "RN-PT-97: descargas con enlace que vence y auditor\u00eda; RN-PT-34: el acuse corresponde a la obligaci\u00f3n; RF-EXP-03.",
+  "s": "La p\u00e1gina Entregables arma una tarjeta por encargo con la versi\u00f3n vigente, sus archivos y las obligaciones por presentar. Cada descarga usa un enlace personal de 15 minutos y queda en la bit\u00e1cora; el segundo acuse de una obligaci\u00f3n la deja Corregida y conserva el anterior en el expediente."
+ },
+ "NV-B09": {
+  "p": {
+   "2": "La ventana lo dice antes de confirmar: abrir una versi\u00f3n nueva no le quita nada al cliente.",
+   "5": "El cliente conserva la versi\u00f3n 1 porque es lo \u00faltimo que la firma le entreg\u00f3 formalmente; la 2 todav\u00eda no existe para \u00e9l.",
+   "6": "No se carga el acuse porque presentar ahora ser\u00eda hacerlo con un informe que la firma ya sabe que va a cambiar."
+  },
+  "q": "Mientras la firma corrige un informe ya entregado, el cliente no puede quedarse sin archivos ni presentar con la versi\u00f3n que se va a reemplazar.",
+  "r": "RN-PT-106: una correcci\u00f3n sale en versi\u00f3n nueva y la anterior se conserva; RN-PT-89: lo publicado es inmutable.",
+  "s": "Al abrir la versi\u00f3n 2 el sistema no retira la 1: el cliente la sigue viendo y descargando hasta que se publique la nueva. El portal le avisa que viene una versi\u00f3n nueva y no le deja cargar acuses mientras tanto."
+ },
+ "ES-05": {
+  "p": {
+   "2": "Es una opci\u00f3n del a\u00f1o, apagada de entrada: de base basta con que cada obligaci\u00f3n tenga su acuse.",
+   "9": "Todas las obligaciones tienen acuse, pero el de la declaraci\u00f3n se carg\u00f3 cuando la vigente era la versi\u00f3n 1: con la opci\u00f3n, eso ya no alcanza.",
+   "10": "La notificaci\u00f3n del pa\u00eds por pa\u00eds no se cuenta aparte porque va dentro del Formulario 120: la cubre el acuse de la declaraci\u00f3n.",
+   "19": "El acuse nuevo queda ligado a la versi\u00f3n 2 porque se carga cuando esa es la vigente.",
+   "23": "Con todos los acuses sobre la \u00faltima versi\u00f3n ya no hay nada pendiente: la socia cierra."
+  },
+  "q": "Si la firma public\u00f3 una versi\u00f3n nueva despu\u00e9s de que el cliente present\u00f3, hay firmas que no quieren cerrar hasta tener el acuse de lo \u00faltimo entregado.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abCerrar exige los acuses de la \u00faltima versi\u00f3n\u00bb (por validar); RN-PT-106; el cierre es del socio del encargo.",
+  "s": "Con la opci\u00f3n del a\u00f1o activa, el sistema compara la versi\u00f3n de cada acuse con la \u00faltima publicada: si alguno es de una versi\u00f3n anterior, apaga Cerrar el encargo y dice cu\u00e1l. Al cargar el cliente la correcci\u00f3n, el acuse queda ligado a la versi\u00f3n vigente y el cierre se habilita."
+ },
+ "CE11": {
+  "p": {
+   "2": "La aprobaci\u00f3n anota la matriz \u00faltima y la directa porque eso es lo que la socia est\u00e1 dando por bueno.",
+   "5": "Se cae sola, sin que nadie la devuelva, porque la decisi\u00f3n se tom\u00f3 sobre otro dato: el sistema no puede suponer que la socia aprobar\u00eda igual.",
+   "6": "El aviso del pa\u00eds no bloquea: el informe usa el de la matriz \u00faltima y deja una marca por validar, pero le pide al equipo aclararlo con el cliente.",
+   "10": "La socia vuelve a aprobar y el historial conserva las tres decisiones: aprobada, sin efecto y aprobada otra vez."
+  },
+  "q": "La socia aprob\u00f3 los insumos del grupo con una matriz \u00faltima; si ese dato cambia, su aprobaci\u00f3n ya no corresponde a lo que vio.",
+  "r": "RN-PT-33: matriz \u00faltima y directa identificadas con soporte; compuerta C-AM (nota 09): cambiar la propiedad del grupo o reabrir el F6 deja la aprobaci\u00f3n sin efecto.",
+  "s": "El sistema guarda con la aprobaci\u00f3n la matriz \u00faltima, la directa y el soporte. Cuando alguno cambia, deja la aprobaci\u00f3n sin efecto, lo anota en el historial de la compuerta y en la bit\u00e1cora y avisa a la socia; adem\u00e1s compara el pa\u00eds de la matriz \u00faltima con el que el cliente declar\u00f3 en el F6."
+ },
+ "CB06": {
+  "p": {
+   "2": "Est\u00e1 apagada de entrada porque un XML sin verificar puede confundirse con el archivo que se presenta.",
+   "10": "El bot\u00f3n solo aparece con las tablas Completas: un archivo con datos por completar no se ofrece.",
+   "11": "El r\u00f3tulo va en el bot\u00f3n, en el nombre del archivo y en la bit\u00e1cora para que nadie lo presente creyendo que es el oficial."
+  },
+  "q": "El formato oficial del XML del pa\u00eds por pa\u00eds no est\u00e1 verificado. Hay firmas que igual quieren tener un archivo de referencia.",
+  "r": "Opci\u00f3n del a\u00f1o \u00ab\u00bfOfrecer el XML ilustrativo del pa\u00eds por pa\u00eds?\u00bb (inicial No; por validar): la estructura est\u00e1 por verificar con el esquema oficial y el archivo no sirve para presentar.",
+  "s": "Con la opci\u00f3n del a\u00f1o activa y las tablas Completas, el sistema ofrece junto al Excel un XML rotulado como ilustrativo y anota en la bit\u00e1cora cada vez que se genera; sin la opci\u00f3n, el bot\u00f3n no existe."
+ },
+ "PA-27": {
+  "p": {
+   "2": "Es una opci\u00f3n del a\u00f1o porque el plazo es un dato por validar con el asesor: el valor inicial es 20 y se puede fijar entre 1 y 60.",
+   "11": "El aviso ya habla de 30 d\u00edas porque lee el par\u00e1metro del a\u00f1o del encargo, no un n\u00famero fijo.",
+   "13": "El vencimiento se cuenta en d\u00edas h\u00e1biles, sin s\u00e1bados, domingos ni festivos del a\u00f1o, desde la fecha en que la DIAN lo pidi\u00f3."
+  },
+  "q": "El plazo para entregar la traducci\u00f3n oficial del informe maestro no lo tiene confirmado la firma: debe poder cambiarlo sin tocar el programa.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abD\u00edas h\u00e1biles para entregar la traducci\u00f3n oficial del informe maestro\u00bb (inicial 20, de 1 a 60; por validar); DUR 1.2.2.2.2.1, par\u00e1grafo; RN-PT-22 (d\u00eda h\u00e1bil).",
+  "s": "El sistema toma el plazo de los par\u00e1metros del a\u00f1o del encargo: lo muestra en el aviso del informe en ingl\u00e9s y con \u00e9l calcula, en d\u00edas h\u00e1biles, el vencimiento del requerimiento de la DIAN."
+ },
+ "PA-28": {
+  "p": {
+   "2": "El m\u00ednimo es 2 porque un hallazgo en un solo encargo no es una repetici\u00f3n; el m\u00e1ximo es 50.",
+   "10": "La Biblioteca es de toda la firma, no de un a\u00f1o: por eso toma la opci\u00f3n del a\u00f1o aprobado m\u00e1s reciente.",
+   "11": "Proponer no cambia la biblioteca: metodolog\u00eda acepta la propuesta y el socio aprueba la versi\u00f3n nueva."
+  },
+  "q": "Cada firma decide qu\u00e9 tan pronto un hallazgo repetido debe llevarla a revisar su protocolo; tres encargos es solo el valor inicial.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abEncargos con el mismo hallazgo que encienden la alerta de mejora continua\u00bb (inicial 3, de 2 a 50; por validar); RN-PT-94 (mejora continua de la biblioteca).",
+  "s": "La Biblioteca cuenta en cu\u00e1ntos encargos aparece cada tipo de hallazgo y lo compara con la opci\u00f3n del a\u00f1o aprobado m\u00e1s reciente: desde ese n\u00famero marca la alerta y ofrece proponer el cambio del protocolo."
+ },
+ "FI-12": {
+  "p": {
+   "1": "El Resumen abre con el pulso del encargo: un vistazo de c\u00f3mo va, sin entrar a cada pesta\u00f1a.",
+   "2": "El vencimiento es el de la obligaci\u00f3n m\u00e1s pr\u00f3xima, con los d\u00edas h\u00e1biles que faltan y el color del sem\u00e1foro.",
+   "3": "El avance sale del estado del encargo, no de horas trabajadas: dice en qu\u00e9 estado va y cu\u00e1ntos formularios est\u00e1n aceptados.",
+   "4": "La cadena muestra los estados por los que pasa un encargo y resalta el actual.",
+   "5": "Son los cuatro puntos en que decide una persona: insumos completos (C-ARR), insumos del grupo (C-AM), consulta externa (C-EXT) y emisi\u00f3n (C-EMI). Cada uno dice su estado y por qu\u00e9.",
+   "6": "En un encargo m\u00e1s avanzado, los puntos ya aprobados dicen qui\u00e9n los aprob\u00f3.",
+   "7": "Un encargo en Borrador todav\u00eda no tiene vencimientos ni trabajo en curso: no muestra pulso."
+  },
+  "q": "Que el gerente vea de un vistazo c\u00f3mo va un encargo: cu\u00e1nto falta para el vencimiento, en qu\u00e9 estado est\u00e1 y qu\u00e9 aprobaciones faltan.",
+  "r": "Pulso del encargo del sistema real: vencimiento, avance, tiempo para el vencimiento, cadena de estados y las compuertas C-ARR, C-AM, C-EXT y C-EMI con su motivo. No lleva horas del equipo.",
+  "s": "El sistema arma el pulso con los datos del encargo: el vencimiento y los d\u00edas h\u00e1biles, el avance seg\u00fan el estado, los formularios aceptados y los archivos del expediente, y el estado de cada compuerta con el motivo. No lo muestra en Borrador."
+ },
+ "FI-13": {
+  "p": {
+   "1": "En Formularios, el gerente tiene el bot\u00f3n para recordarle al cliente lo que falta; la nota dice que a\u00fan no se ha enviado ninguno a mano.",
+   "2": "El recordatorio sale para las personas del cliente que tienen acceso a los formularios que faltan. No es un correo: queda como aviso en su portal.",
+   "3": "La bit\u00e1cora guarda qui\u00e9n lo envi\u00f3, qu\u00e9 formularios faltaban y para qui\u00e9n.",
+   "4": "Se entra como el documentador para comprobar qui\u00e9n puede enviarlo.",
+   "5": "El documentador no tiene el bot\u00f3n: recordar al cliente es del gerente o del socio.",
+   "6": "Aunque lo pida sin el bot\u00f3n, el sistema lo rechaza y dice qui\u00e9n puede hacerlo.",
+   "7": "Se entra como el administrador del cliente para ver lo que \u00e9l recibe.",
+   "8": "El aviso aparece en su portal, con la fecha l\u00edmite, y lo lleva a ver qu\u00e9 formularios debe entregar."
+  },
+  "q": "Que el gerente pueda recordarle al cliente, cuando lo necesite, los formularios que todav\u00eda no entrega, y que quede constancia.",
+  "r": "Recordatorio manual al cliente del sistema real: lo env\u00edan el gerente o el socio; el aviso queda en el portal del cliente y en la bit\u00e1cora del encargo, sin correo. Los d\u00edas de espera entre recordatorios son una opci\u00f3n del a\u00f1o (0 de entrada: sin espera).",
+  "s": "El sistema revisa que el encargo est\u00e9 en curso, que falten formularios y que alguien del cliente tenga acceso a ellos; deja el aviso en el portal de esas personas y anota en la bit\u00e1cora qui\u00e9n lo envi\u00f3, qu\u00e9 faltaba y para qui\u00e9n."
+ },
+ "PA-29": {
+  "p": {
+   "1": "El AG 2025 est\u00e1 reabierto: solo as\u00ed se cambia una opci\u00f3n de un a\u00f1o ya aprobado.",
+   "10": "Con la opci\u00f3n, el gerente ve Suspender. Cancelar encargo no aparece: sigue siendo del socio.",
+   "11": "La ventana le muestra el mismo impacto que ver\u00eda la socia.",
+   "12": "El gerente suspende con motivo; la bit\u00e1cora dice qui\u00e9n lo hizo.",
+   "13": "Tambi\u00e9n puede reanudarlo: la opci\u00f3n cubre las dos acciones.",
+   "14": "El encargo vuelve al estado que ten\u00eda.",
+   "15": "Aunque lo pida sin el bot\u00f3n, cancelar se le niega: cancelar y deshacer una cancelaci\u00f3n los decide siempre el socio o su suplente.",
+   "2": "La opci\u00f3n est\u00e1 en el bloque \u00abSuspender, cancelar y recordar\u00bb, marcado por validar con la firma. De entrada solo el socio o su suplente suspenden.",
+   "3": "La fuente del cambio es obligatoria: un par\u00e1metro aprobado solo se cambia con su soporte.",
+   "4": "Antes de aprobar se ve la lista de impacto: qu\u00e9 encargos del a\u00f1o se ven afectados.",
+   "8": "La socia aprueba y el cambio empieza a regir para los encargos del AG 2025."
+  },
+  "q": "Que la firma decida, por a\u00f1o, si el gerente tambi\u00e9n puede suspender y reanudar un encargo, sin abrirle la cancelaci\u00f3n.",
+  "r": "Opci\u00f3n del a\u00f1o \u00ab\u00bfQui\u00e9n puede suspender y reanudar un encargo?\u00bb (por validar con la firma): solo el socio o su suplente, de entrada; tambi\u00e9n el gerente. Cancelar (RN-PT-102) y deshacer (RN-PT-103) son siempre del socio o su suplente.",
+  "s": "El sistema lee la opci\u00f3n del a\u00f1o del encargo: con \u00abTambi\u00e9n el gerente\u00bb le muestra Suspender y Reanudar y acepta su decisi\u00f3n; Cancelar encargo y Deshacer cancelaci\u00f3n no se le muestran y su petici\u00f3n se rechaza."
+ },
+ "PA-30": {
+  "p": {
+   "1": "El AG 2025 est\u00e1 reabierto: solo as\u00ed se cambia una opci\u00f3n de un a\u00f1o ya aprobado.",
+   "10": "La ventana lo advierte antes de decidir: el expediente se conserva, pero no se puede deshacer.",
+   "11": "El encargo queda Cancelado; la nota no ofrece fecha para deshacer y el bot\u00f3n Deshacer cancelaci\u00f3n no aparece.",
+   "12": "Aunque alguien lo pida sin el bot\u00f3n, el sistema lo rechaza y dice c\u00f3mo seguir: con un encargo nuevo.",
+   "2": "De entrada son 30 d\u00edas. Con 0, una cancelaci\u00f3n no se deshace.",
+   "3": "La fuente del cambio es obligatoria: un par\u00e1metro aprobado solo se cambia con su soporte.",
+   "4": "Antes de aprobar se ve la lista de impacto: qu\u00e9 encargos del a\u00f1o se ven afectados.",
+   "8": "La socia aprueba y el cambio empieza a regir para los encargos del AG 2025.",
+   "9": "La socia abre el encargo: Cancelar encargo sigue disponible."
+  },
+  "q": "Que la firma decida, por a\u00f1o, cu\u00e1ntos d\u00edas hay para deshacer una cancelaci\u00f3n, o que no se pueda deshacer.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abD\u00edas para deshacer una cancelaci\u00f3n\u00bb (por validar con la firma): 30 de entrada; 0 significa que no se deshace (RN-PT-103).",
+  "s": "El sistema lee los d\u00edas del a\u00f1o del encargo: con 0 lo avisa en la ventana de cancelar, no calcula fecha para deshacer, no muestra el bot\u00f3n y rechaza la petici\u00f3n."
+ },
+ "PA-31": {
+  "p": {
+   "1": "El AG 2025 est\u00e1 reabierto: solo as\u00ed se cambia una opci\u00f3n de un a\u00f1o ya aprobado.",
+   "10": "El gerente tiene el bot\u00f3n encendido: todav\u00eda no ha enviado ninguno.",
+   "11": "Enviado el primero, el bot\u00f3n se apaga y la nota dice desde qu\u00e9 fecha se puede enviar otro: as\u00ed el cliente no recibe el mismo aviso varias veces seguidas.",
+   "12": "Se adelantan los 3 d\u00edas de la espera.",
+   "14": "Cumplida la espera, el bot\u00f3n vuelve a encenderse.",
+   "15": "Sale el segundo recordatorio y la espera empieza de nuevo.",
+   "2": "De entrada es 0: sin espera entre un recordatorio y el siguiente.",
+   "3": "La fuente del cambio es obligatoria: un par\u00e1metro aprobado solo se cambia con su soporte.",
+   "4": "Antes de aprobar se ve la lista de impacto: qu\u00e9 encargos del a\u00f1o se ven afectados.",
+   "8": "La socia aprueba y el cambio empieza a regir para los encargos del AG 2025."
+  },
+  "q": "Que la firma decida, por a\u00f1o, cu\u00e1nto debe esperar entre un recordatorio manual al cliente y el siguiente.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abD\u00edas entre recordatorios manuales al cliente\u00bb (por validar con la firma): 0 de entrada, sin espera.",
+  "s": "El sistema guarda la fecha de cada recordatorio; mientras no pasen los d\u00edas del a\u00f1o, apaga el bot\u00f3n y dice desde cu\u00e1ndo se puede enviar el siguiente."
+ },
+ "PA-32": {
+  "p": {
+   "1": "El AG 2025 est\u00e1 reabierto: solo as\u00ed se cambia una opci\u00f3n de un a\u00f1o ya aprobado.",
+   "11": "El enlace nace con las horas del a\u00f1o del encargo y la bit\u00e1cora lo dice.",
+   "12": "Pasa un d\u00eda: mucho m\u00e1s que las 2 horas.",
+   "17": "La p\u00e1gina dice que venci\u00f3 y cu\u00e1nto val\u00eda, y manda a pedir uno nuevo al gerente: no aprueba nada.",
+   "2": "De entrada el enlace vale 24 horas. La firma lo acorta a 2.",
+   "3": "La fuente del cambio es obligatoria: un par\u00e1metro aprobado solo se cambia con su soporte.",
+   "4": "Antes de aprobar se ve la lista de impacto: qu\u00e9 encargos del a\u00f1o se ven afectados.",
+   "8": "La socia aprueba y el cambio empieza a regir para los encargos del AG 2025."
+  },
+  "q": "Que la firma decida, por a\u00f1o, cu\u00e1ntas horas vale el enlace para aprobar la emisi\u00f3n desde el celular.",
+  "r": "Opci\u00f3n del a\u00f1o \u00abHoras que vale el enlace para aprobar la emisi\u00f3n desde el celular\u00bb (por validar con la firma): 24 de entrada. El sistema real todav\u00eda no tiene la aprobaci\u00f3n desde el celular.",
+  "s": "El sistema guarda en el enlace las horas del a\u00f1o del encargo y hasta cu\u00e1ndo vale; al abrirlo compara con la fecha y la hora actuales y, si pas\u00f3, lo anula y deja el intento en la bit\u00e1cora."
  }
 };

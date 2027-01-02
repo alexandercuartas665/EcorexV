@@ -51,7 +51,7 @@ del_repo('22 - ', 'HISTORIAS-NOVEDADES.md')
 notas['23 - Auditoria de simulaciones PT.md'] = leer(os.path.join(AQUI, 'AUDITORIA-SIMULACIONES.md'))
 notas['24 - Maqueta simulador y manuales PT.md'] = f'''# Maqueta, simulador y manuales PT
 
-Todo es **simulacion** con datos ficticios: el modulo esta en diseno, no construido.
+Todo es **simulacion** con datos ficticios, al dia con el modulo real (en construccion, sin publicar) al 2027-01-02.
 
 | Que | Enlace |
 |---|---|
@@ -81,11 +81,24 @@ def limpiar(t):
     return t
 
 k00 = next(x for x in notas if x.startswith('00 - '))
-notas[k00] = notas[k00].replace('los 60 casos', 'los 108 casos')
+notas[k00] = notas[k00].replace('los 60 casos', 'los 351 casos')
 
 limpias = {}
 for k, v in notas.items():
     limpias[limpiar(k)] = limpiar(v)
+# la plataforma omite las notas de mas de 200.000 caracteres: la que se pase se parte por secciones
+TOPE = 190000
+for k in [x for x, v in limpias.items() if len(v) > TOPE]:
+    partes = ['']
+    for s in re.split(r'(?m)^(?=## )', limpias[k]):
+        if partes[-1] and len(partes[-1]) + len(s) > TOPE:
+            partes.append('')
+        partes[-1] += s
+    base = os.path.basename(k)[:-3]
+    nombres = [base] + [f'{base} (parte {i})' for i in range(2, len(partes) + 1)]
+    for i, t in enumerate(partes):
+        otras = 'Esta nota va en %d partes: %s.\n\n' % (len(partes), ', '.join('[[%s]]' % x for x in nombres))
+        limpias[os.path.join(os.path.dirname(k), nombres[i] + '.md')] = ('# ' + nombres[i] + '\n\n' + otras + t) if i else t.replace('\n## ', '\n' + otras + '## ', 1)
 zc = os.path.join(salida, 'cerebro-precios-transferencia.zip')
 with zipfile.ZipFile(zc, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for k in sorted(limpias):

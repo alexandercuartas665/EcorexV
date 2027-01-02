@@ -109,19 +109,19 @@
     html += '<tr><td class="ro">Calificaci\u00f3n de riesgo del deudor</td><td><select class="in" id="pr-calif' + s + '"' + d + ' data-on="change:prF" data-f="calif"' + dis + '><option value="">\u2014</option>' + CALIF.map(function (k) { return '<option' + (k === p.calif ? ' selected' : '') + '>' + k + '</option>'; }).join('') + '</select></td><td class="ro muted">La registra el documentador</td></tr>';
     html += '<tr><td class="ro">Solvencia del deudor</td><td><input class="in" id="pr-solv' + s + '"' + d + ' data-on="change:prF" data-f="solv" value="' + esc(p.solv) + '" placeholder="Ej.: patrimonio positivo; deuda sobre patrimonio de 1,2"' + dis + '></td><td class="ro muted">La registra el documentador</td></tr>';
     html += '</tbody></table>';
-    html += '<div class="sec-h" style="margin-top:14px">' + I('table') + '<h5>Tasas comparables (' + x.n + ' aceptadas)</h5><span class="sp"></span>' + (ro ? '' : '<button class="btn btn-sm" data-act="prImp" id="pr-imp' + s + '"' + d + '>' + I('db') + 'Consultar tasas de mercado (simulado)</button>') + '</div>';
+    html += '<div class="sec-h" style="margin-top:14px">' + I('table') + '<h5>Tasas comparables (' + x.n + ' aceptadas)</h5><span class="sp"></span>' + (ro ? '' : '<button class="btn btn-sm" data-act="prImp" id="pr-imp' + s + '"' + d + '>' + I('upload') + 'Cargar una b\u00fasqueda</button>') + '</div>';
     html += '<table class="dt" id="pr-tasas' + s + '"><thead><tr><th>Operaci\u00f3n comparable</th><th class="num">Tasa % E.A.</th><th>Fuente</th><th>Fecha de consulta</th><th>Estado</th><th>Motivo de rechazo</th></tr></thead><tbody>';
     if (!p.tasas.length) { html += '<tr><td class="ro muted" colspan="6">Sin tasas comparables: consulte la fuente externa (con la autorizaci\u00f3n C-EXT del encargo).</td></tr>'; }
     p.tasas.forEach(function (t, n) { html += '<tr><td class="ro">' + esc(t.nombre) + '</td><td class="ro num">' + pct(t.valor) + '</td><td class="ro">' + esc(t.fuente) + '</td><td class="ro">' + esc(t.consulta) + '</td><td class="ro"><button class="btn btn-sm ' + (t.estado === 'Aceptado' ? '' : 'btn-danger') + '" data-act="prTog" data-id="' + t.id + '" data-n="' + n + '"' + d + dis + '>' + t.estado + '</button></td><td class="ro muted">' + esc(t.motivo) + '</td></tr>'; });
     html += '</tbody></table>';
     if (x.r && o.tasa != null) {
       var r = x.r;
-      html += '<div id="pr-rango' + s + '" style="margin-top:14px"><div class="sec-h">' + I('chart') + '<h5>Rango de tasas (DUR 1.2.2.2.4.5, c\u00e1lculo literal) y tasa pactada</h5></div>' + rngHtml(r, o.tasa);
+      html += '<div id="pr-rango' + s + '" style="margin-top:14px"><div class="sec-h">' + I('chart') + '<h5>Rango intercuartil (DUR 1.2.2.2.4.5)</h5></div>' + rngHtml(r, o.tasa);
       html += '<table class="dt" style="margin-top:10px;max-width:420px"><thead><tr><th>Fila fija</th><th class="num">Tasa % E.A.</th></tr></thead><tbody>' + [['M\u00ednimo', r.min], ['Q1', r.q1], ['Mediana', r.med], ['Q3', r.q3], ['M\u00e1ximo', r.max]].map(function (y) { return '<tr><td class="ro">' + y[0] + '</td><td class="ro num">' + pct(y[1]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
       if (x.falta) { html += '<div class="note amber" id="pr-ver' + s + '" style="margin-top:10px">' + I('alert') + '<div>Todav\u00eda no hay veredicto: ' + esc(x.falta) + '.</div></div>'; }
       else if (x.dentro) { html += '<div class="note" id="pr-ver' + s + '" style="margin-top:10px">' + I('check') + '<div>La tasa pactada (<b>' + pct(o.tasa) + ' %</b>) est\u00e1 <b>dentro</b> del rango intercuartil ' + rTxt(r) + '.</div></div>'; }
       else {
-        html += '<div class="note red" id="pr-ver' + s + '" style="margin-top:10px">' + I('alert') + '<div>La tasa pactada (<b>' + pct(o.tasa) + ' %</b>) queda <b>fuera</b> del rango intercuartil ' + rTxt(r) + '. El sistema solo avisa: <b>no calcula ajuste</b>. Para confirmar el an\u00e1lisis escriba c\u00f3mo se sustenta la tasa; la socia ver\u00e1 ese sustento antes de aprobar la emisi\u00f3n.</div></div>';
+        html += '<div class="note red" id="pr-ver' + s + '" style="margin-top:10px">' + I('alert') + '<div>La tasa pactada (<b>' + pct(o.tasa) + ' %</b>) queda <b>fuera</b> del rango intercuartil ' + rTxt(r) + '. El sistema solo avisa: <b>no calcula ajuste</b>. Para confirmar el an\u00e1lisis escriba c\u00f3mo se sustenta la tasa; el socio ver\u00e1 ese sustento antes de aprobar la emisi\u00f3n.</div></div>';
         html += '<div class="fld w6" style="margin-top:8px"><label>Sustento de la tasa fuera del rango <span class="req">*</span></label><textarea class="in" id="pr-sust' + s + '"' + d + ' data-on="change:prF" data-f="sust" placeholder="Obligatorio para confirmar"' + dis + '>' + esc(p.sust) + '</textarea></div>';
       }
     } else { html += '<div class="note amber" id="pr-ver' + s + '" style="margin-top:10px">' + I('alert') + '<div>Todav\u00eda no hay rango: ' + esc(x.falta || 'faltan tasas comparables') + '.</div></div>'; }
@@ -173,14 +173,14 @@
   };
   /* Cargar las tasas de la fuente externa: exige la autorizacion C-EXT del encargo */
   function cargar(e, o) {
-    var gx = M.gateExt(e);
-    if (gx.estado !== 'Aprobada') { return { no: 'Consulta externa sin autorizar (C-EXT ' + gx.estado.toLowerCase() + '): las tasas de mercado salen de una fuente externa; p\u00eddala en esta pesta\u00f1a y la deciden el socio o el gerente' }; }
+    var gx = M.gateExt(e), aut = gx.estado === 'Aprobada';
+    if (M.opcion(e.ag, 'ConsultaAntesDeCargar') && !aut) { return { no: 'Consulta externa sin autorizar (C-EXT): p\u00eddala en esta pesta\u00f1a; la deciden el socio o el gerente' }; }
     var p = st(e, o);
     if (p.tasas.some(function (t) { return t.base; })) { return { ya: true }; }
-    p.tasas = p.tasas.concat(BASE.map(function (c) { return { id: M.uid('tz'), nombre: c[0], valor: c[1], fuente: 'Base de tasas simulada', consulta: M.iso(M.TODAY), estado: 'Aceptado', motivo: '', base: true }; }));
-    e.ext.usada = M.iso(M.TODAY);
+    p.tasas = p.tasas.concat(BASE.map(function (c) { return { id: M.uid('tz'), nombre: c[0], valor: c[1], fuente: 'Base de tasas de ejemplo', consulta: M.iso(M.TODAY), estado: 'Aceptado', motivo: '', base: true }; }));
+    if (aut) { e.ext.usada = M.iso(M.TODAY); }
     var rc = M.addExp ? M.addExp(e, 'consulta-tasas-prestamo-' + M.iso(M.TODAY) + '.pdf', '0,1 MB') : null;
-    M.log(e, BASE.length + ' tasas comparables tra\u00eddas de la fuente externa (simulado) por ' + M.ME.nombre + ' para el pr\u00e9stamo con ' + vinc(e, o) + ', con fuente y fecha de consulta ' + M.fd(M.TODAY) + ', bajo la autorizaci\u00f3n C-EXT de ' + M.user(e.ext.por).nombre + (rc ? '; el resultado de la consulta queda en el expediente como ' + rc.ri : ''));
+    M.log(e, BASE.length + ' tasas comparables cargadas de la fuente externa por ' + M.ME.nombre + ' para el pr\u00e9stamo con ' + vinc(e, o) + ', con fuente y fecha de consulta ' + M.fd(M.TODAY) + (aut ? ', bajo la autorizaci\u00f3n C-EXT de ' + M.user(e.ext.por).nombre : ', sin autorizaci\u00f3n C-EXT: los par\u00e1metros del AG ' + e.ag + ' no la exigen') + (rc ? '; el resultado de la consulta queda en el expediente como ' + rc.ri : ''));
     sync(e, 'se cargaron tasas comparables del pr\u00e9stamo');
     return { rc: rc };
   }
@@ -190,7 +190,7 @@
     var r = cargar(e, o);
     if (r.no) { return no(e, r.no); }
     if (r.ya) { M.toast('Las tasas de la fuente externa ya est\u00e1n cargadas'); return false; }
-    M.refreshFicha(); M.toast(BASE.length + ' tasas comparables cargadas con su fuente y fecha de consulta (simulado)' + (r.rc ? ' \u00b7 consulta guardada como ' + r.rc.ri : '')); return true;
+    M.refreshFicha(); M.toast(BASE.length + ' tasas comparables cargadas con su fuente y fecha de consulta' + (r.rc ? ' \u00b7 consulta guardada como ' + r.rc.ri : '')); return true;
   };
   ACT.prTog = function (el) {
     var e = F.e, o = opDe(el); if (!o) { return; }
@@ -227,6 +227,6 @@
     var e = F.e, o = opDe(el); if (!o) { return false; }
     var r = confirmar(e, o);
     if (r.no) { return no(e, r.no); }
-    M.refreshFicha(); M.toast(r.dentro ? 'An\u00e1lisis del pr\u00e9stamo confirmado: tasa dentro del rango' : 'An\u00e1lisis del pr\u00e9stamo confirmado con sustento: la socia lo ver\u00e1 antes de aprobar la emisi\u00f3n'); return true;
+    M.refreshFicha(); M.toast(r.dentro ? 'An\u00e1lisis del pr\u00e9stamo confirmado: tasa dentro del rango' : 'An\u00e1lisis del pr\u00e9stamo confirmado con sustento: el socio lo ver\u00e1 antes de aprobar la emisi\u00f3n'); return true;
   };
 })();

@@ -5,13 +5,13 @@
 <meta name="viewport" id="vp" content="width=device-width, initial-scale=1">
 <title>Precios de Transferencia - ECOREX.tareas (maqueta)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&amp;display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="css/ecorex.css?v=20270105a">
-<link rel="stylesheet" href="css/pt.css?v=20270105a">
-<link rel="stylesheet" href="css/sistema.css?v=20270105a">
-<link rel="stylesheet" href="css/vida.css?v=20270105a">
+<link rel="stylesheet" href="css/ecorex.css?v=20270113a">
+<link rel="stylesheet" href="css/pt.css?v=20270113a">
+<link rel="stylesheet" href="css/sistema.css?v=20270113a">
+<link rel="stylesheet" href="css/vida.css?v=20270113a">
 </head>
 <body>
-<div class="sim-banner" id="simbanner"><span data-ico="alert"></span><b>SIMULACI&Oacute;N</b><span class="sb-txt">&middot; maqueta del m&oacute;dulo, datos ficticios; DIAN, correos e IA simulados</span><span class="sb-sp"></span><span class="hoy-chip sb-btn" data-act="reloj" title="Fecha simulada de la maqueta: clic para adelantar el reloj (corre el worker)"><span data-ico="clock"></span>Hoy: <b id="hoy"></b></span><span class="sb-as" id="sb-as"><span data-ico="user"></span>Viendo como: <b id="top-user">Usuario</b></span><button class="sb-btn sb-home" data-act="simHome" id="sb-home" title="Volver a la pantalla de inicio de la simulaci&oacute;n: elegir otra vista o una herramienta"><span data-ico="home"></span>Inicio de la simulaci&oacute;n</button></div>
+<div class="sim-banner" id="simbanner"><span data-ico="alert"></span><b>SIMULACI&Oacute;N</b><span class="sb-txt">&middot; maqueta del m&oacute;dulo, datos ficticios; DIAN, correos e IA simulados</span><span class="sb-sp"></span><span class="hoy-chip sb-btn" data-act="reloj" title="Fecha simulada de la maqueta: clic para adelantar el reloj (corre el proceso diario)"><span data-ico="clock"></span>Hoy: <b id="hoy"></b></span><span class="sb-as" id="sb-as"><span data-ico="user"></span>Viendo como: <b id="top-user">Usuario</b></span><button class="sb-btn sb-home" data-act="simHome" id="sb-home" title="Volver a la pantalla de inicio de la simulaci&oacute;n: elegir otra vista o una herramienta"><span data-ico="home"></span>Inicio de la simulaci&oacute;n</button></div>
 <div class="sim-home" id="sim-home" style="display:none"></div>
 <div class="shell">
 
@@ -40,7 +40,6 @@
       <div class="nav-sub">
         <a class="nav-link" data-act="fake">Proyectos</a>
         <a class="nav-link" data-act="tab" data-t="tablero">Administrar actividades<span class="n" id="nav-n-tab"></span></a>
-        <a class="nav-link" data-act="tab" data-t="prog">Programar actividad<span class="n" id="nav-n-prog"></span></a>
       </div>
       <a class="nav-link" data-act="fake"><span data-ico="building"></span>Negocio<span class="n">4</span><span class="chev" data-ico="chevd"></span></a>
       <a class="nav-link nav-grp" data-act="navGroup" data-g="auto"><span data-ico="flow"></span>Automatizaci&oacute;n<span class="chev" data-ico="chevd"></span></a>
@@ -52,13 +51,13 @@
       <a class="nav-link nav-grp active" data-act="navGroup" data-g="pt"><span data-ico="globe"></span>Precios de Transferencia<span class="nav-new">NUEVO</span><span class="chev" data-ico="chevd"></span></a>
       <div class="nav-sub">
         <a class="nav-link active" data-act="tab" data-t="encargos">Encargos<span class="n" id="nav-n-enc"></span></a>
-        <a class="nav-link" data-act="tab" data-t="clientes" id="nav-clientes">Clientes</a>
-        <a class="nav-link" data-act="tab" data-t="plan">Calendario de vencimientos</a>
-        <a class="nav-link" data-act="tab" data-t="cartera">Cartera</a>
-        <a class="nav-link" data-act="tab" data-t="params">Par&aacute;metros del a&ntilde;o</a>
+        <a class="nav-link" data-act="tab" data-t="clientes" id="nav-clientes">Clientes de precios de transferencia</a>
+        <a class="nav-link" data-act="tab" data-t="prog" id="nav-prog">Programador de flujos<span class="n" id="nav-n-prog"></span></a>
+        <a class="nav-link" data-act="tab" data-t="plan" id="nav-plan">Calendario de vencimientos</a>
+        <a class="nav-link" data-act="tab" data-t="cartera" id="nav-cartera">Cartera de encargos</a>
         <a class="nav-link" data-act="tab" data-t="equipo" id="nav-equipo">Equipo y suplencias</a>
-        <a class="nav-link" data-act="tab" data-t="bib">Biblioteca metodol&oacute;gica</a>
-        <a class="nav-link" data-act="tab" data-t="admin" id="nav-admin">Usuarios y accesos</a>
+        <a class="nav-link" data-act="tab" data-t="bib" id="nav-bib">Biblioteca metodol&oacute;gica</a>
+        <a class="nav-link" data-act="tab" data-t="params" id="nav-params">Par&aacute;metros del a&ntilde;o gravable</a>
       </div>
       <a class="nav-link" data-act="fake"><span data-ico="file"></span>Gestor Documental<span class="n">1</span><span class="chev" data-ico="chevd"></span></a>
       <a class="nav-link" data-act="fake"><span data-ico="chart"></span>Reportes<span class="n">5</span><span class="chev" data-ico="chevd"></span></a>
@@ -71,7 +70,7 @@
       <div class="nav-sub">
         <a class="nav-link" data-act="tab" data-t="portal" id="nav-c-portal">Mis encargos<span class="n" id="nav-c-enc"></span></a>
         <a class="nav-link" data-act="tab" data-t="centreg" id="nav-c-ent">Entregables</a>
-        <a class="nav-link" data-act="tab" data-t="ccal" id="nav-c-cal">Calendario de vencimientos</a>
+        <a class="nav-link" data-act="tab" data-t="ccal" id="nav-c-cal">Calendario</a>
       </div>
       </div>
     </nav>
@@ -96,12 +95,11 @@
       <div class="module-head">
         <div>
           <div class="module-eyebrow"><div class="module-icon" id="mod-ico"><span data-ico="globe"></span></div><span id="mod-name">Precios de Transferencia</span><span class="pill t-violet" id="ag-chip">AG 2025</span></div>
-          <h1 class="page-title" id="page-title">Encargos de precios de transferencia</h1>
+          <h1 class="page-title" id="page-title">Encargos</h1>
           <div class="cli-mnav" id="cli-mnav" role="tablist" aria-label="Menu del cliente"><button class="cm-b" data-act="tab" data-t="portal" id="cm-portal"><span data-ico="briefcase"></span>Mis encargos</button><button class="cm-b" data-act="tab" data-t="centreg" id="cm-centreg"><span data-ico="download"></span>Entregables</button><button class="cm-b" data-act="tab" data-t="ccal" id="cm-ccal"><span data-ico="calendar"></span>Calendario</button></div>
-          <p class="page-sub" id="page-sub">Cada encargo es un cliente y un a&ntilde;o gravable. El asistente calcula qu&eacute; obligaciones tiene (DI, IL, IM, CbC), su vencimiento por NIT y deja programados los flujos que crean las tareas en el tablero.</p>
+          <p class="page-sub" id="page-sub">Un encargo por cliente y a&ntilde;o gravable, con sus obligaciones calculadas y su vencimiento.</p>
         </div>
         <div class="head-actions" id="head-actions">
-          <button class="btn" data-act="tab" data-t="params"><span data-ico="settings"></span>Par&aacute;metros</button>
           <button class="btn btn-primary" data-act="newEncargo"><span data-ico="plus"></span>Nuevo encargo</button>
         </div>
       </div>
@@ -121,7 +119,7 @@
         <div class="grid-foot"><span id="c-gcount"></span><span>Clic abre la ficha del cliente con sus encargos por a&ntilde;o</span></div>
       </section>
       <section id="tab-prog" data-gridhost="prg" style="display:none">
-        <div class="note blue" style="margin-bottom:12px"><span data-ico="repeat"></span><div>El <b>programador</b> guarda, por encargo y obligaci&oacute;n, cu&aacute;ntos d&iacute;as antes del vencimiento se dispara el flujo. Un worker (simulado) revisa cada d&iacute;a y crea la tarea en el tablero con sus formularios. Pulsa <b>Correr worker</b> para adelantar el reloj o usa <b>Disparar ahora</b> en una fila.</div><button class="btn btn-sm" id="p-worker" data-act="workerRun" style="margin-left:auto;align-self:center;white-space:nowrap"><span data-ico="play"></span>Correr worker +10 d&iacute;as (simulado)</button></div>
+        <div id="p-cab"></div>
         <div class="kpis" id="p-kpis"></div>
         <div class="cd-filtros" id="p-bar1"></div>
         <div class="cd-toolbar" id="p-bar2"></div>
@@ -140,7 +138,6 @@
       <section id="tab-portal" style="display:none"></section>
       <section id="tab-centreg" style="display:none"></section>
       <section id="tab-ccal" style="display:none"></section>
-      <section id="tab-admin" style="display:none"></section>
     </main>
   </div>
 </div>
@@ -177,32 +174,34 @@
   document.addEventListener("DOMContentLoaded", function () { if (window.__ptMiss.length && !N && !(window.M && M.showTab && M.enc && M.openEnc)) { banner(esc(faltan()), "Recargar", false); } });
 })();
 </script>
-<script src="js/icons.js?v=20270105a" onerror="window.__ptFalla('icons.js')"></script>
-<script src="js/core.js?v=20270105a" onerror="window.__ptFalla('core.js')"></script>
-<script src="js/legal.js?v=20270105a" onerror="window.__ptFalla('legal.js')"></script>
-<script src="js/data.js?v=20270105a" onerror="window.__ptFalla('data.js')"></script>
-<script src="js/grid.js?v=20270105a" onerror="window.__ptFalla('grid.js')"></script>
-<script src="js/grids.js?v=20270105a" onerror="window.__ptFalla('grids.js')"></script>
-<script src="js/ficha.js?v=20270105a" onerror="window.__ptFalla('ficha.js')"></script>
-<script src="js/forms.js?v=20270105a" onerror="window.__ptFalla('forms.js')"></script>
-<script src="js/wizard.js?v=20270105a" onerror="window.__ptFalla('wizard.js')"></script>
-<script src="js/prog.js?v=20270105a" onerror="window.__ptFalla('prog.js')"></script>
-<script src="js/sistema.js?v=20270105a" onerror="window.__ptFalla('sistema.js')"></script>
-<script src="js/vida.js?v=20270105a" onerror="window.__ptFalla('vida.js')"></script>
-<script src="js/decl.js?v=20270105a" onerror="window.__ptFalla('decl.js')"></script>
-<script src="js/doc.js?v=20270105a" onerror="window.__ptFalla('doc.js')"></script>
-<script src="js/novedades.js?v=20270105a" onerror="window.__ptFalla('novedades.js')"></script>
-<script src="js/reglas.js?v=20270105a" onerror="window.__ptFalla('reglas.js')"></script>
-<script src="js/maestro.js?v=20270105a" onerror="window.__ptFalla('maestro.js')"></script>
-<script src="js/operacion.js?v=20270105a" onerror="window.__ptFalla('operacion.js')"></script>
-<script src="js/controles.js?v=20270105a" onerror="window.__ptFalla('controles.js')"></script>
-<script src="js/calidad.js?v=20270105a" onerror="window.__ptFalla('calidad.js')"></script>
-<script src="js/prestamo.js?v=20270105a" onerror="window.__ptFalla('prestamo.js')"></script>
-<script src="js/norma.js?v=20270105a" onerror="window.__ptFalla('norma.js')"></script>
-<script src="js/insumos.js?v=20270105a" onerror="window.__ptFalla('insumos.js')"></script>
-<script src="js/porque.js?v=20270105a" onerror="window.__ptFalla('porque.js')"></script>
-<script src="js/sim.js?v=20270105a" onerror="window.__ptFalla('sim.js')"></script>
-<script src="js/cliente.js?v=20270105a" onerror="window.__ptFalla('cliente.js')"></script>
-<script src="js/app.js?v=20270105a" onerror="window.__ptFalla('app.js')"></script>
+<script src="js/icons.js?v=20270113a" onerror="window.__ptFalla('icons.js')"></script>
+<script src="js/core.js?v=20270113a" onerror="window.__ptFalla('core.js')"></script>
+<script src="js/legal.js?v=20270113a" onerror="window.__ptFalla('legal.js')"></script>
+<script src="js/data.js?v=20270113a" onerror="window.__ptFalla('data.js')"></script>
+<script src="js/grid.js?v=20270113a" onerror="window.__ptFalla('grid.js')"></script>
+<script src="js/grids.js?v=20270113a" onerror="window.__ptFalla('grids.js')"></script>
+<script src="js/ficha.js?v=20270113a" onerror="window.__ptFalla('ficha.js')"></script>
+<script src="js/forms.js?v=20270113a" onerror="window.__ptFalla('forms.js')"></script>
+<script src="js/wizard.js?v=20270113a" onerror="window.__ptFalla('wizard.js')"></script>
+<script src="js/prog.js?v=20270113a" onerror="window.__ptFalla('prog.js')"></script>
+<script src="js/sistema.js?v=20270113a" onerror="window.__ptFalla('sistema.js')"></script>
+<script src="js/vida.js?v=20270113a" onerror="window.__ptFalla('vida.js')"></script>
+<script src="js/decl.js?v=20270113a" onerror="window.__ptFalla('decl.js')"></script>
+<script src="js/doc.js?v=20270113a" onerror="window.__ptFalla('doc.js')"></script>
+<script src="js/novedades.js?v=20270113a" onerror="window.__ptFalla('novedades.js')"></script>
+<script src="js/reglas.js?v=20270113a" onerror="window.__ptFalla('reglas.js')"></script>
+<script src="js/maestro.js?v=20270113a" onerror="window.__ptFalla('maestro.js')"></script>
+<script src="js/operacion.js?v=20270113a" onerror="window.__ptFalla('operacion.js')"></script>
+<script src="js/controles.js?v=20270113a" onerror="window.__ptFalla('controles.js')"></script>
+<script src="js/calidad.js?v=20270113a" onerror="window.__ptFalla('calidad.js')"></script>
+<script src="js/prestamo.js?v=20270113a" onerror="window.__ptFalla('prestamo.js')"></script>
+<script src="js/norma.js?v=20270113a" onerror="window.__ptFalla('norma.js')"></script>
+<script src="js/insumos.js?v=20270113a" onerror="window.__ptFalla('insumos.js')"></script>
+<script src="js/flujo.js?v=20270113a" onerror="window.__ptFalla('flujo.js')"></script>
+<script src="js/ia.js?v=20270113a" onerror="window.__ptFalla('ia.js')"></script>
+<script src="js/porque.js?v=20270113a" onerror="window.__ptFalla('porque.js')"></script>
+<script src="js/sim.js?v=20270113a" onerror="window.__ptFalla('sim.js')"></script>
+<script src="js/cliente.js?v=20270113a" onerror="window.__ptFalla('cliente.js')"></script>
+<script src="js/app.js?v=20270113a" onerror="window.__ptFalla('app.js')"></script>
 </body>
 </html>

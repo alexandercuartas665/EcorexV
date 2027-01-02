@@ -9,8 +9,9 @@
    - Suplencias: la socia delega la aprobacion C-EMI por fechas a otro
      socio; nunca al documentador del encargo; vence sola.
    - Aprobacion desde el celular: enlace personal al socio (o a su suplente
-     vigente), pagina para pantalla de telefono y confirmacion con huella o
-     PIN del telefono (simulada).
+     vigente) que llega como aviso dentro del sistema y vale las horas que
+     fije el ano (opcion HorasEnlaceCelular, 24 al inicio); exige haber
+     iniciado sesion y la confirmacion es un segundo paso en la pantalla.
    Ver docs/precios-transferencias/OPERACION.md.
    ===================================================================== */
 (function () {
@@ -147,7 +148,7 @@
     var e = F.e;
     if (e && M.ME.rol === 'T-SOC' && !puedeAprobar(e, M.ME.id)) {
       var a = M.aprobadorDe(e), vencida = M.SUPL.filter(function (s) { return s.de === a.socio && s.a === M.ME.id && s.estado === 'Activa'; })[0];
-      M.toast('Solo ' + M.user(a.socio).nombre + ' (socia del encargo)' + (a.suplente ? ' o su suplente vigente, ' + M.user(a.suplente).nombre + ',' : '') + ' aprueba esta emisi\u00f3n' + (vencida ? '. Su suplencia ' + (suplEstado(vencida) === 'Vencida' ? 'venci\u00f3 el ' + fdIso(vencida.hasta) : 'empieza el ' + fdIso(vencida.desde)) : ''));
+      M.toast('Solo ' + M.user(a.socio).nombre + ' (socio del encargo)' + (a.suplente ? ' o su suplente vigente, ' + M.user(a.suplente).nombre + ',' : '') + ' aprueba esta emisi\u00f3n' + (vencida ? '. Su suplencia ' + (suplEstado(vencida) === 'Vencida' ? 'venci\u00f3 el ' + fdIso(vencida.hasta) : 'empieza el ' + fdIso(vencida.desde)) : ''));
       return false;
     }
     var r = apOrig(el);
@@ -159,42 +160,60 @@
     }
     return r;
   };
+  /* Equipo y suplencias: la misma pagina del real (PtEquipoPage) */
   M.renderEquipo = function () {
     var box = M.$('#tab-equipo'); if (!box) { return; }
-    var fu = M.USERS.filter(function (u) { return u.cara === 'firma' && !u.extra; });
+    var fu = M.USERS.filter(function (u) { return u.cara === 'firma' && !u.extra && M.conRolPt(u); });
     var cuenta = function (u, k) { return M.ENCARGOS.filter(function (e) { return e[k] === u.id; }).length; };
     var html = '<div class="sec" id="eq-firma"><div class="sec-h">' + I('users') + '<h5>Equipo de la firma</h5></div><table class="rg-tbl" style="width:100%"><thead><tr><th>Persona</th><th>Rol</th><th>Socio de</th><th>Gerente de</th><th>Documenta</th><th>Suplente vigente</th></tr></thead><tbody>' +
-      fu.map(function (u) { var s = M.suplVigente(u.id); return '<tr data-u="' + u.id + '"><td><b>' + esc(u.nombre) + '</b></td><td>' + esc(u.rolTxt) + '</td><td>' + cuenta(u, 'socioId') + '</td><td>' + cuenta(u, 'gerenteId') + '</td><td>' + cuenta(u, 'docId') + '</td><td>' + (s ? esc(M.user(s.a).nombre) + ' <span class="src">hasta ' + fdIso(s.hasta) + '</span>' : '<span class="muted">-</span>') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+      fu.map(function (u) { var s = M.suplVigente(u.id); return '<tr data-u="' + u.id + '"><td><b>' + esc(u.nombre) + '</b></td><td>' + esc(u.rolTxt) + '</td><td>' + cuenta(u, 'socioId') + '</td><td>' + cuenta(u, 'gerenteId') + '</td><td>' + cuenta(u, 'docId') + '</td><td>' + (s ? esc(M.user(s.a).nombre) + ' hasta ' + fdIso(s.hasta) : '\u2014') + '</td></tr>'; }).join('') + '</tbody></table></div>';
     html += '<div class="sec" id="supl" style="margin-top:12px"><div class="sec-h">' + I('users') + '<h5>Suplencias de la aprobaci\u00f3n del socio (C-EMI)</h5><span class="sp"></span>' + (M.ME.rol === 'T-SOC' ? '<button class="btn btn-sm btn-primary" data-act="spAdd" id="sp-add">' + I('plus') + 'Nueva suplencia</button>' : '') + '</div>';
-    html += '<div class="muted" style="font-size:12px;margin-bottom:8px">Un socio delega su firma de emisi\u00f3n en otro socio por fechas (vacaciones, incapacidad). La suplencia vence sola, se puede revocar y queda en la bit\u00e1cora de cada aprobaci\u00f3n. El suplente nunca aprueba un encargo que \u00e9l mismo document\u00f3.</div>';
-    html += M.SUPL.length ? M.SUPL.map(function (s) { var st = suplEstado(s); return '<div class="obl-row" data-sp="' + s.id + '"><span><b>' + esc(M.user(s.de).nombre) + '</b> delega en <b>' + esc(M.user(s.a).nombre) + '</b> <span class="src">del ' + fdIso(s.desde) + ' al ' + fdIso(s.hasta) + ' \u00b7 ' + esc(s.motivo) + ' \u00b7 registrada el ' + fdIso(s.f) + '</span></span><span class="sp"></span>' + pill(st === 'Vigente' ? 't-green' : st === 'Programada' ? 't-blue' : 't-slate', st, 'sp-est-' + s.id) + (st !== 'Revocada' && st !== 'Vencida' && M.ME.id === s.de ? ' <button class="btn btn-sm" data-act="spRev" data-id="' + s.id + '" id="sp-rev-' + s.id + '">Revocar</button>' : '') + '</div>'; }).join('') : '<div class="muted" id="sp-vacio">No hay suplencias registradas.</div>';
+    html += '<div class="muted" style="font-size:12px;margin-bottom:8px">Un socio delega su aprobaci\u00f3n de la emisi\u00f3n en otro socio por fechas, por ejemplo en vacaciones. La suplencia vence sola y se puede revocar. El suplente nunca aprueba un encargo que \u00e9l mismo document\u00f3.</div>';
+    html += M.SUPL.length ? M.SUPL.map(function (s) { var st = suplEstado(s); return '<div class="obl-row" data-sp="' + s.id + '"><span><b>' + esc(M.user(s.de).nombre) + '</b> delega en <b>' + esc(M.user(s.a).nombre) + '</b> <span class="src">del ' + fdIso(s.desde) + ' al ' + fdIso(s.hasta) + ' \u00b7 ' + esc(s.motivo) + '</span></span><span class="sp"></span>' + pill(st === 'Vigente' ? 't-green' : st === 'Programada' ? 't-blue' : 't-slate', st, 'sp-est-' + s.id) + (st !== 'Revocada' && st !== 'Vencida' && M.ME.id === s.de ? ' <button class="btn btn-sm" data-act="spRev" data-id="' + s.id + '" data-revocar="' + s.id + '" id="sp-rev-' + s.id + '">Revocar</button>' : '') + '</div>'; }).join('') : '<div class="muted" id="sp-vacio">No hay suplencias registradas.</div>';
     box.innerHTML = html + '</div>';
   };
+  function spError(t) { var el = M.$('#sp-error'); if (el) { el.textContent = t; el.style.display = ''; } F.spMsg = t; M.toast(t); return false; }
   ACT.spAdd = function () {
-    if (M.ME.rol !== 'T-SOC') { M.toast('Solo un socio delega su aprobaci\u00f3n'); return false; }
+    if (M.ME.rol !== 'T-SOC') { F.spMsg = 'Solo un socio delega su aprobaci\u00f3n. Usuario actual: ' + M.rolReal(); M.toast(F.spMsg); return false; }
     var otros = M.USERS.filter(function (u) { return u.rol === 'T-SOC' && u.id !== M.ME.id && !u.extra; });
-    var body = '<div class="fx"><div class="fld w3"><label>Delega</label><input class="in" value="' + esc(M.ME.nombre) + '" disabled></div><div class="fld w3"><label>Suplente <span class="req">*</span></label><select class="in" id="sp-a">' + otros.map(function (u) { return '<option value="' + u.id + '">' + esc(u.nombre) + '</option>'; }).join('') + '</select></div>' +
-      '<div class="fld"><label>Desde</label><input class="in" type="date" id="sp-desde" value="' + hoy() + '"></div><div class="fld"><label>Hasta</label><input class="in" type="date" id="sp-hasta" value="' + M.iso(M.addDays(M.TODAY, 16)) + '"></div>' +
-      '<div class="fld w3"><label>Motivo <span class="req">*</span></label><input class="in" id="sp-mot" value="Vacaciones"></div><div class="fld w3"><label>Permiso</label><input class="in" value="Aprobaci\u00f3n del socio (C-EMI)" disabled></div></div>';
+    var body = '<div class="note red" id="sp-error" style="display:none;margin-bottom:10px"></div>' + (otros.length ? '' : '<div class="note amber" id="sp-sin" style="margin-bottom:10px">' + I('alert') + '<div>No hay otro socio en el equipo. Un administrador de la empresa asigna los roles en Par\u00e1metros.</div></div>') +
+      '<div class="fx"><div class="fld w3"><label>Delega</label><input class="in" value="' + esc(M.ME.nombre) + '" disabled></div><div class="fld w3"><label for="sp-a">Suplente <span class="req">*</span></label><select class="in" id="sp-a"><option value="">Elija\u2026</option>' + otros.map(function (u) { return '<option value="' + u.id + '">' + esc(u.nombre) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="fld"><label for="sp-desde">Desde</label><input class="in" type="date" id="sp-desde" value="' + hoy() + '"></div><div class="fld"><label for="sp-hasta">Hasta</label><input class="in" type="date" id="sp-hasta" value="' + M.iso(M.addDays(M.TODAY, 16)) + '"></div>' +
+      '<div class="fld w3"><label for="sp-mot">Motivo <span class="req">*</span></label><input class="in" id="sp-mot" value="Vacaciones"></div></div>';
     M.modal('<div class="modal-head"><h3>' + I('users') + 'Nueva suplencia</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="spSave" id="sp-save">Guardar suplencia</button></div>', 'md');
     return true;
   };
   ACT.spSave = function () {
     var a = M.$('#sp-a').value, d = M.$('#sp-desde').value, hh = M.$('#sp-hasta').value, mot = M.$('#sp-mot').value.trim();
-    if (!a || !d || !hh || !mot) { M.toast('Complete suplente, fechas y motivo'); return false; }
-    if (hh < d) { M.toast('La fecha final es anterior a la inicial'); return false; }
-    if (M.diffDays(M.parseIso(hh), M.parseIso(d)) > 60) { M.toast('Una suplencia dura como m\u00e1ximo 60 d\u00edas; registre otra al vencer'); return false; }
-    var cruce = M.SUPL.filter(function (s) { return s.de === M.ME.id && s.estado === 'Activa' && !(hh < s.desde || d > s.hasta); })[0];
-    if (cruce) { M.toast('Ya hay una suplencia en esas fechas (con ' + M.user(cruce.a).nombre + '): rev\u00f3quela primero'); return false; }
+    if (M.ME.rol !== 'T-SOC') { return spError('Solo un socio delega su aprobaci\u00f3n. Usuario actual: ' + M.rolReal()); }
+    if (!a || !d || !hh || !mot) { return spError('Complete suplente, fechas y motivo'); }
+    if (hh < d) { return spError('La fecha final es anterior a la inicial'); }
+    if (hh < hoy()) { return spError('La suplencia ya habr\u00eda vencido: termina antes de hoy (' + fdIso(hoy()) + ')'); }
+    if (M.diffDays(M.parseIso(hh), M.parseIso(d)) > 60) { return spError('Una suplencia dura como m\u00e1ximo 60 d\u00edas; registre otra al vencer'); }
+    if (a === M.ME.id || !M.user(a) || M.user(a).rol !== 'T-SOC') { return spError('El suplente debe ser otro socio'); }
+    var cruce = M.SUPL.filter(function (s) { return s.de === M.ME.id && s.estado === 'Activa' && suplEstado(s) !== 'Vencida' && !(hh < s.desde || d > s.hasta); })[0];
+    if (cruce) { return spError('Ya hay una suplencia en esas fechas (del ' + fdIso(cruce.desde) + ' al ' + fdIso(cruce.hasta) + '): rev\u00f3quela primero'); }
     var s = { id: 'sp-' + (M.SUPL.length + 1), de: M.ME.id, a: a, desde: d, hasta: hh, motivo: mot, por: M.ME.id, f: hoy(), estado: 'Activa' };
     M.SUPL.push(s);
-    M.ENCARGOS.filter(function (e) { return e.socioId === M.ME.id && !e.presentado; }).forEach(function (e) { M.log(e, 'Suplencia registrada por ' + M.ME.nombre + ': ' + M.user(a).nombre + ' aprueba la emisi\u00f3n del ' + fdIso(d) + ' al ' + fdIso(hh) + ' (' + mot + ')'); });
-    M.closeModal(); M.persist(); M.renderEquipo(); M.toast('Suplencia registrada: ' + M.user(a).nombre + ' del ' + fdIso(d) + ' al ' + fdIso(hh)); return true;
+    M.ENCARGOS.filter(function (e) { return e.socioId === M.ME.id && !e.presentado; }).forEach(function (e) { M.log(e, 'Suplencia registrada: ' + M.user(a).nombre + ' aprueba la emisi\u00f3n en lugar de ' + M.ME.nombre + ' del ' + fdIso(d) + ' al ' + fdIso(hh) + '. Motivo: ' + mot); });
+    M.closeModal(); M.persist(); M.renderEquipo(); F.spMsg = 'Suplencia registrada: ' + M.user(a).nombre + ', del ' + fdIso(d) + ' al ' + fdIso(hh); M.toast(F.spMsg); return true;
   };
+  /* Revocar pide confirmacion (PtConfirmar) */
   ACT.spRev = function (el) {
     var s = M.SUPL.filter(function (x) { return x.id === el.getAttribute('data-id'); })[0];
-    if (!s || s.de !== M.ME.id) { M.toast('Solo quien deleg\u00f3 revoca la suplencia'); return false; }
-    s.estado = 'Revocada'; s.rev = hoy(); M.persist(); M.renderEquipo(); M.toast('Suplencia revocada: desde hoy aprueba solo ' + M.ME.nombre); return true;
+    if (!s || s.de !== M.ME.id) { F.spMsg = 'Solo quien deleg\u00f3 revoca la suplencia'; M.toast(F.spMsg); return false; }
+    F.spRev = s.id;
+    M.modal('<div class="modal-head"><h3>Revocar la suplencia</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><p class="muted" id="sp-rev-texto" style="margin:0;font-size:13px">Desde hoy ' + esc(M.user(s.a).nombre) + ' deja de aprobar la emisi\u00f3n en su lugar.</p></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="spRevOk" id="sp-rev-ok">Revocar</button></div>', 'sm');
+    return true;
+  };
+  ACT.spRevOk = function () {
+    var s = M.SUPL.filter(function (x) { return x.id === F.spRev; })[0];
+    M.closeModal();
+    if (!s || s.de !== M.ME.id) { F.spMsg = 'Solo quien deleg\u00f3 revoca la suplencia'; M.toast(F.spMsg); return false; }
+    if (['Vigente', 'Programada'].indexOf(suplEstado(s)) < 0) { F.spMsg = 'La suplencia ya no est\u00e1 vigente'; M.toast(F.spMsg); return false; }
+    s.estado = 'Revocada'; s.rev = hoy();
+    M.ENCARGOS.filter(function (e) { return e.socioId === M.ME.id && !e.presentado; }).forEach(function (e) { M.log(e, 'Suplencia revocada: desde el ' + fdIso(hoy()) + ' solo ' + M.ME.nombre + ' aprueba la emisi\u00f3n'); });
+    M.persist(); M.renderEquipo(); F.spMsg = 'Suplencia revocada: desde hoy aprueba solo ' + M.ME.nombre; M.toast(F.spMsg); return true;
   };
 
   /* =================== Aprobacion desde el celular =================== */
@@ -203,9 +222,10 @@
     var e = F.e, a = M.aprobadorDe(e), para = a.suplente || a.socio;
     if (e.aprobadoPor) { M.toast('La emisi\u00f3n ya est\u00e1 aprobada'); return false; }
     e.emiDev = null;
-    e.amLink = { para: para, f: hoy(), h: hhmm(M.HORA), por: M.ME.id, vence: M.iso(M.addDays(M.TODAY, 1)) };
-    M.log(e, 'Enlace de aprobaci\u00f3n enviado al celular de ' + M.user(para).nombre + ' por ' + M.ME.nombre + ': ' + amUrl(e) + ' (simulado, personal, vence en 24 horas)');
-    M.refreshFicha(); M.toast('Enlace enviado al celular de ' + M.user(para).nombre + ': ' + amUrl(e)); return true;
+    var hs = +M.opcionEnc(e, 'HorasEnlaceCelular') || 24, fin = M.HORA + hs * 60;
+    e.amLink = { para: para, f: hoy(), h: hhmm(M.HORA), por: M.ME.id, horas: hs, vence: M.iso(M.addDays(M.TODAY, Math.floor(fin / 1440))), vh: hhmm(fin % 1440) };
+    M.log(e, 'Enlace para aprobar la emisi\u00f3n desde el celular enviado a ' + M.user(para).nombre + ' por ' + M.ME.nombre + ': ' + amUrl(e) + '. Es personal, le llega como aviso dentro del sistema y vale ' + hs + ' hora(s)');
+    M.persist(); M.refreshFicha(); M.toast('Enlace enviado a ' + M.user(para).nombre + ' como aviso dentro del sistema: ' + amUrl(e) + '. Vale ' + hs + ' hora(s)'); return true;
   };
   function amCerrar() { var x = M.$('#apr-m'); if (x) { x.parentNode.removeChild(x); } document.documentElement.classList.remove('en-movil'); if (M.vp) { M.vp(); } }
   function amPintar(e, inner) {
@@ -224,9 +244,9 @@
     var a = M.aprobadorDe(e), lk = e.amLink;
     if (!lk) { amPintar(e, '<div class="note" id="am-deny" style="background:var(--t-rose-bg)">Este enlace no existe o ya se us\u00f3. Pida uno nuevo al gerente del encargo.</div>'); return false; }
     var ahora = M.iso(M.TODAY) + ' ' + hhmm(M.HORA);
-    if (ahora > lk.vence + ' ' + lk.h) {
-      M.log(e, 'Enlace de aprobaci\u00f3n vencido: ' + M.ME.nombre + ' lo abri\u00f3 despu\u00e9s de las 24 horas (se envi\u00f3 el ' + fdIso(lk.f) + ' a las ' + lk.h + ')'); e.amLink = null; M.persist();
-      amPintar(e, '<div class="note" id="am-venc" style="background:var(--t-rose-bg)">Este enlace <b>venci\u00f3</b>: val\u00eda 24 horas desde el ' + fdIso(lk.f) + ' a las ' + lk.h + '. Pida uno nuevo al gerente del encargo.</div>'); return false;
+    if (ahora > lk.vence + ' ' + (lk.vh || lk.h)) {
+      M.log(e, 'Enlace de aprobaci\u00f3n vencido: ' + M.ME.nombre + ' lo abri\u00f3 despu\u00e9s de las ' + (lk.horas || 24) + ' hora(s) (se envi\u00f3 el ' + fdIso(lk.f) + ' a las ' + lk.h + ')'); e.amLink = null; M.persist();
+      amPintar(e, '<div class="note" id="am-venc" style="background:var(--t-rose-bg)">Este enlace <b>venci\u00f3</b>: val\u00eda ' + (lk.horas || 24) + ' hora(s) desde el ' + fdIso(lk.f) + ' a las ' + lk.h + '. Pida uno nuevo al gerente del encargo.</div>'); return false;
     }
     if (M.ME.id !== lk.para || !puedeAprobar(e, M.ME.id)) {
       M.log(e, 'Acceso denegado al enlace de aprobaci\u00f3n del celular para ' + M.ME.nombre + ' (es personal de ' + M.user(lk.para).nombre + ')'); M.persist();
@@ -239,7 +259,7 @@
   ACT.amX = function () { amCerrar(); return true; };
   ACT.amApr = function () {
     var acts = M.$('#am-acts'); if (!acts) { return false; }
-    acts.innerHTML = '<div class="am-card" id="am-conf"><b>Confirme que es usted</b><div class="muted" style="font-size:12.5px;margin:4px 0 10px">Huella o PIN del tel\u00e9fono (simulado). La aprobaci\u00f3n queda con fecha, hora y dispositivo.</div><button class="btn btn-primary am-big" data-act="amOk" id="am-ok">' + I('lock') + 'Confirmar con la huella</button></div>';
+    acts.innerHTML = '<div class="am-card" id="am-conf"><b>Confirme la aprobaci\u00f3n</b><div class="muted" style="font-size:12.5px;margin:4px 0 10px">Es el segundo paso: ya inici\u00f3 sesi\u00f3n y el enlace es personal. Al confirmar, la aprobaci\u00f3n queda con su nombre, la fecha y la hora.</div><button class="btn btn-primary am-big" data-act="amOk" id="am-ok">' + I('checkc') + 'Confirmar la aprobaci\u00f3n</button></div>';
     return true;
   };
   ACT.amOk = function () {

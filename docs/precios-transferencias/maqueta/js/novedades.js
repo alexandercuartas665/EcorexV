@@ -1,31 +1,53 @@
-/* Novedades: suspender, reanudar, cancelar y deshacer la cancelacion de un encargo.
-   Paquete HISTORIAS-NOVEDADES.md, grupo A (NV-A01 a NV-A04). Reglas [PROPUESTA] RN-PT-100 a 103.
-   Principios: nada se borra (P2), motivo obligatorio (P3), impacto antes de confirmar (P4),
-   compensar flujos y tareas (P6), lo legal sigue corriendo (P8), reanudar sin rafaga (P10). */
+/* Novedades: suspender, reanudar, cancelar y deshacer la cancelacion de un encargo (RN-PT-100 a 103),
+   iguales al sistema real (PtLateral y PtEncargosService.Suspender). Nada se borra, el motivo es obligatorio,
+   el impacto se ve antes de confirmar, lo legal sigue corriendo y lo atrasado no sale en rafaga: queda por revisar. */
 (function () {
   var M = window.M, h = M.h, I = M.I, ACT = M.ACT;
 
   function progsDe(e) { return M.PROGS.filter(function (p) { return p.encId === e.id; }); }
   function tareasDe(e) { return M.TAREAS.filter(function (t) { return t.encId === e.id; }); }
-  /* La socia del encargo o su suplente vigente (no cualquier socio de la firma) */
-  function esSocio() { var e = M.F.e; if (M.ME.rol !== 'T-SOC') { return false; } return !e || !M.esSocioDe || M.esSocioDe(e); }
   function dias(a, b) { return Math.round((M.parseIso(b) - M.parseIso(a)) / 86400000); }
+  function esSocioRol() { return M.ME.cara === 'firma' && M.ME.rol === 'T-SOC'; }
+  function esDerivado(e) { return !!(e.corrigeDe || e.atiendeReq); }
+  /* Quien suspende y reanuda: el socio y, si el ano lo permite (opcion GerenteSuspende), tambien el gerente.
+     Cancelar y deshacer son siempre del socio. El boton lo ve cualquier socio; el sistema solo deja al del encargo o a su suplente vigente. */
+  function maneja(e) { return esSocioRol() || (M.ME.cara === 'firma' && M.ME.rol === 'T-GER' && !!M.opcionEnc(e, 'GerenteSuspende')); }
+  function diasDeshacer(e) { return +M.opcionEnc(e, 'DiasDeshacer') || 0; }
+  function deshacerHasta(e) { var l = e.lateral, n = diasDeshacer(e); return l && l.estado === 'Cancelado' && !l.definitivo && n > 0 ? M.addDays(M.parseIso(l.f), n) : null; }
+  M.novDeshacerHasta = deshacerHasta;
+  /* Estado al que vuelve un encargo suspendido o cancelado */
+  function previoTxt(e) { return M.ESTADOS[M.estadoIdx(e)]; }
+  /* Programacion viva que aun no crea su tarea, y si ya debio salir */
+  function espera(p) { return p.activa && !p.tareaId && p.estado !== 'Omitida' && p.estado !== 'Cancelada'; }
+  function atrasada(p) { return M.disparoDe(p) <= M.TODAY; }
+  function abiertas(e) { return tareasDe(e).filter(function (t) { return !t.hecho && !t.cancelada; }); }
+  /* Invitaciones de este encargo que nadie ha usado */
+  function sueltas(e) { return (M.INVIT || []).filter(function (x) { return x.clienteId === e.clienteId && x.encs && x.encs.indexOf(e.id) >= 0; }); }
+  /* Lo que se afecta, contado antes de decidir */
+  function impacto(e) {
+    var ps = progsDe(e).filter(espera);
+    return { progs: ps.length, tareas: abiertas(e).length, invit: sueltas(e).length, atrasadas: ps.filter(atrasada).map(function (p) { return p.flujo; }), vencidas: vencidas(e) };
+  }
 
-  /* Botones y marca en la cabecera de la ficha */
+  /* Botones en la cabecera de la ficha (PtLateral del real) */
   M.novBtns = function (e) {
-    var cer = M.novCerrarBtn(e);
-    if (e.borrador || (e.lateral && e.lateral.estado === 'Cerrado')) { return ''; }
-    if (e.presentado) { return cer; }
-    var lat = e.lateral;
-    if (!lat) { return cer + M.novAcuseCorrBtn(e) + M.novArrBtn(e) + M.novVerBtn(e) + '<button class="btn btn-sm" data-act="novSusp" id="nv-susp">' + I('clock') + 'Suspender</button><button class="btn btn-sm" data-act="novCanc" id="nv-canc">' + I('x') + 'Cancelar encargo</button>'; }
-    if (lat.estado === 'Suspendido') { return '<button class="btn btn-sm btn-primary" data-act="novReanudar" id="nv-rean">' + I('zap') + 'Reanudar</button><button class="btn btn-sm" data-act="novCanc" id="nv-canc">' + I('x') + 'Cancelar encargo</button>'; }
-    return '<button class="btn btn-sm btn-primary" data-act="novDeshacer" id="nv-desh">' + I('history') + 'Deshacer cancelaci\u00f3n</button>';
+    if (M.ME.cara !== 'firma' || e.borrador || esDerivado(e)) { return ''; }
+    var l = e.lateral, enc = M.encEnCurso(e), susp = !!l && l.estado === 'Suspendido', hasta = deshacerHasta(e), x = '';
+    if (maneja(e) && enc) { x += '<button class="btn btn-sm" data-act="novSusp" id="nv-susp">' + I('clock') + 'Suspender</button>'; }
+    if (maneja(e) && susp) { x += '<button class="btn btn-sm btn-primary" data-act="novReanudar" id="nv-rean">' + I('zap') + 'Reanudar</button>'; }
+    if (esSocioRol() && (enc || susp)) { x += '<button class="btn btn-sm" data-act="novCanc" id="nv-canc">' + I('x') + 'Cancelar encargo</button>'; }
+    if (esSocioRol() && hasta && +M.TODAY <= +hasta) { x += '<button class="btn btn-sm btn-primary" data-act="novDeshacer" id="nv-desh">' + I('history') + 'Deshacer cancelaci\u00f3n</button>'; }
+    return x;
   };
+  /* En el portal, una pastilla por encargo; en la ficha de la firma, la nota del panel lateral (M.novNota) */
   M.novPill = function (e) {
-    if (!e.lateral) { return ''; }
-    var cl = M.ME.cara === 'cliente', l = e.lateral;
-    var txt = cl ? (l.estado === 'Cerrado' ? 'Encargo cerrado: acceso hasta ' + l.finAcceso : l.estado === 'Suspendido' ? 'Encargo suspendido: comun\u00edquese con la firma' : 'Encargo cancelado') : l.estado + ' desde ' + M.fd(M.parseIso(l.f)) + ' \u00b7 ' + l.motivo;
-    return '<span class="pill ' + (l.estado === 'Suspendido' ? 't-amber' : 't-red') + '" id="nv-pill">' + h(txt) + '</span>';
+    var l = e.lateral; if (!l || M.ME.cara !== 'cliente') { return ''; }
+    return '<span class="pill t-amber" id="nv-pill-' + e.codigo + '">' + (l.estado === 'Suspendido' ? 'Encargo suspendido: comun\u00edquese con la firma' : 'Encargo cancelado') + '</span>';
+  };
+  M.novNota = function (e) {
+    var l = e.lateral; if (!l) { return ''; }
+    var hasta = deshacerHasta(e);
+    return '<div class="note ' + (l.estado === 'Suspendido' ? 'amber' : 'red') + '" id="nv-pill">' + I('alert') + '<div><b>' + l.estado + ' desde el ' + M.fd(M.parseIso(l.f)) + '</b> por ' + h(M.user(l.u).nombre) + ': ' + h(l.motivo) + (hasta ? '. Se puede deshacer hasta el ' + M.fd(hasta) : '') + '</div></div>';
   };
   M.novBloqueo = function (e) { return e && e.lateral ? 'el encargo est\u00e1 ' + e.lateral.estado.toLowerCase() + ' (' + e.lateral.motivo + ')' : ''; };
 
@@ -37,246 +59,242 @@
       '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="' + okAct + '" id="' + okId + '">' + okTxt + '</button></div>', 'md');
   }
   function motivo() { var v = (M.$('#nv-motivo') || {}).value || ''; v = v.trim(); if (!v) { M.toast('Escriba el motivo: toda marcha atr\u00e1s queda explicada'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; } return v; }
-  function soloSocio() { if (!esSocio()) { M.toast('Solo la socia del encargo puede hacerlo' + (M.ME.rol === 'T-SOC' ? ' (o su suplente vigente)' : '')); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; } return true; }
-
-  /* NV-A01: suspender */
-  ACT.novSusp = function () {
-    var e = M.F.e; if (!soloSocio()) { return; }
-    var pa = progsDe(e).filter(function (p) { return p.activa && p.estado === 'Programada'; }).length, ta = tareasDe(e).filter(function (t) { return !t.hecho; }).length;
-    modalMotivo('Suspender ' + e.codigo, '<b>Se pausar\u00e1n ' + pa + ' programaci\u00f3n(es)</b> y se congelar\u00e1n <b>' + ta + ' tarea(s)</b> del tablero. Nada se borra. El cliente ver\u00e1 "Encargo suspendido". <b>El vencimiento legal sigue corriendo</b> (' + M.fd(e.vence) + ').', 'nv-susp-ok', I('clock') + 'Suspender', 'novSuspOk');
+  /* Ventana comun del real (PtMotivo): un texto obligatorio */
+  M.ptMotivo = function (titulo, texto, boton, act, etiqueta) {
+    M.modal('<div class="modal-head"><h3>' + titulo + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + (texto ? '<p class="muted" id="mt-texto" style="margin:0 0 10px;font-size:13px">' + texto + '</p>' : '') +
+      '<div class="fld"><label for="mt-motivo">' + (etiqueta || 'Motivo') + ' <span class="req">*</span></label><textarea class="in" id="mt-motivo" rows="3"></textarea></div><div class="note red" id="mt-error" style="display:none;margin-top:8px"></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="' + act + '" id="mt-ok">' + boton + '</button></div>', 'md');
   };
-  ACT.novSuspOk = function () {
-    var e = M.F.e, m = motivo(); if (!m) { return; }
-    var ps = progsDe(e).filter(function (p) { return p.activa && p.estado === 'Programada'; });
-    ps.forEach(function (p) { p.activa = false; p.nvSusp = true; });
-    tareasDe(e).forEach(function (t) { if (!t.hecho) { t.congelada = true; } });
-    e.lateral = { estado: 'Suspendido', motivo: m, f: M.iso(M.TODAY), u: M.ME.id, etapa: e.etapa };
-    M.log(e, 'Encargo SUSPENDIDO (RN-PT-100): ' + m + '. ' + ps.length + ' programaci\u00f3n(es) pausadas; tareas congeladas');
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Encargo suspendido; nada se borr\u00f3');
-  };
+  function errEn(id, t) { var el = M.$('#' + id); if (el) { el.textContent = t; el.style.display = ''; } M.toast(t); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+  M.ptMotivoErr = function (t) { return errEn('mt-error', t); };
+  M.ptMotivoVal = function (etiqueta, falta) { var v = ((M.$('#mt-motivo') || {}).value || '').trim(); if (!v) { errEn('mt-error', falta || (etiqueta ? 'Falta este dato: escriba \u00ab' + etiqueta + '\u00bb' : 'Falta este dato: escriba el motivo')); } return v; };
+  /* El socio del encargo o su suplente vigente (emision, no aplica, correccion y cancelar un derivado) */
+  function noSocio(e, que) {
+    if (M.ME.rol !== 'T-SOC') { return 'Solo el socio del encargo ' + que + '. Usuario actual: ' + (M.ROL_TXT[M.ME.rol] || M.ME.rolTxt); }
+    if (!e.socioId) { return 'Asigne primero el socio del encargo'; }
+    return M.esSocioDe(e) ? '' : 'Solo ' + M.user(e.socioId).nombre + ', socio de este encargo, o su suplente vigente ' + que;
+  }
+  function socioDp(e, que) { var t = noSocio(e, que); if (t) { M.toast(t); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; } return true; }
 
-  /* NV-A02: reanudar sin rafaga */
-  /* Lo legal siguio corriendo: lo que vencio con el encargo suspendido se muestra con su exposicion y la socia decide */
+  /* ---- Suspender, reanudar, cancelar y deshacer: una sola ventana (PtLateral del real) ---- */
+  var LAT = { 1: ['Suspender ', 'Suspender', 'lo suspende'], 2: ['Reanudar ', 'Reanudar', 'lo reanuda'], 3: ['Cancelar ', 'Cancelar el encargo', 'lo cancela'], 4: ['Deshacer la cancelaci\u00f3n de ', 'Deshacer la cancelaci\u00f3n', 'deshace una cancelaci\u00f3n'] };
+  /* Quien decide: null si puede, o el motivo por el que no */
+  function noDecide(e, cual) {
+    if (cual <= 2 && M.ME.rol === 'T-GER' && M.opcionEnc(e, 'GerenteSuspende')) { return ''; }
+    return noSocio(e, LAT[cual][2]);
+  }
+  function negarLat(e, t) { M.toast(t); M.F.nvMsg = t; M.F.nvBloq = (M.F.nvBloq || 0) + 1; M.log(e, 'Intento bloqueado: ' + t); M.persist(); return false; }
+  function errLat(t) { M.F.nvMsg = t; M.F.nvBloq = (M.F.nvBloq || 0) + 1; var el = M.$('#nv-error'); if (el) { el.textContent = t; el.style.display = ''; } else { M.toast(t); } return false; }
+  function abrirLat(cual) {
+    var e = M.F.e, no = noDecide(e, cual); if (no) { return negarLat(e, no); }
+    if (esDerivado(e)) { return negarLat(e, 'Una correcci\u00f3n o un requerimiento no se suspende: lo cancela el socio en "Despu\u00e9s de presentar"'); }
+    var i = impacto(e), x = '', pide = cual === 1 || cual === 3 || (cual === 2 && i.vencidas.length > 0);
+    if (cual === 1) { x = '<b>Se pausan ' + i.progs + ' programaci\u00f3n(es)</b> y <b>' + i.tareas + ' tarea(s)</b> no podr\u00e1n avanzar. Nada se borra. El cliente ver\u00e1 "Encargo suspendido". <b>El vencimiento legal sigue corriendo</b>' + (e.vence ? ' (' + M.fd(e.vence) + ')' : '') + '.'; }
+    else if (cual === 2) { x = 'El encargo vuelve a <b>' + h(previoTxt(e)) + '</b>. ' + (i.atrasadas.length ? h(i.atrasadas.join(', ')) + ': debieron salir mientras estuvo suspendido. No salen solas; quedan por revisar en Flujos y tareas, una por una.' : 'No hay programaciones atrasadas.'); }
+    else if (cual === 3) { x = 'Esto es lo que se afectar\u00e1:<ul style="margin:6px 0 0;padding-left:18px"><li><b>' + i.progs + '</b> programaci\u00f3n(es) se detienen</li><li><b>' + i.tareas + '</b> tarea(s) abiertas se cierran; no se borran</li><li><b>' + i.invit + '</b> invitaci\u00f3n(es) sin usar de este encargo se anulan</li></ul>' + (diasDeshacer(e) > 0 ? 'El expediente se conserva. Se puede deshacer durante ' + diasDeshacer(e) + ' d\u00edas.' : 'El expediente se conserva. No se puede deshacer.'); }
+    else { x = 'El encargo vuelve a <b>' + h(previoTxt(e)) + '</b>. Las tareas que se cerraron no se reabren: al disparar su flujo sale una nueva. Las invitaciones anuladas no vuelven.'; }
+    var body = '<div class="src-box" id="nv-impacto" style="margin-top:0">' + x + '</div>';
+    if (cual === 2 && i.vencidas.length) {
+      body += '<div class="note red" id="nv-rean-venc" style="margin-top:10px">' + I('alert') + '<div><b>' + i.vencidas.length + ' obligaci\u00f3n(es) vencieron con el encargo suspendido.</b>' +
+        i.vencidas.map(function (v) { return '<div data-vencida="' + v.k + '"><b>' + M.OBL_CORTO[v.k] + '</b>: venci\u00f3 el ' + M.fd(v.vence) + ', ' + v.dias + ' d\u00eda(s) de retraso' + (v.valor != null ? '. Exposici\u00f3n a hoy: ' + M.money(v.valor) : '. Sin c\u00e1lculo de exposici\u00f3n') + '</div>'; }).join('') +
+        '<div class="src">Estimaci\u00f3n por presentar tarde (ET art. 260-11), por verificar. No es una liquidaci\u00f3n oficial y crece con cada mes de retraso.</div></div></div>';
+    }
+    if (pide) { body += '<div class="fld" style="margin-top:12px"><label for="nv-motivo">' + (cual === 2 ? 'Decisi\u00f3n sobre lo vencido' : 'Motivo') + ' <span class="req">*</span></label><textarea class="in" id="nv-motivo" rows="2" maxlength="500"></textarea><span class="help">Queda en la bit\u00e1cora.</span></div>'; }
+    body += '<span class="msg" id="nv-error" style="display:none"></span>';
+    M.F.nvLat = cual;
+    M.modal('<div class="modal-head"><h3>' + LAT[cual][0] + e.codigo + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + body + '</div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn btn-sm" data-act="closeModal">Volver</button><button class="btn btn-sm btn-primary" data-act="novOk" id="nv-ok">' + LAT[cual][1] + '</button></div>', 'md');
+    return true;
+  }
+  ACT.novSusp = function () { return abrirLat(1); };
+  ACT.novReanudar = function () { return abrirLat(2); };
+  ACT.novCanc = function () { return abrirLat(3); };
+  ACT.novDeshacer = function () { return abrirLat(4); };
+  function hechoLat(e, t) { M.log(e, t); e.sem = M.L.semaforo(e); M.persist(); M.closeModal(); M.refreshFicha(); if (M.refreshAll) { M.refreshAll(); } M.F.nvMsg = t; M.toast(t); return true; }
+  function aparte(e, estado, m) { e.lateral = { estado: estado, motivo: m, f: M.iso(M.TODAY), u: M.ME.id, etapa: e.lateral ? e.lateral.etapa : e.etapa }; }
+  /* Lo que debio salir mientras el encargo estuvo quieto no sale solo: queda por revisar y decide una persona */
+  function porRevisar(e) { var n = 0; progsDe(e).forEach(function (p) { if (espera(p) && p.estado !== 'Por revisar' && atrasada(p)) { p.estado = 'Por revisar'; p.nvTarde = M.iso(M.disparoDe(p)); n++; } }); return n; }
+  function avisarGerente(e, titulo, texto) { if (M.avisar && e.gerenteId) { M.avisar(e.gerenteId, titulo, texto, e.id); } }
+  ACT.novOk = function () {
+    var e = M.F.e, cual = M.F.nvLat, no = noDecide(e, cual), m = ((M.$('#nv-motivo') || {}).value || '').trim(), est = M.encEstado(e), i, d, n, previo;
+    if (no) { return errLat(no); }
+    if (esDerivado(e)) { return errLat('Una correcci\u00f3n o un requerimiento no se suspende: lo cancela el socio en "Despu\u00e9s de presentar"'); }
+    if (cual === 1) {
+      if (!M.encEnCurso(e)) { return errLat(e.borrador ? 'El encargo est\u00e1 en Borrador: no hay nada que suspender' : 'El encargo est\u00e1 ' + est.toLowerCase() + ': no se suspende'); }
+      if (!m) { return errLat('Escriba el motivo'); }
+      i = impacto(e);
+      abiertas(e).forEach(function (t) { t.congelada = true; });
+      aparte(e, 'Suspendido', m);
+      return hechoLat(e, 'Encargo suspendido (RN-PT-100): ' + m + '. ' + i.progs + ' programaci\u00f3n(es) en pausa y ' + i.tareas + ' tarea(s) sin poder avanzar. El vencimiento legal sigue corriendo');
+    }
+    if (cual === 2) {
+      if (!e.lateral || e.lateral.estado !== 'Suspendido') { return errLat('El encargo no est\u00e1 suspendido'); }
+      i = impacto(e);
+      if (i.vencidas.length && !m) { return errLat('Escriba la decisi\u00f3n sobre las obligaciones que vencieron con el encargo suspendido'); }
+      d = dias(e.lateral.f, M.iso(M.TODAY)); previo = previoTxt(e);
+      tareasDe(e).forEach(function (t) { t.congelada = false; });
+      e.etapa = e.lateral.etapa; e.lateral = null;
+      n = porRevisar(e);
+      if (n) { avisarGerente(e, e.codigo + ': ' + n + ' flujo(s) por revisar', 'Debieron salir con el encargo suspendido. Decida uno por uno si se dispara o se omite.'); }
+      return hechoLat(e, 'Encargo reanudado (RN-PT-101) tras ' + d + ' d\u00eda(s); vuelve a "' + previo + '". ' + (n ? n + ' programaci\u00f3n(es) atrasada(s) quedan por revisar, una por una' : 'No hay programaciones atrasadas') +
+        (i.vencidas.length ? '. Ya hab\u00edan vencido: ' + i.vencidas.map(function (v) { return M.OBL_CORTO[v.k] + ' el ' + M.fd(v.vence) + ', ' + v.dias + ' d\u00eda(s)' + (v.valor != null ? ', exposici\u00f3n estimada ' + M.money(v.valor) : ''); }).join('; ') + '. Decisi\u00f3n: ' + m : ''));
+    }
+    if (cual === 3) {
+      if (!M.encEnCurso(e) && !(e.lateral && e.lateral.estado === 'Suspendido')) { return errLat('El encargo est\u00e1 ' + est.toLowerCase() + ': no se cancela'); }
+      if (e.doc && e.doc.pub) { return errLat('Ya tiene entregables publicados: no se cancela'); }
+      if (!m) { return errLat('Escriba el motivo'); }
+      i = impacto(e);
+      sueltas(e).forEach(function (x) { M.INVIT.splice(M.INVIT.indexOf(x), 1); });
+      abiertas(e).forEach(function (t) { t.cancelada = true; t.congelada = false; t.cierreNota = 'Encargo cancelado'; });
+      tareasDe(e).forEach(function (t) { t.congelada = false; });
+      aparte(e, 'Cancelado', m);
+      return hechoLat(e, 'Encargo cancelado (RN-PT-102): ' + m + '. ' + i.progs + ' programaci\u00f3n(es) detenidas, ' + i.tareas + ' tarea(s) por cerrar y ' + i.invit + ' invitaci\u00f3n(es) sin usar anuladas' + (diasDeshacer(e) > 0 ? '. Se puede deshacer durante ' + diasDeshacer(e) + ' d\u00edas' : ''));
+    }
+    if (!e.lateral || e.lateral.estado !== 'Cancelado' || e.lateral.definitivo) { return errLat('El encargo no tiene una cancelaci\u00f3n que deshacer'); }
+    d = dias(e.lateral.f, M.iso(M.TODAY));
+    var hasta = deshacerHasta(e);
+    if (!hasta || +M.TODAY > +hasta) { return errLat('Pasaron ' + d + ' d\u00edas: ya no se puede deshacer. Abra un encargo nuevo con "Copiar configuraci\u00f3n a otro a\u00f1o" o desde Encargos'); }
+    previo = previoTxt(e);
+    e.etapa = e.lateral.etapa; e.lateral = null;
+    /* Una tarea cerrada no se reabre: su programacion queda por revisar y, al dispararla, sale una tarea nueva */
+    var cerradas = [];
+    progsDe(e).forEach(function (p) {
+      var t = p.tareaId && M.tarea(p.tareaId);
+      if (!t || !(t.cancelada || t.hecho) || (e.oblEstado[p.obl] || {}).estado !== 'Pendiente') { return; }
+      cerradas.push(t.codigo + ' (' + p.flujo + ')');
+      p.tareaId = null; p.estado = 'Por revisar'; p.nvTarde = M.iso(M.disparoDe(p));
+    });
+    n = porRevisar(e);
+    if (cerradas.length + n > 0) { avisarGerente(e, e.codigo + ': flujos por revisar', 'Se deshizo la cancelaci\u00f3n. Decida uno por uno si el flujo se dispara o se omite.'); }
+    return hechoLat(e, 'Cancelaci\u00f3n deshecha (RN-PT-103) a los ' + d + ' d\u00eda(s); vuelve a "' + previo + '"' +
+      (cerradas.length ? '. ' + (cerradas.length === 1 ? 'La tarea cerrada no se reabre' : 'Las tareas cerradas no se reabren') + ': ' + cerradas.join(', ') + '. Al disparar su flujo sale una tarea nueva' : '') +
+      (n ? '. ' + n + ' programaci\u00f3n(es) atrasada(s) quedan por revisar' : '') + '. Las invitaciones anuladas no vuelven: hay que invitar de nuevo');
+  };
+  /* Lo legal siguio corriendo: lo que vencio con el encargo suspendido se muestra con su exposicion */
   function vencidas(e) {
     return ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { var v = M.venceObl(e, k); return e.alcance[k] && (e.oblEstado[k] || {}).estado === 'Pendiente' && v && v < M.TODAY; }).map(function (k) {
       var v = M.venceObl(e, k), c = k === 'DI' ? 'B1' : k === 'CBC' ? '' : 'A1', r = c ? M.L.sancion({ conducta: c, base: M.sancBase(e, c).v, vence: v, presenta: M.TODAY, opsTotal: M.opsBase(e), ag: e.ag }) : null;
       return { k: k, vence: v, dias: dias(M.iso(v), M.iso(M.TODAY)), valor: r ? r.valor : null, tope: r ? r.tope : '' };
     });
   }
-  ACT.novReanudar = function () {
-    var e = M.F.e; if (!soloSocio()) { return; }
-    var vs = vencidas(e);
-    if (!vs.length) { return reanudar(e, ''); }
-    M.modal('<div class="modal-head"><h3>Reanudar ' + e.codigo + ': lo legal sigui\u00f3 corriendo</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="note red" id="nv-rean-venc"><div><b>' + vs.length + ' obligaci\u00f3n(es) vencieron con el encargo suspendido.</b> Reanudar no devuelve el plazo: se presentan extempor\u00e1neas.</div></div>' +
-      vs.map(function (x) { return '<div class="obl-row"><span class="k">' + M.OBL_CORTO[x.k] + '</span><span>Venci\u00f3 el ' + M.fd(x.vence) + ' \u00b7 ' + x.dias + ' d\u00eda(s) de retraso</span><span class="sp"></span><span class="pill t-rose">' + (x.valor != null ? 'Exposici\u00f3n a hoy: ' + M.money(x.valor) + ' (' + h(x.tope) + ')' : 'Exposici\u00f3n sin calcular') + '</span></div>'; }).join('') +
-      '<div class="muted" style="font-size:11.5px;margin-top:6px">Exposici\u00f3n estimada por extemporaneidad con la calculadora de Sanciones (ET 260-11) [Verificar con asesor]; crece con cada mes de retraso. No es una liquidaci\u00f3n.</div>' +
-      '<div class="fld" style="margin-top:12px"><label>Decisi\u00f3n de la socia sobre lo vencido (obligatoria, queda en la bit\u00e1cora)</label><textarea class="in" id="nv-motivo" rows="2"></textarea></div></div>' +
-      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novReanOk" id="nv-rean-ok">Reanudar con esta decisi\u00f3n</button></div>', 'md');
-  };
-  ACT.novReanOk = function () {
-    var e = M.F.e; if (!soloSocio()) { return false; }
-    var m = motivo(); if (!m) { return false; }
-    M.closeModal(); reanudar(e, m); return true;
-  };
-  function reanudar(e, decision) {
-    var ps = progsDe(e).filter(function (p) { return p.nvSusp; }), vs = vencidas(e);
-    var venc = ps.filter(function (p) { return M.disparoDe(p) <= M.TODAY; });
-    ps.forEach(function (p) { p.nvSusp = false; if (M.disparoDe(p) <= M.TODAY) { p.nvPend = true; } else { p.activa = true; } });
-    tareasDe(e).forEach(function (t) { t.congelada = false; });
-    var d = dias(e.lateral.f, M.iso(M.TODAY));
-    M.log(e, 'Encargo REANUDADO (RN-PT-101) tras ' + d + ' d\u00eda(s); vuelve a "' + e.lateral.etapa + '". ' + venc.length + ' programaci\u00f3n(es) vencidas en la suspensi\u00f3n quedan para revisar una por una');
-    if (vs.length) {
-      e.reanVenc = { f: M.iso(M.TODAY), u: M.ME.id, decision: decision, obls: vs };
-      M.log(e, 'Al reanudar ya estaban vencidas: ' + vs.map(function (x) { return M.OBL_CORTO[x.k] + ' (venci\u00f3 el ' + M.fd(x.vence) + ', ' + x.dias + ' d\u00eda(s)' + (x.valor != null ? ', exposici\u00f3n ' + M.money(x.valor) : '') + ')'; }).join('; ') + '. Decisi\u00f3n de ' + M.ME.nombre + ': ' + decision);
-    }
-    e.etapa = e.lateral.etapa; e.lateral = null; e.sem = M.L.semaforo(e);
-    M.persist(); M.refreshFicha();
-    if (venc.length) { M.novPendientes(e); } else { M.toast('Encargo reanudado en la misma etapa'); }
+  /* NV-A05: una obligacion exigida que no aplica (RN-PT-108). La pide el gerente con motivo y soporte; la decide el socio:
+     aprueba, no acepta o revierte. Vive en el Resumen, seccion "Obligacion exigida que no aplica" (PtDespues del real) */
+  var NA_ARCH = ['certificado-composicion-accionaria-2025.pdf', 'certificacion-revisor-fiscal.pdf', 'concepto-asesor-tributario.pdf', 'acta-junta-directiva.pdf'];
+  function vivoEnc(e) { return !e.borrador && !e.lateral && !M.encSoloLectura(e); }
+  function exigida(e, k) { return !!e.alcance[k] && !!(e.suj && e.suj.obligaciones[k] && e.suj.obligaciones[k].aplica); }
+  function conAcuse(e, k) { return ['Presentada', 'Corregida'].indexOf((e.oblEstado[k] || {}).estado) >= 0; }
+  function quien(id) { return h((M.user(id) || {}).nombre || ''); }
+  function naSecHtml(e) {
+    if (esDerivado(e)) { return ''; }
+    var vivo = vivoEnc(e), ger = M.ME.rol === 'T-GER', soc = M.ME.rol === 'T-SOC';
+    var ks = ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return (e.noAplica || {})[k] || (vivo && ger && exigida(e, k) && (e.oblEstado[k] || {}).estado === 'Pendiente'); });
+    if (!ks.length) { return ''; }
+    return '<div class="sec full" id="na-sec"><div class="sec-h">' + I('minus') + '<h5>Obligaci\u00f3n exigida que no aplica (RN-PT-108)</h5></div>' + ks.map(function (k) {
+      var na = (e.noAplica || {})[k], x = '<div class="obl-row" data-na="' + k + '" data-estado="' + (!na ? '' : na.ok ? 'aprobada' : 'pedida') + '"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + h(M.OBL_TXT[k]) + ' ';
+      if (!na) { return x + '<span class="muted">Se trabaja</span></span><span class="sp"></span>' + (vivo && ger ? '<button class="btn btn-sm" data-act="novNa" data-k="' + k + '" id="na-pedir-' + k + '">Pedir que no aplique</button>' : '') + '</div>'; }
+      x += '<span class="pill ' + (na.ok ? 't-slate' : 't-amber') + '">' + (na.ok ? 'No aplica' : 'Por decidir') + '</span> ' + h(na.motivo) + '<br><span class="src">' + h(na.soporte) + ' \u00b7 pidi\u00f3 ' + quien(na.u) + ', ' + M.fd(M.parseIso(na.f)) + (na.ok && na.aprobo ? ' \u00b7 aprob\u00f3 ' + quien(na.aprobo) + ', ' + M.fd(M.parseIso(na.fAprobo)) : '') + '</span></span><span class="sp"></span>';
+      if (vivo && soc) { x += '<button class="btn btn-sm" data-act="novNaRev" data-k="' + k + '" id="na-quitar-' + k + '">' + (na.ok ? 'Revertir' : 'No aceptar') + '</button>' + (na.ok ? '' : '<button class="btn btn-sm btn-primary" data-act="novNaApr" data-k="' + k + '" id="na-aprobar-' + k + '">Aprobar que no aplica</button>'); }
+      return x + '</div>';
+    }).join('') + '<div class="src-box">Lo pide el gerente con motivo y soporte, y lo decide el socio del encargo. Al aprobarlo se pausa su programaci\u00f3n y se cierra su tarea.</div></div>';
   }
-  M.novPendientes = function (e) {
-    var ps = progsDe(e).filter(function (p) { return p.nvPend; });
-    if (!ps.length) { M.closeModal(); M.toast('Revisi\u00f3n terminada'); return; }
-    var rows = ps.map(function (p) { return '<div class="obl-row" data-pid="' + p.id + '"><span class="k">' + h(p.flujo) + '</span><span>Deb\u00eda dispararse el ' + M.fd(M.disparoDe(p)) + '</span><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="novDisp" data-id="' + p.id + '">Disparar ahora</button><button class="btn btn-sm" data-act="novOmit" data-id="' + p.id + '">Omitir</button></div>'; }).join('');
-    M.$$('.modal-bg').forEach(function (b) { if (b.querySelector('#nv-pend')) { b.remove(); } });
-    M.modal('<div class="modal-head"><h3>Programaciones vencidas durante la suspensi\u00f3n</h3></div><div class="modal-body" id="nv-pend"><p class="muted" style="margin:0 0 10px">No se disparan solas ni en r\u00e1faga: decida una por una (P10).</p>' + rows + '<div class="fld" style="margin-top:10px"><label>Motivo, si omite alguna (obligatorio para omitir)</label><input class="in" id="nv-omit-motivo"></div></div>', 'md');
-  };
-  function prog(el) { var id = el.getAttribute('data-id'); return M.PROGS.filter(function (p) { return p.id === id; })[0]; }
-  ACT.novDisp = function (el) {
-    var p = prog(el), e = M.enc(p.encId); p.nvPend = false; p.activa = true;
-    if (p.estado === 'Programada') { M.disparar(p, true); }
-    M.log(e, 'Programaci\u00f3n ' + p.flujo + ' disparada al reanudar (disparo tard\u00edo)'); M.persist(); M.novPendientes(e); M.refreshFicha();
-  };
-  ACT.novOmit = function (el) {
-    var p = prog(el), e = M.enc(p.encId), m = ((M.$('#nv-omit-motivo') || {}).value || '').trim();
-    if (!m) { M.toast('Escriba el motivo: omitir una programaci\u00f3n vencida queda explicado'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
-    p.nvPend = false; p.activa = false; p.estado = 'Omitida'; p.omitMotivo = m;
-    M.log(e, 'Programaci\u00f3n ' + p.flujo + ' omitida al reanudar por ' + M.ME.nombre + ': ' + m); M.persist(); M.novPendientes(e); M.refreshFicha();
-  };
-
-  /* NV-A03: cancelar con impacto */
-  function otrosEnc(e) { return M.ENCARGOS.filter(function (x) { return x.clienteId === e.clienteId && x.id !== e.id && !x.borrador && !(x.lateral && x.lateral.estado === 'Cancelado'); }); }
-  function invVivas(e) { return (M.INVIT || []).filter(function (x) { return x.clienteId === e.clienteId && x.estado !== 'Revocada'; }); }
-  function invDe(e) { var ot = otrosEnc(e).length; return invVivas(e).filter(function (x) { return x.encs && x.encs.length ? x.encs.every(function (id) { return id === e.id; }) : !ot; }); }
-  ACT.novCanc = function () {
-    var e = M.F.e; if (!soloSocio()) { return; }
-    var ps = progsDe(e).filter(function (p) { return p.estado === 'Programada'; }).length, ta = tareasDe(e).filter(function (t) { return !t.hecho; }).length;
-    var inv = invDe(e).length, queda = invVivas(e).length - inv;
-    modalMotivo('Cancelar ' + e.codigo, 'Esto es lo que se afectar\u00e1:<ul style="margin:6px 0 0 18px"><li><b>' + ps + '</b> programaci\u00f3n(es) se detienen</li><li><b>' + ta + '</b> tarea(s) abiertas se cierran como "Cancelada" (no se borran)</li><li><b>' + inv + '</b> invitaci\u00f3n(es) del portal que solo daban acceso a este encargo se revocan' + (queda ? '; <b>' + queda + '</b> se conservan porque el cliente tiene otro encargo' : '') + '</li><li>Archivos y papeles se conservan por el t\u00e9rmino de conservaci\u00f3n</li><li>Avance ejecutado para facturar: <b>' + (e.avance || 0) + ' %</b> (etapa "' + h(e.etapa) + '")</li></ul><div style="margin-top:6px">Se puede deshacer durante 30 d\u00edas.</div>', 'nv-canc-ok', I('x') + 'Cancelar encargo', 'novCancOk');
-  };
-  ACT.novCancOk = function () {
-    var e = M.F.e, m = motivo(); if (!m) { return; }
-    var prev = e.lateral ? e.lateral.etapa : e.etapa, ps = [], ts = [], iv = [];
-    progsDe(e).forEach(function (p) { if (p.estado === 'Programada' || p.nvSusp) { ps.push({ id: p.id, activa: p.activa || !!p.nvSusp }); p.activa = false; p.nvSusp = false; p.estado = 'Cancelada'; } });
-    tareasDe(e).forEach(function (t) { if (!t.hecho) { ts.push(t.id); t.cancelada = true; t.congelada = false; } });
-    invDe(e).forEach(function (x) { iv.push({ id: x.id, estado: x.estado }); x.estado = 'Revocada'; });
-    e.lateral = { estado: 'Cancelado', motivo: m, f: M.iso(M.TODAY), u: M.ME.id, etapa: prev, deshacer: { progs: ps, tareas: ts, invit: iv }, avance: e.avance || 0 };
-    M.log(e, 'Encargo CANCELADO (RN-PT-102): ' + m + '. ' + ps.length + ' programaci\u00f3n(es) detenidas, ' + ts.length + ' tarea(s) cerradas como Cancelada, ' + iv.length + ' invitaci\u00f3n(es) de este encargo revocadas' + (invVivas(e).length ? ' (' + invVivas(e).length + ' de otros encargos del cliente se conservan)' : '') + '. Avance para facturar: ' + (e.avance || 0) + ' %');
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Encargo cancelado; se puede deshacer durante 30 d\u00edas');
-  };
-
-  /* NV-A04: deshacer la cancelacion (30 dias) */
-  ACT.novDeshacer = function () {
-    var e = M.F.e; if (!soloSocio()) { return; }
-    var d = dias(e.lateral.f, M.iso(M.TODAY));
-    if (d > 30) { M.toast('Pasaron ' + d + ' d\u00edas: ya no se puede deshacer. Clone el encargo en uno nuevo'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
-    var u = e.lateral.deshacer;
-    u.progs.forEach(function (x) { var p = M.PROGS.filter(function (q) { return q.id === x.id; })[0]; p.estado = 'Programada'; p.activa = false; p.nvRevisar = true; });
-    u.tareas.forEach(function (id) { var t = M.tarea(id); if (t) { t.cancelada = false; } });
-    M.log(e, 'Cancelaci\u00f3n DESHECHA (RN-PT-103) a los ' + d + ' d\u00eda(s); vuelve a "' + e.lateral.etapa + '". ' + u.tareas.length + ' tarea(s) reabiertas; ' + u.progs.length + ' programaci\u00f3n(es) quedan pausadas para revisar; las invitaciones revocadas no reviven solas');
-    e.etapa = e.lateral.etapa; e.lateral = null; e.sem = M.L.semaforo(e);
-    M.persist(); M.refreshFicha(); M.toast('Cancelaci\u00f3n deshecha; revise las programaciones pausadas');
-  };
-  /* NV-A05: una sola obligacion pasa a No aplica (con soporte y aprobacion de la socia) y vuelve */
-  M.novOblBtn = function (e, k) {
-    if (M.ME.cara !== 'firma' || e.borrador || e.lateral) { return ''; }
-    if ((k === 'DI' || k === 'IL') && (e.oblEstado[k] || {}).estado === 'Presentada' && !e.corrigeDe) { return '<button class="btn btn-sm" data-act="novCorr" data-k="' + k + '" id="nv-corr-' + k + '">Corregir</button>'; }
-    var na = (e.noAplica || {})[k], st = e.oblEstado[k] || {};
-    if (na && na.ok) { return '<button class="btn btn-sm" data-act="novNaRev" data-k="' + k + '" id="nv-narev-' + k + '">Revertir</button>'; }
-    if (na) { return '<button class="btn btn-sm btn-primary" data-act="novNaApr" data-k="' + k + '" id="nv-naapr-' + k + '">Aprobar No aplica</button>'; }
-    if (e.alcance[k] && st.estado === 'Pendiente') { return '<button class="btn btn-sm" data-act="novNa" data-k="' + k + '" id="nv-na-' + k + '">No aplica</button>'; }
-    return '';
-  };
   ACT.novNa = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'), xs = (e.expediente || []).filter(function (r) { return r.estado !== 'Reemplazado' && r.estado !== 'Movido'; });
-    M.modal('<div class="modal-head"><h3>' + M.OBL_CORTO[k] + ': marcar No aplica</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
-      '<div class="src-box" id="nv-impacto">Solo cambia esta obligaci\u00f3n: su programaci\u00f3n se cancela y sus tareas se cierran como Cancelada. Las dem\u00e1s obligaciones no cambian. Requiere un soporte del expediente y la aprobaci\u00f3n de la socia.' + (k === 'IM' ? ' <b>Si el informe maestro lo prepara la casa matriz, la obligaci\u00f3n no desaparece</b>: se cumple adjuntando el informe del grupo en la pesta\u00f1a del maestro, no con No aplica.' : '') + '</div>' +
-      '<div class="fld" style="margin-top:12px"><label>Soporte: archivo del expediente (obligatorio)</label><select class="in" id="nv-soporte"><option value="">Elija el archivo que lo demuestra</option>' + xs.map(function (r) { return '<option value="' + r.ri + '">' + r.ri + ' \u00b7 ' + h(r.nombre) + '</option>'; }).join('') + '</select><span class="help">Si el documento no est\u00e1, el cliente lo carga desde su portal (Archivos para la firma)</span></div>' +
-      '<div class="fld"><label>Motivo (obligatorio)</label><textarea class="in" id="nv-motivo" rows="2"></textarea></div></div>' +
-      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novNaOk" data-k="' + k + '" id="nv-na-ok">Pedir aprobaci\u00f3n</button></div>', 'md');
+    var e = M.F.e, k = el.getAttribute('data-k');
+    if (M.ME.rol !== 'T-GER') { M.toast('Que una obligaci\u00f3n no aplica lo pide el gerente. Usuario actual: ' + (M.ROL_TXT[M.ME.rol] || M.ME.rolTxt)); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    M.modal('<div class="modal-head"><h3>' + h(M.OBL_TXT[k]) + ': pedir que no aplique</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
+      '<div class="fld"><label for="na-motivo">\u00bfPor qu\u00e9 no aplica, si el c\u00e1lculo la exige? <span class="req">*</span></label><textarea class="in" id="na-motivo" rows="3"></textarea></div>' +
+      '<div class="fld"><label for="na-archivo">Soporte <span class="req">*</span></label><select class="in" id="na-archivo"><option value="">Elija el archivo de su equipo (simulado)</option>' + NA_ARCH.map(function (n) { return '<option value="' + n + '">' + n + '</option>'; }).join('') + '</select></div>' +
+      '<div class="note red" id="dp-error" style="display:none;margin-top:8px"></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="novNaOk" data-k="' + k + '" id="dp-ok">Pedir al socio</button></div>', 'md');
+    return true;
   };
   ACT.novNaOk = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'), ri = M.$('#nv-soporte').value, r = (e.expediente || []).filter(function (x) { return x.ri === ri; })[0];
-    if (!r) { M.toast('Elija el soporte en el expediente: sin \u00e9l no se marca No aplica'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
-    var m = motivo(); if (!m) { return; }
-    var sop = r.ri + ' (' + r.nombre + ')';
-    e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, soporte: sop, ri: r.ri, motivo: m, u: M.ME.id, f: M.iso(M.TODAY) };
-    M.log(e, M.OBL_CORTO[k] + ': se pide marcar No aplica (RN-PT-108). Soporte: ' + sop + '. ' + m);
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Pedido enviado a la socia');
+    var e = M.F.e, k = el.getAttribute('data-k'), arch = (M.$('#na-archivo') || {}).value || '', m = ((M.$('#na-motivo') || {}).value || '').trim();
+    if (M.ME.rol !== 'T-GER') { return errEn('dp-error', 'Que una obligaci\u00f3n no aplica lo pide el gerente. Usuario actual: ' + (M.ROL_TXT[M.ME.rol] || M.ME.rolTxt)); }
+    if (!arch) { return errEn('dp-error', 'Adjunte el soporte: sin \u00e9l el socio no puede decidir'); }
+    if (!m) { return errEn('dp-error', 'Escriba por qu\u00e9 no aplica, aunque el c\u00e1lculo la exija'); }
+    if (!exigida(e, k) || (e.oblEstado[k] || {}).estado !== 'Pendiente') { return errEn('dp-error', 'Solo se pide para una obligaci\u00f3n que exige la ley y est\u00e1 pendiente'); }
+    if ((e.noAplica || {})[k]) { return errEn('dp-error', 'Ya hay un pedido por decidir'); }
+    var r = M.addExp(e, arch, '0,3 MB'), sop = r.ri + ' v' + r.v;
+    e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, soporte: sop + ' ' + arch, ri: r.ri, motivo: m, u: M.ME.id, f: M.iso(M.TODAY) };
+    var t = M.OBL_TXT[k] + ': el gerente pide que no aplique (RN-PT-108). Motivo: ' + m + '. Soporte ' + sop + '. Falta la decisi\u00f3n del socio';
+    M.log(e, t); M.persist(); M.closeModal(); M.refreshFicha(); M.toast(t); return true;
   };
   ACT.novNaApr = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'); if (!soloSocio()) { return; }
-    var na = e.noAplica[k], ps = [], ts = [];
-    M.PROGS.forEach(function (p) { if (p.encId === e.id && p.obl === k && p.estado !== 'Cumplida') { ps.push({ id: p.id, estado: p.estado }); p.estado = 'Cancelada'; p.activa = false; } });
+    var e = M.F.e, k = el.getAttribute('data-k'); if (!socioDp(e, 'decide si una obligaci\u00f3n no aplica')) { return false; }
+    var na = (e.noAplica || {})[k], ps = [], ts = [];
+    if (!na || na.ok) { M.toast('No hay un pedido por decidir'); return false; }
+    if (conAcuse(e, k)) { M.toast('Esa obligaci\u00f3n ya se present\u00f3'); return false; }
+    M.PROGS.forEach(function (p) { if (p.encId === e.id && p.obl === k && p.estado !== 'Cumplida') { ps.push({ id: p.id, estado: p.estado }); p.activa = false; p.nvNa = true; } });
     M.TAREAS.forEach(function (t) { if (t.encId === e.id && t.obl === k && !t.hecho) { ts.push(t.id); t.cancelada = true; } });
-    na.ok = true; na.prev = { progs: ps, tareas: ts, estado: e.oblEstado[k].estado }; e.oblEstado[k].estado = 'No aplica';
-    M.log(e, M.OBL_CORTO[k] + ' en No aplica, aprobado por ' + M.ME.nombre + ' (soporte ' + na.soporte + '). ' + ps.length + ' programaci\u00f3n(es) canceladas, ' + ts.length + ' tarea(s) cerradas');
-    M.persist(); M.refreshFicha(); M.toast(M.OBL_CORTO[k] + ' en No aplica; las dem\u00e1s obligaciones no cambian');
+    na.ok = true; na.aprobo = M.ME.id; na.fAprobo = M.iso(M.TODAY); na.prev = { progs: ps, tareas: ts, estado: e.oblEstado[k].estado }; e.oblEstado[k].estado = 'No aplica';
+    var t = M.OBL_TXT[k] + ': No aplica, aprobado por el socio (RN-PT-108). Motivo: ' + na.motivo + '. Su programaci\u00f3n queda pausada' + (ts.length ? '. Su tarea qued\u00f3 cerrada' : '');
+    M.log(e, t); M.persist(); M.refreshFicha(); M.toast(t); return true;
   };
+  /* "No aceptar" un pedido o "Revertir" uno aprobado: las dos con motivo, que recibe el gerente */
   ACT.novNaRev = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'); if (!soloSocio()) { return false; }
+    var e = M.F.e, k = el.getAttribute('data-k'); if (!socioDp(e, 'decide si una obligaci\u00f3n no aplica')) { return false; }
     M.F.nvK = k;
-    modalMotivo(M.OBL_CORTO[k] + ': revertir el No aplica', 'La obligaci\u00f3n vuelve a su estado anterior. Su programaci\u00f3n queda pausada para revisarla y sus tareas se reabren. El soporte sigue en el expediente.', 'nv-narev-ok', 'Revertir', 'novNaRevOk');
+    M.ptMotivo(h(M.OBL_TXT[k]) + ': s\u00ed aplica', 'La obligaci\u00f3n sigue exigida y el gerente recibe el motivo.', 'Confirmar', 'novNaRevOk');
     return true;
   };
   ACT.novNaRevOk = function () {
-    var e = M.F.e, k = M.F.nvK, na = e.noAplica[k]; if (!soloSocio()) { return false; }
-    var m = motivo(); if (!m) { return false; }
-    na.prev.progs.forEach(function (x) { var p = M.PROGS.filter(function (q) { return q.id === x.id; })[0]; p.estado = x.estado; p.activa = false; p.nvRevisar = true; });
-    na.prev.tareas.forEach(function (id) { var t = M.tarea(id); if (t) { t.cancelada = false; } });
-    e.oblEstado[k].estado = na.prev.estado; delete e.noAplica[k];
-    M.log(e, M.OBL_CORTO[k] + ' vuelve a ' + e.oblEstado[k].estado + ' (reversa de No aplica por ' + M.ME.nombre + '): ' + m + '. La programaci\u00f3n queda pausada para revisar');
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast(M.OBL_CORTO[k] + ' vuelve a Pendiente; revise su programaci\u00f3n'); return true;
+    var e = M.F.e, k = M.F.nvK, na = (e.noAplica || {})[k]; if (!socioDp(e, 'decide si una obligaci\u00f3n no aplica')) { return false; }
+    if (!na) { M.closeModal(); return false; }
+    var m = M.ptMotivoVal('', 'Escriba el motivo: lo ve el gerente'); if (!m) { return false; }
+    if (na.ok) {
+      na.prev.progs.forEach(function (x) { var p = M.PROGS.filter(function (q) { return q.id === x.id; })[0]; if (p) { p.estado = x.estado; p.activa = false; p.nvNa = false; p.nvRevisar = true; } });
+      na.prev.tareas.forEach(function (id) { var t = M.tarea(id); if (t) { t.cancelada = false; } });
+      e.oblEstado[k].estado = na.prev.estado;
+    }
+    delete e.noAplica[k];
+    var t = M.OBL_TXT[k] + ': ' + (na.ok ? 'el socio revierte el No aplica y vuelve a exigirse. Reanude su programaci\u00f3n' : 'el socio no acepta que no aplique') + ' (RN-PT-108). Motivo: ' + m;
+    M.log(e, t); M.persist(); M.closeModal(); M.refreshFicha(); M.toast(t); return true;
   };
 
-  /* NV-A06: cerrar y entregar el expediente a un cliente que se retira */
-  M.novCerrarBtn = function (e) {
-    if (M.ME.cara !== 'firma' || (e.lateral && e.lateral.estado !== 'Suspendido')) { return ''; }
-    return (e.presentado || (e.doc && e.doc.pub)) ? '<button class="btn btn-sm" data-act="novCerrar" id="nv-cerrar">' + I('download') + 'Cerrar por retiro del cliente</button>' : '';
-  };
-  ACT.novCerrar = function () {
-    var e = M.F.e; if (!soloSocio()) { return; }
-    var acu = ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return (e.oblEstado[k] || {}).acuse; });
-    var fin = M.iso(M.addDays(M.TODAY, 30));
-    M.modal('<div class="modal-head"><h3>Cerrar ' + e.codigo + ' y entregar el expediente</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
-      '<div class="src-box" id="nv-paquete"><b>El paquete lleva:</b><ul style="margin:6px 0 0 18px"><li>Entregables publicados (versiones inmutables)</li><li>Acuses: ' + (acu.length ? acu.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') : 'ninguno') + '</li><li>Bit\u00e1cora de descargas del portal</li></ul><b>No lleva:</b> papeles de trabajo internos, borradores, hallazgos de calidad ni notas de la firma.</div>' +
-      '<div class="fld" style="margin-top:12px"><label>Fin del acceso del cliente al portal</label><input class="in" type="date" id="nv-fin" value="' + fin + '"></div></div>' +
-      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novCerrarOk" id="nv-cerrar-ok">Cerrar y generar paquete</button></div>', 'md');
-  };
-  ACT.novCerrarOk = function () {
-    var e = M.F.e, fin = M.$('#nv-fin').value;
-    M.PROGS.forEach(function (p) { if (p.encId === e.id && p.estado === 'Programada') { p.estado = 'Cancelada'; p.activa = false; } });
-    e.lateral = { estado: 'Cerrado', motivo: 'Cliente se retira; expediente entregado', f: M.iso(M.TODAY), u: M.ME.id, etapa: e.etapa, finAcceso: fin, paquete: ['Entregables publicados', 'Acuses', 'Bit\u00e1cora de descargas'] };
-    M.log(e, 'Encargo CERRADO y expediente entregado. Acceso del cliente hasta ' + fin + '. No se entregan papeles internos');
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Expediente generado; el encargo queda Cerrado (solo consulta)');
-  };
-  M.novAccesoCliente = function (e) { return !(e.lateral && e.lateral.estado === 'Cerrado' && M.iso(M.TODAY) > e.lateral.finAcceso); };
   /* NV-B02: revertir la compuerta C-ARR aprobada por error (RN-PT-105) */
   M.novArrBtn = function (e) {
-    return (M.ME.cara === 'firma' && e.arrPor && !e.presentado && !e.aprobadoPor && M.COLUMNAS.indexOf(e.etapa) <= 4) ? '<button class="btn btn-sm" data-act="novArrRev" id="nv-arrrev">' + I('history') + 'Revertir C-ARR</button>' : '';
+    return (M.ME.cara === 'firma' && M.ME.rol === 'T-SOC' && M.ME.id === e.socioId && !e.lateral && !M.encSoloLectura(e) && e.arrPor && !e.presentado && !e.aprobadoPor && M.COLUMNAS.indexOf(e.etapa) <= 4) ? '<button class="btn btn-sm" data-act="novArrRev" id="nv-arrrev">' + I('history') + 'Revertir C-ARR</button>' : '';
   };
   ACT.novArrRev = function () {
-    var e = M.F.e; if (!soloSocio()) { return; }
-    var ts = M.TAREAS.filter(function (t) { return t.encId === e.id && !t.hecho && !t.cancelada; }).length;
-    modalMotivo('Revertir C-ARR de ' + e.codigo, 'La compuerta vuelve a <b>Pendiente</b>; la aprobaci\u00f3n de ' + h(M.user(e.arrPor).nombre) + ' no se borra: queda con su reversa. <b>' + ts + ' tarea(s)</b> vuelven a "Validaci\u00f3n (C-ARR)" y el flujo sale por <b>Devuelto</b>. El trabajo ya hecho en etapas siguientes se conserva y queda marcado.', 'nv-arrrev-ok', I('history') + 'Revertir', 'novArrRevOk');
+    var e = M.F.e; if (!M.arrDecide(e)) { return; }
+    if (!e.arrPor) { M.toast('C-ARR no est\u00e1 aprobada: no hay nada que revertir'); return; }
+    if (e.aprobadoPor) { M.toast('La emisi\u00f3n ya est\u00e1 aprobada: C-ARR no se revierte'); return; }
+    var ts = M.TAREAS.filter(function (t) { return t.encId === e.id && !t.hecho && !t.cancelada && (t.obl === 'DI' || t.obl === 'IL'); }).length;
+    modalMotivo('Revertir C-ARR de ' + e.codigo, 'La compuerta vuelve a Pendiente; la aprobaci\u00f3n de ' + h(M.user(e.arrPor).nombre) + ' no se borra: queda con su reversa. ' + ts + ' tarea(s) de la declaraci\u00f3n y del informe local vuelven a "Validaci\u00f3n (C-ARR)". El trabajo ya hecho se conserva.', 'nv-arrrev-ok', I('history') + 'Revertir', 'novArrRevOk');
   };
   ACT.novArrRevOk = function () {
     var e = M.F.e, m = motivo(); if (!m) { return; }
-    e.arrHist = e.arrHist || []; e.arrHist.push({ aprobo: e.arrPor, revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: m, etapa: e.etapa });
+    if (!M.arrDecide(e)) { return; }
+    e.arrHist = e.arrHist || []; e.arrHist.push({ aprobo: e.arrPor, fAprobo: e.arrF || '', revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: m, etapa: e.etapa }); e.arrReq = false;
     var col = M.COLUMNAS.indexOf(e.etapa);
-    M.TAREAS.forEach(function (t) { if (t.encId === e.id && !t.hecho && !t.cancelada) { t.devuelta = { motivo: 'C-ARR revertida: ' + m, f: M.iso(M.TODAY) }; } });
-    e.arrPor = null; if (col > 2) { e.etapa = M.COLUMNAS[2]; M.moveTasksTo(e, 2); }
+    M.TAREAS.forEach(function (t) { if (t.encId === e.id && !t.hecho && !t.cancelada && (t.obl === 'DI' || t.obl === 'IL')) { t.devuelta = { motivo: 'C-ARR revertida: ' + m, f: M.iso(M.TODAY) }; } });
+    e.arrPor = null; if (col > 2) { e.etapa = M.COLUMNAS[2]; } M.flujoDevolverArr(e);
     M.log(e, 'Compuerta C-ARR REVERTIDA (RN-PT-105) por ' + M.ME.nombre + ': ' + m + '. La aprobaci\u00f3n original queda en el historial; las tareas salen por Devuelto a "' + M.COLUMNAS[2] + '"');
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('C-ARR vuelve a Pendiente; nada se borr\u00f3');
   };
 
-  /* NV-B08: devolver una tarea a la etapa anterior exige motivo (RN-PT-110). Se hace desde la tarea, por la salida
-     Devuelto del flujo; arrastrar la tarjeta hacia atras no la mueve. */
-  M.novRetroceder = function (t, col) {
-    M.F.nvRet = { tid: t.id, col: col };
-    M.modal('<div class="modal-head"><h3>Devolver ' + t.codigo + ' a "' + h(M.COLUMNAS[col]) + '"</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
-      '<div class="src-box" id="nv-impacto">El flujo sale por <b>Devuelto</b> y el responsable recibe el aviso con el motivo. Devolver la tarjeta no revierte las compuertas ya aprobadas: eso lo decide la socia del encargo con <b>Revertir C-ARR</b>.</div>' +
-      '<div class="fld" style="margin-top:12px"><label>Motivo (obligatorio)</label><textarea class="in" id="nv-motivo" rows="2"></textarea></div></div>' +
-      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novRetOk" id="nv-ret-ok">Devolver</button></div>', 'md');
-  };
-  ACT.novRetOk = function () {
-    var m = motivo(); if (!m) { return; }
-    var r = M.F.nvRet, t = M.tarea(r.tid), e = M.enc(t.encId), de = M.COLUMNAS[colDeT(t)];
-    M.F.nvRetOk = true; var ok = M.moverTarea(t, r.col); M.F.nvRetOk = false;
-    if (ok) {
-      t.devuelta = { motivo: m, f: M.iso(M.TODAY), u: M.ME.id, de: de, a: M.COLUMNAS[r.col] };
-      M.log(e, 'Tarea ' + t.codigo + ' DEVUELTA de "' + de + '" a "' + M.COLUMNAS[r.col] + '" (RN-PT-110): ' + m + '. Flujo por Devuelto; aviso a ' + M.user(t.responsableId).nombre);
-      M.persist(); M.toast(t.codigo + ' devuelta; aviso enviado a ' + M.user(t.responsableId).nombre);
-    }
-    M.closeModal(); if (M.refreshAll) { M.refreshAll(); } if (M.renderTarea) { M.renderTarea(); }
-  };
+  /* Devolver una tarea: solo por la salida Devuelto de una compuerta, con motivo (flujo.js, como PtGuarda) */
   function colDeT(t) { if (t.hecho) { return 6; } var fl = M.FLUJOS[t.flujo]; return fl.pasos[Math.min(t.paso, fl.pasos.length - 1)].col; }
   /* NV-B04: una version publicada con error no se edita: nace una version nueva (RN-PT-106) */
   M.novVerBtn = function (e) {
-    return (M.ME.cara === 'firma' && e.doc && e.doc.pub && !e.presentado) ? '<button class="btn btn-sm" data-act="novVer" id="nv-ver">' + I('file') + 'Nueva versi\u00f3n</button>' : '';
+    return (M.ME.rol === 'T-GER' && e.doc && e.doc.pub && !e.presentado && !e.lateral) ? '<button class="btn btn-sm" data-act="novVer" id="nv-ver">Abrir una versi\u00f3n nueva</button>' : '';
   };
   ACT.novVer = function () {
     var e = M.F.e;
-    if (M.ME.rol !== 'T-GER') { M.toast('Solo el gerente abre una versi\u00f3n nueva'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
-    modalMotivo('Nueva versi\u00f3n de ' + e.codigo, 'La versi\u00f3n ' + e.doc.pub.v + ' <b>no se edita</b>: queda como <b>Reemplazada</b>, descargable y con su bit\u00e1cora de descargas. La versi\u00f3n ' + (e.doc.pub.v + 1) + ' exige corregir lo que motiv\u00f3 el cambio, la revisi\u00f3n de calidad de esa correcci\u00f3n y otra vez la aprobaci\u00f3n del socio (C-EMI) antes de publicarse. Al cliente se le avisa sin cifras.', 'nv-ver-ok', I('file') + 'Abrir versi\u00f3n ' + (e.doc.pub.v + 1), 'novVerOk');
+    if (M.ME.rol !== 'T-GER') { M.toast('Una versi\u00f3n nueva la abre el gerente. Usuario actual: ' + (M.ROL_TXT[M.ME.rol] || M.ME.rolTxt)); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (!(e.doc && e.doc.pub) || M.encSoloLectura(e)) { M.toast(M.encEstado(e) + '. Solo se corrige lo entregado y sin cerrar'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    M.ptMotivo('Abrir la versi\u00f3n ' + (e.doc.pub.v + 1), 'El encargo vuelve a elaboraci\u00f3n y la correcci\u00f3n exige revisi\u00f3n de calidad y C-EMI. El cliente conserva la versi\u00f3n actual hasta que se publique la nueva.', 'Abrir', 'novVerOk');
+    return true;
   };
   ACT.novVerOk = function () {
-    var e = M.F.e, m = motivo(); if (!m) { return; }
+    var e = M.F.e; if (M.ME.rol !== 'T-GER' || !(e.doc && e.doc.pub)) { return false; }
+    var m = M.ptMotivoVal(null, 'Escriba el motivo de la versi\u00f3n nueva'); if (!m) { return false; }
     var p = e.doc.pub, old = {}; for (var k in p) { old[k] = p[k]; }
-    old.estado = 'Reemplazada'; old.reemplazada = M.iso(M.TODAY); old.motivo = m;
+    old.estado = 'Vigente'; old.reemplazada = null; old.motivoSig = m;
     e.doc.hist = (e.doc.hist || []).concat([old]); e.doc.nextV = p.v + 1; e.doc.pub = null; e.aprobadoPor = null;
     e.doc.v2 = { n: p.v + 1, motivo: m, f: M.iso(M.TODAY), por: M.ME.id, base: p.cont || cont(e), qa: null };
-    M.log(e, 'Versi\u00f3n ' + p.v + ' REEMPLAZADA (RN-PT-106): ' + m + '. Se abre la versi\u00f3n ' + e.doc.nextV + '; C-EMI vuelve a Pendiente y exige una correcci\u00f3n revisada por calidad');
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Versi\u00f3n ' + e.doc.nextV + ' abierta; la ' + p.v + ' queda Reemplazada');
+    M.log(e, 'Versi\u00f3n ' + e.doc.nextV + ' abierta (RN-PT-106): ' + m + '. La versi\u00f3n ' + p.v + ' sigue disponible para el cliente hasta que se publique la nueva');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Versi\u00f3n ' + e.doc.nextV + ' abierta (RN-PT-106): ' + m + '. La versi\u00f3n ' + p.v + ' sigue disponible para el cliente hasta que se publique la nueva'); return true;
   };
   /* La version nueva no es la anterior con otro numero: tiene que cambiar algo y calidad tiene que revisarlo */
   var HU_N = { matriz: 'la matriz de operaciones', vinculados: 'los vinculados', analisis: 'el an\u00e1lisis econ\u00f3mico', documento: 'el documento', maestro: 'el informe maestro', cbc: 'el pa\u00eds por pa\u00eds', cliente: 'la raz\u00f3n social del cliente' };
@@ -290,8 +308,8 @@
   var efOrig = M.emiFaltas;
   M.emiFaltas = function (e) {
     var out = efOrig(e), x = M.novV2(e);
-    if (x && !x.cambios.length) { out.push('la versi\u00f3n ' + x.v.n + ' no tiene ninguna correcci\u00f3n frente a la ' + (x.v.n - 1) + ' (RN-PT-106)'); }
-    else if (x && !x.qaOk) { out.push(x.v.qa ? 'la versi\u00f3n ' + x.v.n + ' cambi\u00f3 despu\u00e9s de la revisi\u00f3n de calidad (RN-PT-106)' : 'calidad no ha revisado la correcci\u00f3n de la versi\u00f3n ' + x.v.n + ' (RN-PT-106)'); }
+    if (x && !x.cambios.length) { out.push('No hay ninguna correcci\u00f3n frente a la versi\u00f3n ' + (x.v.n - 1) + ' (RN-PT-106)'); }
+    else if (x && !x.qaOk) { out.push(x.v.qa ? 'La revisi\u00f3n de calidad perdi\u00f3 efecto: hubo cambios despu\u00e9s de la \u00faltima ronda' : 'Falta la revisi\u00f3n de calidad de la correcci\u00f3n (RN-PT-106)'); }
     return out;
   };
   ACT.novVerQa = function () {
@@ -311,7 +329,7 @@
   };
   var entOrig = M.entregablesHtml;
   M.entregablesHtml = function (e) {
-    var s = entOrig(e), hs = (e.doc && e.doc.hist) || [];
+    var s = entOrig(e), hs = [];
     if (!hs.length) { return s; }
     var x = '<div id="nv-hist" style="margin-top:8px">' + hs.map(function (v) { return '<div class="obl-row"><span>' + I('file') + ' Versi\u00f3n ' + v.v + ' del ' + M.fd(M.parseIso(v.f)) + '</span><span class="sp"></span><span class="pill t-amber">Reemplazada el ' + M.fd(M.parseIso(v.reemplazada)) + '</span><span class="muted" style="font-size:11px">sigue descargable</span></div>'; }).join('') + '</div>';
     return enEntregables(s, x);
@@ -320,25 +338,62 @@
   function enEntregables(s, x) { var i = s.indexOf('<div class="sec" id="acuses"'); if (i > 6 && s.slice(i - 6, i) === '</div>') { return s.slice(0, i - 6) + x + s.slice(i - 6); } return s.replace(/<\/div>$/, x + '</div>'); }
   /* NV-B01: reabrir un formulario aceptado (RN-PT-104) */
   M.novReabrirHtml = function (e) {
-    if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
+    if (M.ME.rol !== 'T-GER' || e.presentado || e.lateral) { return ''; }
     var ks = M.formsCliente(e).filter(function (k) { return e.forms[k].estado === 'Aceptado'; });
     if (!ks.length) { return ''; }
-    return '<div class="sec" id="nv-reab"><div class="sec-h">' + I('history') + '<h5>Reabrir un formulario aceptado</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap">' + ks.map(function (k) { return '<button class="btn btn-sm" data-act="novReab" data-k="' + k + '" id="nv-reab-' + k + '">Reabrir ' + k + '</button>'; }).join('') + '</div></div>';
+    var ped = ks.filter(function (k) { var p = e.forms[k].pedido; return p && !p.resp; });
+    return '<div class="sec" id="nv-reab"><div class="sec-h">' + I('history') + '<h5>Reabrir un formulario aceptado</h5></div>' +
+      ped.map(function (k) { var p = e.forms[k].pedido; return '<div class="obl-row" data-pedido="' + k + '"><span><b>' + h(M.user(p.por).nombre) + '</b> pide reabrirlo \u00b7 ' + M.fd(M.parseIso(p.f)) + '<br><span class="src">' + k + ': ' + h(p.m) + '</span></span><span class="sp"></span><button class="btn btn-sm btn-ghost" data-act="novNegar" data-k="' + k + '" id="nv-negar-' + k + '">No reabrir</button></div>'; }).join('') +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap">' + ks.map(function (k) { return '<button class="btn btn-sm" data-act="novReab" data-k="' + k + '" id="nv-reab-' + k + '">Reabrir ' + k + '</button>'; }).join('') + '</div></div>';
+  };
+  /* Lo que se afecta al reabrir: se calcula con el estado del encargo, como en el real */
+  M.novImpactoReab = function (e, k) {
+    var r = [e.arrPor ? 'C-ARR queda "Requiere re-aprobaci\u00f3n": el socio debe aprobar de nuevo el arranque' : 'C-ARR no se puede aprobar hasta que el ' + k + ' vuelva a estar aceptado'];
+    if (k === 'F6' && (e.amGate || {}).estado === 'Aprobada') { r.push('C-AM vuelve a Pendiente: el socio decide de nuevo el informe maestro'); }
+    if (e.aprobadoPor) { r.push('C-EMI queda sin efecto y el encargo vuelve a revisi\u00f3n de calidad'); }
+    if (k === 'F1' || k === 'MAT') {
+      var otro = e.forms[k === 'F1' ? 'MAT' : 'F1'];
+      if (otro && otro.estado === 'Aceptado') { r.push('La sujeci\u00f3n deja de estar en firme hasta aceptarlo otra vez'); }
+      if (k === 'MAT') { r.push('Matriz de operaciones: si el cliente la cambia, se recalculan las obligaciones y sus vencimientos'); }
+      if (e.paquete && e.paquete.estado === 'Generado') { r.push('Paquete 1125: queda desactualizado si cambia ' + (k === 'F1' ? 'la respuesta de la casilla 87' : 'lo que se declara')); }
+    }
+    var dest = (M.FORMS[k] && M.FORMS[k].dest) || {}, cods = Object.keys(dest).map(function (s) { return dest[s]; });
+    var secs = e.doc && e.doc.nodos ? M.docNodos(e).filter(function (n) { var s = e.doc.nodos[n.c]; return cods.indexOf(n.c) >= 0 && s && s.texto && s.estado !== 'Desactualizado'; }).map(function (n) { return n.c + ' ' + (n.t || n.titulo || ''); }) : [];
+    if (secs.length) { r.push('Secciones ya redactadas del informe local que quedan desactualizadas: ' + secs.join('; ')); }
+    return r;
   };
   ACT.novReab = function (el) {
     var e = M.F.e, k = el.getAttribute('data-k');
     if (M.ME.rol !== 'T-GER') { M.toast('Solo el gerente reabre un formulario aceptado'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    if (e.forms[k].estado !== 'Aceptado') { M.toast('El ' + k + ' est\u00e1 ' + e.forms[k].estado.toLowerCase() + ': solo se reabre un formulario aceptado'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
     M.F.nvK = k;
-    modalMotivo('Reabrir ' + k + ' de ' + e.codigo, k + ' vuelve a <b>Devuelto</b> y su versi\u00f3n aceptada queda consultable. Pasan a <b>Desactualizado</b> el rango, las secciones del documento que lo usan y el paquete DI.' + (e.arrPor ? ' <b>C-ARR queda "Requiere re-aprobaci\u00f3n"</b> porque cambia un insumo esencial.' : ''), 'nv-reab-ok', I('history') + 'Reabrir', 'novReabOk');
+    modalMotivo('Reabrir ' + k + ' de ' + e.codigo, k + ' vuelve a <b>Devuelto</b> y su versi\u00f3n aceptada queda consultable. El cliente ver\u00e1 el motivo.<div style="margin-top:8px"><b>Lo que se afecta:</b><ul id="nv-afecta" style="margin:4px 0 0 18px;padding:0">' + M.novImpactoReab(e, k).map(function (x) { return '<li>' + h(x) + '</li>'; }).join('') + '</ul></div>', 'nv-reab-ok', I('history') + 'Reabrir', 'novReabOk');
+  };
+  /* El gerente responde que no reabre: el formulario sigue aceptado y el cliente lee el motivo */
+  ACT.novNegar = function (el) {
+    var e = M.F.e, k = el.getAttribute('data-k'), p = e.forms[k].pedido;
+    if (M.ME.rol !== 'T-GER') { M.toast('Solo el gerente responde el pedido de reabrir un formulario'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (!p || p.resp) { M.toast('El ' + k + ' no tiene un pedido de reapertura sin responder'); return false; }
+    M.F.nvK = k;
+    M.ptMotivo('No reabrir ' + k + ' de ' + e.codigo, k + ' sigue aceptado. El cliente ver\u00e1 el motivo.', 'No reabrir', 'novNegarOk', 'Motivo');
+    return true;
+  };
+  ACT.novNegarOk = function () {
+    var e = M.F.e, k = M.F.nvK, p = e.forms[k].pedido; if (M.ME.rol !== 'T-GER' || !p || p.resp) { return false; }
+    var m = M.ptMotivoVal('', 'Escriba el motivo: lo ver\u00e1 el cliente'); if (!m) { return false; }
+    p.resp = m; p.respPor = M.ME.id; p.respF = M.iso(M.TODAY);
+    M.log(e, 'No se reabre el ' + k + ' que pidi\u00f3 ' + M.user(p.por).nombre + ': ' + m); M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Pedido respondido: el ' + k + ' sigue aceptado'); return true;
   };
   ACT.novReabOk = function () {
     var e = M.F.e, k = M.F.nvK, f = e.forms[k], m = motivo(); if (!m) { return; }
-    f.versiones = (f.versiones || []).concat([{ estado: 'Aceptado', datos: JSON.parse(JSON.stringify(f.datos || {})), f: M.iso(M.TODAY), motivo: m }]);
-    f.estado = 'Devuelto'; f.desde = M.iso(M.TODAY); f.avance = Math.min(f.avance || 0, 90); f.obs = (f.obs || []).concat([{ campo: '', txt: 'Reabierto: ' + m, estado: 'Abierta', f: M.iso(M.TODAY), u: M.ME.id }]);
-    if (e.arrPor) { e.arrHist = (e.arrHist || []).concat([{ aprobo: e.arrPor, revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: 'Reapertura de ' + k + ': ' + m, etapa: e.etapa }]); e.arrPor = null; e.arrReq = true; }
+    var teniaArr = !!e.arrPor, teniaEmi = !!e.aprobadoPor, teniaAm = (e.amGate || {}).estado === 'Aprobada', ped = f.pedido && !f.pedido.resp ? f.pedido : null;
+    f.versiones = (f.versiones || []).concat([{ estado: 'Aceptado', datos: JSON.parse(JSON.stringify(f.datos || {})), f: M.iso(M.TODAY), motivo: m, por: M.ME.id, o: (f.envios || []).length + (f.versiones || []).length }]);
+    delete f.pedido;
+    f.estado = 'Devuelto'; f.desde = M.iso(M.TODAY); f.avance = Math.min(f.avance || 0, 90); f.obs = (f.obs || []).concat(['Reabierto: ' + m]);
+    if (e.arrPor) { e.arrHist = (e.arrHist || []).concat([{ aprobo: e.arrPor, revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: 'Reapertura de ' + k + ': ' + m, etapa: e.etapa, fAprobo: e.arrF || '', req: true }]); e.arrPor = null; e.arrReq = true; }
     M.marcarDesact(e, 'rango', 'se reabri\u00f3 ' + k);
-    M.log(e, k + ' REABIERTO (RN-PT-104): ' + m + '. La versi\u00f3n aceptada queda en el historial' + (e.arrReq ? '; C-ARR requiere re-aprobaci\u00f3n' : ''));
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast(k + ' reabierto; lo que depende de \u00e9l queda Desactualizado');
+    M.log(e, k + ' REABIERTO (RN-PT-104)' + (ped ? ' a pedido de ' + M.user(ped.por).nombre : '') + ': ' + m + '. La versi\u00f3n aceptada queda en el historial' + (e.arrReq ? '; C-ARR requiere re-aprobaci\u00f3n' : ''));
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast(k + ' reabierto' + (teniaArr ? ': C-ARR requiere re-aprobaci\u00f3n' : '') + (teniaEmi && !e.aprobadoPor ? '. C-EMI vuelve a Pendiente' : '') + (teniaAm && (e.amGate || {}).estado !== 'Aprobada' ? '. C-AM vuelve a Pendiente' : ''));
   };
 
   /* NV-B03: un hallazgo A despues de aprobada la emision revoca C-EMI (RN-PT-105) */
@@ -347,46 +402,108 @@
     e.emiHist = (e.emiHist || []).concat([{ aprobo: e.aprobadoPor, f: M.iso(M.TODAY), motivo: 'hallazgo A abierto despu\u00e9s de la aprobaci\u00f3n' }]);
     e.aprobadoPor = null;
     M.log(e, 'C-EMI vuelve a Pendiente (RN-PT-105): hallazgo A abierto despu\u00e9s de la aprobaci\u00f3n. Aviso a ' + M.user(e.socioId).nombre);
-    M.toast('C-EMI vuelve a Pendiente: hay un hallazgo A nuevo. Aviso enviado a la socia');
+    M.toast('C-EMI vuelve a Pendiente: hay un hallazgo A nuevo. Aviso enviado al socio');
   };
 
-  /* NV-B05 y NV-B06: corregir lo presentado con un encargo de correccion enlazado (RN-PT-107) */
+  /* NV-B05 y NV-B06: corregir lo presentado con un encargo de correccion enlazado (RN-PT-107).
+     "Despues de presentar" del Resumen: Corregir (socio) y Registrar requerimiento (gerente o socio) por obligacion. */
   var SIT = { vol: 'Voluntaria, antes de requerimiento o pliego', req: 'Despu\u00e9s de requerimiento o pliego de cargos', liq: 'Despu\u00e9s de liquidaci\u00f3n oficial o resoluci\u00f3n sanci\u00f3n' };
-  M.novSancionCorr = function (e, k, sit) {
-    var U = (M.L.param(e.ag) || M.L.param(2025)).uvtSancion, base = M.opsBase(e, ((e.suj && e.suj.tipos) || []).filter(function (t) { return t.documenta; }).map(function (t) { return t.tipo; }));
-    if (sit === 'liq') { return { bloq: true, txt: 'No se puede corregir: despu\u00e9s de la liquidaci\u00f3n oficial o la resoluci\u00f3n sanci\u00f3n la correcci\u00f3n no procede (ET 260-11 A7 [Verificar con asesor]).' }; }
-    if (k === 'IL') {
-      var t = sit === 'vol' ? [0.01, 5000] : [0.04, 20000], s = Math.min(base * t[0], t[1] * U);
-      return { bloq: false, valor: s, txt: 'Sanci\u00f3n: ' + M.num(t[0] * 100) + ' % del valor de las operaciones que se corrigen, con tope de ' + M.num(t[1]) + ' UVT. Lo m\u00e1ximo, si se corrigieran todas las documentadas (' + M.money(base) + '), ser\u00eda <b>' + M.money(s) + '</b> (ET 260-11 A7 [Verificar con asesor]).' };
+  function cancelado(x) { return !!(x.lateral && x.lateral.estado === 'Cancelado'); }
+  function derivadosDe(e) { return M.ENCARGOS.filter(function (x) { return x.corrigeDe === e.id || (x.atiendeReq && x.atiendeReq.de === e.id); }); }
+  function raiz(s, re) { return String(s).replace(re, ''); }
+  function consecutivo(e, letra) { var r = raiz(e.codigo, /-[CR]\d+$/) + '-' + letra; return M.ENCARGOS.filter(function (x) { return String(x.codigo).indexOf(r) === 0; }).length + 1; }
+  function estimaCorr(e, k, sit) { if (!sit || sit === 'liq') { return null; } var d = M.L.condCorreccion(k, sit), b = M.opsBase(e); return M.L.sancionCalc({ ag: e.ag, cond: d.cond, valor: b, total: b, reducida: d.reducida }); }
+  function tareaDe(n, k, plazo, resp) { var t = { id: M.uid('tk'), codigo: M.tareaSig(), encId: n.id, obl: k, flujo: M.FLUJO_POR_OBL[k], paso: 0, responsableId: resp || 'u-ger', creada: M.iso(M.TODAY), vence: M.iso(plazo), hecho: false, nueva: true }; M.TAREAS.push(t);
+    M.PROGS.push({ id: 'pg-' + n.id + '-' + k, encId: n.id, obl: k, flujo: t.flujo, diasAntes: Math.max(0, M.diffDays(plazo, M.TODAY)), vence: M.iso(plazo), activa: true, responsableId: t.responsableId, estado: 'Disparada', tareaId: t.id });
+    M.log(n, t.flujo + ' disparado: tarea ' + t.codigo + ' en el tablero'); M.flujoMover(n); return t; }
+  function dpSecHtml(e) {
+    var der = esDerivado(e), ds = derivadosDe(e), pres = e.atiendeReq ? [] : ['DI', 'IL'].filter(function (k) { return conAcuse(e, k); });
+    if (!der && !ds.length && !pres.length) { return ''; }
+    var vivo = vivoEnc(e), ger = M.ME.rol === 'T-GER', soc = M.ME.rol === 'T-SOC';
+    var x = '<div class="sec full" id="dp-sec"><div class="sec-h">' + I('history') + '<h5>Despu\u00e9s de presentar</h5><span class="sp"></span>' + (der && vivo && soc ? '<button class="btn btn-sm" data-act="dpCancelar" id="dp-cancelar">' + I('x') + 'Cancelar este encargo</button>' : '') + '</div>';
+    if (der) {
+      var o = M.enc(e.corrigeDe || e.atiendeReq.de), c = e.correccion || {}, a = e.atiendeReq || {}, k = e.corrigeDe ? c.obl : a.obl, plazo = e.corrigeDe ? c.plazo : a.plazo, notif = e.corrigeDe ? c.notificado : a.f;
+      x += '<div class="note blue" id="dp-origen" style="margin-bottom:8px"><div><b>' + (e.corrigeDe ? 'Correcci\u00f3n' : 'Respuesta a un requerimiento') + '</b> de ' + h(M.OBL_TXT[k]) + ', del encargo <a href="#" data-act="openEnc" data-id="' + o.id + '">' + o.codigo + '</a>. ' + h(e.corrigeDe ? SIT[c.sit] : (a.asunto || 'Requerimiento de la DIAN')) + '.' + (notif ? ' Notificado el ' + M.fd(M.parseIso(notif)) + '.' : '') + (plazo ? ' Plazo: <b id="dp-plazo">' + M.fd(M.parseIso(plazo)) + '</b>.' : '') +
+        (e.corrigeDe && c.sancion != null ? ' Exposici\u00f3n si toca todas las operaciones: <b id="dp-sancion">' + M.money(c.sancion) + '</b> <span class="src">(estimaci\u00f3n, no es una liquidaci\u00f3n oficial)</span>' : '') + '</div></div>';
     }
-    return { bloq: false, txt: 'La sanci\u00f3n por lo omitido se calcula en el encargo de correcci\u00f3n, sobre el valor de las operaciones que se agreguen (ET 260-11 B3 y B4), ' + (sit === 'vol' ? '<b>reducida al 50 %</b> por corregir antes del pliego o del requerimiento (B6)' : '<b>sin la reducci\u00f3n del 50 %</b>: ya hubo pliego o requerimiento (B6)') + ' [Verificar con asesor]. La correcci\u00f3n recorre la matriz, el XML con concepto 2 (reemplazo, Res. 227), la aprobaci\u00f3n de la socia y el acuse que carga el cliente.' };
-  };
+    x += ds.map(function (d) {
+      var esC = !!d.corrigeDe, k = esC ? d.correccion.obl : d.atiendeReq.obl, plazo = esC ? d.correccion.plazo : d.atiendeReq.plazo, est = cancelado(d) ? ['t-slate', 'Cancelado'] : conAcuse(d, k) ? ['t-green', esC ? 'Presentada' : 'Respondido'] : ['t-amber', 'Abierto'];
+      return '<div class="obl-row" data-derivado="' + d.codigo + '"><span>' + (esC ? 'Correcci\u00f3n' : 'Requerimiento') + ' <a href="#" data-act="openEnc" data-id="' + d.id + '">' + d.codigo + '</a></span><span class="pill ' + est[0] + '">' + est[1] + '</span>' + (plazo ? '<span class="src">Plazo ' + M.fd(M.parseIso(plazo)) + '</span>' : '') + '</div>';
+    }).join('');
+    x += pres.map(function (k) {
+      return '<div class="obl-row" data-presentada="' + k + '"><span class="k">' + M.OBL_CORTO[k] + '</span><span>' + h(M.OBL_TXT[k]) + '</span>' + M.oblEstPill(e, k) + '<span class="sp"></span>' + (ger || soc ? '<button class="btn btn-sm" data-act="novReq" data-k="' + k + '" id="dp-req-' + k + '">Registrar requerimiento</button>' : '') + (soc ? '<button class="btn btn-sm" data-act="novCorr" data-k="' + k + '" id="dp-corregir-' + k + '">Corregir</button>' : '') + '</div>';
+    }).join('');
+    return x + '</div>';
+  }
+  M.despuesHtml = function (e) { return M.ME.cara !== 'firma' || e.borrador ? '' : naSecHtml(e) + dpSecHtml(e); };
+  function dpModal(titulo, cuerpo, boton, act, k) {
+    M.modal('<div class="modal-head"><h3>' + titulo + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + cuerpo + '<div class="note red" id="dp-error" style="display:none;margin-top:8px"></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="' + act + '" data-k="' + k + '" id="dp-ok">' + boton + '</button></div>', 'md');
+  }
   ACT.novCorr = function (el) {
-    var e = M.F.e, k = el.getAttribute('data-k'); if (!soloSocio()) { return; }
+    var e = M.F.e, k = el.getAttribute('data-k'); if (!socioDp(e, 'abre una correcci\u00f3n')) { return false; }
     M.F.nvK = k;
-    M.modal('<div class="modal-head"><h3>Corregir ' + M.OBL_CORTO[k] + ' presentada de ' + e.codigo + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
-      '<div class="note blue" style="margin-bottom:10px">Lo presentado no se toca: se crea un <b>encargo de correcci\u00f3n enlazado</b>. El plazo m\u00e1ximo es el t\u00e9rmino del art. 588, hoy 3 a\u00f1os [Verificar].</div>' +
-      '<div class="fld"><label>Situaci\u00f3n</label><select class="in" id="nv-sit" data-on="change:novSit">' + Object.keys(SIT).map(function (s) { return '<option value="' + s + '">' + SIT[s] + '</option>'; }).join('') + '</select></div>' +
-      '<div class="src-box" id="nv-sanc" style="margin-top:10px">' + M.novSancionCorr(e, k, 'vol').txt + '</div></div>' +
-      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novCorrOk" id="nv-corr-ok">Crear encargo de correcci\u00f3n</button></div>', 'md');
+    dpModal('Corregir \u00b7 ' + h(M.OBL_TXT[k]), '<div class="fld"><label for="dp-situacion">\u00bfEn qu\u00e9 momento se corrige? <span class="req">*</span></label><select class="in" id="dp-situacion" data-on="change:dpSit"><option value="">Elija\u2026</option>' + Object.keys(SIT).map(function (s) { return '<option value="' + s + '">' + SIT[s] + '</option>'; }).join('') + '</select></div>' +
+      '<div class="fld"><label for="dp-motivo">\u00bfQu\u00e9 se corrige y por qu\u00e9? <span class="req">*</span></label><textarea class="in" id="dp-motivo" rows="3"></textarea></div>' +
+      '<div class="note blue" id="dp-estima" style="display:none;margin-top:8px"></div>' +
+      '<div class="src-box" style="margin-top:8px">Se abre un encargo nuevo con una copia de la matriz, el an\u00e1lisis y el texto. El original no cambia hasta que se cargue el acuse de la correcci\u00f3n.</div>', 'Abrir la correcci\u00f3n', 'novCorrOk', k);
+    return true;
   };
-  M.ON.novSit = function (el) { M.$('#nv-sanc').innerHTML = M.novSancionCorr(M.F.e, M.F.nvK, el.value).txt; };
+  M.ON.dpSit = function (el) {
+    var r = estimaCorr(M.F.e, M.F.nvK, el.value), box = M.$('#dp-estima'); if (!box) { return; }
+    box.style.display = r ? '' : 'none';
+    box.innerHTML = r ? '<div>Exposici\u00f3n si toca todas las operaciones: <b>' + M.money(r.valor) + '</b>. Es una estimaci\u00f3n, no una liquidaci\u00f3n oficial.</div>' : '';
+  };
   ACT.novCorrOk = function () {
-    var e = M.F.e, k = M.F.nvK, sit = M.$('#nv-sit').value, r = M.novSancionCorr(e, k, sit);
-    if (r.bloq) { M.toast(r.txt); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    var e = M.F.e, k = M.F.nvK, sit = (M.$('#dp-situacion') || {}).value || '', m = ((M.$('#dp-motivo') || {}).value || '').trim();
+    if (!socioDp(e, 'abre una correcci\u00f3n')) { return false; }
+    if (k !== 'DI' && k !== 'IL') { return errEn('dp-error', 'Solo se abre sobre la declaraci\u00f3n informativa o el informe local'); }
+    if (e.atiendeReq) { return errEn('dp-error', 'Este encargo atiende un requerimiento: \u00e1bralo desde el encargo original'); }
+    if (!conAcuse(e, k)) { return errEn('dp-error', M.OBL_TXT[k] + ': a\u00fan no tiene acuse. Sin presentar no hay nada que corregir ni responder'); }
+    if (!sit) { return errEn('dp-error', 'Elija en qu\u00e9 momento se corrige: de eso depende la sanci\u00f3n'); }
+    if (sit === 'liq') { return errEn('dp-error', 'Despu\u00e9s de la liquidaci\u00f3n oficial o de la resoluci\u00f3n sanci\u00f3n ya no se corrige: el camino es el recurso (RN-PT-107)'); }
+    if (!m) { return errEn('dp-error', 'Escriba qu\u00e9 se corrige y por qu\u00e9'); }
+    var cs = derivadosDe(e).filter(function (x) { return x.corrigeDe && x.correccion.obl === k && !cancelado(x); }), ab = cs.filter(function (x) { return !conAcuse(x, k); })[0], ult = cs.filter(function (x) { return conAcuse(x, k); }).slice(-1)[0];
+    if (ab) { return errEn('dp-error', 'Ya hay una correcci\u00f3n abierta: ' + ab.codigo); }
+    if (ult) { return errEn('dp-error', 'Lo \u00faltimo presentado es la correcci\u00f3n ' + ult.codigo + ': corrija desde ese encargo'); }
+    var rq = e.reqDian && e.reqDian.obl === k ? e.reqDian : null;
+    if (rq && sit === 'vol') { return errEn('dp-error', 'La DIAN ya requiri\u00f3 esta obligaci\u00f3n (' + ((M.enc(rq.atencion) || {}).codigo || '') + '): la correcci\u00f3n dej\u00f3 de ser voluntaria. Elija \u00abDespu\u00e9s de requerimiento o pliego de cargos\u00bb'); }
+    var v = M.venceObl(e, k) || e.vence || M.TODAY, plazo = rq ? M.parseIso(rq.plazo) : new Date(v.getFullYear() + M.opcion(e.ag, 'AniosCorreccion'), v.getMonth(), v.getDate());
+    if (M.TODAY > plazo) { return errEn('dp-error', 'El plazo para corregir venci\u00f3 el ' + M.fd(plazo)); }
+    var r = estimaCorr(e, k, sit), nC = consecutivo(e, 'C');
+    var texto = 'Correcci\u00f3n de ' + M.OBL_TXT[k] + ' de ' + e.codigo + ' (RN-PT-107). ' + SIT[sit] + '. Motivo: ' + m + '. Plazo: ' + M.fd(plazo) + (r ? '. Exposici\u00f3n si la correcci\u00f3n toca todas las operaciones: ' + M.money(r.valor) + ', estimaci\u00f3n que no es una liquidaci\u00f3n oficial' : '');
     var n = {}; for (var x in e) { n[x] = e[x]; }
     ['vinculados', 'operaciones', 'forms', 'comparables', 'hallazgos'].forEach(function (x) { n[x] = JSON.parse(JSON.stringify(e[x] || [])); });
     e.correcciones = (e.correcciones || []);
-    n.id = e.id + '-c' + (e.correcciones.length + 1); n.codigo = e.codigo + '-C' + (e.correcciones.length + 1); n.etapa = 'Insumos del cliente'; n.presentado = false; n.lateral = null; n.doc = null; n.arrPor = e.arrPor; n.aprobadoPor = null; n.emiHuella = null; n.paquete = null; n.xml = null; n.dianRech = false; n.correcciones = []; n.reqDian = null; n.congelado = false;
-    n.corrigeDe = e.id; n.correccion = { obl: k, sit: sit, sancion: r.valor || null, txt: r.txt.replace(/<[^>]+>/g, '') };
+    n.id = raiz(e.id, /-[cr]\d+$/) + '-c' + nC; n.codigo = raiz(e.codigo, /-[CR]\d+$/) + '-C' + nC; n.etapa = 'An\u00e1lisis'; n.presentado = false; n.lateral = null; n.doc = null; n.arrPor = e.arrPor; n.aprobadoPor = null; n.emiHuella = null; n.paquete = null; n.xml = null; n.dianRech = false; n.correcciones = []; n.reqDian = null; n.congelado = false; n.noAplica = null; n.cierre = null; n.archivo = null;
+    n.corrigeDe = e.id; n.atiendeReq = null; n.correccion = { obl: k, sit: sit, sancion: r ? r.valor : null, txt: texto, motivo: m, plazo: M.iso(plazo), notificado: rq ? rq.f : '' };
     n.oblEstado = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (q) { n.oblEstado[q] = { estado: q === k ? 'Pendiente' : 'No aplica', acuse: '' }; });
     n.alcance = { DI: k === 'DI', IL: k === 'IL', IM: false, CBC: false }; n.manual = n.alcance;
-    n.bitacora = [{ f: M.iso(M.TODAY), u: M.ME.id, t: 'Encargo de correcci\u00f3n de ' + M.OBL_CORTO[k] + ' creado desde ' + e.codigo + ' (' + SIT[sit] + '). ' + n.correccion.txt }];
+    n.bitacora = [{ f: M.iso(M.TODAY), u: M.ME.id, t: texto + '. Conserva la aprobaci\u00f3n de ' + e.codigo + ': son los mismos insumos' }];
     e.correcciones.push(n.id); M.ENCARGOS.push(n); M.lastCorr = n;
-    M.log(e, 'Correcci\u00f3n de ' + M.OBL_CORTO[k] + ' abierta en ' + n.codigo + ' (RN-PT-107). Lo presentado queda intacto');
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Encargo de correcci\u00f3n ' + n.codigo + ' creado');
+    var t = tareaDe(n, k, plazo, k === 'IL' ? e.docId : e.gerenteId);
+    M.log(e, texto + '. Se trabaja en ' + n.codigo + '; este encargo no cambia');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast(n.codigo + ' abierto, con plazo al ' + M.fd(plazo) + '. Tarea ' + t.codigo + ' creada'); return true;
   };
-  M.novAcuseCorrBtn = function () { return ''; };
+  /* Cancelar una correccion o un requerimiento: lo decide el socio, con motivo, y no se deshace */
+  ACT.dpCancelar = function () {
+    var e = M.F.e; if (!socioDp(e, 'cancela una correcci\u00f3n o un requerimiento')) { return false; }
+    M.ptMotivo('Cancelar este encargo', 'Se cierra su tarea y el encargo original queda como estaba. No se puede deshacer.', 'Cancelar el encargo', 'dpCancelarOk');
+    return true;
+  };
+  ACT.dpCancelarOk = function () {
+    var e = M.F.e; if (!socioDp(e, 'cancela una correcci\u00f3n o un requerimiento')) { return false; }
+    if (!esDerivado(e)) { return M.ptMotivoErr('Solo se cancela as\u00ed una correcci\u00f3n o un requerimiento'); }
+    if ((e.doc && e.doc.pub) || e.presentado || e.lateral || M.encSoloLectura(e)) { return M.ptMotivoErr('Ya tiene entregables publicados o est\u00e1 terminado: no se cancela'); }
+    var m = M.ptMotivoVal(); if (!m) { return false; }
+    var o = M.enc(e.corrigeDe || e.atiendeReq.de), nt = 0;
+    M.TAREAS.forEach(function (t) { if (t.encId === e.id && !t.hecho && !t.cancelada) { t.cancelada = true; nt++; } });
+    M.PROGS.forEach(function (p) { if (p.encId === e.id && p.estado === 'Programada') { p.estado = 'Cancelada'; p.activa = false; } });
+    e.lateral = { estado: 'Cancelado', motivo: m, f: M.iso(M.TODAY), u: M.ME.id, etapa: e.etapa, definitivo: true, avance: e.avance || 0 };
+    if (e.atiendeReq && o && o.reqDian && o.reqDian.atencion === e.id) { o.reqDian = null; o.congelado = false; }
+    M.log(e, 'Encargo cancelado por el socio: ' + m); if (o) { M.log(o, e.codigo + ' cancelado: ' + m); }
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Encargo cancelado'); return true;
+  };
   /* La correccion es un encargo de verdad: cambia la matriz, genera el XML de reemplazo, pasa por C-EMI y
      termina cuando el cliente carga el acuse. La firma no registra la presentacion. */
   function corrOmit(n) { var o = M.enc(n.corrigeDe), ids = (o.operaciones || []).map(function (x) { return x.id; }); return (n.operaciones || []).filter(function (x) { return ids.indexOf(x.id) < 0; }); }
@@ -424,7 +541,7 @@
   };
   var acC = ACT.acuseOk;
   ACT.acuseOk = function (el) {
-    var n = M.F.e, k = el.getAttribute('data-k'), antes = n && (n.oblEstado[k] || {}).estado;
+    var n = M.F.e || (M.F.acuseEnc && M.enc(M.F.acuseEnc)), k = el.getAttribute('data-k'), antes = n && (n.oblEstado[k] || {}).estado;
     M.F.nvCorrAcuse = !!(n && n.corrigeDe);
     var r; try { r = acC(el); } finally { M.F.nvCorrAcuse = false; }
     if (r !== false && n && n.corrigeDe && k === n.correccion.obl && antes !== 'Presentada' && n.oblEstado[k].estado === 'Presentada') {
@@ -432,7 +549,7 @@
       o.oblEstado[k].estado = 'Corregida'; o.oblEstado[k].corregidaPor = n.id; o.oblEstado[k].acuse = (o.oblEstado[k].acuse || '') + ' \u00b7 corregida por ' + n.codigo;
       M.log(o, M.OBL_CORTO[k] + ' CORREGIDA por ' + n.codigo + ' (RN-PT-107): el cliente carg\u00f3 el acuse de la correcci\u00f3n (' + n.oblEstado[k].acuse + ')');
       M.log(n, 'Con el acuse de la correcci\u00f3n, ' + o.codigo + ' queda con ' + M.OBL_CORTO[k] + ' Corregida');
-      M.persist(); M.refreshFicha();
+      M.persist(); if (M.F.e) { M.refreshFicha(); }
     }
     return r;
   };
@@ -446,7 +563,6 @@
     'KDM-01': { n: 'matriz-columnas-desordenadas.xlsx', t: 'Matriz con columnas en otro orden y sin Tax ID' },
     'KDM-02': { n: 'matriz-formato-eeuu.xlsx', t: 'Matriz con n\u00fameros en formato de EE. UU.' },
     'KDM-03': { n: 'eeff-2025-protegido.pdf', t: 'PDF protegido con clave' },
-    'KDM-04': { n: 'contrato-servicios.pdf', t: 'Archivo con la firma de prueba antivirus EICAR' },
     'KDM-05': { n: 'contrato-licencia.pdf', t: 'Archivo de 0 bytes' },
     'KDM-06': { n: 'eeff-2025-firmados.pdf', t: 'El mismo EEFF otra vez (misma huella)' },
     'KDM-06b': { n: 'eeff-2025-firmados.pdf', t: 'Versi\u00f3n corregida de los EEFF' },
@@ -459,7 +575,7 @@
   };
   /* Quien carga cada archivo del kit: los insumos, el cliente desde su portal; el Excel de la
      matriz que el cliente adjunto lo importa la firma. La firma no sube insumos por el cliente. */
-  var KDM_CLI = ['KDM-03', 'KDM-04', 'KDM-05', 'KDM-06', 'KDM-06b', 'KDM-07', 'KDM-14'];
+  var KDM_CLI = ['KDM-03', 'KDM-05', 'KDM-06', 'KDM-06b', 'KDM-07', 'KDM-14'];
   function kdmCli(k) { return KDM_CLI.indexOf(k) >= 0; }
   function nuevoRi(e) { var x = e.expediente = e.expediente || []; return 'RI-' + ('0' + (x.reduce(function (a, r) { return Math.max(a, +String(r.ri).slice(3) || 0); }, 0) + 1)).slice(-2); }
   function ingRows(e, cl) {
@@ -532,11 +648,11 @@
     } else if (k === 'KDM-02') {
       M.F.nvUS = ['1,234,567.89', '380,000,000.00', '95,250.5', '2,600,000,000', '12.75'];
       resModal('Importar ' + f.n, '<p>El formato num\u00e9rico es ambiguo. As\u00ed se leer\u00eda cada valor si es formato de EE. UU.:</p><div id="nv-prev">' + M.F.nvUS.map(function (s) { return '<div class="obl-row"><span class="src">' + s + '</span><span class="sp"></span><b>' + M.num(Number(s.replace(/,/g, '')), 2) + '</b></div>'; }).join('') + '</div><p class="muted">Nada se carga hasta confirmar el formato.</p>', '<button class="btn btn-primary" data-act="novKdmUS" id="nv-kdm-conf">Confirmar formato EE. UU. e importar</button>');
-    } else if (k === 'KDM-03' || k === 'KDM-04' || k === 'KDM-05') {
-      var mot = { 'KDM-03': 'protegido con clave: no se puede leer', 'KDM-04': 'fall\u00f3 el an\u00e1lisis de seguridad (firma EICAR)', 'KDM-05': 'archivo vac\u00edo (0 bytes)' }[k];
-      e.cuarentena = (e.cuarentena || []).concat([{ n: f.n, motivo: mot, f: M.iso(M.TODAY), estado: k === 'KDM-04' ? 'En cuarentena' : 'Rechazado' }]);
-      ingesta(e, k, false, k === 'KDM-04' ? 'En cuarentena' : 'Rechazado', mot + '. No entra al expediente; el motivo queda a la vista del cliente y de la firma');
-      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">' + (k === 'KDM-04' ? 'En cuarentena' : 'Rechazado') + ': ' + mot + '. La solicitud sigue sin cargar y el archivo no entra al expediente. La firma recibe este mismo aviso.</div>');
+    } else if (k === 'KDM-03' || k === 'KDM-05') {
+      var mot = { 'KDM-03': 'protegido con clave: no se puede leer', 'KDM-05': 'archivo vac\u00edo (0 bytes)' }[k];
+      e.rechazados = (e.rechazados || []).concat([{ n: f.n, motivo: mot, f: M.iso(M.TODAY), estado: 'Rechazado' }]);
+      ingesta(e, k, false, 'Rechazado', mot + '. No entra al expediente; el motivo queda a la vista del cliente y de la firma');
+      resModal('Cargar ' + f.n, '<div class="note" id="nv-kdm-mot">Rechazado: ' + mot + '. La solicitud sigue sin cargar y el archivo no entra al expediente. La firma recibe este mismo aviso.</div>');
     } else if (k === 'KDM-06' || k === 'KDM-06b') {
       var x = e.expediente = e.expediente || [], vivo = x.filter(function (r) { return r.nombre === f.n && r.estado !== 'Reemplazado'; })[0];
       if (vivo && (vivo.shaC || shaC('KDM-06')) === shaC(k)) {
@@ -633,22 +749,7 @@
     return out;
   };
 
-  /* NV-C11: mover un insumo a la entidad correcta del mismo grupo */
-  M.novMoverHtml = function (e) {
-    if (M.ME.cara !== 'firma' || !(e.expediente || []).length) { return ''; }
-    var r = e.expediente.filter(function (x) { return x.estado !== 'Movido' && x.estado !== 'Reemplazado'; })[0];
-    if (!r) { return ''; }
-    return '<div class="sec" id="nv-mover"><div class="sec-h">' + I('history') + '<h5>Insumo cargado en la entidad equivocada</h5></div><div class="fx"><span>' + h(r.ri + ' ' + r.nombre) + '</span><select class="in" id="nv-mover-dest">' + M.ENCARGOS.filter(function (x) { return x.id !== e.id && !x.corrigeDe; }).map(function (x) { return '<option value="' + x.id + '">' + x.codigo + ' \u00b7 ' + h(M.cliente(x.clienteId).nombre) + '</option>'; }).join('') + '</select><button class="btn btn-sm" data-act="novMover" data-ri="' + r.ri + '" id="nv-mover-ok">Mover</button></div></div>';
-  };
-  ACT.novMover = function (el) {
-    var e = M.F.e, ri = el.getAttribute('data-ri'), d = M.enc(M.$('#nv-mover-dest').value), co = M.cliente(e.clienteId), cd = M.cliente(d.clienteId);
-    var grupo = co.id === cd.id || (co.modos.indexOf('propia') >= 0 && cd.modos.indexOf('propia') >= 0);
-    if (!grupo) { M.toast('Solo se mueve entre entidades del mismo cliente o grupo: ' + cd.nombre + ' es otro cliente'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
-    var r = e.expediente.filter(function (x) { return x.ri === ri && x.estado !== 'Movido'; })[0], c = {}; for (var k in r) { c[k] = r[k]; }
-    d.expediente = (d.expediente || []).concat([c]); c.movidoDe = e.codigo; r.estado = 'Movido'; r.movidoA = d.codigo;
-    M.log(e, r.ri + ' ' + r.nombre + ' MOVIDO a ' + d.codigo + ' con su huella; aqu\u00ed queda como Movido'); M.log(d, r.ri + ' ' + r.nombre + ' recibido desde ' + e.codigo + ' con su huella original');
-    M.persist(); M.refreshFicha(); M.toast(r.nombre + ' movido a ' + d.codigo);
-  };
+  /* NV-C11: mover un insumo a la entidad correcta del mismo grupo: boton Mover de cada fila del expediente (doc.js) */
   /* ================= Grupo D: mal uso del procedimiento y de los usuarios ================= */
   /* Usuarios: se restauran en cada reset del simulador (D03 y D04 los modifican) */
   var USERS0 = JSON.stringify(M.USERS);
@@ -664,26 +765,38 @@
   ACT.formEnviarOk = function (el) { if (!M.$('#ver-chk')) { M.F.nvIgn = (M.F.nvIgn || 0) + 1; return false; } return envOrig(el); };
 
   /* NV-D02: dos personas editan la misma seccion (concurrencia optimista, regla 8) */
-  M.novEditBtn = function (e, c) { return '<button class="btn btn-sm" data-act="novEditNodo" data-node="' + c + '" id="nv-edit-' + c.replace(/\./g, '-') + '">' + I('file') + 'Editar el texto</button>'; };
+  M.novEditBtn = function (e, c) { return '<button class="btn btn-sm" data-act="novEditNodo" data-node="' + c + '" id="nv-edit-' + c.replace(/\./g, '-') + '">' + I('file') + 'Editar</button>'; };
   M.novGuardarNodo = function (e, c, texto, base, uid) {
     var s = e.doc.nodos[c]; s.ver = s.ver || 0;
     if (base !== s.ver) { return { conflicto: true, suyo: texto, otro: s.texto, otroPor: s.por, ver: s.ver }; }
-    s.texto = texto; s.ver++; s.por = uid; s.f = M.iso(M.TODAY); if (s.estado === 'Borrador IA' || s.estado === 'Aprobado') { s.estado = 'En revisi\u00f3n'; } e.doc.verificado = false;
-    M.log(e, 'Secci\u00f3n ' + c + ' guardada por ' + M.user(uid).nombre + ' (versi\u00f3n ' + s.ver + ')'); M.persist();
+    s.texto = texto; s.ver++; s.por = uid; s.f = M.iso(M.TODAY); s.escritaPor = uid; if (s.estado === 'Borrador IA' || s.estado === 'Aprobado' || s.estado === 'Desactualizado') { s.estado = 'En revisi\u00f3n'; delete s.vieja; } e.doc.verificado = false;
+    if (M.docHist) { M.docHist(s, 'Editada', M.user(uid).nombre); }
+    M.log(e, 'Documento: secci\u00f3n ' + c + ' editada (versi\u00f3n ' + s.ver + '); queda en revisi\u00f3n. Guard\u00f3 ' + M.user(uid).nombre); M.persist();
     return { conflicto: false, ver: s.ver };
   };
   ACT.novEditNodo = function (el) {
     var e = M.F.e, c = el.getAttribute('data-node'), s = e.doc.nodos[c];
     M.F.nvEd = { c: c, base: s.ver || 0 };
-    M.modal('<div class="modal-head"><h3>Editar la secci\u00f3n ' + c + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><textarea class="in" id="nv-nodo-txt" rows="6">' + h(s.texto || '') + '</textarea><div class="muted" style="font-size:11px;margin-top:4px">Abierta sobre la versi\u00f3n ' + (s.ver || 0) + '</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="novEditSave" id="nv-edit-save">Guardar</button></div>', 'lg');
+    M.modal('<div class="modal-head"><h3>Editar la secci\u00f3n ' + c + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label for="nv-nodo-txt">Texto de la secci\u00f3n</label><textarea class="in" id="nv-nodo-txt" rows="6">' + h(s.texto || '') + '</textarea><span class="help">Las filas de una tabla van en l\u00edneas seguidas, as\u00ed: | dato | dato |. Lo que falte por validar se marca [[validacion: qu\u00e9 falta]].</span></div><div class="muted" style="font-size:11px;margin-top:4px">Abierta sobre la versi\u00f3n ' + (s.ver || 0) + '</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="novEditSave" id="nv-edit-save">Guardar</button></div>', 'lg');
   };
   ACT.novEditSave = function () {
-    var e = M.F.e, d = M.F.nvEd, r = M.novGuardarNodo(e, d.c, M.$('#nv-nodo-txt').value, d.base, M.ME.id);
+    var e = M.F.e, d = M.F.nvEd, tx = M.$('#nv-nodo-txt').value;
+    if (!e.doc.nodos[d.c].texto && !tx.trim()) { M.toast('Primero redacte la secci\u00f3n'); return false; }
+    if (!tx.trim()) { M.toast('Escriba el texto de la secci\u00f3n'); return false; }
+    if (tx.length > 40000) { M.toast('El texto pasa de 40.000 caracteres'); return false; }
+    var r = M.novGuardarNodo(e, d.c, tx, d.base, M.ME.id);
     M.closeModal();
     if (r.conflicto) {
       M.log(e, 'Conflicto al guardar la secci\u00f3n ' + d.c + ': ' + M.user(r.otroPor).nombre + ' guard\u00f3 antes (versi\u00f3n ' + r.ver + '); nada se pis\u00f3');
-      M.modal('<div class="modal-head"><h3>Otra persona guard\u00f3 antes</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-conf"><p>' + h(M.user(r.otroPor).nombre) + ' guard\u00f3 la versi\u00f3n ' + r.ver + ' mientras usted editaba. Nada se pis\u00f3: compare y vuelva a guardar sobre la versi\u00f3n nueva.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><b>Lo que est\u00e1 guardado</b><div class="src-box" id="nv-conf-otro">' + h(r.otro) + '</div></div><div><b>Lo suyo (sin guardar)</b><div class="src-box" id="nv-conf-suyo">' + h(r.suyo) + '</div></div></div></div>', 'lg');
+      M.modal('<div class="modal-head"><h3>Otra persona guard\u00f3 antes</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-conf"><p>' + h(M.user(r.otroPor).nombre) + ' guard\u00f3 esta secci\u00f3n mientras usted escrib\u00eda (versi\u00f3n ' + r.ver + '). Abajo est\u00e1 el texto guardado y despu\u00e9s el suyo: pase al suyo lo que quiera conservar. Nada se pis\u00f3.</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><b>Lo que est\u00e1 guardado</b><div class="src-box" id="nv-conf-otro">' + h(r.otro) + '</div></div><div><b>Lo suyo (sin guardar)</b><div class="src-box" id="nv-conf-suyo">' + h(r.suyo) + '</div></div></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="novEditEncima" id="nv-conf-encima">Ya lo revis\u00e9: guardar el m\u00edo encima</button></div>', 'lg');
+      M.F.nvEd = { c: d.c, base: r.ver, suyo: r.suyo };
     } else { M.refreshFicha(); M.toast('Secci\u00f3n guardada (versi\u00f3n ' + r.ver + ')'); }
+  };
+
+  ACT.novEditEncima = function () {
+    var e = M.F.e, d = M.F.nvEd; if (!d || d.suyo == null) { return false; }
+    var r = M.novGuardarNodo(e, d.c, d.suyo, e.doc.nodos[d.c].ver || 0, M.ME.id);
+    M.closeModal(); M.refreshFicha(); M.toast('Secci\u00f3n guardada (versi\u00f3n ' + r.ver + '): qued\u00f3 su texto'); return true;
   };
 
   /* NV-D03: retiro de un documentador con tareas abiertas */
@@ -695,7 +808,7 @@
   ACT.novRetiro = function (el) {
     var u = M.user(el.getAttribute('data-u')), ts = M.TAREAS.filter(function (t) { return t.responsableId === u.id && !t.hecho && !t.cancelada; }), es = M.ENCARGOS.filter(function (x) { return x.docId === u.id; });
     M.F.nvRet = u.id;
-    var ops = M.USERS.filter(function (x) { return x.cara === 'firma' && x.id !== u.id && x.activo !== false && ['T-ADM', 'T-SOP'].indexOf(x.rol) < 0; });
+    var ops = M.USERS.filter(function (x) { return x.cara === 'firma' && x.id !== u.id && x.activo !== false && M.conRolPt(x); });
     M.modal('<div class="modal-head"><h3>Retiro de ' + h(u.nombre) + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="src-box" id="nv-carga">Carga actual: <b>' + ts.length + ' tarea(s) abiertas</b> en el tablero y <b>' + es.length + ' encargo(s)</b> como documentador. Sus borradores pasan con su historial.</div>' +
       '<div class="fld" style="margin-top:10px"><label>Reasignar todo a</label><select class="in" id="nv-reasig"><option value="">(elija)</option>' + ops.map(function (x) { return '<option value="' + x.id + '">' + h(x.nombre) + ' \u00b7 ' + h(x.rolTxt) + '</option>'; }).join('') + '</select></div></div>' +
       '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novRetiroOk" id="nv-retiro-ok">Reasignar y desactivar</button></div>', 'md');
@@ -705,7 +818,7 @@
     if (!a) { M.toast('No se desactiva sin reasignar antes su carga'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
     /* Quien documenta no puede ser quien revisa la calidad ni quien aprueba la emision del mismo encargo */
     var choque = M.ENCARGOS.filter(function (x) { return x.docId === u.id && !x.presentado && (x.qaId === a || x.socioId === a); })[0];
-    if (choque) { M.F.nvMsg = 'No se reasigna a ' + M.user(a).nombre + ': es ' + (choque.qaId === a ? 'quien revisa la calidad' : 'la socia que aprueba la emisi\u00f3n') + ' de ' + choque.codigo + ', y quien documenta no puede revisar ni aprobar su propio trabajo. Elija a otra persona'; M.toast(M.F.nvMsg); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
+    if (choque) { M.F.nvMsg = 'No se reasigna a ' + M.user(a).nombre + ': es ' + (choque.qaId === a ? 'quien revisa la calidad' : 'el socio que aprueba la emisi\u00f3n') + ' de ' + choque.codigo + ', y quien documenta no puede revisar ni aprobar su propio trabajo. Elija a otra persona'; M.toast(M.F.nvMsg); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
     var n = 0, m = 0;
     M.TAREAS.forEach(function (t) { if (t.responsableId === u.id && !t.hecho && !t.cancelada) { t.responsableId = a; t.reasignadaDe = u.id; n++; } });
     M.ENCARGOS.forEach(function (x) { if (x.docId === u.id) { x.docId = a; m++; M.log(x, 'Documentador reasignado de ' + u.nombre + ' a ' + M.user(a).nombre + ' por retiro; borradores e historial pasan completos'); } });
@@ -718,27 +831,49 @@
   /* NV-D04: cambia la administradora del cliente */
   M.novAdmHtml = function (e) {
     if (M.ME.cara !== 'firma') { return ''; }
+    if (M.ME.rol !== 'T-GER' && M.ME.rol !== 'T-SOC') { return ''; }
     var us = M.USERS.filter(function (u) { return u.clienteId === e.clienteId && u.cara === 'cliente' && u.activo !== false; }), adm = us.filter(function (u) { return u.rol === 'C-ADM'; });
     if (!adm.length) { return ''; }
-    var otros = us.filter(function (u) { return u.rol !== 'C-ADM'; });
-    return '<div class="sec" id="nv-adm"><div class="sec-h">' + I('users') + '<h5>Administrador del cliente</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-act="novRevAdm" data-u="' + adm[0].id + '" id="nv-rev-adm">Revocar a ' + h(adm[0].nombre) + '</button>' + otros.map(function (o) { return '<button class="btn btn-sm btn-primary" data-act="novTransf" data-de="' + adm[0].id + '" data-a="' + o.id + '" id="nv-transf-' + o.id + '">Transferir C-ADM a ' + h(o.nombre) + '</button>'; }).join('') + '</div></div>';
+    /* El rol pasa a una persona de la empresa con acceso vigente; un invitado externo no puede tenerlo */
+    var otros = us.filter(function (u) { return u.rol !== 'C-ADM' && u.rol !== 'C-INV' && !M.accVencido(M.ACC[u.id]); });
+    return '<div class="sec" id="nv-adm"><div class="sec-h">' + I('users') + '<h5>Administrador del cliente</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-act="novRevAdm" data-u="' + adm[0].id + '" id="nv-rev-adm">Revocar a ' + h(adm[0].nombre) + '</button>' + otros.map(function (o) { return '<button class="btn btn-sm btn-primary" data-act="novTransf" data-de="' + adm[0].id + '" data-a="' + o.id + '" id="nv-transf-' + o.id + '">Transferir a ' + h(o.nombre) + '</button>'; }).join('') + '</div></div>';
   };
+  function soloGest() { if (M.ME.rol === 'T-GER' || M.ME.rol === 'T-SOC') { return true; } M.toast('Solo el gerente o el socio cambian al administrador del cliente'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
   ACT.novRevAdm = function (el) {
-    var u = M.user(el.getAttribute('data-u')), otros = M.USERS.filter(function (x) { return x.clienteId === u.clienteId && x.rol === 'C-ADM' && x.activo !== false && x.id !== u.id; });
-    if (!otros.length) { M.toast('No se revoca: el cliente quedar\u00eda sin administrador. Transfiera primero el rol'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return; }
-    u.activo = false; M.persist(); M.refreshFicha();
+    if (!soloGest()) { return false; }
+    var e = M.F.e, u = M.user(el.getAttribute('data-u')), otros = M.USERS.filter(function (x) { return x.clienteId === u.clienteId && x.rol === 'C-ADM' && x.activo !== false && x.id !== u.id; });
+    if (!otros.length) { M.log(e, 'Intento bloqueado: ' + M.ME.nombre + ' quiso revocar a ' + u.nombre + ', \u00fanico administrador del cliente'); M.persist(); M.toast('No se revoca: el cliente quedar\u00eda sin administrador. Transfiera primero el rol'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    M.F.admU = u.id;
+    M.ptMotivo('Revocar a ' + h(u.nombre), h(u.nombre) + ' deja de entrar a los datos de su empresa. Lo que envi\u00f3 queda a su nombre.', 'Revocar', 'novRevAdmOk', 'Motivo');
+    return true;
+  };
+  ACT.novRevAdmOk = function () {
+    if (!soloGest()) { return false; }
+    var e = M.F.e, u = M.user(M.F.admU), m = M.ptMotivoVal('', 'Escriba el motivo: queda en la bit\u00e1cora'); if (!u || !m) { return false; }
+    u.activo = false; u.retiro = M.iso(M.TODAY);
+    M.log(e, 'Acceso de ' + u.nombre + ' (administrador del cliente) revocado; lo que envi\u00f3 queda a su nombre. Motivo: ' + m);
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Acceso de ' + u.nombre + ' revocado'); return true;
   };
   ACT.novTransf = function (el) {
-    var de = M.user(el.getAttribute('data-de')), a = M.user(el.getAttribute('data-a')), e = M.F.e;
+    if (!soloGest()) { return false; }
+    var de = M.user(el.getAttribute('data-de')), a = M.user(el.getAttribute('data-a'));
+    if (a.rol === 'C-INV' || M.accVencido(M.ACC[a.id])) { M.toast('El rol pasa a una persona de la empresa con acceso vigente; un invitado externo no puede tenerlo'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    M.F.admDe = de.id; M.F.admA = a.id;
+    M.ptMotivo('Transferir el rol de ' + h(de.nombre) + ' a ' + h(a.nombre), h(a.nombre) + ' pasa a ser administrador del cliente en todos sus encargos y ' + h(de.nombre) + ' pierde el acceso. Las invitaciones hechas siguen vigentes.', 'Transferir', 'novTransfOk', 'Motivo');
+    return true;
+  };
+  ACT.novTransfOk = function () {
+    if (!soloGest()) { return false; }
+    var de = M.user(M.F.admDe), a = M.user(M.F.admA), e = M.F.e, m = M.ptMotivoVal('', 'Escriba el motivo: queda en la bit\u00e1cora'); if (!de || !a || !m) { return false; }
     a.rol = 'C-ADM'; a.rolTxt = 'Administrador del cliente'; de.activo = false; de.retiro = M.iso(M.TODAY);
     if (M.ACC[a.id]) { M.ACC[a.id].secs = M.FORM_KEYS.slice(); delete M.ACC[a.id].encs; }
     (M.INVIT || []).forEach(function (x) { if (x.clienteId === de.clienteId && !x.invitadoPor) { x.invitadoPor = de.id; } });
-    M.log(e, 'Rol C-ADM transferido de ' + de.nombre + ' a ' + a.nombre + '; ' + de.nombre + ' pierde el acceso; sus invitaciones siguen vigentes y lo que envi\u00f3 queda a su nombre');
-    M.persist(); M.refreshFicha(); M.toast('C-ADM transferido a ' + a.nombre);
+    M.log(e, 'Rol de administrador del cliente transferido de ' + de.nombre + ' a ' + a.nombre + '; ' + de.nombre + ' pierde el acceso; sus invitaciones siguen vigentes y lo que envi\u00f3 queda a su nombre. Motivo: ' + m);
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Rol de administrador transferido a ' + a.nombre); return true;
   };
 
   /* NV-D05: no adelantarse a los pasos */
-  M.novOrden = function (e) { return (!e.presentado && !(e.doc && e.doc.pub)) ? (e.aprobadoPor ? 'La emisi\u00f3n est\u00e1 aprobada pero falta publicar la versi\u00f3n: la publica ' + M.user(e.gerenteId).nombre + ' (gerente)' : 'A\u00fan no hay emisi\u00f3n aprobada (C-EMI): la tiene ' + M.user(e.socioId).nombre + ' (socia)') + '. El acuse se carga despu\u00e9s de publicar y presentar' : ''; };
+  M.novOrden = function (e) { return (!e.presentado && !(e.doc && e.doc.pub)) ? (e.aprobadoPor ? 'La emisi\u00f3n est\u00e1 aprobada pero falta publicar la versi\u00f3n: la publica ' + M.user(e.gerenteId).nombre + ' (gerente)' : 'A\u00fan no hay emisi\u00f3n aprobada (C-EMI): la tiene ' + M.user(e.socioId).nombre + ' (socio)') + '. El acuse se carga despu\u00e9s de publicar y presentar' : ''; };
 
   /* NV-D07: la sesion vence mientras se diligencia: autoguardado y recuperacion */
   M.novExpirar = function () {
@@ -768,88 +903,105 @@
   var L2 = M.L;
   function encsAg(ag) { return M.ENCARGOS.filter(function (e) { return e.ag === +ag && !e.corrigeDe; }); }
   function oblsDe(s) { var o = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { o[k] = !!(s.obligaciones[k] && s.obligaciones[k].aplica); }); return o; }
+  var SOLO_LECT = ['Entregado', 'Cerrado', 'Archivado', 'Cancelado'];
   M.novImpacto = function (ag) {
     return encsAg(ag).map(function (e) {
       var cl = M.cliente(e.clienteId), s = L2.sujecion(e), a = oblsDe(e.suj), b = oblsDe(s), v = L2.vencimiento(cl.nit, e.ag).fecha, vc = L2.vencimientoCbc(e.ag).fecha;
-      var gana = [], pierde = [];
+      var gana = [], pierde = [], est = M.encEstado ? M.encEstado(e) : '', sl = SOLO_LECT.indexOf(est) >= 0 || !!e.presentado;
       ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (b[k] && !a[k]) { gana.push(k); } if (a[k] && !b[k]) { pierde.push(k); } });
-      return { e: e, presentado: !!e.presentado, gana: gana, pierde: pierde, v0: M.iso(e.vence), v1: M.iso(v), vc0: M.iso(e.venceCbc), vc1: M.iso(vc), suj: s };
+      return { e: e, presentado: sl, estado: SOLO_LECT.indexOf(est) >= 0 ? est : 'Entregado', gana: gana, pierde: pierde, v0: M.iso(e.vence), v1: M.iso(v), vc0: M.iso(e.venceCbc), vc1: M.iso(vc), suj: s, porAplicar: sl || !M.opcPend ? [] : M.opcPend(e) };
     });
   };
-  function parHtml(ag, p) {
-    if (M.ME.cara !== 'firma') { return ''; }
-    var r = p.reab, x = '<div id="nv-par-' + ag + '" style="margin-top:10px;border-top:1px dashed var(--line-2);padding-top:8px">';
-    if (p.estado === 'Aprobado' && (!r || r.estado === 'Cerrada')) { x += '<button class="btn btn-sm" data-act="novParReab" data-ag="' + ag + '" id="nv-par-reab-' + ag + '">' + I('history') + 'Pedir reapertura (RN-PT-111)</button>'; }
-    else if (r && r.estado === 'Solicitada') { x += '<div class="src-box">Reapertura pedida por ' + h(M.user(r.por).nombre) + ': ' + h(r.motivo) + '</div><button class="btn btn-sm btn-primary" data-act="novParReabApr" data-ag="' + ag + '" id="nv-par-reabapr-' + ag + '">Aprobar la reapertura</button>'; }
+  /* Reapertura de un ano aprobado: la pide metodologia y la aprueba un socio distinto de quien la pidio (textos del sistema real) */
+  M.parReabHtml = function (ag, p) {
+    if (M.ME.cara !== 'firma' || !M.conRolPt()) { return ''; }
+    var r = p.reab, soc = M.ME.rol === 'T-SOC', x = '';
+    if (p.estado === 'Aprobado' && (!r || r.estado === 'Cerrada')) { if (M.ME.rol !== 'T-MET') { return ''; } x = '<button class="btn btn-sm" data-act="novParReab" data-ag="' + ag + '" id="nv-par-reab-' + ag + '">' + I('history') + 'Pedir reapertura de ' + ag + ' (RN-PT-111)</button>'; }
+    else if (r && r.estado === 'Solicitada') { x = '<div class="src-box">Reapertura pedida por ' + h(M.user(r.por).nombre) + ': ' + h(r.motivo) + '</div><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn btn-sm btn-primary" data-act="novParReabApr" data-ag="' + ag + '" id="nv-par-reabapr-' + ag + '" title="Lo aprueba el socio"' + (soc ? '' : ' disabled') + '>Aprobar la reapertura de ' + ag + '</button>' + (soc ? '' : '<span class="muted" style="font-size:12px">Lo aprueba el socio</span>') + '</div>'; }
     else if (r && r.estado === 'Abierta') {
-      x += '<div class="note amber" id="nv-par-abierta-' + ag + '">A\u00f1o reabierto: ' + h(r.motivo) + '. Al aprobar se recalcula cada encargo del AG; los presentados no se tocan.</div>';
-      x += '<div class="fld" style="margin-top:6px"><label>Fuente del cambio (obligatoria)</label><input class="in" data-on="change:novParFuente" data-ag="' + ag + '" id="nv-par-fuente-' + ag + '" value="' + h(r.fuente || '') + '"></div>';
-      x += '<button class="btn btn-sm" data-act="novParImp" data-ag="' + ag + '" id="nv-par-imp-' + ag + '">Ver el impacto</button>';
+      x = '<div class="note amber" id="nv-par-abierta-' + ag + '">A\u00f1o ' + ag + ' reabierto: ' + h(r.motivo) + '. Al aprobar se recalcula cada encargo del AG; los ya entregados no se tocan.</div>';
+      x += '<div class="fld" style="margin-top:6px"><label for="nv-par-fuente-' + ag + '">Fuente del cambio de ' + ag + ' (obligatoria)</label><input class="in" data-on="change:novParFuente" data-ag="' + ag + '" id="nv-par-fuente-' + ag + '" value="' + h(r.fuente || '') + '"' + (soc || M.ME.rol === 'T-MET' ? '' : ' disabled') + '></div>';
+      x += '<div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button class="btn btn-sm" data-act="novParImp" data-ag="' + ag + '" id="nv-par-imp-' + ag + '">Ver el impacto de ' + ag + '</button>' + (r.impVisto ? '<span class="pill t-green" id="nv-par-visto-' + ag + '">Impacto visto</span>' : '') + '</div>';
     }
-    return x + '</div>';
-  }
-  var rpOrig = M.renderParams;
-  M.renderParams = function () {
-    rpOrig();
-    [2025, 2026].forEach(function (ag) { var sec = M.$('#tab-params .sec[data-ag="' + ag + '"]'); if (sec) { sec.insertAdjacentHTML('beforeend', parHtml(ag, M.PARAMS[ag])); } });
+    else { return ''; }
+    return '<div id="nv-par-' + ag + '" style="margin-top:10px;border-top:1px dashed var(--line-2);padding-top:8px">' + x + '</div>';
   };
   ACT.novParReab = function (el) {
-    M.F.nvParAg = el.getAttribute('data-ag');
-    modalMotivo('Reabrir los par\u00e1metros del AG ' + M.F.nvParAg, 'El a\u00f1o vuelve a Borrador para corregirlo. La socia aprueba la reapertura y despu\u00e9s el cambio; antes de aprobar se ve qu\u00e9 encargos cambian. Lo presentado no se toca.', 'nv-par-reab-ok', 'Pedir la reapertura', 'novParReabOk');
+    if (!M.parSoloMetRol()) { return false; }
+    var ag = M.F.nvParAg = el.getAttribute('data-ag');
+    M.modal('<div class="modal-head"><h3>Reabrir los par\u00e1metros del AG ' + ag + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
+      '<div class="src-box" id="nv-impacto">El a\u00f1o vuelve a Borrador para corregirlo. El socio aprueba la reapertura y despu\u00e9s el cambio; antes de aprobar se ve qu\u00e9 encargos cambian. Lo ya entregado no se toca.</div>' +
+      '<div class="fld" style="margin-top:12px"><label>Motivo <span class="req">*</span></label><textarea class="in" id="nv-motivo" rows="2" maxlength="500"></textarea></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novParReabOk" id="nv-par-reab-ok">Pedir la reapertura</button></div>', 'md');
+    return true;
   };
   ACT.novParReabOk = function () {
-    var m = motivo(); if (!m) { return; }
-    var p = M.PARAMS[M.F.nvParAg]; p.reab = { estado: 'Solicitada', por: M.ME.id, motivo: m, f: M.iso(M.TODAY) };
+    if (!M.parSoloMetRol()) { return false; }
+    var p = M.PARAMS[M.F.nvParAg], m = ((M.$('#nv-motivo') || {}).value || '').trim();
+    if (!m) { M.toast('Escriba el motivo de la reapertura'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (p.estado !== 'Aprobado') { M.toast('El AG ' + p.ag + ' est\u00e1 en Borrador: se puede editar sin reabrirlo'); return false; }
+    if (p.reab && p.reab.estado !== 'Cerrada') { M.toast('Ya hay una reapertura pedida para este a\u00f1o'); return false; }
+    p.reab = { estado: 'Solicitada', por: M.ME.id, motivo: m, f: M.iso(M.TODAY) };
     p.cambios = p.cambios || []; p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Reapertura pedida: ' + m });
-    M.persist(); M.closeModal(); M.renderParams(); M.toast('Reapertura pedida a la socia');
+    M.persist(); M.closeModal(); M.renderParams(); M.toast('Reapertura pedida al socio'); return true;
   };
   ACT.novParReabApr = function (el) {
     var p = M.PARAMS[el.getAttribute('data-ag')];
-    if (M.ME.rol !== 'T-SOC') { M.toast('Solo la socia aprueba la reapertura'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
-    p.reab.estado = 'Abierta'; p.reab.aprobo = M.ME.id; p.estado = 'Borrador'; p.editadoPor = null; p.editores = [];
+    if (M.ME.rol !== 'T-SOC') { M.toast('Solo el socio aprueba la reapertura'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    if (!p.reab || p.reab.estado !== 'Solicitada') { M.toast('No hay una reapertura por aprobar en este a\u00f1o'); return false; }
+    if (p.reab.por === M.ME.id) { M.toast('Segregaci\u00f3n: quien pidi\u00f3 la reapertura no puede aprobarla'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    p.reab.estado = 'Abierta'; p.reab.aprobo = M.ME.id; p.reab.impVisto = false; p.estado = 'Borrador'; p.editadoPor = null; p.editores = [];
     p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Reapertura aprobada: el a\u00f1o vuelve a Borrador' });
-    M.persist(); M.renderParams(); M.toast('AG ' + p.ag + ' reabierto: corrija y vuelva a aprobar');
+    M.persist(); M.renderParams(); M.toast('AG ' + p.ag + ' reabierto: corrija y vuelva a aprobar'); return true;
   };
-  M.ON.novParFuente = function (el) { var p = M.PARAMS[el.getAttribute('data-ag')]; p.reab.fuente = el.value.trim(); M.persist(); };
+  M.ON.novParFuente = function (el) {
+    var p = M.PARAMS[el.getAttribute('data-ag')], v = el.value.trim();
+    if (M.ME.rol !== 'T-MET' && M.ME.rol !== 'T-SOC') { M.renderParams(); M.toast('La fuente del cambio la escribe metodolog\u00eda o el socio'); return false; }
+    if (!v) { M.renderParams(); M.toast('Escriba la fuente del cambio'); return false; }
+    if (!p.reab || p.reab.estado !== 'Abierta') { M.renderParams(); M.toast('El a\u00f1o no est\u00e1 reabierto'); return false; }
+    if (p.reab.fuente === v) { M.toast('Sin cambios'); return false; }
+    p.reab.fuente = v; p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Fuente del cambio: ' + v });
+    M.persist(); M.renderParams(); M.toast('Fuente del cambio guardada'); return true;
+  };
   function impHtml(ag) {
     var im = M.novImpacto(ag), nC = 0;
     var rows = im.map(function (r) {
-      var mv = r.v0 !== r.v1 || r.vc0 !== r.vc1, ch = r.gana.length || r.pierde.length || mv; if (ch) { nC++; }
-      return '<tr id="nv-imp-' + r.e.id + '"><td>' + h(M.cliente(r.e.clienteId).nombre) + '</td><td>' + (r.presentado ? '<span class="pill t-slate">Presentado: solo alerta</span>' : '') + (r.gana.length ? '<span class="pill t-green">Gana ' + r.gana.join(', ') + '</span>' : '') + (r.pierde.length ? '<span class="pill t-red">Pierde ' + r.pierde.join(', ') + '</span>' : '') + (mv ? '<span class="pill t-amber">Vence ' + M.fd(M.parseIso(r.v0)) + ' > ' + M.fd(M.parseIso(r.v1)) + '</span>' : '') + (!ch ? '<span class="muted">Sin cambio</span>' : '') + '</td></tr>';
+      var mv = r.v0 !== r.v1 || r.vc0 !== r.vc1, ch = r.gana.length || r.pierde.length || mv || r.porAplicar.length; if (ch) { nC++; }
+      return '<tr id="nv-imp-' + r.e.id + '"><td>' + h(r.e.codigo) + ' \u00b7 ' + h(M.cliente(r.e.clienteId).nombre) + '</td><td>' + (r.presentado ? '<span class="pill t-slate">' + r.estado + ': solo alerta</span>' : '') + (r.gana.length ? '<span class="pill t-green">Gana ' + r.gana.join(', ') + '</span>' : '') + (r.pierde.length ? '<span class="pill t-rose">Pierde ' + r.pierde.join(', ') + '</span>' : '') + (mv ? '<span class="pill t-amber">Vence ' + M.fd(M.parseIso(r.v0)) + ' \u2192 ' + M.fd(M.parseIso(r.v1)) + '</span>' : '') + (r.porAplicar.length ? '<span class="pill t-violet" data-opc="1" title="' + h(r.porAplicar.join('; ')) + '">Opci\u00f3n por aplicar</span>' : '') + (!ch && !r.presentado ? '<span class="muted">Sin cambio</span>' : '') + '</td></tr>';
     }).join('');
-    return { n: im.length, cambian: nC, html: '<table class="dt" id="nv-imp"><thead><tr><th>Encargo</th><th>Qu\u00e9 cambia</th></tr></thead><tbody>' + rows + '</tbody></table>' };
+    return { n: im.length, cambian: nC, html: im.length ? '<table class="dt" id="nv-imp"><thead><tr><th>Encargo</th><th>Qu\u00e9 cambia</th></tr></thead><tbody>' + rows + '</tbody></table>' : '' };
   }
   ACT.novParImp = function (el) {
-    var ag = el.getAttribute('data-ag'), x = impHtml(ag);
-    M.F.nvImpVisto = ag;
-    M.modal('<div class="modal-head"><h3>Impacto de los par\u00e1metros del AG ' + ag + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="src-box" id="nv-imp-res">' + x.n + ' encargo(s) del AG; ' + x.cambian + ' cambian.</div>' + x.html + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button></div>', 'lg');
-  };
-  var apOrig = ACT.aprobarParams;
-  ACT.aprobarParams = function (el) {
     var ag = el.getAttribute('data-ag'), p = M.PARAMS[ag];
-    if (!p.reab || p.reab.estado !== 'Abierta') { return apOrig(el); }
-    if (!p.reab.fuente) { M.toast('Escriba la fuente del cambio antes de aprobar'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
-    if (M.F.nvImpVisto !== ag) { M.toast('Vea primero la lista de impacto (P4)'); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
-    var im = M.novImpacto(ag), r = apOrig(el); if (!r) { return r; }
-    M.F.nvImpVisto = null; p.reab.estado = 'Cerrada'; p.reabHist = (p.reabHist || []).concat([p.reab]);
-    var res = { movidos: 0, cambios: 0, alertas: 0 };
+    if (!M.conRolPt()) { return false; }
+    var x = impHtml(ag);
+    if (p.reab && p.reab.estado === 'Abierta' && !p.reab.impVisto) { p.reab.impVisto = true; M.persist(); M.renderParams(); }
+    M.modal('<div class="modal-head"><h3>Impacto de los par\u00e1metros del AG ' + ag + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="src-box" id="nv-imp-res">' + (x.n ? x.n + ' encargo(s) del AG; ' + x.cambian + ' cambian.' : 'No hay encargos del AG ' + ag + ': el cambio no afecta a ninguno.') + '</div>' + x.html + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal" id="nv-imp-volver">Volver</button></div>', 'lg');
+    return true;
+  };
+  /* Al aprobar tras una reapertura se recalcula cada encargo del AG; los ya entregados solo reciben la alerta (lo llama prog.js) */
+  M.parRecalcular = function (ag, p, reab) {
+    if (!reab) { return; }
+    var im = M.novImpacto(ag);
+    reab.estado = 'Cerrada'; p.reabHist = (p.reabHist || []).concat([reab]);
+    var res = { movidos: 0, cambios: 0, alertas: 0, porAplicar: 0 };
     im.forEach(function (x) {
       var e = x.e, mv = x.v0 !== x.v1 || x.vc0 !== x.vc1;
-      if (x.presentado) { { e.alertaParams = 'Par\u00e1metros del AG ' + ag + ' corregidos tras presentar: revisar si procede una correcci\u00f3n'; M.log(e, e.alertaParams + ' (' + p.reab.fuente + '). No se toc\u00f3 nada'); res.alertas++; } return; }
+      if (x.presentado) { { e.alertaParams = 'Par\u00e1metros del AG ' + ag + ' corregidos tras presentar: revisar si procede una correcci\u00f3n'; M.log(e, e.alertaParams + ' (' + reab.fuente + '). No se toc\u00f3 nada'); res.alertas++; } return; }
       e.suj = x.suj;
-      if (x.gana.length || x.pierde.length) { e.oblCambio = { gana: x.gana, pierde: x.pierde, f: M.iso(M.TODAY) }; M.log(e, 'Recalculo por par\u00e1metros (' + p.reab.fuente + '): ' + (x.gana.length ? 'gana ' + x.gana.join(', ') : '') + (x.pierde.length ? ' pierde ' + x.pierde.join(', ') : '') + '. Confirmar el alcance'); res.cambios++; }
+      if (x.gana.length || x.pierde.length) { e.oblCambio = { gana: x.gana, pierde: x.pierde, f: M.iso(M.TODAY) }; M.log(e, 'Recalculo por par\u00e1metros (' + reab.fuente + '): ' + (x.gana.length ? 'gana ' + x.gana.join(', ') : '') + (x.pierde.length ? ' pierde ' + x.pierde.join(', ') : '') + '. Confirmar el alcance'); res.cambios++; }
+      if (x.porAplicar.length) { M.log(e, 'El AG ' + ag + ' tiene otras opciones y este encargo conserva las suyas hasta que el gerente o el socio las aplique. ' + x.porAplicar.join('; ')); M.F.nvAvisos = (M.F.nvAvisos || []).concat([{ u: e.gerenteId || 'u-ger', enc: e.id, txt: e.codigo + ': opciones del a\u00f1o por aplicar' }]); res.porAplicar++; }
       if (mv) {
         var dh = L2.habilesEntre(M.parseIso(x.v0), M.parseIso(x.v1));
         e.vence = M.parseIso(x.v1); e.venceCbc = M.parseIso(x.vc1); e.diasRestantes = (e.diasRestantes || 0) + (x.v1 > x.v0 ? dh : -L2.habilesEntre(M.parseIso(x.v1), M.parseIso(x.v0)));
         M.PROGS.forEach(function (q) { if (q.encId === e.id && q.estado !== 'Cumplida' && q.estado !== 'Cancelada') { q.vence = q.obl === 'CBC' ? x.vc1 : x.v1; } });
         M.TAREAS.forEach(function (t) { if (t.encId === e.id && !t.hecho) { t.vence = t.obl === 'CBC' ? x.vc1 : x.v1; } });
-        M.log(e, 'Vencimiento movido de ' + M.fd(M.parseIso(x.v0)) + ' a ' + M.fd(M.parseIso(x.v1)) + ' (' + p.reab.fuente + '). Programaciones y tareas reprogramadas, no duplicadas. Aviso a ' + M.user(e.gerenteId || 'u-ger').nombre);
+        M.log(e, 'Vencimiento movido de ' + M.fd(M.parseIso(x.v0)) + ' a ' + M.fd(M.parseIso(x.v1)) + ' (' + reab.fuente + '). Programaciones y tareas reprogramadas, no duplicadas. Aviso a ' + M.user(e.gerenteId || 'u-ger').nombre);
         M.F.nvAvisos = (M.F.nvAvisos || []).concat([{ u: e.gerenteId || 'u-ger', enc: e.id }]); res.movidos++;
       }
       e.sem = L2.semaforo(e);
     });
-    p.cambios.unshift({ t: M.iso(M.TODAY), por: M.ME.nombre, txt: 'Aprobado tras reapertura: ' + res.movidos + ' vencimiento(s) movidos, ' + res.cambios + ' encargo(s) con obligaciones distintas, ' + res.alertas + ' alerta(s) a presentados' });
-    M.F.nvParRes = res; M.persist(); M.renderParams(); return r;
+    M.F.nvParRes = res;
   };
 
   /* NV-E03: el cliente deja de estar obligado (EEFF corregidos) */
@@ -861,7 +1013,7 @@
     if (ec && ec.estado === 'Por revisar') { x += '<div class="note blue" style="margin-top:8px" id="nv-eeffc-rev"><div>' + h(M.user(ec.por).nombre) + ' carg\u00f3 EEFF corregidos el ' + M.fd(M.parseIso(ec.f)) + ' (' + ec.ri + ' \u00b7 ' + h(ec.archivo) + '). Patrimonio bruto: <b>' + M.money(ec.patrimonio) + '</b> (antes ' + M.money(e.patrimonio || 0) + '). Ingresos brutos: <b>' + M.money(ec.ingresos) + '</b> (antes ' + M.money(e.ingresos || 0) + '). Motivo: ' + h(ec.motivo) + '. <button class="btn btn-sm btn-primary" data-act="novEeffcOk" id="nv-eeffc-ok">Aceptar y recalcular</button></div></div>'; }
     else { x += '<div class="muted" style="font-size:11.5px;margin-top:6px" id="nv-eeffc-nota">Los estados financieros corregidos los carga el cliente desde su portal' + (ec ? '; los \u00faltimos (' + ec.ri + ') ya se aceptaron' : '') + '.</div>'; }
     var pend = Object.keys(e.noAplica || {}).filter(function (k) { return e.noAplica[k].auto && !e.noAplica[k].ok; });
-    if (pend.length) { x += '<div class="note amber" style="margin-top:8px" id="nv-dec">Ya no aplican: ' + pend.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + '. El trabajo hecho se conserva. Decide la socia: <button class="btn btn-sm" data-act="novReducir" id="nv-reducir">Reducir el alcance</button> o cerrar el encargo.</div>'; }
+    if (pend.length) { x += '<div class="note amber" style="margin-top:8px" id="nv-dec">Ya no aplican: ' + pend.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + '. El trabajo hecho se conserva. Decide el socio: <button class="btn btn-sm" data-act="novReducir" id="nv-reducir">Reducir el alcance</button> o cerrar el encargo.</div>'; }
     return x + '</div>';
   };
   ACT.novEeffcUp = function () {
@@ -888,14 +1040,14 @@
     ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { if (e.alcance[k] && !b[k] && ['Presentada', 'Notificada', 'No aplica'].indexOf(e.oblEstado[k].estado) < 0) { sale.push(k); e.noAplica = e.noAplica || {}; e.noAplica[k] = { ok: false, auto: true, soporte: 'EEFF corregidos ' + ec.ri + ' (' + ec.archivo + ')', motivo: 'Con los EEFF corregidos ya no supera el umbral (RN-PT-108)', u: M.ME.id, f: M.iso(M.TODAY) }; } });
     e.suj = s;
     ec.estado = 'Aceptado'; ec.acepto = M.ME.id;
-    M.log(e, 'EEFF corregidos (' + ec.ri + ') aceptados por ' + M.ME.nombre + ': ' + (sale.length ? sale.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' pasan a No aplica (pendiente de la socia)' : 'las obligaciones no cambian') + (b.DI && s.obligaciones.DI.motivo.indexOf('no cooperante') >= 0 ? '. La DI sigue: hay operaciones con jurisdicci\u00f3n no cooperante' : ''));
+    M.log(e, 'EEFF corregidos (' + ec.ri + ') aceptados por ' + M.ME.nombre + ': ' + (sale.length ? sale.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' pasan a No aplica (pendiente del socio)' : 'las obligaciones no cambian') + (b.DI && s.obligaciones.DI.motivo.indexOf('no cooperante') >= 0 ? '. La DI sigue: hay operaciones con jurisdicci\u00f3n no cooperante' : ''));
     M.F.nvSale = sale; M.persist(); M.closeModal(); M.refreshFicha();
   };
   ACT.novReducir = function () {
-    var e = M.F.e; if (!soloSocio()) { return; }
+    var e = M.F.e; if (!socioDp(e, 'reduce el alcance')) { return; }
     var ks = Object.keys(e.noAplica || {}).filter(function (k) { return e.noAplica[k].auto && !e.noAplica[k].ok; });
     ks.forEach(function (k) { ACT.novNaApr({ getAttribute: function () { return k; } }); });
-    M.log(e, 'La socia redujo el alcance: ' + ks.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' en No aplica con soporte; el trabajo hecho se conserva');
+    M.log(e, 'El socio redujo el alcance: ' + ks.map(function (k) { return M.OBL_CORTO[k]; }).join(', ') + ' en No aplica con soporte; el trabajo hecho se conserva');
     M.persist(); M.refreshFicha();
   };
 
@@ -919,7 +1071,7 @@
     });
     e.suj = s; e.matrizEstado = 'Desactualizado'; e.rangoEstado = 'Desactualizado';
     var nd = M.marcarDesact(e, 'rango', 'Vinculado tard\u00edo ' + nom);
-    if (e.arrPor) { e.arrHist = (e.arrHist || []).concat([{ aprobo: e.arrPor, revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: 'Vinculado tard\u00edo ' + nom, etapa: e.etapa }]); e.arrPor = null; e.arrReq = true; }
+    if (e.arrPor) { e.arrHist = (e.arrHist || []).concat([{ aprobo: e.arrPor, revirtio: M.ME.id, f: M.iso(M.TODAY), motivo: 'Vinculado tard\u00edo ' + nom, etapa: e.etapa, fAprobo: e.arrF || '', req: true }]); e.arrPor = null; e.arrReq = true; }
     M.log(e, 'Vinculado no informado agregado: ' + nom + ' (' + pais + (jnc ? ', JNC' : '') + '). Matriz y rango Desactualizado; ' + nd + ' nodo(s) y el paquete DI Desactualizado' + (e.arrReq ? '; C-ARR requiere re-aprobaci\u00f3n' : '') + (nuevas.length ? '; obligaci\u00f3n nueva: ' + nuevas.join(', ') + ' con su programaci\u00f3n' : ''));
     M.F.nvNuevas = nuevas; M.persist(); M.closeModal(); M.refreshFicha();
   };
@@ -941,8 +1093,8 @@
     cl.nombres = (cl.nombres || []).concat([{ nombre: old, hasta: M.iso(M.TODAY) }]); cl.nombre = nom;
     M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Raz\u00f3n social actualizada');
   };
-  var pubOrig = ACT.fPublicar;
-  ACT.fPublicar = function (el) { var r = pubOrig(el); var e = M.F.e; if (r && e && e.doc && e.doc.pub) { e.doc.pub.cliente = M.cliente(e.clienteId).nombre; e.doc.pub.cont = cont(e); if (e.doc.v2) { e.doc.pub.corrige = { motivo: e.doc.v2.motivo, qa: e.doc.v2.qa }; e.doc.v2 = null; } } return r; };
+  var pubOrig = ACT.fPublicarOk;
+  ACT.fPublicarOk = function (el) { var r = pubOrig(el); var e = M.F.e; if (r && e && e.doc && e.doc.pub) { (e.doc.hist || []).forEach(function (v) { if (!v.reemplazada) { v.reemplazada = M.iso(M.TODAY); v.estado = 'Reemplazada'; } }); e.doc.pub.cliente = M.cliente(e.clienteId).nombre; e.doc.pub.cont = cont(e); if (e.doc.v2) { e.doc.pub.corrige = { motivo: e.doc.v2.motivo, qa: e.doc.v2.qa }; e.doc.v2 = null; } } return r; };
   var ent2 = M.entregablesHtml;
   M.entregablesHtml = function (e) {
     var s = ent2(e), p = e.doc && e.doc.pub;
@@ -952,7 +1104,7 @@
   /* ================= Grupos F (DIAN y terceros) y G (fallas del sistema) ================= */
   M.novLabFgHtml = function (e) {
     if (M.ME.cara !== 'firma' || e.presentado || e.lateral) { return ''; }
-    return '<div class="sec" id="nv-labfg"><div class="sec-h">' + I('alert') + '<h5>Herramienta de la maqueta: falla del proveedor de IA</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-act="novIaFallo" id="nv-ia-fallo">La IA no responde (pr\u00f3ximo intento)</button></div><div class="muted" style="font-size:11.5px;margin-top:6px">No es parte del producto: solo provoca la falla para poder verla.</div></div>';
+    return '<div class="sec" id="nv-labfg"><div class="sec-h">' + I('alert') + '<h5>Herramienta de la maqueta: falla del proveedor de IA</h5></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-sm" data-act="novIaFallo" id="nv-ia-fallo">La IA no responde (pr\u00f3ximo intento)</button><button class="btn btn-sm" data-act="novIaCifra" id="nv-ia-cifra">La IA devuelve una cifra que no estaba (pr\u00f3ximo borrador)</button></div><div class="muted" style="font-size:11.5px;margin-top:6px">No es parte del producto: solo provoca la falla para poder verla.</div></div>';
   };
 
   /* NV-F01: la DIAN rechaza el XML 1125. El XML lo envia el cliente y la respuesta la carga el cliente;
@@ -1020,45 +1172,26 @@
     return s;
   };
 
-  /* NV-F02: la firma electronica del cliente esta vencida (tarea 3 dias habiles antes, escala a la socia) */
-  M.novIfeFecha = function (e) { var d = new Date(e.vence.getTime()), k = 0; while (k < 3) { d = M.addDays(d, -1); if (M.L.esHabil(d)) { k++; } } return d; };
-  function ifeRevisar() {
-    M.ENCARGOS.forEach(function (e) {
-      if (e.presentado || e.lateral || e.borrador || !e.alcance || !e.alcance.DI || !e.vence) { return; }
-      var t = e.ifeTarea;
-      if (!t && M.TODAY >= M.novIfeFecha(e)) { e.ifeTarea = { titulo: 'Verificar RUT e IFE del representante', resp: 'c-adm', creada: M.iso(M.TODAY), vence: M.iso(e.vence), hecho: false }; M.log(e, 'Tarea del cliente creada: Verificar RUT e IFE (3 d\u00edas h\u00e1biles antes del vencimiento)'); return; }
-      if (t && !t.hecho && !t.escalada && M.iso(M.TODAY) > t.creada) { var so = M.aprobadorDe ? M.aprobadorDe(e) : { socio: e.socioId || 'u-soc' }; t.escalada = so.suplente || so.socio; e.exposicion = 'Firma electr\u00f3nica del cliente sin verificar; vence el ' + M.fd(e.vence); M.log(e, 'La tarea Verificar RUT e IFE no se marc\u00f3: escala a ' + M.user(t.escalada).nombre + ' (socia del encargo o su suplente). ' + e.exposicion); }
-    });
-  }
-  ACT.novIfeOk = function () { var e = M.F.e; e.ifeTarea.hecho = true; M.log(e, 'RUT e IFE verificados por ' + M.ME.nombre); M.persist(); M.refreshFicha(); };
-  var carOrig = M.renderCartera;
-  M.renderCartera = function () {
-    carOrig();
-    var ex = M.encVisibles().filter(function (e) { return e.exposicion && !e.presentado; }), box = M.$('#tab-cartera');
-    if (ex.length && box) { box.insertAdjacentHTML('beforeend', '<div class="sec" id="nv-expo" style="margin-top:12px"><div class="sec-h">' + I('alert') + '<h5>Exposici\u00f3n por terceros</h5></div>' + ex.map(function (e) { return '<div class="obl-row"><span class="pill t-rose">' + h(M.cliente(e.clienteId).nombre) + '</span><span>' + h(e.exposicion) + '</span></div>'; }).join('') + '</div>'); }
-  };
+  /* NV-F02: RUT e IFE del representante: el proceso diario crea la tarea del gerente desde el hito (flujo.js, RN-PT-23) */
+  M.novIfeFecha = function (e) { var d = new Date(e.vence.getTime()), k = 0, n = M.opcion(e.ag, 'DiasRutIfe'); while (k < n) { d = M.addDays(d, -1); if (M.L.esHabil(d)) { k++; } } return d; };
+  function ifeRevisar() { M.F.rutHechos = M.rutRevisar(); }
 
-  /* NV-G01: el worker estuvo caido: cada disparo vencido sale una vez, marcado tardio; lo que ya paso se ofrece para omitir */
+  /* NV-G01: el proceso diario no corrio unos dias: cada disparo vencido sale una vez, marcado tardio; si el encargo ya paso
+     la primera etapa queda Por revisar y el gerente lo omite con motivo o lo dispara (ventana Programacion) */
   var avOrig = M.avanzarDias;
   M.avanzarDias = function (n) {
     var antes = M.TODAY, hasta = M.addDays(M.TODAY, n), omit = [];
     M.PROGS.forEach(function (p) {
-      var e = M.enc(p.encId); if (!p.activa || p.estado !== 'Programada' || e.borrador) { return; }
+      var e = M.enc(p.encId); if (!p.activa || p.estado !== 'Programada' || p.tareaId || e.borrador || !M.kitOk() || !M.encEnCurso(e)) { return; }
       var d = M.disparoDe(p); if (!(d < antes && d <= hasta)) { return; }
-      if (M.COLUMNAS.indexOf(e.etapa) > M.FLUJOS[p.flujo].pasos[0].col) { p.estado = 'Por revisar'; p.nvTarde = M.iso(d); omit.push(p); M.log(e, 'Worker: ' + p.flujo + ' ten\u00eda que dispararse el ' + M.fd(d) + ', pero el encargo ya pas\u00f3 esa etapa: se ofrece omitirlo (P10)'); }
+      if (M.COLUMNAS.indexOf(e.etapa) > M.FLUJOS[p.flujo].pasos[0].col) { p.estado = 'Por revisar'; p.nvTarde = M.iso(d); omit.push(p); M.log(e, p.flujo + ' debi\u00f3 salir el ' + M.fd(d) + ', pero el encargo ya pas\u00f3 la primera etapa: el gerente decide si lo omite o lo dispara'); }
     });
     var disp = avOrig(n);
-    disp.forEach(function (p) { var d = M.disparoDe(p); if (d < antes) { var t = M.tarea(p.tareaId); t.tardio = M.iso(d); M.log(M.enc(p.encId), 'Disparo tard\u00edo de ' + p.flujo + ' (tarea ' + t.codigo + '): le tocaba el ' + M.fd(d)); } });
+    disp.forEach(function (p) { var d = M.disparoDe(p); if (d < antes) { M.marcarTardio(p, d); } });
     ifeRevisar();
     M.F.nvOmit = omit.map(function (p) { return p.id; });
-    if (omit.length) {
-      M.modal('<div class="modal-head"><h3>Disparos que ya no tienen sentido</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body" id="nv-tard">' + omit.map(function (p) { var e = M.enc(p.encId); return '<div class="obl-row"><span>' + h(p.flujo) + ' \u00b7 ' + h(M.cliente(e.clienteId).nombre) + ' (le tocaba el ' + M.fd(M.parseIso(p.nvTarde)) + '; etapa actual: ' + h(e.etapa) + ')</span><span class="sp"></span><button class="btn btn-sm" data-act="novTardOmit" data-id="' + p.id + '" id="nv-tard-omit-' + p.id + '">Omitir</button><button class="btn btn-sm" data-act="novTardDisp" data-id="' + p.id + '" id="nv-tard-disp-' + p.id + '">Disparar</button></div>'; }).join('') + '</div>', 'lg');
-    }
     M.persist(); return disp;
   };
-  function progId(id) { return M.PROGS.filter(function (q) { return q.id === id; })[0]; }
-  ACT.novTardOmit = function (el) { var p = progId(el.getAttribute('data-id')); p.estado = 'Omitida'; M.log(M.enc(p.encId), p.flujo + ' omitido por ' + M.ME.nombre + ': la etapa ya hab\u00eda pasado'); el.closest('.obl-row').remove(); M.persist(); };
-  ACT.novTardDisp = function (el) { var p = progId(el.getAttribute('data-id')); p.estado = 'Programada'; var t = M.disparar(p, true); t.tardio = p.nvTarde; el.closest('.obl-row').remove(); M.persist(); };
 
   /* NV-G02: un flujo se dispara dos veces: llave de idempotencia encargo + obligacion + programacion */
   M.novLlave = function (p) { return p.encId + '|' + p.obl + '|' + p.id; };
@@ -1069,9 +1202,7 @@
     var t = dispOrig(p, silent); if (t && !t.idem) { t.idem = k; } return t;
   };
 
-  /* NV-G03: archivar la tarea que creo el flujo (nunca se borra) */
-  M.novArchBtn = function (t) { return t.archivada ? '' : '<button class="btn btn-sm" data-act="novArch" data-tid="' + t.id + '" id="nv-arch">Archivar</button>'; };
-  ACT.novArch = function (el) { var t = M.tarea(el.getAttribute('data-tid')); t.archivada = { u: M.ME.id, f: M.iso(M.TODAY) }; M.log(M.enc(t.encId), 'Tarea ' + t.codigo + ' del flujo ' + t.flujo + ' archivada por ' + M.ME.nombre + ' (no se borra)'); M.persist(); M.closeModal(); M.refreshAll(); };
+  /* NV-G03: archivar la tarea que creo el flujo: solo con el flujo terminado o cancelado (flujo.js); nunca se borra */
   ACT.novArchRest = function (el) { var t = M.tarea(el.getAttribute('data-tid')); t.archHist = (t.archHist || []).concat([t.archivada]); t.archivada = null; M.log(M.enc(t.encId), 'Tarea ' + t.codigo + ' restaurada por ' + M.ME.nombre + ' con su historial'); M.persist(); M.refreshAll(); if (M.F.e) { M.refreshFicha(); } };
 
   /* Lateral de la ficha: tarea del cliente (F02), acuse en archivo (F03), tareas archivadas (G03) */
@@ -1079,7 +1210,6 @@
   M.novEquipoHtml = function (e) {
     var x = eqOrig(e), ar = M.TAREAS.filter(function (t) { return t.encId === e.id && t.archivada; });
     if (ar.length && M.ME.cara === 'firma') { x += '<div class="note amber" id="nv-arch-alert" style="margin-top:6px">Tarea del flujo archivada: ' + ar.map(function (t) { return t.codigo + ' <button class="btn btn-sm" data-act="novArchRest" data-tid="' + t.id + '" id="nv-arch-rest-' + t.id + '">Restaurar</button>'; }).join(' ') + '</div>'; }
-    if (e.ifeTarea && !e.ifeTarea.hecho) { x += '<div class="note ' + (e.ifeTarea.escalada ? 'red' : 'amber') + '" id="nv-ife" style="margin-top:6px">' + h(e.ifeTarea.titulo) + (e.ifeTarea.escalada ? ' \u00b7 escalada a la socia' : '') + (M.ME.cara === 'cliente' ? ' <button class="btn btn-sm" data-act="novIfeOk" id="nv-ife-ok">Marcar verificado</button>' : '') + '</div>'; }
 
     return x;
   };
@@ -1088,30 +1218,43 @@
   /* (el acuse que no corresponde se rechaza en el mismo dialogo de carga: doc.js, acuseOk) */
 
   /* NV-F04: requerimiento de la DIAN despues de presentado */
-  var btnOrig = M.novBtns;
-  M.novBtns = function (e) {
-    var x = btnOrig(e);
-    if (e.presentado && M.ME.cara === 'firma' && !e.reqDian && !e.corrigeDe) { x += '<button class="btn btn-sm" data-act="novReq" id="nv-req">' + I('alert') + 'Registrar requerimiento DIAN</button>'; }
-    if (e.reqDian) { x += '<span class="pill t-red" id="nv-req-pill">Requerimiento sobre ' + M.OBL_CORTO[e.reqDian.obl] + ': expediente congelado</span>'; }
-    return x;
+  ACT.novReq = function (el) {
+    var e = M.F.e, k = el.getAttribute('data-k'), hoy = M.iso(M.TODAY);
+    if (M.ME.rol !== 'T-GER' && M.ME.rol !== 'T-SOC') { M.toast('Solo el gerente o el socio registran un requerimiento. Usuario actual: ' + (M.ROL_TXT[M.ME.rol] || M.ME.rolTxt)); M.F.nvBloq = (M.F.nvBloq || 0) + 1; return false; }
+    M.F.nvK = k;
+    dpModal('Requerimiento de la DIAN \u00b7 ' + h(M.OBL_TXT[k]), '<div class="fld"><label for="dp-notificado">\u00bfCu\u00e1ndo lo notific\u00f3 la DIAN? <span class="req">*</span></label><input class="in" type="date" id="dp-notificado" data-on="change:dpNotif" value="' + hoy + '"></div>' +
+      '<div class="fld"><label for="dp-motivo">N\u00famero o asunto <span class="req">*</span></label><input class="in" id="dp-motivo"></div>' +
+      '<div class="muted" id="dp-hasta" style="font-size:12.5px">' + hastaTxt(e, hoy) + '</div>' +
+      '<div class="src-box" style="margin-top:8px">Se abre un encargo para preparar la respuesta. Mientras tanto el original queda congelado: sin versiones nuevas, sin acuses y sin correcci\u00f3n voluntaria.</div>', 'Registrar', 'novReqOk', k);
+    return true;
   };
-  ACT.novReq = function () {
-    M.modal('<div class="modal-head"><h3>Requerimiento de la DIAN</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label>Obligaci\u00f3n</label><select class="in" id="nv-req-obl"><option value="IL">Informe local</option><option value="DI">Declaraci\u00f3n informativa</option></select></div><div class="fld"><label>Fecha de notificaci\u00f3n</label><input class="in" type="date" id="nv-req-f" value="' + M.iso(M.TODAY) + '"></div><div class="muted" style="font-size:11.5px">Plazo de respuesta del requerimiento ordinario: 3 meses (ET 707) [Verificar con asesor].</div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Volver</button><button class="btn btn-primary" data-act="novReqOk" id="nv-req-ok">Registrar</button></div>', 'md');
-  };
+  function plazoReq(e, iso) { var f = M.parseIso(iso); return new Date(f.getFullYear(), f.getMonth() + M.opcion(e.ag, 'MesesRequerimiento'), f.getDate()); }
+  function hastaTxt(e, iso) { return iso ? 'Se responde a m\u00e1s tardar el ' + M.fd(plazoReq(e, iso)) + '.' : ''; }
+  M.ON.dpNotif = function (el) { var x = M.$('#dp-hasta'); if (x) { x.textContent = hastaTxt(M.F.e, el.value); } };
   ACT.novReqOk = function () {
-    var e = M.F.e, k = M.$('#nv-req-obl').value, f = M.parseIso(M.$('#nv-req-f').value), plazo = new Date(f.getFullYear(), f.getMonth() + 3, f.getDate());
+    var e = M.F.e, k = M.F.nvK, fi = (M.$('#dp-notificado') || {}).value || '', q = ((M.$('#dp-motivo') || {}).value || '').trim();
+    if (M.ME.rol !== 'T-GER' && M.ME.rol !== 'T-SOC') { return errEn('dp-error', 'Solo el gerente o el socio registran un requerimiento. Usuario actual: ' + (M.ROL_TXT[M.ME.rol] || M.ME.rolTxt)); }
+    if (k !== 'DI' && k !== 'IL') { return errEn('dp-error', 'Solo se abre sobre la declaraci\u00f3n informativa o el informe local'); }
+    if (e.atiendeReq) { return errEn('dp-error', 'Este encargo atiende un requerimiento: \u00e1bralo desde el encargo original'); }
+    if (!conAcuse(e, k)) { return errEn('dp-error', M.OBL_TXT[k] + ': a\u00fan no tiene acuse. Sin presentar no hay nada que corregir ni responder'); }
+    if (!fi) { return errEn('dp-error', 'Escriba la fecha en que la DIAN notific\u00f3 el requerimiento'); }
+    if (fi > M.iso(M.TODAY)) { return errEn('dp-error', 'La fecha de notificaci\u00f3n no puede ser futura'); }
+    if (!q) { return errEn('dp-error', 'Escriba el n\u00famero o el asunto del requerimiento'); }
+    if (e.reqDian) { return errEn('dp-error', 'Ya hay un requerimiento abierto sobre ' + M.OBL_CORTO[e.reqDian.obl] + ': ' + ((M.enc(e.reqDian.atencion) || {}).codigo || '')); }
+    var f = M.parseIso(fi), plazo = plazoReq(e, fi), meses = M.opcion(e.ag, 'MesesRequerimiento'), nR = consecutivo(e, 'R');
     var n = {}; for (var x in e) { n[x] = e[x]; }
-    ['vinculados', 'operaciones', 'forms', 'comparables', 'hallazgos'].forEach(function (q) { n[q] = JSON.parse(JSON.stringify(e[q] || [])); });
-    n.id = e.id + '-r1'; n.codigo = e.codigo + '-R1'; n.etapa = 'An\u00e1lisis'; n.presentado = false; n.lateral = null; n.doc = null; n.aprobadoPor = null; n.reqDian = null; n.correcciones = [];
-    n.atiendeReq = { de: e.id, obl: k, f: M.iso(f), plazo: M.iso(plazo) }; n.vence = plazo; n.diasRestantes = 20;
+    ['vinculados', 'operaciones', 'forms', 'comparables', 'hallazgos'].forEach(function (y) { n[y] = JSON.parse(JSON.stringify(e[y] || [])); });
+    n.id = raiz(e.id, /-[cr]\d+$/) + '-r' + nR; n.codigo = raiz(e.codigo, /-[CR]\d+$/) + '-R' + nR; n.etapa = 'An\u00e1lisis'; n.presentado = false; n.lateral = null; n.doc = null; n.aprobadoPor = null; n.reqDian = null; n.correcciones = []; n.corrigeDe = null; n.correccion = null; n.noAplica = null; n.cierre = null; n.archivo = null; n.congelado = false;
+    n.atiendeReq = { de: e.id, obl: k, f: M.iso(f), plazo: M.iso(plazo), asunto: q }; n.vence = plazo; n.diasRestantes = 20;
     n.alcance = { DI: k === 'DI', IL: k === 'IL', IM: false, CBC: false }; n.manual = n.alcance;
-    n.oblEstado = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (q) { n.oblEstado[q] = { estado: q === k ? 'Pendiente' : 'No aplica', acuse: '' }; });
-    n.bitacora = [{ f: M.iso(M.TODAY), u: M.ME.id, t: 'Encargo de atenci\u00f3n del requerimiento sobre ' + M.OBL_CORTO[k] + ' de ' + e.codigo + '; responder antes del ' + M.fd(plazo) }];
+    n.oblEstado = {}; ['DI', 'IL', 'IM', 'CBC'].forEach(function (y) { n.oblEstado[y] = { estado: y === k ? 'Pendiente' : 'No aplica', acuse: '' }; });
+    var texto = 'Requerimiento de la DIAN sobre ' + M.OBL_TXT[k] + ' de ' + e.codigo + ': ' + q + '. Notificado el ' + M.fd(f) + '; se responde a m\u00e1s tardar el ' + M.fd(plazo) + ' (' + meses + ' mes(es))';
+    n.bitacora = [{ f: M.iso(M.TODAY), u: M.ME.id, t: texto + '. Conserva la aprobaci\u00f3n de ' + e.codigo + ': son los mismos insumos' }];
     n.sem = M.L.semaforo(n); M.ENCARGOS.push(n);
-    var nT = M.TAREAS.length + 1; M.TAREAS.push({ id: M.uid('tk'), codigo: 'T-PT-' + ('000' + nT).slice(-4), encId: n.id, obl: k, flujo: M.FLUJO_POR_OBL[k], paso: 0, responsableId: 'u-ger', creada: M.iso(M.TODAY), vence: M.iso(plazo), hecho: false, nueva: true });
-    e.reqDian = { obl: k, f: M.iso(f), plazo: M.iso(plazo), atencion: n.id }; e.congelado = true;
-    M.log(e, 'Requerimiento ordinario sobre ' + M.OBL_CORTO[k] + ' notificado el ' + M.fd(f) + ': encargo de atenci\u00f3n ' + n.codigo + ' con plazo ' + M.fd(plazo) + '. El expediente original queda congelado');
-    M.persist(); M.closeModal(); M.refreshFicha(); M.toast('Requerimiento registrado: ' + n.codigo);
+    var t = tareaDe(n, k, plazo, 'u-ger');
+    e.reqDian = { obl: k, f: M.iso(f), plazo: M.iso(plazo), atencion: n.id, asunto: q }; e.congelado = true;
+    M.log(e, texto + '. Se trabaja en ' + n.codigo + '; este encargo no cambia');
+    M.persist(); M.closeModal(); M.refreshFicha(); M.toast(n.codigo + ' abierto, con plazo al ' + M.fd(plazo) + '. Tarea ' + t.codigo + ' creada'); return true;
   };
   var btn2 = M.novBtns;
   M.novBtns = function (e) {
@@ -1124,9 +1267,8 @@
     }
     if (e.corrigeDe && e.correccion.obl === 'DI' && e.oblEstado.DI.estado !== 'Presentada') {
       var sc = M.novCorrSancion(e);
-      x += '<span class="pill ' + (sc ? 't-rose' : 't-amber') + '" id="nv-corr-sanc"' + (sc ? ' title="' + h(sc.pasos.join(' ')) + '"' : '') + '>' + (sc ? 'Sanci\u00f3n por lo omitido (' + M.money(sc.omitido) + '): ' + M.money(sc.valor) + (sc.red ? ', ya con la reducci\u00f3n del 50 % (260-11 B6)' : '') + ' [Verificar con asesor]' : 'Correcci\u00f3n de la DI: agregue en la matriz la operaci\u00f3n omitida') + '</span>';
+      x += '<span class="pill ' + (sc ? 't-rose' : 't-amber') + '" id="nv-corr-sanc"' + (sc ? ' title="' + h(sc.pasos.join(' ')) + '"' : '') + '>' + (sc ? 'Sanci\u00f3n por lo omitido (' + M.money(sc.omitido) + '): ' + M.money(sc.valor) + (sc.red ? ', ya con la reducci\u00f3n del ' + M.parNum(M.opcion(e.ag, 'ReduccionSancion')) + ' % (260-11 B6)' : '') + ' [Verificar con asesor]' : 'Correcci\u00f3n de la DI: agregue en la matriz la operaci\u00f3n omitida') + '</span>';
     }
-    if (e.reanVenc && !e.presentado) { x += '<span class="pill t-red" id="nv-rean-pill" title="' + h(e.reanVenc.decision) + '">Reanudado con ' + e.reanVenc.obls.map(function (o) { return M.OBL_CORTO[o.k]; }).join(', ') + ' ya vencidas: se presentan extempor\u00e1neas</span>'; }
     if (e.dianRech) { var pd = dianPend(e).length; x += '<span class="pill t-red" id="nv-dian-pill">XML 1125 rechazado por la DIAN: ' + (pd ? pd + ' celda(s) por corregir' : 'falta publicar el XML corregido') + '</span>'; }
     return x;
   };
@@ -1137,26 +1279,9 @@
     if (e && e.congelado) { M.F.nvBloq = (M.F.nvBloq || 0) + 1; M.log(e, 'Intento bloqueado de cambiar el expediente congelado por el requerimiento (' + M.ME.nombre + ')'); return { nombre: '', toast: 'Expediente congelado por el requerimiento de la DIAN' }; }
     return subOrig.apply(this, arguments);
   };
-  var corrOrig = ACT.novCorr;
-  ACT.novCorr = function (el) {
-    var r = corrOrig(el), e = M.F.e, s = M.$('#nv-sit');
-    if (e && e.reqDian && s) { s.value = 'req'; Array.prototype.forEach.call(s.options, function (o) { if (o.value === 'vol') { o.disabled = true; } }); s.dispatchEvent(new Event('change', { bubbles: true })); }
-    return r;
-  };
-
-  /* NV-G04: la IA no responde o inventa una cifra (AiUsageLog) */
-  ACT.novIaFallo = function () { var e = M.F.e; e.iaFalla = 1; M.toast('El pr\u00f3ximo borrador IA fallar\u00e1 por tiempo agotado (simulado)'); };
-  var genOrig = ACT.ndGen;
-  ACT.ndGen = function (el) {
-    var e = M.F.e, c = el.getAttribute('data-node'); e.aiUsageLog = e.aiUsageLog || [];
-    if (e.iaFalla > 0) {
-      e.iaFalla--; e.aiUsageLog.push({ f: M.iso(M.TODAY), u: M.ME.id, nodo: c, res: 'Tiempo agotado', tokens: 0 });
-      M.log(e, 'Borrador IA del ' + c + ' fall\u00f3: el proveedor no respondi\u00f3 a tiempo. El nodo no cambi\u00f3; intento registrado en AiUsageLog');
-      M.persist(); M.refreshFicha(); M.toast('La IA no respondi\u00f3: el ' + c + ' qued\u00f3 como estaba; reintente'); return false;
-    }
-    var r = genOrig(el); if (r) { var s = e.doc.nodos[c]; e.aiUsageLog.push({ f: M.iso(M.TODAY), u: M.ME.id, nodo: c, res: /\[\[validacion/.test(s.texto || '') ? 'Borrador con cifra sin fuente' : 'Borrador', tokens: 1800 }); M.persist(); }
-    return r;
-  };
+  /* NV-G04: la IA no responde o devuelve una cifra que no estaba (AiUsageLog). La falla la atiende js/ia.js (M.iaIntento). */
+  ACT.novIaFallo = function () { var e = M.F.e; e.iaFalla = 1; M.persist(); M.toast('El pr\u00f3ximo pedido a la IA fallar\u00e1: el proveedor no responde a tiempo'); };
+  ACT.novIaCifra = function () { var e = M.F.e; e.iaCifra = 1; M.persist(); M.toast('El pr\u00f3ximo borrador de IA traer\u00e1 una cifra que no estaba en los datos enviados'); };
 
   /* NV-G05: una subida grande se corta a la mitad y se reanuda */
   ACT.novUpCorte = function () {

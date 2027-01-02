@@ -145,3 +145,13 @@ button { font: inherit; }
 .story-info .pq p span { display: inline-block; min-width: 68px; font-weight: 700; color: #4C1D95; }
 .step-pq { margin-top: 8px; padding: 6px 10px; border-left: 3px solid #7C3AED; background: #FAF8FF; border-radius: 0 8px 8px 0; font-size: 13px; color: var(--ink-2); }
 .step-pq b { color: #4C1D95; }
+
+/* Escritorio: cada zona de la columna izquierda se desplaza sola, asi la lista de pasos siempre se ve (pantallas bajas).
+   La franja SIMULACION mide 26px y va fija abajo. */
+@media (min-width: 981px) {
+  body { overflow: hidden; }
+  .sim { height: calc(100vh - 26px); }
+  .side-head, .stories, .story-info { flex: none; }
+  .stories { max-height: 27vh; }
+  .story-info { max-height: 25vh; overflow-y: auto; border-bottom: 1px solid var(--line); }
+}

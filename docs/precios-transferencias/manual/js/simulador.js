@@ -1,4 +1,4 @@
-/* Simulador de historias de usuario del modulo Precios de Transferencia (Capa 12, en diseno: SIMULACION).
+/* Simulador de historias de usuario del modulo Precios de Transferencia (Capa 12, en construccion: SIMULACION).
    Columna izquierda: historias y sus pasos. Derecha: la pantalla del paso (captura congelada de la MAQUETA),
    un cursor que va a cada control marcado y lo diligencia (escribe, elige, marca, firma, pulsa) y la narracion.
    Reproducir avanza solo: cada paso dura lo que diga el control de velocidad (1 a 10 s, 3 s por defecto).

@@ -1,7 +1,7 @@
 /* =====================================================================
    MAQUETA Precios de Transferencia - DATOS FICTICIOS.
-   Firma "FIRMA DEMO PT" (gestiona varios clientes) y empresa "EMPRESA DEMO
-   S.A.S." (se gestiona a si misma). NIT de la serie 999.000.001-010.
+   Firma "FIRMA DEMO PT", que gestiona varios clientes. NIT de la serie
+   999.000.001-012.
    Nada es real: ni nombres, ni NIT, ni cifras.
    ===================================================================== */
 (function () {
@@ -9,47 +9,51 @@
   var M = window.M, L = M.L;
 
   M.TENANTS = {
-    firma: { nombre: 'FIRMA DEMO PT', sub: 'Firma asesora \u00b7 gestiona varios clientes', tile: 'F' },
-    propia: { nombre: 'EMPRESA DEMO S.A.S.', sub: 'Empresa \u00b7 se gestiona a s\u00ed misma', tile: 'E' }
+    firma: { nombre: 'FIRMA DEMO PT', sub: 'Firma asesora', tile: 'F' }
   };
-  M.MODO = M.load('modo', 'firma');
 
   M.USERS = [
-    { id: 'u-met', nombre: 'Laura Metodolog\u00eda', rol: 'T-MET', rolTxt: 'Responsable de metodolog\u00eda', cara: 'firma', color: '#7C3AED', correo: 'laura@firmademo.test' },
-    { id: 'u-ger', nombre: 'Andr\u00e9s Gerente', rol: 'T-GER', rolTxt: 'Gerente del encargo', cara: 'firma', color: '#2563EB', correo: 'andres@firmademo.test' },
-    { id: 'u-soc', nombre: 'Sof\u00eda Socia', rol: 'T-SOC', rolTxt: 'Socia', cara: 'firma', color: '#1B1B1E', correo: 'sofia@firmademo.test' },
+    { id: 'u-met', nombre: 'Laura Metodolog\u00eda', rol: 'T-MET', rolTxt: 'Metodolog\u00eda', cara: 'firma', color: '#7C3AED', correo: 'laura@firmademo.test' },
+    { id: 'u-ger', nombre: 'Andr\u00e9s Gerente', rol: 'T-GER', rolTxt: 'Gerente', cara: 'firma', color: '#2563EB', correo: 'andres@firmademo.test' },
+    { id: 'u-soc', nombre: 'Sof\u00eda Socia', rol: 'T-SOC', rolTxt: 'Socio', cara: 'firma', color: '#1B1B1E', correo: 'sofia@firmademo.test' },
     { id: 'u-soc2', nombre: 'Ricardo Socio', rol: 'T-SOC', rolTxt: 'Socio', cara: 'firma', color: '#475569', correo: 'ricardo@firmademo.test' },
-    { id: 'u-doc', nombre: 'Diego Documentador', rol: 'T-DOC', rolTxt: 'Documentador / analista', cara: 'firma', color: '#16A34A', correo: 'diego@firmademo.test' },
-    { id: 'u-qa', nombre: 'Carla Calidad', rol: 'T-QA', rolTxt: 'Revisora de calidad', cara: 'firma', color: '#C77A06', correo: 'carla@firmademo.test' },
-    { id: 'u-adm', nombre: 'Pablo Plataforma', rol: 'T-ADM', rolTxt: 'Administrador de plataforma', cara: 'firma', color: '#0F766E', correo: 'pablo@firmademo.test' },
+    { id: 'u-doc', nombre: 'Diego Documentador', rol: 'T-DOC', rolTxt: 'Documentador', cara: 'firma', color: '#16A34A', correo: 'diego@firmademo.test' },
+    { id: 'u-qa', nombre: 'Carla Calidad', rol: 'T-QA', rolTxt: 'Calidad', cara: 'firma', color: '#C77A06', correo: 'carla@firmademo.test' },
+    { id: 'u-adm', nombre: 'Pablo Plataforma', rol: 'T-ADM', rolTxt: 'Administrador de plataforma', cara: 'firma', color: '#0F766E', correo: 'pablo@firmademo.test', adminEmpresa: true },
     { id: 'u-sop', nombre: 'Sara Soporte', rol: 'T-SOP', rolTxt: 'Soporte', cara: 'firma', color: '#64748B', correo: 'sara@firmademo.test' },
     { id: 'c-adm', nombre: 'Mario Cliente', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#E11D48', correo: 'mario@empresademo.test' },
-    { id: 'c-col', nombre: 'Paula Colaboradora', rol: 'C-COL', rolTxt: 'Colaboradora del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#0891B2', correo: 'paula@empresademo.test' },
+    { id: 'c-col', nombre: 'Paula Colaboradora', rol: 'C-COL', rolTxt: 'Colaborador del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#0891B2', correo: 'paula@empresademo.test' },
     { id: 'c-lec', nombre: 'Luis Lector', rol: 'C-LEC', rolTxt: 'Lector del cliente', cara: 'cliente', clienteId: 'cl-1', color: '#4F46E5', correo: 'luis@empresademo.test' },
-    { id: 'c-inv', nombre: 'Helga Holding', rol: 'C-INV', rolTxt: 'Invitada externa (casa matriz)', cara: 'cliente', clienteId: 'cl-1', color: '#BE185D', correo: 'helga@grupodemo.test' },
-    { id: 'c-adm2', nombre: 'Elena Comercial', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-2', color: '#9333EA', correo: 'elena@comercialejemplo.test' },
-    { id: 'c-adm3', nombre: 'Tatiana Cliente', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-6', color: '#0D9488', correo: 'tatiana@tecnologiasimulada.test' },
-    { id: 'c-adm8', nombre: 'Rosa Farma', rol: 'C-ADM', rolTxt: 'Administradora del cliente', cara: 'cliente', clienteId: 'cl-8', color: '#B45309', correo: 'rosa@farmademostrativa.test' }
+    { id: 'c-inv', nombre: 'Helga Holding', rol: 'C-INV', rolTxt: 'Invitado externo', cara: 'cliente', clienteId: 'cl-1', color: '#BE185D', correo: 'helga@grupodemo.test' },
+    { id: 'c-adm2', nombre: 'Elena Comercial', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-2', color: '#9333EA', correo: 'elena@comercialejemplo.test' },
+    { id: 'c-adm3', nombre: 'Tatiana Cliente', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-6', color: '#0D9488', correo: 'tatiana@tecnologiasimulada.test' },
+    { id: 'c-adm8', nombre: 'Rosa Farma', rol: 'C-ADM', rolTxt: 'Administrador del cliente', cara: 'cliente', clienteId: 'cl-8', color: '#B45309', correo: 'rosa@farmademostrativa.test' }
   ];
   M.user = function (id) { return M.USERS.filter(function (u) { return u.id === id; })[0]; };
+  /* Roles del equipo: los cambia un administrador de la empresa en Parametros > Roles del equipo. Se guardan aparte y el reinicio vuelve a los de arranque. */
+  var ROLES0 = {}; M.USERS.forEach(function (u) { ROLES0[u.id] = [u.rol, u.rolTxt]; });
+  M.rolesGuardar = function () { var r = {}; M.USERS.forEach(function (u) { if (ROLES0[u.id] && u.rol !== ROLES0[u.id][0]) { r[u.id] = [u.rol, u.rolTxt]; } }); M.save('roles', Object.keys(r).length ? r : null); };
+  M.rolesReiniciar = function () { M.USERS.forEach(function (u) { if (ROLES0[u.id]) { u.rol = ROLES0[u.id][0]; u.rolTxt = ROLES0[u.id][1]; } }); M.save('roles', null); };
+  (function () { var r = M.load('roles', null) || {}; Object.keys(r).forEach(function (id) { var u = M.user(id); if (u) { u.rol = r[id][0]; u.rolTxt = r[id][1]; } }); })();
   M.ME = M.user(M.load('me', 'u-ger')) || M.user('u-ger');
 
   /* ---------------- Clientes (Directorio) ---------------- */
+  /* El septimo dato es el grupo (misma matriz controlante): entre sus encargos se puede mover un archivo */
   var C = [
-    ['cl-1', 'EMPRESA DEMO S.A.S.', '999000001', 'Manufactura de envases', 'Bogot\u00e1', '#2563EB', ['firma', 'propia']],
-    ['cl-2', 'COMERCIAL EJEMPLO S.A.S.', '999000002', 'Comercializaci\u00f3n de repuestos', 'Medell\u00edn', '#E11D48', ['firma']],
-    ['cl-3', 'INDUSTRIAS MUESTRA S.A.', '999000003', 'Qu\u00edmicos industriales', 'Cali', '#16A34A', ['firma']],
-    ['cl-4', 'SERVICIOS PRUEBA LTDA', '999000004', 'Servicios de software', 'Bogot\u00e1', '#C77A06', ['firma']],
-    ['cl-5', 'AGRO FICTICIO S.A.S.', '999000005', 'Exportaci\u00f3n de flores', 'Rionegro', '#7C3AED', ['firma']],
-    ['cl-6', 'TECNOLOG\u00cdA SIMULADA S.A.S.', '999000006', 'Equipos de c\u00f3mputo', 'Barranquilla', '#0891B2', ['firma']],
-    ['cl-7', 'LOG\u00cdSTICA EJEMPLAR S.A.S.', '999000007', 'Transporte de carga', 'Cartagena', '#64748B', ['firma']],
-    ['cl-8', 'FARMA DEMOSTRATIVA S.A.', '999000008', 'Farmac\u00e9utica', 'Bogot\u00e1', '#DB2777', ['firma']],
-    ['cl-9', 'DEMO ENSAMBLES S.A.S.', '999000009', 'Ensamble (territorio aduanero nacional)', 'Bogot\u00e1', '#0EA5E9', ['propia']],
-    ['cl-10', 'DEMO LOG\u00cdSTICA S.A.S.', '999000010', 'Distribuci\u00f3n del grupo', 'Bogot\u00e1', '#84CC16', ['propia']],
+    ['cl-1', 'EMPRESA DEMO S.A.S.', '999000001', 'Manufactura de envases', 'Bogot\u00e1', '#2563EB', 'g-demo'],
+    ['cl-2', 'COMERCIAL EJEMPLO S.A.S.', '999000002', 'Comercializaci\u00f3n de repuestos', 'Medell\u00edn', '#E11D48'],
+    ['cl-3', 'INDUSTRIAS MUESTRA S.A.', '999000003', 'Qu\u00edmicos industriales', 'Cali', '#16A34A'],
+    ['cl-4', 'SERVICIOS PRUEBA LTDA', '999000004', 'Servicios de software', 'Bogot\u00e1', '#C77A06'],
+    ['cl-5', 'AGRO FICTICIO S.A.S.', '999000005', 'Exportaci\u00f3n de flores', 'Rionegro', '#7C3AED'],
+    ['cl-6', 'TECNOLOG\u00cdA SIMULADA S.A.S.', '999000006', 'Equipos de c\u00f3mputo', 'Barranquilla', '#0891B2'],
+    ['cl-7', 'LOG\u00cdSTICA EJEMPLAR S.A.S.', '999000007', 'Transporte de carga', 'Cartagena', '#64748B'],
+    ['cl-8', 'FARMA DEMOSTRATIVA S.A.', '999000008', 'Farmac\u00e9utica', 'Bogot\u00e1', '#DB2777'],
+    ['cl-9', 'DEMO ENSAMBLES S.A.S.', '999000009', 'Ensamble (territorio aduanero nacional)', 'Bogot\u00e1', '#0EA5E9', 'g-demo'],
+    ['cl-10', 'DEMO LOG\u00cdSTICA S.A.S.', '999000010', 'Distribuci\u00f3n del grupo', 'Bogot\u00e1', '#84CC16', 'g-demo'],
     // empresa del mismo grupo de EMPRESA DEMO, cliente de la firma: su administrador la ve en su portal
-    ['cl-11', 'DEMO ENVASES ANDINA S.A.S.', '999000012', 'Envases para el grupo', 'Bogot\u00e1', '#F97316', ['firma'], 'cl-1']
+    ['cl-11', 'DEMO ENVASES ANDINA S.A.S.', '999000012', 'Envases para el grupo', 'Bogot\u00e1', '#F97316', 'g-demo', 'cl-1']
   ];
-  function seedClientes() { return C.map(function (c) { return { id: c[0], nombre: c[1], nit: c[2], dv: L.dv(c[2]), actividad: c[3], ciudad: c[4], color: c[5], modos: c[6], grupoDe: c[7] || null, contacto: 'contacto@' + c[0] + '.test' }; }); }
+  function seedClientes() { return C.map(function (c) { return { id: c[0], nombre: c[1], nit: c[2], dv: L.dv(c[2]), actividad: c[3], ciudad: c[4], color: c[5], grupo: c[6] || null, grupoDe: c[7] || null, contacto: 'contacto@' + c[0] + '.test' }; }); }
   M.CLIENTES = M.load('clientes', null) || seedClientes();
   M.cliente = function (id) { return M.CLIENTES.filter(function (c) { return c.id === id; })[0]; };
 
@@ -189,7 +193,7 @@
       operaciones: [O('01', 'v-14', 6200 * MM, { metodo: 'TU', pli: 'MO' }), O('25', 'v-15', 2600 * MM, { metodo: 'TU', pli: 'MO' })],
       eeff: { egresosVinc: 0 }, forms: formsBase('all'), comparables: comps(false), pliParte: 7.0, ventasParte: 15000 * MM, costosParte: 13950 * MM,
       gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 0, hallazgos: [{ id: 'h-4', cod: 'C2-1', capa: 'C2', sev: 'A', tipo: 'AL-DI', txt: 'M\u00e9todo del IL distinto al de la DI en la operaci\u00f3n 25 (cotejo AL-DI)', ri: 'RI-07', estado: 'Cerrado', evidencia: 'Matriz de la DI corregida antes de presentar (RI-02)' }], avance: 100, presentado: true },
-    // modo "propia": EMPRESA DEMO S.A.S. gestiona su grupo
+    // otras dos sociedades del grupo de EMPRESA DEMO: clientes de la firma, cada una con su encargo
     { id: 'enc-9', clienteId: 'cl-9', ag: 2025, etapa: 'Insumos del cliente', patrimonio: 2600 * MM, ingresos: 3400 * MM, grupoMultinacional: true, matrizColombiana: false,
       matriz: 'Grupo Demo Holdings (Panam\u00e1)',
       vinculados: [V('v-16', 'DEMO ZONA FRANCA S.A.S. (usuario industrial)', 'Colombia (zona franca)', 6, '999000019', 'Bogot\u00e1')],
@@ -242,7 +246,6 @@
   /* Derivados: vencimiento, sujecion, alcance por defecto, estado por obligacion */
   M.derivar = function (e) {
     var cl = M.cliente(e.clienteId);
-    e.tenant = cl.modos.indexOf('propia') >= 0 && e.clienteId !== 'cl-1' ? 'propia' : (e.clienteId === 'cl-1' ? 'ambos' : 'firma');
     var v = L.vencimiento(cl.nit, e.ag); e.vence = v.fecha; e.venceOrd = v.ordinal;
     e.venceCbc = L.vencimientoCbc(e.ag).fecha;
     // la correccion no tiene plazo DIAN propio: se trabaja con la fecha acordada con la firma
@@ -273,7 +276,7 @@
   M.encVisibles = function () {
     return M.ENCARGOS.filter(function (e) {
       if (M.ME.cara === 'cliente') { return M.misEmpresas().indexOf(e.clienteId) >= 0 && (!M.accEnc || M.accEnc(M.ACC && M.ACC[M.ME.id], e)); }
-      return M.MODO === 'firma' ? (e.tenant === 'firma' || e.tenant === 'ambos') : (e.tenant === 'propia' || e.tenant === 'ambos');
+      return true;
     });
   };
 
@@ -282,32 +285,37 @@
   M.ESTADOS = ['Borrador', 'Activo', 'En recolecci\u00f3n', 'En validaci\u00f3n', 'Arranque aprobado', 'En elaboraci\u00f3n', 'En revisi\u00f3n de calidad', 'Emisi\u00f3n aprobada', 'Entregado', 'Cerrado', 'Archivado'];
   M.ESTADOS_LAT = ['Suspendido', 'Cancelado'];
   M.COLUMNAS = ['Por iniciar', 'Insumos del cliente', 'Validaci\u00f3n (C-ARR)', 'An\u00e1lisis', 'Documento y QA', 'Aprobaci\u00f3n (C-EMI)', 'Presentado'];
+  /* Los cuatro flujos que instala el sistema real (PtKitService): mismos pasos, nombres, columnas y cargos.
+     Los pasos del cliente los cierra por ahora el gerente. "dev" es el paso al que vuelve la salida Devuelto de la compuerta. */
   M.FLUJOS = {
-    'FLW-PT-DI': { nombre: 'Declaraci\u00f3n informativa (F120 + 1125)', obl: 'DI', pasos: [
-      { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'C-ADM' },
-      { n: 'Validar insumos (compuerta C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC' },
-      { n: 'Validar la matriz y calcular la sujeci\u00f3n', col: 3, rol: 'T-GER' },
-      { n: 'Preparar formato 1125 y F120', col: 4, rol: 'T-DOC' },
-      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI) y publicar', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
-      { n: 'El cliente presenta y carga el acuse', col: 6, rol: 'C-ADM' }] },
-    'FLW-PT-IL': { nombre: 'Informe local (documentaci\u00f3n comprobatoria)', obl: 'IL', pasos: [
-      { n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'C-ADM' },
-      { n: 'Validar insumos (compuerta C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC' },
-      { n: 'An\u00e1lisis funcional y econ\u00f3mico (F-C3, rango)', col: 3, forms: ['FC3'], rol: 'T-DOC' },
-      { n: 'Redacci\u00f3n del documento y QA', col: 4, rol: 'T-DOC' },
-      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI) y publicar', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
-      { n: 'El cliente presenta y carga el acuse', col: 6, rol: 'C-ADM' }] },
-    'FLW-PT-IM': { nombre: 'Informe maestro', obl: 'IM', pasos: [
-      { n: 'Solicitar informaci\u00f3n del grupo', col: 1, forms: ['F6'], rol: 'C-ADM' },
-      { n: 'Decidir si los insumos del grupo alcanzan (compuerta C-AM)', col: 3, gate: 'C-AM', rol: 'T-SOC' },
-      { n: 'Redacci\u00f3n IM-1 a IM-5 y QA', col: 4, rol: 'T-DOC' },
-      { n: 'Aprobar emisi\u00f3n (compuerta C-EMI) y publicar', col: 5, gate: 'C-EMI', rol: 'T-SOC' },
-      { n: 'El cliente presenta y carga el acuse', col: 6, rol: 'C-ADM' }] },
-    'FLW-PT-CBC': { nombre: 'Informe pa\u00eds por pa\u00eds (notificaci\u00f3n)', obl: 'CBC', pasos: [
-      { n: 'Confirmar entidad que presenta en el grupo', col: 1, forms: ['F6'], rol: 'C-ADM' },
-      { n: 'Preparar la notificaci\u00f3n (casillas 37-44 del F120)', col: 4, rol: 'T-GER' },
-      { n: 'El cliente la presenta con el F120 (o env\u00eda el correo si no declara) y carga el soporte', col: 6, rol: 'C-ADM' }] }
+    'FLW-PT-DI': { nombre: 'PT - Declaraci\u00f3n informativa', obl: 'DI', pasos: [
+      { id: 'Insumos', n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'T-GER' },
+      { id: 'C_ARR', n: 'Validar insumos (C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC', dev: 'Insumos' },
+      { id: 'Matriz', n: 'Validar la matriz y calcular la sujeci\u00f3n', col: 3, rol: 'T-GER' },
+      { id: 'Formato', n: 'Preparar formato 1125 y F120', col: 4, rol: 'T-DOC' },
+      { id: 'C_EMI', n: 'Aprobar emisi\u00f3n (C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC', dev: 'Formato' },
+      { id: 'Presentar', n: 'El cliente presenta y carga el acuse', col: 6, rol: 'T-GER' }] },
+    'FLW-PT-IL': { nombre: 'PT - Informe local', obl: 'IL', pasos: [
+      { id: 'Insumos', n: 'Solicitar insumos al cliente', col: 1, forms: ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'MAT'], rol: 'T-GER' },
+      { id: 'C_ARR', n: 'Validar insumos (C-ARR)', col: 2, gate: 'C-ARR', rol: 'T-SOC', dev: 'Insumos' },
+      { id: 'Analisis', n: 'An\u00e1lisis funcional y econ\u00f3mico', col: 3, forms: ['FC3'], rol: 'T-DOC' },
+      { id: 'Documento', n: 'Redacci\u00f3n del documento y QA', col: 4, rol: 'T-DOC' },
+      { id: 'C_EMI', n: 'Aprobar emisi\u00f3n (C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC', dev: 'Documento' },
+      { id: 'Presentar', n: 'El cliente presenta y carga el acuse', col: 6, rol: 'T-GER' }] },
+    'FLW-PT-IM': { nombre: 'PT - Informe maestro', obl: 'IM', pasos: [
+      { id: 'Insumos', n: 'Solicitar informaci\u00f3n del grupo', col: 1, forms: ['F6'], rol: 'T-GER' },
+      { id: 'C_AM', n: 'Validar la informaci\u00f3n del grupo (C-AM)', col: 3, gate: 'C-AM', rol: 'T-SOC', dev: 'Insumos' },
+      { id: 'Documento', n: 'Redacci\u00f3n IM-1 a IM-5 y QA', col: 4, rol: 'T-DOC' },
+      { id: 'C_EMI', n: 'Aprobar emisi\u00f3n (C-EMI)', col: 5, gate: 'C-EMI', rol: 'T-SOC', dev: 'Documento' },
+      { id: 'Presentar', n: 'El cliente presenta y carga el acuse', col: 6, rol: 'T-GER' }] },
+    'FLW-PT-CBC': { nombre: 'PT - Pa\u00eds por pa\u00eds', obl: 'CBC', pasos: [
+      { id: 'Entidad', n: 'Confirmar la entidad que presenta', col: 1, forms: ['F6'], rol: 'T-GER' },
+      { id: 'Notificacion', n: 'Preparar la notificaci\u00f3n', col: 4, rol: 'T-GER' },
+      { id: 'Presentar', n: 'El cliente la presenta y carga el soporte', col: 6, rol: 'T-GER' }] }
   };
+  /* Numero de tarea del sistema: el mismo consecutivo de todas las tareas de la empresa (T00032, T00033...) */
+  M.tareaNum = function (n) { return 'T' + ('0000' + (31 + n)).slice(-5); };
+  M.tareaSig = function () { return M.tareaNum(M.TAREAS.length + M.ENCARGOS.filter(function (e) { return e.ifeTarea; }).length + 1); };
   M.FLUJO_POR_OBL = { DI: 'FLW-PT-DI', IL: 'FLW-PT-IL', IM: 'FLW-PT-IM', CBC: 'FLW-PT-CBC' };
   M.OBL_TXT = { DI: 'Declaraci\u00f3n informativa', IL: 'Informe local', IM: 'Informe maestro', CBC: 'Pa\u00eds por pa\u00eds' };
   M.OBL_CORTO = { DI: 'DI', IL: 'IL', IM: 'IM', CBC: 'CbC' };
@@ -328,7 +336,7 @@
       ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) {
         if (!e.alcance[k]) { return; }
         var vence = M.venceObl(e, k);
-        var p = { id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: M.disparoDef(e, k), vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', tablero: 'Precios de Transferencia', estado: 'Programada', tareaId: null };
+        var p = { id: 'pg-' + e.id + '-' + k, encId: e.id, obl: k, flujo: M.FLUJO_POR_OBL[k], diasAntes: M.disparoDef(e, k), vence: M.iso(vence), activa: true, responsableId: k === 'DI' || k === 'CBC' ? 'u-ger' : 'u-doc', estado: 'Programada', tareaId: null };
         var disparo = M.addDays(vence, -p.diasAntes);
         if ((disparo <= M.TODAY && e.etapa !== 'Por iniciar') || e.presentado) {
           nT++;
@@ -336,7 +344,7 @@
           var paso = 0; fl.pasos.forEach(function (ps, i) { if (ps.col <= col) { paso = i; } });
           if (k === 'CBC' && col < 4) { paso = 0; }
           if (e.presentado) { paso = fl.pasos.length - 1; }
-          var t = { id: 'tk-' + nT, codigo: 'T-PT-' + ('000' + nT).slice(-4), encId: e.id, obl: k, flujo: p.flujo, paso: paso, responsableId: p.responsableId, creada: M.iso(disparo), vence: p.vence, hecho: e.presentado };
+          var t = { id: 'tk-' + nT, codigo: M.tareaNum(nT), encId: e.id, obl: k, flujo: p.flujo, paso: paso, responsableId: p.responsableId, creada: M.iso(disparo), vence: p.vence, hecho: e.presentado };
           M.TAREAS.push(t); p.estado = e.presentado ? 'Cumplida' : 'Disparada'; p.tareaId = t.id;
         }
         M.PROGS.push(p);
@@ -352,6 +360,7 @@
   if (!M.PROGS) { seedProgs(); }
   M.resetMem = function () {
     M.TODAY = new Date(2026, 6, 15); M.save('today', null);
+    M.rolesReiniciar(); M.F.parVer = null; M.F.parCamb = {};
     M.PARAMS = M.PARAMS_DEF(); M.CLIENTES = seedClientes(); M.ENCARGOS = seedEncargos(); M.ENCARGOS.forEach(M.formAplica); if (M.seedForms) { M.seedForms(); } M.ENCARGOS.forEach(M.derivar); seedProgs();
   };
   M.tarea = function (id) { return M.TAREAS.filter(function (t) { return t.id === id; })[0]; };
@@ -359,6 +368,6 @@
     M.save('encargos', M.ENCARGOS.map(function (e) { var c = {}; for (var k in e) { if (k !== 'suj' && k !== 'sem') { c[k] = e[k]; } } c.vence = M.iso(e.vence); c.venceCbc = M.iso(e.venceCbc); return c; }));
     M.save('clientes', M.CLIENTES); M.save('progs', M.PROGS); M.save('tareas', M.TAREAS); L.saveParams();
   };
-  M.resetDemo = function () { ['encargos', 'clientes', 'progs', 'tareas', 'params', 'bib', 'acc', 'invit', 'min', 'marks', 'saved', 'order', 'hidden', 'pinned', 'me', 'modo', 'today'].forEach(function (k) { try { localStorage.removeItem('pt.' + k); } catch (x) { /* */ } }); location.reload(); };
+  M.resetDemo = function () { ['encargos', 'clientes', 'progs', 'tareas', 'kit', 'params', 'bib', 'acc', 'invit', 'min', 'marks', 'saved', 'order', 'hidden', 'pinned', 'me', 'modo', 'today', 'roles'].forEach(function (k) { try { localStorage.removeItem('pt.' + k); } catch (x) { /* */ } }); location.reload(); };
   M.log = function (e, t) { e.bitacora = e.bitacora || []; e.bitacora.unshift({ f: M.iso(M.TODAY), u: M.ME.id, t: t }); };
 })();

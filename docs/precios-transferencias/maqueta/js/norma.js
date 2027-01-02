@@ -8,33 +8,63 @@
   function pn(v) { return Number(String(v == null ? '' : v).replace(/\./g, '').replace(',', '.')) || 0; }
   function hoy() { return M.iso(M.TODAY); }
 
-  /* ---------------- Reglas que fija la firma por ano ----------------
-     Un encargo activado conserva la regla con la que se activo. Si la firma la cambia despues en Parametros,
-     la ficha lo avisa y el gerente o la socia la aplican en ese encargo, con motivo y registro en la bitacora. */
-  var RTXT = { solo: ['los dos topes (10.000 y 45.000 UVT)', 'solo el tope de 10.000 UVT'], obl: ['los tipos 61 a 63 con jurisdicci\u00f3n no cooperante no obligan a declarar', 'los tipos 61 a 63 con jurisdicci\u00f3n no cooperante obligan a declarar'] };
-  function alcTxt(e) { return Object.keys(e.alcance || {}).filter(function (k) { return e.alcance[k]; }).join(', ') || 'ninguna'; }
-  M.reglaPend = function (e) {
-    if (!e || e.borrador || e.presentado) { return []; }
-    var p = L.param(e.ag) || {}, r = e.reglasPt || { solo: false, obl: false }, out = [];
-    if (!!p.jncSoloTopeJnc !== !!r.solo) { out.push({ k: 'solo', de: RTXT.solo[r.solo ? 1 : 0], a: RTXT.solo[p.jncSoloTopeJnc ? 1 : 0] }); }
-    if (!!p.noReflJncObligan !== !!r.obl) { out.push({ k: 'obl', de: RTXT.obl[r.obl ? 1 : 0], a: RTXT.obl[p.noReflJncObligan ? 1 : 0] }); }
-    return out;
+  /* ---------------- Opciones del ano que el encargo conserva ----------------
+     Al activarse, el encargo guarda las SEIS opciones del real (tope JNC, tipos 61 a 63, certificacion y relacion del
+     art. 118-1, notificacion y UVT del pais por pais). Si el ano cambia despues, la ficha lo avisa y el gerente o el
+     socio las aplican con motivo. Se leen con M.opcionEnc(e, 'Clave') (legal.js). */
+  var OBL_NOM = { DI: 'Declaraci\u00f3n informativa', IL: 'Informe local', IM: 'Informe maestro', CBC: 'Pa\u00eds por pa\u00eds' };
+  var SOLO_LECT = ['Entregado', 'Cerrado', 'Archivado', 'Cancelado'];
+  function rolTxt() { return M.rolReal ? M.rolReal() : M.ME.rolTxt; }
+  /* Lo que cambiaria si el encargo tomara las opciones del ano: diferencias y su efecto (PtRecalculo.OpcionPorAplicar) */
+  M.opcPend = function (e) {
+    if (!e || e.borrador || e.presentado || (M.encEstado && SOLO_LECT.indexOf(M.encEstado(e)) >= 0)) { return []; }
+    var p = L.param(e.ag); if (!p) { return []; }
+    var b = L.criterioAnio(p), dif = M.critFrente(L.reglasDe(e, p), b); if (!dif.length) { return []; }
+    var copia = {}; Object.keys(e).forEach(function (k) { copia[k] = e[k]; }); copia.reglasPt = b;
+    var s0 = L.sujecion(e), s1 = L.sujecion(copia), ef = [];
+    ['DI', 'IL', 'IM', 'CBC'].forEach(function (k) { var x = !!s0.obligaciones[k].aplica, y = !!s1.obligaciones[k].aplica; if (x !== y) { ef.push(OBL_NOM[k] + ': ' + (y ? 'la exigir\u00eda la ley' : 'la ley ya no la exigir\u00eda')); } });
+    var t0 = s0.obligaciones.IL.tipos || [], t1 = s1.obligaciones.IL.tipos || [];
+    t1.forEach(function (t) { if (t0.indexOf(t) < 0) { ef.push('Pasar\u00eda a documentarse el tipo ' + t); } });
+    t0.forEach(function (t) { if (t1.indexOf(t) < 0) { ef.push('Dejar\u00eda de documentarse el tipo ' + t); } });
+    return dif.concat(ef.length ? ef : ['No cambia las obligaciones ni los tipos que se documentan']);
   };
-  M.reglaPtHtml = function (e) {
-    var pd = M.reglaPend(e); if (!pd.length || M.ME.cara === 'cliente') { return ''; }
-    return '<div class="note" id="f-regla" style="margin-bottom:8px;font-size:12px">' + I('alert') + '<div><b>La firma cambi\u00f3 una regla del AG ' + e.ag + '.</b> Este encargo conserva la regla con la que se activ\u00f3: ' + pd.map(function (x) { return esc(x.de) + ' (la nueva: ' + esc(x.a) + ')'; }).join('; ') + '.<br><button class="btn btn-sm" style="margin-top:6px" data-act="reglaAplicar" id="f-regla-btn">Aplicar la regla nueva a este encargo</button></div></div>';
+  M.opcionHtml = function (e) {
+    var pd = M.opcPend(e); if (!pd.length || M.ME.cara === 'cliente') { return ''; }
+    var puede = M.ME.rol === 'T-GER' || M.ME.rol === 'T-SOC';
+    return '<div class="note amber" id="f-opcion" style="margin-bottom:8px;font-size:12px">' + I('alert') + '<div><b>Opciones del a\u00f1o por aplicar.</b> El AG ' + e.ag + ' cambi\u00f3 despu\u00e9s de activar este encargo:' + pd.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') +
+      (puede ? '<button class="btn btn-sm" style="margin-top:6px" data-act="opcionAplicar" id="f-opcion-btn">Aplicar las opciones del a\u00f1o</button>' : '<div class="muted" id="f-opcion-no" style="margin-top:4px">Las aplica el gerente o el socio.</div>') + '</div></div>';
   };
-  ACT.reglaAplicar = function () {
-    var e = M.F.e;
-    if (['T-GER', 'T-SOC'].indexOf(M.ME.rol) < 0) { M.log(e, 'Intento bloqueado: ' + M.ME.nombre + ' quiso aplicar la regla nueva del a\u00f1o a este encargo; es del gerente o de la socia'); M.persist(); M.toast('Solo el gerente o la socia aplican la regla nueva a un encargo'); return false; }
-    M.promptModal('Aplicar la regla nueva a ' + e.codigo, 'Motivo (queda en la bit\u00e1cora)', '', function (m) {
-      if (!String(m || '').trim()) { M.toast('Escriba el motivo: sin motivo la regla no se aplica'); return; }
-      var p = L.param(e.ag) || {}, a0 = alcTxt(e);
-      e.reglasPt = { solo: !!p.jncSoloTopeJnc, obl: !!p.noReflJncObligan }; M.recalc(e);
-      M.log(e, 'Regla del AG ' + e.ag + ' aplicada a este encargo por ' + M.ME.nombre + ': ' + m + '. Obligaciones antes: ' + a0 + '; despu\u00e9s: ' + alcTxt(e));
-      M.refreshFicha(); M.toast('Regla aplicada. Obligaciones: ' + alcTxt(e));
-    });
+  /* Linea de criterio del Resumen: con que opciones se calcula la sujecion de este encargo */
+  M.criterioHtml = function (e) {
+    var c = L.reglasDe(e, L.param(e.ag));
+    function un(k, extra) { return esc(M.critNombre(k)) + ': <b>' + esc(M.critTexto(k, c[k])) + (extra || '') + '</b>'; }
+    return '<div class="src-box" id="f-criterio" style="margin-top:6px">' + [un('solo'), un('obl'), un('cert', ' (' + esc(M.critTexto('rel', c.rel)) + ')'), un('cbc'), un('uvtAnt')].join(' \u00b7 ') + '</div>';
+  };
+  var SOLO_GES = 'Solo el gerente o el socio aplican las opciones del a\u00f1o a un encargo activado';
+  function puedeAplicar(e) {
+    if (M.ME.rol === 'T-GER' || M.ME.rol === 'T-SOC') { return true; }
+    M.log(e, 'Intento de aplicar las opciones del a\u00f1o: solo el gerente o el socio pueden (' + rolTxt() + ')'); M.persist();
+    M.toast(SOLO_GES + '. El intento qued\u00f3 en la bit\u00e1cora. Usuario actual: ' + rolTxt()); return false;
+  }
+  ACT.opcionAplicar = function () {
+    var e = M.F.e, pd = M.opcPend(e);
+    if (!puedeAplicar(e)) { return false; }
+    if (!pd.length) { M.toast('El encargo ya usa las opciones del a\u00f1o'); return false; }
+    M.modal('<div class="modal-head"><h3>Aplicar las opciones del AG ' + e.ag + ' a ' + esc(e.codigo) + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div id="f-opcion-lista">' + pd.map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('') + '</div>' +
+      '<div class="fld" style="margin-top:12px"><label>Motivo <span class="req">*</span></label><textarea class="in" id="f-opcion-motivo" rows="2" maxlength="400"></textarea><div class="src-box">Las obligaciones se recalculan y queda en la bit\u00e1cora.</div></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="opcionAplicarOk" id="f-opcion-ok">Aplicar</button></div>', 'md');
     return true;
+  };
+  ACT.opcionAplicarOk = function (el) {
+    var e = M.F.e, p = L.param(e.ag) || {}, m = ((M.$('#f-opcion-motivo') || {}).value || '').trim();
+    if (!puedeAplicar(e)) { return false; }
+    if (e.borrador) { M.toast('El encargo est\u00e1 en borrador: ya usa las opciones del a\u00f1o'); return false; }
+    var b = L.criterioAnio(p), dif = M.critFrente(L.reglasDe(e, p), b);
+    if (!dif.length) { M.toast('El encargo ya usa las opciones del a\u00f1o'); return false; }
+    if (!m) { M.toast('Escriba el motivo: queda en la bit\u00e1cora del encargo'); return false; }
+    e.reglasPt = b; M.recalc(e);
+    M.log(e, 'Opciones del AG ' + e.ag + ' aplicadas. ' + dif.join('; ') + '. Motivo: ' + m);
+    M.closeModal(el && el.closest ? el.closest('.modal-bg') : null); M.persist(); M.refreshFicha(); M.toast('Opciones del AG ' + e.ag + ' aplicadas'); return true;
   };
 
   /* ---------------- Origen de la sujecion ---------------- */

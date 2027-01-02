@@ -66,17 +66,17 @@
   L.validarMatriz = function (enc) {
     var out = vmOrig(enc), vincs = enc.vinculados || [];
     out = out.filter(function (x) { if (x.cod !== 'RN-PT-31') { return true; } var i = +String(x.celda).slice(1) - 2, o = (enc.operaciones || [])[i], v = o && vincs.filter(function (z) { return z.id === o.vinculadoId; })[0]; return !(v && v.sinId); });
-    out.forEach(function (x) { if (x.cod === 'RN-PT-31') { x.txt = x.txt.replace(/\.$/, '') + ': escr\u00edbalo o declare que no tiene identificaci\u00f3n fiscal (pesta\u00f1a Vinculados).'; } });
+    out.forEach(function (x) { if (x.cod === 'RN-PT-31') { x.txt = x.txt + ': escr\u00edbalo o declare que no tiene identificaci\u00f3n fiscal (Vinculados)'; } });
     (enc.operaciones || []).forEach(function (o, i) {
       var r = i + 2;
-      if (esEg(o) && o.ded !== 'SI' && o.ded !== 'NO') { out.push({ sev: 'A', cod: 'R1125-03', celda: 'I' + r, txt: 'Egreso sin indicar si se solicit\u00f3 como costo o deducci\u00f3n en renta (casilla 66).' }); }
-      if (esInfo(o) && o.nat !== '1' && o.nat !== '2') { out.push({ sev: 'A', cod: 'R1125-01', celda: 'I' + r, txt: 'Tipo ' + o.tipo + ' sin la naturaleza de la operaci\u00f3n (casilla 64: cr\u00e9dito o d\u00e9bito).' }); }
-      if (!esInfo(o) && o.nat) { out.push({ sev: 'A', cod: 'R1125-02', celda: 'I' + r, txt: 'La naturaleza (casilla 64) solo va en los tipos 61 a 63.' }); }
-      if (esEg(o) && o.ded === 'NO' && (o.metodo || o.pli)) { out.push({ sev: 'A', cod: 'R1125-04', celda: 'G' + r, txt: 'Egreso no solicitado como deducci\u00f3n: las casillas 67 a 86 (m\u00e9todo e indicador) van vac\u00edas.' }); }
+      if (esEg(o) && o.ded !== 'SI' && o.ded !== 'NO') { out.push({ sev: 'A', cod: 'R1125-03', celda: 'I' + r, txt: 'Egreso sin indicar si se pidi\u00f3 como costo o deducci\u00f3n en renta (casilla 66)' }); }
+      if (esInfo(o) && o.nat !== '1' && o.nat !== '2') { out.push({ sev: 'A', cod: 'R1125-01', celda: 'I' + r, txt: 'Tipo ' + o.tipo + ' sin la naturaleza de la operaci\u00f3n (casilla 64: cr\u00e9dito o d\u00e9bito)' }); }
+      if (!esInfo(o) && o.nat) { out.push({ sev: 'A', cod: 'R1125-02', celda: 'I' + r, txt: 'La naturaleza (casilla 64) solo va en los tipos 61 a 63' }); }
+      if (esEg(o) && o.ded === 'NO' && (o.metodo || o.pli)) { out.push({ sev: 'A', cod: 'R1125-04', celda: 'G' + r, txt: 'Egreso no solicitado como deducci\u00f3n: el m\u00e9todo y el indicador van vac\u00edos' }); }
       if (L.esPrestamo(o.tipo)) {
-        if (o.saldo == null || o.saldo === '') { out.push({ sev: 'A', cod: 'R1125-05', celda: 'H' + r, txt: 'Pr\u00e9stamo sin el saldo del principal a 31 de diciembre (casilla 68).' }); }
-        if (o.tasa == null) { out.push({ sev: 'A', cod: 'R1125-05', celda: 'F' + r, txt: 'Pr\u00e9stamo sin la tasa pactada (casillas 71 a 74).' }); }
-        if (o.principal > 0 && o.monto > o.principal) { out.push({ sev: 'B', cod: 'R1125-05', celda: 'D' + r, txt: 'El monto de un pr\u00e9stamo es el inter\u00e9s del a\u00f1o, no el principal: aqu\u00ed supera al principal.' }); }
+        if (o.saldo == null || o.saldo === '') { out.push({ sev: 'A', cod: 'R1125-05', celda: 'H' + r, txt: 'Pr\u00e9stamo sin el saldo del principal a 31 de diciembre (casilla 68)' }); }
+        if (o.tasa == null) { out.push({ sev: 'A', cod: 'R1125-05', celda: 'F' + r, txt: 'Pr\u00e9stamo sin la tasa pactada (casillas 71 a 74)' }); }
+        if (o.principal > 0 && o.monto > o.principal) { out.push({ sev: 'B', cod: 'R1125-05', celda: 'D' + r, txt: 'El monto de un pr\u00e9stamo es el inter\u00e9s del a\u00f1o, no el principal: aqu\u00ed lo supera' }); }
       }
     });
     return out;
@@ -98,24 +98,49 @@
     return r;
   };
   /* Celdas nuevas de la matriz: H saldo del principal, I casilla 64 o 66 */
-  M.mtxExtraTh = function () { return '<th class="num" title="Casilla 68: saldo del principal a 31 de diciembre (solo pr\u00e9stamos)">H \u00b7 Saldo 31-dic</th><th title="Casilla 66: egreso solicitado como costo o deducci\u00f3n en renta. Casilla 64: naturaleza de los tipos 61 a 63">I \u00b7 Deducible (66)</th>'; };
+  M.mtxExtraTh = function () { return '<th class="num" title="Casilla 68: saldo del principal a 31 de diciembre (solo pr\u00e9stamos)">H \u00b7 Saldo a 31-dic</th><th title="Casilla 66: egreso solicitado como costo o deducci\u00f3n en renta. Casilla 64: naturaleza de los tipos 61 a 63">I \u00b7 Deducci\u00f3n (66) o naturaleza (64)</th>'; };
   M.mtxExtraTd = function (o, cls) {
-    var pres = L.esPrestamo(o.tipo), h = '<td class="' + cls('H') + '">' + (pres ? '<input class="in" value="' + (o.saldo == null ? '' : o.saldo) + '" data-on="change:op" data-f="saldo" style="text-align:right">' : '<span class="muted">\u2014</span>') + '</td>';
-    var sel = function (f, ops, v) { return '<select class="in" data-on="change:op" data-f="' + f + '"><option value="">\u2014</option>' + ops.map(function (x) { return '<option value="' + x[0] + '" ' + (x[0] === v ? 'selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; };
-    h += '<td class="' + cls('I') + '">' + (esEg(o) ? sel('ded', [['SI', 'SI'], ['NO', 'NO']], o.ded) : esInfo(o) ? sel('nat', [['1', 'Cr\u00e9dito'], ['2', 'D\u00e9bito']], o.nat) : '<span class="muted">\u2014</span>') + '</td>';
+    var dis = M.mtxCaptura(F.e) ? '' : ' disabled';
+    var pres = L.esPrestamo(o.tipo), h = '<td class="' + cls('H') + '">' + (pres ? '<input class="in" value="' + (o.saldo == null ? '' : o.saldo) + '" data-on="change:op" data-f="saldo" style="text-align:right"' + dis + '>' : '<span class="muted">\u2014</span>') + '</td>';
+    var sel = function (f, ops, v) { return '<select class="in" data-on="change:op" data-f="' + f + '"' + dis + '><option value="">\u2014</option>' + ops.map(function (x) { return '<option value="' + x[0] + '" ' + (x[0] === v ? 'selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; };
+    h += '<td class="' + cls('I') + '">' + (esEg(o) ? sel('ded', [['SI', 'S\u00ed'], ['NO', 'No']], o.ded) : esInfo(o) ? sel('nat', [['1', '1 Cr\u00e9dito'], ['2', '2 D\u00e9bito']], o.nat) : '<span class="muted">\u2014</span>') + '</td>';
     return h;
   };
   /* Casillas 87 y 88: una respuesta por encargo. La 87 sale del F1 del cliente cuando ya la respondi\u00f3. */
   M.cas87 = function (e) { var d = e.forms && e.forms.F1 && e.forms.F1.datos, r = d && d.reestr; if (r) { return { v: /^s/i.test(r) ? 'SI' : 'NO', de: 'F1 2.10 del cliente' }; } return { v: e.reest || '', de: '' }; };
   M.cas88 = function (e) { return e.accost || ''; };
   M.enc1125Html = function (e) {
-    var c87 = M.cas87(e), c88 = M.cas88(e), op = function (v) { return '<option value="">\u2014</option><option value="SI" ' + (v === 'SI' ? 'selected' : '') + '>SI</option><option value="NO" ' + (v === 'NO' ? 'selected' : '') + '>NO</option>'; };
-    var h = '<div class="sec" id="enc-1125" style="margin-top:12px"><div class="sec-h">' + I('file') + '<h5>Datos del encargo que van en cada registro del 1125</h5><span class="sp"></span>' + (c87.v && c88 ? pill('t-green', 'Completos', 'e1125-est') : pill('t-rose', 'Falta responder', 'e1125-est')) + '</div><div class="fx">';
-    h += '<div class="fld w3"><label>Casilla 87 \u00b7 Reestructuraci\u00f3n empresarial en el a\u00f1o</label>' + (c87.de ? '<input class="in" id="cas87" value="' + c87.v + '" disabled><div class="src">Respuesta del cliente (' + c87.de + ')</div>' : '<select class="in" id="cas87" data-on="change:enc1125" data-f="reest">' + op(c87.v) + '</select>') + '</div>';
-    h += '<div class="fld w3"><label>Casilla 88 \u00b7 Acuerdo de costos compartidos</label><select class="in" id="cas88" data-on="change:enc1125" data-f="accost">' + op(c88) + '</select></div></div></div>';
+    var c87 = M.cas87(e), c88 = M.cas88(e), cap = M.mtxCaptura(e), c = e.mtxConf;
+    var op = function (v) { return '<option value="">Sin responder</option><option value="SI" ' + (v === 'SI' ? 'selected' : '') + '>S\u00ed</option><option value="NO" ' + (v === 'NO' ? 'selected' : '') + '>No</option>'; };
+    var h = '<div class="sec" id="enc-1125" style="margin-top:12px"><div class="sec-h">' + I('file') + '<h5>Datos del encargo para el 1125</h5><span class="sp"></span>' + (c87.v && c88 ? pill('t-green', 'Completos', 'e1125-est') : pill('t-rose', 'Falta responder', 'e1125-est')) + '</div><div class="fx">';
+    h += '<div class="fld w3"><label for="cas87">\u00bfHubo reestructuraci\u00f3n en el a\u00f1o? (casilla 87)</label><select class="in" id="cas87" data-on="change:enc1125" data-f="reest"' + (!cap || c87.de ? ' disabled' : '') + '>' + op(c87.v) + '</select><span class="src">' + (c87.de ? 'Respuesta del cliente en el F1 aceptado' : 'La responde la firma mientras no haya un F1 aceptado') + '</span></div>';
+    h += '<div class="fld w3"><label for="cas88">\u00bfHay acuerdo de costos compartidos? (casilla 88)</label><select class="in" id="cas88" data-on="change:enc1125" data-f="accost"' + (cap ? '' : ' disabled') + '>' + op(c88) + '</select><span class="src">Va en todos los registros</span></div></div>';
+    h += '<div class="obl-row" id="mtx-conf" style="margin-top:8px">' + (c ? '<span class="pill t-green">Matriz confirmada</span><span>' + esc(c.por) + ', ' + M.fd(M.parseIso(c.f)) + '</span>' : '<span class="pill t-amber">Matriz sin confirmar</span><span class="sp"></span>' + (cap ? '<button class="btn btn-sm" data-act="mtxConfirmar" id="mtx-confirmar">Confirmar la matriz</button>' : '')) + '</div></div>';
     return h;
   };
-  ON.enc1125 = function (el) { var e = F.e, f = el.getAttribute('data-f'); e[f] = el.value; M.log(e, 'Formato 1125: casilla ' + (f === 'reest' ? '87 (reestructuraci\u00f3n)' : '88 (acuerdo de costos compartidos)') + ' = ' + (el.value || 'sin responder') + ', por ' + M.ME.nombre); M.paqDesact(e, 'cambi\u00f3 la casilla ' + (f === 'reest' ? '87' : '88')); M.refreshFicha(); };
+  ON.enc1125 = function (el) {
+    var e = F.e, f = el.getAttribute('data-f');
+    if (f === 'reest' && M.cas87(e).de) { M.toast('La casilla 87 sale del F1 aceptado: para cambiarla, reabra el F1'); M.refreshFicha(); return; }
+    e[f] = el.value; M.log(e, 'Casilla ' + (f === 'reest' ? '87, reestructuraci\u00f3n en el a\u00f1o' : '88, acuerdo de costos compartidos') + ': ' + (el.value === 'SI' ? 's\u00ed' : el.value === 'NO' ? 'no' : 'sin responder')); M.paqDesact(e, 'cambi\u00f3 la casilla ' + (f === 'reest' ? '87' : '88')); M.refreshFicha();
+  };
+  M.mtxCaptura = function (e) { return (M.docEdita ? M.docEdita() : true) && !(e && M.encSoloLectura && M.encSoloLectura(e)); };
+  /* Confirmar la matriz: la firma dice que esta lista para el paquete. Cualquier cambio la deja otra vez sin confirmar. */
+  function noMtx(t) { M.toast(t); F.nvBloq = (F.nvBloq || 0) + 1; return false; }
+  function confirmaMtx(e, av, m) { e.mtxConf = { por: M.ME.nombre, f: hoy(), motivo: m || '' }; M.log(e, 'Matriz confirmada' + (av ? ' con ' + av + ' aviso(s). Explicaci\u00f3n: ' + m : '')); M.refreshFicha(); M.toast('Matriz confirmada'); return true; }
+  M.mtxSinConfirmar = function (e) { if (e && e.mtxConf) { delete e.mtxConf; M.log(e, 'La matriz queda otra vez sin confirmar'); return true; } return false; };
+  ACT.mtxConfirmar = function () {
+    var e = F.e, val = L.validarMatriz(e), err = val.filter(function (x) { return x.sev === 'A'; }).length, av = val.length - err;
+    if (!(e.operaciones || []).length) { return noMtx('La matriz no tiene operaciones'); }
+    if (err) { return noMtx('La matriz tiene ' + err + ' error(es) por corregir antes de confirmarla'); }
+    if (av) { M.ptMotivo('Confirmar la matriz', 'La matriz tiene ' + av + ' alerta(s) abierta(s). Explique por qu\u00e9 se acepta as\u00ed: queda en la bit\u00e1cora.', 'Confirmar', 'mtxConfirmarOk', 'Explicaci\u00f3n'); return true; }
+    return confirmaMtx(e, 0, '');
+  };
+  ACT.mtxConfirmarOk = function () {
+    var e = F.e, val = L.validarMatriz(e), err = val.filter(function (x) { return x.sev === 'A'; }).length, av = val.length - err, m = ((M.$('#mt-motivo') || {}).value || '').trim();
+    if (err) { return M.ptMotivoErr('La matriz tiene ' + err + ' error(es) por corregir antes de confirmarla'); }
+    if (av && m.length < 10) { return M.ptMotivoErr('Hay ' + av + ' aviso(s) abierto(s): explique por qu\u00e9 se acepta la matriz as\u00ed (m\u00ednimo 10 caracteres)'); }
+    M.closeModal(); return confirmaMtx(e, av, m);
+  };
 
   /* ================= Indicador de la parte analizada: sale de las cifras ================= */
   var CIF = { ventasParte: 'Ingresos operacionales', costosParte: 'Costos y gastos operacionales', cvParte: 'Costo de ventas', activosParte: 'Activos operacionales' };
@@ -239,54 +264,75 @@
   var DE67A86 = ['montoprin', 'saldoprin'].concat(ANALISIS);
   M.ATR1125 = ATR; M.CAS1125 = CAS;
   function sig(at, pos, neg, v) { if (v < 0) { at[neg] = d3(v); } else { at[pos] = d3(v); } }
+  /* Codigo de pais: los iniciales, cambiados o completados por los parametros del anio ("Panama=591; Qatar=634") */
+  M.paisCod = function (e, pais) {
+    var m = {}; String(M.opcion(e.ag, 'CodigosPais') || '').split(/[;\n]/).forEach(function (x) { var p = x.split('='); if (p.length === 2 && p[0].trim() && /^\d{1,3}$/.test(p[1].trim())) { m[p[0].trim().toLowerCase()] = ('000' + p[1].trim()).slice(-3); } });
+    return m[String(pais || '').trim().toLowerCase()] || ISO[pais] || '';
+  };
   M.reg1125 = function (e) {
     var ops = e.operaciones || [], r = rangoDe(e), aj = M.ajusteDe(e), tAn = M.tipoAnalizado(e), prin = M.opPrincipal(e), c87 = M.cas87(e).v, c88 = M.cas88(e);
     var docT = ((e.suj && e.suj.tipos) || []).filter(function (t) { return t.documenta; }).map(function (t) { return t.tipo; });
     return ops.map(function (o, i) {
       var v = vincDe(e, o) || {}, id = M.tdocDe(e, v) || { tdoc: '', nid: '' }, at = {};
-      at.tdoc = id.tdoc; at.nid = id.nid; at.raz = v.nombre || ''; at.tipvinc = v.tipoVinc || ''; at.top = o.tipo; at.pais = ISO[v.pais] || '000'; at.ciudad = v.ciudad || '';
+      at.tdoc = id.tdoc; at.nid = id.nid; at.raz = v.nombre || ''; at.tipvinc = v.tipoVinc || ''; at.top = o.tipo; at.pais = M.paisCod(e, v.pais); at.ciudad = v.ciudad || '';
       if (esInfo(o)) { at.natdeope = o.nat || ''; }
       at.monto = o.monto || 0;
       var sigue = true;
       if (esInfo(o)) { sigue = false; }
       if (esEg(o)) { at.cosdedren = o.ded || ''; if (o.ded === 'NO') { sigue = false; } }
       if (sigue) {
-        if (L.esPrestamo(o.tipo)) { at.montoprin = o.principal || 0; at.saldoprin = o.saldo == null ? '' : o.saldo; if (o.tasa != null) { sig(at, 'spos', 'sneg', o.tasa); sig(at, 'apos', 'aneg', o.tasa); } }
-        if (o.metodo) { at.met = o.metodo; }
-        if (o.pli && o.metodo !== 'PC') { at.indrent = o.pli; }
+        if (L.esPrestamo(o.tipo)) {
+          at.montoprin = o.principal || 0; at.saldoprin = o.saldo == null ? '' : o.saldo; if (o.tasa != null) { sig(at, 'spos', 'sneg', o.tasa); sig(at, 'apos', 'aneg', o.tasa); }
+          var pe = M.opcion(e.ag, 'RangoPrestamos1125') && M.prestEstado ? M.prestEstado(e, o) : null;
+          if (pe && pe.r && !pe.falta) { at.globseg = 2; at.tiprang = 2; sig(at, 'liminp', 'liminn', pe.r.q1); sig(at, 'med', 'medn', pe.r.med); sig(at, 'limsup', 'limsun', pe.r.q3); at.paranlz = M.parteAn(e); }
+        }
+        var conMet = docT.indexOf(o.tipo) >= 0 || !!M.opcion(e.ag, 'MetodoBajoTope1125');
+        if (o.metodo && conMet) { at.met = o.metodo; }
+        if (o.pli && o.metodo !== 'PC' && conMet) { at.indrent = o.pli; }
         var analizado = o.tipo === tAn && docT.indexOf(o.tipo) >= 0 && r && o.metodo && o.metodo !== 'PC' && !L.esPrestamo(o.tipo) && e.pliParte != null;
         if (analizado) {
           sig(at, 'spos', 'sneg', e.pliParte); sig(at, 'apos', 'aneg', e.pliParte);
           at.globseg = e.segmentacion && e.segmentacion.on ? 1 : 2; at.tiprang = 2;
           sig(at, 'liminp', 'liminn', r.q1); sig(at, 'med', 'medn', r.med); sig(at, 'limsup', 'limsun', r.q3);
           at.paranlz = M.parteAn(e);
-          if (aj && !aj.dentro && o === prin) { at.ajuste = aj.monto == null ? '' : aj.monto; }
+          if (aj && !aj.dentro) {
+            var delTipo = ops.filter(function (z) { return z.tipo === tAn; }), tot = delTipo.reduce(function (a, z) { return a + (z.monto || 0); }, 0);
+            if (M.opcion(e.ag, 'AjusteRepartido') && delTipo.length > 1 && aj.monto != null && tot > 0) {
+              var ult = delTipo[delTipo.length - 1], antes = delTipo.slice(0, -1).reduce(function (a, z) { return a + Math.round(aj.monto * (z.monto || 0) / tot); }, 0);
+              at.ajuste = o === ult ? aj.monto - antes : Math.round(aj.monto * (o.monto || 0) / tot);
+            } else if (o === prin) { at.ajuste = aj.monto == null ? '' : aj.monto; }
+          }
         }
       }
       at.reest = c87; at.accost = c88;
-      return { fila: i + 2, op: o, analizado: !!(sigue && at.tiprang), at: at };
+      return { fila: i + 2, op: o, analizado: !!(sigue && at.tiprang && !L.esPrestamo(o.tipo)), at: at };
     });
   };
   function xa(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   M.xmlConcepto = function (e) { return e && e.paquete && e.paquete.concepto === 2 ? 2 : e && e.corrigeDe ? 2 : 1; };
-  M.xmlNombre = function (e) { e = e || F.e; return 'Dmuisca_0' + M.xmlConcepto(e) + '01125' + '13' + M.TODAY.getFullYear() + '00000001.xml'; };
+  /* Paquetes del encargo: el ultimo va en e.paquete y los anteriores en e.paquetes */
+  M.paqLista = function (e) { return (e.paquete ? [e.paquete] : []).concat((e.paquetes || []).slice().reverse()); };
+  M.paqUsados = function (e) { var n = []; (M.ENCARGOS || []).forEach(function (x) { if (x.clienteId === e.clienteId && x.ag === e.ag) { M.paqLista(x).forEach(function (p) { n.push(p.num || 1); }); } }); return n; };
+  M.paqSiguiente = function (e) { var u = M.paqUsados(e); return u.length ? Math.max.apply(null, u) + 1 : 1; };
+  M.paqNum = function (e) { return F.paqReq ? F.paqReq.num : e.paquete ? (e.paquete.num || 1) : M.paqSiguiente(e); };
+  M.xmlNombre = function (e) { e = e || F.e; return 'Dmuisca_0' + M.xmlConcepto(e) + '01125' + '13' + M.TODAY.getFullYear() + ('00000000' + M.paqNum(e)).slice(-8) + '.xml'; };
   M.xml1125 = function (e) {
-    var regs = M.reg1125(e), tot = regs.reduce(function (a, x) { return a + (+x.at.monto || 0); }, 0), y = M.TODAY.getFullYear();
+    var porPais = !!M.opcion(e.ag, 'Total1125PorPais'), regs = M.reg1125(e), tot = regs.reduce(function (a, x) { return a + (porPais ? (+x.at.pais || 0) : (+x.at.monto || 0)); }, 0), y = M.TODAY.getFullYear();
     var x = '<?xml version="1.0" encoding="ISO-8859-1"?>\n<mas xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">\n';
-    x += '  <Cab>\n    <Ano>' + y + '</Ano>\n    <CodCpt>' + M.xmlConcepto(e) + '</CodCpt>\n    <Formato>1125</Formato>\n    <Version>13</Version>\n    <NumEnvio>1</NumEnvio>\n    <FecEnvio>' + M.iso(M.TODAY) + 'T09:00:00</FecEnvio>\n    <FecInicial>' + e.ag + '-01-01</FecInicial>\n    <FecFinal>' + e.ag + '-12-31</FecFinal>\n    <ValorTotal>' + tot + '</ValorTotal>\n    <CantReg>' + regs.length + '</CantReg>\n  </Cab>\n';
+    x += '  <Cab>\n    <Ano>' + y + '</Ano>\n    <CodCpt>' + M.xmlConcepto(e) + '</CodCpt>\n    <Formato>1125</Formato>\n    <Version>13</Version>\n    <NumEnvio>' + M.paqNum(e) + '</NumEnvio>\n    <FecEnvio>' + M.iso(M.TODAY) + 'T09:00:00</FecEnvio>\n    <FecInicial>' + e.ag + '-01-01</FecInicial>\n    <FecFinal>' + e.ag + '-12-31</FecFinal>\n    <ValorTotal>' + tot + '</ValorTotal>\n    <CantReg>' + regs.length + '</CantReg>\n  </Cab>\n';
     regs.forEach(function (g) { x += '  <item ' + ATR.filter(function (k) { return g.at[k] != null && g.at[k] !== ''; }).map(function (k) { return k + '="' + xa(g.at[k]) + '"'; }).join(' ') + '/>\n'; });
     return x + '</mas>\n';
   };
   /* Tabla de la hoja 2: lo que el sistema entrega para la declaracion, casilla por casilla */
   ACT.pqTabla = function () {
-    var e = F.e, regs = M.reg1125(e), cols = ATR.filter(function (k) { return k !== 'vaco' && k !== 'tipajus'; });
+    var e = F.e, regs = M.reg1125(e), cols = ATR.filter(function (k) { return regs.some(function (g) { return g.at[k] != null && g.at[k] !== ''; }); });
     var sinAn = regs.filter(function (g) { var t = ((e.suj && e.suj.tipos) || []).filter(function (z) { return z.tipo === g.op.tipo; })[0]; return t && t.documenta && !g.analizado && !L.esPrestamo(g.op.tipo) && g.op.metodo !== 'PC'; });
-    var h = '<div class="muted" style="font-size:12px;margin-bottom:8px" id="pq-tabla-nota">Un registro por vinculado y tipo de operaci\u00f3n. Las casillas vac\u00edas no aplican a ese registro. Los porcentajes van sin signo y con 3 decimales. Las casillas 75 (valor del comparable) y 77 (tipo de ajuste de comparabilidad) no se capturan en la maqueta y salen vac\u00edas. Los c\u00f3digos de pa\u00eds son ilustrativos: la tabla de pa\u00edses de la DIAN no est\u00e1 cargada.</div>';
-    h += '<div style="overflow:auto;max-height:380px"><table class="dt" id="pq-tabla"><thead><tr><th>53<br><span class="muted" style="font-weight:400">registro</span></th>' + cols.map(function (k) { return '<th title="' + k + '">' + CAS[k] + '<br><span class="muted" style="font-weight:400">' + k + '</span></th>'; }).join('') + '</tr></thead><tbody>';
-    h += regs.map(function (g, i) { return '<tr data-f="' + g.fila + '"><td class="ro">' + (i + 1) + '</td>' + cols.map(function (k) { var v = g.at[k]; return '<td class="ro' + (k === 'monto' || k === 'ajuste' || k === 'montoprin' || k === 'saldoprin' ? ' num' : '') + '">' + (v == null || v === '' ? '' : (k === 'monto' || k === 'ajuste' || k === 'montoprin' || k === 'saldoprin') ? M.num(v) : esc(v)) + '</td>'; }).join('') + '</tr>'; }).join('');
-    h += '</tbody></table></div>';
+    var h = '';
+    h += '<div style="overflow:auto;max-height:380px"><table class="dt" id="pq-tabla"><thead><tr><th>Fila</th>' + cols.map(function (k) { return '<th title="' + k + '">' + CAS[k] + '<br><span class="muted" style="font-weight:400">' + k + '</span></th>'; }).join('') + '</tr></thead><tbody>';
+    h += regs.map(function (g, i) { return '<tr data-f="' + g.fila + '"><td class="ro">' + g.fila + '</td>' + cols.map(function (k) { var v = g.at[k]; return '<td class="ro' + (k === 'monto' || k === 'ajuste' || k === 'montoprin' || k === 'saldoprin' ? ' num' : '') + '">' + (v == null || v === '' ? '' : (k === 'monto' || k === 'ajuste' || k === 'montoprin' || k === 'saldoprin') ? M.num(v) : esc(v)) + '</td>'; }).join('') + '</tr>'; }).join('');
+    h += '</tbody></table></div><div class="src-box" id="pq-tabla-nota">Solo aparecen las casillas con dato. As\u00ed saldr\u00edan hoy en el XML.</div>';
     if (sinAn.length) { h += '<div class="note amber" style="margin-top:8px" id="pq-sin-an">' + I('alert') + '<div>' + sinAn.length + ' registro(s) de tipos que superan el tope salen con m\u00e9todo e indicador y <b>sin rango</b> (fila(s) ' + sinAn.map(function (g) { return g.fila; }).join(', ') + '): la maqueta analiza un solo tipo de operaci\u00f3n, el de mayor monto. En el sistema cada tipo documentado lleva su propio an\u00e1lisis.</div></div>'; }
-    M.modal('<div class="modal-head"><div><h3>Tabla del formato 1125 (hoja 2)</h3><p>' + regs.length + ' registro(s) \u00b7 lo mismo que lleva el XML, casilla por casilla</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + h + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cerrar</button></div>', 'lg');
+    M.modal('<div class="modal-head"><div><h3>Hoja 2 del formato 1125</h3><p>' + regs.length + ' registro(s)</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' + h + '</div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cerrar</button></div>', 'lg');
     return true;
   };
 
@@ -351,35 +397,47 @@
   /* ================= RN-PT-50: lista de chequeo R1125 sobre la matriz ================= */
   M.r1125 = function (e) {
     var ops = e.operaciones || [], vm = L.validarMatriz(e), out = [];
-    function add(n, txt, estado, det) { out.push({ cod: 'R1125-' + n, txt: txt, estado: estado, det: det || '' }); }
+    function put(cod, txt, estado, det) { out.push({ cod: cod, txt: txt, estado: estado, det: det || '' }); }
+    function add(n, txt, estado, det) { put('R1125-' + n, txt, estado, det); }
     function has(cod, sev) { return vm.filter(function (x) { return x.cod === cod && (!sev || x.sev === sev); }); }
     function filas(l) { return l.map(function (x) { return x.celda; }).join(', '); }
+    put('Matriz', 'La matriz tiene operaciones, sin pasar de 5.000 registros', ops.length && ops.length <= 5000 ? 'Cumple' : 'Incumple', ops.length + ' registro(s)');
+    var cero = vm.filter(function (x) { return x.cod === 'V1' && x.sev === 'A' && /^D/.test(x.celda); });
+    put('V1', 'Todas las operaciones con monto mayor que cero', cero.length ? 'Incumple' : 'Cumple', cero.length ? 'Corrija: ' + filas(cero) : 'Sin montos en cero');
+    var conOps = (e.vinculados || []).filter(function (v) { return ops.some(function (o) { return o.vinculadoId === v.id; }); });
+    var f31 = []; conOps.forEach(function (v) { var f = []; if (!v.ciudad) { f.push('falta la ciudad'); } if (!M.paisCod(e, v.pais)) { f.push((v.pais || 'El pa\u00eds') + ' no tiene c\u00f3digo de pa\u00eds en los par\u00e1metros del a\u00f1o'); } if (!v.nombre) { f.push('falta el primer apellido o el primer nombre'); } if (String(v.taxId || '').replace(/[^0-9A-Za-z]/g, '').length > 20) { f.push('la identificaci\u00f3n pasa de 20 caracteres'); } if (f.length) { f31.push((v.nombre || 'Vinculado') + ': ' + f.join(', ')); } });
+    put('RN-PT-31', 'Datos del vinculado que el anexo exige: nombre, pa\u00eds con c\u00f3digo y ciudad', f31.length ? 'Incumple' : 'Cumple', f31.length ? f31.join('; ') : conOps.length + ' vinculado(s) completos');
+    if (has('DIAN').length) { put('DIAN', 'Rechazos de la DIAN corregidos en la matriz', 'Incumple', 'Corrija: ' + filas(has('DIAN'))); }
     var x61 = ops.filter(esInfo), con66 = x61.filter(function (o) { return o.ded || o.metodo || o.pli || o.principal; });
-    add('01', 'Tipos 61 a 63 con naturaleza (casilla 64) y sin casillas 66 a 86', !x61.length ? 'No aplica' : has('R1125-01').length || con66.length ? 'Incumple' : 'Cumple', !x61.length ? 'No hay tipos 61 a 63' : has('R1125-01').length ? 'Sin naturaleza: ' + filas(has('R1125-01')) : con66.length ? 'Fila(s) ' + con66.map(function (o) { return ops.indexOf(o) + 2; }).join(', ') + ' con datos de las casillas 66 a 86' : x61.length + ' registro(s) con naturaleza');
-    add('02', 'Naturaleza de la operaci\u00f3n solo en tipos 61 a 63', has('R1125-02').length ? 'Incumple' : 'Cumple', has('R1125-02').length ? filas(has('R1125-02')) : 'Ning\u00fan otro tipo la trae');
+    add('01', 'Tipos 61 a 63 con naturaleza (casilla 64) y sin casillas 66 a 86', !x61.length ? 'No aplica' : has('R1125-01').length || con66.length ? 'Incumple' : 'Cumple', !x61.length ? 'No hay tipos 61 a 63' : has('R1125-01').length ? 'Corrija: ' + filas(has('R1125-01')) : con66.length ? 'Corrija: fila(s) ' + con66.map(function (o) { return ops.indexOf(o) + 2; }).join(', ') : x61.length + ' registro(s) con naturaleza');
+    add('02', 'La naturaleza solo va en los tipos 61 a 63', has('R1125-02').length ? 'Incumple' : 'Cumple', has('R1125-02').length ? 'Corrija: ' + filas(has('R1125-02')) : 'Ning\u00fan otro tipo la trae');
     var eg = ops.filter(esEg), egNo = eg.filter(function (o) { return o.ded === 'NO'; });
-    add('03', 'Egresos (30 a 58) con costo o deducci\u00f3n solicitado en renta: SI o NO (casilla 66)', !eg.length ? 'No aplica' : has('R1125-03').length ? 'Incumple' : 'Cumple', !eg.length ? 'Sin egresos' : has('R1125-03').length ? 'Sin responder: ' + filas(has('R1125-03')) : (eg.length - egNo.length) + ' con SI y ' + egNo.length + ' con NO');
-    add('04', 'Egreso no deducible sin datos en 67 a 86', !egNo.length ? 'No aplica' : has('R1125-04').length ? 'Incumple' : 'Cumple', !egNo.length ? 'No hay egresos con NO' : has('R1125-04').length ? 'Con m\u00e9todo o indicador: ' + filas(has('R1125-04')) : egNo.length + ' egreso(s) con NO, sin m\u00e9todo ni indicador');
+    add('03', 'Egresos (30 a 58) con costo o deducci\u00f3n solicitado en renta: s\u00ed o no (casilla 66)', !eg.length ? 'No aplica' : has('R1125-03').length ? 'Incumple' : 'Cumple', !eg.length ? 'Sin egresos' : has('R1125-03').length ? 'Corrija: ' + filas(has('R1125-03')) : (eg.length - egNo.length) + ' con s\u00ed y ' + egNo.length + ' con no');
+    add('04', 'Egreso no deducible sin m\u00e9todo ni indicador', !egNo.length ? 'No aplica' : has('R1125-04').length ? 'Incumple' : 'Cumple', !egNo.length ? 'No hay egresos no deducibles' : has('R1125-04').length ? 'Corrija: ' + filas(has('R1125-04')) : egNo.length + ' egreso(s) sin m\u00e9todo ni indicador');
     var pr = ops.filter(function (o) { return L.esPrestamo(o.tipo); });
-    add('05', 'Pr\u00e9stamos (13 y 42) con principal, saldo y tasa; el monto es el inter\u00e9s', !pr.length ? 'No aplica' : has('R1125-05', 'A').length ? 'Incumple' : has('R1125-05', 'B').length ? 'Revisar' : 'Cumple', has('R1125-05').map(function (x) { return x.celda + ' ' + x.txt; }).join(' ') || (pr.length ? pr.length + ' pr\u00e9stamo(s) completos' : 'Sin pr\u00e9stamos'));
-    add('06', 'Con PC el indicador (PLI) va vac\u00edo (RN-PT-64)', has('R1125-06').length ? 'Incumple' : 'Cumple', filas(has('R1125-06')));
-    add('07', 'Con PR, CA o TU el indicador es obligatorio (RN-PT-64)', has('R1125-07').length ? 'Incumple' : 'Cumple', filas(has('R1125-07')));
-    add('08', 'Sin ajustes de comparabilidad, 73 y 74 iguales a 71 y 72', 'No evaluada', 'La maqueta no captura ajustes de comparabilidad (casilla 77): el XML repite 71 y 72 en 73 y 74');
-    add('09', 'Valor del comparable (casilla 75) excluye el rango (78 a 84)', 'No evaluada', 'La maqueta no captura el valor de un comparable \u00fanico');
-    var aj = e.alcance && e.alcance.IL ? M.ajusteDe(e) : null;
-    add('10', 'Resultado fuera del rango con el ajuste a la mediana confirmado (casilla 86)', !aj ? 'No aplica' : aj.dentro ? 'Cumple' : aj.monto == null ? 'Incumple' : 'Cumple', !aj ? 'Sin rango o sin indicador de la parte analizada' : aj.dentro ? 'Dentro del rango: sin ajuste' : aj.monto == null ? 'Fuera del rango y el ajuste est\u00e1 sin confirmar (pesta\u00f1a An\u00e1lisis)' : aj.lado === 'sobre' ? 'Por encima del rango: decisi\u00f3n documentada, ajuste ' + M.money(aj.monto) : 'Ajuste confirmado de ' + M.money(aj.monto));
-    var conOps = (e.vinculados || []).filter(function (v) { return ops.some(function (o) { return o.vinculadoId === v.id; }); }), ext = conOps.filter(function (v) { return +v.tipoVinc !== 6; });
+    add('05', 'Pr\u00e9stamos (13 y 42) con principal, saldo y tasa; el monto es el inter\u00e9s', !pr.length ? 'No aplica' : has('R1125-05', 'A').length ? 'Incumple' : has('R1125-05', 'B').length ? 'Revisar' : 'Cumple', !pr.length ? 'Sin pr\u00e9stamos' : has('R1125-05', 'A').length ? 'Corrija: ' + filas(has('R1125-05', 'A')) : has('R1125-05', 'B').length ? 'Revise: ' + filas(has('R1125-05', 'B')) : pr.length + ' pr\u00e9stamo(s) completos');
+    var pc = ops.filter(function (o) { return o.metodo === 'PC'; }), ot = ops.filter(function (o) { return o.metodo && o.metodo !== 'PC' && o.metodo !== 'PU'; });
+    add('06', 'Con PC el indicador va vac\u00edo (RN-PT-64)', has('R1125-06').length ? 'Incumple' : pc.length ? 'Cumple' : 'No aplica', has('R1125-06').length ? 'Corrija: ' + filas(has('R1125-06')) : pc.length ? 'PC sin indicador' : 'Ninguna operaci\u00f3n con PC');
+    add('07', 'Con PR, CA o TU el indicador es obligatorio (RN-PT-64)', has('R1125-07').length ? 'Incumple' : ot.length ? 'Cumple' : 'No aplica', has('R1125-07').length ? 'Corrija: ' + filas(has('R1125-07')) : ot.length ? 'Todas con indicador' : 'Ninguna operaci\u00f3n con PR, CA o TU');
+    var regs = M.reg1125(e), con71 = regs.filter(function (g) { return g.at.spos != null || g.at.sneg != null; }), conR = regs.filter(function (g) { return g.at.tiprang; }), conU = regs.filter(function (g) { return g.at.vaco != null && g.at.vaco !== ''; });
+    add('08', 'Sin ajustes de comparabilidad, casillas 73 y 74 iguales a 71 y 72', con71.length ? 'Cumple' : 'No aplica', con71.length ? con71.length + ' registro(s) con precio o margen' : 'Ning\u00fan registro lleva a\u00fan las casillas 71 a 74');
+    add('09', 'El valor del comparable (75) excluye el rango (78 a 84)', conR.length || conU.length ? 'Cumple' : 'No aplica', conR.length || conU.length ? conR.length + ' registro(s) con rango y ' + conU.length + ' con comparable \u00fanico' : 'Ning\u00fan registro lleva a\u00fan comparable ni rango');
+    var aj = e.alcance && e.alcance.IL ? M.ajusteDe(e) : null, tAn = M.tipoAnalizado(e);
+    add('10', 'Resultado fuera del rango con su ajuste confirmado (casilla 86)', !aj || aj.dentro ? (aj ? 'Cumple' : 'No aplica') : aj.monto == null ? 'Incumple' : 'Cumple', !aj || aj.dentro ? 'Ning\u00fan resultado fuera del rango' : aj.monto == null ? 'tipo ' + tAn + ': ' + M.num(aj.ind, 2) + ' fuera de [' + M.num(aj.r.q1, 2) + ' ; ' + M.num(aj.r.q3, 2) + '], falta que una persona confirme el ajuste' + (e.ajusteConf ? ' otra vez: cambiaron las cifras' : '') : 'tipo ' + tAn + ': ' + M.money(aj.monto));
+    var docT = ((e.suj && e.suj.tipos) || []).filter(function (t) { return t.documenta; }), ana = M.chequeo ? M.chequeo(e, 'V-ANA') : { ok: true };
+    var faltaAn = !e.alcance || !e.alcance.IL ? [] : docT.filter(function (t) { var o = ops.filter(function (z) { return z.tipo === t.tipo; })[0]; if (!o) { return false; } if (L.esPrestamo(t.tipo)) { return M.prestEstado ? !M.prestEstado(e, o).ok : false; } return t.tipo === tAn ? !ana.ok : false; });
+    put('V-ANA', 'An\u00e1lisis econ\u00f3mico completo en cada tipo que se documenta', !docT.length ? 'No aplica' : faltaAn.length ? 'Revisar' : 'Cumple', !docT.length ? 'Ning\u00fan tipo supera el tope' : faltaAn.length ? faltaAn.map(function (t) { return 'tipo ' + t.tipo + ': falta'; }).join('; ') : docT.length + ' an\u00e1lisis completos');
+    var ext = conOps.filter(function (v) { return +v.tipoVinc !== 6; });
     var sinNada = ext.filter(function (v) { return !v.taxId && !v.sinId; }), con43 = ext.filter(function (v) { return !v.taxId && v.sinId; });
-    add('11', 'Con identificaci\u00f3n fiscal, documento 42; sin ella, documento 43 con la serie 444444001', sinNada.length ? 'Incumple' : ext.length ? 'Cumple' : 'No aplica', sinNada.length ? sinNada.map(function (v) { return v.nombre; }).join(', ') + ' sin Tax ID y sin declarar que no lo tiene' : !ext.length ? 'Sin vinculados del exterior' : (ext.length - con43.length) + ' con documento 42' + (con43.length ? ' y ' + con43.map(function (v) { return v.nombre + ' con 43 y el n\u00famero ' + M.sinIdSerie(e, v); }).join(', ') : ''));
+    add('11', 'Con identificaci\u00f3n fiscal, documento 42; sin ella, documento 43 con la serie 444444001', sinNada.length ? 'Incumple' : ext.length ? 'Cumple' : 'No aplica', sinNada.length ? 'Sin Tax ID y sin declarar que no lo tiene: ' + sinNada.map(function (v) { return v.nombre; }).join(', ') : !ext.length ? 'Sin vinculados del exterior' : (ext.length - con43.length) + ' con documento 42' + (con43.length ? '; ' + con43.map(function (v) { return v.nombre + ' con 43 y el n\u00famero ' + M.sinIdSerie(e, v); }).join(', ') : ''));
     var zf = (e.vinculados || []).filter(function (v) { return +v.tipoVinc === 6; }), zfMal = zf.filter(function (v) { return !/^Colombia/.test(v.pais) || String(v.taxId || '').split('-')[0].replace(/\D/g, '').length < 9; });
-    add('12', 'Vinculado de zona franca (vinculaci\u00f3n 6) con NIT (documento 31) y pa\u00eds Colombia', !zf.length ? 'No aplica' : zfMal.length ? 'Incumple' : 'Cumple', zfMal.length ? zfMal.map(function (v) { return v.nombre + ' en ' + v.pais + ' con ' + (v.taxId || 'sin NIT'); }).join(', ') : zf.length ? zf.length + ' vinculado(s) de zona franca con NIT' : 'Sin vinculados de zona franca');
+    add('12', 'Vinculado de zona franca (vinculaci\u00f3n 6) con NIT (documento 31) y pa\u00eds Colombia', !zf.length ? 'No aplica' : zfMal.length ? 'Incumple' : 'Cumple', zfMal.length ? zfMal.map(function (v) { return v.nombre + ' en ' + v.pais + ' con ' + (v.taxId || 'sin NIT'); }).join(', ') : zf.length ? zf.length + ' vinculado(s) con NIT' : 'Sin vinculados de zona franca');
     var bajo = ((e.suj && e.suj.tipos) || []).filter(function (t) { return !t.documenta; });
-    add('13', 'Tipos bajo el umbral: 69 a 86 no son obligatorias', 'Informativa', bajo.length + ' tipo(s) bajo el tope: se declaran sin rango ni ajuste');
-    add('14', 'Totales de las casillas 27 a 33 iguales a las sumas de la hoja 2', 'Informativa', 'El sistema los suma de la misma matriz; la revisi\u00f3n del archivo XML s\u00ed compara registros y valor total');
-    var cj = e.doc && e.doc.nodos && e.doc.nodos['3.2'] && e.doc.nodos['3.2'].met ? M.cotejo(e) : null;
-    add('15', 'Cotejo del informe local con la DI: m\u00e9todo, indicador, rango, monto, vinculaci\u00f3n y deducibilidad', cj === null ? 'No aplica' : cj.length ? 'Revisar' : 'Cumple', cj === null ? 'El informe a\u00fan no tiene el 3.2 redactado' : cj.length ? cj.map(function (x) { return 'fila ' + x.fila + ' ' + x.campo + ': DI ' + x.di + ' / IL ' + x.al; }).join('; ') : 'Sin diferencias');
+    add('13', 'Tipos bajo el tope: casillas 69 a 86 no obligatorias', 'Informativa', bajo.length + ' tipo(s) se declaran sin an\u00e1lisis' + (M.opcion(e.ag, 'MetodoBajoTope1125') ? ', con m\u00e9todo e indicador (69 y 70)' : ', sin m\u00e9todo ni indicador (69 y 70)'));
+    add('14', 'Totales de las casillas 27 a 33 iguales a las sumas de la hoja 2', 'Informativa', 'Se suman de los mismos registros');
+    add('15', 'Cotejo del informe local con la declaraci\u00f3n', 'Sin evaluar', 'Se prueba cuando el informe local est\u00e9 redactado');
     var c87 = M.cas87(e).v, c88 = M.cas88(e);
-    out.push({ cod: 'R1125-87/88', txt: 'Reestructuraci\u00f3n y acuerdo de costos compartidos respondidos (obligatorios en cada registro)', estado: c87 && c88 ? 'Cumple' : 'Incumple', det: c87 && c88 ? 'Reestructuraci\u00f3n ' + c87 + '; costos compartidos ' + c88 : 'Falta responder ' + [c87 ? '' : 'la casilla 87', c88 ? '' : 'la casilla 88'].filter(Boolean).join(' y ') + ' (pesta\u00f1a Matriz)' });
+    put('R1125-87/88', 'Reestructuraci\u00f3n y acuerdo de costos compartidos respondidos', c87 && c88 ? 'Cumple' : 'Incumple', c87 && c88 ? 'Van en cada registro' : 'Falta responder ' + [c87 ? '' : 'la casilla 87 (reestructuraci\u00f3n)', c88 ? '' : 'la 88 (acuerdo de costos compartidos)'].filter(Boolean).join(' y '));
     return out;
   };
 
@@ -409,11 +467,55 @@
     Object.keys(e.doc.nodos).some(function (c) { var x = e.doc.nodos[c]; if (x && x.cotR && x.cotR !== act) { out.push({ fila: fila, campo: 'rango (secci\u00f3n ' + c + ')', di: act, al: x.cotR }); return true; } return false; });
     return out;
   };
-  /* Al generar el paquete queda la foto de la tabla, para ver que se entrego */
+  /* Al generar el paquete queda la foto de los registros, para decir despues en que cambio la matriz */
   var pqOrig = ACT.fPaquete;
   ACT.fPaquete = function (el) {
     var e = F.e, r = pqOrig(el);
-    if (r && e.paquete && e.paquete.estado === 'Generado') { e.paquete.xml = M.xmlNombre(e); M.persist(); }
+    if (r && e.paquete && e.paquete.estado === 'Generado') { e.paquete.xml = M.xmlNombre(e); e.paquete.regs = M.reg1125(e).map(function (g) { return g.at; }); M.persist(); }
     return r;
+  };
+  /* En que difiere la matriz de hoy de la que llevo el paquete */
+  M.paqDif = function (e, p) {
+    if (!p || !p.regs) { return null; }
+    var hoyR = M.reg1125(e).map(function (g) { return g.at; }), d = [];
+    if (hoyR.length !== p.regs.length) { d.push('hoy hay ' + hoyR.length + ' registro(s) y el paquete tiene ' + p.regs.length); }
+    hoyR.forEach(function (a, i) { var b = p.regs[i]; if (!b) { return; } ATR.forEach(function (k) { if (String(a[k] == null ? '' : a[k]) !== String(b[k] == null ? '' : b[k])) { d.push('fila ' + (i + 2) + ', casilla ' + CAS[k]); } }); });
+    return d;
+  };
+  M.paqMotivo = function (e, p, ultimo) {
+    var m = p.motivo ? p.motivo.charAt(0).toUpperCase() + p.motivo.slice(1) : 'Cambi\u00f3 un dato que usa el paquete', x = 'Dej\u00f3 de valer el ' + M.fd(M.parseIso(p.cayo || p.f)) + ': ' + m, d = ultimo ? M.paqDif(e, p) : null;
+    if (d && d.length) { x += '. Frente a la matriz de hoy: ' + d.slice(0, 3).join('; ') + (d.length > 3 ? '; y ' + (d.length - 3) + ' diferencia(s) m\u00e1s' : ''); }
+    else if (d) { x += '. Los datos de hoy son otra vez los de este paquete; genere uno nuevo para presentarlo'; }
+    return x;
+  };
+  /* Tipos que se documentan y aun no tienen su analisis: con ellos el XML es un borrador */
+  M.paqSinAnalisis = function (e) {
+    if (!e.alcance || !e.alcance.IL) { return []; }
+    var ops = e.operaciones || [], tAn = M.tipoAnalizado(e), ana = M.chequeo ? M.chequeo(e, 'V-ANA') : { ok: true };
+    return ((e.suj && e.suj.tipos) || []).filter(function (t) { var o = ops.filter(function (z) { return z.tipo === t.tipo; })[0]; if (!t.documenta || !o) { return false; } if (L.esPrestamo(t.tipo)) { return M.prestEstado ? !M.prestEstado(e, o).ok : false; } return t.tipo === tAn ? !ana.ok : true; }).map(function (t) { return t.tipo; });
+  };
+  M.paqHtml = function (e) {
+    var cap = M.mtxCaptura(e), conf = !!e.mtxConf, l = M.paqLista(e), t = M.totales1125(e), sin = M.paqSinAnalisis(e);
+    var x = '<div class="sec" id="paq" style="margin-top:12px"><div class="sec-h">' + I('file') + '<h5>Paquete de la declaraci\u00f3n informativa</h5><span class="sp"></span><button class="btn btn-sm" data-act="pqTabla" id="pq-tabla-btn">Ver la tabla 1125</button><button class="btn btn-sm" data-act="verXml" id="xml-btn">' + I('file') + 'Ver el XML</button>' +
+      (cap ? '<button class="btn btn-sm btn-primary" data-act="fPaquete" id="paq-generar"' + (conf ? '' : ' disabled title="Primero confirme la matriz"') + '>Generar el paquete</button>' : '') + '</div>';
+    if (cap && !conf) { x += '<div class="src" id="paq-sinconf" style="margin-bottom:8px">Para generar el paquete, primero confirme la matriz.</div>'; }
+    x += '<div class="obl-row" id="f120-tot" style="flex-wrap:wrap;gap:6px 16px"><span>27 Registros <b>' + t[27] + '</b></span><span>28 Ingresos <b>' + M.money(t[28]) + '</b></span><span>29 Egresos <b>' + M.money(t[29]) + '</b></span><span>30 Otras operaciones <b>' + M.money(t[30]) + '</b></span><span>31 Informaci\u00f3n adicional <b>' + M.money(t[31]) + '</b></span><span>32 Saldo de pr\u00e9stamos recibidos <b>' + M.money(t[32]) + '</b></span><span>33 Saldo de pr\u00e9stamos otorgados <b>' + M.money(t[33]) + '</b></span></div>';
+    if (sin.length) { x += '<div class="note amber" id="paq-borrador" style="margin:8px 0">' + I('alert') + '<div>El XML es un <b>borrador</b>: falta el an\u00e1lisis econ\u00f3mico (casillas 69 a 86) del tipo ' + sin.join(', ') + '. No lo presente todav\u00eda.</div></div>'; }
+    l.forEach(function (p, i) {
+      var ok = p.estado === 'Generado', n = p.num || 1;
+      x += '<div class="obl-row" data-paquete="' + n + '" style="flex-wrap:wrap"><span class="pill ' + (ok ? 't-green' : 't-rose') + '"' + (i === 0 ? ' id="pq-estado"' : '') + '>' + (ok ? 'Generado' : 'Desactualizado') + '</span><b>N.\u00ba ' + n + '</b><span>' + (p.concepto === 2 ? 'Reemplazo' : 'Inicial') + ', ' + (p.n || 0) + ' registro(s), ' + esc(p.por || M.user('u-doc').nombre) + ', ' + M.fd(M.parseIso(p.f)) + '</span><span class="sp"></span><button class="btn btn-sm" data-act="paqBajar" data-n="' + n + '">' + I('download') + esc(p.xml || '') + '</button>' +
+        (ok ? '' : '<span class="src" style="flex-basis:100%" data-motivo="' + n + '">' + esc(M.paqMotivo(e, p, i === 0)) + '</span>') + '</div>';
+    });
+    if (!l.length) { x += '<div class="muted" id="paq-ninguno" style="font-size:12px">A\u00fan no se ha generado ninguno.</div>'; }
+    return x + '</div>';
+  };
+  ACT.paqBajar = function (el) { var e = F.e, n = +el.getAttribute('data-n'), p = M.paqLista(e).filter(function (z) { return (z.num || 1) === n; })[0]; if (!p) { return false; } M.log(e, 'Paquete 1125 n.\u00ba ' + n + ' descargado por ' + M.ME.nombre + ': ' + (p.xml || '')); M.persist(); M.toast('Descargado: ' + (p.xml || 'paquete 1125')); return true; };
+  /* Ventana "Generar el paquete 1125": concepto y numero de envio del anio */
+  M.paqVentana = function (e) {
+    var corr = !!e.corrigeDe, sig = M.paqSiguiente(e);
+    M.modal('<div class="modal-head"><h3>Generar el paquete 1125</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fld"><label for="paq-cpt">Concepto</label><select class="in" id="paq-cpt"><option value="1"' + (corr ? '' : ' selected') + '>1, env\u00edo inicial</option><option value="2"' + (corr ? ' selected' : '') + '>2, reemplazo</option></select></div>' +
+      '<div class="fld" style="margin-top:12px"><label for="paq-num">N\u00famero de env\u00edo del a\u00f1o</label><input class="in" id="paq-num" type="number" min="1" max="99999999" style="text-align:right" value="' + sig + '"><span class="src">Es un consecutivo del cliente entre todos los formatos que env\u00eda a la DIAN en el a\u00f1o: preg\u00fantele cu\u00e1l sigue. Se propone el que sigue a los generados aqu\u00ed.</span></div>' +
+      '<div class="note red" id="paq-error" style="display:none;margin-top:8px"></div></div><div class="modal-foot"><span class="sp"></span><button class="btn btn-sm" data-act="closeModal">Cancelar</button><button class="btn btn-sm btn-primary" data-act="fPaquete" id="paq-ok">Generar</button></div>', 'sm');
+    return true;
   };
 })();

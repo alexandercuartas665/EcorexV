@@ -94,8 +94,8 @@ gerente y documentador de cada encargo, y las suplencias.
 - El socio lo abre en el telefono ("Pegar un enlace" del inicio de la simulacion, ahora
   habilitado tambien para la firma): pagina para pantalla de celular con el encargo,
   vencimiento, estado del documento, compuertas, hallazgos A y residuos.
-- "Aprobar la emision" pide **confirmar con la huella o el PIN del telefono**
-  (simulado) y corre las mismas validaciones de la C-EMI. La bitacora dice "desde el
+- "Aprobar la emision" pide **confirmar en un segundo paso**, en la misma
+  pantalla, y corre las mismas validaciones de la C-EMI. La bitacora dice "desde el
   celular" con la hora (OP09). "Devolver con comentario" deja el comentario y anula el
   enlace.
 - El enlace es **personal**: otro usuario recibe acceso denegado y el intento queda en
@@ -103,5 +103,5 @@ gerente y documentador de cada encargo, y las suplencias.
 
 ## Lo que sigue simulado
 
-Envio del enlace (push o correo), biometria, presentacion ante la DIAN, tabla de paises
+Envio del enlace (llega como aviso dentro del sistema), presentacion ante la DIAN, tabla de paises
 de la DIAN y prevalidador del XML. Los numeros de reglas nuevas no se asignan: los decide el requerimiento.

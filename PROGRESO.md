@@ -2,6 +2,23 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-02 (48) - Precios de Transferencia: maqueta igual al sistema, manual regenerado (351 casos) y publicados
+
+- **Pedido:** terminar la maqueta, el manual y el cerebro, publicarlos en PROYECTOS y dejarlos en el repositorio.
+- **Agentes:** Claude Opus 5.6 (esta sesion, coordina). Solo se toco `docs/precios-transferencias/`.
+- **Maqueta:** al dia con el modulo en construccion; archivos nuevos `js/flujo.js` y `js/ia.js`. Salen el modo
+  "Mi empresa", "Bloquear y reactivar usuarios" y el antivirus. Se conservan las diez funciones que el modulo
+  aun no tenia (incluidas las de IA) y pasan a la entrega 11 del desarrollo.
+- **Manual:** regenerado desde la maqueta: 351 casos, 81 casos de uso, 0 desajustes. El simulador ajusta su
+  columna en pantallas bajas y las capturas con ventana abierta ya no salen grises en Chrome.
+- **Documentos:** reglas RN-PT-43, 52 y 89 e historias al dia; el informe lleva aviso de que es de diciembre de
+  2026. El empaquetador parte las notas largas, porque la plataforma omite las de mas de 200.000 caracteres.
+- **Publicado en PROYECTOS con OK del usuario:** maqueta v10 (vista en linea en Chrome) y cerebro de 155 notas
+  (4 nuevas, 12 actualizadas, 0 omitidas).
+- **Siguiente:** cuando el desarrollo cierre su ultimo recorrido, comparar los textos del sistema con la maqueta
+  (ya es seguro que "Anios anteriores" pasa a "Otros encargos" en el portal) y volver a capturar el manual.
+- **Pendiente:** validacion del modulo por el usuario; su PR sigue en borrador, sin fusionar ni desplegar.
+
 ## 2026-12-29 (47) - Precios de Transferencia: el invitado externo no ve Entregables (maqueta) y decisiones del dia
 
 - **Pedido:** pasar por preguntas lo pendiente, aplicar las respuestas y seguir validando el modulo real.

@@ -108,6 +108,12 @@
 .step-chain span.done { background: var(--t-green-bg); color: var(--t-green); }
 .step-chain span.cur { background: var(--ink); color: var(--surface); }
 .step-chain i { color: var(--ink-3); font-style: normal; font-size: 11px; }
+/* Pestana Flujos y tareas: una tarjeta por obligacion */
+.pt-flujo { border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
+.pt-flujo-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.pt-flujo-h .sp { flex: 1; }
+.pt-flujo-b { margin-top: 8px; font-size: 12.5px; }
+button.cal-more { border: 0; background: none; cursor: pointer; text-align: left; font-family: inherit; }
 .mtx td.ro { white-space: nowrap; }
 .mtx .in, .mtx select.in { min-width: 90px; }
 .rng { position: relative; height: 64px; margin: 10px 6px 4px; }
@@ -241,15 +247,12 @@
 .sh-ut span { font-size: 12px; color: var(--ink-3); }
 .sh-u em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); border-radius: 999px; padding: 2px 8px; }
 .sh-tools { margin-top: 16px; }
-.sh-tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.sh-tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .sh-t { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px dashed var(--line-2); border-radius: 12px; }
 .sh-t > b { font-size: 13px; }
 .sh-t > span { font-size: 12px; color: var(--ink-3); flex: 1; }
 .sh-t .btn { align-self: flex-start; }
-.sh-seg { display: flex; flex-direction: column; gap: 4px; }
-.sh-seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface); font: inherit; font-size: 12px; cursor: pointer; color: var(--ink-2); }
-.sh-seg button.on { border-color: var(--ink); color: var(--ink); font-weight: 700; }
-.sh-seg svg, .sh-t .btn svg { width: 14px; height: 14px; }
+.sh-t .btn svg { width: 14px; height: 14px; }
 .sh-foot { margin-top: 18px; display: flex; justify-content: flex-end; }
 /* Simulador de casos: herramienta de la maqueta, sin el shell de ECOREX */
 .vista-sim .rail, .vista-sim .sidebar, .vista-sim .topbar, .vista-sim .ptop, .vista-sim .module-eyebrow { display: none !important; }
@@ -430,11 +433,14 @@
 .modal-head h3 > svg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 7px; }
 .obl-row > span > svg, .fld > div > svg { width: 14px; height: 14px; vertical-align: -2px; }
 
-/* Administrador de plataforma y soporte: solo ven "Usuarios y accesos" */
-.nav-link[data-t="admin"] { display: none; }
+/* Sin rol en Precios de Transferencia: solo ven "Parametros del ano gravable", en consulta */
 .cara-plat .nav-sub .nav-link { display: none; }
-.cara-plat .nav-sub .nav-link[data-t="admin"] { display: flex; }
-#tab-admin .dt td { vertical-align: top; }
+.cara-plat .nav-sub .nav-link[data-t="params"] { display: flex; }
+/* Parametros: anos a la vista y opciones del ano */
+.pt-chip { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pt-chip.on { background: var(--t-violet-bg); border-color: var(--t-violet); color: var(--t-violet); }
+.par-crit .fld > label { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--ink-2); }
+.par-crit select:disabled, .par-crit input:disabled, .par-crit textarea:disabled { opacity: .75; cursor: default; }
 .f-actions#f-cerrado { align-items: center; gap: 10px; }
 #f-cerrado .pill { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; }
 #f-cerrado .pill svg { width: 13px; height: 13px; flex: none; }

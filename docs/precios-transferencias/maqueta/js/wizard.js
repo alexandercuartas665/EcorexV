@@ -40,8 +40,8 @@
   function inp(k, v, extra) { return '<input class="in" data-on="change:wz" data-k="' + k + '" value="' + h(v == null ? '' : v) + '" ' + (extra || '') + '>'; }
 
   function s1() {
-    var opts = M.CLIENTES.filter(function (c) { return c.modos.indexOf(M.MODO) >= 0; });
-    var html = '<h4>Cliente y a\u00f1o gravable</h4><p class="hint">' + (M.MODO === 'firma' ? 'Elija un cliente del directorio o registre uno nuevo. La firma puede gestionar muchos clientes.' : 'En autogesti\u00f3n la empresa registra sus propias entidades del grupo.') + '</p><div class="fx">';
+    var opts = M.CLIENTES;
+    var html = '<h4>Cliente y a\u00f1o gravable</h4><p class="hint">Elija un cliente del directorio o registre uno nuevo. La firma puede gestionar muchos clientes.</p><div class="fx">';
     html += fld('Cliente existente', '<select class="in" data-on="change:wzCli" id="wz-cli"><option value="">\u2014 Cliente nuevo \u2014</option>' + opts.map(function (c) { return '<option value="' + c.id + '" ' + (c.id === W.cliId ? 'selected' : '') + '>' + h(c.nombre) + '</option>'; }).join('') + '</select>', 'w3');
     html += fld('A\u00f1o gravable <span class="req">*</span>', '<select class="in" data-on="change:wz" data-k="ag" id="wz-ag">' + [2025, 2026].map(function (y) { return '<option ' + (y === W.ag ? 'selected' : '') + '>' + y + '</option>'; }).join('') + '</select>', '', null, L.aprobado(W.ag) ? 'Par\u00e1metros ' + W.ag + ' aprobados' : '<span style="color:var(--danger)">Par\u00e1metros ' + W.ag + ' en borrador (RN-PT-01)</span>');
     html += fld('Raz\u00f3n social <span class="req">*</span>', inp('nombre', W.nombre, 'id="wz-nombre"'), 'w3', W.errs.nombre);
@@ -69,7 +69,7 @@
   function s3() {
     var p = L.param(W.ag), ok = L.aprobado(W.ag);
     var html = '<h4>Cifras del a\u00f1o gravable ' + W.ag + '</h4><p class="hint">Se convierten a UVT con el valor del a\u00f1o (par\u00e1metro, no c\u00f3digo). Son un <b>estimado de la firma</b>: se confirman con el F1 y los estados financieros del cliente.</p>';
-    if (!ok) { return html + '<div class="note" style="background:var(--t-rose-bg);color:var(--t-rose)" id="wz-block">' + I('lock') + '<div><b>Bloqueado (RN-PT-01):</b> los par\u00e1metros del AG ' + W.ag + ' est\u00e1n en <b>' + p.estado + '</b>. El socio o la responsable de metodolog\u00eda deben aprobarlos en <b>Par\u00e1metros del a\u00f1o</b> antes de calcular obligaciones.</div></div>'; }
+    if (!ok) { return html + '<div class="note" style="background:var(--t-rose-bg);color:var(--t-rose)" id="wz-block">' + I('lock') + '<div><b>Bloqueado (RN-PT-01):</b> los par\u00e1metros del AG ' + W.ag + ' est\u00e1n en <b>' + p.estado + '</b>. El socio debe aprobarlos en <b>Par\u00e1metros del a\u00f1o</b> antes de calcular obligaciones.</div></div>'; }
     html += '<div class="fx">' + fld('Patrimonio bruto a 31-dic (COP) <span class="req">*</span>', inp('patrimonio', W.patrimonio || '', 'id="wz-pat" style="text-align:right"'), 'w3', W.errs.pat) + fld('Ingresos brutos del a\u00f1o (COP) <span class="req">*</span>', inp('ingresos', W.ingresos || '', 'id="wz-ing" style="text-align:right"'), 'w3', W.errs.ing) + '</div>';
     var pu = L.uvt(W.patrimonio, W.ag), iu = L.uvt(W.ingresos, W.ag);
     html += '<div class="calc" style="margin-top:14px" id="wz-uvt"><div class="calc-row"><span>UVT ' + W.ag + ' <span class="src" title="' + h(p.fuentes.uvt) + '">fuente</span></span><span>' + M.money(p.uvt) + '</span></div>';
@@ -154,7 +154,7 @@
   };
   M.wzCreate = ACT.wzCreate = function () {
     var a = alcance(), cli = W.cliId && M.cliente(W.cliId);
-    if (!cli) { cli = { id: M.uid('cl'), nombre: W.nombre.toUpperCase(), nit: W.nit, dv: L.dv(W.nit), actividad: W.actividad, ciudad: W.ciudad, color: ['#0891B2', '#DB2777', '#65A30D', '#EA580C'][M.CLIENTES.length % 4], modos: [M.MODO], contacto: W.admMail || 'contacto@' + W.nit + '.test', admNom: W.admNom || '' }; M.CLIENTES.push(cli); }
+    if (!cli) { cli = { id: M.uid('cl'), nombre: W.nombre.toUpperCase(), nit: W.nit, dv: L.dv(W.nit), actividad: W.actividad, ciudad: W.ciudad, color: ['#0891B2', '#DB2777', '#65A30D', '#EA580C'][M.CLIENTES.length % 4], grupo: null, contacto: W.admMail || 'contacto@' + W.nit + '.test', admNom: W.admNom || '' }; M.CLIENTES.push(cli); }
     var n = M.ENCARGOS.length + 1;
     var e = { id: M.uid('enc'), codigo: 'ENC-' + String(W.ag).slice(2) + '-' + ('00' + n).slice(-3), clienteId: cli.id, ag: W.ag, etapa: 'Por iniciar', borrador: true, expediente: [], patrimonio: W.patrimonio, ingresos: W.ingresos, grupoMultinacional: W.grupo, matrizColombiana: W.matrizCol, ingresosConsolidados: W.consolidados, matriz: W.matriz,
       vinculados: W.vinculados, operaciones: W.operaciones, eeff: {}, forms: null, comparables: [], gerenteId: 'u-ger', socioId: 'u-soc', docId: 'u-doc', qaId: 'u-qa', diasRestantes: 40, hallazgos: [], avance: 0, alcance: a, manual: W.manual, bitacora: [] };

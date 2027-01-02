@@ -1,7 +1,7 @@
 /* =====================================================================
    MAQUETA Precios de Transferencia - INFORME MAESTRO Y PAIS POR PAIS (ola C).
-   Pestana "Maestro y CbC" de la ficha (firma):
-   - Informe maestro IM-1 a IM-5 (DUR 1.2.2.2.2.1 a 1.2.2.2.2.6): insumos por
+   Pestana "Maestro y pais por pais" de la ficha (firma):
+   - Informe maestro IM-1 a IM-5 (DUR 1.2.2.2.2.1 a 1.2.2.2.2.5): insumos por
      bloque, redaccion y aprobacion, idioma (ingles con traduccion oficial en
      20 dias habiles) y "un solo informe del grupo".
    - Pais por pais (260-5 num. 2, DUR 1.2.2.2.3.x): rol de la entidad
@@ -31,11 +31,11 @@
 
   /* =================== Informe maestro =================== */
   var BLOQ = [
-    ['IM-1', 'Estructura organizativa', 'DUR 1.2.2.2.2.2', 'Organigrama legal y de propiedad del grupo con la ubicaci\u00f3n geogr\u00e1fica de cada entidad.'],
-    ['IM-2', 'Descripci\u00f3n del negocio', 'DUR 1.2.2.2.2.3', 'Factores clave de beneficio; cadena de suministro de los 5 principales productos o servicios y de los que superen el 5 % de la facturaci\u00f3n del grupo; mercados; contribuciones a la creaci\u00f3n de valor; reestructuraciones del a\u00f1o.'],
-    ['IM-3', 'Intangibles', 'DUR 1.2.2.2.2.4', 'Estrategia y centros de I+D; lista de intangibles importantes con su entidad propietaria; acuerdos; pol\u00edticas de PT; transferencias del a\u00f1o.'],
-    ['IM-4', 'Actividades financieras intercompa\u00f1\u00eda', 'DUR 1.2.2.2.2.5', 'Forma de financiaci\u00f3n del grupo; entidad con la funci\u00f3n central de financiaci\u00f3n y su pa\u00eds; pol\u00edtica de PT en financiamiento.'],
-    ['IM-5', 'Posici\u00f3n financiera y fiscal', 'DUR 1.2.2.2.2.6', 'Estados financieros consolidados anuales; lista de APA unilaterales y otras resoluciones fiscales sobre asignaci\u00f3n de ingresos entre pa\u00edses.']
+    ['IM-1', 'Estructura organizativa', 'DUR 1.2.2.2.2.1', 'Organigrama legal y de propiedad del grupo con la ubicaci\u00f3n geogr\u00e1fica de cada entidad.'],
+    ['IM-2', 'Descripci\u00f3n del negocio', 'DUR 1.2.2.2.2.2', 'Factores clave de beneficio; cadena de suministro de los 5 principales productos o servicios y de los que superen el 5 % de la facturaci\u00f3n del grupo; mercados; contribuciones a la creaci\u00f3n de valor; reestructuraciones del a\u00f1o.'],
+    ['IM-3', 'Intangibles del grupo', 'DUR 1.2.2.2.2.3', 'Estrategia y centros de I+D; lista de intangibles importantes con su entidad propietaria; acuerdos; pol\u00edticas de PT; transferencias del a\u00f1o.'],
+    ['IM-4', 'Actividad financiera del grupo', 'DUR 1.2.2.2.2.4', 'Forma de financiaci\u00f3n del grupo; entidad con la funci\u00f3n central de financiaci\u00f3n y su pa\u00eds; pol\u00edtica de PT en financiamiento.'],
+    ['IM-5', 'Posici\u00f3n financiera y fiscal', 'DUR 1.2.2.2.2.5', 'Estados financieros consolidados anuales; lista de APA unilaterales y otras resoluciones fiscales sobre asignaci\u00f3n de ingresos entre pa\u00edses.']
   ];
   M.IM_BLOQ = BLOQ;
   function imDe(e) {
@@ -121,25 +121,26 @@
   };
   ON.imIdioma = function (el) {
     var e = F.e, im = imDe(e);
-    if (!rolOk(R_GES, 'El idioma del informe lo decide el gerente o la socia. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
-    im.idioma = el.value; M.log(e, 'Informe maestro en ' + (el.value === 'en' ? 'ingl\u00e9s: la DIAN puede pedir la traducci\u00f3n oficial (20 d\u00edas h\u00e1biles)' : 'espa\u00f1ol'));
+    if (!rolOk(R_GES, 'El idioma del informe maestro lo decide el gerente o el socio. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
+    im.idioma = el.value; M.log(e, 'Informe maestro en ' + (el.value === 'en' ? 'ingl\u00e9s: la DIAN puede pedir la traducci\u00f3n oficial (' + diasTrad(e) + ' d\u00edas h\u00e1biles)' : 'espa\u00f1ol'));
     M.refreshFicha(); return true;
   };
+  function diasTrad(e) { return +M.opcion(e.ag, 'DiasTraduccion') || 20; }
   ACT.imTrad = function () {
-    var e = F.e;
-    if (!rolOk(R_GES)) { return false; }
-    M.promptModal('Requerimiento de traducci\u00f3n oficial', 'Fecha en que la DIAN pidi\u00f3 la traducci\u00f3n (AAAA-MM-DD)', hoy(), function (v) {
-      var d = M.parseIso(String(v).trim()); if (!d || isNaN(d.getTime())) { M.toast('Escriba la fecha como AAAA-MM-DD'); return; }
-      if (+d > +M.TODAY) { M.log(e, 'Intento bloqueado: requerimiento de traducci\u00f3n con fecha futura (' + M.fd(d) + ')'); M.persist(); M.toast('La fecha del requerimiento no puede ser posterior a hoy (' + M.fd(M.TODAY) + '): se registra cuando la DIAN ya lo pidi\u00f3'); return; }
-      var im = imDe(e); im.trad = { req: M.iso(d), vence: M.iso(L.sumarHabiles(d, 20)) };
-      M.log(e, 'DIAN pidi\u00f3 la traducci\u00f3n oficial del informe maestro el ' + fdIso(im.trad.req) + ': vence el ' + fdIso(im.trad.vence) + ' (20 d\u00edas h\u00e1biles, DUR 1.2.2.2.2.1, par\u00e1grafo)');
-      M.refreshFicha(); M.toast('Traducci\u00f3n oficial: vence el ' + fdIso(im.trad.vence));
-    });
-    return true;
+    var e = F.e, im = imDe(e), v = ((M.$('#im-trad-f') || {}).value || '').trim(), n = diasTrad(e);
+    if (!rolOk(R_GES, 'El requerimiento de traducci\u00f3n lo registra el gerente o el socio. Usuario actual: ' + (M.ROL_TXT[M.ME.rol] || M.ME.rolTxt))) { return false; }
+    if (im.idioma !== 'en') { M.toast('El informe maestro est\u00e1 en espa\u00f1ol: no lleva traducci\u00f3n'); return false; }
+    var d = v ? M.parseIso(v) : null; if (!d || isNaN(d.getTime())) { M.toast('Escriba la fecha en que la DIAN pidi\u00f3 la traducci\u00f3n'); return false; }
+    if (+d > +M.TODAY) { M.log(e, 'Intento bloqueado: requerimiento de traducci\u00f3n con fecha futura (' + M.fd(d) + ')'); M.persist(); M.toast('La fecha del requerimiento no puede ser posterior a hoy (' + M.fd(M.TODAY) + '): se registra cuando la DIAN ya lo pidi\u00f3'); return false; }
+    if (d.getFullYear() <= e.ag) { M.toast('El informe maestro del ' + e.ag + ' se presenta despu\u00e9s de ese a\u00f1o: revise la fecha'); return false; }
+    im.trad = { req: M.iso(d), vence: M.iso(L.sumarHabiles(d, n)), dias: n };
+    M.log(e, 'La DIAN pidi\u00f3 la traducci\u00f3n oficial del informe maestro el ' + fdIso(im.trad.req) + ': vence el ' + fdIso(im.trad.vence) + ' (' + n + ' d\u00edas h\u00e1biles, DUR 1.2.2.2.2.1, par\u00e1grafo)');
+    M.log(e, 'Aviso a ' + [e.gerenteId, e.docId, e.socioId].filter(function (u, i, a) { return u && a.indexOf(u) === i; }).map(function (u) { return M.user(u).nombre; }).join(', ') + ': ' + e.codigo + ': traducci\u00f3n oficial del informe maestro. La DIAN la pidi\u00f3 el ' + fdIso(im.trad.req) + '. Vence el ' + fdIso(im.trad.vence) + '.');
+    M.refreshFicha(); M.toast('La DIAN pidi\u00f3 la traducci\u00f3n oficial del informe maestro el ' + fdIso(im.trad.req) + ': vence el ' + fdIso(im.trad.vence)); return true;
   };
   ON.imGrupo = function (el) {
     var e = F.e, im = imDe(e);
-    if (!rolOk(R_GES, 'Lo decide el gerente o la socia. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
+    if (!rolOk(R_GES, 'Lo decide el gerente o el socio. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
     im.delGrupo = !!el.checked; if (!im.delGrupo) { im.delGrupoDoc = null; }
     M.log(e, im.delGrupo ? 'Informe maestro: lo presenta el grupo (un solo informe); falta adjuntarlo' : 'Informe maestro: se prepara para la entidad');
     M.refreshFicha(); return true;
@@ -187,15 +188,16 @@
   function imHtml(e) {
     var im = imDe(e), est = imEstado(e), okAll = est === 'Aprobado' || est === 'Cubierto por el informe del grupo';
     var html = '', arrG = M.gate(e, 'C-ARR');
-    if (!im.delGrupo && !arrG.ok) { html += '<div class="note amber" id="im-arr" style="margin-bottom:8px">' + I('alert') + '<div>El informe maestro se redacta cuando los formularios del cliente est\u00e9n aceptados y la socia apruebe el arranque (C-ARR). Hoy: ' + esc(arrG.motivo) + '.</div></div>'; }
+    if (!im.delGrupo && !arrG.ok) { html += '<div class="note amber" id="im-arr" style="margin-bottom:8px">' + I('alert') + '<div>El informe maestro se redacta cuando los formularios del cliente est\u00e9n aceptados y el socio apruebe el arranque (C-ARR). Hoy: ' + esc(arrG.motivo) + '.</div></div>'; }
     html += '<div class="frow" style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">';
     html += '<div class="fld"><label>Idioma del informe</label><select class="in" id="im-idioma" data-on="change:imIdioma"><option value="es"' + (im.idioma === 'es' ? ' selected' : '') + '>Espa\u00f1ol</option><option value="en"' + (im.idioma === 'en' ? ' selected' : '') + '>Ingl\u00e9s</option></select></div>';
     html += '<label class="chk" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="im-grupo" data-on="change:imGrupo"' + (im.delGrupo ? ' checked' : '') + '> Un solo informe maestro del grupo (lo prepara la matriz)</label>';
     if (im.delGrupo) { html += im.delGrupoDoc ? pill('t-green', 'Informe del grupo ' + im.delGrupoDoc, 'im-grupo-est') : '<button class="btn btn-sm" id="im-grupo-doc" data-act="imGrupoDoc">' + I('upload') + 'Adjuntar el informe del grupo</button>'; }
     html += '</div>';
     if (im.idioma === 'en') {
-      html += '<div class="note amber" id="im-trad-note" style="margin-top:8px">' + I('globe') + '<div>El informe maestro puede ir en ingl\u00e9s. La DIAN puede pedir la traducci\u00f3n oficial, que se entrega en <b>20 d\u00edas h\u00e1biles</b> (DUR 1.2.2.2.2.1, par\u00e1grafo). ' +
-        (im.trad ? pill('t-amber', 'Pedida el ' + fdIso(im.trad.req) + ' \u00b7 vence el ' + fdIso(im.trad.vence), 'im-trad-vence') : '<button class="btn btn-sm" id="im-trad" data-act="imTrad">' + I('calendar') + 'Registrar requerimiento de traducci\u00f3n</button>') + '</div></div>';
+      html += '<div class="note amber" id="im-trad-note" style="margin-top:8px">' + I('globe') + '<div>El informe maestro puede ir en ingl\u00e9s. La DIAN puede pedir la traducci\u00f3n oficial, que se entrega en <b>' + diasTrad(e) + ' d\u00edas h\u00e1biles</b> (DUR 1.2.2.2.2.1, par\u00e1grafo).' +
+        (im.trad ? '<div style="margin-top:6px">' + pill('t-amber', 'Pedida el ' + fdIso(im.trad.req) + ' \u00b7 vence el ' + fdIso(im.trad.vence), 'im-trad-vence') + '</div>' : '') +
+        (R_GES.indexOf(M.ME.rol) >= 0 && !e.borrador && !(M.encSoloLectura && M.encSoloLectura(e)) ? '<div style="display:flex;gap:8px;align-items:end;margin-top:8px;flex-wrap:wrap"><div class="fld"><label for="im-trad-f">Fecha en que la DIAN la pidi\u00f3</label><input class="in" type="date" id="im-trad-f"></div><button class="btn btn-sm" id="im-trad" data-act="imTrad">' + (im.trad ? 'Corregir la fecha' : 'Registrar requerimiento de traducci\u00f3n') + '</button></div>' : '') + '</div></div>';
     }
     html += '<table class="dt rg-tbl" id="im-tbl" style="margin-top:10px"><thead><tr><th>Bloque</th><th>Contenido m\u00ednimo</th><th>Insumo</th><th>Estado</th><th></th></tr></thead><tbody>';
     BLOQ.forEach(function (b) {
@@ -245,26 +247,32 @@
     else { o.modo = 'Notifica'; o.motivo = MOT[rol] + ', pero los ingresos consolidados del a\u00f1o anterior (' + M.num(Math.round(u)) + ' UVT) no llegan al umbral de 81.000.000 UVT: no hay informe; notifica'; }
     o.rol = rol; return out;
   };
-  var CAMPOS = [['ingNV', 'Ingresos no vinculados'], ['ingV', 'Ingresos vinculados'], ['uai', 'Utilidad antes de impuestos'], ['impPag', 'Impuesto pagado'], ['impCau', 'Impuesto causado'], ['capital', 'Capital'], ['utilAcum', 'Utilidades acumuladas'], ['empleados', 'Empleados'], ['activos', 'Activos tangibles']];
+  var CAMPOS = [['ingNV', 'Ingresos con no vinculados'], ['ingV', 'Ingresos con vinculados'], ['uai', 'Utilidad antes de impuestos'], ['impPag', 'Impuesto de renta pagado'], ['impCau', 'Impuesto de renta causado'], ['capital', 'Capital declarado'], ['utilAcum', 'Utilidades acumuladas'], ['empleados', 'Empleados'], ['activos', 'Activos tangibles']];
+  var NO_NEG = { ingNV: 1, ingV: 1, empleados: 1, activos: 1 };
+  var ACTIV = ['Investigaci\u00f3n y desarrollo', 'Propiedad intelectual', 'Compras o suministros', 'Manufactura o producci\u00f3n', 'Ventas, mercadeo o distribuci\u00f3n', 'Administraci\u00f3n o servicios de apoyo', 'Servicios a no vinculados', 'Finanzas internas del grupo', 'Servicios financieros regulados', 'Seguros', 'Tenencia de acciones', 'Sin actividad', 'Otra'];
+  M.CBC_ACTIV = ACTIV;
   function norm(x) { return String(x == null ? '' : x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
   function matrizPais(e) { var m = /\(([^)]+)\)\s*$/.exec((e.grupoDoc && e.grupoDoc.ultima) || e.matriz || ''); return m ? m[1] : ''; }
   function propia(e) { var cl = M.cliente(e.clienteId); return { ent: cl.nombre, pais: 'Colombia', tin: cl.nit + (cl.dv != null ? '-' + cl.dv : '') }; }
   function presenta(e) { var o = e.suj && e.suj.obligaciones && e.suj.obligaciones.CBC; return !!o && o.modo === 'Presenta'; }
+  function vacio(v) { return v == null || v === ''; }
+  function entsDe(j) { j.ents = j.ents || []; return j.ents; }
+  /* Lo que falta en las dos tablas (PtCbc.Faltas del real): vacio es un dato que falta, cero es un dato valido */
   function jurVal(e) {
-    var c = cbcDe(e), out = [], tot = c.jur.reduce(function (a, j) { return a + (+j.ingNV || 0) + (+j.ingV || 0); }, 0), cons = e.ingresosConsolidados || 0;
-    if (!c.jur.length) { out.push(['A', 'La tabla no tiene jurisdicciones']); return out; }
-    if (!c.jur.some(function (j) { return /^Colombia/.test(j.pais); })) { out.push(['A', 'Falta la jurisdicci\u00f3n Colombia']); }
-    var mp = matrizPais(e);
-    if ((c.rol === 'sustituta' || c.rol === 'falla') && mp && !c.jur.some(function (j) { return norm(j.pais) === norm(mp); })) { out.push(['A', 'Falta la jurisdicci\u00f3n de la matriz \u00faltima (' + mp + ')']); }
-    if (c.jur.length === 1) { out.push(['A', 'Un grupo multinacional opera en m\u00e1s de un pa\u00eds: la tabla trae una sola jurisdicci\u00f3n']); }
-    c.jur.forEach(function (j) { if (!(j.entidades || '').trim()) { out.push(['A', j.pais + ': falta la lista de entidades con su actividad principal']); } });
-    if (cons && Math.abs(tot - cons) / cons > 0.01) { out.push(['B', 'Los ingresos de la tabla (' + M.money(tot) + ') no cuadran con los consolidados del grupo (' + M.money(cons) + ')']); }
+    var c = cbcDe(e), out = [];
+    if (!c.jur.length) { return ['al menos una jurisdicci\u00f3n']; }
+    c.jur.slice().sort(function (a, b) { return a.pais < b.pais ? -1 : a.pais > b.pais ? 1 : 0; }).forEach(function (j) {
+      var n = CAMPOS.filter(function (k) { return vacio(j[k[0]]); }).length, es = entsDe(j);
+      if (n) { out.push(n + ' cifra(s) de ' + j.pais); }
+      if (!es.length) { out.push('las entidades de ' + j.pais); }
+      else if (es.some(function (x) { return !(x.acts || []).length; })) { out.push('la actividad de las entidades de ' + j.pais); }
+    });
     return out;
   }
   M.cbcVal = jurVal;
   ON.cbcRol = function (el) {
     var e = F.e, c = cbcDe(e);
-    if (!rolOk(R_GES, 'El rol del grupo en el pa\u00eds por pa\u00eds lo define el gerente o la socia. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
+    if (!rolOk(R_GES, 'El rol del grupo en el pa\u00eds por pa\u00eds lo define el gerente o el socio. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
     c.rol = el.value; M.recalc(e); var o = e.suj.obligaciones.CBC;
     M.log(e, 'Pa\u00eds por pa\u00eds: rol "' + el.value + '" por ' + M.ME.nombre + ' -> ' + o.modo + '. ' + o.motivo + ' (RN-PT-15)');
     M.refreshFicha(); M.toast('CbC: ' + o.modo); return true;
@@ -276,28 +284,97 @@
     M.log(e, 'Ingresos consolidados del grupo: ' + M.money(e.ingresosConsolidados) + ' -> CbC ' + o.modo);
     M.refreshFicha(); M.toast('CbC: ' + o.modo); return true;
   };
-  ACT.cbcAdd = function () {
-    var e = F.e;
-    if (!rolOk(R_DOC)) { return false; }
-    M.promptModal('Jurisdicci\u00f3n', 'Pa\u00eds o jurisdicci\u00f3n fiscal', '', function (v) {
-      v = String(v).trim(); if (!v) { return; } var c = cbcDe(e);
-      if (c.jur.some(function (j) { return j.pais === v; })) { M.toast('Esa jurisdicci\u00f3n ya est\u00e1'); return; }
-      c.jur.push({ pais: v, entidades: '' }); c.xml = null; M.refreshFicha();
-    });
+  function cbcCaptura(e) {
+    if (R_DOC.indexOf(M.ME.rol) < 0) { M.toast('Solo el documentador o el gerente llenan el informe pa\u00eds por pa\u00eds'); return false; }
+    if (!presenta(e)) { M.toast('Este encargo solo notifica: el informe lo presenta otra entidad del grupo'); return false; }
     return true;
+  }
+  function cbcN(n) { return vacio(n) ? 'sin dato' : M.num(n, 0); }
+  ACT.cbcAdd = function () {
+    var e = F.e, c = cbcDe(e), p = ((M.$('#cbc-nueva') || {}).value || '').trim();
+    if (!cbcCaptura(e)) { return false; }
+    if (!p) { M.toast('Elija el pa\u00eds de la jurisdicci\u00f3n'); return false; }
+    if (c.jur.some(function (j) { return j.pais === p; })) { M.toast(p + ' ya est\u00e1 en la tabla'); return false; }
+    c.jur.push({ pais: p, ents: [] }); c.xml = null; M.log(e, 'Pa\u00eds por pa\u00eds: se agrega ' + p);
+    M.refreshFicha(); M.toast('Pa\u00eds por pa\u00eds: se agrega ' + p); return true;
+  };
+  ACT.cbcQuitar = function (el) {
+    var e = F.e, c = cbcDe(e), i = +el.getAttribute('data-i'), j = c.jur[i];
+    if (!cbcCaptura(e) || !j) { return false; }
+    if (entsDe(j).length) { M.toast(j.pais + ' tiene ' + j.ents.length + ' entidad(es): qu\u00edtelas primero'); return false; }
+    var tenia = CAMPOS.filter(function (k) { return !vacio(j[k[0]]); }).map(function (k) { return k[1] + ' ' + M.num(j[k[0]], 0); }).join(', ') || 'la fila vac\u00eda';
+    c.jur.splice(i, 1); c.xml = null; M.log(e, 'Pa\u00eds por pa\u00eds: se quita ' + j.pais + '. Ten\u00eda ' + tenia);
+    M.refreshFicha(); M.toast('Pa\u00eds por pa\u00eds: se quita ' + j.pais); return true;
   };
   ON.cbcJ = function (el) {
-    var e = F.e, c = cbcDe(e), i = +el.getAttribute('data-i'), f = el.getAttribute('data-f');
-    if (!rolOk(R_DOC)) { M.refreshFicha(); return false; }
-    if (!c.jur[i]) { return false; }
-    c.jur[i][f] = f === 'entidades' ? el.value : f === 'empleados' ? pn(el.value) : pn(el.value) * MM; c.xml = null; M.refreshFicha(); return true;
+    var e = F.e, c = cbcDe(e), i = +el.getAttribute('data-i'), f = el.getAttribute('data-f'), j = c.jur[i], k = CAMPOS.filter(function (x) { return x[0] === f; })[0];
+    if (!cbcCaptura(e)) { M.refreshFicha(); return false; }
+    if (!j || !k) { return false; }
+    var t = String(el.value == null ? '' : el.value).trim(), n = null;
+    if (t) {
+      var menos = t.charAt(0) === '-' || (t.charAt(0) === '(' && t.slice(-1) === ')'), d = t.replace(/^[-(]+|\)+$/g, '').replace(/\$/g, '').replace(/\s/g, '').replace(/\./g, '');
+      if (!/^\d+$/.test(d)) { M.refreshFicha(); M.toast('Escriba un n\u00famero sin decimales; una p\u00e9rdida, con signo menos'); return false; }
+      if (menos && NO_NEG[f] && +d !== 0) { M.refreshFicha(); M.toast(k[1] + ': no puede ser negativo'); return false; }
+      if (f === 'empleados' && +d > 10000000) { M.refreshFicha(); M.toast('Revise el n\u00famero de empleados'); return false; }
+      n = menos ? -(+d) : +d;
+    }
+    var antes = vacio(j[f]) ? null : j[f];
+    if (antes === n) { return true; }
+    j[f] = n; c.xml = null; M.log(e, 'Pa\u00eds por pa\u00eds, ' + j.pais + ': ' + k[1] + ' ' + cbcN(antes) + ' -> ' + cbcN(n));
+    M.refreshFicha(); return true;
+  };
+  ON.cbcMoneda = function (el) {
+    var e = F.e, c = cbcDe(e), v = String(el.value || '').trim().toUpperCase().slice(0, 10) || 'COP';
+    if (!cbcCaptura(e)) { M.refreshFicha(); return false; }
+    if ((c.moneda || 'COP') === v) { M.refreshFicha(); return true; }
+    M.log(e, 'Moneda del informe pa\u00eds por pa\u00eds: ' + (c.moneda || 'COP') + ' -> ' + v); c.moneda = v; c.xml = null; M.refreshFicha(); return true;
+  };
+  /* Tabla 2: entidades de cada jurisdiccion con sus actividades principales */
+  ACT.cbcEnt = function (el) {
+    var e = F.e, c = cbcDe(e), ji = el.getAttribute('data-j'), xi = el.getAttribute('data-x'), j0 = ji != null ? c.jur[+ji] : null, x = j0 && xi != null ? entsDe(j0)[+xi] : null;
+    if (!cbcCaptura(e)) { return false; }
+    M.modal('<div class="modal-head"><h3>Entidad del pa\u00eds por pa\u00eds</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body">' +
+      '<div class="fld"><label for="ce-pais">Jurisdicci\u00f3n <span class="req">*</span></label><select class="in" id="ce-pais"><option value="">Elija\u2026</option>' + c.jur.map(function (j) { return '<option value="' + esc(j.pais) + '"' + (j === j0 ? ' selected' : '') + '>' + esc(j.pais) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="fld" style="margin-top:8px"><label for="ce-nombre">Nombre <span class="req">*</span></label><input class="in" id="ce-nombre" maxlength="200" value="' + esc(x ? x.nombre : '') + '"></div>' +
+      '<div class="fld" style="margin-top:8px"><label for="ce-tin">Identificaci\u00f3n fiscal</label><input class="in" id="ce-tin" maxlength="40" value="' + esc(x ? x.tin || '' : '') + '"></div>' +
+      '<div class="fld" style="margin-top:8px"><label>Actividades principales <span class="req">*</span></label><div id="ce-acts" style="display:grid;grid-template-columns:1fr 1fr;gap:4px 12px">' + ACTIV.map(function (a, k) { return '<label style="display:flex;gap:6px;align-items:center;font-size:12.5px;text-transform:none;letter-spacing:0"><input type="checkbox" id="ce-act-' + (k + 1) + '"' + (x && (x.acts || []).indexOf(k + 1) >= 0 ? ' checked' : '') + '>' + a + '</label>'; }).join('') + '</div></div>' +
+      '<div class="note red" id="ce-error" style="display:none;margin-top:8px"></div></div>' +
+      '<div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="cbcEntOk" id="ce-ok"' + (x ? ' data-j="' + ji + '" data-x="' + xi + '"' : '') + '>Guardar</button></div>', 'md');
+    return true;
+  };
+  function ceErr(t) { var el = M.$('#ce-error'); if (el) { el.textContent = t; el.style.display = ''; } M.toast(t); return false; }
+  ACT.cbcEntOk = function (el) {
+    var e = F.e, c = cbcDe(e), ji = el.getAttribute('data-j'), xi = el.getAttribute('data-x');
+    if (!cbcCaptura(e)) { M.closeModal(); return false; }
+    var n = (M.$('#ce-nombre').value || '').trim(), p = M.$('#ce-pais').value, tin = (M.$('#ce-tin').value || '').trim(), acts = ACTIV.map(function (a, k) { return M.$('#ce-act-' + (k + 1)).checked ? k + 1 : 0; }).filter(Boolean);
+    var j = c.jur.filter(function (y) { return y.pais === p; })[0];
+    if (!n) { return ceErr('Escriba el nombre de la entidad'); }
+    if (!j) { return ceErr('Elija una jurisdicci\u00f3n de la tabla'); }
+    if (!acts.length) { return ceErr('Marque al menos una actividad de la entidad'); }
+    var nueva = ji == null;
+    if (!nueva) { entsDe(c.jur[+ji]).splice(+xi, 1); }
+    entsDe(j).push({ nombre: n, tin: tin, acts: acts }); c.xml = null;
+    M.log(e, 'Pa\u00eds por pa\u00eds, ' + p + ': ' + (nueva ? 'se agrega' : 'cambia') + ' la entidad ' + n);
+    M.closeModal(); M.refreshFicha(); M.toast('Pa\u00eds por pa\u00eds, ' + p + ': ' + (nueva ? 'se agrega' : 'cambia') + ' la entidad ' + n); return true;
+  };
+  ACT.cbcEntQuitar = function (el) {
+    var e = F.e, c = cbcDe(e), j = c.jur[+el.getAttribute('data-j')], xi = +el.getAttribute('data-x');
+    if (!cbcCaptura(e) || !j || !entsDe(j)[xi]) { return false; }
+    var x = j.ents.splice(xi, 1)[0]; c.xml = null; M.log(e, 'Pa\u00eds por pa\u00eds, ' + j.pais + ': se quita la entidad ' + x.nombre);
+    M.refreshFicha(); return true;
+  };
+  /* Excel con las dos tablas: siempre es un borrador de trabajo. El XML solo se ofrece si los parametros del ano lo piden */
+  ACT.cbcXls = function () {
+    var e = F.e, n = 'Pais por pais ' + e.codigo + ' BORRADOR.xlsx';
+    M.log(e, 'Excel del pa\u00eds por pa\u00eds descargado (borrador): ' + n + '. Lo pidi\u00f3 ' + M.ME.nombre); M.persist(); M.toast('Descargado (simulado): ' + n); return true;
   };
   ACT.cbcXml = function () {
-    var e = F.e, c = cbcDe(e), v = jurVal(e).filter(function (x) { return x[0] === 'A'; });
-    if (!rolOk(R_DOC)) { return false; }
-    if (v.length) { M.log(e, 'XML del pa\u00eds por pa\u00eds no generado: ' + v.map(function (x) { return x[1]; }).join('; ')); M.toast('No se genera el XML: ' + v[0][1]); M.refreshFicha(); return false; }
-    c.xml = { f: hoy(), n: c.jur.length }; M.log(e, 'XML del pa\u00eds por pa\u00eds generado (ilustrativo): ' + c.jur.length + ' jurisdicciones');
-    M.refreshFicha(); M.toast('XML ilustrativo generado'); return true;
+    var e = F.e, c = cbcDe(e), v = jurVal(e);
+    if (!M.opcion(e.ag, 'XmlCbc')) { M.toast('Los par\u00e1metros del AG ' + e.ag + ' no ofrecen el XML ilustrativo del pa\u00eds por pa\u00eds'); return false; }
+    if (!presenta(e)) { M.toast('Este encargo solo notifica: el informe lo presenta otra entidad del grupo'); return false; }
+    if (v.length) { M.toast('Falta ' + v.join('; ')); return false; }
+    c.xml = { f: hoy(), n: c.jur.length }; M.log(e, 'XML del pa\u00eds por pa\u00eds generado (ilustrativo, estructura por verificar): ' + c.jur.length + ' jurisdicciones');
+    M.persist(); M.refreshFicha(); M.toast('Descargado (simulado): Pais por pais ' + e.codigo + ' ILUSTRATIVO.xml'); return true;
   };
   /* Quien presenta y lo que dice la notificacion deben coincidir */
   function notifIncoh(e) {
@@ -327,23 +404,16 @@
     M.refreshFicha(); M.toast('Datos del F6 en las casillas'); return true;
   };
   ON.cbcN = function (el) { var e = F.e, c = cbcDe(e); if (!rolOk(R_DOC)) { M.refreshFicha(); return false; } c.notif[el.getAttribute('data-f')] = el.value; M.refreshFicha(); return true; };
-  function notifFalta(c) { return [['ent', 'entidad que presenta'], ['pais', 'pa\u00eds'], ['tin', 'NIT o TIN'], ['fecha', 'fecha de cierre']].filter(function (x) { return !(c.notif[x[0]] || '').trim(); }).map(function (x) { return x[1]; }); }
+  function notifFalta(c) { return [['ent', 'la entidad que presenta'], ['pais', 'su pa\u00eds'], ['tin', 'su identificaci\u00f3n fiscal'], ['fecha', 'la fecha de cierre']].filter(function (x) { return !(c.notif[x[0]] || '').trim(); }).map(function (x) { return x[1]; }); }
   M.cbcNotifFalta = function (e) { return notifFalta(cbcDe(e)); };
   M.cbcPendiente = function (e) {
     var c = cbcDe(e), o = e.suj && e.suj.obligaciones && e.suj.obligaciones.CBC, fal = notifFalta(c);
-    if (o && o.modo === 'Presenta') { var a = jurVal(e).filter(function (x) { return x[0] === 'A'; }); if (a.length) { return 'la tabla por jurisdicci\u00f3n tiene ' + a.length + ' error(es)'; } }
+    if (o && o.modo === 'Presenta') { var a = jurVal(e); if (a.length) { return a.join('; '); } }
     var inc = notifIncoh(e);
-    if (inc) { return 'la notificaci\u00f3n no coincide: ' + inc; }
-    return fal.length ? 'notificaci\u00f3n incompleta, falta ' + fal.join(', ') : '';
+    if (inc) { return 'que la notificaci\u00f3n coincida: ' + inc; }
+    return fal.length ? fal.join('; ') : '';
   };
-  M.cbcHuella = function (e) { var c = e.cbc || {}, n = c.notif || {}; return [c.rol || '', n.rol || '', n.ent || '', n.pais || '', n.tin || '', n.fecha || '', (c.jur || []).length].join('|'); };
-  ACT.cbcCorreo = function () {
-    var e = F.e, c = cbcDe(e), fal = notifFalta(c);
-    if (!rolOk(R_DOC)) { return false; }
-    if (fal.length) { M.toast('Complete antes: ' + fal.join(', ')); return false; }
-    c.correo = { f: hoy() }; M.log(e, 'Notificaci\u00f3n pa\u00eds por pa\u00eds por correo a preciostransferencia@dian.gov.co: borrador listo (simulado, no se env\u00eda; Res. 5744/2024)');
-    M.refreshFicha(); M.toast('Borrador del correo listo (simulado, no se env\u00eda)'); return true;
-  };
+  M.cbcHuella = function (e) { var c = e.cbc || {}, n = c.notif || {}; return [c.rol || '', n.rol || '', n.ent || '', n.pais || '', n.tin || '', n.fecha || '', c.moneda || '', (c.jur || []).map(function (j) { return j.pais + ':' + CAMPOS.map(function (k) { return j[k[0]] == null ? '' : j[k[0]]; }).join(',') + ':' + (j.ents || []).map(function (x) { return x.nombre + '/' + (x.tin || '') + '/' + (x.acts || []).join('.'); }).join(','); }).join(';')].join('|'); };
 
   function cbcHtml(e) {
     var c = cbcDe(e), o = e.suj.obligaciones.CBC, p = L.param(e.ag), u = L.uvt(e.ingresosConsolidados || 0, e.ag), pres = o.modo === 'Presenta';
@@ -355,29 +425,39 @@
     if (!pres) { html += '<div class="src-box" id="cbc-vence" style="margin-top:8px">Se notifica ' + (e.alcance.DI ? 'dentro de la declaraci\u00f3n informativa (casillas 37 a 44 del Formulario 120), sin acuse aparte' : 'por correo a la DIAN, porque esta entidad no presenta declaraci\u00f3n informativa') + ': vence el <b>' + M.fd(e.vence) + '</b>, la fecha de septiembre por d\u00edgito del NIT (Res. 227 art. 1.6.4.5 par. 1 y 2). El d\u00e9cimo d\u00eda h\u00e1bil de diciembre es solo para quien presenta el informe.</div>'; }
     if (pres) {
       html += '<div class="src-box" id="cbc-vence" style="margin-top:8px">Vence el <b>' + M.fd(L.vencimientoCbc(e.ag).fecha) + '</b>: d\u00e9cimo d\u00eda h\u00e1bil de diciembre de ' + (e.ag + 1) + ' (art. 1.6.1.13.2.29 num. 2). <span id="cbc-651">Si no se presenta, la sanci\u00f3n es la del <b>art. 651 ET</b> (no enviar informaci\u00f3n), no la del 260-11.</span></div>';
-      var v = jurVal(e), errA = v.filter(function (x) { return x[0] === 'A'; });
-      html += '<table class="dt rg-tbl" id="cbc-tab" style="margin-top:10px"><thead><tr><th>Jurisdicci\u00f3n</th>' + CAMPOS.map(function (k) { return '<th>' + k[1] + (k[0] === 'empleados' ? '' : ' (MM)') + '</th>'; }).join('') + '<th>Entidades y actividad principal</th></tr></thead><tbody>';
+      var fl = jurVal(e), cap = R_DOC.indexOf(M.ME.rol) >= 0 && !(M.encSoloLectura && M.encSoloLectura(e)), dis = cap ? '' : ' disabled';
+      var pa = ['Colombia'].concat(L.PAISES.filter(function (p) { return p !== 'Colombia'; })).filter(function (p) { return !c.jur.some(function (j) { return j.pais === p; }); });
+      html += '<div class="sec" id="cbc-datos" style="margin-top:12px"><div class="sec-h">' + I('sheet') + '<h5>Tablas del pa\u00eds por pa\u00eds</h5>' + pill(fl.length ? 't-amber' : 't-green', fl.length ? 'Incompleto' : 'Completo', 'cbc-estado') + '<span class="sp"></span>' +
+        (c.jur.length ? '<button class="btn btn-sm" id="cbc-excel" data-act="cbcXls">' + I('download') + 'Excel (borrador)</button>' : '') +
+        (M.opcion(e.ag, 'XmlCbc') && !fl.length ? '<button class="btn btn-sm" id="cbc-xml" data-act="cbcXml" title="Ilustrativo: estructura por verificar. No sirve para presentar.">' + I('download') + 'XML (ilustrativo, estructura por verificar)</button>' : '') + '</div>';
+      if (fl.length) { html += '<div class="note amber" id="cbc-faltas" style="margin-bottom:10px">' + I('alert') + '<div>Falta ' + esc(fl.join('; ')) + '.</div></div>'; }
+      html += '<div class="fx" style="margin-bottom:8px"><div class="fld w2"><label for="cbc-moneda">Moneda del informe</label><input class="in" id="cbc-moneda" maxlength="10" data-on="change:cbcMoneda" value="' + esc(c.moneda || 'COP') + '"' + dis + '></div></div>';
+      html += '<div style="overflow-x:auto"><table class="dt mtx" id="cbc-tab"><thead><tr><th>Jurisdicci\u00f3n</th>' + CAMPOS.map(function (k) { return '<th>' + k[1] + '</th>'; }).join('') + '<th></th></tr></thead><tbody>';
       html += c.jur.map(function (j, i) {
-        return '<tr data-jur="' + esc(j.pais) + '"><td class="ro"><b>' + esc(j.pais) + '</b></td>' + CAMPOS.map(function (k) { var val = j[k[0]] || 0; return '<td><input class="in" style="width:86px" data-on="change:cbcJ" data-i="' + i + '" data-f="' + k[0] + '" value="' + M.num(k[0] === 'empleados' ? val : Math.round(val / MM)) + '"></td>'; }).join('') +
-          '<td><input class="in" style="min-width:220px" data-on="change:cbcJ" data-i="' + i + '" data-f="entidades" placeholder="Entidad: actividad" value="' + esc(j.entidades || '') + '"></td></tr>';
-      }).join('') + '</tbody></table>';
-      html += '<div style="display:flex;gap:8px;margin-top:6px;align-items:center"><button class="btn btn-sm" id="cbc-add" data-act="cbcAdd">' + I('plus') + 'Jurisdicci\u00f3n</button>' +
-        (c.xml ? pill('t-green', 'XML ilustrativo generado el ' + fdIso(c.xml.f), 'cbc-xml-est') : '<button class="btn btn-sm" id="cbc-xml" data-act="cbcXml">' + I('download') + 'Generar XML (ilustrativo)</button>') + '<span class="sp"></span>' +
-        pill(errA.length ? 't-rose' : v.length ? 't-amber' : 't-green', errA.length ? errA.length + ' error(es)' : v.length ? 'Con alertas' : 'Sin errores', 'cbc-val-est') + '</div>';
-      if (v.length) { html += '<ul id="cbc-val" style="margin:6px 0 0 16px">' + v.map(function (x) { return '<li class="' + (x[0] === 'A' ? 'err' : '') + '"><b>' + x[0] + '</b> ' + esc(x[1]) + '</li>'; }).join('') + '</ul>'; }
-      html += '<div class="muted" style="margin-top:4px">Contenido de OCDE Acci\u00f3n 13. El formato y el XML los fija la DIAN: estructura por verificar.</div>';
+        return '<tr data-jur="' + esc(j.pais) + '" data-pais="' + esc(j.pais) + '"><td class="ro"><b>' + esc(j.pais) + '</b></td>' + CAMPOS.map(function (k) { var val = j[k[0]]; return '<td' + (vacio(val) ? ' class="cell-bad"' : '') + '><input class="in num" style="min-width:104px" data-on="change:cbcJ" data-i="' + i + '" data-f="' + k[0] + '" aria-label="' + esc(k[1] + ', ' + j.pais) + '" value="' + (vacio(val) ? '' : M.num(val, 0)) + '"' + dis + '></td>'; }).join('') +
+          '<td class="ro">' + (cap ? '<button class="btn btn-sm btn-ghost" data-act="cbcQuitar" data-i="' + i + '" title="Quitar ' + esc(j.pais) + '">&times;</button>' : '') + '</td></tr>';
+      }).join('') + '</tbody></table></div>';
+      if (cap) {
+        html += '<div style="display:flex;gap:8px;align-items:end;margin:8px 0 14px"><div class="fld" style="min-width:220px"><label for="cbc-nueva">Agregar jurisdicci\u00f3n</label><select class="in" id="cbc-nueva"><option value="">Elija\u2026</option>' + pa.map(function (p) { return '<option value="' + esc(p) + '">' + esc(p) + '</option>'; }).join('') + '</select></div><button class="btn btn-sm" id="cbc-agregar" data-act="cbcAdd">Agregar</button></div>';
+      }
+      html += '<div class="sec-h"><h5>Entidades por jurisdicci\u00f3n</h5><span class="sp"></span>' + (cap && c.jur.length ? '<button class="btn btn-sm" id="cbc-entidad" data-act="cbcEnt">' + I('plus') + 'Entidad</button>' : '') + '</div>';
+      c.jur.forEach(function (j, ji) {
+        entsDe(j).forEach(function (x, xi) {
+          html += '<div class="obl-row" data-entidad="' + esc(x.nombre) + '" style="flex-wrap:wrap"><span class="k" style="width:auto;min-width:34px">' + esc(j.pais) + '</span><span><b>' + esc(x.nombre) + '</b> ' + esc(x.tin || '') + '</span><span class="src">' + esc((x.acts || []).map(function (a) { return ACTIV[a - 1]; }).join('; ')) + '</span><span class="sp"></span>' +
+            (cap ? '<button class="btn btn-sm" data-act="cbcEnt" data-j="' + ji + '" data-x="' + xi + '">Editar</button> <button class="btn btn-sm btn-ghost" data-act="cbcEntQuitar" data-j="' + ji + '" data-x="' + xi + '" title="Quitar ' + esc(x.nombre) + '">&times;</button>' : '') + '</div>';
+        });
+      });
+      html += '<div class="src-box">Una p\u00e9rdida se escribe con signo menos. Cero es un dato v\u00e1lido; vac\u00edo es un dato que falta.</div></div>';
     }
     /* Notificacion */
     var fal = notifFalta(c), di = !!e.alcance.DI, inc = notifIncoh(e);
     var nh = '<div class="muted" style="margin-bottom:6px">' + (di ? 'La entidad est\u00e1 obligada a la declaraci\u00f3n informativa: notifica en las <b>casillas 37 a 44 del formulario 120</b> (Res. 227, art. 1.6.4.5 y 1.6.4.6). Contenido exacto de cada casilla: [Verificar] contra el F120 vigente.' : 'La entidad no est\u00e1 obligada a la declaraci\u00f3n informativa: notifica con el formato por correo a <b>preciostransferencia@dian.gov.co</b> (par. 2 del 1.6.4.5, Res. 5744/2024).') + '</div>';
     nh += '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">';
     nh += '<div class="fld"><label>Rol de quien presenta</label><select class="in" id="cbc-n-rol" data-on="change:cbcN" data-f="rol">' + [['matriz', 'Matriz'], ['sustituta', 'Sustituta'], ['otra', 'Otra entidad del grupo']].map(function (r) { return '<option value="' + r[0] + '"' + ((c.notif.rol || 'otra') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></div>';
-    [['ent', 'Entidad que presenta'], ['pais', 'Pa\u00eds de residencia'], ['tin', 'NIT o TIN'], ['fecha', 'Cierre del per\u00edodo']].forEach(function (x) { nh += '<div class="fld"><label>' + x[1] + '</label><input class="in" id="cbc-n-' + x[0] + '" data-on="change:cbcN" data-f="' + x[0] + '" value="' + esc(c.notif[x[0]] || '') + '"></div>'; });
+    [['ent', 'Entidad del grupo que presenta'], ['pais', 'Pa\u00eds'], ['tin', 'Identificaci\u00f3n fiscal'], ['fecha', 'Cierre del per\u00edodo']].forEach(function (x) { nh += '<div class="fld"><label>' + x[1] + '</label><input class="in" id="cbc-n-' + x[0] + '" data-on="change:cbcN" data-f="' + x[0] + '" value="' + esc(c.notif[x[0]] || '') + '"></div>'; });
     nh += '</div><div style="display:flex;gap:8px;margin-top:6px;align-items:center"><button class="btn btn-sm" id="cbc-f6" data-act="cbcF6">' + I('form') + (pres ? 'Usar los datos de esta entidad' : 'Traer del F6') + '</button>';
-    if (!di) { nh += c.correo ? pill('t-green', 'Borrador del correo listo el ' + fdIso(c.correo.f) + ' (simulado)', 'cbc-correo-est') : '<button class="btn btn-sm" id="cbc-correo" data-act="cbcCorreo">' + I('mail') + 'Preparar correo a la DIAN</button>'; }
     nh += '<span class="sp"></span>' + pill(inc ? 't-rose' : fal.length ? 't-amber' : 't-green', inc ? 'No coincide' : fal.length ? 'Falta: ' + fal.join(', ') : 'Notificaci\u00f3n completa', 'cbc-n-est') + '</div>';
     if (inc) { nh += '<div class="note amber" id="cbc-n-inc" style="margin-top:6px">' + I('alert') + '<div>La notificaci\u00f3n no coincide con el rol de arriba: ' + esc(inc) + '. Corr\u00edjala antes de emitir.</div></div>'; }
-    if (c.correo) { nh += '<div class="src-box" id="cbc-correo-txt" style="margin-top:6px">Para: preciostransferencia@dian.gov.co \u00b7 Asunto: Notificaci\u00f3n informe pa\u00eds por pa\u00eds AG ' + e.ag + ' \u00b7 ' + esc(M.cliente(e.clienteId).nombre) + '. Presenta: ' + esc(c.notif.ent) + ' (' + esc(c.notif.pais) + ', ' + esc(c.notif.tin) + '), cierre ' + esc(c.notif.fecha) + '. Simulado: la maqueta no env\u00eda correos.</div>'; }
     html += '<div class="sec" id="cbc-notif" style="margin-top:12px"><div class="sec-h">' + I('send') + '<h5>Notificaci\u00f3n del pa\u00eds por pa\u00eds</h5></div>' + nh + '</div>';
     return secHtml('cbc', 'globe', 'Informe pa\u00eds por pa\u00eds (CbC)', html, pill(pres ? 't-violet' : 't-slate', o.modo, 'cbc-modo'));
   }
@@ -387,6 +467,7 @@
     var html = '<div class="note blue">' + I('layers') + '<div>Obligaciones del grupo: el <b>informe maestro</b> (si hace informe local y pertenece a un grupo, DUR 1.2.2.1.2 par. 4) y el <b>pa\u00eds por pa\u00eds</b> (presentaci\u00f3n o notificaci\u00f3n, 260-5 num. 2).</div></div>';
     if (e.alcance.IM) { html += (M.camHtml ? M.camHtml(e) : '') + imHtml(e); } else { html += '<div class="note" id="im-na" style="margin-top:12px">' + I('minus') + '<div>Informe maestro: no aplica (' + esc(e.suj.obligaciones.IM.motivo) + ').</div></div>'; }
     if (e.alcance.CBC || e.grupoMultinacional) { html += cbcHtml(e); }
+    else { html += '<div class="sec" id="cbc-sec" style="margin-top:12px"><div class="sec-h">' + I('globe') + '<h5>Pa\u00eds por pa\u00eds</h5><span class="pill t-slate" id="cbc-modo">No aplica</span></div><div class="note" id="cbc-motivo">' + I('minus') + '<div>' + esc(((e.suj.obligaciones.CBC || {}).motivo) || 'No pertenece a un grupo multinacional') + '</div></div></div>'; }
     return html;
   };
   M.tieneMaestro = function (e) { return !!(e && (e.alcance && (e.alcance.IM || e.alcance.CBC) || e.grupoMultinacional)); };
@@ -401,13 +482,13 @@
       im.finEnt = fd8; im.finPais = 'Colombia'; im.eeff = 'RI-90'; im.apa = 'No hay';
       BLOQ.forEach(function (b) { im.nodos[b[0]] = { estado: 'Aprobado', texto: 'Bloque ' + b[0] + ' aprobado y publicado con el informe maestro del AG ' + e8.ag + '.', aprPor: 'u-doc', aprF: '2026-06-20' }; });
       var c = cbcDe(e8); c.rol = 'matriz';
+      c.moneda = 'COP';
       c.jur = [
-        { pais: 'Colombia', ingNV: 1520000 * MM, ingV: 380000 * MM, uai: 210000 * MM, impPag: 68000 * MM, impCau: 73500 * MM, capital: 420000 * MM, utilAcum: 610000 * MM, empleados: 2140, activos: 980000 * MM, entidades: fd8 + ': manufactura y distribuci\u00f3n' },
-        { pais: 'M\u00e9xico', ingNV: 770000 * MM, ingV: 95000 * MM, uai: 82000 * MM, impPag: 24000 * MM, impCau: 26500 * MM, capital: 170000 * MM, utilAcum: 230000 * MM, empleados: 1040, activos: 380000 * MM, entidades: 'Farma Demo M\u00e9xico S.A. de C.V.: distribuci\u00f3n' },
-        { pais: 'Per\u00fa', ingNV: 990000 * MM, ingV: 60000 * MM, uai: 82000 * MM, impPag: 24000 * MM, impCau: 24200 * MM, capital: 150000 * MM, utilAcum: 190000 * MM, empleados: 640, activos: 310000 * MM, entidades: 'Farma Demo Per\u00fa S.A.C.: distribuci\u00f3n' },
-        { pais: 'Espa\u00f1a', ingNV: 540000 * MM, ingV: 45000 * MM, uai: 38000 * MM, impPag: 9000 * MM, impCau: 9500 * MM, capital: 90000 * MM, utilAcum: 70000 * MM, empleados: 180, activos: 160000 * MM, entidades: 'Farma Demo Espa\u00f1a S.L.: servicios al grupo' }
+        { pais: 'Colombia', ingNV: 1520000 * MM, ingV: 380000 * MM, uai: 210000 * MM, impPag: 68000 * MM, impCau: 73500 * MM, capital: 420000 * MM, utilAcum: 610000 * MM, empleados: 2140, activos: 980000 * MM, ents: [{ nombre: fd8, tin: propia(e8).tin, acts: [4, 5] }] },
+        { pais: 'M\u00e9xico', ingNV: 770000 * MM, ingV: 95000 * MM, uai: 82000 * MM, impPag: 24000 * MM, impCau: 26500 * MM, capital: 170000 * MM, utilAcum: 230000 * MM, empleados: 1040, activos: 380000 * MM, ents: [{ nombre: 'Farma Demo M\u00e9xico S.A. de C.V.', tin: 'FDM-000-DEMO', acts: [5] }] },
+        { pais: 'Per\u00fa', ingNV: 990000 * MM, ingV: 60000 * MM, uai: 82000 * MM, impPag: 24000 * MM, impCau: 24200 * MM, capital: 150000 * MM, utilAcum: 190000 * MM, empleados: 640, activos: 310000 * MM, ents: [{ nombre: 'Farma Demo Per\u00fa S.A.C.', tin: 'FDP-000-DEMO', acts: [5] }] },
+        { pais: 'Espa\u00f1a', ingNV: 540000 * MM, ingV: 45000 * MM, uai: 38000 * MM, impPag: 9000 * MM, impCau: 9500 * MM, capital: 90000 * MM, utilAcum: 70000 * MM, empleados: 180, activos: 160000 * MM, ents: [{ nombre: 'Farma Demo Espa\u00f1a S.L.', tin: 'FDE-000-DEMO', acts: [6] }] }
       ];
-      c.xml = { f: '2026-07-03', n: 4 };
       c.notif = { rol: 'matriz', ent: fd8, pais: 'Colombia', tin: propia(e8).tin, fecha: '2025-12-31' };
     }
     /* El informe maestro del 2024 de EMPRESA DEMO se present\u00f3 en ingl\u00e9s: la DIAN puede pedir su traducci\u00f3n */

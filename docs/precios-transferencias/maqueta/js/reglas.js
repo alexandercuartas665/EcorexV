@@ -44,37 +44,47 @@
   var pdOrig = M.PARAMS_DEF; M.PARAMS_DEF = function () { return completarParams(pdOrig()); };
   completarParams(M.PARAMS);
   function fechasFaltan(p) { return BLOQUES.filter(function (b) { return !(p.fechas || {})[b[0]]; }).map(function (b) { return b[1]; }); }
-  var rpOrig = M.renderParams;
-  M.renderParams = function () {
-    rpOrig();
-    M.$$('#tab-params .sec[data-ag]').forEach(function (s) {
-      var ag = s.getAttribute('data-ag'), p = M.PARAMS[ag], ed = p.estado !== 'Aprobado', falt = fechasFaltan(p);
-      var x = '<div class="par-e1" id="rg-02-' + ag + '" style="margin-top:12px"><div class="sec-h" style="margin-top:6px"><h5 style="font-size:13px">Fuente y fecha de consulta por bloque (RN-PT-02)</h5><span class="sp"></span>' + (falt.length ? pill('t-rose', 'Sin fecha: ' + falt.join(', ') + ' \u00b7 bloquea la aprobaci\u00f3n', 'rg-02-est-' + ag) : pill('t-green', 'Fuentes con fecha de consulta', 'rg-02-est-' + ag)) + '</div>';
-      x += '<table class="dt rg-tbl"><thead><tr><th>Bloque</th><th>Fuente normativa</th><th>Consultada el</th></tr></thead><tbody>' + BLOQUES.map(function (b) {
-        var f = p.fechas[b[0]];
-        return '<tr><td class="ro"><b>' + b[1] + '</b></td><td class="ro">' + esc(p.fuentes[b[0]] || '') + '</td><td class="' + (f ? '' : 'cell-bad') + '">' + (ed ? '<input class="in" type="date" id="rg-fc-' + ag + '-' + b[0] + '" data-on="change:rgFecha" data-ag="' + ag + '" data-k="' + b[0] + '" value="' + esc(f) + '">' : '<b>' + (f ? fdIso(f) : '\u2014') + '</b>') + '</td></tr>';
-      }).join('') + '</tbody></table>';
-      x += '<div class="sec-h" style="margin-top:10px"><h5 style="font-size:13px">Recordatorios antes del vencimiento, en d\u00edas (RN-PT-24)</h5></div><div style="display:flex;gap:8px;align-items:center">' + (ed ? '<input class="in" id="rg-24-' + ag + '" data-on="change:rgRec" data-ag="' + ag + '" value="' + p.recordatorios.join(', ') + '" style="width:140px">' : '<b>' + p.recordatorios.join(', ') + '</b>') + '<span class="muted" style="font-size:11.5px">El worker avisa al equipo y al cliente esos d\u00edas antes de cada vencimiento (RF-NOT).</span></div></div>';
-      var ancla = s.querySelector('.par-e1'); if (ancla) { ancla.insertAdjacentHTML('afterend', x); } else { s.insertAdjacentHTML('beforeend', x); }
-    });
+  M.parFechasFaltan = fechasFaltan;
+  function bid(k) { return k === 'formato' ? 'formato1125' : k; }
+  function bnom(k) { return BLOQUES.filter(function (b) { return b[0] === k; })[0][1]; }
+  /* Bloque de la pantalla de Parametros (lo pinta prog.js): fuente y fecha de consulta editables por bloque, y recordatorios */
+  M.parFuentesHtml = function (ag, p, ed) {
+    var falt = fechasFaltan(p);
+    var x = '<div class="par-e1" id="rg-02-' + ag + '" style="margin-top:12px"><div class="sec-h" style="margin-top:6px"><h5 style="font-size:13px">Fuente y fecha de consulta por bloque (RN-PT-02)</h5><span class="sp"></span>' + (falt.length ? pill('t-rose', 'Sin fecha: ' + falt.join(', ') + ' \u00b7 bloquea la aprobaci\u00f3n', 'rg-02-est-' + ag) : pill('t-green', 'Fuentes con fecha de consulta', 'rg-02-est-' + ag)) + '</div>';
+    x += '<table class="dt rg-tbl"><thead><tr><th>Bloque</th><th>Fuente normativa</th><th>Consultada el</th></tr></thead><tbody>' + BLOQUES.map(function (b) {
+      var f = p.fechas[b[0]], k = bid(b[0]);
+      return '<tr><td class="ro"><b>' + b[1] + '</b></td><td' + (ed ? '' : ' class="ro"') + '>' + (ed ? '<input class="in" id="rg-ft-' + ag + '-' + k + '" data-on="change:rgFuente" data-ag="' + ag + '" data-k="' + b[0] + '" value="' + esc(p.fuentes[b[0]] || '') + '">' : esc(p.fuentes[b[0]] || '')) + '</td><td class="' + (f ? '' : 'cell-bad') + '">' + (ed ? '<input class="in" type="date" id="rg-fc-' + ag + '-' + k + '" data-on="change:rgFecha" data-ag="' + ag + '" data-k="' + b[0] + '" value="' + esc(f) + '">' : '<b>' + (f ? fdIso(f) : '\u2014') + '</b>') + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    x += '<div class="sec-h" style="margin-top:10px"><h5 style="font-size:13px">Recordatorios antes del vencimiento, en d\u00edas (RN-PT-24)</h5></div><div style="display:flex;gap:8px;align-items:center">' + (ed ? '<input class="in" id="rg-24-' + ag + '" data-on="change:rgRec" data-ag="' + ag + '" value="' + p.recordatorios.join(', ') + '" style="width:140px">' : '<b id="rg-24-' + ag + '">' + p.recordatorios.join(', ') + '</b>') + '<span class="muted" style="font-size:11.5px">D\u00edas antes de cada vencimiento en que se avisa al equipo y al cliente (RF-NOT).</span></div></div>';
+    return x;
+  };
+  function sinCambios() { M.renderParams(); M.toast('Sin cambios'); return false; }
+  ON.rgFuente = function (el) {
+    var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'), v = String(el.value).trim();
+    if (!M.parSoloMet(p)) { M.renderParams(); return false; }
+    if (!v) { M.renderParams(); M.toast(k === 'tarifas' ? 'Escriba la norma que trae la tarifa nueva' : 'Escriba la fuente normativa del bloque'); return false; }
+    if (v === p.fuentes[k]) { if (k === 'tarifas' && p.tarPend) { M.renderParams(); M.toast('Esa es la fuente anterior: escriba la norma que trae la tarifa nueva'); return false; } return sinCambios(); }
+    p.fuentes[k] = v; if (k === 'tarifas') { p.tarPend = false; }
+    M.parCambio(p, 'Fuente de ' + bnom(k) + ': ' + v); return true;
   };
   ON.rgFecha = function (el) {
-    var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k');
-    if (p.estado === 'Aprobado') { M.renderParams(); return false; }
-    p.fechas[k] = el.value; p.editadoPor = M.ME.id; if ((p.editores = p.editores || []).indexOf(M.ME.id) < 0) { p.editores.push(M.ME.id); } M.persist(); M.renderParams();
-    M.toast(el.value ? 'Fecha de consulta del bloque ' + k + ': ' + fdIso(el.value) : 'El bloque ' + k + ' qued\u00f3 sin fecha de consulta: la aprobaci\u00f3n del a\u00f1o se bloquea (RN-PT-02)'); return true;
+    var p = M.PARAMS[el.getAttribute('data-ag')], k = el.getAttribute('data-k'), v = el.value;
+    if (!M.parSoloMet(p)) { M.renderParams(); return false; }
+    if (v && v > hoy()) { M.renderParams(); M.toast('La fecha de consulta no puede ser futura.'); return false; }
+    if (v === (p.fechas[k] || '')) { return sinCambios(); }
+    p.fechas[k] = v;
+    if (v) { M.parCambio(p, 'Fecha de consulta de ' + bnom(k) + ': ' + fdIso(v)); }
+    else { M.parCambio(p, 'Fecha de consulta de ' + bnom(k) + ' borrada', 'El bloque ' + bnom(k) + ' qued\u00f3 sin fecha de consulta: la aprobaci\u00f3n del a\u00f1o se bloquea (RN-PT-02)'); }
+    return true;
   };
   ON.rgRec = function (el) {
-    var p = M.PARAMS[el.getAttribute('data-ag')], v = String(el.value).split(/[^\d]+/).filter(Boolean).map(Number).filter(function (n) { return n > 0; });
-    if (!v.length) { M.toast('Escriba al menos un d\u00eda'); M.renderParams(); return false; }
-    v.sort(function (a, b) { return b - a; }); p.recordatorios = v; p.editadoPor = M.ME.id; if ((p.editores = p.editores || []).indexOf(M.ME.id) < 0) { p.editores.push(M.ME.id); } M.persist(); M.renderParams();
-    M.toast('Recordatorios del AG ' + p.ag + ': ' + v.join(', ') + ' d\u00edas antes del vencimiento (RN-PT-24)'); return true;
-  };
-  var apOrig = ACT.aprobarParams;
-  ACT.aprobarParams = function (el) {
-    var ag = el.getAttribute('data-ag'), p = M.PARAMS[ag], falt = fechasFaltan(p);
-    if (M.ME.rol === 'T-SOC' && falt.length) { M.toast('RN-PT-02: no se aprueba el AG ' + ag + ' sin la fecha de consulta de ' + falt.join(', ')); var s = $('#rg-02-est-' + ag); if (s) { s.scrollIntoView({ block: 'center' }); } return false; }
-    return apOrig(el);
+    var p = M.PARAMS[el.getAttribute('data-ag')], partes = String(el.value).split(',').map(function (x) { return x.trim(); }).filter(Boolean), v = [];
+    if (!M.parSoloMet(p)) { M.renderParams(); return false; }
+    partes.forEach(function (x) { var n = Number(x); if (v.indexOf(n) < 0) { v.push(n); } });
+    if (!partes.length || partes.some(function (x) { return !/^\d+$/.test(x) || +x < 1 || +x > 365; })) { M.renderParams(); M.toast('Escriba los d\u00edas separados por coma, por ejemplo 7, 3, 1 (entre 1 y 365).'); return false; }
+    v.sort(function (a, b) { return b - a; });
+    if (v.join() === p.recordatorios.join()) { return sinCambios(); }
+    p.recordatorios = v; M.parCambio(p, 'Recordatorios: ' + v.join(', ') + ' d\u00edas antes del vencimiento (RN-PT-24)'); return true;
   };
 
   /* =================== RN-PT-16: la sujecion guarda regla y cifra =================== */
@@ -87,7 +97,7 @@
     var doc = s.tipos.filter(function (t) { return t.documenta; });
     ob.IL.regla = 'RN-PT-11 y RN-PT-12'; ob.IL.cifra = doc.length ? doc.map(function (t) { return 'tipo ' + t.tipo + ': ' + M.num(t.uvt) + ' UVT' + (t.jncUvt > p.topeJnc ? ' (JNC ' + M.num(t.jncUvt) + ')' : ''); }).join('; ') + ' frente a ' + M.num(p.topeTipo) + ' / JNC ' + M.num(p.topeJnc) : 'ning\u00fan tipo supera ' + M.num(p.topeTipo) + ' UVT ni ' + M.num(p.topeJnc) + ' UVT JNC';
     ob.IM.regla = 'RN-PT-14'; ob.IM.cifra = 'IL ' + (ob.IL.aplica ? 's\u00ed' : 'no') + ' \u00b7 grupo multinacional ' + (enc.grupoMultinacional ? 's\u00ed' : 'no');
-    ob.CBC.regla = 'RN-PT-15'; ob.CBC.cifra = enc.grupoMultinacional ? 'ingresos consolidados ' + M.num(L.uvt(enc.ingresosConsolidados || 0, enc.ag)) + ' UVT frente a ' + M.num(p.topeCbc) + '; matriz colombiana ' + (enc.matrizColombiana ? 's\u00ed' : 'no') : 'sin grupo multinacional';
+    ob.CBC.regla = 'RN-PT-15'; ob.CBC.cifra = enc.grupoMultinacional ? 'ingresos consolidados ' + M.num(s.cbcUvt ? s.cbcUvt.consU : L.uvt(enc.ingresosConsolidados || 0, enc.ag)) + ' UVT frente a ' + M.num(p.topeCbc) + (s.cbcUvt && s.cbcUvt.ag !== enc.ag ? ' (con la UVT de ' + s.cbcUvt.ag + ', ' + M.num(s.cbcUvt.uvt) + ')' : '') + '; matriz colombiana ' + (enc.matrizColombiana ? 's\u00ed' : 'no') : 'sin grupo multinacional';
     return s;
   };
 
@@ -104,7 +114,7 @@
   }
   ON.rgAlc = function (el) {
     var e = F.e, k = el.getAttribute('data-k');
-    if (!rolOk(['T-GER', 'T-SOC'], 'Solo el gerente o la socia cambian el alcance contratado. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
+    if (!rolOk(['T-GER', 'T-SOC'], 'Solo el gerente o el socio cambian el alcance contratado. Usuario actual: ' + M.ME.rolTxt)) { M.refreshFicha(); return false; }
     e.manual = e.manual || {}; e.manual[k] = !!el.checked;
     e.alcance[k] = !!el.checked;
     M.recalc(e);
@@ -116,16 +126,19 @@
   /* =================== RN-PT-24: recordatorios 7, 3 y 1 dia antes (worker) =================== */
   var avOrig = M.avanzarDias;
   M.avanzarDias = function (n) {
-    var antes = M.TODAY, disp = avOrig(n), env = 0;
+    var antes = M.TODAY, disp = avOrig(n), env = 0, lista = [];
     M.ENCARGOS.forEach(function (e) {
-      if (e.presentado || e.borrador || !e.vence || !e.alcance || !(e.alcance.DI || e.alcance.IL)) { return; }
+      if (e.presentado || e.borrador || e.lateral || !e.vence || !e.alcance || !(e.alcance.DI || e.alcance.IL) || (M.encEnCurso && !M.encEnCurso(e))) { return; }
       var p = L.param(e.ag); if (!p) { return; }
-      (p.recordatorios || [7, 3, 1]).forEach(function (d) {
-        var f = M.addDays(e.vence, -d);
-        if (f > antes && f <= M.TODAY) { e.recordatorios = e.recordatorios || {}; if (!e.recordatorios[d]) { env++; M.enFecha(f, function () { e.recordatorios[d] = M.iso(f); M.log(e, 'Recordatorio ' + d + ' d\u00eda(s) antes del vencimiento del ' + M.fd(e.vence) + ' enviado al equipo y al cliente (simulado; RN-PT-24)'); }); } }
-      });
+      var rs = (p.recordatorios || [7, 3, 1]).slice().sort(function (a, b) { return b - a; }), nAcc = M.USERS.filter(function (u) { return u.clienteId === e.clienteId && u.cara === 'cliente'; }).length;
+      function manda(d, f) { e.recordatorios = e.recordatorios || {}; if (e.recordatorios[d]) { return; } env++; lista.push(e.codigo + ': recordatorio de ' + d + ' d\u00eda(s)'); M.enFecha(f, function () { e.recordatorios[d] = M.iso(f); M.log(e, 'Recordatorio de ' + d + ' d\u00eda(s): ' + e.codigo + ' vence el ' + M.fd(e.vence) + ' (RN-PT-24). Aviso al equipo del encargo' + (nAcc ? ' y a ' + nAcc + ' persona(s) del cliente' : '')); }); }
+      /* Los dias del salto del reloj: cada uno corrio su proceso diario */
+      rs.forEach(function (d) { var f = M.addDays(e.vence, -d); if (f > antes && f <= M.TODAY) { manda(d, f); } });
+      /* Hoy: solo el mas cercano de los que ya llegaron, si no habia salido */
+      var llegaron = rs.filter(function (d) { return M.addDays(e.vence, -d) <= M.TODAY; });
+      if (llegaron.length && e.vence >= M.TODAY) { manda(llegaron[llegaron.length - 1], M.TODAY); }
     });
-    M.F.rgRec = env; if (env) { M.persist(); M.toast(env + ' recordatorio(s) de vencimiento enviados (RN-PT-24)'); }
+    M.F.rgRec = env; M.F.rgRecL = lista; if (env) { M.persist(); if (!M.F.procSilencio) { M.toast(env + ' recordatorio(s) de vencimiento enviados (RN-PT-24)'); } }
     return disp;
   };
 
@@ -140,12 +153,11 @@
     M.encVisibles().forEach(function (e) {
       if (e.borrador || e.presentado || !e.vence || !e.alcance || !(e.alcance.DI || e.alcance.IL)) { return; }
       var c = M.cliente(e.clienteId), ife = M.novIfeFecha ? M.novIfeFecha(e) : null, p = L.param(e.ag);
-      if (ife) { put(ife, '<span class="cal-ev rg-ev" id="rg-ife-' + e.id + '" data-f="' + M.iso(ife) + '" style="color:var(--t-green);background:var(--surface-2)" data-act="openEnc" data-id="' + e.id + '" title="RUT e IFE verificados a m\u00e1s tardar 3 d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23)">RUT/IFE \u00b7 ' + esc(c.nombre) + '</span>'); }
-      ((p && p.recordatorios) || [7, 3, 1]).forEach(function (d) { var f = M.addDays(e.vence, -d); put(f, '<span class="cal-ev rg-ev" id="rg-rec-' + e.id + '-' + d + '" data-f="' + M.iso(f) + '" style="color:var(--ink-3);background:var(--surface-2)" data-act="openEnc" data-id="' + e.id + '" title="Recordatorio ' + d + ' d\u00eda(s) antes del vencimiento (RN-PT-24)">Aviso -' + d + ' \u00b7 ' + esc(c.nombre) + '</span>'); });
+      if (ife) { put(ife, '<span class="cal-ev rg-ev" id="rg-ife-' + e.id + '" data-f="' + M.iso(ife) + '" style="color:var(--t-green);background:var(--surface-2)" data-act="openEnc" data-id="' + e.id + '" title="RUT e IFE verificados a m\u00e1s tardar ' + M.opcion(e.ag, 'DiasRutIfe') + ' d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23)">RUT e IFE \u00b7 ' + esc(c.nombre) + '</span>'); }
+      ((p && p.recordatorios) || [7, 3, 1]).forEach(function (d) { var f = M.addDays(e.vence, -d); put(f, '<span class="cal-ev rg-ev" id="rg-rec-' + e.id + '-' + d + '" data-f="' + M.iso(f) + '" style="color:var(--ink-3);background:var(--surface-2)" data-act="openEnc" data-id="' + e.id + '" title="Recordatorio ' + d + ' d\u00eda(s) antes del vencimiento (RN-PT-24)">Recordatorio ' + d + ' d\u00eda(s) \u00b7 ' + esc(c.nombre) + '</span>'); });
     });
     var pp = L.param(2025);
-    hb.parentNode.insertAdjacentHTML('beforeend', '<span class="pill t-green">RUT/IFE</span><span class="pill t-slate">Aviso</span>');
-    var cal = $('#tab-plan .cal'); if (cal) { cal.insertAdjacentHTML('beforeend', '<div class="src-box" id="rg-22" style="margin-top:8px">D\u00eda h\u00e1bil = lunes a viernes sin los festivos del cat\u00e1logo del a\u00f1o (Ley 51 de 1983; RN-PT-22)' + (pp ? ': ' + pp.festivos.length + ' festivos de ' + pp.festAnio + ' cargados como par\u00e1metro del AG 2025' : '') + '. El hito RUT/IFE va 3 d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23; Res. 227 art. 1.6.4.10) y los avisos ' + (pp ? pp.recordatorios.join(', ') : '7, 3, 1') + ' d\u00edas antes (RN-PT-24).</div>'); }
+    var cal = $('#tab-plan .cal'); if (cal) { cal.insertAdjacentHTML('beforeend', '<div class="src-box" id="rg-22" style="margin-top:8px">D\u00eda h\u00e1bil = lunes a viernes sin los festivos del cat\u00e1logo del a\u00f1o (Ley 51 de 1983; RN-PT-22)' + (pp ? ': ' + pp.festivos.length + ' festivos de ' + pp.festAnio + ' cargados como par\u00e1metro del AG 2025' : '') + '. El hito RUT/IFE va ' + M.opcion(2025, 'DiasRutIfe') + ' d\u00edas h\u00e1biles antes del vencimiento (RN-PT-23; Res. 227 art. 1.6.4.10) y los avisos ' + (pp ? pp.recordatorios.join(', ') : '7, 3, 1') + ' d\u00edas antes (RN-PT-24).</div>'); }
   };
 
   /* =================== RN-PT-32: direcciones por fuente =================== */
@@ -244,7 +256,7 @@
   };
 
   /* =================== RN-PT-45 y RN-PT-80: hoja de datos consolidada (HDC) =================== */
-  var HDC_DEF = { ingresos: 'Ingresos operacionales', costos: 'Costos y gastos de la parte analizada', patrimonio: 'Patrimonio bruto', egresosVinc: 'Egresos con vinculados (EEFF)' };
+  var HDC_DEF = { ingresos: 'Ingresos brutos', costos: 'Costos y gastos operacionales', patrimonio: 'Patrimonio bruto a 31 de diciembre', egresosVinc: 'Egresos con vinculados seg\u00fan los estados financieros' };
   function valorEnc(e, k) { return k === 'egresosVinc' ? ((e.eeff || {}).egresosVinc || 0) : k === 'costos' ? (e.costosParte || 0) : (e[k] || 0); }
   function ponerEnc(e, k, v) { if (k === 'egresosVinc') { e.eeff = e.eeff || {}; e.eeff.egresosVinc = v; } else if (k === 'costos') { e.costosParte = v; } else { e[k] = v; } }
   function hdcDe(e) {
@@ -252,37 +264,64 @@
     Object.keys(HDC_DEF).forEach(function (k) { var x = e.hdc[k] = e.hdc[k] || { fuente: 'MAT hoja 10 / EEFF del expediente', conf: 100, estado: 'Validada' }; if (x.estado === 'Validada') { x.v = valorEnc(e, k); } });
     return e.hdc;
   }
+  function captura() { return firma() && (M.ME.rol === 'T-DOC' || M.ME.rol === 'T-GER'); }
+  /* PDF e imagenes del expediente: lo unico que la IA puede leer */
+  function eeffArchivos(e) { var v = {}; return (e.expediente || []).filter(function (r) { if (v[r.ri] || !/\.(pdf|png|jpe?g)$/i.test(r.nombre || '')) { return false; } v[r.ri] = 1; return true; }); }
   function htmlHdc(e) {
-    var d = hdcDe(e), band = Object.keys(d).filter(function (k) { return d[k].ocr; });
-    var x = '<table class="dt rg-tbl"><thead><tr><th>Cifra</th><th class="num">Valor en uso</th><th>Fuente</th><th class="num">Confianza</th><th>Estado</th></tr></thead><tbody>' + Object.keys(HDC_DEF).map(function (k) {
+    var d = hdcDe(e), ed = captura() && !(e.doc && e.doc.pub), band = Object.keys(d).filter(function (k) { return d[k].ocr; });
+    var x = '<table class="dt rg-tbl" id="hdc"><thead><tr><th>Cifra</th><th class="num">Valor en uso</th><th>Fuente</th><th>Validada por</th><th></th></tr></thead><tbody>' + Object.keys(HDC_DEF).map(function (k) {
       var c = d[k];
-      return '<tr data-k="' + k + '"><td class="ro">' + HDC_DEF[k] + '</td><td class="num">' + (k === 'egresosVinc' ? '<input class="in" id="rg-hdc-egresos" data-on="change:rgHdc" data-k="egresosVinc" value="' + c.v + '" style="text-align:right;width:150px">' : '<span class="ro">' + M.money(c.v) + '</span>') + '</td><td class="ro" style="font-size:11.5px">' + esc(c.fuente) + '</td><td class="ro num">' + c.conf + ' %</td><td class="ro">' + (c.ocr ? pill('t-amber', 'En validaci\u00f3n humana', 'rg-45-est-' + k) : pill('t-green', c.estado, 'rg-45-est-' + k)) + '</td></tr>';
+      return '<tr data-k="' + k + '"><td class="ro">' + HDC_DEF[k] + '</td><td class="ro num">' + (c.v ? M.money(c.v) : 'Sin dato') + '</td><td class="ro" style="font-size:11.5px">' + esc(c.v ? c.fuente : 'Sin dato') + '</td><td class="ro" style="font-size:11.5px">' + (c.ocr ? pill('t-amber', 'Lectura por validar', 'rg-45-est-' + k) : pill('t-green', c.estado, 'rg-45-est-' + k)) + (c.por ? ' ' + esc(c.por) + ', ' + M.fd(M.parseIso(c.f)) : '') + '</td><td class="ro">' + (ed ? '<button class="btn btn-sm" data-act="hdcCorr" data-k="' + k + '" id="hdc-' + k + '">Corregir</button>' : '') + '</td></tr>';
     }).join('') + '</tbody></table>';
-    if (band.length) { x += '<div class="note amber" id="rg-45-bandeja" style="margin-top:10px">' + I('alert') + '<div><b>Bandeja de validaci\u00f3n humana (RN-PT-45).</b> Lecturas con confianza baja: no entran a la HDC hasta que una persona las valide.' + band.map(function (k) { var c = d[k]; return '<div class="obl-row" style="margin-top:6px"><span>' + HDC_DEF[k] + ': le\u00eddo <b>' + M.money(c.ocr.v) + '</b> con confianza ' + c.ocr.conf + ' % (' + esc(c.ocr.donde) + '). Valor en uso: ' + M.money(c.v) + '</span><span class="sp"></span><button class="btn btn-sm btn-primary" data-act="rgOcrOk" data-k="' + k + '" id="rg-45-ok">' + I('check') + 'Validar y usar</button><button class="btn btn-sm" data-act="rgOcrNo" data-k="' + k + '" id="rg-45-no">Descartar</button></div>'; }).join('') + '</div></div>'; }
-    x += '<div class="src-box">RN-PT-80: la matriz (cuadre V2), el rango y el documento leen las cifras solo de esta hoja. La MAT del cliente y el OCR la alimentan; la firma la valida o corrige.</div>';
-    return secHtml('rg-hdc', 'db', 'Hoja de datos consolidada (HDC) \u00b7 RN-PT-80', x, '<button class="btn btn-sm" data-act="rgOcr" id="rg-45-ocr">' + I('sparkles') + 'Leer los EEFF con OCR (simulado)</button>');
+    if (band.length) { x += '<div id="rg-45-bandeja" style="margin-top:10px">' + band.map(function (k) { var c = d[k]; return '<div class="note amber" data-k="' + k + '" style="margin-bottom:6px">' + I('alert') + '<div style="flex:1"><b>' + HDC_DEF[k] + ': lectura por validar (RN-PT-45).</b> Se ley\u00f3 ' + M.money(c.ocr.v) + ' con ' + c.ocr.conf + ' % de confianza, en ' + esc(c.ocr.donde) + '. Nadie la usa hasta que una persona la valide.</div>' + (ed ? '<button class="btn btn-sm btn-primary" data-act="rgOcrOk" data-k="' + k + '" id="rg-45-ok-' + k + '">' + I('check') + 'Validar</button><button class="btn btn-sm" data-act="rgOcrNo" data-k="' + k + '" id="rg-45-no-' + k + '">Descartar</button>' : '') + '</div>'; }).join('') + '</div>'; }
+    if (ed && M.opcion(e.ag, 'IaEeff')) {
+      var as = eeffArchivos(e);
+      x += '<div class="sec-h" style="margin-top:12px">' + I('sparkles') + '<h5 style="font-size:13px">Leer los estados financieros con IA</h5></div>';
+      x += as.length ? '<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><select class="in" id="eeff-archivo" style="max-width:420px"><option value="">Elija el archivo\u2026</option>' + as.map(function (r) { return '<option value="' + r.ri + '">' + r.ri + ' \u00b7 ' + esc(r.nombre) + '</option>'; }).join('') + '</select><button class="btn btn-sm" data-act="rgOcr" id="rg-45-ocr">' + I('sparkles') + 'Leer con IA</button></div>' : '<div class="muted" id="eeff-vacio" style="font-size:12.5px;margin-bottom:8px">El expediente no tiene PDF ni im\u00e1genes de hasta 15 MB: c\u00e1rguelos en Formularios.</div>';
+      x += M.iaNota(e, 'eeff-nota', 'el archivo que elija', true);
+      x += '<div class="src-box" id="eeff-regla">Ninguna cifra le\u00edda por la IA se usa hasta que una persona la valide, aunque la confianza sea alta. Seg\u00fan el proveedor, de un PDF largo se leen las primeras 10 p\u00e1ginas.</div>';
+    }
+    x += '<div class="src-box">La sujeci\u00f3n y el cuadre de la matriz usan estas cifras. Los egresos con vinculados son los del formulario de la matriz mientras est\u00e9 por aceptar; al aceptarla entran todas sus cifras.</div>';
+    return secHtml('rg-hdc', 'db', 'Hoja de datos consolidada (RN-PT-80)', x);
   }
+  /* Leer los estados financieros con IA: TODAS las cifras leidas van a la bandeja; ninguna entra sola, aunque la confianza sea alta */
+  var LEE = [['ingresos', 97, 1, 'Ingresos de actividades ordinarias'], ['costos', 94, 1, 'Costos y gastos operacionales'], ['patrimonio', 62, 1.03, 'Patrimonio neto']];
   ACT.rgOcr = function () {
-    var e = F.e, d = hdcDe(e);
-    if (d.patrimonio.ocr) { M.toast('Ya hay una lectura en la bandeja de validaci\u00f3n'); return false; }
-    d.ingresos.fuente = 'OCR de los EEFF (confianza 97 %), coincide con la MAT'; d.ingresos.conf = 97;
-    d.costos.fuente = 'OCR de los EEFF (confianza 94 %), coincide con la MAT'; d.costos.conf = 94;
-    d.patrimonio.ocr = { v: Math.round(valorEnc(e, 'patrimonio') * 1.03 / 1000000) * 1000000, conf: 62, donde: 'p\u00e1gina 3, rengl\u00f3n "patrimonio neto"; la tabla est\u00e1 escaneada en diagonal' };
-    M.log(e, 'OCR de eeff-2025-firmados.pdf: 3 cifras le\u00eddas. Ingresos y costos con confianza alta entran a la HDC; el patrimonio (62 %) va a la bandeja de validaci\u00f3n humana y no se usa (RN-PT-45)');
-    M.refreshFicha(); M.toast('OCR (simulado): 2 cifras validadas y 1 en la bandeja de validaci\u00f3n humana (RN-PT-45)'); return true;
+    var e = F.e, d = hdcDe(e), sel = $('#eeff-archivo'), ri = sel ? sel.value : '', a = eeffArchivos(e).filter(function (r) { return r.ri === ri; })[0], ag = M.iaAgente(e);
+    if (!M.opcion(e.ag, 'IaEeff')) { M.toast('Leer los estados financieros con IA est\u00e1 apagado en los par\u00e1metros del AG ' + e.ag); return false; }
+    if (!a) { M.toast('Elija un PDF o una imagen del expediente, de hasta 15 MB'); return false; }
+    if (M.iaIntento(e, 'lectura de ' + a.ri + ' ' + a.nombre, 'La hoja de datos qued\u00f3 como estaba: reintente o escriba las cifras a mano', 'EEFF', ag && !ag.lee ? 'El modelo ' + ag.modelo + ' no lee im\u00e1genes ni PDF: elija otro agente en los par\u00e1metros' : '')) { return false; }
+    LEE.forEach(function (q, i) { d[q[0]].ocr = { v: Math.round(valorEnc(e, q[0]) * q[2] / 1000000) * 1000000, conf: q[1], donde: a.ri + ' ' + a.nombre + ', p\u00e1gina ' + (i + 2) + ', rengl\u00f3n "' + q[3] + '" (en pesos)' }; });
+    M.iaUso(e, 'EEFF', 'Lectura: ' + LEE.length + ' cifra(s) por validar', 2400);
+    M.log(e, 'Hoja de datos: la IA ley\u00f3 ' + LEE.length + ' cifra(s) de ' + a.ri + ' ' + a.nombre + ' con ' + M.iaDestino(e) + '; el archivo sali\u00f3 completo. Quedan por validar (RN-PT-45). No encontr\u00f3: ' + HDC_DEF.egresosVinc);
+    M.refreshFicha(); M.toast('La IA ley\u00f3 ' + LEE.length + ' cifra(s): quedan por validar (RN-PT-45). No encontr\u00f3: ' + HDC_DEF.egresosVinc); return true;
   };
   ACT.rgOcrOk = function (el) {
-    var e = F.e, k = el.getAttribute('data-k'), c = hdcDe(e)[k]; if (!c || !c.ocr) { return false; }
-    c.v = c.ocr.v; c.conf = c.ocr.conf; c.fuente = 'OCR validado por ' + M.ME.nombre + ' el ' + M.fd(M.TODAY); c.estado = 'Validada'; delete c.ocr; ponerEnc(e, k, c.v);
-    M.log(e, HDC_DEF[k] + ' validado por persona: ' + M.money(c.v) + ' entra a la HDC y lo usan la sujeci\u00f3n, la matriz y el documento (RN-PT-45, RN-PT-80)');
-    M.refreshFicha(); M.toast(HDC_DEF[k] + ' validado: ' + M.money(c.v) + ' ya est\u00e1 en la HDC'); return true;
+    var e = F.e, k = el.getAttribute('data-k'), c = hdcDe(e)[k]; if (!c || !c.ocr) { M.toast('Esa cifra no tiene una lectura por validar'); return false; }
+    var leido = c.ocr.v, antes = c.v;
+    c.v = leido; c.conf = c.ocr.conf; c.fuente = c.ocr.donde; c.estado = 'Validada'; c.por = M.ME.nombre; c.f = hoy(); delete c.ocr; ponerEnc(e, k, c.v);
+    if (k === 'egresosVinc' && antes !== leido && M.mtxSinConfirmar) { M.mtxSinConfirmar(e); }
+    M.log(e, 'Hoja de datos, ' + HDC_DEF[k] + ': lectura de ' + M.money(leido) + ' validada por una persona (RN-PT-45)');
+    M.refreshFicha(); M.toast(HDC_DEF[k] + ': lectura de ' + M.money(leido) + ' validada'); return true;
   };
-  ACT.rgOcrNo = function (el) { var e = F.e, k = el.getAttribute('data-k'), c = hdcDe(e)[k]; if (!c || !c.ocr) { return false; } M.log(e, 'Lectura OCR de ' + HDC_DEF[k] + ' (' + M.money(c.ocr.v) + ', ' + c.ocr.conf + ' %) descartada por ' + M.ME.nombre + '; sigue el valor validado (RN-PT-45)'); delete c.ocr; M.refreshFicha(); M.toast('Lectura descartada: sigue el valor validado'); return true; };
-  ON.rgHdc = function (el) {
-    var e = F.e, k = el.getAttribute('data-k'), v = Number(String(el.value).replace(/[^\d]/g, '')) || 0, c = hdcDe(e)[k];
-    c.v = v; c.fuente = 'Corregida por ' + M.ME.nombre + ' el ' + M.fd(M.TODAY); c.conf = 100; c.estado = 'Validada'; ponerEnc(e, k, v);
-    M.log(e, 'HDC: ' + HDC_DEF[k] + ' = ' + M.money(v) + ' corregida por ' + M.ME.nombre + '; la matriz (V2), el rango y el documento leen de la HDC (RN-PT-80)');
-    if (F.e.doc) { F.e.doc.verificado = false; } M.refreshFicha(); M.toast('HDC actualizada: ' + HDC_DEF[k] + ' = ' + M.money(v)); return true;
+  ACT.rgOcrNo = function (el) { var e = F.e, k = el.getAttribute('data-k'), c = hdcDe(e)[k]; if (!c || !c.ocr) { M.toast('Esa cifra no tiene una lectura por validar'); return false; } M.log(e, 'Hoja de datos, ' + HDC_DEF[k] + ': lectura de ' + M.money(c.ocr.v) + ' descartada; sigue el valor que ten\u00eda (RN-PT-45)'); delete c.ocr; M.refreshFicha(); M.toast('Lectura descartada: sigue el valor que ten\u00eda'); return true; };
+  /* Corregir una cifra a mano: el valor y de donde sale (RN-PT-80) */
+  ACT.hdcCorr = function (el) {
+    var e = F.e, k = el.getAttribute('data-k'), c = hdcDe(e)[k]; if (!c) { return false; }
+    M.modal('<div class="modal-head"><h3>' + HDC_DEF[k] + '</h3><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div><div class="modal-body"><div class="fx"><div class="fld w3"><label for="hdc-valor">Valor en pesos</label><input class="in" id="hdc-valor" inputmode="numeric" style="text-align:right" value="' + (c.v ? M.num(c.v) : '') + '"></div><div class="fld w6"><label for="hdc-fuente">\u00bfDe d\u00f3nde sale? <span class="req">*</span></label><input class="in" id="hdc-fuente" maxlength="300" placeholder="Documento, p\u00e1gina o rengl\u00f3n"></div></div></div><div class="modal-foot"><span class="sp"></span><button class="btn" data-act="closeModal">Cancelar</button><button class="btn btn-primary" data-act="hdcCorrOk" data-k="' + k + '" id="hdc-ok">Guardar</button></div>', 'md');
+    return true;
+  };
+  ACT.hdcCorrOk = function (el) {
+    var e = F.e, k = el.getAttribute('data-k'), c = hdcDe(e)[k], tx = ($('#hdc-valor').value || '').trim(), v = /^[\d.\s]+$/.test(tx) ? Number(tx.replace(/[^\d]/g, '')) : 0, f = ($('#hdc-fuente').value || '').trim();
+    if (!(v > 0)) { $('#hdc-valor').closest('.fld').classList.add('err'); M.toast('Escriba un valor en pesos mayor que cero, sin decimales'); F.nvBloq = (F.nvBloq || 0) + 1; return false; }
+    if (!f) { $('#hdc-fuente').closest('.fld').classList.add('err'); M.toast('Escriba de d\u00f3nde sale la cifra (RN-PT-80)'); F.nvBloq = (F.nvBloq || 0) + 1; return false; }
+    var antes = c.v; M.closeModal(el.closest('.modal-bg'));
+    if (antes === v && c.fuente === f) { M.toast('Sin cambios'); return false; }
+    c.v = v; c.fuente = f; c.conf = 100; c.estado = 'Validada'; c.por = M.ME.nombre; c.f = hoy(); delete c.ocr; ponerEnc(e, k, v);
+    /* Cambiar los egresos con vinculados cambia el cuadre (V2): la matriz hay que confirmarla otra vez */
+    if (k === 'egresosVinc' && antes !== v && M.mtxSinConfirmar) { M.mtxSinConfirmar(e); }
+    M.log(e, 'Hoja de datos, ' + HDC_DEF[k] + ': ' + (antes ? M.money(antes) : 'sin dato') + ' -> ' + M.money(v) + '. Fuente: ' + f);
+    if (e.doc) { e.doc.verificado = false; } M.refreshFicha(); M.toast('Hoja de datos, ' + HDC_DEF[k] + ': ' + M.money(v)); return true;
   };
 
   /* =================== RN-PT-62, 63 y 64: commodities =================== */
@@ -336,31 +375,7 @@
   }
   ON.rgPluri = function (el) { var e = F.e; e.justPlurianual = el.value.trim(); M.log(e, e.justPlurianual ? 'Comparables plurianuales justificados por ' + M.ME.nombre + ': ' + e.justPlurianual + ' (RN-PT-66)' : 'Se retir\u00f3 la justificaci\u00f3n de los comparables plurianuales'); M.refreshFicha(); return true; };
 
-  /* =================== RN-PT-52: conducta efectiva frente al contrato =================== */
-  var COND = [['ok', 'Coincide con el contrato'], ['fun', 'Difiere: la compa\u00f1\u00eda asume funciones que el contrato no prev\u00e9'], ['rie', 'Difiere: la contraparte asume un riesgo que el contrato le da a la compa\u00f1\u00eda'], ['pre', 'Difiere: el precio se fija distinto a la cl\u00e1usula del contrato']];
-  function condTxt(k) { return (COND.filter(function (c) { return c[0] === k; })[0] || COND[0])[1]; }
-  function divergen(e) { var cd = e.conducta || {}; return (e.operaciones || []).filter(function (o) { return cd[o.id] && cd[o.id] !== 'ok'; }); }
-  function html52(e) {
-    var cd = e.conducta || {}, dv = divergen(e);
-    var rows = (e.operaciones || []).filter(function (o) { return !L.esPrestamo(o.tipo); }).map(function (o) {
-      var k = cd[o.id] || '';
-      return '<tr data-oid="' + o.id + '"><td class="ro">' + esc(L.tipoTxt(o.tipo)) + ' con ' + esc(nombreVinc(e, o)) + '</td><td class="ro" style="font-size:11.5px">Contrato: ' + esc(L.tipoTxt(o.tipo)) + ', precio por ' + (o.metodo || '\u2014') + '</td><td><select class="in" data-on="change:rgCond" data-oid="' + o.id + '"><option value="">\u2014 sin revisar</option>' + COND.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === k ? ' selected' : '') + '>' + c[1] + '</option>'; }).join('') + '</select></td><td class="ro">' + (!k ? pill('t-slate', 'Sin revisar') : k === 'ok' ? pill('t-green', 'Coincide') : pill('t-rose', 'Divergencia: el 3.1 lleva [[validaci\u00f3n]]', 'rg-52-div-' + o.id)) + '</td></tr>';
-    }).join('');
-    return secHtml('rg-52', 'scale', 'Conducta efectiva frente al contrato (RN-PT-52)', '<table class="dt rg-tbl"><thead><tr><th>Operaci\u00f3n</th><th>Lo que dice el contrato</th><th>Conducta observada (F1, F2, entrevistas)</th><th>Estado</th></tr></thead><tbody>' + rows + '</tbody></table><div class="src-box">La conducta efectiva prevalece sobre el contrato (OCDE 1.45). Cada divergencia entra al borrador del 3.1 como [[validaci\u00f3n]] para que el documentador la resuelva con su fuente.</div>', dv.length ? pill('t-rose', dv.length + ' divergencia(s)', 'rg-52-est') : pill('t-green', 'Sin divergencias', 'rg-52-est'));
-  }
-  ON.rgCond = function (el) {
-    var e = F.e, oid = el.getAttribute('data-oid'), o = (e.operaciones || []).filter(function (q) { return q.id === oid; })[0]; e.conducta = e.conducta || {}; e.conducta[oid] = el.value;
-    if (o) { M.log(e, 'Conducta efectiva de ' + L.tipoTxt(o.tipo) + ' con ' + nombreVinc(e, o) + ': ' + (el.value ? condTxt(el.value) : 'sin revisar') + (el.value && el.value !== 'ok' ? '. Divergencia: pasa al 3.1 como [[validaci\u00f3n]] (RN-PT-52)' : '')); }
-    M.refreshFicha(); return true;
-  };
-  function marcarConducta(e, c) {
-    var s = e.doc && e.doc.nodos[c]; if (!s || !s.texto || s.texto.indexOf('RN-PT-52') >= 0) { return false; }
-    var dv = divergen(e); if (!dv.length) { return false; }
-    s.texto += dv.map(function (o) { return ' [[validacion: la conducta efectiva difiere del contrato en ' + L.tipoTxt(o.tipo) + ' con ' + nombreVinc(e, o) + ' (' + condTxt(e.conducta[o.id]).replace(/^Difiere: /, '') + '); documentar con su fuente (RN-PT-52)]]'; }).join('');
-    e.doc.verificado = false; M.log(e, 'El ' + c + ' lleva ' + dv.length + ' marca(s) [[validaci\u00f3n]] por divergencia entre contrato y conducta (RN-PT-52)'); return true;
-  }
-
-  /* =================== RN-PT-74 y RN-PT-52 en la redaccion =================== */
+  /* =================== RN-PT-74 en la redaccion =================== */
   var genOrig = ACT.ndGen;
   ACT.ndGen = function (el) {
     var e = F.e, c = el.getAttribute('data-node');
@@ -368,45 +383,78 @@
       var pend = jncPend(e).filter(function (x) { return x.falta.length; });
       if (pend.length) { M.toast('RN-PT-74: el 3.1 no se redacta; falta de ' + pend[0].v.nombre + ' (JNC): ' + pend[0].falta.join(', ')); M.log(e, 'Redacci\u00f3n del 3.1 bloqueada: pagos a ' + pend[0].v.nombre + ' (JNC) sin ' + pend[0].falta.join(', ') + ' (RN-PT-74)'); M.persist(); return false; }
     }
-    var r = genOrig(el);
-    if (r && (c === '3.1' || c === '2.5') && marcarConducta(e, c)) { M.refreshFicha(); }
-    return r;
+    return genOrig(el);
   };
   var gaOrig = ACT.docGenAll;
   ACT.docGenAll = function () {
     var e = F.e, pend = jncPend(e).filter(function (x) { return x.falta.length; }), s31 = e.doc && e.doc.nodos['3.1'], antes = s31 ? s31.estado : null;
     var r = gaOrig();
     if (s31 && pend.length && antes !== 'Borrador IA' && s31.estado === 'Borrador IA') { s31.estado = antes; s31.texto = ''; M.log(e, 'El 3.1 no se redacta: pagos a ' + pend[0].v.nombre + ' (JNC) sin ' + pend[0].falta.join(', ') + ' (RN-PT-74)'); M.toast('RN-PT-74: el 3.1 queda pendiente; falta documentar a ' + pend[0].v.nombre + ' (JNC)'); }
-    var mk = false; ['3.1', '2.5'].forEach(function (c) { if (e.doc && e.doc.nodos[c] && e.doc.nodos[c].estado === 'Borrador IA' && marcarConducta(e, c)) { mk = true; } });
-    if (mk || (s31 && pend.length)) { M.refreshFicha(); }
+    if (s31 && pend.length) { M.refreshFicha(); }
     return r;
   };
 
   /* =================== RN-PT-60: la IA sugiere, la persona decide =================== */
+  /* La revision queda guardada con su texto, quien la pidio y cuando. No cambia nada: el metodo lo decide una persona. */
+  function fc3Sobre(e) { return e.metodoIL === 'PC' || !e.pliIL ? e.metodoIL : e.metodoIL + ' con ' + e.pliIL; }
   ACT.rgIaSug = function () {
-    var e = F.e, o = M.opPrincipal(e), met = (o && o.metodo) || 'TU', pli = (o && o.pli) || 'MCG';
+    var e = F.e, tipo = M.tipoAnalizado(e), que = 'revisi\u00f3n del m\u00e9todo de ' + (tipo ? L.tipoTxt(tipo) : 'la operaci\u00f3n analizada');
+    if (!captura()) { M.toast('Solo el documentador o el gerente usan la IA del encargo. Usuario actual: ' + M.rolReal()); F.rolBloq = (F.rolBloq || 0) + 1; return false; }
+    if (!M.opcion(e.ag, 'IaMetodo')) { M.toast('Revisar el m\u00e9todo con IA est\u00e1 apagado en los par\u00e1metros del AG ' + e.ag); return false; }
+    if (!(e.justMetodo && e.descarte)) { M.toast('Guarde primero el F-C3: la IA revisa la elecci\u00f3n guardada'); F.nvBloq = (F.nvBloq || 0) + 1; return false; }
+    if (M.iaIntento(e, que, 'La elecci\u00f3n del m\u00e9todo qued\u00f3 como estaba: reintente', 'F-C3')) { return false; }
+    var sobre = fc3Sobre(e);
     e.fc3 = e.fc3 || { metodo: M.metodoIL(e), pli: M.pliIL(e), just: e.justMetodo || '', descarte: JSON.parse(JSON.stringify(e.descarte || {})) };
-    e.fc3.iaSug = { metodo: met, pli: pli, txt: 'Revisi\u00f3n de la IA (simulada): lo que ya est\u00e1 elegido en la matriz, ' + met + ' (' + L.METODOS[met] + ')' + (met === 'PC' ? '' : ' con ' + pli) + ', no contradice los hechos del expediente (la parte analizada es la compa\u00f1\u00eda colombiana con funciones de rutina). La IA no propone otro m\u00e9todo ni decide: es solo consulta y no cambia los selectores. M\u00e9todo, parte analizada e indicador los decide una persona en el F-C3 (RN-PT-60; ERS 6.9.1).' };
-    e.aiUsageLog = e.aiUsageLog || []; e.aiUsageLog.push({ f: hoy(), u: M.ME.id, nodo: 'F-C3', res: 'Revisi\u00f3n consultiva', tokens: 600 });
-    M.log(e, 'La IA sugiri\u00f3 ' + met + (met === 'PC' ? '' : ' con ' + pli) + ' en el F-C3; registrado como consulta, sin cambiar la decisi\u00f3n (RN-PT-60)');
-    M.refreshFicha(); M.toast('Revisi\u00f3n registrada: la IA no decide; la decisi\u00f3n es de la persona (RN-PT-60)'); return true;
+    e.fc3.iaSug = { metodo: e.metodoIL, pli: e.pliIL, sobre: sobre, por: M.ME.nombre, f: hoy(), ver: e.fc3Ver || 0,
+      txt: 'Con los datos enviados, la elecci\u00f3n de ' + sobre + ' es consistente: la parte analizada cumple funciones de rutina y el indicador se puede calcular con sus cifras. La justificaci\u00f3n cubre los cuatro criterios. Conviene dejar m\u00e1s expl\u00edcito en el descarte por qu\u00e9 no hay comparables internos para PC. No se propone otro m\u00e9todo.' };
+    M.iaUso(e, 'F-C3', 'Revisi\u00f3n consultiva', 600);
+    M.log(e, 'An\u00e1lisis econ\u00f3mico: la IA revis\u00f3 la elecci\u00f3n de ' + sobre + ' con ' + M.iaDestino(e) + ', solo como consulta (RN-PT-60); los datos salieron ' + M.iaSalida(e) + M.iaOrden(e));
+    M.refreshFicha(); M.toast('Revisi\u00f3n guardada: la IA opina y no cambia nada (RN-PT-60)'); return true;
   };
+  function htmlFc3Ia(e) {
+    var s = e.fc3 && e.fc3.iaSug, on = !!M.opcion(e.ag, 'IaMetodo'), ed = captura() && !(e.doc && e.doc.pub), guardado = !!(e.justMetodo && e.descarte);
+    if (!s && !on) { return ''; }
+    var x = '<div id="fc3-ia" style="margin-top:12px;border-top:1px solid var(--line-2);padding-top:10px"><div class="sec-h">' + I('sparkles') + '<h5 style="font-size:13px">Revisi\u00f3n de la elecci\u00f3n con IA (solo consulta, RN-PT-60)</h5><span class="sp"></span>';
+    if (ed && on && M.iaLista(e, 'Metodo')) { x += '<button class="btn btn-sm" data-act="rgIaSug" id="rg-60-ia"' + (guardado ? '' : ' disabled title="Primero guarde el F-C3"') + '>' + I('sparkles') + 'Pedir a la IA que revise la elecci\u00f3n (solo consulta)</button>'; }
+    x += '</div>';
+    if (s) {
+      x += '<div class="muted" id="fc3-ia-quien" style="font-size:12px;margin-bottom:6px">Sobre ' + esc(s.sobre || (s.metodo + (s.pli && s.metodo !== 'PC' ? ' con ' + s.pli : ''))) + '. La pidi\u00f3 ' + esc(s.por || '') + (s.f ? ', ' + M.fd(M.parseIso(s.f)) : '') + '</div>';
+      if ((s.ver || 0) !== (e.fc3Ver || 0)) { x += '<div class="note amber" id="fc3-ia-vieja" style="margin-bottom:6px">' + I('alert') + '<div>El F-C3 se guard\u00f3 de nuevo despu\u00e9s de esta revisi\u00f3n: lo que dice es de la elecci\u00f3n anterior.</div></div>'; }
+      x += '<div class="note" id="rg-60-sug" style="background:var(--t-violet-bg);margin-bottom:6px">' + I('sparkles') + '<div>' + esc(s.txt) + '</div></div>';
+    } else if (!guardado) { x += '<div class="muted" id="fc3-ia-antes" style="font-size:12.5px;margin-bottom:6px">Guarde primero el F-C3: la IA revisa la elecci\u00f3n guardada.</div>'; }
+    x += '<div class="src-box">La IA opina y no cambia nada: el m\u00e9todo lo decide una persona.</div>';
+    if (ed && on) { x += M.iaNota(e, 'fc3-ia-nota', 'el m\u00e9todo, el indicador, su justificaci\u00f3n, los descartes y los montos de las operaciones'); }
+    return x + '</div>';
+  }
   var fcOrig = ACT.fc3Save;
-  ACT.fc3Save = function () { var e = F.e, r = fcOrig(); if (r) { M.log(e, 'F-C3: m\u00e9todo ' + e.metodoIL + (e.metodoIL === 'PC' ? '' : ' e indicador ' + e.pliIL) + ' decididos por ' + M.ME.nombre + ' (persona), no por la IA (RN-PT-60)'); M.persist(); } return r; };
+  ACT.fc3Save = function () { var e = F.e, r = fcOrig(); if (r) { e.fc3Ver = (e.fc3Ver || 0) + 1; M.log(e, 'F-C3: m\u00e9todo ' + e.metodoIL + (e.metodoIL === 'PC' ? '' : ' e indicador ' + e.pliIL) + ' decididos por ' + M.ME.nombre + ' (persona), no por la IA (RN-PT-60)'); M.refreshFicha(); } return r; };
 
   /* =================== RN-PT-50: lista de chequeo R1125-01 a 15 =================== */
   function tipoN(o) { return +o.tipo; }
-  function r1125(e) { return M.r1125(e); } /* decl.js: evalua datos capturados; lo que la maqueta no captura sale como No evaluada */
+  function r1125(e) { return M.r1125(e); } /* decl.js: las reglas del formato, con los textos del sistema */
   function html50(e) {
     var rs = r1125(e), inc = rs.filter(function (x) { return x.estado === 'Incumple'; });
-    var rows = rs.map(function (x) { return '<div class="obl-row" data-r="' + x.cod.slice(6) + '">' + pill(x.estado === 'Incumple' ? 't-rose' : x.estado === 'Revisar' ? 't-amber' : x.estado === 'Cumple' ? 't-green' : 't-slate', x.estado) + '<span class="code">' + x.cod + '</span><span>' + esc(x.txt) + (x.det ? ' <span class="muted">' + esc(x.det) + '</span>' : '') + '</span></div>'; }).join('');
-    return secHtml('rg-50', 'checks', 'Lista de chequeo del formato 1125: reglas R1125 (RN-PT-50)', rows + '<div class="src-box">Nota 05 del requerimiento. Una regla que incumple bloquea el paquete DI. "No aplica" dice por qu\u00e9 no hay dato que probar; "No evaluada" es un dato que la maqueta no captura; "Informativa" es una regla que no puede fallar en la matriz.</div>', inc.length ? pill('t-rose', inc.length + ' incumple \u00b7 bloquea el paquete', 'rg-50-est') : pill('t-green', 'Sin incumplimientos', 'rg-50-est'));
+    var rows = '<table class="dt"><thead><tr><th>Regla</th><th>Qu\u00e9 revisa</th><th>Resultado</th><th>Detalle</th></tr></thead><tbody>' + rs.map(function (x) { return '<tr data-r="' + x.cod.replace(/^R1125-/, '') + '" data-regla="' + x.cod + '" data-estado="' + x.estado + '"><td class="ro code">' + x.cod + '</td><td class="ro">' + esc(x.txt) + '</td><td class="ro">' + pill(x.estado === 'Incumple' ? 't-rose' : x.estado === 'Revisar' ? 't-amber' : x.estado === 'Cumple' ? 't-green' : x.estado === 'Informativa' ? 't-blue' : 't-slate', x.estado) + '</td><td class="ro">' + esc(x.det) + '</td></tr>'; }).join('') + '</tbody></table>';
+    return secHtml('rg-50', 'checks', 'Reglas del formato 1125 (RN-PT-50)', rows, inc.length ? pill('t-rose', inc.length + ' por corregir', 'rg-50-est') : pill('t-green', 'Sin incumplimientos', 'rg-50-est'));
   }
+  /* El boton abre la ventana; "Generar" revisa en el orden del sistema y, si todo esta bien, arma el paquete */
   var pqOrig = ACT.fPaquete;
-  ACT.fPaquete = function () {
-    var e = F.e, inc = r1125(e).filter(function (x) { return x.estado === 'Incumple'; });
-    if (inc.length) { M.toast('El paquete 1125 no se genera: ' + inc.map(function (x) { return x.cod; }).join(', ') + ' incumple (RN-PT-50)'); F.tab = 'matriz'; M.refreshFicha(); var s = $('#rg-50'); if (s) { s.scrollIntoView({ block: 'center' }); } return false; }
-    return pqOrig();
+  ACT.fPaquete = function (el) {
+    var e = F.e;
+    if (!el || el.id !== 'paq-ok') { return M.paqVentana(e); }
+    function no(t) { var x = $('#paq-error'); if (x) { x.textContent = t; x.style.display = ''; } M.toast(t); F.nvBloq = (F.nvBloq || 0) + 1; return false; }
+    var c = +(($('#paq-cpt') || {}).value || 0), n = Number(($('#paq-num') || {}).value || 0), inc = r1125(e).filter(function (x) { return x.estado === 'Incumple'; }), us = M.paqUsados(e);
+    if (c !== 1 && c !== 2) { return no('Escoja si el env\u00edo es inicial o de reemplazo'); }
+    if (!(n >= 1 && n <= 99999999) || Math.floor(n) !== n) { return no('El n\u00famero de env\u00edo va de 1 a 99.999.999'); }
+    if (!M.docEdita()) { F.rolBloq = (F.rolBloq || 0) + 1; return no('Solo el documentador o el gerente generan el paquete 1125'); }
+    if (e.corrigeDe && c !== 2) { return no('Una correcci\u00f3n se env\u00eda con concepto 2, reemplazo (RN-PT-107)'); }
+    if (inc.length) { return no('El paquete 1125 no se genera: ' + inc.slice(0, 3).map(function (x) { return x.cod + ', ' + x.det; }).join('; ') + (inc.length > 3 ? '; y ' + (inc.length - 3) + ' regla(s) m\u00e1s' : '')); }
+    if (!e.mtxConf) { return no('El paquete 1125 no se genera: falta confirmar la matriz'); }
+    if (us.indexOf(n) >= 0) { return no('El env\u00edo n.\u00ba ' + n + ' ya se us\u00f3 en este cliente: use el siguiente, ' + (Math.max.apply(null, us) + 1)); }
+    F.paqReq = { concepto: c, num: n };
+    var r; try { r = pqOrig(el); } finally { F.paqReq = null; }
+    if (r) { M.closeModal(); M.refreshFicha(); }
+    return r;
   };
 
   /* =================== RN-PT-41 y RN-PT-83: textos del cliente =================== */
@@ -431,21 +479,7 @@
     return r;
   };
 
-  /* =================== RN-PT-43: antimalware =================== */
-  ACT.rgMalware = function (el) {
-    var e = F.e, fk = M.formCur(), k = el.getAttribute('data-k'); if (!fk) { return false; }
-    var r = expAdd(e, 'certificado-existencia.zip', '0,9 MB', ['RN-PT-43: el antimalware detect\u00f3 una firma de prueba (EICAR); archivo en cuarentena, no es soporte del expediente'], 'CUARENTENA'); if (!r) { return false; }
-    e.forms[fk].rg43 = e.forms[fk].rg43 || {}; e.forms[fk].rg43[k] = r.nombre;
-    M.log(e, 'Archivo ' + r.nombre + ' rechazado por el antimalware: cuarentena ' + r.ri + ', aviso al cliente; el campo sigue vac\u00edo (RN-PT-43)'); M.persist();
-    M.renderFichaBody(); M.toast('El archivo fue puesto en cuarentena por el antimalware: no qued\u00f3 como soporte'); return true;
-  };
-  var exOrig = M.expedienteHtml;
-  M.expedienteHtml = function (e) {
-    var html = exOrig(e);
-    (e.expediente || []).forEach(function (r) { if (r.mal && r.mal !== 'OK') { html = html.replace('<div class="obl-row" data-ri="' + r.ri + '"><span class="pill t-blue">' + r.ri + '</span>', '<div class="obl-row" data-ri="' + r.ri + '"><span class="pill t-rose" id="rg-43-exp">' + esc(r.mal) + '</span><span class="pill t-blue">' + r.ri + '</span>'); } });
-    return html;
-  };
-
+  /* RN-PT-43 (archivos que no se reciben): lo valida la carga del archivo, en forms.js (M.archRechazo) y doc.js (M.subir) */
   /* =================== RN-PT-89: marca de agua BORRADOR y vista previa =================== */
   ACT.rgPreview = function () {
     var e = F.e; if (!e.alcance.IL) { return false; }
@@ -455,43 +489,13 @@
     return true;
   };
 
-  /* =================== RN-PT-90: cobertura legal numeral por numeral =================== */
-  var NUMS = [['IL-0', 'Resumen ejecutivo', 'RE'], ['IL-1.1', 'Estructura organizacional y del grupo', '2.1'], ['IL-1.2', 'Actividad y estrategia de negocio', '2.2'], ['IL-1.3', 'Competidores', '2.2'], ['IL-1.4', 'Contratos con vinculados', 'A'], ['IL-1.5', 'Funciones', '2.5'], ['IL-1.6', 'Activos', '2.5'], ['IL-1.7', 'Riesgos', '2.5'], ['IL-1.8', 'Coberturas', '2.8'], ['IL-1.9', 'Compensaciones y reestructuraciones', '2.5'], ['IL-1.10', 'Otra informaci\u00f3n de la compa\u00f1\u00eda', '2.5'],
-    ['IL-2.1', 'Sector', '2.2'], ['IL-2.2', 'Tama\u00f1o del mercado', '2.2'], ['IL-2.3', 'Participaci\u00f3n de mercado', '2.2'], ['IL-2.4', 'Productos sustitutos', '2.2'], ['IL-2.5', 'Regulaci\u00f3n', '2.2'],
-    ['IL-3.1', 'Operaciones con vinculados', '3.1'], ['IL-3.2', 'M\u00e9todo m\u00e1s apropiado', '3.2'], ['IL-3.3', 'Parte analizada', '3.2'], ['IL-3.4', 'Comparables', '3.10'], ['IL-3.5', 'Comparables internos', '3.10'], ['IL-3.6', 'Actividad de los comparables', '3.10'], ['IL-3.7', 'Estados financieros de los comparables', '3.10'], ['IL-3.8', 'Ajustes de comparabilidad', '3.10'], ['IL-3.9', 'M\u00e1rgenes', '3.10'], ['IL-3.10', 'Rango', '3.10'], ['IL-3.11', 'Conclusi\u00f3n', '4'], ['IL-3.12', 'Anexos', 'A'], ['IL-3.13', 'Pol\u00edticas globales de PT', '2.1'], ['IL-3.14', 'Otra informaci\u00f3n', '4']];
-  function cobertura(e) {
-    var ns = M.docNodos(e), d = e.doc || { nodos: {} }, cb = e.cobertura || {};
-    return NUMS.map(function (x) { var n = ns.filter(function (q) { return q.c === x[2]; })[0], na = cb[x[0]]; return { num: x[0], t: x[1], c: x[2], nodo: n, na: na, estado: n ? 'Cubierto' : na ? 'No aplica' : 'Sin cubrir', nest: n && d.nodos[n.c] ? d.nodos[n.c].estado : '' }; });
-  }
-  function html90(e) {
-    var cb = cobertura(e), sc = cb.filter(function (x) { return x.estado === 'Sin cubrir'; }), na = cb.filter(function (x) { return x.estado === 'No aplica'; }), pub = !!(e.doc && e.doc.pub);
-    var rows = cb.map(function (x) { return '<div class="obl-row" data-num="' + x.num + '" style="padding:3px 0"><span class="code" style="min-width:58px">' + x.num + '</span><span style="flex:1;font-size:12px">' + esc(x.t) + '</span>' + (x.estado === 'Cubierto' ? pill('t-green', 'Nodo ' + x.c + (x.nest ? ' \u00b7 ' + esc(x.nest) : '')) : x.estado === 'No aplica' ? pill('t-slate', 'No aplica: ' + esc(x.na.motivo)) : pill('t-rose', 'Sin cubrir') + (firma() && !pub ? ' <button class="btn btn-sm" data-act="rgNa" data-num="' + x.num + '" id="rg-90-na-' + x.num.replace(/\./g, '-') + '">No aplica\u2026</button>' : '')) + '</div>'; }).join('');
-    return secHtml('rg-90', 'shield', 'Cobertura legal del informe local: 30 numerales del DUR 1.2.2.2.1.1 a 1.2.2.2.1.5 (RN-PT-90)', '<div style="columns:2;column-gap:14px">' + rows + '</div><div class="src-box">Cada numeral IL-x tiene un nodo de la biblioteca v' + M.bibVerDe(e) + ' que lo cubre o un "No aplica" con motivo. Un numeral sin cubrir impide que el documento pase a Candidato.</div>', (sc.length ? pill('t-rose', sc.length + ' sin cubrir \u00b7 bloquea Candidato', 'rg-90-est') : pill('t-green', (cb.length - na.length) + ' cubiertos' + (na.length ? ' \u00b7 ' + na.length + ' no aplica' : ''), 'rg-90-est')));
-  }
-  ACT.rgNa = function (el) {
-    var e = F.e, num = el.getAttribute('data-num'), x = cobertura(e).filter(function (q) { return q.num === num; })[0]; if (!x) { return false; }
-    M.promptModal('No aplica: ' + num + ' ' + x.t, 'Motivo (queda en la bit\u00e1cora y en el informe)', 'La compa\u00f1\u00eda no tiene ' + x.t.toLowerCase() + ' con vinculados en el AG ' + e.ag, function (m) {
-      e.cobertura = e.cobertura || {}; e.cobertura[num] = { na: true, motivo: m, por: M.ME.id, f: hoy() };
-      M.log(e, 'Cobertura legal: ' + num + ' ' + x.t + ' marcado No aplica por ' + M.ME.nombre + ': ' + m + ' (RN-PT-90)'); M.refreshFicha(); M.toast(num + ' queda como No aplica con motivo');
-    });
-    return true;
-  };
-  var dvOrig = ACT.docVerif;
-  ACT.docVerif = function () {
-    var e = F.e, sc = cobertura(e).filter(function (x) { return x.estado === 'Sin cubrir'; });
-    if (sc.length) { M.toast('RN-PT-90: ' + sc.length + ' numeral(es) sin cubrir (' + sc.map(function (x) { return x.num; }).join(', ') + '); marque No aplica con motivo o agregue el nodo. No pasa a Candidato'); M.log(e, 'Verificaci\u00f3n cruzada detenida: cobertura legal incompleta, ' + sc.map(function (x) { return x.num + ' ' + x.t; }).join('; ') + ' (RN-PT-90)'); M.persist(); return false; }
-    var r = dvOrig();
-    if (r) { var cb = cobertura(e), na = cb.filter(function (x) { return x.estado === 'No aplica'; }); M.log(e, 'Cobertura legal verificada: ' + cb.length + ' numerales, ' + (cb.length - na.length) + ' cubiertos por nodos de la biblioteca v' + M.bibVerDe(e) + (na.length ? ', ' + na.length + ' No aplica con motivo' : '') + ' (RN-PT-90)'); M.persist(); }
-    return r;
-  };
-
   /* =================== RN-PT-94: cita en la mejora continua =================== */
   var bibOrig = M.renderBib;
   M.renderBib = function () { bibOrig(); M.$$('#mejora span').forEach(function (s) { if (s.textContent.indexOf('Alerta: el mismo hallazgo') === 0 && s.textContent.indexOf('RN-PT-94') < 0) { s.insertAdjacentHTML('beforeend', ' (RN-PT-94)'); } }); };
 
   /* =================== RN-PT-99: copiar la configuracion de un encargo =================== */
   ACT.rgCopiar = function () {
-    var e = F.e; if (!rolOk(['T-GER', 'T-SOC'], 'Solo el gerente o la socia copian un encargo. Usuario actual: ' + M.ME.rolTxt)) { return false; }
+    var e = F.e; if (!rolOk(['T-GER', 'T-SOC'], 'Solo el gerente o el socio copian un encargo. Usuario actual: ' + M.ME.rolTxt)) { return false; }
     var anios = Object.keys(M.PARAMS).filter(function (ag) { return +ag !== +e.ag; }).sort(), np = M.PROGS.filter(function (p) { return p.encId === e.id; }).length;
     M.modal('<div class="modal-head"><div><h3>' + I('copy') + 'Copiar la configuraci\u00f3n de ' + esc(e.codigo) + '</h3><p>Se copia c\u00f3mo est\u00e1 armado el encargo, nunca su contenido (RN-PT-99, RF-ENC-06).</p></div><button class="modal-x" data-act="closeModal">' + I('x') + '</button></div>' +
       '<div class="modal-body"><div class="fld"><label>A\u00f1o gravable del encargo nuevo</label><select class="in" id="rg-99-ag">' + anios.map(function (ag) { var p = M.PARAMS[ag]; return '<option value="' + ag + '">AG ' + ag + ' \u00b7 par\u00e1metros ' + p.estado + '</option>'; }).join('') + '</select></div>' +
@@ -536,11 +540,6 @@
     var div = divergencias(e);
     var x17 = '<div class="sec full" id="rg-17"><div class="sec-h">' + I('briefcase') + '<h5>Alcance contratado frente a la sujeci\u00f3n calculada (RN-PT-17)</h5><span class="sp"></span>' + (div.length ? pill('t-amber', 'Alerta al gerente', 'rg-17-est') : pill('t-green', 'Coinciden', 'rg-17-est')) + '</div><div style="display:flex;gap:16px;flex-wrap:wrap">' + OBLS.map(function (k) { var leg = s.obligaciones[k].aplica, on = !!e.alcance[k]; return '<label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="rg-alc-' + k + '" data-on="change:rgAlc" data-k="' + k + '"' + (on ? ' checked' : '') + (leg ? ' disabled title="Lo exige la ley: no se puede quitar"' : '') + '> ' + M.OBL_CORTO[k] + ' <span class="src">' + (leg ? 'exigido por ley' : 'opcional') + '</span></label>'; }).join('') + '</div>' + (div.length ? '<div class="note amber" id="rg-17-alerta" style="margin-top:8px">' + I('alert') + '<div>' + div.map(esc).join('<br>') + '</div></div>' : '') + '<div class="src-box">El gerente marca lo contratado; lo que la ley exige no se puede desmarcar. Cualquier diferencia queda como alerta y en la bit\u00e1cora.</div></div>';
     secEl.insertAdjacentHTML('afterend', x17);
-    if ((e.alcance.DI || e.alcance.IL) && !e.presentado && e.vence && p) {
-      var rec = e.recordatorios || {};
-      var x24 = '<div class="sec full" id="rg-24"><div class="sec-h">' + I('bell') + '<h5>Recordatorios del vencimiento del ' + M.fd(e.vence) + ' (RN-PT-24)</h5></div><div style="display:flex;gap:8px;flex-wrap:wrap">' + (p.recordatorios || [7, 3, 1]).map(function (d) { var f = M.addDays(e.vence, -d); return '<div class="obl-row" style="flex:1;min-width:200px" data-d="' + d + '"><span><b>' + d + ' d\u00eda(s) antes</b> \u00b7 ' + M.fd(f) + '</span><span class="sp"></span>' + (rec[d] ? pill('t-green', 'Enviado el ' + fdIso(rec[d]), 'rg-24-ok-' + d) : f <= M.TODAY ? pill('t-slate', 'Fecha pasada sin worker') : pill('t-amber', 'Pendiente')) + '</div>'; }).join('') + '</div><div class="src-box">D\u00edas configurados como par\u00e1metro del AG ' + e.ag + '. El worker diario los env\u00eda al equipo y al cliente (RF-NOT).</div></div>';
-      $('#rg-17').insertAdjacentHTML('afterend', x24);
-    }
   }
   function injVinc(e) {
     var p = L.param(e.ag), note = $('#f-body .note'); if (!note) { return; }
@@ -548,25 +547,21 @@
     M.$$('#f-body .flag-jnc').forEach(function (f) { f.title = 'JNC seg\u00fan la lista del AG ' + e.ag + ' (par\u00e1metro): topes y sanciones JNC (RN-PT-18; ET 260-7, D. 1496/2024)'; });
     note.insertAdjacentHTML('afterend', (e.grupoMultinacional ? html33(e) : '') + html74(e) + html32(e));
   }
-  function injMatriz(e) { var mv = $('#mtx-val'); if (!mv) { return; } mv.insertAdjacentHTML('beforebegin', htmlHdc(e)); mv.insertAdjacentHTML('afterend', html50(e)); }
+  function injMatriz(e) { var mv = $('#mtx-val'), en = $('#enc-1125'); if (!mv) { return; } mv.insertAdjacentHTML('afterend', htmlHdc(e)); (en || mv).insertAdjacentHTML('afterend', html50(e)); }
   function injAnalisis(e) {
     if (!e.alcance.IL) { return; }
-    var sug = $('#fc3-sug');
-    if (sug && !$('#rg-60-ia')) {
-      sug.insertAdjacentHTML('beforebegin', '<button class="btn btn-sm" data-act="rgIaSug" id="rg-60-ia">' + I('sparkles') + 'Pedir a la IA que revise la elecci\u00f3n (solo consulta)</button>');
-      if (e.fc3 && e.fc3.iaSug) { sug.parentNode.insertAdjacentHTML('beforebegin', '<div class="note" id="rg-60-sug" style="margin-top:8px;background:var(--t-violet-bg)">' + I('sparkles') + '<div>' + esc(e.fc3.iaSug.txt) + '</div></div>'); }
-    }
+    var fc3 = $('#fc3');
+    if (fc3 && !$('#fc3-ia')) { fc3.insertAdjacentHTML('beforeend', htmlFc3Ia(e)); }
     var h5 = h5Con('Comparables'), secEl = h5 && h5.closest('.sec');
-    if (secEl) { secEl.insertAdjacentHTML('beforeend', html66(e)); secEl.insertAdjacentHTML('afterend', html52(e) + html62(e) + html71(e)); }
-    var th = M.$$('#f-body th').filter(function (x) { return x.textContent.indexOf('Fila fija del entregable') === 0; })[0];
+    if (secEl) { secEl.insertAdjacentHTML('beforeend', html66(e)); secEl.insertAdjacentHTML('afterend', html62(e) + html71(e)); }
+    var th = M.$$('#f-body th').filter(function (x) { return x.textContent.indexOf('Estad\u00edstico') === 0; })[0];
     if (th) { th.insertAdjacentHTML('beforeend', ' <span class="src" id="rg-70">5 filas fijas con r\u00f3tulo (RN-PT-70)</span>'); }
   }
   function injDoc(e) {
     if (!e.alcance.IL) { return; }
     var est = $('#nd-estado'), tx = $('#nd-texto'), pub = !!(e.doc && e.doc.pub);
-    if (tx && est && est.textContent.trim() !== 'Aprobado' && !pub) { tx.classList.add('rg-borrador'); }
-    var de = $('#doc-est'); if (de && !$('#rg-89-prev')) { de.insertAdjacentHTML('afterend', '<button class="btn btn-sm btn-ghost" data-act="rgPreview" id="rg-89-prev">' + I('eye') + 'Vista previa' + (pub ? '' : ' (BORRADOR)') + '</button>'); }
-    var ins = $('#doc-ins'); if (ins) { ins.insertAdjacentHTML('afterend', html90(e)); }
+    if (tx && est && est.textContent.trim() !== 'Aprobada' && !pub) { tx.classList.add('rg-borrador'); }
+    var de = $('#doc-est'); if (de && !$('#rg-89-prev')) { de.insertAdjacentHTML('afterend', '<button class="btn btn-sm btn-ghost" data-act="rgPreview" id="rg-89-prev">' + I(pub ? 'eye' : 'download') + (pub ? 'Vista previa' : 'Word (borrador)') + '</button>'); }
     var ph = $('#doc-panel .sec-h h5'), ndIns = $('#nd-ins');
     if (ph && ndIns && /Cap\. 3\.1 /.test(ph.textContent)) { jncPend(e).forEach(function (x) { ndIns.insertAdjacentHTML('beforeend', pill(x.falta.length ? 't-amber' : 't-green', 'JNC ' + esc(x.v.nombre) + ' \u00b7 ' + (x.falta.length ? 'falta ' + esc(x.falta.join(', ')) : 'documentado') + ' (RN-PT-74)', 'rg-74-ins-' + x.v.id)); }); }
   }
@@ -574,24 +569,17 @@
     var k = M.formCur(); if (!k) { return; }
     camposCon(e, k, RX83).forEach(function (q) { var lb = $('.fld[data-fk="' + q + '"] label'); if (lb && !$('#rg-83-' + q)) { lb.insertAdjacentHTML('beforeend', ' ' + pill('t-violet', 'Instrucci\u00f3n detectada: se trata como dato (RN-PT-83)', 'rg-83-' + q)); } });
   }
-  function injFormsCli(e) {
-    var k = M.formCur(); if (!k || !e.forms[k]) { return; }
-    var f = e.forms[k], ro = f.estado === 'Enviado' || f.estado === 'Aceptado', fld = $('.fld[data-fk="certExist"]'); if (!fld) { return; }
-    var q = (f.rg43 || {}).certExist;
-    if (q) { fld.insertAdjacentHTML('beforeend', '<div class="note red" id="rg-43-alerta" style="margin-top:6px">' + I('alert') + '<div>El archivo <b>' + esc(q) + '</b> fue puesto en cuarentena por el antimalware y no qued\u00f3 como soporte. Env\u00ede el PDF original del certificado.</div></div>'); }
-    if (!ro && M.puedeSeccion(k)) { fld.insertAdjacentHTML('beforeend', '<div style="margin-top:4px"><button class="btn btn-sm btn-ghost" data-act="rgMalware" data-k="certExist" id="rg-43-up">' + I('upload') + 'Adjuntar certificado-existencia.zip (prueba antimalware)</button></div>'); }
-  }
   function inject() {
     var e = F.e; if (!e || !$('#f-body')) { return; }
     try {
       if (firma()) {
         var fa = $('#f-head .f-actions'); if (fa && !$('#rg-99-copiar') && !e.borrador) { fa.insertAdjacentHTML('beforeend', '<button class="btn btn-sm btn-ghost" data-act="rgCopiar" id="rg-99-copiar">' + I('copy') + 'Copiar configuraci\u00f3n a otro a\u00f1o</button>'); }
         ({ resumen: injResumen, vinculados: injVinc, matriz: injMatriz, analisis: injAnalisis, documento: injDoc, formularios: injFormsFirma }[F.tab] || function () { })(e);
-      } else if (F.tab === 'formularios') { injFormsCli(e); }
+      }
     } catch (x) { if (window.console) { console.warn('reglas.js', x); } }
   }
   var rfOrig = M.refreshFicha; M.refreshFicha = function () { rfOrig(); inject(); };
   var ftOrig = ACT.fTab; ACT.fTab = function (el) { var r = ftOrig(el); inject(); return r; };
   var rbOrig = M.renderFichaBody; M.renderFichaBody = function () { rbOrig(); inject(); };
-  M.RG = { r1125: r1125, cobertura: cobertura, jncPend: jncPend, divergencias: divergencias, fechasFaltan: fechasFaltan, NUMS: NUMS };
+  M.RG = { r1125: r1125, jncPend: jncPend, divergencias: divergencias, fechasFaltan: fechasFaltan };
 })();

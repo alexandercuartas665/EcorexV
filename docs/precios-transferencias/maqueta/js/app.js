@@ -1,32 +1,30 @@
 /* =====================================================================
-   MAQUETA Precios de Transferencia - arranque: shell, pestanas, modo
-   (firma con varios clientes / empresa en autogestion), usuario y rol
-   (cara firma / cara cliente), tema claro-oscuro.
+   MAQUETA Precios de Transferencia - arranque: shell, pestanas, usuario
+   y rol (cara firma / cara cliente), tema claro-oscuro.
    ===================================================================== */
 (function () {
   'use strict';
   var M = window.M, I = M.I, h = M.h, ACT = M.ACT;
   var TAB = 'encargos';
   var TITLES = {
-    encargos: ['Encargos de precios de transferencia', 'Cada encargo es un cliente y un a\u00f1o gravable. El asistente calcula qu\u00e9 obligaciones tiene (DI, IL, IM, CbC), su vencimiento por NIT y deja programados los flujos que crean las tareas en el tablero.'],
-    clientes: ['Clientes', 'Directorio de clientes de la firma con sus encargos por a\u00f1o gravable.'],
-    prog: ['Programar actividad', 'Programaciones de todos los encargos: cada obligaci\u00f3n se dispara N d\u00edas antes de su vencimiento y el worker crea la tarea en el tablero. Cada encargo muestra las suyas en su pesta\u00f1a Programaci\u00f3n y tareas.'],
+    encargos: ['Encargos', 'Un encargo por cliente y a\u00f1o gravable, con sus obligaciones calculadas y su vencimiento.'],
+    clientes: ['Clientes de precios de transferencia', 'Directorio de clientes de la firma con sus encargos por a\u00f1o gravable.'],
+    prog: ['Programador de flujos', 'Cu\u00e1ntos d\u00edas antes del vencimiento sale el flujo de cada obligaci\u00f3n. Cada d\u00eda el sistema crea las tareas que llegaron a su fecha.'],
     tablero: ['Administrar actividades', 'El tablero del sistema: cada flujo disparado por un encargo es una tarea; las compuertas del flujo bloquean el avance si falta algo.'],
     flujos: ['Flujos del proceso', 'Los flujos de precios de transferencia en el dise\u00f1ador BPMN del sistema (m\u00f3dulo 000291): nodos, cargos, formularios y compuertas.'],
     formularios: ['Formularios', 'Los formularios F1 a F6, la matriz MAT y el F-C3 en el constructor del sistema (motor EAV, m\u00f3dulo 000131).'],
-    plan: ['Calendario de vencimientos', 'Vencimientos por NIT, pa\u00eds por pa\u00eds y fechas de disparo de los flujos.'],
+    plan: ['Calendario de vencimientos', 'Vencimientos de cada cliente, flujos por salir y avisos. Los festivos salen de los par\u00e1metros del a\u00f1o.'],
     params: ['Par\u00e1metros del a\u00f1o gravable', 'UVT, topes, plazos y versi\u00f3n del formato: todo con su fuente y aprobaci\u00f3n.'],
     sim: ['Simulador de casos de uso', 'Herramienta de la maqueta (no es parte del producto): casos paso a paso que mueven la interfaz real y verifican el resultado esperado.'],
     bib: ['Biblioteca metodol\u00f3gica', 'Plantilla versionada del documento: cada nodo con protocolo, insumos, plantilla y normas. Metodolog\u00eda la prepara, un socio aprueba cada versi\u00f3n y el cliente nunca la ve.'],
-    equipo: ['Equipo y suplencias', 'Qui\u00e9n es socio, gerente y documentador de cada encargo, y qui\u00e9n aprueba la emisi\u00f3n cuando el socio no est\u00e1.'],
-    cartera: ['Cartera de encargos', 'Encargos por etapa, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
-    portal: ['Mis encargos', 'Sus encargos de precios de transferencia: cada uno se cumple en 3 pasos.'],
+    equipo: ['Equipo y suplencias', 'Qui\u00e9n es socio, gerente y documentador, y qui\u00e9n aprueba la emisi\u00f3n cuando el socio no est\u00e1.'],
+    cartera: ['Cartera de encargos', 'Encargos por estado, sem\u00e1foros y vencimientos de las pr\u00f3ximas 6 semanas.'],
+    portal: ['Mi expediente', 'Sus encargos de precios de transferencia: cada uno se cumple en 3 pasos.'],
     centreg: ['Entregables', 'Los archivos que la firma le publica en cada encargo. Se descargan desde el encargo con un enlace temporal.'],
-    ccal: ['Calendario de vencimientos', 'Las fechas de cada obligaci\u00f3n de sus encargos, en mes, semana, d\u00eda o lista.'],
-    admin: ['Usuarios y accesos', 'Administraci\u00f3n de la plataforma: qui\u00e9n entra, con qu\u00e9 rol y c\u00f3mo est\u00e1 su acceso. Este rol no lee el contenido de los encargos.']
+    ccal: ['Calendario', 'Las fechas de cada obligaci\u00f3n de sus encargos, en mes, semana, d\u00eda o lista.']
   };
   /* Donde vive cada pantalla en el menu del sistema: [grupo, icono] */
-  var GRUPO = { tablero: ['Mis Procesos', 'list', 'procesos'], prog: ['Mis Procesos', 'list', 'procesos'], flujos: ['Automatizaci\u00f3n', 'flow', 'auto'], formularios: ['Automatizaci\u00f3n', 'flow', 'auto'], sim: ['Maqueta', 'play', ''] };
+  var GRUPO = { tablero: ['Mis Procesos', 'list', 'procesos'], flujos: ['Automatizaci\u00f3n', 'flow', 'auto'], formularios: ['Automatizaci\u00f3n', 'flow', 'auto'], sim: ['Maqueta', 'play', ''] };
 
   function shellIcons() { M.$$('[data-ico]').forEach(function (el) { if (!el.innerHTML.trim()) { el.innerHTML = I(el.getAttribute('data-ico')); } }); }
   var GRIDTAB = { encargos: 'enc', clientes: 'cli', prog: 'prg' };
@@ -35,12 +33,11 @@
     if (M.ME.cara === 'cliente' && ['portal', 'sim', 'centreg', 'ccal'].indexOf(t) < 0) { t = 'portal'; }
     if (M.ME.cara !== 'cliente' && (t === 'centreg' || t === 'ccal')) { t = 'encargos'; }
     if (t === 'centreg' && M.sinEntregables()) { t = 'portal'; }
-    /* Administrador de plataforma y soporte: solo usuarios y accesos (y el simulador de la maqueta) */
+    /* Sin rol en Precios de Transferencia: solo Parametros, en consulta (y el simulador de la maqueta) */
     var plat = M.esPlat && M.esPlat();
-    if (plat && t !== 'sim') { t = 'admin'; }
-    if (!plat && t === 'admin') { t = M.ME.cara === 'cliente' ? 'portal' : 'encargos'; }
+    if (plat && t !== 'sim') { t = 'params'; }
     TAB = t;
-    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'equipo', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal', 'admin'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
+    ['encargos', 'clientes', 'prog', 'tablero', 'flujos', 'formularios', 'plan', 'cartera', 'equipo', 'params', 'bib', 'sim', 'portal', 'centreg', 'ccal'].forEach(function (k) { M.$('#tab-' + k).style.display = k === t ? '' : 'none'; });
     var gr = GRUPO[t] || ['Precios de Transferencia', 'globe', 'pt'];
     M.$$('.nav-sub .nav-link, #cli-mnav .cm-b').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-t') === t); });
     M.$$('.nav-grp').forEach(function (a) { a.classList.toggle('active', a.getAttribute('data-g') === gr[2]); });
@@ -48,7 +45,7 @@
     M.$('#ag-chip').style.display = t === 'sim' || plat || M.ME.cara === 'cliente' ? 'none' : '';
     document.documentElement.classList.toggle('vista-sim', t === 'sim');
     M.$('#head-actions').style.display = M.ME.cara === 'cliente' || plat || GRUPO[t] ? 'none' : '';
-    var tt = TITLES[t]; if (t === 'clientes' && M.MODO === 'propia') { tt = ['Entidades del grupo', 'En autogesti\u00f3n la empresa administra sus propias entidades y sus encargos por a\u00f1o.']; }
+    var tt = TITLES[t];
     M.$('#page-title').textContent = tt[0]; M.$('#page-sub').textContent = tt[1];
     M.$('#crumb-cur').textContent = tt[0];
     renderTab();
@@ -57,6 +54,7 @@
   M.curTab = function () { return TAB; };
   function renderTab() {
     if (GRIDTAB[TAB]) { M.GRIDS[GRIDTAB[TAB]].render(); }
+    if (TAB === 'prog' && M.progCabecera) { M.progCabecera(); }
     if (TAB === 'tablero') { M.renderTablero(); }
     if (TAB === 'flujos') { M.renderFlujos(); }
     if (TAB === 'formularios') { M.renderFormularios(); }
@@ -69,7 +67,6 @@
     if (TAB === 'bib') { M.renderBib(); }
     if (TAB === 'cartera') { M.renderCartera(); }
     if (TAB === 'equipo' && M.renderEquipo) { M.renderEquipo(); }
-    if (TAB === 'admin') { M.renderAdmin(); }
     counts();
   }
   M.refreshAll = function () { M.ENCARGOS.forEach(function (e) { e.sem = M.L.semaforo(e); }); renderTab(); };
@@ -81,8 +78,8 @@
     M.$('#hoy').textContent = M.fd(M.TODAY);
   }
   function shell() {
-    var ten = M.TENANTS[M.MODO], cli = M.ME.cara === 'cliente';
-    if (cli) { ten = { nombre: M.cliente(M.ME.clienteId).nombre, sub: 'Portal del cliente', tile: M.cliente(M.ME.clienteId).nombre.charAt(0) }; }
+    var ten = M.TENANTS.firma, cli = M.ME.cara === 'cliente';
+    if (cli) { ten = { nombre: M.cliente(M.ME.clienteId).nombre, sub: 'Mi expediente', tile: M.cliente(M.ME.clienteId).nombre.charAt(0) }; }
     M.$('#ten-name').textContent = ten.nombre; M.$('#ten-sub').textContent = ten.sub; M.$('#ten-tile').textContent = ten.tile; M.$('#crumb-ten').textContent = ten.nombre;
     var ini = M.initials(M.ME.nombre);
     M.$('#u-av').textContent = ini; M.$('#u-av').style.background = M.ME.color; M.$('#rail-av').textContent = ini; M.$('#rail-av').style.background = M.ME.color; M.$('#rail-av').title = M.ME.nombre;
@@ -93,14 +90,9 @@
     document.documentElement.classList.toggle('cara-plat', !!(M.esPlat && M.esPlat()));
     if (cli) { M.$('#ptop-firma').textContent = M.TENANTS.firma.nombre; M.$('#ptop-logo').textContent = M.TENANTS.firma.tile; M.$('#ptop-emp').textContent = M.cliente(M.ME.clienteId).nombre; M.$('#ptop-av').textContent = ini; M.$('#ptop-av').style.background = M.ME.color; M.$('#ptop-nm').textContent = M.ME.nombre; }
     M.vp();
-    var lbl = M.MODO === 'propia' ? 'Entidades del grupo' : 'Clientes';
-    M.$('#nav-clientes').textContent = lbl;
     shellIcons();
   }
-  M.setModo = function (m) { M.MODO = m; M.save('modo', m); M.formReset(); shell(); showTab(M.ME.cara === 'cliente' ? 'portal' : (TAB === 'portal' || TAB === 'sim' ? 'encargos' : TAB)); };
   M.setUser = function (id) { M.ME = M.user(id); M.save('me', id); M.formReset(); if (M.F.bg) { M.closeModal(M.F.bg); } shell(); showTab(M.ME.cara === 'cliente' ? 'portal' : (TAB === 'portal' || TAB === 'sim' ? 'encargos' : TAB)); };
-  ACT.setModo = function (el) { M.setModo(el.getAttribute('data-m')); M.toast(M.MODO === 'firma' ? 'Modo firma: gestiona varios clientes' : 'Modo autogesti\u00f3n: EMPRESA DEMO S.A.S. gestiona sus propias entidades'); };
-  ACT.pickMode = function () { M.setModo(M.MODO === 'firma' ? 'propia' : 'firma'); };
   /* El bloque de usuario del menu lleva al inicio de la simulacion (cambiar de vista) */
   ACT.pickUser = function (el, ev) {
     if (ev && ev.target.closest('[data-act="theme"]')) { return; }
@@ -123,8 +115,7 @@
       '<section class="sh-card" id="sh-cliente"><div class="sh-h">' + I('user') + '<div><b>El cliente</b><span>Dentro de ECOREX con un men\u00fa reducido: sus encargos, entregables y vencimientos</span></div></div><div class="sh-list">' + clientes.map(homeUser).join('') + '</div></section>' +
       '</div>' +
       '<section class="sh-card sh-tools" id="sh-tools"><div class="sh-h">' + I('settings') + '<div><b>Herramientas de la maqueta</b><span>No son parte del producto</span></div></div><div class="sh-tgrid">' +
-      '<div class="sh-t"><b>Tipo de empresa</b><span>En ECOREX cada empresa es de un tipo; aqu\u00ed se prueban los dos.</span><div class="sh-seg"><button class="' + (M.MODO === 'firma' ? 'on' : '') + '" data-act="shModo" data-m="firma" id="mode-firma">' + I('briefcase') + 'Firma \u00b7 varios clientes</button><button class="' + (M.MODO === 'propia' ? 'on' : '') + '" data-act="shModo" data-m="propia" id="mode-propia">' + I('building') + 'Mi empresa \u00b7 autogesti\u00f3n</button></div></div>' +
-      '<div class="sh-t"><b>Reloj de la maqueta</b><span>Hoy es ' + M.fd(M.TODAY) + '. Adelantarlo corre el worker diario.</span><button class="btn btn-sm" data-act="shReloj" id="sh-reloj">' + I('clock') + 'Adelantar el reloj</button></div>' +
+      '<div class="sh-t"><b>Reloj de la maqueta</b><span>Hoy es ' + M.fd(M.TODAY) + '. Adelantarlo corre el proceso diario.</span><button class="btn btn-sm" data-act="shReloj" id="sh-reloj">' + I('clock') + 'Adelantar el reloj</button></div>' +
       '<div class="sh-t"><b>Abrir un enlace recibido</b><span>' + (cli ? 'Simula pegar en el navegador la direcci\u00f3n de un archivo: el servidor revisa que sea de su empresa.' : 'Simula abrir en el celular un enlace recibido, como el de aprobaci\u00f3n de la emisi\u00f3n.') + '</span><button class="btn btn-sm" data-act="shUrl" id="sh-url">' + I('link') + 'Pegar un enlace</button></div>' +
       '<div class="sh-t"><b>Simulador de casos</b><span>' + n + ' casos paso a paso que mueven la interfaz y verifican el resultado.</span><button class="btn btn-sm" data-act="shSim" id="sh-sim">' + I('play') + 'Abrir el simulador</button></div>' +
       '</div></section>' +
@@ -138,7 +129,6 @@
   ACT.simHome = function () { M.homeShow(); };
   ACT.shBack = function () { M.homeHide(); };
   ACT.shUser = function (el) { M.homeHide(); M.setUser(el.getAttribute('data-id')); M.toast('Ahora es ' + M.ME.nombre + ' (' + M.ME.rolTxt + ')'); };
-  ACT.shModo = function (el) { M.homeHide(); M.setModo(el.getAttribute('data-m')); M.toast(M.MODO === 'firma' ? 'Tipo de empresa: firma que gestiona varios clientes' : 'Tipo de empresa: EMPRESA DEMO S.A.S. gestiona sus propias entidades'); };
   ACT.shReloj = function () { M.homeHide(); ACT.reloj(); };
   ACT.shUrl = function () { M.homeHide(); ACT.urlPrueba(); };
   ACT.shSim = function () { M.homeHide(); showTab('sim'); };
@@ -152,13 +142,12 @@
   ACT.noop = function () {};
 
   /* Entrada directa desde la portada de escenarios (../index.html):
-     ?as=usuario &modo=firma|propia &t=pestana-del-modulo &enc=id&tab=pestana-de-la-ficha &sim=1
+     ?as=usuario &t=pestana-del-modulo &enc=id&tab=pestana-de-la-ficha &sim=1
      Sin "as" se muestra el inicio de la simulacion, como siempre. */
   function entradaDirecta() {
     var q = {}; location.search.replace(/[?&]([^=&]+)=([^&]*)/g, function (s, k, v) { q[k] = decodeURIComponent(v); return s; });
     if (!q.as || !M.user(q.as)) { return null; }
     M.ME = M.user(q.as); M.save('me', q.as);
-    if (q.modo === 'firma' || q.modo === 'propia') { M.MODO = q.modo; M.save('modo', q.modo); }
     return q;
   }
   document.addEventListener('DOMContentLoaded', function () {

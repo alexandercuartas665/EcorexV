@@ -22,17 +22,18 @@ MANUAL DEL MODULO PRECIOS DE TRANSFERENCIA - ECOREX (SIMULACION)
 
 1. Descomprima esta carpeta completa.
 2. Abra con doble clic:
-   - simulador.html : temporada completa (un encargo de punta a punta), 12 historias
-                      y 108 casos con veredicto (48 son novedades), paso a paso o en modo pelicula.
-   - index.html     : manual con los 48 casos de uso, todos simulados (33 en la maqueta, 15 ampliados)
+   - simulador.html : temporada completa (un encargo de punta a punta), 16 historias
+                      y 351 casos con veredicto (48 son novedades), paso a paso o en modo pelicula.
+   - index.html     : manual con los 81 casos de uso, todos simulados (33 en la maqueta, 48 ampliados)
                       y las 48 novedades (cuando algo sale mal) con su captura.
    - maqueta\index.html : la maqueta navegable para recorrerla libremente.
-Use Chrome o Edge. Modulo en diseno, no construido: las pantallas son una maqueta
+Use Chrome o Edge. Modulo en construccion: las pantallas son de la maqueta
 y los datos son ficticios. Presentar ante la DIAN, correos e IA son simulados.
 "@
 [IO.File]::WriteAllText((Join-Path $dst 'LEEME.txt'), $leeme, [Text.Encoding]::ASCII)
 $zip = Join-Path $src 'Manual-PreciosTransferencia-ECOREX.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
-Compress-Archive -Path $dst -DestinationPath $zip
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[IO.Compression.ZipFile]::CreateFromDirectory($dst, $zip, [IO.Compression.CompressionLevel]::Optimal, $true)   # mas rapido que Compress-Archive con miles de capturas
 Remove-Item $tmp -Recurse -Force
 Write-Host "Listo: $zip ($([math]::Round((Get-Item $zip).Length / 1MB, 1)) MB)"

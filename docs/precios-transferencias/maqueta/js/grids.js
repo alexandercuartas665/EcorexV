@@ -30,9 +30,9 @@
   M.makeGrid({
     key: 'enc', P: 'e-', noun: ['encargo', 'encargos'], open: 'openEnc', file: 'encargos-precios-transferencia', defaultField: 'etapa',
     data: function () { return M.encVisibles(); },
-    pinned: ['cliente', 'etapa', 'semaforo', 'vence'], hidden: ['patrimonio', 'ingresos', 'socio', 'vinculados', 'modalidad'],
+    pinned: ['cliente', 'etapa', 'semaforo', 'vence'], hidden: ['motivo', 'patrimonio', 'ingresos', 'socio'],
     sorts: [{ k: 'vence', d: 1 }], groups: [], frozen: 2,
-    groupable: ['cliente', 'etapa', 'semaforo', 'vence', 'gerente', 'modalidad', 'jnc', 'ag'],
+    groupable: ['cliente', 'etapa', 'semaforo', 'vence', 'gerente', 'jnc', 'ag'],
     saved: [
       { id: 'sv-1', nombre: 'Rojos y amarillos', autor: 'Sof\u00eda Socia', tree: { op: 'or', items: [{ f: 'semaforo', o: 'eq', v: 'Rojo' }, { f: 'semaforo', o: 'eq', v: 'Amarillo' }] } },
       { id: 'sv-2', nombre: 'Con JNC y obligados a IL', autor: 'Laura Metodolog\u00eda', tree: { op: 'and', items: [{ f: 'jnc', o: 'eq', v: 'S\u00ed' }, { f: 'obligaciones', o: 'has', v: 'IL' }] } }
@@ -45,7 +45,7 @@
       { k: 'jnc', l: 'Con JNC', dot: '#7C3AED', f: hasJnc },
       { k: 'rojo', l: 'Sem\u00e1foro rojo', dot: '#E11D48', f: function (e) { return e.sem.c === 'rojo'; } }
     ],
-    kpiExtra: function (base) { var t = base.reduce(function (a, e) { return a + opsTotal(e); }, 0); return '<div class="kpi accent" title="Suma de operaciones con vinculados de los encargos visibles"><span class="l">' + I('dollar', 11) + ' Operaciones con vinculados</span><span class="v">' + M.money(t) + '</span></div>'; },
+    kpiExtra: function (base) { var t = base.reduce(function (a, e) { return a + opsTotal(e); }, 0); return '<div class="kpi accent" title="Suma de las operaciones con vinculados"><span class="l">Operaciones</span><span class="v">' + M.money(t) + '</span></div>'; },
     groupSummary: function (list) { var r = list.filter(function (e) { return e.sem.c === 'rojo'; }).length; return '<span class="grp-meta">' + M.money(list.reduce(function (a, e) { return a + opsTotal(e); }, 0)) + (r ? ' \u00b7 ' + r + ' en rojo' : '') + '</span>'; },
     grand: function (r) { return ' \u00b7 ' + r.filter(function (e) { return e.etapa === 'Presentado'; }).length + ' presentados \u00b7 operaciones ' + M.money(r.reduce(function (a, e) { return a + opsTotal(e); }, 0)); },
     ctxItems: function (id) { return '<button class="dd-item" data-act="openEnc" data-id="' + id + '">' + I('eye') + 'Abrir encargo</button><button class="dd-item" data-act="openEnc" data-id="' + id + '" data-tab="matriz">' + I('sheet') + 'Matriz de operaciones</button><button class="dd-item" data-act="openEnc" data-id="' + id + '" data-tab="sanciones">' + I('scale') + 'Calcular exposici\u00f3n</button>'; },
@@ -61,23 +61,21 @@
     cols: function () {
       return [
         { k: 'codigo', l: 'Encargo', t: 'text', get: function (e) { return e.codigo; }, cell: function (e) { return '<span class="code">' + e.codigo + '</span>'; } },
-        { k: 'cliente', l: 'Cliente', t: 'text', get: function (e) { return cli(e).nombre; }, cell: function (e) { var c = cli(e); return '<span style="display:inline-flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:50%;background:' + c.color + '"></i><b>' + h(c.nombre) + '</b>' + (e.tenant !== 'firma' ? ' <span class="tag-dyn" style="background:var(--ink);color:var(--surface)">PROPIO</span>' : '') + (hasJnc(e) ? '<span class="flag-jnc">JNC</span>' : '') + '</span>'; } },
+        { k: 'cliente', l: 'Cliente', t: 'text', get: function (e) { return cli(e).nombre; }, cell: function (e) { var c = cli(e); return '<span style="display:inline-flex;align-items:center;gap:7px"><i style="width:8px;height:8px;border-radius:50%;background:' + c.color + '"></i>' + h(c.nombre) + '</span>'; } },
+        { k: 'semaforo', l: 'Sem\u00e1foro', t: 'text', get: function (e) { return e.sem.c.charAt(0).toUpperCase() + e.sem.c.slice(1); }, order: ['Rojo', 'Amarillo', 'Verde'], sk: function (e) { return { rojo: 0, amarillo: 1, verde: 2 }[e.sem.c]; }, cell: function (e) { return L.semHtml(e.sem); } },
         { k: 'nit', l: 'NIT', t: 'text', get: function (e) { return L.nitFmt(cli(e).nit); }, cell: function (e) { return '<span class="code">' + L.nitFmt(cli(e).nit) + '</span>'; } },
         { k: 'ag', l: 'AG', t: 'text', get: function (e) { return String(e.ag); } },
-        { k: 'modalidad', l: 'Modalidad', t: 'text', get: function (e) { return e.tenant === 'firma' ? 'Firma asesora' : e.tenant === 'propia' ? 'Autogesti\u00f3n' : 'Firma + autogesti\u00f3n'; } },
         { k: 'obligaciones', l: 'Obligaciones', t: 'text', get: function (e) { return ['DI', 'IL', 'IM', 'CBC'].filter(function (k) { return e.alcance[k]; }).map(function (k) { return M.OBL_CORTO[k]; }); }, cell: M.oblHtml },
         { k: 'vence', l: 'Vence DI/IL', t: 'date', get: function (e) { return e.vence; }, gv: function (e) { return bucket(e.vence); }, order: BUCKETS, cell: function (e) { return (M.dueEnc ? M.dueEnc(e) : M.dueHtml(e.vence)) + (e.venceOrd ? ' <span class="src" title="D\u00eda h\u00e1bil ' + e.venceOrd + ' de septiembre por \u00faltimo d\u00edgito del NIT (D. 2229/2023)">' + e.venceOrd + '.\u00ba h\u00e1bil</span>' : ''); } },
-        { k: 'etapa', l: 'Estado', t: 'text', get: function (e) { return M.encEstado ? M.encEstado(e) : e.etapa; }, order: M.ESTADOS.concat(M.ESTADOS_LAT), cell: function (e) { return M.estadoPill(e); } },
-        { k: 'avance', l: 'Avance', t: 'num', get: function (e) { return e.avance; }, cell: function (e) { return M.barHtml(e.avance); } },
-        { k: 'semaforo', l: 'Sem\u00e1foro', t: 'text', get: function (e) { return e.sem.c.charAt(0).toUpperCase() + e.sem.c.slice(1); }, order: ['Rojo', 'Amarillo', 'Verde'], sk: function (e) { return { rojo: 0, amarillo: 1, verde: 2 }[e.sem.c]; }, cell: function (e) { return L.semHtml(e.sem); } },
+        { k: 'etapa', l: 'Estado', t: 'text', get: function (e) { return M.encEstado ? M.encEstado(e) : e.etapa; }, order: M.ESTADOS.concat(M.ESTADOS_LAT), cell: function (e) { return M.estadoPill(e) + (M.arrReaprobar && M.arrReaprobar(e) && !e.lateral ? '<span class="pill t-amber" data-reaprobar="' + e.codigo + '" style="margin-left:4px" title="Se reabri\u00f3 un formulario despu\u00e9s de aprobar el arranque">Requiere re-aprobaci\u00f3n</span>' : ''); } },
+        { k: 'motivo', l: 'Motivo del sem\u00e1foro', t: 'text', get: function (e) { return e.sem.txt || ''; } },
         { k: 'opsTotal', l: 'Operaciones', t: 'num', get: opsTotal, cell: function (e) { return M.money(opsTotal(e)); } },
         { k: 'vinculados', l: 'Vinculados', t: 'num', get: function (e) { return (e.vinculados || []).length; } },
         { k: 'jnc', l: 'JNC', t: 'text', get: function (e) { return hasJnc(e) ? 'S\u00ed' : 'No'; } },
         { k: 'patrimonio', l: 'Patrimonio (UVT)', t: 'num', get: function (e) { return Math.round(L.uvt(e.patrimonio, e.ag)); }, cell: function (e) { return M.num(L.uvt(e.patrimonio, e.ag)); } },
         { k: 'ingresos', l: 'Ingresos (UVT)', t: 'num', get: function (e) { return Math.round(L.uvt(e.ingresos, e.ag)); }, cell: function (e) { return M.num(L.uvt(e.ingresos, e.ag)); } },
         { k: 'gerente', l: 'Gerente', t: 'text', get: function (e) { return M.user(e.gerenteId).nombre; }, cell: function (e) { return M.avatar(M.user(e.gerenteId)); } },
-        { k: 'socio', l: 'Socio', t: 'text', get: function (e) { return M.user(e.socioId).nombre; }, cell: function (e) { return M.avatar(M.user(e.socioId)); } },
-        { k: 'hallazgos', l: 'Hallazgos abiertos', t: 'num', get: function (e) { return (e.hallazgos || []).filter(function (x) { return M.hzAbierto(x); }).length; }, cell: function (e) { var a = (e.hallazgos || []).filter(function (x) { return M.hzAbierto(x); }); return a.length ? a.map(function (x) { return '<span class="pill ' + (x.sev === 'A' ? 't-rose' : x.sev === 'B' ? 't-amber' : x.sev === 'D' ? 't-blue' : 't-slate') + '">' + x.sev + '</span>'; }).join(' ') : '<span class="muted">\u2014</span>'; } }
+        { k: 'socio', l: 'Socio', t: 'text', get: function (e) { return M.user(e.socioId).nombre; }, cell: function (e) { return M.avatar(M.user(e.socioId)); } }
       ];
     }
   });
@@ -86,7 +84,7 @@
   function encsDe(c) { return M.ENCARGOS.filter(function (e) { return e.clienteId === c.id; }); }
   M.makeGrid({
     key: 'cli', P: 'c-', noun: ['cliente', 'clientes'], open: 'openCliente', file: 'clientes-pt', defaultField: 'ciudad',
-    data: function () { return M.CLIENTES.filter(function (c) { return c.modos.indexOf(M.MODO) >= 0; }); },
+    data: function () { return M.CLIENTES; },
     pinned: ['ciudad', 'estadoPt'], hidden: [], sorts: [{ k: 'nombre', d: 1 }], frozen: 1,
     kpis: [
       { k: 'all', l: 'Clientes', f: function () { return true; } },
@@ -111,15 +109,14 @@
   M.makeGrid({
     key: 'prg', P: 'p-', noun: ['programaci\u00f3n', 'programaciones'], open: 'openProg', file: 'programador-pt', defaultField: 'estado',
     data: function () { var ids = M.encVisibles().map(function (e) { return e.id; }); return M.PROGS.filter(function (p) { return ids.indexOf(p.encId) >= 0; }); },
-    pinned: ['estado', 'obl', 'disparo'], hidden: ['tablero'], sorts: [{ k: 'disparo', d: 1 }], groups: ['cliente'], frozen: 2,
+    pinned: ['estado', 'obl', 'disparo'], hidden: ['encEstado'], sorts: [{ k: 'disparo', d: 1 }], groups: ['cliente'], frozen: 2,
     kpis: [
       { k: 'all', l: 'Programaciones', f: function () { return true; } },
-      { k: 'prog', l: 'Esperando disparo', dot: '#7C3AED', f: function (p) { return p.estado === 'Programada'; } },
-      { k: 'disp', l: 'Disparadas', dot: '#2563EB', f: function (p) { return p.estado === 'Disparada'; } },
-      { k: 'pau', l: 'Pausadas', dot: '#A2A2AC', f: function (p) { return !p.activa; } },
-      { k: 'sem', l: 'Disparan en 15 d\u00edas', dot: '#C77A06', f: function (p) { var n = M.diffDays(M.addDays(M.parseIso(p.vence), -p.diasAntes), M.TODAY); return p.estado === 'Programada' && n >= 0 && n <= 15; } }
+      { k: 'prog', l: 'Esperando disparo', dot: '#7C3AED', f: function (p) { var s = M.progEstado(p); return s === 'Programada' || s === 'Por revisar'; } },
+      { k: 'disp', l: 'Disparadas', dot: '#2563EB', f: function (p) { return !!p.tareaId; } },
+      { k: 'pau', l: 'Pausadas', dot: '#64748B', f: function (p) { return M.progEstado(p) === 'Pausada'; } },
+      { k: 'sem', l: 'Disparan en 15 d\u00edas', dot: '#C77A06', f: function (p) { var n = M.diffDays(M.addDays(M.parseIso(p.vence), -p.diasAntes), M.TODAY); return M.progEstado(p) === 'Programada' && n >= 0 && n <= 15; } }
     ],
-    ctxItems: function (id) { return '<button class="dd-item" data-act="dispararProg" data-id="' + id + '">' + I('zap') + 'Disparar ahora</button><button class="dd-item" data-act="toggleProg" data-id="' + id + '">' + I('pause') + 'Pausar / reanudar</button>'; },
     cols: function () {
       function disp(p) { return M.addDays(M.parseIso(p.vence), -p.diasAntes); }
       return [
@@ -129,12 +126,12 @@
         { k: 'flujo', l: 'Flujo', t: 'text', get: function (p) { return p.flujo; }, cell: function (p) { return '<span class="code">' + p.flujo + '</span>'; } },
         { k: 'vence', l: 'Vence', t: 'date', get: function (p) { return M.parseIso(p.vence); }, cell: function (p) { return M.fd(M.parseIso(p.vence)); } },
         { k: 'diasAntes', l: 'D\u00edas antes', t: 'num', get: function (p) { return p.diasAntes; } },
-        { k: 'disparo', l: 'Dispara', t: 'date', get: disp, gv: function (p) { return bucket(disp(p)); }, cell: function (p) { return p.estado === 'Programada' ? M.dueHtml(disp(p)) : '<span class="muted">' + M.fd(disp(p)) + '</span>'; } },
-        { k: 'estado', l: 'Estado', t: 'text', get: function (p) { return p.activa ? p.estado : 'Pausada'; }, cell: function (p) { var s = p.activa ? p.estado : 'Pausada'; var t = { Programada: 't-violet', Disparada: 't-blue', Cumplida: 't-green', Pausada: 't-slate' }[s]; return '<span class="pill ' + t + '"><i class="d"></i>' + s + '</span>'; } },
-        { k: 'resp', l: 'Responsable', t: 'text', get: function (p) { return M.user(p.responsableId).nombre; }, cell: function (p) { return M.avatar(M.user(p.responsableId)); } },
-        { k: 'tablero', l: 'Tablero', t: 'text', get: function (p) { return p.tablero; } },
+        { k: 'disparo', l: 'Dispara', t: 'date', get: disp, gv: function (p) { return bucket(disp(p)); }, cell: function (p) { return M.progEstado(p) === 'Programada' ? M.dueHtml(disp(p)) : '<span class="muted">' + M.fd(disp(p)) + '</span>'; } },
+        { k: 'estado', l: 'Estado', t: 'text', get: function (p) { return M.progEstado(p); }, cell: function (p) { return M.progPill(p) + (M.progTocaba(p) ? ' <span class="src">\u00b7 tard\u00edo</span>' : ''); } },
+        { k: 'resp', l: 'Responsable', t: 'text', get: function (p) { return M.progResp(p); }, cell: function (p) { return p.responsableId && M.user(p.responsableId) ? M.avatar(M.user(p.responsableId)) : '<span class="muted">Sin asignar</span>'; } },
         { k: 'tarea', l: 'Tarea creada', t: 'text', get: function (p) { var t = p.tareaId && M.tarea(p.tareaId); return t ? t.codigo : ''; }, cell: function (p) { var t = p.tareaId && M.tarea(p.tareaId); return t ? '<span class="code">' + t.codigo + '</span>' : '<span class="muted">\u2014</span>'; } },
-        { k: 'activa', l: 'Activa', t: 'text', get: function (p) { return p.activa ? 'S\u00ed' : 'No'; }, cell: function (p) { return '<label class="switch" data-act="toggleProg" data-id="' + p.id + '" onclick="event.stopPropagation()"><input type="checkbox" ' + (p.activa ? 'checked' : '') + ' onclick="return false"><span></span></label>'; } }
+        { k: 'activa', l: 'Activa', t: 'text', get: function (p) { return p.activa ? 'S\u00ed' : 'No'; } },
+        { k: 'encEstado', l: 'Estado del encargo', t: 'text', get: function (p) { return M.encEstado(M.enc(p.encId)); } }
       ];
     }
   });

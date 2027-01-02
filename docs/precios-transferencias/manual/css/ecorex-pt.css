@@ -736,6 +736,12 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .step-chain span.done { background: var(--t-green-bg); color: var(--t-green); }
 .step-chain span.cur { background: var(--ink); color: var(--surface); }
 .step-chain i { color: var(--ink-3); font-style: normal; font-size: 11px; }
+/* Pestana Flujos y tareas: una tarjeta por obligacion */
+.pt-flujo { border: 1px solid var(--line-2); border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; background: var(--surface); }
+.pt-flujo-h { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.pt-flujo-h .sp { flex: 1; }
+.pt-flujo-b { margin-top: 8px; font-size: 12.5px; }
+button.cal-more { border: 0; background: none; cursor: pointer; text-align: left; font-family: inherit; }
 .mtx td.ro { white-space: nowrap; }
 .mtx .in, .mtx select.in { min-width: 90px; }
 .rng { position: relative; height: 64px; margin: 10px 6px 4px; }
@@ -869,15 +875,12 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .sh-ut span { font-size: 12px; color: var(--ink-3); }
 .sh-u em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink-2); background: var(--surface-2); border-radius: 999px; padding: 2px 8px; }
 .sh-tools { margin-top: 16px; }
-.sh-tgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.sh-tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .sh-t { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px dashed var(--line-2); border-radius: 12px; }
 .sh-t > b { font-size: 13px; }
 .sh-t > span { font-size: 12px; color: var(--ink-3); flex: 1; }
 .sh-t .btn { align-self: flex-start; }
-.sh-seg { display: flex; flex-direction: column; gap: 4px; }
-.sh-seg button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 9px; border: 1px solid var(--line-2); border-radius: 9px; background: var(--surface); font: inherit; font-size: 12px; cursor: pointer; color: var(--ink-2); }
-.sh-seg button.on { border-color: var(--ink); color: var(--ink); font-weight: 700; }
-.sh-seg svg, .sh-t .btn svg { width: 14px; height: 14px; }
+.sh-t .btn svg { width: 14px; height: 14px; }
 .sh-foot { margin-top: 18px; display: flex; justify-content: flex-end; }
 /* Simulador de casos: herramienta de la maqueta, sin el shell de ECOREX */
 .vista-sim .rail, .vista-sim .sidebar, .vista-sim .topbar, .vista-sim .ptop, .vista-sim .module-eyebrow { display: none !important; }
@@ -1058,17 +1061,24 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .modal-head h3 > svg { width: 17px; height: 17px; vertical-align: -3px; margin-right: 7px; }
 .obl-row > span > svg, .fld > div > svg { width: 14px; height: 14px; vertical-align: -2px; }
 
-/* Administrador de plataforma y soporte: solo ven "Usuarios y accesos" */
-.nav-link[data-t="admin"] { display: none; }
+/* Sin rol en Precios de Transferencia: solo ven "Parametros del ano gravable", en consulta */
 .cara-plat .nav-sub .nav-link { display: none; }
-.cara-plat .nav-sub .nav-link[data-t="admin"] { display: flex; }
-#tab-admin .dt td { vertical-align: top; }
+.cara-plat .nav-sub .nav-link[data-t="params"] { display: flex; }
+/* Parametros: anos a la vista y opciones del ano */
+.pt-chip { border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pt-chip.on { background: var(--t-violet-bg); border-color: var(--t-violet); color: var(--t-violet); }
+.par-crit .fld > label { text-transform: none; letter-spacing: 0; font-size: 12px; color: var(--ink-2); }
+.par-crit select:disabled, .par-crit input:disabled, .par-crit textarea:disabled { opacity: .75; cursor: default; }
 .f-actions#f-cerrado { align-items: center; gap: 10px; }
 #f-cerrado .pill { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex: none; }
 #f-cerrado .pill svg { width: 13px; height: 13px; flex: none; }
 #f-cerrado .muted { flex: 1; min-width: 260px; }
 #hz-sec .sec-h { flex-wrap: wrap; row-gap: 6px; }
 .vv-steps .vv-st span { line-height: 1.15; }
+
+/* Calendario de la firma: las siete columnas se reparten el ancho; un texto largo se corta con puntos y no estira la columna */
+#tab-plan .cal-g { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#tab-plan .cal-d { min-width: 0; }
 /* =====================================================================
    MAQUETA Precios de Transferencia - piezas del SISTEMA ECOREX:
    tablero de tareas, tarea con flujo, disenador de flujos y constructor
@@ -1342,14 +1352,11 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 @keyframes vv-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes vv-drop { from { opacity: 0; transform: translate(-5px, -18px); } to { opacity: 1; transform: translateX(-5px); } }
 @keyframes vv-slide { from { left: 0; opacity: 0; } }
-@keyframes vv-needle { from { transform: rotate(-90deg); } to { transform: rotate(var(--deg)); } }
 @keyframes vv-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(124,58,237,0); } 50% { box-shadow: 0 0 0 4px rgba(124,58,237,.18); } }
 
 /* ---- Pulso del encargo ---- */
 .vv-pulso .sec-h { flex-wrap: wrap; }
-.vv-live { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800; color: var(--t-green); background: var(--t-green-bg); padding: 2px 8px; border-radius: 999px; letter-spacing: .04em; }
-.vv-live i { width: 7px; height: 7px; border-radius: 50%; background: var(--t-green); color: var(--t-green); animation: vv-ping 1.6s ease-out infinite; }
-.vv-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.vv-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .vv-tile { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line-2); border-radius: 14px; padding: 12px; background: var(--surface); opacity: 0; transform: translateY(8px); animation: rise .5s ease-out forwards; }
 .vv-tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .vv-tx small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--ink-3); }
@@ -1370,10 +1377,6 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .vv-sem.rojo { color: var(--t-rose); } .vv-sem.rojo i { background: var(--t-rose); animation-duration: 1s; }
 .vv-clock { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .vv-clock i { font-style: normal; font-size: 13px; color: var(--ink-3); margin-left: 1px; }
-.vv-tot { font-size: 18px; font-variant-numeric: tabular-nums; }
-.vv-spark { width: 100%; height: 40px; display: block; overflow: visible; }
-.vv-spark.draw .ln { stroke-dasharray: 100; animation: vv-draw 1.4s ease-out both; }
-.vv-spark .tip { animation: vv-blink 1.2s ease-in-out infinite; }
 .vv-steps { display: flex; gap: 4px; margin-top: 12px; }
 .vv-st { flex: 1; display: flex; flex-direction: column; gap: 5px; font-size: 10.5px; color: var(--ink-3); font-weight: 700; opacity: 0; animation: rise .4s ease-out forwards; transform: translateY(6px); }
 .vv-st i { height: 6px; border-radius: 6px; background: var(--surface-3); transform-origin: left; }
@@ -1399,14 +1402,6 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 .rng .me { animation: vv-slide 1.3s cubic-bezier(.3,1.3,.5,1) both .5s; }
 .rng .me::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--t-rose); opacity: .5; animation: breathe 1.6s ease-in-out infinite; }
 .rng .lt { animation: vv-slide 1.3s cubic-bezier(.3,1.3,.5,1) both .5s; }
-.vv-gauge { display: flex; gap: 14px; align-items: center; border: 1px solid var(--line-2); border-radius: 14px; padding: 10px 14px; margin-top: 12px; background: var(--surface); }
-.vv-gauge svg { width: 130px; height: 76px; flex: none; }
-.vv-gauge .g-bg, .vv-gauge .g-iqr { fill: none; stroke-width: 10; stroke-linecap: round; }
-.vv-gauge .g-bg { stroke: var(--surface-3); }
-.vv-gauge .g-iqr { stroke: var(--t-green); stroke-dasharray: 200; animation: vv-draw 1.2s ease-out both; }
-.vv-gauge .needle { transform-origin: 60px 60px; transform: rotate(var(--deg)); animation: vv-needle 1.5s cubic-bezier(.3,1.4,.5,1) both .3s; }
-.vv-gauge .needle line { stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
-.vv-gauge .needle circle { fill: var(--ink); }
 .vv-gtx { display: flex; flex-direction: column; gap: 3px; }
 .vv-gtx small { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--ink-3); }
 .vv-gtx b { font-size: 15px; } .vv-gtx b.ok { color: var(--t-green); } .vv-gtx b.ko { color: var(--t-rose); }
@@ -1424,5 +1419,8 @@ tr.row:hover .mini.st-stop *, .eq-card:hover .mini.st-stop * { animation-play-st
 #tab-portal .fitem:nth-child(4), #f-body .flist .fitem:nth-child(4) { animation-delay: .21s; }
 #tab-portal .fitem .pill.t-slate i.d, #tab-portal .fitem .pill.t-amber i.d, #tab-portal .fitem .pill.t-rose i.d { color: inherit; animation: vv-ping 1.8s ease-out infinite; }
 
-@media (prefers-reduced-motion: reduce) { .vv-pulso *, .rng *, .vv-gauge *, .prog-ring, .portal-hero::after, .sys-edge, .sys-n { animation: none !important; opacity: 1 !important; transform: none !important; } }
+@media (prefers-reduced-motion: reduce) { .vv-pulso *, .rng *, .prog-ring, .portal-hero::after, .sys-edge, .sys-n { animation: none !important; opacity: 1 !important; transform: none !important; } }
 #url-bar svg { width: 14px; height: 14px; vertical-align: -2px; flex: none; }
+
+/* Solo en las capturas del manual: Chrome pinta en gris una captura reducida cuando su fondo lleva desenfoque. */
+.topbar, .modal-bg, .stage-btn { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }

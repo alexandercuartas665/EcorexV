@@ -86,7 +86,9 @@ public sealed partial class PtEncargosService
         return new PtBibliotecaDto(vigente, await NodosAsync(vigente, ct), await db.PtBibliotecaVersiones.AsNoTracking().OrderByDescending(v => v.PreparadaEn).ToListAsync(ct), anclados);
     }
 
-    public async Task<PtResult> PrepararSeccionAsync(PtNodo nodo, bool nueva, CancellationToken ct = default)
+    public Task<PtResult> PrepararSeccionAsync(PtNodo nodo, bool nueva, CancellationToken ct = default) => PrepararAsync(nodo, nueva, null, ct);
+
+    private async Task<PtResult> PrepararAsync(PtNodo nodo, bool nueva, Action<PtBibliotecaVersion>? alGuardar, CancellationToken ct)
     {
         var yo = await YoAsync(ct);
         if (yo.Rol != PtRol.Metodologia) { return PtResult.Mal($"Solo metodolog\u00eda cambia la biblioteca. Usuario actual: {PtParametrosService.RolTexto(yo.Rol)}"); }
@@ -115,7 +117,7 @@ public sealed partial class PtEncargosService
         }
         nodos.Add(nodo);
         if (PtBiblioteca.SinCubrir(nodos) is { Count: > 0 } sin) { return PtResult.Mal($"Ninguna secci\u00f3n cubrir\u00eda {string.Join(", ", sin)} del contenido m\u00ednimo del informe local (RN-PT-90)"); }
-        db.PtBibliotecaVersiones.Add(new PtBibliotecaVersion
+        var version = new PtBibliotecaVersion
         {
             TenantId = tenant.TenantId!.Value,
             Numero = numero,
@@ -124,7 +126,9 @@ public sealed partial class PtEncargosService
             PreparadaPorUserId = yo.UserId,
             PreparadaPor = yo.Nombre,
             PreparadaEn = reloj.Ahora(),
-        });
+        };
+        alGuardar?.Invoke(version);
+        db.PtBibliotecaVersiones.Add(version);
         try { await db.SaveChangesAsync(ct); }
         catch (DbUpdateException) { return PtResult.Mal("Otra persona prepar\u00f3 una versi\u00f3n al mismo tiempo. Vuelva a abrir la biblioteca"); }
         return PtResult.Bien($"Versi\u00f3n {numero} preparada: falta la aprobaci\u00f3n del socio. Mientras tanto rige la {vigente}");
@@ -148,10 +152,14 @@ public sealed partial class PtEncargosService
         var n = Clip(nota, 500);
         if (!aprobar && n is null) { return PtResult.Mal("Para devolver la versi\u00f3n escriba el motivo"); }
         var ahora = reloj.Ahora();
+        await using var tx = db.HasActiveTransaction ? null : await db.BeginTransactionAsync(ct);
         // La condicion va en la misma sentencia: dos socios a la vez no deciden dos veces.
         var filas = await db.PtBibliotecaVersiones.Where(v => v.Numero == numero && v.Estado == PtBibliotecaEstado.EnAprobacion).ExecuteUpdateAsync(s => s
             .SetProperty(v => v.Estado, aprobar ? PtBibliotecaEstado.Aprobada : PtBibliotecaEstado.Devuelta).SetProperty(v => v.DecididaPor, yo.Nombre)
             .SetProperty(v => v.DecididaEn, ahora).SetProperty(v => v.Nota, n), ct);
+        await db.PtPropuestasMejora.Where(p => filas > 0 && p.VersionBiblioteca == numero && p.Estado == PtPropuestaEstado.EnAprobacion).ExecuteUpdateAsync(s => s
+            .SetProperty(p => p.Estado, aprobar ? PtPropuestaEstado.Aceptada : PtPropuestaEstado.Devuelta), ct);
+        if (tx is not null) { await tx.CommitAsync(ct); }
         return filas == 0 ? PtResult.Mal("Esa versi\u00f3n ya se decidi\u00f3")
             : PtResult.Bien(aprobar ? $"Biblioteca versi\u00f3n {numero} aprobada: rige para los encargos que se activen desde ahora; los activos siguen con la suya (RN-PT-04)"
                 : $"Versi\u00f3n {numero} devuelta a metodolog\u00eda: sigue rigiendo la anterior");

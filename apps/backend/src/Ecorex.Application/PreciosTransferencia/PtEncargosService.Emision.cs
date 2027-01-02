@@ -292,9 +292,7 @@ public sealed partial class PtEncargosService
     }).ToList();
 
     public async Task<IReadOnlyList<PtRepetidoDto>> RepetidosAsync(CancellationToken ct = default)
-        => (await YoAsync(ct)).Rol is null ? []
-            : (await db.PtHallazgos.AsNoTracking().Select(h => new { h.Tipo, h.Encargo!.Codigo }).Distinct().ToListAsync(ct)).GroupBy(h => h.Tipo).Where(g => g.Count() >= PtEmisionReglas.Repeticiones)
-                .OrderByDescending(g => g.Count()).Select(g => new PtRepetidoDto(g.Key, g.Select(h => h.Codigo).Order(StringComparer.Ordinal).ToList())).ToList();
+        => (await MejoraAsync(ct)).Where(m => m.Alerta).Select(m => new PtRepetidoDto(m.Tipo, m.Encargos)).ToList();
 
     // ============================================== Hallazgos ==============================================
 
@@ -355,12 +353,13 @@ public sealed partial class PtEncargosService
     private async Task AvisarRepeticionAsync(Guid id, PtHallazgoTipo tipo, CancellationToken ct)
     {
         var xs = await db.PtHallazgos.AsNoTracking().Where(h => h.Tipo == tipo).Select(h => h.EncargoId).ToListAsync(ct);
-        if (xs.Distinct().Count() != PtEmisionReglas.Repeticiones || xs.Count(x => x == id) != 1) { return; }
+        var alerta = await AlertaAsync(ct);
+        if (xs.Distinct().Count() != alerta || xs.Count(x => x == id) != 1) { return; }
         db.SoltarRastreo();
         var e = await db.PtEncargos.AsNoTracking().FirstAsync(x => x.Id == id, ct);
         foreach (var m in (await parametros.MiembrosAsync(ct)).Where(m => m.Rol == PtRol.Metodologia))
         {
-            var aviso = PtTareas.Aviso(e, m.TenantUserId, "Hallazgo repetido en la firma", $"\"{PtEmisionReglas.Tipo(tipo)}\" ya sali\u00f3 en {PtEmisionReglas.Repeticiones} encargos: revise si hay que cambiar el protocolo o la biblioteca (RN-PT-94)");
+            var aviso = PtTareas.Aviso(e, m.TenantUserId, "Hallazgo repetido en la firma", $"\"{PtEmisionReglas.Tipo(tipo)}\" ya sali\u00f3 en {alerta} encargos: revise si hay que cambiar el protocolo o la biblioteca (RN-PT-94)");
             aviso.LinkRoute = "pt-biblioteca";
             db.Notifications.Add(aviso);
         }

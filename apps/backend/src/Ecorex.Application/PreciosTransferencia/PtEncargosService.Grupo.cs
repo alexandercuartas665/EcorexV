@@ -21,6 +21,9 @@ public sealed record PtGrupoDto(bool Maestro, bool AmAprobada, IReadOnlyList<str
     public bool PaisDistinto { get; init; }
     /// <summary>Ingresos consolidados del grupo que dio el cliente en el F6 aceptado.</summary>
     public decimal? ConsolidadosF6 { get; init; }
+    public bool Ingles { get; init; }
+    public DateOnly? TraduccionPedida { get; init; }
+    public DateOnly? TraduccionVence { get; init; }
 }
 
 public partial interface IPtEncargosService
@@ -60,6 +63,9 @@ public sealed partial class PtEncargosService
             cbc is null ? [] : PtCbc.Faltas(e, cbc.Presenta, js, es))
         {
             PaisF6 = pais,
+            Ingles = e.MaestroIngles == true,
+            TraduccionPedida = e.TraduccionPedida,
+            TraduccionVence = e.TraduccionVence,
             PaisDistinto = pais is not null && (e.Matriz ?? "").Contains('(') && !PtAnexoExcel.Plano(e.Matriz!).Contains(PtAnexoExcel.Plano(pais), StringComparison.Ordinal),
             ConsolidadosF6 = f6 is not null && TryPesos(PtFormReglas.Texto(f6, "ingresosConsol"), out var c) && c > 0 ? c : null,
         };

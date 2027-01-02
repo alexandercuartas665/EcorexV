@@ -64,6 +64,7 @@ public sealed record PtAnioDto(
     public PtOpcionesDocumento Documento { get; init; } = new();
     public PtOpcionesIa Ia { get; init; } = new();
     public PtOpcionesManejo Manejo { get; init; } = new();
+    public PtOpcionesOtras Otras { get; init; } = new();
     public PtOpcionesEmision Emision { get; init; } = new();
     public PtOpcionesDespues Despues { get; init; } = new();
     public int AnioFestivos => AnioGravable + 1;

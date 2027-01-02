@@ -25,6 +25,8 @@ public static class PreciosTransferenciaEndpoints
             => Entregar(http, await encargos.DocumentoWordAsync(id, ct, maestro == true))).RequireAuthorization("TenantMember");
         app.MapGet("/precios-transferencia/pais-por-pais/{id:guid}", async (Guid id, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
             => Entregar(http, await encargos.CbcExcelAsync(id, ct))).RequireAuthorization("TenantMember");
+        app.MapGet("/precios-transferencia/pais-por-pais/{id:guid}/xml", async (Guid id, HttpContext http, IPtEncargosService encargos, CancellationToken ct)
+            => Entregar(http, await encargos.CbcXmlAsync(id, ct))).RequireAuthorization("TenantMember");
     }
 
     private static IResult Entregar(HttpContext http, FileStorageStream? f, string? siNo = null)

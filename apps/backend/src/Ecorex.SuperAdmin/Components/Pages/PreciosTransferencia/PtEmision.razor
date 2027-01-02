@@ -14,6 +14,7 @@
                     <button class="btn btn-sm" id="emi-devolver" disabled="@Ocupado" @onclick="() => Pedir(1)">Devolver</button>
                     @if (!vale) { <button class="btn btn-sm btn-primary" id="emi-aprobar" disabled="@(Ocupado || d.Faltas.Count > 0)" @onclick="() => Hacer((s, v) => s.AprobarEmisionAsync(Id, v))">Aprobar la emisi&oacute;n</button> }
                 }
+                @if (!d.Aprobada && Rol is PtRol.Gerente or PtRol.Socio && Estado is PtEncargoEstado.EnElaboracion or PtEncargoEstado.EnRevisionCalidad) { <button class="btn btn-sm" id="emi-celular" disabled="@Ocupado" @onclick="() => Hacer((s, _) => s.EnlazarAprobacionAsync(Id))">Pedir aprobaci&oacute;n al celular</button> }
                 @if (Rol == PtRol.Gerente) { <button class="btn btn-sm btn-primary" id="emi-publicar" disabled="@(Ocupado || !vale)" title="@(vale ? null : "Falta la aprobaci\u00f3n del socio (C-EMI)")" @onclick="() => _publicar = true">@(Ocupado ? "Publicando, puede tardar\u2026" : "Publicar los entregables")</button> }
             }</div>
         @if (d.MotivoVersion is not null && !terminado) { <div class="src" id="emi-motivo">Correcci&oacute;n: @d.MotivoVersion</div> }

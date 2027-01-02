@@ -190,6 +190,12 @@
                             <option value="0">Solo el socio o su suplente (inicial)</option><option value="1">Tambi&eacute;n el gerente</option></select><span class="help info">Cancelar y deshacer una cancelaci&oacute;n los decide siempre el socio o su suplente.</span></div>
                         @Manejo(a, "deshacer", "D\u00edas para deshacer una cancelaci\u00f3n (0: no se deshace; inicial 30)", a.Manejo.DiasDeshacer, n => a.Manejo with { DiasDeshacer = n })
                         @Manejo(a, "recordar", "D\u00edas entre recordatorios manuales al cliente (0: sin espera, inicial)", a.Manejo.DiasRecordatorio, n => a.Manejo with { DiasRecordatorio = n })
+                        <div class="sec-h" style="margin-top:10px"><h5>Maestro, pa&iacute;s por pa&iacute;s, mejora y celular (por validar)</h5></div>
+                        @Otra(a, "traduccion", "D\u00edas h\u00e1biles para entregar la traducci\u00f3n oficial del informe maestro (inicial 20)", a.Otras.DiasTraduccion, n => a.Otras with { DiasTraduccion = n })
+                        <div class="fld" style="margin-top:8px"><label for="par-xmlcbc-@ag">&iquest;Ofrecer el XML ilustrativo del pa&iacute;s por pa&iacute;s?</label><select class="in" id="par-xmlcbc-@ag" disabled="@(!ed || _busy)" value="@(a.Otras.XmlCbc ? "1" : "0")" @key="@($"xcbc{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesOtrasAsync(ag, v, a.Otras with { XmlCbc = (string?)e.Value == "1" })))">
+                            <option value="0">No (inicial)</option><option value="1">S&iacute;, rotulado como ilustrativo</option></select><span class="help info">La estructura est&aacute; por verificar con el esquema oficial: el archivo no sirve para presentar.</span></div>
+                        @Otra(a, "alerta", "Encargos con el mismo hallazgo que encienden la alerta de mejora continua (inicial 3)", a.Otras.EncargosAlerta, n => a.Otras with { EncargosAlerta = n })
+                        @Otra(a, "enlace", "Horas que vale el enlace para aprobar desde el celular (inicial 24)", a.Otras.HorasEnlace, n => a.Otras with { HorasEnlace = n })
                         <div class="sec-h" style="margin-top:10px"><h5>Cierre y conservaci&oacute;n (por validar)</h5></div>
                         @Cierre(a, "archivar", "D\u00edas entre el cierre y el archivo autom\u00e1tico", a.Emision.DiasArchivo, n => a.Emision with { DiasArchivo = n })
                         @Cierre(a, "conservar", "A\u00f1os que se conserva el expediente", a.Emision.Anios, n => a.Emision with { Anios = n })
@@ -379,6 +385,9 @@
 @code {
     private RenderFragment Cierre(PtAnioDto a, string id, string etiqueta, int valor, Func<int, PtOpcionesEmision> con) =>
         @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><input class="in num" type="number" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || !EsMetodologia || _busy)" value="@valor" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesEmisionAsync(a.AnioGravable, v, con(int.TryParse((string?)e.Value, out var n) ? n : 0))))" /></div>;
+
+    private RenderFragment Otra(PtAnioDto a, string id, string etiqueta, int valor, Func<int, PtOpcionesOtras> con) =>
+        @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><input class="in num" type="number" min="1" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || !EsMetodologia || _busy)" value="@valor" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesOtrasAsync(a.AnioGravable, v, con(int.TryParse((string?)e.Value, out var n) ? n : -1))))" /></div>;
 
     private RenderFragment Manejo(PtAnioDto a, string id, string etiqueta, int valor, Func<int, PtOpcionesManejo> con) =>
         @<div class="fld" style="margin-top:8px"><label for="par-@id-@a.AnioGravable">@etiqueta</label><input class="in num" type="number" min="0" id="par-@id-@a.AnioGravable" disabled="@(!a.Editable || !EsMetodologia || _busy)" value="@valor" @key="@($"{id}{_rev}")" @onchange="@(e => Editar(a, (s, v) => s.GuardarOpcionesManejoAsync(a.AnioGravable, v, con(int.TryParse((string?)e.Value, out var n) ? n : -1))))" /></div>;

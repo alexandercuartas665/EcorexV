@@ -163,6 +163,12 @@ public sealed class PtEncargo : TenantEntity, IVersioned
     /// <summary>La DIAN rechazo el XML 1125 publicado y aun no hay uno nuevo. Null: no hay rechazo vigente.</summary>
     public DateTimeOffset? XmlRechazadoEn { get; set; }
 
+    /// <summary>El informe maestro va en ingles. Null: en espanol.</summary>
+    public bool? MaestroIngles { get; set; }
+    /// <summary>Fecha en que la DIAN pidio la traduccion oficial, y su vencimiento.</summary>
+    public DateOnly? TraduccionPedida { get; set; }
+    public DateOnly? TraduccionVence { get; set; }
+
     /// <summary>Hasta cuando puede entregar el cliente su informacion. Se fija al activar.</summary>
     public DateOnly? LimiteInsumos { get; set; }
     public DateTimeOffset? ActivadoEn { get; set; }

@@ -2,6 +2,19 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-02 - ECOREX.transferencia.dev: traduccion del maestro, XML ilustrativo, mejora continua y enlace de aprobacion, E11 parte 3 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Idioma del informe maestro** y requerimiento de traduccion oficial: el sistema calcula el vencimiento en dias habiles.
+- **XML del pais por pais**, rotulado "ilustrativo, estructura por verificar". Se ofrece solo si la firma enciende la opcion y las tablas estan completas.
+- **Mejora continua** (RN-PT-94) en la Biblioteca: del hallazgo repetido sale una propuesta, metodologia prepara la version y el socio la aprueba.
+- **Aprobar desde el celular**: enlace personal al socio o a su suplente, por aviso interno. Exige ingreso, vence, sirve una vez y pide confirmar en pantalla.
+- **IA, lectura de estados**: los costos en varios renglones los suma el sistema y quedan nombrados. Antes tomaba solo el costo de ventas.
+- **Llamadas reales con DeepSeek**: 4, con exito, en ENC-25-006 (revision del metodo, dos secciones y un PDF ficticio).
+- Opciones nuevas por ano, **por validar con la firma**: dias de la traduccion (20), XML ilustrativo (no), encargos que encienden la alerta (3) y horas del enlace (24).
+- Migracion aditiva AddPtMejoraYEnlace (dos proveedores): tablas `pt_propuestas_mejora` y `pt_enlaces_aprobacion`; 7 columnas anulables en
+  `pt_parametros_anio` y `pt_encargos`.
+- **Pruebas** del modulo: 174 unitarias y 112 de integracion en PostgreSQL, sin fallos. Las pantallas, por ver.
+
 ## 2027-01-01 - ECOREX.transferencia.dev: respuestas de la DIAN, archivos para la firma e importar la matriz, E11 parte 2 (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Respuestas de la DIAN al XML 1125**: las carga el cliente en su portal, con el archivo y los errores copiados a mano. Un rechazo avisa a la firma,

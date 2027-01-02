@@ -96,6 +96,12 @@ public sealed class PtIaReglasTests
             """);
         Assert.Null(falla);
         Assert.Equal([(PtCifra.Ingresos, 1_234_567_000m, 97), (PtCifra.Patrimonio, 98_500_000m, 100)], xs.Select(x => (x.Cifra, x.Valor, x.Confianza)));
+        // Los costos en varios renglones se suman una vez cada uno; las demas cifras no.
+        var (_, suma) = PtIaReglas.Leer("""
+            {"cifras":[{"clave":"Costos","valor":"6.900","unidad":"miles","renglon":"Costo de ventas","confianza":90},{"clave":"Costos","valor":"850","unidad":"miles","renglon":"Gastos de administracion","confianza":80},
+              {"clave":"Costos","valor":"850","unidad":"miles","renglon":"Gastos de administracion","confianza":80},{"clave":"Ingresos","valor":"9","unidad":"pesos","renglon":"A","confianza":80},{"clave":"Ingresos","valor":"7","unidad":"pesos","renglon":"B","confianza":80}]}
+            """);
+        Assert.Equal([(7_750_000m, 80, "Costo de ventas + Gastos de administracion"), (9m, 80, "A")], suma.Select(x => (x.Valor, x.Confianza, x.Renglon!)));
         Assert.NotNull(PtIaReglas.Leer("No pude leer el archivo").Falla);
         Assert.NotNull(PtIaReglas.Leer("{\"cifras\":[]}").Falla);
         Assert.NotNull(PtIaReglas.Leer("{\"cifras\":[{\"clave\":\"Ingresos\"").Falla);

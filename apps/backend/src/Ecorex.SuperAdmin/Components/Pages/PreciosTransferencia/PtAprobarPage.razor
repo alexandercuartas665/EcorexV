@@ -1,0 +1,65 @@
+@page "/pt-aprobar/{Enlace:guid}"
+@attribute [Authorize(Policy = "Perm:pt-encargos:View")]
+@layout Ecorex.SuperAdmin.Components.Layout.EmptyLayout
+@* Decidir la emision con el enlace personal, pensada para el celular. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IPtSegundoPaso Paso
+
+<div class="pt am" id="apr-m">
+    <div class="am-top"><b>ECOREX</b><span class="sp"></span><a class="btn btn-sm btn-ghost" href="pt-encargos">Ir a los encargos</a></div>
+    @if (!_leido) { <div class="muted">Abriendo&hellip;</div> }
+    else if (_d is not { } d) { <div class="note red" id="am-deny">@MttoSvg.I("alert")<div>Este enlace no existe. Pida uno nuevo al gerente del encargo.</div></div> }
+    else if (_hecho is not null) { <div class="note @(_aprobo ? "green" : "amber")" id="am-done">@MttoSvg.I("check")<div>@_hecho</div></div> }
+    else if (d.Cliente.Length == 0) { <div class="note red" id="am-deny">@MttoSvg.I("alert")<div>@d.Problema</div></div> }
+    else
+    {
+        <div class="am-card" id="am-enc"><div class="muted">@d.Codigo &middot; AG @d.AnioGravable</div><h3>@d.Cliente</h3><div class="muted">@(d.Vence is DateOnly v ? $"Vence el {PtFmt.Fecha(v)} \u00b7 " : null)@d.Documento</div></div>
+        <div class="am-card" id="am-gates"><h5>Compuertas</h5>@foreach (var g in d.Compuertas) { <div class="am-row" data-gate="@g.Codigo"><span>@(g.NoAplica ? "\u2013" : g.Ok ? "\u2714" : "\u2716") @g.Codigo</span><span class="muted">@g.Motivo</span></div> }</div>
+        <div class="am-card"><div class="am-row"><span>Hallazgos A abiertos</span><b id="am-hall">@d.HallazgosA</b></div></div>
+        @if (d.Faltas.Count > 0 && !d.Aprobada) { <div class="note amber" id="am-faltas">@MttoSvg.I("alert")<div><b>A&uacute;n no se puede aprobar:</b>@foreach (var f in d.Faltas) { <div>@f</div> }</div></div> }
+        @if (_error is not null) { <div class="note red" id="am-no">@MttoSvg.I("alert")<div>@_error</div></div> }
+        @if (d.Aprobada) { <div class="note blue" id="am-done">@MttoSvg.I("check")<div>La emisi&oacute;n ya est&aacute; aprobada.</div></div> }
+        else if (d.Problema is not null) { <div class="note red" id="am-deny">@MttoSvg.I("alert")<div>@d.Problema</div></div> }
+        else if (_paso == 1)
+        {
+            <div class="am-card" id="am-conf"><b>Confirme que es usted: @d.Para</b><div class="muted" style="margin:4px 0 10px">@Paso.Explicacion</div><button class="btn btn-primary am-big" id="am-ok" disabled="@_busy" @onclick="() => DecidirAsync(true)">@Paso.Boton</button><button class="btn am-big" disabled="@_busy" @onclick="() => _paso = 0">Volver</button></div>
+        }
+        else if (_paso == 2)
+        {
+            <div class="am-card"><label for="am-dev-txt">Comentario para el gerente <span class="req">*</span></label><textarea class="in" id="am-dev-txt" rows="3" maxlength="1000" @bind="_texto"></textarea><button class="btn btn-primary am-big" id="am-dev-ok" disabled="@_busy" @onclick="() => DecidirAsync(false)">Devolver</button><button class="btn am-big" disabled="@_busy" @onclick="() => _paso = 0">Volver</button></div>
+        }
+        else
+        {
+            <div id="am-acts"><button class="btn btn-primary am-big" id="am-apr" disabled="@(_busy || d.Faltas.Count > 0)" @onclick="() => (_paso, _error) = (1, null)">Aprobar la emisi&oacute;n</button><button class="btn am-big" id="am-dev" disabled="@_busy" @onclick="() => (_paso, _error) = (2, null)">Devolver con comentario</button></div>
+        }
+    }
+</div>
+@code {
+    [Parameter] public Guid Enlace { get; set; }
+    private PtAprobacionDto? _d;
+    private bool _leido, _busy, _aprobo;
+    private int _paso;
+    private string? _error, _hecho, _texto;
+    protected override string Ruta => "pt-encargos";
+    protected override string Titulo => "Aprobar la emisi\u00f3n";
+    protected override async Task CargarAsync() => (_d, _leido) = (await Runner.Enc(s => s.AprobacionAsync(Enlace)), true);
+
+    private async Task DecidirAsync(bool aprobar)
+    {
+        if (_busy || _d is null) { return; }
+        (_busy, _error) = (true, null);
+        try
+        {
+            if (aprobar && await Paso.ConfirmarAsync(Yo!.UserId) is string no) { _error = no; return; }
+            var r = await Runner.Enc(s => s.DecidirAprobacionAsync(Enlace, _d.Version, aprobar, _texto));
+            if (r.Ok) { (_hecho, _aprobo) = (r.Mensaje, aprobar); return; }
+            _error = r.Mensaje;
+            _d = await Runner.Enc(s => s.AprobacionAsync(Enlace));
+        }
+        finally { _busy = false; }
+    }
+}

@@ -464,6 +464,8 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<PtEntregable> PtEntregables => Set<PtEntregable>();
     public DbSet<PtDescarga> PtDescargas => Set<PtDescarga>();
     public DbSet<PtRespuestaDian> PtRespuestasDian => Set<PtRespuestaDian>();
+    public DbSet<PtPropuestaMejora> PtPropuestasMejora => Set<PtPropuestaMejora>();
+    public DbSet<PtEnlaceAprobacion> PtEnlacesAprobacion => Set<PtEnlaceAprobacion>();
     public DbSet<PtAcuse> PtAcuses => Set<PtAcuse>();
     public DbSet<PtCbcJurisdiccion> PtCbcJurisdicciones => Set<PtCbcJurisdiccion>();
     public DbSet<PtCbcEntidad> PtCbcEntidades => Set<PtCbcEntidad>();
@@ -5140,6 +5142,23 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.Ip).HasMaxLength(64);
             b.HasIndex(x => x.EntregableId);
             b.HasOne(x => x.Entregable).WithMany().HasForeignKey(x => x.EntregableId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtPropuestaMejora>(b =>
+        {
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Seccion).HasMaxLength(10).IsRequired();
+            b.Property(x => x.Texto).HasMaxLength(500).IsRequired();
+            b.Property(x => x.PropuestaPor).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.Tipo });
+        });
+        modelBuilder.Entity<PtEnlaceAprobacion>(b =>
+        {
+            b.Property(x => x.Para).HasMaxLength(200).IsRequired();
+            b.Property(x => x.CreadoPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Resultado).HasMaxLength(20);
+            b.HasIndex(x => x.EncargoId);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });
         modelBuilder.Entity<PtRespuestaDian>(b =>
         {

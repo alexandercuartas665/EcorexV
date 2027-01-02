@@ -25,7 +25,7 @@
             </div>
             @if (_abre == 2 && _i!.Vencidas.Count > 0)
             {
-                <div class="note red" id="nv-rean-venc" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@_i.Vencidas.Count obligaci&oacute;n(es) vencieron con el encargo suspendido.</b>
+                <div class="note red" id="nv-rean-venc" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@_i.Vencidas.Count obligaci&oacute;n(es) ya vencieron.</b>
                     @foreach (var x in _i.Vencidas) { <div data-vencida="@x.Obligacion"><b>@PtObligaciones.Corto(x.Obligacion)</b>: venci&oacute; el @PtFmt.Fecha(x.Vence), @x.Dias d&iacute;a(s) de retraso@(x.Exposicion is decimal e ? $". Exposici\u00f3n a hoy: {PtFmt.Pesos(e)}" : ". Sin c\u00e1lculo de exposici\u00f3n")</div> }
                     <div class="src">Estimaci&oacute;n por presentar tarde (ET art. 260-11), por verificar. No es una liquidaci&oacute;n oficial y crece con cada mes de retraso.</div></div></div>
             }

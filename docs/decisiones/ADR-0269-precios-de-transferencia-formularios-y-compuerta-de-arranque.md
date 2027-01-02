@@ -179,6 +179,15 @@ lo apruebe. Mientras tanto se usa solo en local, con usuarios ficticios de la Em
 73. **Un archivo suelto no sirve de insumo del informe local.** Nadie lo ha aceptado; si hace falta, la firma pide que entre por un formulario.
 74. **Importar nunca borra.** Una fila que falta en el archivo puede ser un olvido. La vista previa se calcula de nuevo al guardar.
 
+### Adenda: traduccion, XML ilustrativo, mejora continua y enlace (E11, parte 3)
+
+75. **El enlace de aprobacion no reemplaza el ingreso.** Solo dice que encargo abrir: la pagina exige sesion, compara la persona y usa las mismas reglas
+    de C-EMI. A otra persona no le muestra nada del encargo y el intento queda en la bitacora. La decision y el cierre del enlace van en una transaccion.
+76. **El segundo paso es una confirmacion en pantalla y asi se llama.** `IPtSegundoPaso` es el punto donde entraran las llaves de acceso del nucleo.
+77. **El XML del pais por pais es ilustrativo**, lo dice el archivo por dentro y en su nombre, y nace apagado: no se ha comparado con el esquema oficial.
+78. **Una propuesta de mejora se suma al protocolo, no lo reemplaza**, y sigue el camino normal de la biblioteca: metodologia prepara y el socio aprueba.
+79. **La suma de los costos la hace el sistema, no la IA.** El modelo entrega renglones; asi la cifra se puede seguir hasta el documento.
+
 ## Pendiente o provisional
 
 - No sale ningun correo al cliente hasta activar el envio. El correo de invitacion y el ingreso son de P2.

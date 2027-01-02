@@ -142,6 +142,14 @@ public sealed class PtParametroAnio : TenantEntity, IVersioned
     public int? DiasDeshacer { get; set; }
     /// <summary>Dias entre dos recordatorios manuales al cliente. Null: sin espera.</summary>
     public int? DiasRecordatorio { get; set; }
+    /// <summary>Dias habiles para entregar la traduccion oficial del informe maestro. Null: 20.</summary>
+    public int? DiasTraduccion { get; set; }
+    /// <summary>Ofrecer el XML ilustrativo del pais por pais. Null: no.</summary>
+    public bool? XmlCbc { get; set; }
+    /// <summary>Encargos con el mismo hallazgo que encienden la alerta de mejora continua. Null: 3.</summary>
+    public int? EncargosAlerta { get; set; }
+    /// <summary>Horas que vale el enlace personal para decidir la emision. Null: 24.</summary>
+    public int? HorasEnlace { get; set; }
     /// <summary>Dias entre el cierre del encargo y su archivo automatico. Null: 30.</summary>
     public int? DiasParaArchivar { get; set; }
     /// <summary>Anos que se conserva el expediente despues del cierre. Null: 10.</summary>

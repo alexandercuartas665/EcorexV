@@ -151,3 +151,36 @@ public sealed class PtAcuse : TenantEntity
     public string Por { get; set; } = string.Empty;
     public DateTimeOffset Fecha { get; set; }
 }
+
+public enum PtPropuestaEstado { Propuesta = 1, EnAprobacion = 2, Aceptada = 3, Devuelta = 4 }
+
+/// <summary>Mejora continua (RN-PT-94): cambio de protocolo que nace de un hallazgo repetido en varios encargos.</summary>
+public sealed class PtPropuestaMejora : TenantEntity
+{
+    public PtHallazgoTipo Tipo { get; set; }
+    /// <summary>Codigo de la seccion de la biblioteca.</summary>
+    public string Seccion { get; set; } = string.Empty;
+    public string Texto { get; set; } = string.Empty;
+    /// <summary>En cuantos encargos se repetia al proponerla.</summary>
+    public int Encargos { get; set; }
+    public PtPropuestaEstado Estado { get; set; } = PtPropuestaEstado.Propuesta;
+    /// <summary>Version de la biblioteca que la recoge.</summary>
+    public int? VersionBiblioteca { get; set; }
+    public string PropuestaPor { get; set; } = string.Empty;
+    public DateTimeOffset PropuestaEn { get; set; }
+}
+
+/// <summary>Enlace personal para decidir la emision. Solo sirve a su destinatario, con su propio ingreso, hasta que vence o decide.</summary>
+public sealed class PtEnlaceAprobacion : TenantEntity
+{
+    public Guid EncargoId { get; set; }
+    public PtEncargo? Encargo { get; set; }
+    public Guid ParaTenantUserId { get; set; }
+    public string Para { get; set; } = string.Empty;
+    public string CreadoPor { get; set; } = string.Empty;
+    public DateTimeOffset CreadoEn { get; set; }
+    public DateTimeOffset VenceEn { get; set; }
+    public DateTimeOffset? CerradoEn { get; set; }
+    /// <summary>Aprobada, Devuelta, Vencido o Reemplazado.</summary>
+    public string? Resultado { get; set; }
+}

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using Ecorex.Domain.Entities;
 
 namespace Ecorex.Application.PreciosTransferencia;
@@ -123,6 +124,22 @@ public static class PtCbc
         => PtEmisionReglas.Sha($"{presenta}|{e.CbcEntidad}|{e.CbcPais}|{e.CbcTaxId}|{e.CbcMoneda}|"
             + string.Join('\u001e', js.OrderBy(j => j.Pais, StringComparer.Ordinal).Select(j => j.Pais + "|" + string.Join('|', Cifras.Select(c => Valor(j, c.Campo)?.ToString("0.##", CultureInfo.InvariantCulture)))))
             + string.Join('\u001e', es.OrderBy(x => x.Id).Select(x => $"{x.Pais}|{x.Nombre}|{x.TaxId}|{x.Actividades}")));
+
+    /// <summary>XML ilustrativo: la estructura esta por verificar y no sirve para presentar.</summary>
+    public static byte[] Xml(string cliente, string nit, PtEncargo e, IReadOnlyCollection<PtCbcJurisdiccion> js, IReadOnlyCollection<PtCbcEntidad> es)
+    {
+        var moneda = e.CbcMoneda ?? "COP";
+        var doc = new XDocument(new XDeclaration("1.0", "utf-8", null),
+            new XComment(" ILUSTRATIVO. Estructura por verificar con el esquema oficial. No sirve para presentar. "),
+            new XElement("InformePaisPorPais", new XAttribute("ilustrativo", "true"), new XAttribute("anioGravable", e.AnioGravable),
+                new XElement("EntidadInformante", new XElement("Nombre", cliente), new XElement("Nit", nit), new XElement("Grupo", e.Matriz), new XElement("Rol", PtEncargoTextos.RolCbc(e.RolCbc)), new XElement("Moneda", moneda)),
+                js.OrderBy(j => j.Pais, StringComparer.Ordinal).Select(j => new XElement("Jurisdiccion", new XAttribute("pais", j.Pais),
+                    Cifras.Select(c => new XElement(char.ToUpperInvariant(c.Campo[0]) + c.Campo[1..], c.Campo == "empleados" ? null : new XAttribute("moneda", moneda), Valor(j, c.Campo)?.ToString("0.##", CultureInfo.InvariantCulture))),
+                    es.Where(x => x.Pais == j.Pais).OrderBy(x => x.Nombre, StringComparer.Ordinal).Select(x => new XElement("Entidad", new XElement("Nombre", x.Nombre), new XElement("IdentificacionFiscal", x.TaxId), Codigos(x.Actividades).Select(a => new XElement("Actividad", new XAttribute("codigo", a), Actividades[a - 1]))))))));
+        using var ms = new MemoryStream();
+        doc.Save(ms);
+        return ms.ToArray();
+    }
 
     public static byte[] Excel(string cliente, string nit, PtEncargo e, IReadOnlyCollection<PtCbcJurisdiccion> js, IReadOnlyCollection<PtCbcEntidad> es) => PtEmisionReglas.Libro(
     [

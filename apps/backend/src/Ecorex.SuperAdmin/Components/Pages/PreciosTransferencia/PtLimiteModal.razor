@@ -1,0 +1,26 @@
+@using Ecorex.Application.PreciosTransferencia
+@* Cambiar la fecha limite de insumos, con motivo. Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Cambiar la fecha l\u00edmite de insumos")" style="width:min(560px,100%)">
+    <div class="pt-mh"><h3>Cambiar la fecha l&iacute;mite de insumos</h3><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+    <div class="pt-mb">
+        <PtAviso Texto="@Error" Ok="false" Cerrar="LimpiarError" />
+        <div class="src-box" id="lim-act">Fecha actual: <b>@(F.LimiteInsumos is null ? "sin fecha" : PtFmt.Fecha(F.LimiteInsumos))</b> &middot; vencimiento legal: @PtFmt.Fecha(F.Obligaciones.Where(o => o.Aplica).Min(o => o.Vence))</div>
+        <div class="fx" style="margin-top:10px">
+            <div class="fld w3"><label for="lim-nueva">Nueva fecha l&iacute;mite <span class="req">*</span></label><input class="in" type="date" id="lim-nueva" @bind="_nueva" /></div>
+            <div class="fld w3"><label for="lim-motivo">Motivo <span class="req">*</span></label><input class="in" id="lim-motivo" maxlength="500" placeholder="@("Por qu\u00e9 se mueve la fecha")" @bind="_motivo" /></div>
+        </div>
+        <div class="muted" style="font-size:11.5px;margin-top:8px">El motivo queda en la bit&aacute;cora y el cliente lo ver&aacute; en su portal.</div>
+    </div>
+    <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="Cerrar">Cancelar</button><button class="btn btn-sm btn-primary" id="lim-ok" disabled="@Ocupado" @onclick="() => Si.InvokeAsync((_nueva, _motivo))">Guardar la fecha nueva</button></div>
+</div></div>
+@code {
+    [Parameter, EditorRequired] public PtEncargoFichaDto F { get; set; } = default!;
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback LimpiarError { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter] public EventCallback<(DateOnly? Fecha, string? Motivo)> Si { get; set; }
+    [Parameter] public EventCallback Cerrar { get; set; }
+    private DateOnly? _nueva;
+    private string? _motivo;
+    protected override void OnInitialized() => _nueva = F.LimiteInsumos;
+}

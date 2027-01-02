@@ -1,0 +1,108 @@
+@using System.Globalization
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Analisis economico del encargo: uno por tipo que se documenta y uno por prestamo, la consulta externa (C-EXT) y el soporte JNC. Solo ASCII. *@
+@if (_d is { } d)
+{
+    @if (d.Analisis.Count == 0) { <div class="note" id="an-vacio">@MttoSvg.I("alert")<div>Ning&uacute;n tipo de operaci&oacute;n supera el tope de documentaci&oacute;n: no se requiere an&aacute;lisis econ&oacute;mico.</div></div> }
+    else
+    {
+        <div class="an-tabs" id="an-tabs" role="tablist">
+            @foreach (var a in d.Analisis)
+            {
+                var (tono, texto) = Est(a.Z.R.Estado);
+                <button class="an-tab @(a.Z.Clave == Sel?.Z.Clave ? "on" : null)" role="tab" aria-selected="@(a.Z.Clave == Sel?.Z.Clave ? "true" : "false")" data-analisis="@a.Z.Clave" data-estado="@a.Z.R.Estado" @onclick="() => _clave = a.Z.Clave"><b>@a.Titulo</b><span>@PtFmt.Pesos(a.Z.Operaciones.Sum(o => o.Monto))</span><span class="pill @tono">@texto</span></button>
+            }
+        </div>
+    }
+
+    <div class="sec" id="cext" style="margin-bottom:12px"><div class="sec-h">@MttoSvg.I("lock")<h5>Consulta a fuentes externas (C-EXT)</h5><span class="sp"></span>
+            <span class="pill @(d.PuedeCargar ? "t-green" : "t-amber")" id="cext-est">@(!d.Opciones.ConsultaAntes ? "No se exige este a\u00f1o" : d.PuedeCargar ? "Autorizada" : d.Consultas.Any(c => c.Estado == PtConsultaEstado.Pedida) ? "Por decidir" : "Sin autorizar")</span>
+            @if (Pide) { <button class="btn btn-sm" id="cext-pedir" disabled="@Ocupado" @onclick="@(() => { (_pedir, _error, _fuente, _motivo) = (true, null, null, null); })">Pedir autorizaci&oacute;n</button> }</div>
+        @foreach (var c in d.Consultas)
+        {
+            <div class="obl-row" data-consulta="@c.Numero"><span class="pill @(c.Estado switch { PtConsultaEstado.Aprobada => "t-green", PtConsultaEstado.Rechazada => "t-rose", _ => "t-amber" })">@c.Estado</span><b>N.&ordm; @c.Numero &middot; @c.Fuente</b><span>@c.Motivo</span><span class="src">Pide @c.PedidaPor, @PtFmt.Fecha(c.PedidaEn)@(c.DecididaPor is null ? null : $". Decide {c.DecididaPor}, {PtFmt.Fecha(c.DecididaEn)}{(c.MotivoDecision is null ? "" : $": {c.MotivoDecision}")}")</span><span class="sp"></span>
+                @if (c.Estado == PtConsultaEstado.Pedida && Decide) { <button class="btn btn-sm btn-primary" disabled="@Ocupado" @onclick="() => Hacer((s, v) => s.DecidirConsultaAsync(Id, v, c.Id, true, null))">Aprobar</button><button class="btn btn-sm" disabled="@Ocupado" @onclick="@(() => { (_rechaza, _error) = (c, null); })">Rechazar</button> }</div>
+        }
+        <div class="src-box">La piden el documentador o calidad y la deciden el socio o el gerente. Los comparables que se escriben a mano no la necesitan.</div></div>
+
+    @if (Sel is { } sel) { <PtAnalisisUno @key="sel.Z.Clave" D="sel" PaqueteViejo="@d.PaqueteViejo" PuedeCargar="d.PuedeCargar" Runner="Runner" Id="Id" Edita="Edita" Ocupado="Ocupado" Accion="Accion" Ia="_ia" /> }
+
+    @if (d.Jnc.Count > 0)
+    {
+        <div class="sec" id="an-jnc" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("globe")<h5>Egresos con jurisdicciones no cooperantes (RN-PT-74)</h5></div>
+            @foreach (var j in d.Jnc)
+            {
+                <div data-jnc="@j.VinculadoId" style="margin-bottom:14px"><div class="obl-row"><b>@j.Nombre</b><span>@j.Pais &middot; @PtFmt.Pesos(j.Egresos)</span><span class="sp"></span><span class="pill @(j.Faltas.Count == 0 ? "t-green" : "t-rose")">@(j.Faltas.Count == 0 ? "Documentado" : $"Falta: {string.Join(", ", j.Faltas)}")</span></div>
+                    <div class="fx" @key="@($"{j.VinculadoId}-{_rev}")">
+                        @Jnc(j, "funciones", "Funciones que realiza el vinculado", j.Soporte?.Funciones)
+                        @Jnc(j, "activos", "Activos que emplea", j.Soporte?.Activos)
+                        @Jnc(j, "riesgos", "Riesgos que asume", j.Soporte?.Riesgos)
+                        @Jnc(j, "costos", "Costos y gastos en que incurre", j.Soporte?.Costos)
+                        <div class="fld w6"><span class="src">Documento de soporte: @(j.Archivo ?? "sin cargar")</span>@if (Edita) { <PtSoporte Titulo="@(j.Archivo is null ? "Cargar el soporte" : "Reemplazar el soporte")" Clave="@($"jnc-{j.VinculadoId:N}")" Ocupado="Ocupado" Cargar="(n, b) => Accion((s, v) => s.AdjuntarAnalisisAsync(Id, v, j.VinculadoId.ToString(), PtSoporte.Jnc, n, b), false)" /> }</div>
+                    </div></div>
+            }
+            <div class="src-box">Sin este soporte no se redacta el cap&iacute;tulo 3.1 del informe local.</div></div>
+    }
+
+    @if (_pedir)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Pedir una consulta externa" style="width:min(480px,100%)">
+            <div class="pt-mh"><h3>Pedir una consulta externa</h3><button class="pt-x" title="Cerrar" @onclick="() => _pedir = false">&times;</button></div>
+            <div class="pt-mb"><div class="fld"><label for="cext-fuente">Fuente que se va a consultar <span class="req">*</span></label><input class="in" id="cext-fuente" maxlength="200" @bind="_fuente" /></div>
+                <div class="fld" style="margin-top:12px"><label for="cext-motivo">&iquest;Para qu&eacute;? <span class="req">*</span></label><input class="in" id="cext-motivo" maxlength="500" @bind="_motivo" /></div>
+                @if (_error is not null) { <span class="msg" id="cext-error">@_error</span> }</div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _pedir = false">Cancelar</button><button class="btn btn-sm btn-primary" id="cext-ok" disabled="@Ocupado" @onclick="PedirAsync">Pedir</button></div>
+        </div></div>
+    }
+    @if (_rechaza is { } rc) { <PtMotivo Titulo="Rechazar la consulta externa" Texto="@rc.Fuente" Boton="Rechazar" Error="@_error" Ocupado="Ocupado" No="() => _rechaza = null" Si="RechazarAsync" /> }
+}
+@code {
+    private PtIaEncargoDto? _ia;
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    /// <summary>Version del encargo: al cambiar se vuelve a leer.</summary>
+    [Parameter, EditorRequired] public long Version { get; set; }
+    /// <summary>Documentador o gerente.</summary>
+    [Parameter] public bool Edita { get; set; }
+    /// <summary>Documentador o calidad.</summary>
+    [Parameter] public bool Pide { get; set; }
+    /// <summary>Socio o gerente.</summary>
+    [Parameter] public bool Decide { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    /// <summary>Ejecuta el cambio desde la ficha. Devuelve el mensaje si no se pudo.</summary>
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+
+    private PtAnalisisEncargoDto? _d;
+    private long _leida = -1;
+    private int _rev;
+    private string? _clave, _error, _fuente, _motivo;
+    private bool _pedir;
+    private PtConsultaExterna? _rechaza;
+
+    private PtAnalisisDto? Sel => _d!.Analisis.FirstOrDefault(a => a.Z.Clave == _clave) ?? _d.Analisis.FirstOrDefault();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_leida == Version) { return; }
+        _leida = Version;
+        _d = await Runner.Enc(s => s.AnalisisAsync(Id));
+        _ia = await Runner.Enc(s => s.IaAsync(Id));
+    }
+
+    private async Task Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion) { if (await Accion(accion, false) is not null) { _rev++; } }
+    private async Task PedirAsync() { if ((_error = await Accion((s, v) => s.PedirConsultaAsync(Id, v, _fuente, _motivo), true)) is null) { _pedir = false; } }
+    private async Task RechazarAsync(string m) { if (_rechaza is { } c && (_error = await Accion((s, v) => s.DecidirConsultaAsync(Id, v, c.Id, false, m), true)) is null) { _rechaza = null; } }
+
+    internal static (string Tono, string Texto) Est(PtAnalisisEstado e) => e switch
+    {
+        PtAnalisisEstado.Completo => ("t-green", "Completo"),
+        PtAnalisisEstado.PorConfirmar => ("t-amber", "Por confirmar"),
+        PtAnalisisEstado.Desactualizado => ("t-rose", "Desactualizado"),
+        _ => ("t-slate", "Incompleto"),
+    };
+
+    private RenderFragment Jnc(PtJncDto j, string campo, string etiqueta, string? valor) =>
+        @<div class="fld w3"><label for="jnc-@campo-@j.VinculadoId">@etiqueta</label><textarea class="in" id="jnc-@campo-@j.VinculadoId" rows="2" maxlength="2000" disabled="@(!Edita)" value="@valor" @onchange="@(e => Hacer((s, v) => s.GuardarJncAsync(Id, v, j.VinculadoId, campo, (string?)e.Value)))"></textarea></div>;
+}

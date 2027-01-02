@@ -1,0 +1,13 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@* Las cuatro obligaciones en miniatura: azul aplica, verde cumplida, tachada no aplica. *@
+<span class="obl">
+    @foreach (var o in PtObligaciones.Todas)
+    {
+        var d = Items.FirstOrDefault(x => x.Obligacion == o);
+        <span class="@(d is not { Aplica: true } ? null : PtEncargoTextos.Lista(d.Estado) ? "ok" : "on")" title="@PtObligaciones.Nombre(o)">@PtObligaciones.Corto(o)</span>
+    }
+</span>
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PtObligacionDto> Items { get; set; } = [];
+}

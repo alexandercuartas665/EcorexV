@@ -1,0 +1,186 @@
+@page "/pt-encargos"
+@page "/pt-encargos/{Rotulo}"
+@attribute [Authorize(Policy = "Perm:pt-encargos:View")]
+@* ENCARGOS de Precios de Transferencia (ADR-0266). Replica la grilla, el asistente y la ficha de la maqueta aprobada; los id
+   de los elementos son los mismos para poder correr aqui sus casos simulados. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@implements IDisposable
+@inject NavigationManager Nav
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Ecorex.SuperAdmin.Components.Shared.Grid
+
+<div class="pt" id="tab-encargos">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("briefcase")</div><span>Precios de Transferencia</span></div>
+            <h1 class="page-title">Encargos</h1>
+            <p class="page-sub" style="margin-bottom:0;">Un encargo por cliente y a&ntilde;o gravable, con sus obligaciones calculadas y su vencimiento.</p>
+        </div>
+        <div class="head-actions">
+            @if (PuedeCrear)
+            {
+                <button class="btn btn-sm btn-primary" id="enc-nuevo" @onclick="() => _asistente = true">@MttoSvg.I("plus")Nuevo encargo</button>
+            }
+        </div>
+    </div>
+
+    <PtAviso Texto="@Aviso" Ok="AvisoOk" Cerrar="() => Aviso = null" />
+
+    @if (_cargado)
+    {
+        <div class="kpis">
+            @foreach (var k in _kpis)
+            {
+                <button class="kpi @(_kpi == k.Clave ? "on" : null)" data-kpi="@k.Clave" aria-pressed="@(_kpi == k.Clave ? "true" : "false")" @onclick="() => _kpi = _kpi == k.Clave ? null : k.Clave"><span class="l">@if (k.Punto is not null) { <i class="dot" style="background:@k.Punto"></i> }@k.Nombre</span><span class="v">@_filas.Count(k.Filtro)</span></button>
+            }
+            <div class="kpi accent" title="Suma de las operaciones con vinculados"><span class="l">Operaciones</span><span class="v">@PtFmt.Pesos(Visibles.Sum(e => e.Operaciones))</span></div>
+        </div>
+        <EcxGrid TItem="PtEncargoRowDto" Items="Visibles" Columns="_cols" TableKey="pt-encargos" FilterModule="PtEncargos" RowKey="r => r.Id" OnRowClick="r => Abrir(r.Id)" RowClass="@(r => _marcas.TryGetValue(r.Id, out var m) ? $"pt-m-{m}" : null)"
+                 ExportName="Encargos precios de transferencia" EmptyText="@(_filas.Count == 0 ? "A\u00fan no hay encargos: cree el primero con Nuevo encargo." : "Ning\u00fan encargo coincide con los filtros.")" DefaultPageSize="50" />
+    }
+
+    @if (_asistente)
+    {
+        <PtAsistente Runner="Runner" ClienteId="_paraCliente" Cerrar="CerrarAsistente" Creado="CreadoAsync" />
+    }
+    @if (_ficha is Guid id)
+    {
+        <PtFicha @key="(id, _salto)" Runner="Runner" Id="id" Yo="Yo" CanEdit="CanEdit" Cerrar="CerrarFichaAsync" Copiado="CreadoAsync" Pestana="@(id == IdUrl ? TabUrl : null)" Formulario="@(Enum.TryParse<Ecorex.Domain.Entities.PtForm>(FormUrl, out var fk) && Enum.IsDefined(fk) ? fk : null)" />
+    }
+</div>
+
+@code {
+    /// <summary>Abre la ficha de este encargo al entrar.</summary>
+    /// <summary>Solo da texto al enlace que queda en la tarea; el encargo lo dice el id.</summary>
+    [Parameter] public string? Rotulo { get; set; }
+    [SupplyParameterFromQuery(Name = "id")] private Guid? IdUrl { get; set; }
+    /// <summary>Pestana y formulario de esa ficha: es el enlace que lleva cada tarea.</summary>
+    [SupplyParameterFromQuery(Name = "t")] private string? TabUrl { get; set; }
+    [SupplyParameterFromQuery(Name = "f")] private string? FormUrl { get; set; }
+    /// <summary>Abre el asistente con este cliente al entrar.</summary>
+    [SupplyParameterFromQuery(Name = "cliente")] private Guid? ClienteUrl { get; set; }
+
+    private sealed record Kpi(string Clave, string Nombre, string? Punto, Func<PtEncargoRowDto, bool> Filtro);
+
+    private IReadOnlyList<PtEncargoRowDto> _filas = [];
+    private IReadOnlyList<Kpi> _kpis = [];
+    private IReadOnlyList<GridColumn<PtEncargoRowDto>> _cols = [];
+    private string? _kpi;
+    private bool _cargado;
+    private Dictionary<Guid, string> _marcas = [];
+    private Guid? _marcando;
+    private const string ClaveMarcas = "pt-encargos:marcas";
+    private static readonly string[] Colores = ["rojo", "amarillo", "verde", "azul"];
+    private bool _asistente;
+    private Guid? _paraCliente;
+    private Guid? _ficha;
+    /// <summary>Cambia con cada enlace a una ficha: tambien vuelve a abrir la misma, en la pestana que pide.</summary>
+    private int _salto;
+
+    protected override string Ruta => "pt-encargos";
+    protected override string Titulo => "Encargos";
+    private bool PuedeCrear => CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio;
+
+    private IReadOnlyList<PtEncargoRowDto> Visibles => _kpis.FirstOrDefault(k => k.Clave == _kpi) is { } k ? _filas.Where(k.Filtro).ToList() : _filas;
+
+    protected override async Task CargarAsync()
+    {
+        _filas = await Runner.Enc(s => s.ListarAsync());
+        var hoy = await Runner.Enc(s => Task.FromResult(s.Hoy()));
+        if (_cargado) { return; }
+        _kpis =
+        [
+            new("all", "Encargos", null, _ => true),
+            new("act", "Activos", "#2563EB", e => !e.Terminado),
+            new("v30", "Vencen en 30 d\u00edas", "#C77A06", e => !e.Terminado && e.PrimerVence is DateOnly v && v >= hoy && v <= hoy.AddDays(30)),
+            new("venc", "Vencidos sin presentar", "#E11D48", e => !e.Terminado && e.PrimerVence < hoy),
+            new("jnc", "Con JNC", "#7C3AED", e => e.TieneJnc),
+            new("rojo", "Sem\u00e1foro rojo", "#E11D48", e => e.Semaforo.Color == PtColor.Rojo),
+        ];
+        _cols = Columnas(hoy);
+        try { _marcas = System.Text.Json.JsonSerializer.Deserialize<Dictionary<Guid, string>>(await Runner.Prefs(p => p.GetAsync(ClaveMarcas)) ?? "{}") ?? []; }
+        catch (System.Text.Json.JsonException) { _marcas = []; }
+        _ficha = IdUrl;
+        if (ClienteUrl is Guid c && PuedeCrear) { _paraCliente = c; _asistente = true; }
+        _cargado = true;
+    }
+
+    /// <summary>La marca es de quien la pone: no la ven los demas ni cambia el semaforo.</summary>
+    private async Task MarcarAsync(Guid id, string? color)
+    {
+        _marcando = null;
+        if (color is null) { _marcas.Remove(id); } else { _marcas[id] = color; }
+        var json = System.Text.Json.JsonSerializer.Serialize(_marcas);
+        await Runner.Prefs(async p => { await p.SaveAsync(ClaveMarcas, json); return true; });
+    }
+
+    private List<GridColumn<PtEncargoRowDto>> Columnas(DateOnly hoy) =>
+    [
+        new() { Key = "codigo", Label = "Encargo", Value = e => e.Codigo, Cell = e => @<span class="pt-marca" @onclick:stopPropagation="true"><button class="m @_marcas.GetValueOrDefault(e.Id)" data-marcar="@e.Codigo" title="Marcar la fila con un color" aria-label="Marcar la fila con un color" @onclick="() => _marcando = _marcando == e.Id ? null : e.Id"></button>@if (_marcando == e.Id) { @foreach (var c in Colores) { <button class="m @c" data-color="@c" title="@c" aria-label="@c" @onclick="() => MarcarAsync(e.Id, c)"></button> } <button class="q" data-color="" title="Quitar la marca" aria-label="Quitar la marca" @onclick="() => MarcarAsync(e.Id, null)">&times;</button> } else { <span class="code">@e.Codigo</span> }</span> },
+        new() { Key = "cliente", Label = "Cliente", Value = e => e.Cliente, Cell = e => @<span class="pt-cli"><i style="background:@PtFmt.Color(e.Nit)"></i>@e.Cliente</span> },
+        new() { Key = "semaforo", Label = "Sem\u00e1foro", Value = e => e.Semaforo.Color.ToString(), Cell = e => @<PtSem S="e.Semaforo" /> },
+        new() { Key = "nit", Label = "NIT", Value = e => PtEncargoTextos.NitConDv(e.Nit), Cell = e => @<span class="code">@PtEncargoTextos.NitConDv(e.Nit)</span> },
+        new() { Key = "ag", Label = "AG", Value = e => e.AnioGravable.ToString() },
+        new() { Key = "obligaciones", Label = "Obligaciones", Value = e => string.Join(", ", e.Obligaciones.Where(o => o.Aplica).Select(o => PtObligaciones.Corto(o.Obligacion))), Cell = e => @<PtObl Items="e.Obligaciones" /> },
+        new() { Key = "vence", Label = "Vence DI/IL", Type = GridColType.Date, Value = e => e.Vence, Text = e => PtFmt.Fecha(e.Vence), Cell = e => @<span class="@(e.Terminado ? null : e.Vence < hoy ? "pt-venc" : e.Vence <= hoy.AddDays(30) ? "pt-pronto" : null)">@PtFmt.Fecha(e.Vence)@if (e.Ordinal is int n) { <span class="src">&nbsp;@(n).&ordm; h&aacute;bil</span> }</span> },
+        new() { Key = "estado", Label = "Estado", Value = e => PtEncargoTextos.Estado(e.Estado) + (e.Reaprobar ? " (requiere re-aprobaci\u00f3n)" : ""), Cell = e => @<text><span class="pill @PtFmt.Tono(e.Estado)"><i class="d"></i>@PtEncargoTextos.Estado(e.Estado)</span>@if (e.Reaprobar) { <span class="pill t-amber" data-reaprobar="@e.Codigo" style="margin-left:4px" title="Se reabri&oacute; un formulario despu&eacute;s de aprobar el arranque">Requiere re-aprobaci&oacute;n</span> }</text> },
+        new() { Key = "motivo", Label = "Motivo del sem\u00e1foro", Value = e => e.Semaforo.Motivo, DefaultHidden = true },
+        new() { Key = "opsTotal", Label = "Operaciones", Type = GridColType.Number, Value = e => e.Operaciones, Text = e => PtFmt.Pesos(e.Operaciones), Summable = true },
+        new() { Key = "vinculados", Label = "Vinculados", Type = GridColType.Number, Value = e => e.Vinculados },
+        new() { Key = "jnc", Label = "JNC", Value = e => e.TieneJnc ? "S\u00ed" : "No" },
+        new() { Key = "patrimonio", Label = "Patrimonio (UVT)", Type = GridColType.Number, Value = e => Math.Round(e.PatrimonioUvt), Text = e => PtFmt.Num(e.PatrimonioUvt), DefaultHidden = true },
+        new() { Key = "ingresos", Label = "Ingresos (UVT)", Type = GridColType.Number, Value = e => Math.Round(e.IngresosUvt), Text = e => PtFmt.Num(e.IngresosUvt), DefaultHidden = true },
+        new() { Key = "gerente", Label = "Gerente", Value = e => e.Gerente ?? "Sin asignar" },
+        new() { Key = "socio", Label = "Socio", Value = e => e.Socio ?? "Sin asignar", DefaultHidden = true },
+    ];
+
+    protected override void OnInitialized() => Nav.LocationChanged += CambioDireccion;
+
+    public void Dispose() => Nav.LocationChanged -= CambioDireccion;
+
+    /// <summary>Un enlace de una ficha a otra no vuelve a crear la pagina: solo cambia la direccion.</summary>
+    private void CambioDireccion(object? _, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs a)
+    {
+        var uri = new Uri(a.Location);
+        if (!_cargado || !Nav.ToBaseRelativePath(a.Location).StartsWith("pt-encargos", StringComparison.OrdinalIgnoreCase)) { return; }
+        var q = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        Guid? pedida = Guid.TryParse(q.TryGetValue("id", out var v) ? v.ToString() : null, out var id) ? id : null;
+        var pestana = q.ContainsKey("t");
+        _ = InvokeAsync(() =>
+        {
+            if (pedida == _ficha && !pestana) { return; } // la abrio o la cerro esta misma pagina
+            if (pedida is null) { _ficha = null; StateHasChanged(); return; }
+            (IdUrl, TabUrl, FormUrl) = (id, q.TryGetValue("t", out var t) ? t.ToString() : null, q.TryGetValue("f", out var f) ? f.ToString() : null);
+            _ficha = id;
+            _salto++;
+            StateHasChanged();
+        });
+    }
+
+    private void CerrarAsistente() { _asistente = false; _paraCliente = null; }
+
+    private async Task CreadoAsync(PtCrearResult r)
+    {
+        CerrarAsistente();
+        Avisar(true, r.Mensaje);
+        await CargarAsync();
+        if (r.EncargoId is Guid nuevo) { Abrir(nuevo); } else { _ficha = null; }
+    }
+
+    /// <summary>La direccion dice siempre el encargo que se ve: se puede copiar o recargar.</summary>
+    private void Abrir(Guid id)
+    {
+        _ficha = id;
+        Nav.NavigateTo($"pt-encargos?id={id}");
+    }
+
+    private async Task CerrarFichaAsync()
+    {
+        _ficha = null;
+        Nav.NavigateTo("pt-encargos");
+        await CargarAsync();
+    }
+}

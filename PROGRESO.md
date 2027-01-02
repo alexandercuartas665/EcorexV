@@ -2,6 +2,507 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-02 - ECOREX.transferencia.dev: recorridos pendientes de E11 en pantalla (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Visto en pantalla** con datos ficticios: rechazo de la DIAN, correccion, version 2 y aceptacion (ENC-24-015, nuevo); aprobar de verdad con el
+  enlace del celular, enlace usado y enlace vencido; proponer, aceptar y aprobar una mejora (biblioteca version 4); XML ilustrativo 2025 (ENC-25-016, nuevo).
+- **Parametros 2025**: reapertura y aprobacion por las pantallas para encender el XML ilustrativo. Impacto: 14 encargos, 0 cambian.
+- **Arreglos** de lo hallado en el recorrido:
+  - Un encargo que solo lleva declaracion informativa pasa a En elaboracion al generar el paquete 1125; antes no se podia pedir la aprobacion al celular.
+  - Al abrir una version nueva, C-EMI vuelve a salir pendiente en el pulso y en el celular; antes mostraba la aprobacion de la version anterior.
+  - Portal: los botones "Ver entregables" y "Cargar acuses" salian cortados con la version publicada.
+  - El aviso del rechazo ya no pide generar de nuevo un paquete recien generado.
+- **Texto**: "Anos anteriores" del portal pasa a "Otros encargos" (decision de la coordinadora).
+- **Solo con prueba automatica**: C-EMI pendiente al abrir una version nueva. El aviso del rechazo con su texto nuevo no se volvio a ver.
+- Pruebas: solo las de lo cambiado, 13 y 11 pruebas de PostgreSQL en verde en las dos tandas, mas formato y compilacion Release; no se repitio la suite completa.
+- Pendiente de decidir: un archivo cargado "para la firma" no se ofrece como soporte de un hallazgo de calidad.
+
+## 2027-01-02 - ECOREX.transferencia.dev: cierre de E11, respuesta de la DIAN y suite completa (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Arreglo** (ed2da1d1): la respuesta de la DIAN se liga al XML publicado por el nombre de su archivo, no por la hora de generacion.
+- **Suite completa** sobre ed2da1d1: 4.775 pruebas, 0 fallos (Domain 35, Application 3.358, SuperAdmin 511, Integration 871, solo PostgreSQL).
+- `dotnet format` senalo dos saltos de linea, ya corregidos. El cambio es solo de espacios; se repitieron formato y compilacion, no las pruebas.
+- **Visto en pantalla**: partes 1, 2 y 3 de E11, en ENC-24-014 (ficticio nuevo), ENC-25-003 y ENC-25-006.
+- **Solo con prueba automatica**: cargar rechazo o aceptacion de la DIAN, aprobar de verdad con el enlace, enlace usado o vencido, aceptar una
+  propuesta de mejora y el boton del XML ilustrativo.
+- Siguiente: la coordinadora decide encargo para el rechazo, quien enciende el XML ilustrativo de 2025 y el titulo "Anos anteriores" del portal.
+
+## 2027-01-02 - ECOREX.transferencia.dev: traduccion del maestro, XML ilustrativo, mejora continua y enlace de aprobacion, E11 parte 3 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Idioma del informe maestro** y requerimiento de traduccion oficial: el sistema calcula el vencimiento en dias habiles.
+- **XML del pais por pais**, rotulado "ilustrativo, estructura por verificar". Se ofrece solo si la firma enciende la opcion y las tablas estan completas.
+- **Mejora continua** (RN-PT-94) en la Biblioteca: del hallazgo repetido sale una propuesta, metodologia prepara la version y el socio la aprueba.
+- **Aprobar desde el celular**: enlace personal al socio o a su suplente, por aviso interno. Exige ingreso, vence, sirve una vez y pide confirmar en pantalla.
+- **IA, lectura de estados**: los costos en varios renglones los suma el sistema y quedan nombrados. Antes tomaba solo el costo de ventas.
+- **Llamadas reales con DeepSeek**: 4, con exito, en ENC-25-006 (revision del metodo, dos secciones y un PDF ficticio).
+- Opciones nuevas por ano, **por validar con la firma**: dias de la traduccion (20), XML ilustrativo (no), encargos que encienden la alerta (3) y horas del enlace (24).
+- Migracion aditiva AddPtMejoraYEnlace (dos proveedores): tablas `pt_propuestas_mejora` y `pt_enlaces_aprobacion`; 7 columnas anulables en
+  `pt_parametros_anio` y `pt_encargos`.
+- **Pruebas** del modulo: 174 unitarias y 112 de integracion en PostgreSQL, sin fallos. Las pantallas, por ver.
+
+## 2027-01-01 - ECOREX.transferencia.dev: respuestas de la DIAN, archivos para la firma e importar la matriz, E11 parte 2 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Respuestas de la DIAN al XML 1125**: las carga el cliente en su portal, con el archivo y los errores copiados a mano. Un rechazo avisa a la firma,
+  no cambia la declaracion y bloquea el paquete nuevo hasta corregir o atender cada error. A cinco dias habiles o menos del vencimiento, semaforo en rojo.
+- **Archivos para la firma**: el cliente carga lo que ningun formulario pide. Quedan en el expediente, sin repetidos, y la firma recibe el aviso.
+- **Importar Excel** en la matriz desde la ficha: muestra los cambios y pide el motivo antes de guardar. Lo que el archivo no trae no se borra.
+- Migracion aditiva AddPtRespuestaDian (dos proveedores): tabla `pt_respuestas_dian` y columna anulable `pt_encargos.xml_rechazado_en`.
+- **Pruebas** del modulo: 174 unitarias y 109 de integracion en PostgreSQL, sin fallos. Las pantallas, por ver.
+
+## 2027-01-01 - ECOREX.transferencia.dev: pulso, suspender y cancelar, recordatorio, E11 parte 1 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Pulso del encargo** en Resumen: vencimiento, avance, cuenta regresiva, barra de estados y las cuatro compuertas. Todo sale de datos guardados; las
+  horas del equipo no van, porque el sistema no las mide.
+- **Suspender, reanudar, cancelar y deshacer** (RN-PT-100 a 103). Suspendido no dispara ni avisa. Al reanudar, lo atrasado queda por revisar uno por uno
+  y, si algo vencio, se exige la decision con la exposicion estimada. Cancelar cierra las tareas y anula las invitaciones sin usar.
+- **Al deshacer**, una tarea cerrada no se reabre: sale una nueva y la bitacora lo dice. Las programaciones futuras siguen activas (la maqueta las pausa).
+- **Recordatorio manual al cliente** desde Formularios: aviso en el portal a quien tiene algo por entregar. El correo sigue apagado.
+- El portal dice "Encargo suspendido" o "Encargo cancelado" en lugar de "Presentado".
+- Opciones nuevas por ano, **por validar con la firma**: si el gerente tambien suspende (inicial: solo el socio o su suplente), dias para deshacer (30) y
+  dias entre recordatorios (0).
+- Migracion aditiva AddPtSuspenderYRecordar (dos proveedores), 7 columnas anulables: `pt_parametros_anio.gerente_suspende`, `dias_deshacer`,
+  `dias_recordatorio`; `pt_encargos.estado_previo`, `lateral_en`, `lateral_por`, `lateral_motivo`.
+- **Pruebas** del modulo: 174 unitarias y 106 de integracion en PostgreSQL, sin fallos. Las pantallas, por ver.
+
+## 2027-01-01 - ECOREX.transferencia.dev: funciones con IA, E10 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Redactar con IA** una seccion o todas las pendientes, en el informe local y el maestro. Estado nuevo "Borrador de IA"; el de la plantilla sigue.
+- **Revisar la eleccion del metodo con IA**: solo consulta, queda guardada junto al F-C3 con quien la pidio y sobre que eleccion.
+- **Leer los estados financieros con IA**: cada cifra queda en "lectura por validar", con archivo, pagina y renglon.
+- Opciones nuevas por ano, **por validar con la firma** y apagadas al inicio: las tres funciones, el agente que se usa y si los datos salen con nombres
+  (inicial: sin nombres ni identificaciones). El archivo de estados financieros se envia completo: **por validar con la firma**.
+- Limites: la IA no consulta fuentes externas; una cifra real puesta en el lugar equivocado no se detecta; solo se ocultan los nombres del cliente, su
+  matriz y sus vinculados; cada llamada tiene el tope de espera del cliente de IA de la plataforma.
+- Migracion aditiva AddPtInteligenciaArtificial (dos proveedores), 11 columnas anulables: `pt_parametros_anio.ia_redactar`, `ia_metodo`, `ia_eeff`,
+  `ia_con_nombres`, `ia_agente_id`; `pt_documento_secciones.de_ia`; `pt_analisis.revision_ia`, `revision_ia_sobre`, `revision_ia_por`,
+  `revision_ia_en`; `pt_encargo_cifras.fuente_leida`.
+- **Pruebas** del modulo: 174 unitarias y 102 de integracion en PostgreSQL, sin fallos. La IA se prueba con un proveedor simulado; la llamada real y las
+  pantallas, por ver.
+
+## 2026-12-31 - ECOREX.transferencia.dev: el cliente pide reabrir un formulario aceptado, punto 74 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **74** (NV-B01, RN-PT-104): el administrador del cliente pide reabrir un formulario aceptado, con motivo. El gerente lo ve en "Reabrir un formulario
+  aceptado" y lo reabre o lo niega con motivo; el cliente recibe la respuesta. La reapertura directa del gerente sigue igual.
+- La ventana de reabrir lista antes lo que se afecta: C-ARR, C-AM, C-EMI, sujecion, paquete 1125 y las secciones ya redactadas que quedan desactualizadas
+  (se calculan comparando el documento con y sin ese formulario).
+- **75**: con la emision aprobada, reabrir (o reactivar) un formulario fallaba con "No se pudo mover la tarea": el guarda negaba devolver el flujo de
+  Presentar a C-EMI porque C-ARR tambien quedaba sin efecto. Ahora ese retroceso se permite.
+- **76**: un F5 que dice recibir servicios del grupo llegaba a 100 % sin decir cuales. Ahora pide al menos una fila completa (servicio, prestador y
+  monto); las filas en blanco no cuentan. Los F5 ya aceptados no cambian. Un monto mal escrito se avisa en su celda.
+- **77**: un dato con error ya no cuenta como completo en ningun formulario: el avance no llega a 100 % mientras algo impida enviar.
+- **78**: tras reabrir un formulario, la cabecera de la ficha dice "C-ARR requiere re-aprobacion" junto al estado, hasta que el socio la apruebe.
+- Simulaciones cerradas por la coordinadora (47 a 76 validados; el 75 con C-EMI aprobada, solo por prueba automatica). Suite completa sobre b35eaa91, PostgreSQL:
+  4.703 pruebas, 0 fallos (35 Domain, 3.316 Application, 503 SuperAdmin, 849 Integration). Compilacion Release y formato sin errores.
+- Migracion aditiva AddPtPedidoReapertura (dos proveedores): `pt_formularios.pedido_en`, `pedido_por`, `pedido_motivo` y `pedido_respuesta`, anulables.
+
+## 2026-12-31 - ECOREX.transferencia.dev: accesos del equipo del cliente y sumas de 100 %, puntos 69 y 70 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **69**: en "Mi equipo" del portal, el administrador del cliente anula una invitacion, quita un acceso y cambia las secciones, con bitacora y aviso al
+  gerente. Se quita el acceso al encargo; sin otro encargo, la persona deja de entrar. Quien conserva su cuenta puede volver a ser invitado y entra solo con
+  lo que se le da. La firma sigue solo con revocar o transferir al administrador (**por validar con la firma** si quiere retirar a otros).
+- El aviso ya no dice que la firma activa el ingreso: falta el envio de la invitacion por correo (P2, ECOREX.desarrollo). Una invitacion con
+  `anulada_en` no debe convertirse en acceso.
+- **70, por validar con la firma**: RN-PT-46 es una alerta en las reglas, por eso el F1 (ventas por ciudad) y el F3 (ventas por segmento) se podian enviar
+  sin sumar 100 %. Opcion nueva por ano: solo avisan (inicial) o impiden enviar y aceptar; con tolerancia por redondeo, inicial 0. No hay mas tablas con
+  total exigido en F1 a F6.
+- **71**: un enlace de la ficha de un encargo a la de otro (original y derivado) cambiaba la direccion y dejaba la misma ficha; ahora abre la que pide.
+- **72**: cuando la firma no puede aceptar un formulario, el mensaje y la bitacora separan lo que falta de lo que esta mal escrito, con su causa real.
+- **73**: en un encargo de correccion, la ventana del paquete 1125 propone el concepto 2, reemplazo.
+- 68 a 71 vistos en pantalla por la coordinadora. Sin ver: la tolerancia por redondeo y reinvitar a quien se le quito el acceso.
+- Migracion aditiva AddPtAccesosYSumas (dos proveedores): `pt_invitaciones.anulada_en`, `pt_parametros_anio.suma_exigida` y `.tolerancia_suma`, anulables.
+
+## 2026-12-31 - ECOREX.transferencia.dev: formularios que no se marcan No aplica, punto 68 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **68, por validar con la firma**: el gerente podia marcar No aplica cualquier formulario, tambien la matriz y el F1. Opcion nueva por ano en Parametros,
+  "Formularios que no se pueden marcar No aplica" (inicial: F1, F6 y MAT). El F1 y la matriz, mientras haya una obligacion; el F6, solo si aplica el
+  informe maestro o el pais por pais. Cambia lo que se podia hacer hasta hoy en los anos ya aprobados.
+- El boton sale deshabilitado con el motivo y el servidor lo rechaza. Si uno quedo marcado antes, C-ARR pide reactivarlo. Lo ya aprobado no se toca.
+- Migracion aditiva AddPtFormulariosFijos (dos proveedores): `pt_parametros_anio.formularios_fijos`, anulable.
+
+## 2026-12-31 - ECOREX.transferencia.dev: boton de C-ARR y orden del rango, puntos 66 y 67 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **66**: "Aprobar C-ARR" sale deshabilitado con el motivo (que formularios faltan, o que la decide el socio del encargo) en la cabecera y en Formularios.
+- **67**: "Revisar un XML" tiene el chequeo propio X17: limite inferior <= mediana <= limite superior, con signo, y los tres presentes si hay rango.
+  La especificacion del 1125 no trae un codigo para eso (llega de R1125-01 a R1125-15).
+- Sin migraciones. **Pruebas**: 150 unitarias y 91 de integracion del modulo, sin fallos. Sin ver en pantalla.
+
+## 2026-12-31 - ECOREX.transferencia.dev: pantalla de Parametros, puntos 63 a 65 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **63**: "Aprobar la reapertura" y "Aprobar parametros" salen deshabilitados, con "Lo aprueba el socio", para quien no es socio. El servidor ya lo rechazaba.
+- **64**: "Ver el impacto" nombra el estado real del encargo ("Entregado: solo alerta") y no "Presentado".
+- **65**: ver dos anos a la vez es intencional (uno al lado del otro; en ventana angosta, uno debajo del otro). Ahora el titulo del ano queda fijo al bajar,
+  los botones y la fuente del cambio dicen el ano, y el ultimo ano a la vista no se puede ocultar.
+- **Pruebas**: 144 unitarias y 91 de integracion del modulo, sin fallos. En pantalla: el boton de aprobar parametros, el ano fijo y los rotulos; sin ver, el de aprobar la
+  reapertura, los rotulos del ano reabierto y el texto del 64 (piden reabrir un ano).
+- Sin migraciones. Los puntos 57 a 62 quedaron vistos en pantalla, salvo la marca "Cargado por la firma" en el portal del cliente.
+
+## 2026-12-31 - ECOREX.transferencia.dev: UVT del consolidado, punto 57 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **57, por validar con la firma**: opcion nueva por ano en Parametros, "Pais por pais: UVT para medir los ingresos consolidados": la del ano gravable
+  (inicial, lo de hoy) o la del ano de los ingresos, que es el anterior.
+- La UVT del ano anterior sale de los Parametros de ese ano. Si la empresa no los tiene, el ano muestra el campo "UVT de <ano>" y sin el no se puede elegir la segunda.
+- El encargo activado conserva su opcion hasta que el gerente o el socio aplique la nueva; el borrador la toma al aprobar el ano. Si se corrige la UVT del ano
+  anterior, al aprobarla se recalculan los encargos del siguiente que la usan.
+- La ficha del encargo, la conclusion del pais por pais y el F6 dicen con cual UVT se calculo cuando no es la del ano gravable; la ficha lo dice siempre.
+- Migracion aditiva AddPtUvtConsolidado (dos proveedores): `pt_parametros_anio.cbc_uvt_anterior`, `pt_parametros_anio.uvt_anterior`, `pt_encargos.cbc_uvt_anterior`, anulables.
+- La de SQL Server esta generada, no ejecutada. Visto en pantalla (5312): la opcion en Parametros con su valor inicial y la UVT usada en la ficha.
+
+## 2026-12-31 - ECOREX.transferencia.dev: cierre y publicacion, puntos 58 a 62 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **58**: el cierre dice "Estado actual: <estado>. El encargo se cierra despues de entregado", que se lee bien con cualquier estado.
+- **59**: publicar pide confirmacion con la version, los archivos, el cliente y cuantas personas reciben el aviso. Los nombres salen de la misma lista con que se guardan.
+- **60**: el panel de emision se lee dentro de la misma accion y cambia a la vez que el aviso.
+- **61**: con la notificacion del pais por pais dentro del Formulario 120, el acuse de la DI ya la cubria. El cierre lo dice y no la pide aparte. Sin opcion por ano.
+- **62, por validar con la firma**: opcion nueva por ano en Parametros, "La firma puede cargar el acuse en nombre del cliente" (inicial: no). Con "si" lo cargan el gerente
+  o el socio desde la ficha; queda en la bitacora y el portal lo marca "Cargado por la firma".
+- El soporte de la propiedad del grupo se ofrece al validar datos del informe maestro, no en el local. Los papeles de calidad siguen fuera de los dos.
+- Visto en pantalla: 58 y la opcion del 62 en su valor inicial. Sin ver: 59, 60, el texto del 61 (no hay encargo entregado con acuses pendientes) y el 62 con "si".
+- Migracion aditiva AddPtAcuseDeLaFirma (dos proveedores): `pt_parametros_anio.firma_carga_acuse` y `pt_acuses.de_la_firma`, anulables.
+
+## 2026-12-30 - ECOREX.transferencia.dev: vinculados sin operaciones, punto 55 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **55**: al recargar la matriz puede quedar en el encargo un vinculado sin operaciones. Ya no cuenta en la alerta V3, en la comparacion con el F1,
+  en el dato sugerido del F1 ni en la tabla de vinculados del informe local. No se borra: la vista previa dice "El archivo ya no trae
+  operaciones con ..." y la firma lo ve marcado "Sin operaciones" en la pestana Vinculados.
+- Sin migraciones. **Pruebas**: 139 unitarias y 89 de integracion del modulo, sin fallos; la tabla del informe no tiene prueba propia del caso.
+  En pantalla: la marca, V3 y Parametros bloqueado; sin ver, el aviso de la vista previa.
+- **56**: un motivo o texto que ya termina en punto no lo repite en mensajes, bitacora ni notificaciones (`PtTexto.UnPunto`). Lo ya escrito no cambia.
+  142 unitarias y 89 de integracion, sin fallos; sin ver en pantalla.
+
+## 2026-12-30 - ECOREX.transferencia.dev: casillas 69 y 70 bajo el tope y texto del vinculo, puntos 53 y 54 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **53, por validar con la firma**: opcion nueva por ano en Parametros, "Operaciones bajo el tope: enviar metodo e indicador (casillas 69 y 70)".
+  Por defecto, si, como hasta hoy. Con "no" salen sin 69 ni 70; los prestamos conservan su tasa. La regla R1125-13 dice cual de las dos rige.
+- **54**: en el informe local, la vinculacion 1 se lee "Subordinacion (matriz o filial)". Codigo del XML y pantallas, igual. Las secciones ya
+  escritas no se desactualizan por este cambio de rotulo: conservan el texto viejo hasta que alguien las edite.
+- **Migracion** AddPtMetodoBajoTope (dos proveedores): columna anulable metodo_bajo_tope1125 en pt_parametros_anio.
+- **Pruebas**: 139 unitarias y 89 de integracion del modulo, sin fallos. En pantalla, la opcion del 53; sin ver, el texto del 54.
+- **Parametros**: en un ano en borrador, las opciones de analisis, cierre y correccion se veian habilitadas para quien no es de metodologia.
+  El servidor ya rechazaba el cambio; ahora salen bloqueadas. Compila; sin ver en pantalla.
+
+## 2026-12-30 - ECOREX.transferencia.dev: cruce de la matriz con el formulario, puntos 50 a 52 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **50**: la vista previa del cliente cruza contra la cifra que va a quedar, la misma que ve la firma. Si las hojas 05 o 10 del archivo traen otra cosa en
+  un campo que la firma no devolvio, se le dice al cliente antes de confirmar; la firma lo ve en la bitacora y en la revision del reenvio.
+  La hoja de datos cita el archivo solo si dice lo mismo; si no, cita el formulario y sin soporte. Las aceptaciones anteriores conservan su nota.
+- **51**: "Retirar" y "Cerrar observacion" eran la misma accion: queda un solo nombre. **52**: con la matriz del cliente en el encargo, el F1 compara
+  los conteos contra ella y no contra "lo que la firma habia estimado".
+- **Ayuda de anexos**: el cliente ya no lee que se buscan nombres de otros clientes; la firma si.
+- Sin migraciones: las cifras del archivo se guardan con las respuestas del formulario.
+- **Pruebas**: 137 unitarias y 89 de integracion del modulo. En pantalla, los cinco cambios en una copia de la base (ya borrada).
+
+## 2026-12-30 - ECOREX.transferencia.dev: demo restaurada, suite completa y puntos 48 y 49 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Suite completa** de ece7718c (ya unida a la principal) en PostgreSQL: 35 + 3.298 + 503 + 840, sin fallos; Release y formato bien.
+- **Demo restaurada** con el OK del usuario: 12 encargos de ejemplo. Un flujo disparado despues crea su tarea (T00033) y no adopta la vieja.
+- **48**: en los formularios del portal, el cliente ve de cada archivo el nombre, la version, el tamano y la fecha; la referencia y la huella son de la firma.
+- **49**: las ayudas instaladas en el constructor podian traer notas de trabajo. Al cliente ya no le llegan, y las cuatro de la demo se actualizaron.
+  La marca PROPUESTA del F5 queda solo para la firma.
+- **50, corregido despues**: con el campo de egresos cerrado, la hoja 10 del archivo no entra al formulario y la vista previa cruzaba contra ella.
+- **En pantalla**: 48 y 49 en el formulario MAT del portal. En una copia de la base (ya borrada), el proceso diario creo la tarea de RUT e IFE
+  y su boton abre el resumen del encargo.
+- **Sin verificar en pantalla**: el 48 en F1 a F6 (mismo componente) y el aviso al cargar un archivo.
+
+## 2026-12-30 - ECOREX.transferencia.dev: union con la principal y boton fijo de tarea a encargo (rama claude/kind-jackson-ff1981)
+
+- **Union** de fase-0/clon-backbone (e8662d26, v0.16.552) en la rama del modulo. Siete choques resueltos conservando los dos lados; el NIT del
+  asistente cumple ADR-0275. EF sin cambios pendientes en los dos motores. Sin integrar a la principal.
+- **Boton fijo**: la tarea de un flujo abre los formularios del encargo (el F6 en informe maestro y pais por pais) y la de RUT e IFE, el resumen.
+  Usa `ExternalTaskLink`, sin migracion. Reemplaza al comentario con la direccion; las tareas anteriores lo conservan.
+- **Pruebas**: suite completa de 56e8b779 en PostgreSQL, 820 sin fallos (2 h 38 min). Union: 503 de la consola, 3.298 unitarias y aislamiento entre
+  empresas. Boton: 136 unitarias y 88 de integracion del modulo. En pantalla: tarea T00032 con su boton hacia el F6.
+- **Sin verificar en pantalla**: el boton de la tarea de RUT e IFE (lo cubre una prueba).
+
+## 2026-12-30 - ECOREX.transferencia.dev: ajustes de la revision de la entrega 9 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Puntos 42 a 45 de la revision.** C-AM muestra el pais de la matriz que dio el cliente en el F6 y avisa si no coincide; el informe maestro usa solo
+  la matriz de C-AM. El pais por pais dice "sin dato" cuando faltan los ingresos consolidados, y avisa si el cliente los informo en el F6. La
+  calculadora de una correccion abre en su conducta y no propone el plazo como vencimiento. Un encargo de correccion dice que solo trabaja su
+  obligacion.
+- **Por validar con la firma**, dos opciones nuevas en Parametros: si el integrante de un grupo que no llega al umbral del pais por pais notifica (hoy, si); y
+  si una emision devuelta por el socio exige un cambio o una ronda nueva de calidad antes de aprobarla (hoy, no).
+- La **UVT de la sancion** ya es un parametro del ano; por defecto, la del ano siguiente al gravable (52.374 para 2025). La firma confirma cual usa.
+- **Migraciones** (PostgreSQL y SQL Server), solo agregan columnas anulables: `AddPtCbcSoloSobreTope` (`cbc_solo_sobre_tope` en `pt_parametros_anio` y
+  `pt_encargos`) y `AddPtDevolverExigeCambio` (`devolver_exige_cambio` en `pt_parametros_anio` y `devuelta_huella_json` en `pt_encargos`).
+- **Pruebas**: 136 unitarias y 88 de integracion del modulo en PostgreSQL, y formato en verde. Se corrigieron tres avisos de estilo de las pruebas que
+  el CI habria rechazado. En pantalla: puntos 42 a 46 y las dos opciones en Parametros. La suite completa del repo corre sobre el commit anterior.
+- **Sin verificar en pantalla**: devolver y aprobar con la opcion nueva activa (lo cubre una prueba).
+
+## 2026-12-30 - ECOREX.transferencia.dev: informe maestro, pais por pais, correccion y sanciones (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 9, la ultima del plan. Pestana **Maestro y pais por pais**: compuerta C-AM del socio (propiedad del grupo con soporte), informe maestro de
+  cinco secciones con su Word, y los datos de la notificacion o las dos tablas del pais por pais con su Excel. Entran a C-EMI y a lo publicado.
+- **No aplica** (RN-PT-108): lo pide el gerente con motivo y soporte y lo decide el socio; se puede revertir.
+- **Correccion** (RN-PT-107) y **requerimiento de la DIAN**: abren otro encargo, copia del original, con su plazo, su tarea, su calidad y su C-EMI. Un
+  requerimiento sin responder congela el original. El socio puede cancelar uno abierto por error.
+- **Calculadora de exposicion** del art. 260-11 en el resumen de la ficha, con cada paso; no es una liquidacion oficial.
+- **Puntos 37 a 41 de la revision**: lo aprobado y desactualizado sale entre lo que falta; el portal ya no muestra el aviso de error permanente ni
+  la huella SHA-256; la ficha dice quien escribio y quien reviso cuando no es la persona asignada.
+- **Por validar con la firma**, opciones nuevas en Parametros: anos para corregir (3), meses para responder un requerimiento (3), reduccion de la
+  sancion al subsanar (50 %) y operaciones bajo las que rige el tope menor (80.000 UVT). Tambien que UVT se usa en la sancion.
+- **Migracion** `AddPtGrupoYDespues` (PostgreSQL y SQL Server), solo agrega: tablas `pt_cbc_jurisdicciones` y `pt_cbc_entidades`; en `pt_encargos`,
+  `origen_id`, `derivado`, `solo_obligacion`, `situacion`, `notificado`, `plazo`, `matriz_directa`, `matriz_soporte_id`, `maestro_huella`,
+  `maestro_verificado_por`, `maestro_verificado_en`, `cbc_entidad`, `cbc_pais`, `cbc_tax_id` y `cbc_moneda`; en `pt_encargo_obligaciones`, `na_motivo`,
+  `na_archivo_id`, `na_pedida_por`, `na_pedida_en`, `na_aprobada_por` y `na_aprobada_en`; en `pt_parametros_anio`, `anios_correccion`,
+  `meses_requerimiento`, `reduccion_sancion` y `umbral_tope_menor`. Todas las columnas agregadas son anulables.
+- **Pruebas**: 135 unitarias y 88 de integracion del modulo en PostgreSQL. En pantalla: C-AM, borrador y Word del maestro, notificacion del pais por
+  pais, No aplica, correccion, requerimiento y su cancelacion, calculadora, parametros y portal.
+- **Sin verificar en pantalla**: las tablas del pais por pais con datos, revertir un No aplica y una correccion hasta su acuse (los cubren las
+  pruebas); abrir los archivos en Word y Excel.
+
+## 2026-12-30 - ECOREX.transferencia.dev: calidad, emision, entregables y cierre (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 8. Pestana **Calidad**: hallazgos con soporte obligatorio, capa y severidad; cierre con evidencia, correccion en parte o aceptacion del
+  socio; semaforo y rondas, cada una con su informe en Word y su matriz en Excel en el expediente. El cotejo con diferencias abre un hallazgo
+  critico. Un tipo repetido en tres encargos avisa a metodologia en la Biblioteca (RN-PT-94).
+- Pestana **Emision y entregables**: C-EMI del socio o su suplente, que se cae sola si algo cambia (RN-PT-105); publicacion del gerente (Word sin
+  marca, PDF, matriz y rango, y XML 1125, con SHA-256); version nueva con motivo y correccion real (RN-PT-106); cierre del socio y archivo
+  automatico en el proceso diario.
+- **Portal del cliente**: entregables con enlace personal de 15 minutos y descarga registrada, "Enterado" del ajuste y carga del acuse, comparado con
+  el NIT, el ano y la fecha de la obligacion. El invitado externo no ve nada de esto; el lector descarga y no carga.
+- **Tareas**: C-EMI aprobada las lleva a Presentar, el acuse completa ese paso y una revocacion las regresa a C-EMI.
+- **Por validar con la firma**, tres opciones nuevas en Parametros: dias para archivar (30), anos de conservacion (10) y si cerrar exige que los
+  acuses sean de la ultima version publicada (hoy, no). El nombre de cuatro capas de calidad sigue pendiente.
+- **Migracion** `AddPtEmision` (PostgreSQL y SQL Server), solo agrega: tablas `pt_hallazgos`, `pt_revisiones_calidad`, `pt_publicaciones`,
+  `pt_entregables`, `pt_descargas` y `pt_acuses`; en `pt_encargos`, `emision_huella_json`, `motivo_version`, `cerrado_en` y `cerrado_por`; en
+  `pt_parametros_anio`, `dias_para_archivar`, `anios_conservacion` y `cierre_exige_ultima`. Todas las columnas agregadas son anulables.
+- **Pruebas**: 124 unitarias y 83 de integracion del modulo en PostgreSQL. En pantalla, un encargo completo hasta el primer acuse.
+- **Sin verificar en pantalla**: version nueva, revocacion de C-EMI, cierre y movimiento de tareas (los cubren las pruebas). Un encargo con informe
+  maestro o que presenta el pais por pais no se puede emitir hasta la entrega 9.
+
+## 2026-12-30 - ECOREX.transferencia.dev: biblioteca metodologica e informe local (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 7, pestana Documento de la ficha: las secciones del informe local con sus insumos, el borrador desde la plantilla, la edicion, las
+  marcas de validacion con soporte del expediente, la aprobacion por seccion, los residuos y la verificacion cruzada con la declaracion.
+  Al cambiar un dato, la seccion que lo usa queda Desactualizada y dice cual cambio.
+- El borrador sale de la plantilla y los datos del encargo, **sin inteligencia artificial**; la pantalla lo dice.
+- Word del informe con marca de agua BORRADOR. La publicacion, los entregables del cliente y los acuses son la entrega 8.
+- Pagina **Biblioteca metodologica** (`/pt-biblioteca`): metodologia prepara un cambio y el socio lo aprueba o lo devuelve con motivo. Cada
+  encargo termina con la version con que se activo (RN-PT-04). La mejora continua desde hallazgos llega con los hallazgos de calidad.
+- **Validacion en pantalla de la entrega 6**: la lentitud (punto 34) era la compilacion en la misma maquina, el guardado tarda menos de 0,3 s;
+  un solo formato de cifras en la tabla y los pasos del rango (35); el analisis avisa si el paquete 1125 quedo desactualizado (36).
+- **Por validar con la firma**, una opcion nueva en Parametros: quien escribe una seccion del informe local puede aprobarla (hoy, si).
+- **Migracion** `AddPtDocumento` (PostgreSQL y SQL Server), solo agrega: tablas `pt_biblioteca_versiones`, `pt_documento_secciones` y
+  `pt_documento_textos`; en `pt_encargos`, `biblioteca_version`, `documento_huella`, `documento_verificado_por` y `documento_verificado_en`; en
+  `pt_parametros_anio`, `aprueba_quien_escribe`. Todas las columnas son anulables.
+- **Pruebas**: 113 unitarias y 81 de integracion del modulo en PostgreSQL.
+
+## 2026-12-30 - ECOREX.transferencia.dev: analisis economico (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 6, pestana Analisis economico de la ficha: F-C3 (metodo, cuatro criterios y descarte de los demas), comparables con fuente y
+  fecha, rango intercuartil con sus pasos, ajuste a la mediana, prestamos sobre su tasa, consulta externa (C-EXT), segmentacion, bienes
+  basicos y soporte de egresos con jurisdicciones no cooperantes.
+- El XML del formato 1125 toma de ahi las casillas del analisis y deja de ser borrador cuando todos los tipos estan completos.
+- Al revocar o transferir el administrador del cliente se pide motivo; el aviso de C-ARR dice el estado real del encargo.
+- **Validacion en pantalla de la entrega 5**, puntos 28 a 33: el numero de envio ya usado por el cliente se rechaza y la ventana propone el
+  siguiente; el boton dice "Generando..."; una falla inesperada termina en un aviso; la hoja de datos muestra la misma cifra que usa la V2;
+  la ventana de motivo dice que falta escribirlo; el paquete desactualizado dice desde cuando y en que se aparta de la matriz de hoy; sin
+  confirmar la matriz no hay paquete.
+- Volver a cargar un archivo con el mismo nombre fallaba tambien en los formularios del cliente (indice unico de `stored_files`): corregido.
+- **Por validar con la firma**, cuatro opciones nuevas en Parametros:
+  - Comparables aceptados que exige cada analisis: 2, lo minimo para un rango. Con PC y un comparable identico basta uno.
+  - Cargar una busqueda externa exige la autorizacion C-EXT: si.
+  - Casilla 86 con varias filas del mismo tipo: toda en la fila de mayor monto, o repartida segun el monto.
+  - Rango de tasas de los prestamos en el XML: no, solo la tasa pactada.
+- **Tambien por validar, sin opcion**: la casilla 77 lleva los codigos de ajuste seguidos cuando hay varios; el ajuste de una parte
+  analizada del exterior lo escribe una persona porque no hay formula en el requerimiento.
+- **Migracion** `AddPtAnalisisEconomico` (PostgreSQL y SQL Server): tablas `pt_analisis`, `pt_comparables`, `pt_comparable_cambios`,
+  `pt_consultas_externas` y `pt_soportes_jnc`, y cuatro columnas anulables en `pt_parametros_anio`.
+- **Pruebas**: 109 unitarias y 79 de integracion del modulo en PostgreSQL.
+
+## 2026-12-29 - ECOREX.transferencia.dev: matriz completa y formato 1125 (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 5, en la pestana Matriz de la ficha: hoja de datos (cuatro cifras con su fuente), casillas 87 y 88, confirmacion de la matriz,
+  reglas R1125, paquete de la declaracion con su XML y revision de un XML propio o de otro sistema.
+- **Matriz**: saldo del prestamo a 31 de diciembre y naturaleza de los tipos 61 a 63, en pantalla y en la plantilla de Excel. La plantilla
+  se lee por el titulo de la columna; si falta una obligatoria se rechaza completa. Las plantillas ya descargadas siguen sirviendo.
+- **Vinculados**: persona natural (casillas 56 a 58) y "No tiene ID fiscal" con motivo (documento 43, serie 444444001).
+- **Paquete**: no sale si una regla incumple. Al cambiar un dato que declara queda desactualizado con su motivo (RN-PT-81).
+- El XML es un borrador mientras falte el analisis economico (casillas 69 a 86, entrega 6); la pantalla lo dice.
+- **Por validar con la firma**, dos opciones nuevas en Parametros, las dos conservan lo de hoy:
+  - Valor total del encabezado del XML: suma de los montos (hoy). El Anexo T6.3 lo describe como la suma de la casilla "pais".
+  - Codigos de pais: los numericos ISO 3166 (hoy). La tabla "Codigo pais" de la DIAN no esta en el vault.
+- **Otras notas**: el anexo escribe version "12" en su tabla del encabezado, aunque el formato es el 13: sale 13. El numero de envio lo
+  da el cliente al generar, porque cuenta todos los formatos que presenta en el ano.
+- **Pendiente**: la lectura automatica de los estados financieros. La bandeja para validarla existe; hoy las cifras entran por la hoja 10 o a mano.
+- La lista de encargos marca los que hay que volver a aprobar. ENC-25-013 queda en los ejemplos con el F3 por aceptar.
+- **Migraciones** (PostgreSQL y SQL Server): `AddPtMatriz1125` (tablas `pt_encargo_cifras` y `pt_paquetes_1125`, y columnas anulables) y
+  `AddPtOpciones1125` (`total1125por_pais` y `codigos_pais` en `pt_parametros_anio`, anulables).
+- **Pruebas**: 98 unitarias y 75 de integracion del modulo en PostgreSQL.
+
+## 2026-12-29 - ECOREX.transferencia.dev: cartera, semaforo, equipo y suplencias (ADR-0266, rama claude/kind-jackson-ff1981)
+
+- Entrega 3: `/pt-cartera` (encargos por estado, vencimientos de 6 semanas, rojos con su motivo y pendientes vencidos del cliente) y
+  `/pt-equipo` (quien lleva cada encargo y suplencias del socio para aprobar la emision).
+- Semaforo en la grilla de encargos, en la ficha y en la cartera, con el mismo calculo. La grilla suma el indicador "Semaforo rojo" y
+  la marca de color por fila, propia de cada persona.
+- **Decidido**: la holgura usa los dias de elaboracion del ano completos hasta que exista el avance del documento (E7); guardar ese dato
+  mueve enseguida el semaforo de los encargos activos y la pantalla lo dice.
+- La opcion de sujecion del ano la aplican el gerente o el socio; el intento de otro rol se rechaza y queda en la bitacora.
+- En el expediente, la firma ve "Versiones intermedias no enviadas" cuando el numero de version salta.
+- **Integracion a main en espera** hasta la validacion en pantalla de la coordinacion.
+- **Primera pasada de validacion**, nueve correcciones: marca PROPUESTA repetida en el F5; un formulario sin tocar marca 0 % (el F4 sin
+  prestamos daba 100 %); sin notas internas en lo que lee el cliente; el nombre de la compania sale a todas las personas del portal; los
+  avisos del portal usan el reloj del modulo; el envio incompleto dice cuantos riesgos faltan; titulo de la pestana; hora en la bitacora;
+  "Parametros del ano gravable" con tildes en el menu. La miga de pan esta en MainLayout: queda pedida a ECOREX.desarrollo.
+- **Segunda pasada**: Parametros usa el reloj del modulo (antes el real) y sus cambios se listan por orden de registro; el texto de las
+  opciones de sujecion dice "el gerente o el socio". La tarea del tablero lleva el enlace a los formularios del encargo en su bitacora
+  (sale como enlace desde el detalle de la tarea, sin tocar ese modulo); las tareas creadas antes de ese cambio no lo tienen.
+  El invitado externo ya no ve Entregables (decision del 29-dic): ni la pestana ni sus botones; los demas roles del cliente si.
+- **Por validar con la firma** (regla del usuario, 29-dic: una duda no frena, se vuelve opcion configurable y conserva lo de hoy por defecto).
+  Todas se cambian en Parametros y dejan rastro en el registro de cambios:
+  - Certificacion del art. 118-1 en el F4: solo si se supera la relacion (hoy) o siempre que haya prestamos con vinculados.
+  - Relacion del art. 118-1: 2.
+  - Mover un archivo: mismo cliente o misma controlante (hoy), o solo mismo cliente.
+  - Tolerancia de la V2 entre matriz y estados financieros: 1 %.
+  - Tasa desde la que se avisa un posible error de escala: 100 %.
+  - Dias habiles antes del vencimiento para la tarea de RUT e IFE: 3 (la norma pide al menos 3).
+  - Tipos de archivo que carga el cliente: pdf, xlsx, xls, docx, doc, pptx, jpg, png y zip. El requerimiento no da la lista.
+  - Sin opcion aun: maximo de 60 dias de una suplencia del socio (no depende de un ano gravable).
+- **Tercera pasada de validacion**: la carga rechaza en el servidor lo que no esta en la lista; ejecutables y scripts no entran nunca, ni con
+  otro nombre ni dentro de un .zip. Lo que lee el cliente va sin codigos internos. El destino al mover un archivo ofrece solo encargos
+  validos. El aviso de una devolucion queda atendido al reenviar o aceptar el formulario. Textos propios para el invitado externo. El
+  enlace de la tarea dice a donde lleva. ENC-25-013 queda en los ejemplos con un solo formulario por aceptar.
+- **Migracion** `AddPtTiposArchivo` (PostgreSQL y SQL Server): una columna anulable, `tipos_archivo` en `pt_parametros_anio`.
+- **Migracion** `AddPtSuplencias` (PostgreSQL y SQL Server): una tabla nueva, `pt_suplencias`.
+- **Pruebas**: 85 unitarias y 70 de integracion del modulo en PostgreSQL. Vistos en pantalla A05, H02 y H09; OP06 solo con prueba.
+
+## 2026-12-29 - ECOREX.transferencia.dev: opciones de sujecion por ano (ADR-0266, rama claude/kind-jackson-ff1981)
+
+- **Parametros**: dias de elaboracion editables (40 al inicio) y dos opciones de sujecion por ano: el tope de quien declara solo por
+  jurisdicciones no cooperantes, y si los tipos 61 a 63 con ellas obligan a declarar. La pantalla explica como se cruzan.
+- **Alcance del cambio**: el borrador la toma; el activado espera a que el gerente la aplique con motivo; lo entregado no se mueve.
+- **Migracion** `AddPtOpcionesSujecion` (PostgreSQL y SQL Server): cinco columnas anulables, tres en `pt_parametros_anio` y dos en
+  `pt_encargos`.
+- **Pruebas**: unitarias del modulo en verde y 68 de integracion en PostgreSQL.
+
+## 2026-12-29 - ECOREX.transferencia.dev: la firma solo ve lo que el cliente envia (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Borradores** (decision del usuario): de un formulario sin enviar la firma ve el avance y la fecha del ultimo cambio. En una
+  correccion ve la ultima version enviada. Lo exige el servicio en la ficha, el expediente, los archivos, las brechas, las
+  respuestas a observaciones y la bitacora.
+- **Matriz por plantilla**: pasa al encargo al enviar la MAT, no al confirmar la carga. Es distinto del caso NR09 de la maqueta.
+- **M02, N02, Q01 y Q02** con prueba. En el F2 con error solo quedan en rojo los riesgos sin responder.
+- **Pruebas**: 74 unitarias y 67 de integracion del modulo en PostgreSQL. Sin migraciones.
+
+## 2026-12-29 - ECOREX.transferencia.dev: avance del F2 y correos de prueba (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- F2: llega al 100 % solo cuando los 40 riesgos estan calificados o marcados "No", y no se puede enviar con alguno sin responder.
+  Los 40 en "No" valen como completo.
+- Correos: fuera de produccion solo salen si la configuracion local trae una direccion de prueba, y todos van a ella.
+- **Pruebas**: 74 unitarias y 61 de integracion del modulo en PostgreSQL. Sin migraciones. No se ha enviado ningun correo.
+
+## 2026-12-28 - ECOREX.transferencia.dev: portal del cliente, accesos y avisos (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 4, bloque C: `/pt-portal` con Mis encargos (tres pasos), Entregables y Calendario (mes, semana, dia y lista), avisos de la
+  firma, vencimientos proximos, anos anteriores y varias empresas. El colaborador ve cerrado lo que llena otra persona.
+- Accesos (RN-PT-98): el administrador del cliente invita y renueva; el externo siempre lleva fecha. La firma ve la lista y solo
+  transfiere o revoca al administrador, nunca dejando al cliente sin uno. La invitacion no crea cuenta: eso es P2.
+- Avisos al cliente (devoluciones, fecha limite y recordatorios) en el portal y en una bandeja de correos. **El envio esta apagado.**
+- Decisiones aplicadas: la tarea lleva un enlace a los formularios del encargo; al cliente solo se le avisan macros, vinculos y hojas
+  ocultas; "Insumos" y "Por revisar" en el calendario de la firma; "Devuelto" se oculta mientras este Enviado.
+- Se trajo el tronco v0.16.541 y se uso el aislamiento del usuario externo (ADR-0270).
+- **Migracion dual** `AddPtPortalCliente`: tablas nuevas `pt_correos` y `pt_invitaciones`. Solo agrega. Aplicada a la base local.
+- **Pruebas**: Domain 35, Application 3161, SuperAdmin 474 y 133 de integracion en PostgreSQL (modulo, aislamiento y flujos).
+- **Navegador** (5312, Empresa de demostracion): C01, C03, C05, C06, H01, H05, H06, H11 a H14 y NV-D04; de H15, la apertura negada.
+- **Corregido ahi**: la pagina del administrador no cargaba por una clave repetida, y un texto prometia que la firma solo ve lo enviado.
+- **Sin verificar**: la migracion en SQL Server, un correo real y el proceso automatico de 15 minutos corriendo en la app.
+- **Pendiente de otros**: el diseno del usuario externo muestra siempre "Ha ocurrido un error" al pie (le falta el estilo que lo oculta).
+- **Siguiente**: E3 y E5 a E9.
+
+## 2026-12-28 - ECOREX.transferencia.dev: matriz por Excel y expediente (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 4, bloque B: plantilla de la matriz (10 hojas) para descargar y cargar, con resumen antes de confirmar; al confirmar manda
+  el archivo, se recalculan las obligaciones y se avisa al gerente. Validaciones V1, V2, V3 y del 1125 en la matriz de la ficha.
+- Al aceptar la matriz mandan el patrimonio y los ingresos del cliente. La sujecion queda en firme con el F1 y la matriz aceptados.
+- Expediente del encargo con cada version y su huella. Los Excel se revisan al cargar (RN-PT-44): al cliente le llega un aviso sin
+  nombres y a la firma el detalle. Un archivo se mueve solo dentro del mismo cliente o grupo.
+- **Migracion dual** `AddPtExpediente`: 4 columnas anulables en `pt_archivos`. Aplicada a la base local.
+- **Pruebas**: Domain 35, Application 3148, SuperAdmin 441 y 124 de integracion en PostgreSQL (modulo, aislamiento y flujos).
+- **Navegador** (5312, Empresa de demostracion): C08, C09 (60 MB en 9,6 s), T01, NR09 y NV-C11; de NR08, la diferencia antes de
+  aceptar. La aceptacion de NR08 solo se probo en integracion.
+- **Corregido**: el boton Mover quedaba apagado tras un rechazo, y esta bitacora estaba triplicada en la rama por dos fusiones mal
+  resueltas (el tronco no se afecto).
+- **Sin verificar**: la migracion corriendo en SQL Server y un archivo cercano a 250 MB. No hay antivirus.
+- **Siguiente**: bloque C (pantallas del cliente, avisos dentro del portal y por correo).
+
+## 2026-12-28 - ECOREX.transferencia.dev: formularios del cliente, revision y C-ARR (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- Entrega 4, bloque A: siete formularios (F1 a F6 y matriz) con guardado por campo, adjuntos por flujo de hasta 250 MB,
+  observaciones por campo, devolucion parcial, brechas y versiones; compuerta C-ARR con reversa y re-aprobacion; pagina
+  `/pt-portal` para el cliente y pestana "Formularios" en la ficha.
+- Guarda de avance del modulo: la tarea no se mueve, completa ni archiva sin los insumos o la compuerta. El intento queda en
+  la bitacora. Los flujos avanzan solos cuando se cumplen.
+- **Migracion dual** `AddPtFormularios`: 8 tablas nuevas. Solo agrega. Aplicada a la base local.
+- **Descargas propias** en `/pt-portal/archivo/{id}`: comprueban en cada una el acceso al encargo y al formulario. El modulo ya no
+  enlaza a `/archivo/{id}`.
+- **Correcciones de la entrega 2**: la bitacora ordena por el momento real de creacion y un texto de ayuda salia literal.
+- **Pruebas**: Domain 35, Application 3126, SuperAdmin 441 y 175 de integracion en PostgreSQL (modulo, aislamiento, flujos, tableros,
+  mantenimientos y usuarios). Se actualizo la prueba que exigia cero guardas registradas.
+- **Navegador** (5312, Empresa de demostracion): observar, devolver, responder con adjunto, reenviar, calificar riesgos, enviar
+  con errores, acceso de la externa, aprobar y revertir C-ARR, reabrir un aceptado, bloqueo al mover y al completar, y celular.
+  Corregido ahi: los campos guardaban sin refrescar la pantalla.
+- **El portal no se abre a clientes reales** hasta que ECOREX.desarrollo aisle a esas personas del resto de la consola (P1).
+- **Sin verificar**: la migracion corriendo en SQL Server, un archivo cercano a 250 MB y el F4 en pantalla.
+- **Siguiente**: bloque B (matriz por Excel y expediente) y bloque C (pantallas del cliente y avisos por correo).
+
+## 2026-12-27 - ECOREX.transferencia.dev: activar encargos, flujos y tareas (ADR-0268, rama claude/kind-jackson-ff1981)
+
+- Entrega 2: activar el encargo con su fecha limite de insumos, instalador de tablero, flujos, conceptos y cargos, disparo
+  diario sin duplicados, recordatorios, tarea de RUT e IFE, paginas `/pt-programador` y `/pt-calendario`, cadena de estados y
+  pestana "Flujos y tareas" en la ficha, y copia de la configuracion a otro ano.
+- **Migracion dual** `AddPtActivacion`: 4 tablas nuevas y columnas anulables. Solo agrega. Aplicada a la base local.
+- **Pruebas**: Domain 35, Application 3115, SuperAdmin 430 y 77 de integracion en PostgreSQL (modulo, aislamiento, bandeja de flujos y mantenimientos); formato en verde.
+- **Navegador** (5312, Empresa de demostracion, 15/07/2026): IN-01, IN-06, F04, NV-G01, bloqueo de S25 sin parametros, tarea y tablero.
+- **Provisional**: los pasos del cliente los cierra el gerente; el aviso al cliente no se envia; el estado llega a "En recoleccion".
+- **Sin verificar**: la migracion corriendo en SQL Server; el proceso automatico dentro de la app (local corre sin motores).
+- **Siguiente**: portal del cliente junto con la entrega 4 (formularios y compuertas).
+
+## 2026-12-27 - ECOREX.transferencia.dev: correcciones de la validacion de clientes y encargos (ADR-0266)
+
+- Entrega 1 validada por la sesion coordinadora con dos correcciones: B04 (encargo entregado con cifras de una UVT ya
+  corregida: ahora la ficha lo avisa y la recarga de ejemplos lo pone al dia) y S03 (tipos 61 a 63 visibles aparte).
+- Tambien: "No se declara" si la entidad no esta obligada, y confirmacion al quitar filas y al salir del asistente.
+- Siguiente: entrega 2 (activar encargos, flujos y tareas); antes de su migracion, enviar la lista de tablas.
+
+## 2026-12-27 - ECOREX.transferencia.dev: Precios de Transferencia, clientes y encargos (ADR-0266, rama claude/kind-jackson-ff1981)
+
+- Entrega 1 del plan de la firma, aprobado por el usuario: paginas `/pt-encargos` y `/pt-clientes`, asistente de 6 pasos con
+  las obligaciones calculadas, y ficha con resumen, vinculados, matriz, pais por pais, programacion y bitacora.
+- El impacto de una reapertura de parametros ya lista los encargos, y al aprobar se recalculan los abiertos.
+- **Migracion dual** `AddPreciosTransferenciaEncargos`: 8 tablas nuevas `pt_*`. Solo agrega.
+- **Pruebas**: Application 3078, SuperAdmin 430, 23 de integracion del modulo y 19 de aislamiento, todas en PostgreSQL; formato en verde.
+- **Navegador** (5312, Empresa de demostracion, fecha simulada 15/07/2026): A01, NR02, NR07, S05, union por Tax ID y NV-E01
+  completo con recalculo; solo lectura para metodologia; celular y modo oscuro. Corregido ahi: la ventana de impacto no
+  mostraba el detalle por encargo, la ficha era inservible en celular, y en Parametros habia tildes mal escritas en dos
+  campos y campos que no se limpiaban al agregar.
+- Migracion aplicada a la base local; 12 encargos ficticios cargados en la Empresa de demostracion.
+- **Sin verificar**: la migracion corriendo en SQL Server y la comparacion punto por punto con la maqueta.
+- **Dudas de norma abiertas** (hoy sigue la maqueta): tope de una entidad obligada solo por JNC y tipos 61-63 con JNC.
+- **Siguiente**: entrega 2 (activar el encargo, flujos y tareas).
+
+## 2026-12-26 - ECOREX.transferencia.dev: Precios de Transferencia, parametros del ano gravable (ADR-0264, rama claude/kind-jackson-ff1981)
+
+- Ola 0 del modulo: UVT, topes, plazos, festivos, jurisdicciones, tarifas de sancion y version del formato, cada bloque con
+  su fuente y fecha de consulta. Un ano en Borrador no permite calcular; metodologia edita y el socio aprueba.
+- Reapertura con motivo, autorizacion del socio, fuente del cambio y vista del impacto. Pagina `/pt-parametros` con los
+  mismos identificadores de la maqueta, para correr alli sus casos simulados.
+- **Migracion dual** `AddPreciosTransferenciaParametros`: 8 tablas nuevas `pt_*`. Solo agrega. Aplicada a la
+  base local el 2026-12-26 con el OK del usuario.
+- El menu se activa por empresa con `ECOREX_MENU_PT=<TenantId>`; no entra en el arbol canonico.
+- Corregido en pruebas: dos cambios de detalle con la misma hora no subian la version del ano.
+- **Pruebas**: Application 3061, SuperAdmin 430 y 14 de integracion en PostgreSQL (parametros y aislamiento); formato en verde.
+- **Navegador** (5312, Empresa de demostracion, dos usuarios ficticios): edicion, aprobacion, reapertura completa, roles,
+  celular y modo oscuro. Corregido ahi: la ventana de roles mostraba el rol en otra persona, una accion hecha mientras se
+  guardaba otra se perdia, y cada guardado borraba lo que se escribia en otro campo.
+- **Sin verificar**: los casos simulados de la maqueta y la migracion en SQL Server. El impacto de una reapertura da cero encargos hasta
+  que exista el modulo de la firma.
+- **Modulo de la firma, adelanto**: calculo de sujecion (`PtSujecion`), puro y con las cifras de los casos A01, B01, B02, B04,
+  S03, S04, S06 y NR07 del manual. Sin tablas ni pantalla todavia. Plan por entregas enviado a la sesion coordinadora.
+- **Por decidir** (vault y maqueta difieren; hoy sigue a la maqueta): si una entidad obligada solo por jurisdiccion documenta
+  un tipo que pasa el tope general, y si un tipo 61 a 63 con esas jurisdicciones obliga a declarar.
+- **Siguiente**: simulaciones de Parametros en la sesion coordinadora y respuesta al plan de la firma.
+
 ## 2026-12-30 - ECOREX.desarrollo: v0.16.555, las lineas QR que ya no existen se ven desconectadas
 
 - Si la instancia ya no existia en Evolution, ECOREX dejaba el ultimo estado ("conectada") para siempre.
@@ -1581,7 +2082,7 @@
 - **Hecho**: cerebro de precios de transferencia en el vault de tareas, carpeta
   `01. Requerimiento/Capa 12 Precios y Transferencias/` (19 notas, commit a589b4d LOCAL en el vault, sin
   push porque el vault sigue divergido). Marco juridico (ET 260-1 a 260-11, DUR 1625, D. 2229/2023,
-  Res. 227/2025, formato 1125 v13, sanciones, doctrina y sentencias), resumen del ERS-PT-01 de TP&T y de
+  Res. 227/2025, formato 1125 v13, sanciones, doctrina y sentencias), resumen del ERS-PT-01 de la firma y de
   la especificacion hermana de revisoria fiscal, proceso del encargo en clave BPMN, mapeo a ECOREX,
   modelo de datos, reglas RN-PT, plan por 8 olas y hand-off (ficha del kit + prompt) para la sesion que
   construira la maqueta y el manual simulado en `docs/precios-transferencias/`.

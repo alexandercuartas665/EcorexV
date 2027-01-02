@@ -1,0 +1,52 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Entregables y acuses de un encargo en el portal del cliente. Solo ASCII. *@
+<div class="pcard" data-cent="@E.Insumos.Codigo"><div class="pcard-h"><h3>@E.Titulo</h3>@Empresa(E)<span class="sp"></span><span class="pill @(E.Publicaciones.Count == 0 ? "t-slate" : E.Presentado ? "t-green" : "t-blue")">@(E.Publicaciones.Count == 0 ? "A\u00fan no publicado" : E.Presentado ? "Presentado" : "Por presentar")</span></div>
+    @if (E.Publicaciones.Count == 0) { <div class="muted" style="font-size:12.5px">@(E.Cerrado ? "La firma a\u00fan no ha publicado aqu\u00ed los archivos de ese a\u00f1o." : "Aparecen aqu\u00ed cuando la firma termine el an\u00e1lisis y publique el informe y los archivos para presentar.")</div> }
+    else
+    {
+        var p = E.Publicaciones[0];
+        <div data-version="@p.Numero" style="font-size:13px"><b>Versi&oacute;n @p.Numero</b> <span class="src">publicada el @PtFmt.FechaHora(p.Fecha)</span>@if (p.Motivo is not null) { <div class="src">Reemplaza a la anterior: @p.Motivo</div> }</div>
+        <PtBajar P="p" Runner="Runner" />
+        @if (p.Ajuste > 0)
+        {
+            <div class="note amber" id="aj-@E.Insumos.Codigo" style="margin-top:8px">@MttoSvg.I("alert")<div><b>El estudio propone un ajuste de @PtFmt.Pesos(p.Ajuste).</b> Hable con el gerente de su encargo sobre su efecto en la declaraci&oacute;n de renta.
+                @if (p.AjusteVistoEn is null) { <div style="margin-top:6px"><button class="btn btn-sm" id="aj-ok-@E.Insumos.Codigo" disabled="@_busy" @onclick="VistoAsync">Enterado</button></div> } else { <div class="src">Lo vio @p.AjusteVistoPor, @PtFmt.FechaHora(p.AjusteVistoEn)</div> }</div></div>
+        }
+        <div class="sec-h" style="margin-top:12px"><h5>Presentaci&oacute;n ante la DIAN</h5></div>
+        @if (!E.CargaAcuses && !E.Cerrado && E.Rol == PtAccesoRol.Lector) { <div class="src">Los acuses los carga el administrador o un colaborador de su empresa.</div> }
+        else if (!E.Cerrado && E.Insumos.Estado != PtEncargoEstado.Entregado) { <div class="note amber" id="ac-espere-@E.Insumos.Codigo">@MttoSvg.I("alert")<div>La firma est&aacute; preparando una versi&oacute;n nueva. Si a&uacute;n no ha presentado, espere a que la publique.</div></div> }
+        @foreach (var o in E.Acuses)
+        {
+            <div class="obl-row" data-obl="@o.Obligacion" data-lista="@(o.Lista ? "1" : "0")" style="flex-wrap:wrap"><span>@o.Nombre</span><span class="pill @(o.Lista ? "t-green" : "t-slate")">@o.Estado</span><span class="sp"></span>
+                @if (o.Ultimo is { } u) { <span class="src">@u.Texto, @PtFmt.Fecha(u.Presentada)@(u.Extemporanea ? ", fuera de plazo" : "")</span>@if (u.DeLaFirma) { <span class="pill t-violet" data-firma="1">Cargado por la firma</span> } <a class="btn btn-sm btn-ghost" href="@($"/pt-portal/archivo/{u.ArchivoId}")" target="_blank" rel="noopener">Ver</a> }
+                @if (o.Formulario is null) { <span class="src">queda notificado con el Formulario 120</span> }
+                else if (E.CargaAcuses) { <button class="btn btn-sm @(o.Lista ? null : "btn-primary")" data-acuse="@o.Obligacion" @onclick="() => _o = o">@(o.Lista ? "Cargar una correcci\u00f3n" : "Cargar el acuse")</button> }</div>
+        }
+        <PtDianPortal Runner="Runner" Id="E.Insumos.EncargoId" Cliente="true" Marca="@((p.Numero, E.Insumos.Estado, E.Acuses.Count(o => o.Lista)))" Cambio="Cambio" />
+        @if (E.Publicaciones.Count > 1)
+        {
+            <details class="p-arch"><summary>Versiones anteriores (@(E.Publicaciones.Count - 1))</summary>@foreach (var v in E.Publicaciones.Skip(1)) { <div style="margin-top:8px;font-size:13px" data-version="@v.Numero"><b>Versi&oacute;n @v.Numero</b> <span class="pill t-slate">Reemplazada</span></div> <PtBajar @key="v.Numero" P="v" Runner="Runner" /> }</details>
+        }
+    }
+</div>
+@if (_o is { } abierta) { <PtAcuseCargar Runner="Runner" Id="E.Insumos.EncargoId" O="abierta" Cerrar="CerrarAsync" /> }
+@code {
+    [Parameter, EditorRequired] public PtPortalEncargoDto E { get; set; } = default!;
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment<PtPortalEncargoDto> Empresa { get; set; } = default!;
+    /// <summary>Hubo un cambio: resultado y mensaje.</summary>
+    [Parameter] public EventCallback<PtResult> Cambio { get; set; }
+    private PtObligacionAcuseDto? _o;
+    private bool _busy;
+
+    private async Task CerrarAsync(string? ok) { _o = null; if (ok is not null) { await Cambio.InvokeAsync(PtResult.Bien(ok)); } }
+
+    private async Task VistoAsync()
+    {
+        _busy = true;
+        try { await Cambio.InvokeAsync(await Runner.Form(s => s.VerAjusteAsync(E.Insumos.EncargoId))); }
+        finally { _busy = false; }
+    }
+}

@@ -1,0 +1,37 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+@* Archivo suelto del cliente para la firma, fuera de los formularios. Solo ASCII. *@
+<div id="nv-kdm-@Id" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px"><b style="font-size:12.5px">Archivos para la firma</b>
+    <label class="btn btn-sm @(_sube ? "off" : null)">@MttoSvg.I("upload")@(_sube ? "Cargando\u2026" : "Cargar archivo")<InputFile class="pt-oculto" id="nv-subir" aria-label="Cargar un archivo para la firma" disabled="@_sube" OnChange="SubirAsync" @key="_n" /></label>
+    <span class="muted" style="font-size:11.5px">Para lo que no pide ning&uacute;n formulario. Queda en el expediente con su n&uacute;mero y la firma recibe el aviso.</span>
+    @if (_mensaje is not null) { <div class="note @(_ok ? "green" : "red")" id="nv-subir-res" style="flex-basis:100%">@MttoSvg.I(_ok ? "check" : "alert")<div>@_mensaje</div></div> }</div>
+@code {
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter] public EventCallback Cambio { get; set; }
+    private readonly CancellationTokenSource _fin = new();
+    private bool _sube, _ok;
+    private string? _mensaje;
+    private int _n;
+
+    private async Task SubirAsync(InputFileChangeEventArgs a)
+    {
+        (_sube, _mensaje) = (true, null);
+        try
+        {
+            await using var contenido = a.File.OpenReadStream(Math.Max(1, a.File.Size), _fin.Token);
+            var r = await Runner.Form(s => s.CargarParaFirmaAsync(Id, a.File.Name, contenido, _fin.Token));
+            (_ok, _mensaje) = (r.Ok, r.Mensaje);
+            if (r.Ok) { await Cambio.InvokeAsync(); }
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or JSException)
+        {
+            if (!_fin.IsCancellationRequested) { (_ok, _mensaje) = (false, "La carga del archivo se interrumpi\u00f3: int\u00e9ntelo de nuevo"); }
+        }
+        finally { (_sube, _n) = (false, _n + 1); }
+    }
+
+    public void Dispose() { _fin.Cancel(); _fin.Dispose(); }
+}

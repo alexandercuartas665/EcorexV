@@ -1,0 +1,332 @@
+@using System.Globalization
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Asistente "Nuevo encargo" en 6 pasos, como en la maqueta. El calculo es el mismo PtSujecion del servicio; crear lo
+   vuelve a validar todo en el servidor. Solo ASCII. *@
+<div class="pt-modal-bg">
+    <div class="pt-modal pt-wide" role="dialog" aria-modal="true" aria-label="Nuevo encargo">
+        <div class="pt-mh"><div><h3>Nuevo encargo de precios de transferencia</h3><p>El asistente calcula las obligaciones con los par&aacute;metros aprobados del a&ntilde;o y deja programados los flujos.</p></div><button class="pt-x" title="Cerrar" id="wz-x" @onclick="PedirCierreAsync">&times;</button></div>
+        @if (!_listo)
+        {
+            <div class="pt-mb muted">Cargando&hellip;</div>
+        }
+        else if (_anios.Count == 0)
+        {
+            <div class="pt-mb"><div class="note red" id="wz-block">@MttoSvg.I("lock")<div><b>Bloqueado (RN-PT-01):</b> a&uacute;n no hay par&aacute;metros de ning&uacute;n a&ntilde;o. C&aacute;rguelos y apru&eacute;belos en <b>Par&aacute;metros del a&ntilde;o</b>.</div></div></div>
+        }
+        else
+        {
+            <div class="wz">
+                <div class="wz-aside" id="wz-aside">
+                    @for (var i = 0; i < Pasos.Length; i++)
+                    {
+                        var n = i;
+                        <button type="button" class="wz-step @(n == _paso ? "on" : n < _paso ? "done" : null)" disabled="@(n >= _paso)" @onclick="() => _paso = n"><span class="n">@(n < _paso ? "\u2713" : (n + 1).ToString())</span><span>@Pasos[n].Titulo<small>@Pasos[n].Sub</small></span></button>
+                    }
+                    @if (_nit.Length > 0)
+                    {
+                        var vp = Regla.Vence(PtObligacion.DI, _nit, false);
+                        <div class="wz-preview"><div class="t">@(string.IsNullOrWhiteSpace(_nombre) ? "Cliente nuevo" : _nombre)</div><div class="s">NIT @PtEncargoTextos.NitConDv(_nit) &middot; AG @_ag</div>
+                            @if (Regla.Aprobado) { <div style="margin:8px 0"><PtObl Items="Alcance()" /></div> }
+                            <div class="s">Vence DI/IL: <b>@PtFmt.Fecha(vp)</b> (@(Regla.Ordinal(_nit)).&ordm; h&aacute;bil)</div></div>
+                    }
+                </div>
+                <div class="wz-main" id="wz-main">
+                    @switch (_paso)
+                    {
+                        case 0:
+                            <h4>Cliente y a&ntilde;o gravable</h4><p class="hint">Elija un cliente del m&oacute;dulo o registre uno nuevo. Si el NIT ya est&aacute; en el Directorio, se usa ese registro.</p>
+                            <div class="fx">
+                                <div class="fld w3"><label for="wz-cli">Cliente existente</label><select class="in" id="wz-cli" value="@(_clienteId?.ToString() ?? "")" @onchange="ElegirCliente"><option value="">&mdash; Cliente nuevo &mdash;</option>@foreach (var c in _clientes) { <option value="@c.Id">@c.Nombre</option> }</select></div>
+                                <div class="fld w3"><label for="wz-ag">A&ntilde;o gravable <span class="req">*</span></label><select class="in" id="wz-ag" value="@_ag" @onchange="@(e => { _ag = int.Parse((string)e.Value!, CultureInfo.InvariantCulture); _progs = null; })">@foreach (var a in _anios) { <option value="@a.AnioGravable">@a.AnioGravable</option> }</select><span class="help @(Regla.Aprobado ? null : "bad")">@(Regla.Aprobado ? $"Par\u00e1metros {_ag} aprobados" : $"Par\u00e1metros {_ag} en borrador (RN-PT-01)")</span></div>
+                                <div class="fld w6 @Err("nombre")"><label for="wz-nombre">Raz&oacute;n social <span class="req">*</span></label><input class="in" id="wz-nombre" @bind="_nombre" maxlength="200" disabled="@(_clienteId is not null)" />@Msg("nombre")</div>
+                                <div class="fld w3 @Err("nit")"><label for="wz-nit">NIT sin DV <span class="req">*</span></label><input class="in" id="wz-nit" inputmode="numeric" maxlength="15" disabled="@(_clienteId is not null)" @bind:get="_nit" @bind:set="@(v => _nit = Digitos(v))" @bind:event="oninput" />@Msg("nit")<span class="help">DV calculado: <b id="wz-dvcalc">@(PtCalendario.DigitoVerificacion(_nit)?.ToString() ?? "\u2014")</b></span></div>
+                                <div class="fld w3 @Err("dv")"><label for="wz-dv">DV <span class="req">*</span></label><input class="in" id="wz-dv" inputmode="numeric" maxlength="1" @bind="_dv" disabled="@(_clienteId is not null)" />@Msg("dv")<span class="help">M&oacute;dulo 11 DIAN (RN-PT-30)</span></div>
+                                @if (_clienteId is null)
+                                {
+                                    <div class="fld w3"><label for="wz-act">Actividad</label><input class="in" id="wz-act" @bind="_actividad" maxlength="200" /></div>
+                                    <div class="fld w3"><label for="wz-ciu">Ciudad</label><input class="in" id="wz-ciu" @bind="_ciudad" maxlength="120" /></div>
+                                    <div class="fld w3"><label for="wz-admnom">Administrador del portal del cliente</label><input class="in" id="wz-admnom" @bind="_admNombre" maxlength="200" placeholder="@("Nombre de quien recibir\u00e1 la invitaci\u00f3n")" /></div>
+                                    <div class="fld w3"><label for="wz-admmail">Correo del administrador</label><input class="in" id="wz-admmail" type="email" @bind="_admCorreo" maxlength="200" placeholder="correo@cliente.test" /></div>
+                                }
+                            </div>
+                            @if (Regla.Vence(PtObligacion.DI, _nit, false) is DateOnly v0)
+                            {
+                                <div class="note blue" style="margin-top:14px">@MttoSvg.I("calendar")<div>&Uacute;ltimo d&iacute;gito <b>@PtCalendario.UltimoDigito(_nit)</b>: vence el <b>@(Regla.Ordinal(_nit)).&ordm; d&iacute;a h&aacute;bil de septiembre de @(_ag + 1) = @PtFmt.Fecha(v0)</b>. <span class="src">D. 2229/2023 art. 1.6.1.13.2.28</span></div></div>
+                            }
+                            break;
+                        case 1:
+                            <h4>Grupo y vinculados</h4><p class="hint">El pa&iacute;s define si es jurisdicci&oacute;n no cooperante (JNC); el tipo de vinculaci&oacute;n va al formato 1125.</p>
+                            <div class="fx">
+                                <div class="fld w2"><label for="wz-grupo">&iquest;Grupo multinacional?</label><label class="switch"><input type="checkbox" id="wz-grupo" @bind="_grupo" /><span></span></label></div>
+                                <div class="fld w2"><label for="wz-matcol">&iquest;La matriz es colombiana?</label><label class="switch"><input type="checkbox" id="wz-matcol" @bind="_matrizCol" disabled="@(!_grupo)" /><span></span></label></div>
+                                <div class="fld w2"><label for="wz-cons">Ingresos consolidados del grupo en @(_ag - 1) (COP)</label><input class="in num" id="wz-cons" inputmode="numeric" value="@PtFmt.Campo(_consolidados)" @onchange="e => _consolidados = Num(e)" /><span class="help">Del a&ntilde;o inmediatamente anterior (DUR 1.2.2.2.3.3)</span></div>
+                                <div class="fld w6"><label for="wz-matriz">Matriz controlante</label><input class="in" id="wz-matriz" @bind="_matriz" maxlength="200" /></div>
+                            </div>
+                            <div class="form-head"><b>Vinculados</b><span class="sp"></span><button class="btn btn-sm" id="wz-addvinc" @onclick="@(() => _vincs.Add(new Vinc { Nombre = $"Vinculado {_vincs.Count + 1}" }))">@MttoSvg.I("plus")Vinculado</button></div>
+                            <table class="dt mtx"><thead><tr><th>Nombre</th><th>Pa&iacute;s</th><th>Tipo</th><th>Tax ID</th><th></th></tr></thead><tbody>
+                                @foreach (var v in _vincs)
+                                {
+                                    <tr @key="v"><td><input class="in" data-f="nombre" aria-label="Nombre" @bind="v.Nombre" maxlength="200" /></td>
+                                        <td><select class="in" data-f="pais" aria-label="@("Pa\u00eds")" @bind="v.Pais">@foreach (var p in Paises(Regla, v.Pais)) { <option>@p</option> }</select>@if (Regla.EsJnc(v.Pais)) { <span class="flag-jnc">JNC</span> }</td>
+                                        <td><select class="in" data-f="tipoVinc" aria-label="@("Tipo de vinculaci\u00f3n")" @bind="v.Tipo">@foreach (var t in PtEncargoTextos.Vinculaciones) { <option value="@t.Key">@t.Key &middot; @t.Value</option> }</select></td>
+                                        <td class="@(string.IsNullOrWhiteSpace(v.TaxId) ? "cell-warn" : null)"><input class="in" data-f="taxId" aria-label="Tax ID" placeholder="Requerido" @bind="v.TaxId" maxlength="60" /></td>
+                                        <td><button class="pt-rm" title="Quitar" @onclick="() => QuitarVinc(v)">&times;</button></td></tr>
+                                }
+                            </tbody></table>
+                            @Msg("vinc")
+                            break;
+                        case 2:
+                            <h4>Cifras del a&ntilde;o gravable @_ag</h4><p class="hint">Se convierten a UVT con el valor del a&ntilde;o. Son un <b>estimado de la firma</b>: se confirman con los estados financieros del cliente.</p>
+                            @if (!Regla.Aprobado)
+                            {
+                                <div class="note red" id="wz-block">@MttoSvg.I("lock")<div><b>Bloqueado (RN-PT-01):</b> los par&aacute;metros del AG @_ag est&aacute;n en <b>Borrador</b>. El socio debe aprobarlos en <b>Par&aacute;metros del a&ntilde;o</b> antes de calcular obligaciones.</div></div>
+                                break;
+                            }
+                            <div class="fx">
+                                <div class="fld w3 @Err("pat")"><label for="wz-pat">Patrimonio bruto a 31-dic (COP) <span class="req">*</span></label><input class="in num" id="wz-pat" inputmode="numeric" value="@PtFmt.Campo(_patrimonio)" @onchange="e => _patrimonio = Num(e)" />@Msg("pat")</div>
+                                <div class="fld w3 @Err("ing")"><label for="wz-ing">Ingresos brutos del a&ntilde;o (COP) <span class="req">*</span></label><input class="in num" id="wz-ing" inputmode="numeric" value="@PtFmt.Campo(_ingresos)" @onchange="e => _ingresos = Num(e)" />@Msg("ing")</div>
+                            </div>
+                            {
+                                var t = Regla.Topes;
+                                var pu = Regla.EnUvt(_patrimonio);
+                                var iu = Regla.EnUvt(_ingresos);
+                                <div class="calc" id="wz-uvt"><div class="calc-row"><span>UVT @_ag <span class="src">@Regla.FuenteUvt</span></span><span>@PtFmt.Uvt(t.Uvt)</span></div>
+                                    <div class="calc-row @(pu >= t.Patrimonio ? "good" : null)"><span>Patrimonio = @PtFmt.Num(pu) UVT (tope @PtFmt.Num(t.Patrimonio))</span><span>@(pu >= t.Patrimonio ? "Supera" : "No supera")</span></div>
+                                    <div class="calc-row @(iu >= t.Ingresos ? "good" : null)"><span>Ingresos = @PtFmt.Num(iu) UVT (tope @PtFmt.Num(t.Ingresos))</span><span>@(iu >= t.Ingresos ? "Supera" : "No supera")</span></div>
+                                    <div class="calc-row tot"><span>Por tama&ntilde;o @(pu >= t.Patrimonio || iu >= t.Ingresos ? "S\u00cd" : "NO") est&aacute; sujeto (si tiene operaciones con vinculados)</span><span class="src">@Regla.FuenteTopes</span></div></div>
+                            }
+                            break;
+                        case 3:
+                            <h4>Operaciones con vinculados</h4><p class="hint">Se acumulan por tipo. Los pr&eacute;stamos (13 y 42) se miden por el principal. Un tipo se documenta si supera @PtFmt.Num(Regla.Topes.TipoOperacion) UVT o si su parte JNC supera @PtFmt.Num(Regla.Topes.Jnc) UVT.@(Regla.Topes.Criterio.SoloTopeJnc ? " Si la entidad declara solo por JNC, cuenta \u00fanicamente la parte JNC." : null)</p>
+                            <div class="form-head"><span class="sp"></span><button class="btn btn-sm" id="wz-addop" @onclick="() => _ops.Add(new Op { Vinc = _vincs[0] })">@MttoSvg.I("plus")Operaci&oacute;n</button></div>
+                            <table class="dt mtx"><thead><tr><th>Tipo</th><th>Vinculado</th><th class="num">Monto</th><th class="num">Principal</th><th></th></tr></thead><tbody>
+                                @foreach (var o in _ops)
+                                {
+                                    <tr @key="o"><td><select class="in" data-f="tipo" aria-label="@("Tipo de operaci\u00f3n")" @bind="o.Tipo">@foreach (var t in PtSujecion.Tipos.Where(x => x.Naturaleza != PtNaturaleza.NoReflejada)) { <option value="@t.Codigo">@t.Codigo @t.Nombre</option> }</select></td>
+                                        <td><select class="in" data-f="vinculadoId" aria-label="Vinculado" value="@_vincs.IndexOf(o.Vinc)" @onchange="e => o.Vinc = _vincs[int.Parse((string)e.Value!, CultureInfo.InvariantCulture)]">@for (var i = 0; i < _vincs.Count; i++) { <option value="@i">@_vincs[i].Nombre@(Regla.EsJnc(_vincs[i].Pais) ? " (JNC)" : null)</option> }</select></td>
+                                        <td><input class="in num" data-f="monto" aria-label="Monto" inputmode="numeric" value="@PtFmt.Campo(o.Monto)" @onchange="e => o.Monto = Num(e)" /></td>
+                                        <td>@if (EsPrestamo(o.Tipo)) { <input class="in num" data-f="principal" aria-label="Principal" inputmode="numeric" value="@PtFmt.Campo(o.Principal)" @onchange="e => o.Principal = Num(e)" /> } else { <span class="muted">&mdash;</span> }</td>
+                                        <td><button class="pt-rm" title="Quitar" @onclick="() => _ops.Remove(o)">&times;</button></td></tr>
+                                }
+                            </tbody></table>
+                            @if (_ops.Count > 0) { <PtTipos Id="wz-suj" Tipos="Suj().Tipos" /> }
+                            @Msg("ops")
+                            break;
+                        case 4:
+                            var s = Suj();
+                            <h4>Obligaciones calculadas (preliminar)</h4>
+                            <div class="note amber" id="wz-prelim" style="margin-bottom:10px">@MttoSvg.I("alert")<div><b>Sujeci&oacute;n preliminar.</b> Sale de las cifras que la firma digit&oacute; en este asistente, sin soporte del cliente. Queda en firme cuando el cliente entregue el F1 y la matriz de operaciones, y la firma los acepte.</div></div>
+                            <p class="hint">Cada resultado muestra la regla, la cifra y su fuente. Puede agregar una obligaci&oacute;n voluntaria (queda como alcance contratado).</p>
+                            <div class="obl-grid" id="wz-obl">
+                                @foreach (var d in Alcance())
+                                {
+                                    var o = d.Obligacion;
+                                    <div class="oblcard @(d.Aplica ? null : "off")" data-obl="@o"><span class="big">@PtObligaciones.Corto(o)</span><div style="flex:1"><div class="t">@PtObligaciones.Nombre(o)@(d.Aplica ? VenceTexto(d, s) : null)</div><div class="s">@d.Motivo@if (d.SoloContratada) { <text> &middot; <b>agregada manualmente</b></text> }</div><div class="src-box">Fuente: <b>@d.Fuente</b></div></div>
+                                        @if (!d.Exigida) { <button class="btn btn-sm" @onclick="@(() => { if (!_manual.Remove(o)) { _manual.Add(o); } _progs = null; })">@(d.Contratada ? "Quitar" : "Agregar")</button> }</div>
+                                }
+                            </div>
+                            break;
+                        default:
+                            var hoy = _hoy;
+                            <h4>Programar flujos de trabajo</h4><p class="hint">Cada flujo se dispara los d&iacute;as indicados antes del vencimiento, cuando el encargo est&eacute; activo.</p>
+                            <table class="dt mtx" id="wz-progs"><thead><tr><th>Obligaci&oacute;n</th><th>Flujo</th><th>D&iacute;as antes</th><th>Dispara</th><th>Responsable</th><th>Activa</th></tr></thead><tbody>
+                                @foreach (var p in Progs())
+                                {
+                                    var fecha = p.Vence?.AddDays(-p.Dias);
+                                    <tr data-obl="@p.Obligacion" @key="p"><td class="ro"><b>@PtObligaciones.Corto(p.Obligacion)</b> @PtObligaciones.Nombre(p.Obligacion)</td><td class="ro"><span class="code">@PtObligaciones.Flujo(p.Obligacion)</span></td>
+                                        <td><input class="in" type="number" min="0" max="365" data-f="dias" aria-label="@("D\u00edas antes")" @bind="p.Dias" /></td>
+                                        <td class="ro">@PtFmt.Fecha(fecha)@if (fecha <= hoy) { <span class="pill t-amber">se dispara al activar</span> }</td>
+                                        <td><select class="in" data-f="resp" aria-label="Responsable" value="@(p.Responsable?.ToString() ?? "")" @onchange="@(e => p.Responsable = Guid.TryParse((string?)e.Value, out var g) ? g : null)"><option value="">Sin asignar</option>@foreach (var m in _equipo) { <option value="@m.TenantUserId">@m.Nombre (@PtParametrosService.RolTexto(m.Rol))</option> }</select></td>
+                                        <td><label class="switch"><input type="checkbox" data-f="activa" aria-label="Activa" @bind="p.Activa" /><span></span></label></td></tr>
+                                }
+                            </tbody></table>
+                            @if (Progs().Count == 0) { <div class="note" style="margin-top:10px">@MttoSvg.I("alert")<div>Ninguna obligaci&oacute;n aplica: el encargo se crea sin programaciones.</div></div> }
+                            break;
+                    }
+                    @if (_error is not null) { <div class="note red" id="wz-error" role="alert" style="margin-top:12px">@MttoSvg.I("alert")<div>@_error</div></div> }
+                </div>
+            </div>
+            <div class="pt-mf" id="wz-foot"><span class="muted" style="font-size:12px">Paso @(_paso + 1) de 6</span><span class="sp"></span>
+                @if (_paso > 0) { <button class="btn" id="wz-prev" @onclick="@(() => { _paso--; _error = null; _errs.Clear(); })">@MttoSvg.I("chevl")Atr&aacute;s</button> }
+                @if (_paso < 5) { <button class="btn btn-primary" id="wz-next" disabled="@_busy" @onclick="SiguienteAsync">Siguiente@(MttoSvg.I("chevr"))</button> }
+                else { <button class="btn btn-primary" id="wz-create" disabled="@_busy" @onclick="CrearAsync">@MttoSvg.I("check")Crear encargo y programar</button> }
+            </div>
+        }
+    </div>
+    @if (_saliendo)
+    {
+        <PtConfirmar Titulo="Salir del asistente" Texto="@("El encargo no se ha creado: se pierde lo que digit\u00f3.")" Boton="Salir sin crear" No="() => _saliendo = false" Si="Cerrar" />
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter] public Guid? ClienteId { get; set; }
+    [Parameter] public EventCallback Cerrar { get; set; }
+    [Parameter] public EventCallback<PtCrearResult> Creado { get; set; }
+
+    private sealed class Vinc { public string Nombre { get; set; } = ""; public string Pais { get; set; } = "Estados Unidos"; public int Tipo { get; set; } = 5; public string? TaxId { get; set; } }
+    private sealed class Op { public string Tipo { get; set; } = "30"; public required Vinc Vinc { get; set; } public decimal Monto { get; set; } public decimal Principal { get; set; } }
+    private sealed class Prog { public PtObligacion Obligacion { get; init; } public DateOnly? Vence { get; init; } public int Dias { get; set; } public Guid? Responsable { get; set; } public bool Activa { get; set; } = true; }
+
+    private static readonly (string Titulo, string Sub)[] Pasos =
+    [
+        ("Cliente", "NIT, DV y a\u00f1o gravable"), ("Grupo y vinculados", "Pa\u00eds, JNC, tipo de v\u00ednculo"), ("Cifras del a\u00f1o", "Patrimonio e ingresos en UVT"),
+        ("Operaciones", "Por tipo y vinculado"), ("Obligaciones", "Calculadas con su fuente"), ("Programar flujos", "D\u00edas antes y responsables"),
+    ];
+
+    private IReadOnlyList<PtReglas> _anios = [];
+    private IReadOnlyList<PtClienteRowDto> _clientes = [];
+    private IReadOnlyList<PtMiembroDto> _equipo = [];
+    private DateOnly _hoy;
+    private bool _listo, _busy, _saliendo;
+    private int _paso;
+    private string? _error;
+    private readonly Dictionary<string, string> _errs = [];
+
+    private Guid? _clienteId;
+    private int _ag;
+    private string _nombre = "", _nit = "", _dv = "";
+    private string? _actividad, _ciudad, _admNombre, _admCorreo, _matriz;
+    private bool _grupo = true, _matrizCol;
+    private decimal _consolidados, _patrimonio, _ingresos;
+    private readonly List<Vinc> _vincs = [];
+    private readonly List<Op> _ops = [];
+    private readonly HashSet<PtObligacion> _manual = [];
+    private List<Prog>? _progs;
+
+    private PtReglas Regla => _anios.First(a => a.AnioGravable == _ag);
+    private PtRolCbc Rol => _grupo && _matrizCol ? PtRolCbc.MatrizResidente : PtRolCbc.Notifica;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _anios = await Runner.Enc(s => s.ReglasAsync());
+        _clientes = await Runner.Enc(s => s.ClientesAsync());
+        _equipo = await Runner.Enc(s => s.EquipoAsync());
+        _hoy = await Runner.Enc(s => Task.FromResult(s.Hoy()));
+        // Se trabaja el ano gravable anterior al actual; si no tiene parametros, el mas reciente que si.
+        if (_anios.Count > 0) { _ag = (_anios.LastOrDefault(a => a.AnioGravable == _hoy.Year - 1) ?? _anios[^1]).AnioGravable; }
+        if (ClienteId is Guid id) { Elegir(id); }
+        _listo = true;
+    }
+
+    private async Task PedirCierreAsync()
+    {
+        if (_paso > 0 || _nombre.Length + _nit.Length > 0 && ClienteId is null || _vincs.Count > 0) { _saliendo = true; } else { await Cerrar.InvokeAsync(); }
+    }
+
+    private void ElegirCliente(ChangeEventArgs e) => Elegir(Guid.TryParse((string?)e.Value, out var id) ? id : null);
+
+    private void Elegir(Guid? id)
+    {
+        var c = _clientes.FirstOrDefault(x => x.Id == id);
+        _clienteId = c?.Id;
+        _nombre = c?.Nombre ?? "";
+        _nit = c?.Nit ?? "";
+        _dv = c is null ? "" : PtCalendario.DigitoVerificacion(c.Nit)?.ToString() ?? "";
+        _errs.Clear();
+        _error = null;
+    }
+
+    private void QuitarVinc(Vinc v)
+    {
+        if (_ops.Any(o => o.Vinc == v)) { _errs["vinc"] = "No se puede quitar: tiene operaciones"; return; }
+        _vincs.Remove(v);
+    }
+
+    private PtSujecionResultado Suj() => PtSujecion.Calcular(new PtCifras(_patrimonio, _ingresos, _grupo, Rol, _consolidados,
+        _ops.Select(o => new PtOperacionCalculo(o.Tipo, o.Vinc.Pais, o.Monto, EsPrestamo(o.Tipo) && o.Principal > 0 ? o.Principal : null)).ToList()), Regla.Topes);
+
+    private List<PtObligacionDto> Alcance()
+    {
+        var s = Suj();
+        return PtObligaciones.Todas.Select(o =>
+        {
+            var c = s.De(o);
+            var presenta = o == PtObligacion.CBC && s.PresentaPaisPorPais;
+            return new PtObligacionDto(o, c.Aplica, _manual.Contains(o), presenta, PtObligacionEstado.Pendiente, c.Regla, c.Motivo, c.Cifra, c.Fuente, Regla.Vence(o, _nit, presenta));
+        }).ToList();
+    }
+
+    private string VenceTexto(PtObligacionDto d, PtSujecionResultado s) => d.Obligacion == PtObligacion.CBC && !d.Presenta
+        ? $" \u00b7 se notifica {(s.Declaracion.Aplica || _manual.Contains(PtObligacion.DI) ? "con la DI" : "por correo")}, hasta el {PtFmt.Fecha(d.Vence)}"
+        : $" \u00b7 vence {PtFmt.Fecha(d.Vence)}";
+
+    private List<Prog> Progs()
+    {
+        if (_progs is not null) { return _progs; }
+        Guid? De(PtRol r) => _equipo.FirstOrDefault(m => m.Rol == r)?.TenantUserId;
+        return _progs = Alcance().Where(d => d.Aplica).Select(d => new Prog
+        {
+            Obligacion = d.Obligacion,
+            Vence = d.Vence,
+            Dias = PtObligaciones.DiasAntes(d.Obligacion, d.Presenta),
+            Responsable = d.Obligacion is PtObligacion.IL or PtObligacion.IM ? De(PtRol.Documentador) ?? De(PtRol.Gerente) : De(PtRol.Gerente),
+        }).ToList();
+    }
+
+    private async Task SiguienteAsync()
+    {
+        _errs.Clear();
+        _error = null;
+        _busy = true;
+        try
+        {
+            switch (_paso)
+            {
+                case 0:
+                    if (string.IsNullOrWhiteSpace(_nombre)) { _errs["nombre"] = "Obligatorio"; }
+                    if (await Runner.Enc(s => s.ValidarNitAsync(_clienteId, _nit, _dv, _ag)) is string m) { _errs[m.StartsWith("DV", StringComparison.Ordinal) ? "dv" : "nit"] = m; }
+                    break;
+                case 1:
+                    if (_vincs.Count == 0) { _errs["vinc"] = "Registre al menos un vinculado"; }
+                    else if (_vincs.Any(v => string.IsNullOrWhiteSpace(v.Nombre))) { _errs["vinc"] = "Escriba el nombre de cada vinculado"; }
+                    else if (_vincs.Any(v => string.IsNullOrWhiteSpace(v.TaxId))) { _errs["vinc"] = "Todos los vinculados requieren Tax ID (RN-PT-31)"; }
+                    break;
+                case 2:
+                    if (!Regla.Aprobado) { _error = $"Bloqueado: par\u00e1metros del AG {_ag} sin aprobar (RN-PT-01)"; return; }
+                    if (_patrimonio <= 0) { _errs["pat"] = "Obligatorio"; }
+                    if (_ingresos <= 0) { _errs["ing"] = "Obligatorio"; }
+                    break;
+                case 3:
+                    if (_ops.Count == 0 || _ops.Any(o => o.Monto <= 0)) { _errs["ops"] = "Cada operaci\u00f3n necesita monto mayor que cero"; }
+                    else if (_ops.Any(o => EsPrestamo(o.Tipo) && o.Principal <= 0)) { _errs["ops"] = "Un pr\u00e9stamo (tipos 13 y 42) necesita el principal: el tope se mide con ese dato y, en blanco, la sujeci\u00f3n no se puede concluir (RN-PT-12)"; }
+                    break;
+            }
+            if (_errs.Count > 0) { return; }
+            // Las programaciones se rearman: su alcance y sus fechas dependen de los pasos anteriores.
+            if (_paso < 4) { _progs = null; }
+            _paso++;
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task CrearAsync()
+    {
+        if (_busy) { return; }
+        _busy = true;
+        _error = null;
+        try
+        {
+            var r = await Runner.Enc(s => s.CrearAsync(new PtNuevoEncargo(_clienteId, _nombre, _nit, _dv, _actividad, _ciudad, _admNombre, _admCorreo, _ag, _grupo, Rol, _consolidados, _matriz,
+                _patrimonio, _ingresos, _vincs.Select(v => new PtNuevoVinculado(v.Nombre, v.Pais, v.Tipo, v.TaxId)).ToList(),
+                _ops.Select(o => new PtNuevaOperacion(o.Tipo, _vincs.IndexOf(o.Vinc), o.Monto, EsPrestamo(o.Tipo) ? o.Principal : null)).ToList(), _manual.ToList(),
+                Progs().Select(p => new PtNuevaProgramacion(p.Obligacion, p.Dias, p.Responsable, p.Activa)).ToList())));
+            if (r.Ok) { await Creado.InvokeAsync(r); } else { _error = r.Mensaje; }
+        }
+        finally { _busy = false; }
+    }
+
+    private string? Err(string k) => _errs.ContainsKey(k) ? "err" : null;
+    private RenderFragment? Msg(string k) => _errs.TryGetValue(k, out var m) ? @<span class="msg" role="alert" data-err="@k">@m</span> : null;
+
+    private static bool EsPrestamo(string tipo) => PtSujecion.Tipo(tipo)?.EsPrestamo == true;
+    private static string Digitos(string? s) => string.Concat((s ?? "").Where(char.IsAsciiDigit));
+    private static decimal Num(ChangeEventArgs e) => PtEncargosService.TryPesos((string?)e.Value, out var n) ? n : 0;
+
+    /// <summary>Paises frecuentes, los de la lista JNC del ano y el que ya tenga la fila.</summary>
+    public static IEnumerable<string> Paises(PtReglas r, string actual)
+        => PtEncargoTextos.Paises.Concat(r.Topes.Jurisdicciones).Append(actual).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.Create(CultureInfo.GetCultureInfo("es-CO"), true));
+}

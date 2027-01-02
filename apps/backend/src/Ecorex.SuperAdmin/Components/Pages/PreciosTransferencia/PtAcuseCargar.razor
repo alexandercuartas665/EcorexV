@@ -1,0 +1,51 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+@* Acuse de una obligacion: el archivo y los datos que la persona copia de el. Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Cargar el acuse">
+    <div class="pt-mh"><h3>Cargar el acuse &middot; @O.Nombre</h3><button class="pt-x" title="Cerrar" @onclick="() => Cerrar.InvokeAsync(null)">&times;</button></div>
+    <div class="pt-mb"><PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+        <p class="muted" style="margin:0 0 12px;font-size:12.5px">Copie los datos tal como salen en @(Correo ? "la constancia" : "el acuse") de: <b>@O.Formulario</b>.</p>
+        <div class="fld"><label for="ac-archivo">Archivo (PDF, JPG o PNG) <span class="req">*</span></label><InputFile id="ac-archivo" style="font-size:13px" accept=".pdf,.jpg,.png" OnChange="e => _archivo = e.File" disabled="@_busy" /></div>
+        @if (!Correo) { <div class="fld" style="margin-top:10px"><label for="ac-numero">N&uacute;mero del formulario <span class="req">*</span></label><input class="in" id="ac-numero" inputmode="numeric" maxlength="30" @bind="_numero" /></div> }
+        <div class="fld" style="margin-top:10px"><label for="ac-nit">NIT que aparece <span class="req">*</span></label><input class="in" id="ac-nit" inputmode="numeric" maxlength="20" @bind="_nit" /></div>
+        <div class="fld" style="margin-top:10px"><label for="ac-ag">A&ntilde;o gravable que aparece <span class="req">*</span></label><input class="in" id="ac-ag" type="number" @bind="_anio" /></div>
+        <div class="fld" style="margin-top:10px"><label for="ac-fecha">Fecha @(O.Codigo == PtEmisionReglas.Respuesta ? "de la respuesta" : Correo ? "del correo" : "de presentaci\u00f3n") <span class="req">*</span></label><input class="in" id="ac-fecha" type="date" @bind="_fecha" /></div></div>
+    <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => Cerrar.InvokeAsync(null)">Cancelar</button><button class="btn btn-sm btn-primary" id="ac-ok" disabled="@_busy" @onclick="CargarAsync">@(_busy ? "Cargando\u2026" : "Cargar el acuse")</button></div>
+</div></div>
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public PtObligacionAcuseDto O { get; set; } = default!;
+    /// <summary>Con el mensaje si se cargo; null si se cancelo.</summary>
+    [Parameter] public EventCallback<string?> Cerrar { get; set; }
+
+    private readonly CancellationTokenSource _fin = new();
+    private IBrowserFile? _archivo;
+    private string? _numero, _nit, _error;
+    private int? _anio;
+    private DateOnly? _fecha;
+    private bool _busy;
+    private bool Correo => PtEmisionReglas.SinNumero(O.Codigo);
+
+    private async Task CargarAsync()
+    {
+        if (_busy) { return; }
+        if (_archivo is null) { _error = "Adjunte el archivo del acuse: sin el soporte no se registra la presentaci\u00f3n"; return; }
+        (_busy, _error) = (true, null);
+        try
+        {
+            await using var contenido = _archivo.OpenReadStream(Math.Max(1, _archivo.Size), _fin.Token);
+            var r = await Runner.Form(s => s.CargarAcuseAsync(Id, O.Obligacion, new(_numero, _nit, _anio, _fecha), _archivo.Name, contenido, _fin.Token));
+            if (r.Ok) { await Cerrar.InvokeAsync(r.Mensaje); } else { _error = r.Mensaje; }
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or JSException)
+        {
+            if (!_fin.IsCancellationRequested) { _error = "La carga del archivo se interrumpi\u00f3: int\u00e9ntelo de nuevo"; }
+        }
+        finally { _busy = false; }
+    }
+
+    public void Dispose() { _fin.Cancel(); _fin.Dispose(); }
+}

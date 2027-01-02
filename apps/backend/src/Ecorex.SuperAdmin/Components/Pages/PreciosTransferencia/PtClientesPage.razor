@@ -1,0 +1,96 @@
+@page "/pt-clientes"
+@attribute [Authorize(Policy = "Perm:pt-clientes:View")]
+@* CLIENTES de Precios de Transferencia (ADR-0266): terceros del Directorio con lo propio del modulo. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Ecorex.SuperAdmin.Components.Shared.Grid
+
+<div class="pt" id="tab-clientes">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("building")</div><span>Precios de Transferencia</span></div>
+            <h1 class="page-title">Clientes</h1>
+            <p class="page-sub" style="margin-bottom:0;">Empresas del Directorio con encargos de precios de transferencia.</p>
+        </div>
+        <div class="head-actions">
+            @if (PuedeCrear)
+            {
+                <a class="btn btn-sm btn-primary" id="cli-nuevo" href="pt-encargos?cliente=@Guid.Empty">@MttoSvg.I("plus")Nuevo cliente y encargo</a>
+            }
+        </div>
+    </div>
+
+    @if (_cargado)
+    {
+        <div class="kpis">
+            @foreach (var k in _kpis)
+            {
+                <button class="kpi @(_kpi == k.Clave ? "on" : null)" data-kpi="@k.Clave" aria-pressed="@(_kpi == k.Clave ? "true" : "false")" @onclick="() => _kpi = _kpi == k.Clave ? null : k.Clave"><span class="l">@if (k.Punto is not null) { <i class="dot" style="background:@k.Punto"></i> }@k.Nombre</span><span class="v">@_filas.Count(k.Filtro)</span></button>
+            }
+        </div>
+        <EcxGrid TItem="PtClienteRowDto" Items="Visibles" Columns="_cols" TableKey="pt-clientes" FilterModule="PtClientes" RowKey="r => r.Id" OnRowClick="r => _sel = r"
+                 ExportName="Clientes precios de transferencia" EmptyText="@(_filas.Count == 0 ? "A\u00fan no hay clientes: se registran al crear su primer encargo." : "Ning\u00fan cliente coincide con los filtros.")" />
+    }
+
+    @if (_sel is { } c)
+    {
+        <div class="pt-modal-bg">
+            <div class="pt-modal" role="dialog" aria-modal="true" aria-label="@c.Nombre">
+                <div class="pt-mh"><div><h3>@c.Nombre</h3><p>NIT @PtEncargoTextos.NitConDv(c.Nit)@(c.Ciudad is null ? null : $" \u00b7 {c.Ciudad}")@(c.Actividad is null ? null : $" \u00b7 {c.Actividad}")</p></div><button class="pt-x" title="Cerrar" @onclick="() => _sel = null">&times;</button></div>
+                <div class="pt-mb">
+                    @if (c.Encargos.Count == 0) { <div class="muted" style="font-size:12.5px">Sin encargos.</div> }
+                    @foreach (var e in c.Encargos)
+                    {
+                        <a class="obl-row pt-enc-link" href="pt-encargos?id=@e.Id"><span class="code">@e.Codigo</span><b>AG @e.AnioGravable</b><PtObl Items="e.Obligaciones" /><span class="sp"></span><span class="muted">Vence @PtFmt.Fecha(e.Vence)</span><span class="pill @PtFmt.Tono(e.Estado)"><i class="d"></i>@PtEncargoTextos.Estado(e.Estado)</span></a>
+                    }
+                </div>
+                <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _sel = null">Cerrar</button>@if (PuedeCrear) { <a class="btn btn-sm btn-primary" id="cli-enc" href="pt-encargos?cliente=@c.Id">@MttoSvg.I("plus")Nuevo encargo</a> }</div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private sealed record Kpi(string Clave, string Nombre, string? Punto, Func<PtClienteRowDto, bool> Filtro);
+
+    private IReadOnlyList<PtClienteRowDto> _filas = [];
+    private IReadOnlyList<Kpi> _kpis = [];
+    private IReadOnlyList<GridColumn<PtClienteRowDto>> _cols = [];
+    private string? _kpi;
+    private bool _cargado;
+    private PtClienteRowDto? _sel;
+
+    protected override string Ruta => "pt-clientes";
+    protected override string Titulo => "Clientes";
+    private bool PuedeCrear => CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio;
+    private IReadOnlyList<PtClienteRowDto> Visibles => _kpis.FirstOrDefault(k => k.Clave == _kpi) is { } k ? _filas.Where(k.Filtro).ToList() : _filas;
+
+    protected override async Task CargarAsync()
+    {
+        _filas = await Runner.Enc(s => s.ClientesAsync());
+        // El ano que se trabaja: el gravable se declara al ano siguiente.
+        var ag = (await Runner.Enc(s => Task.FromResult(s.Hoy()))).Year - 1;
+        _kpis =
+        [
+            new("all", "Clientes", null, _ => true),
+            new("con", $"Con encargo AG {ag}", "#2563EB", c => c.Encargos.Any(e => e.AnioGravable == ag)),
+            new("sin", "Sin encargo", "#A2A2AC", c => c.Encargos.Count == 0),
+        ];
+        string Estado(PtClienteRowDto c) => c.Encargos.FirstOrDefault(e => e.AnioGravable == ag) is { } e ? PtEncargoTextos.Estado(e.Estado) : "Sin encargo";
+        _cols =
+        [
+            new() { Key = "nombre", Label = "Raz\u00f3n social", Value = c => c.Nombre, Cell = c => @<span class="pt-cli"><i style="background:@PtFmt.Color(c.Nit)"></i>@c.Nombre</span> },
+            new() { Key = "nit", Label = "NIT", Value = c => PtEncargoTextos.NitConDv(c.Nit), Cell = c => @<span class="code">@PtEncargoTextos.NitConDv(c.Nit)</span> },
+            new() { Key = "actividad", Label = "Actividad", Value = c => c.Actividad },
+            new() { Key = "ciudad", Label = "Ciudad", Value = c => c.Ciudad },
+            new() { Key = "encargos", Label = "Encargos", Type = GridColType.Number, Value = c => c.Encargos.Count, Summable = true },
+            new() { Key = "estadoPt", Label = $"Estado AG {ag}", Value = c => Estado(c), Cell = c => @<span class="pill @(c.Encargos.FirstOrDefault(e => e.AnioGravable == ag) is { } e ? PtFmt.Tono(e.Estado) : "t-slate")">@Estado(c)</span> },
+            new() { Key = "digito", Label = "\u00daltimo d\u00edgito NIT", Value = c => PtCalendario.UltimoDigito(c.Nit)?.ToString() },
+            new() { Key = "contacto", Label = "Contacto", Value = c => c.Contacto },
+        ];
+        _cargado = true;
+    }
+}

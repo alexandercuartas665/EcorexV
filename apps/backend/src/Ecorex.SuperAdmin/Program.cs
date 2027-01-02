@@ -309,6 +309,16 @@ builder.Services.AddSingleton<Ecorex.Application.Tenancy.IAgentAssetReader, Ecor
 builder.Services.AddSingleton<Ecorex.SuperAdmin.RealTime.AgentReplyDispatcher>();
 builder.Services.AddSingleton<Ecorex.Application.Tenancy.IAgentReplyQueue>(sp => sp.GetRequiredService<Ecorex.SuperAdmin.RealTime.AgentReplyDispatcher>());
 builder.Services.AddHostedService(sp => sp.GetRequiredService<Ecorex.SuperAdmin.RealTime.AgentReplyDispatcher>());
+// ADR-0269: anota en la bitacora del encargo los avances que bloqueo el guarda. Consume una cola en memoria de
+// este mismo proceso: no compite con otras instancias, por eso no depende de ECOREX_DISABLE_WORKERS.
+builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.PtIntentosWorker>();
+builder.Services.AddSingleton(new Ecorex.Application.PreciosTransferencia.PtArchivosOpciones(
+    builder.Configuration.GetValue("PreciosTransferencia:MaxArchivoMb", 250)));
+// Correos al cliente: apagados mientras no se configuren. Con CorreoPrueba todos van a esa direccion; fuera de
+// produccion es obligatoria.
+builder.Services.AddSingleton(Ecorex.Application.PreciosTransferencia.PtCorreoOpciones.De(
+    builder.Configuration.GetValue("PreciosTransferencia:EnviarCorreos", false),
+    builder.Configuration["PreciosTransferencia:CorreoPrueba"], builder.Environment.IsProduction()));
 // ECOREX_DISABLE_WORKERS=true apaga los motores autonomos (programaciones, importaciones, agentes en
 // nodos y acciones por filtro). Se usa cuando una instancia de DESARROLLO se conecta a la BD de PROD
 // solo para ver datos: asi NO compite con los workers del contenedor de prod ni dispara acciones
@@ -322,6 +332,8 @@ if (!disableWorkers)
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.ScheduledJobWorker>();
     // ADR-0225 ola 2: programaciones de mantenimiento -> actividades del concepto (flujo + tablero).
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.MttoProgramacionWorker>();
+    // ADR-0268: flujos y avisos con fecha de Precios de Transferencia.
+    builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.PtProgramacionWorker>();
     // ADR-0263: consignaciones sin dueno que cumplieron su plazo -> tarea del contador.
     builder.Services.AddHostedService<Ecorex.SuperAdmin.RealTime.CbanVencidasWorker>();
     // Importaciones programadas (contenedor de datos): dispara los refrescos vencidos via agente y cierra
@@ -442,6 +454,15 @@ builder.Services.AddRateLimiter(o =>
             : System.Threading.RateLimiting.RateLimitPartition.GetNoLimiter("libre");
     });
 });
+
+#if DEBUG
+// ADR-0266: fecha simulada del modulo de Precios de Transferencia, solo en desarrollo
+// (ECOREX_PT_FECHA=2026-07-15). No existe en Release: ninguna configuracion la prende en produccion.
+if (builder.Environment.IsDevelopment() && DateOnly.TryParseExact(Environment.GetEnvironmentVariable("ECOREX_PT_FECHA"), "yyyy-MM-dd", out var ptFecha))
+{
+    builder.Services.AddSingleton(new Ecorex.Application.PreciosTransferencia.PtFechaSimulada(ptFecha));
+}
+#endif
 
 var app = builder.Build();
 
@@ -798,6 +819,27 @@ if (string.Equals(Environment.GetEnvironmentVariable("ECOREX_SEED_CRM_CONCEPTOS"
     }
 }
 
+// ADR-0264: activa el menu de Precios de Transferencia en UNA empresa (ECOREX_MENU_PT=<TenantId>). Idempotente.
+if (Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_MENU_PT"), out var ptTenantId))
+{
+    using var scope = app.Services.CreateScope();
+    await scope.ServiceProvider.GetRequiredService<DatabaseSeeder>().EnsurePreciosTransferenciaMenuAsync(ptTenantId);
+    app.Logger.LogWarning("[menu-pt] seccion Precios de Transferencia asegurada para el tenant {TenantId}", ptTenantId);
+}
+
+#if DEBUG
+// ADR-0266: encargos ficticios de la maqueta solo en la Empresa de demostracion y solo en desarrollo
+// (ECOREX_PT_EJEMPLOS=<TenantId>). No existe en Release. Idempotente.
+if (app.Environment.IsDevelopment() && Guid.TryParse(Environment.GetEnvironmentVariable("ECOREX_PT_EJEMPLOS"), out var ptEjemplosTenant)
+    && ptEjemplosTenant == Ecorex.Application.PreciosTransferencia.PtEjemplos.EmpresaDemostracion)
+{
+    using var ambient = AmbientTenantContext.Begin(ptEjemplosTenant, Guid.Empty);
+    using var scope = app.Services.CreateScope();
+    var r = await scope.ServiceProvider.GetRequiredService<Ecorex.Application.PreciosTransferencia.PtEjemplos>().CargarAsync();
+    app.Logger.LogWarning("[pt-ejemplos] {Mensaje}", r.Mensaje);
+}
+#endif
+
 // Reorg del menu de Inventarios: los 5 catalogos pasan a un solo item "Configuracion"
 // (ECOREX_MENU_INVENTARIO=true). Idempotente. Existe porque la reconciliacion completa del menu
 // no corre cuando el dev apunta a una BD real (Ecorex:SkipDemoSeed).
@@ -1109,6 +1151,8 @@ Ecorex.SuperAdmin.Endpoints.RetellWebhookEndpoints.MapRetellWebhook(app);
 Ecorex.SuperAdmin.Endpoints.SendGridWebhookEndpoints.MapSendGridWebhook(app);
 // Web Reporting API de Bold (Ola 2): controllers del visor/diseniador RDL.
 app.MapControllers();
+
+Ecorex.SuperAdmin.Endpoints.PreciosTransferenciaEndpoints.MapPreciosTransferencia(app);
 
 // Descarga/visor UNIFICADO de archivos: /archivo/{id}. Sirve el binario (inline) por su llave StoredFile.
 // Requiere sesion; ReadAsync esta tenant-scoped por el filtro global, asi que un tenant no ve archivos de otro.

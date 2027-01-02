@@ -1,0 +1,54 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Archivos del encargo con su referencia, version y huella (ADR-0269). El servicio decide que ve cada quien. Solo ASCII. *@
+<div class="sec" id="exp-sec" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("file")<h5>@(Cliente ? "Archivos que su empresa ha enviado" : "Expediente del encargo")</h5><span class="sp"></span><span class="pill t-slate">@Archivos.Count archivo(s)</span></div>
+    @if (Archivos.Count == 0) { <div class="muted" style="font-size:12.5px">Sin archivos.</div> }
+    @foreach (var x in Archivos)
+    {
+        var a = x.Archivo;
+        <div class="obl-row" data-ri="@a.Referencia" data-v="@a.VersionArchivo" @key="a.Id"><span class="pill t-blue">@a.Referencia</span>
+            <div style="flex:1;min-width:220px;overflow-wrap:anywhere"><a href="@a.Url" target="_blank" rel="noopener">@a.Nombre</a> <span class="src" title="SHA-256 @a.Sha256">v@(a.VersionArchivo) &middot; @a.Tamano &middot; SHA-256 @a.Sha256[..8]&hellip; &middot; @a.Por &middot; @PtFmt.Fecha(a.Fecha)@(x.Campo is null ? null : $" \u00b7 {(x.Formulario is null ? "" : $"{x.Formulario}: ")}{x.Campo}")</span>
+                @foreach (var t in a.Alertas) { <div class="exp-al" style="color:var(--t-rose);font-size:11.5px">@t</div> }
+                @if (x.SaltaVersiones) { <div class="src" data-salto>Versiones intermedias no enviadas</div> }
+                @if (x.Recibido is not null) { <div class="src">@x.Recibido</div> }</div>
+            @if (x.Movido is not null) { <span class="pill t-amber" data-movido>@x.Movido</span> }
+            else if (Mover && x.PuedeMover) { <button class="btn btn-sm btn-ghost" id="exp-mover-@a.Id" title="@("Se carg\u00f3 en la entidad equivocada")" disabled="@Ocupado" @onclick="() => AbrirAsync(x)">Mover</button> }</div>
+    }
+    @if (!Cliente) { <div class="src-box">Cada carga es una versi&oacute;n nueva con su huella: nada se sobrescribe (RN-PT-42). Los Excel se revisan al cargar (RN-PT-44).</div> }</div>
+@if (_x is { } m)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Mover archivo" style="width:min(560px,100%)">
+        <div class="pt-mh"><h3>Mover @m.Archivo.Nombre</h3><button class="pt-x" title="Cerrar" @onclick="() => _x = null">&times;</button></div>
+        <div class="pt-mb"><div class="fld"><label for="exp-destino">Encargo de destino</label><select class="in" id="exp-destino" @bind="_destino"><option value="">Elija&hellip;</option>@foreach (var d in _destinos) { <option value="@d.EncargoId">@d.Codigo &middot; @d.Cliente</option> }</select></div>
+            <p class="muted" style="font-size:12.5px;margin:10px 0 0">Solo entre entidades del mismo cliente o grupo. Aqu&iacute; queda como Movido, con su huella.</p>@if (_error is not null) { <span class="msg" id="exp-error">@_error</span> }</div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _x = null">Cancelar</button><button class="btn btn-sm btn-primary" id="exp-mover-ok" disabled="@(Ocupado || !Guid.TryParse(_destino, out _))" @onclick="ConfirmarAsync">Mover</button></div>
+    </div></div>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<PtExpedienteDto> Archivos { get; set; } = [];
+    [Parameter] public bool Cliente { get; set; }
+    [Parameter] public bool Mover { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter] public Func<Task<IReadOnlyList<PtDestinoDto>>> Destinos { get; set; } = () => Task.FromResult<IReadOnlyList<PtDestinoDto>>([]);
+    /// <summary>Mueve y devuelve el error, o null si salio bien.</summary>
+    [Parameter] public Func<Guid, Guid, Task<string?>> AlMover { get; set; } = (_, _) => Task.FromResult<string?>(null);
+
+    private PtExpedienteDto? _x;
+    private IReadOnlyList<PtDestinoDto> _destinos = [];
+    private string _destino = "";
+    private string? _error;
+
+    private async Task AbrirAsync(PtExpedienteDto x)
+    {
+        (_destinos, _destino, _error) = (await Destinos(), "", null);
+        _x = x;
+    }
+
+    private async Task ConfirmarAsync()
+    {
+        if (_x is null || !Guid.TryParse(_destino, out var d)) { return; }
+        _error = await AlMover(_x.Archivo.Id, d);
+        if (_error is null) { _x = null; }
+    }
+}

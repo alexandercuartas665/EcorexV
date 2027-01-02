@@ -1,0 +1,34 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Lo que trae la plantilla de la matriz, antes de confirmar la carga (ADR-0269). Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal pt-wide" role="dialog" aria-modal="true" aria-label="Resumen de la matriz" id="mat-resumen">
+    <div class="pt-mh"><h3>@(R.Error is null ? "Esto es lo que trae su archivo" : "El archivo no se puede cargar")</h3><button class="pt-x" title="Cerrar" @onclick="No">&times;</button></div>
+    <div class="pt-mb">
+        <p class="muted" style="margin:0 0 10px;font-size:12.5px">@Nombre</p>
+        @if (R.Error is not null)
+        {
+            <div class="note red" id="mat-error">@MttoSvg.I("alert")<div><b>@R.Error</b>@foreach (var x in R.Errores) { <div>@x</div> }</div></div>
+        }
+        else
+        {
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"><span class="pill t-blue">@R.Vinculados vinculado(s)</span><span class="pill t-blue">@R.Operaciones.Count operaci&oacute;n(es)</span><span class="pill t-slate">Ingresos @PtFmt.Pesos(R.Ingresos)</span><span class="pill t-slate">Egresos @PtFmt.Pesos(R.Egresos)</span><span class="pill t-green">@R.Hojas.Count de @PtMatrizExcel.Hojas.Count hojas</span></div>
+            @if (R.Diferencias.Count > 0) { <div class="note amber" id="mat-dif" style="margin-bottom:10px">@MttoSvg.I("alert")<div><b>Cambia lo que hoy tiene el encargo.</b> Al enviar la matriz a la firma queda lo del archivo.@foreach (var x in R.Diferencias) { <div>@x</div> }</div></div> }
+            @if (R.NoCambian.Count > 0) { <div class="note amber" id="mat-nocambia" style="margin-bottom:10px">@MttoSvg.I("lock")<div><b>Estos datos no cambian con su archivo.</b> La firma no se los devolvi&oacute; para corregir. Si el del archivo es el correcto, av&iacute;sele.@foreach (var x in R.NoCambian) { <div>@x.Nombre: su archivo trae @x.Archivo y en el formulario queda @x.Formulario</div> }</div></div> }
+            @if (R.Alertas.Count > 0) { <div class="note" id="mat-alertas" style="margin-bottom:10px">@MttoSvg.I("eye")<div><b>Para revisar.</b> No impide cargar el archivo.@foreach (var x in R.Alertas) { <div>@x.Celda: @x.Texto</div> }</div></div> }
+            <div style="overflow-x:auto"><table class="dt" id="mat-ops"><thead><tr><th>Fila</th><th>Vinculado</th><th>Tipo</th><th class="num">Monto</th><th class="num">Principal</th><th class="num">Tasa %</th></tr></thead><tbody>
+                @foreach (var o in R.Operaciones.Take(Tope)) { <tr><td>@o.Fila</td><td>@o.Vinculado</td><td>@PtEncargoTextos.Tipo(o.Tipo)</td><td class="num">@PtFmt.Pesos(o.Monto)</td><td class="num">@(o.Principal is decimal p ? PtFmt.Pesos(p) : "\u2014")</td><td class="num">@(o.Tasa?.ToString("0.####", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) ?? "\u2014")</td></tr> }
+            </tbody></table></div>
+            @if (R.Operaciones.Count > Tope) { <div class="muted" style="font-size:12px">Se muestran las primeras @Tope; se cargan las @R.Operaciones.Count.</div> }
+        }
+    </div>
+    <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" id="mat-no" @onclick="No">@(R.Error is null ? "Cancelar" : "Cerrar")</button>@if (R.Error is null) { <button class="btn btn-sm btn-primary" id="mat-ok" disabled="@Ocupado" @onclick="Si">@MttoSvg.I("check")Confirmar la carga</button> }</div>
+</div></div>
+
+@code {
+    private const int Tope = 50;
+    [Parameter, EditorRequired] public PtMatResumenDto R { get; set; } = default!;
+    [Parameter, EditorRequired] public string Nombre { get; set; } = "";
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter] public EventCallback Si { get; set; }
+    [Parameter] public EventCallback No { get; set; }
+}

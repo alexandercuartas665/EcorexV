@@ -1,0 +1,144 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@inject IJSRuntime JS
+@* Inicio del portal: lo que falta, avisos, vencimientos y cada encargo en tres pasos. Solo ASCII. *@
+@{
+    var suyos = D.EnCurso.SelectMany(e => e.Insumos.Formularios).Where(f => f.Asignado && f.Estado != PtFormEstado.NoAplica).ToList();
+    var faltan = suyos.Count(f => f.Falta);
+}
+@foreach (var e in D.EnCurso.Where(e => e.Rol is PtAccesoRol.Lector or PtAccesoRol.Externo).DistinctBy(e => e.Rol))
+{
+    <div class="note blue" style="margin-bottom:14px" id="rol-nota">@MttoSvg.I(e.Rol == PtAccesoRol.Lector ? "eye" : "clock")<div>@if (e.Rol == PtAccesoRol.Lector) { <text><b>Acceso de solo lectura.</b> Puede consultar los formularios y descargar lo que la firma publique. No diligencia ni env&iacute;a.</text> }
+        else { <text><b>Acceso de invitado externo hasta el @PtFmt.Fecha(e.AccesoHasta).</b> Solo entra al encargo y a las secciones que le asign&oacute; el administrador de la empresa. Al vencer la fecha el acceso se cierra solo.</text> }</div></div>
+}
+<div class="portal-hero"><span class="prog-ring" style="--p:@(suyos.Count == 0 ? 100 : (suyos.Count - faltan) * 100 / suyos.Count);width:64px;height:64px"><b style="width:50px;height:50px;font-size:16px">@faltan</b></span>
+    <div><div class="big" id="portal-faltan">@(faltan == 0 ? "No tiene formularios pendientes" : faltan == 1 ? "Le falta 1 formulario por entregar" : $"Le faltan {faltan} formularios por entregar")</div><div class="muted">Hola, @D.Nombre.Split(' ')[0]. Cada encargo se cumple en 3 pasos. La firma solo ve lo que usted env&iacute;a.</div></div></div>
+@if (D.Avisos.Count > 0)
+{
+    var nuevos = D.Avisos.Count(a => !a.Leido);
+    <div class="sec" id="portal-avisos" style="margin-bottom:14px"><div class="sec-h">@MttoSvg.I("bell")<h5>Avisos de la firma</h5>@if (nuevos > 0) { <span class="pill t-amber" id="av-nuevos">@nuevos sin leer</span> }<span class="sp"></span>
+        @if (nuevos > 0) { <button class="btn btn-sm btn-ghost" id="av-leidos" @onclick="() => Leer.InvokeAsync(null)">Marcar todos como le&iacute;dos</button> }</div>
+        @foreach (var a in D.Avisos.Take(_todos ? 50 : 4))
+        {
+            <button class="av-it @(a.Leido ? null : "nuevo")" data-aviso="@a.Id" @key="a.Id" @onclick="() => Leer.InvokeAsync(a)"><b>@a.Titulo</b><span>@a.Texto</span><span class="src">@PtFmt.Fecha(a.Fecha)</span></button>
+        }
+        @if (D.Avisos.Count > 4) { <button class="btn btn-sm btn-ghost" @onclick="() => _todos = !_todos">@(_todos ? "Ver menos" : $"Ver los {D.Avisos.Count}")</button> }</div>
+}
+<div class="sec" id="pv-strip"><div class="sec-h">@MttoSvg.I("calendar")<h5>Pr&oacute;ximos vencimientos</h5><span class="sp"></span><button class="btn btn-sm" id="pv-cal" @onclick="() => Ir.InvokeAsync(PtPortalPage.Calendario)">@MttoSvg.I("calendar")Ver el calendario</button></div>
+    @if (Proximos is { Count: > 0 } prox)
+    {
+        <div class="pv-row">@foreach (var x in prox)
+            {
+                <button class="pv-item @(x.Dias <= 10 ? "t-rose" : "t-blue")" data-pv="@x.E.Insumos.Codigo" title="Abrir el encargo" @onclick="() => IrAAsync(x.E.Insumos.EncargoId)"><span class="pv-f"><b>@x.Fecha.Day</b><span>@x.Fecha.ToString(x.Fecha.Year == D.Hoy.Year ? "MMM" : "MMM yyyy", PtPortalCalendario.Co)</span></span>
+                    <span><span class="pv-t">@x.Que</span><span class="pv-s">@x.E.Titulo &middot; @x.E.Insumos.Cliente</span><span class="pv-s"><b>@x.Dias d&iacute;as h&aacute;biles</b></span></span></button>
+            }</div>
+    }
+    else { <div class="muted" style="font-size:12.5px">No tiene vencimientos pendientes.</div> }</div>
+<div class="pv-h" id="pv-curso">En curso <span class="muted">(@D.EnCurso.Count())</span></div>
+@foreach (var e in D.EnCurso)
+{
+    var i = e.Insumos;
+    var aplican = i.Formularios.Where(f => f.Estado != PtFormEstado.NoAplica).ToList();
+    var enviados = aplican.Count(f => !f.Falta);
+    var listo = enviados == aplican.Count;
+    var pub = e.Publicaciones.Count > 0;
+    <div class="pcard" data-penc="@i.Codigo" id="penc-@i.EncargoId" @key="i.EncargoId">
+        <div class="pcard-h"><h3>Precios de transferencia &middot; a&ntilde;o gravable @i.AnioGravable</h3>@Empresa(e)<span class="sp"></span>@if (e.Proxima is { } px) { <span class="vence">@MttoSvg.I("calendar")Presentaci&oacute;n ante la DIAN: <b>@PtFmt.Fecha(px.Vence)</b></span> }</div>
+        <div class="p-step @(listo ? "done" : "cur")"><span class="p-num">@(listo ? "\u2713" : "1")</span><div><div class="p-t">Entregue su informaci&oacute;n</div>
+            <div class="p-s">@enviados de @aplican.Count @(aplican.Count == 1 ? "formulario enviado" : "formularios enviados"). Se guardan solos mientras los llena.@if (i.Limite is DateOnly lim) { <text>@(" ")Fecha l&iacute;mite de su informaci&oacute;n: <b class="p-lim">@PtFmt.Fecha(lim)</b>@(listo ? "." : Plazo(lim))@(e.MotivoLimite is null ? null : $" La firma movi\u00f3 la fecha: {e.MotivoLimite}.")</text> }</div>
+            <div class="flist">
+                @foreach (var f in i.Formularios)
+                {
+                    var na = f.Estado == PtFormEstado.NoAplica;
+                    var abre = !na && f.Abre;
+                    <div class="fitem @(na ? "fitem-na" : abre ? null : "fitem-otro")" data-form="@f.Clave" data-estado="@f.Estado" @key="f.Clave" title="@(na ? "No aplica a este encargo" : !abre ? "Lo llena otra persona de su empresa" : f.Asignado ? null : "Solo lectura")"><span class="prog-ring" style="--p:@f.Avance"><b>@(na ? "\u2014" : $"{f.Avance}%")</b></span>
+                        <div>@if (abre) { <button class="t" id="form-@i.Codigo-@f.Clave" @onclick="() => Abrir.InvokeAsync((i.EncargoId, f.Clave))">@f.Titulo</button> } else { <div class="t">@f.Titulo</div> }
+                            <div class="s">@if (na) { <text>No aplica: @(f.MotivoNoAplica ?? "no hay nada que diligenciar")</text> } else if (!abre) { <text>Lo llena otra persona de su empresa</text> } else if (f.Devolucion is not null) { <span style="color:var(--t-rose)">Devuelto: @f.Devolucion</span> } else { <text>@f.Descripcion</text> }</div></div>
+                        <span class="sp"></span>
+                        @if (f.DiasAtraso > 0) { <span class="pill t-rose" data-flim="@f.Clave">Vencido hace @f.DiasAtraso d&iacute;a(s)</span> }
+                        <span class="pill @PtFmt.Tono(f.Estado)"><i class="d"></i>@PtFormTextos.Estado(f.Estado)</span></div>
+                }
+            </div>
+            @if (i.Expediente.Count > 0) { <details class="p-arch"><summary>Archivos que su empresa ha enviado (@i.Expediente.Count)</summary><PtExpediente Archivos="i.Expediente" Cliente="true" /></details> }
+            @if (e.Rol is PtAccesoRol.Administrador or PtAccesoRol.Colaborador && !PtEncargoTextos.SoloLectura(i.Estado)) { <PtParaFirma Runner="Runner" Id="i.EncargoId" Cambio="Recargar" /> }</div></div>
+        <div class="p-step @(pub ? "done" : "lock")" data-paso="2"><span class="p-num">@(pub ? "\u2713" : "2")</span><div><div class="p-t">Reciba los entregables</div><div class="p-s">@(pub ? $"Versi\u00f3n {e.Publicaciones[0].Numero} publicada el {PtFmt.FechaHora(e.Publicaciones[0].Fecha)}." : e.VeEntregables ? "La firma los publica aqu\u00ed cuando termine el an\u00e1lisis." : "Los recibe la empresa que le dio el acceso: usted solo entrega su parte.")</div></div>@if (e.VeEntregables) { <button class="btn btn-sm btn-ghost" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I(pub ? "download" : "eye")@(pub ? "Ver entregables" : "Ver el paso")</button> }</div>
+        <div class="p-step @(pub ? "cur" : "lock")" data-paso="3"><span class="p-num">3</span><div><div class="p-t">Confirme la presentaci&oacute;n</div><div class="p-s">@(!e.VeEntregables ? "La confirma la empresa que le dio el acceso." : !pub ? "Se habilita cuando la firma publique los entregables." : $"Presente ante la DIAN y cargue el acuse. Listas {e.Acuses.Count(o => o.Lista)} de {e.Acuses.Count}.")</div></div>@if (pub && e.CargaAcuses) { <button class="btn btn-sm btn-primary" id="ps-@i.Codigo-acuse" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("up")Cargar acuses</button> }</div>
+    </div>
+}
+@if (D.Anteriores.Any())
+{
+    <div class="pv-h" id="pv-antes">Otros encargos <span class="muted">(@D.Anteriores.Count())</span></div>
+    @foreach (var e in D.Anteriores)
+    {
+        var i = e.Insumos;
+        var ver = _presentado == i.EncargoId;
+        <div class="pcard pcard-min" data-penc="@i.Codigo" id="penc-@i.EncargoId" @key="i.EncargoId"><div class="pcard-h"><h3>Precios de transferencia &middot; a&ntilde;o gravable @i.AnioGravable</h3>@Empresa(e)<span class="pill @(Aparte(i) is null ? "t-green" : "t-amber")" id="nv-pill-@i.Codigo">@(Aparte(i) ?? "Presentado")</span><span class="sp"></span>
+            @if (e.VeEntregables) { <button class="btn btn-sm" id="ps-@i.Codigo-2" @onclick="() => Ir.InvokeAsync(PtPortalPage.Entregables)">@MttoSvg.I("download")Ver entregables</button> }
+            <button class="btn btn-sm" id="ps-@i.Codigo-3" aria-expanded="@(ver ? "true" : "false")" @onclick="() => _presentado = ver ? null : i.EncargoId">@MttoSvg.I("check")Ver presentaciones</button></div>
+            @if (ver) { foreach (var o in e.Obligaciones) { <div class="obl-row" data-obl="@o.Obligacion"><span>@o.Nombre</span><span class="sp"></span><span class="src">venc&iacute;a el @PtFmt.Fecha(o.Vence)</span><span class="pill @(o.Lista ? "t-green" : "t-slate")">@o.Estado</span></div> } }</div>
+    }
+}
+@if (D.EnCurso.Where(e => e.Rol == PtAccesoRol.Administrador).ToList() is { Count: > 0 } mios)
+{
+    var eq = mios.FirstOrDefault(e => e.Insumos.EncargoId == _equipo) ?? mios[0];
+    @if (mios.Count > 1)
+    {
+        <div class="fld" style="margin-top:18px;max-width:420px"><label for="eq-enc">Encargo del equipo</label><select class="in" id="eq-enc" value="@eq.Insumos.EncargoId" @onchange="@(x => _equipo = Guid.Parse((string)x.Value!))">@foreach (var m in mios) { <option value="@m.Insumos.EncargoId">@m.Titulo &middot; @m.Insumos.Cliente</option> }</select></div>
+    }
+    <PtAccesos @key="@($"equipo-{eq.Insumos.EncargoId}")" Runner="Runner" Id="eq.Insumos.EncargoId" Formularios="eq.Insumos.Formularios" Cliente="true" Hoy="D.Hoy" Que="@($"{eq.Titulo} \u00b7 {eq.Insumos.Cliente}")" />
+}
+
+@code {
+    [Parameter, EditorRequired] public PtPortalDto D { get; set; } = default!;
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public RenderFragment<PtPortalEncargoDto> Empresa { get; set; } = default!;
+    /// <summary>Encargo que se pone a la vista al entrar.</summary>
+    [Parameter] public Guid? Mirar { get; set; }
+    [Parameter] public EventCallback Recargar { get; set; }
+    [Parameter] public EventCallback<string> Ir { get; set; }
+    [Parameter] public EventCallback<(Guid Encargo, PtForm Form)> Abrir { get; set; }
+    /// <summary>Un aviso, o null para marcarlos todos.</summary>
+    [Parameter] public EventCallback<PtPortalAvisoDto?> Leer { get; set; }
+
+    private Guid? _equipo, _presentado, _visto;
+    private static string? Aparte(PtInsumosDto i) => i.Estado switch
+    {
+        PtEncargoEstado.Suspendido => "Encargo suspendido: comun\u00edquese con la firma",
+        PtEncargoEstado.Cancelado => "Encargo cancelado",
+        _ => null,
+    };
+    private bool _todos;
+
+    /// <summary>Las obligaciones de un encargo que vencen el mismo dia van juntas.</summary>
+    private List<(PtPortalEncargoDto E, DateOnly Fecha, int Dias, string Que)> Proximos => D.EnCurso
+        .SelectMany(e => e.Obligaciones.Where(o => !o.Lista && o.Vence >= D.Hoy).GroupBy(o => o.Vence).Select(g => (E: e, Fecha: g.Key, Dias: g.First().DiasHabiles, Que: Junta(g.Select(o => o.Nombre)))))
+        .OrderBy(x => x.Fecha).Take(4).ToList();
+
+    private string Plazo(DateOnly limite) => (limite.DayNumber - D.Hoy.DayNumber) switch
+    {
+        0 => ", es hoy.",
+        1 => ", es ma\u00f1ana.",
+        > 1 and var n => $", faltan {n} d\u00edas.",
+        var n => $", venci\u00f3 hace {-n} d\u00eda(s).",
+    };
+
+    private static string Junta(IEnumerable<string> nombres)
+    {
+        var xs = nombres.Select((n, i) => i == 0 ? n : char.ToLowerInvariant(n[0]) + n[1..]).ToList();
+        return xs.Count == 1 ? xs[0] : $"{string.Join(", ", xs.Take(xs.Count - 1))} {(xs[^1].StartsWith('i') ? "e" : "y")} {xs[^1]}";
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Mirar == _visto) { return; }
+        _visto = Mirar;
+        if (Mirar is Guid id) { await IrAAsync(id); }
+    }
+
+    private async Task IrAAsync(Guid id)
+    {
+        try { await JS.InvokeVoidAsync("eval", $"document.getElementById('penc-{id:D}')?.scrollIntoView({{block:'start'}})"); }
+        catch (JSException) { } // solo es comodidad: la tarjeta igual esta en la pagina
+    }
+}

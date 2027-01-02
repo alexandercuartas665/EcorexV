@@ -1,0 +1,63 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Microsoft.AspNetCore.Components.Forms
+@* Importar la matriz desde Excel: muestra lo que cambia y pide el motivo antes de guardar. Solo ASCII. *@
+<button class="btn btn-sm" id="mtx-importar" disabled="@Ocupado" @onclick="Abrir">@MttoSvg.I("upload")Importar Excel</button>
+@if (_abre)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Importar la matriz desde Excel" style="width:min(640px,100%)">
+        <div class="pt-mh"><h3>Importar la matriz desde Excel</h3><button class="pt-x" title="Cerrar" @onclick="() => _abre = false">&times;</button></div>
+        <div class="pt-mb">
+            <p class="muted" id="imp-texto" style="margin:0 0 10px;font-size:13px">Use la <a href="@($"/pt-portal/plantilla/{Id}")" target="_blank" rel="noopener">plantilla de este encargo</a>. Las filas de la matriz que no vienen en el archivo <b>no se borran</b>. Si algo cambia, la compuerta C-ARR queda por aprobar otra vez.</p>
+            <div class="fld"><label for="imp-archivo">Archivo (.xlsx) <span class="req">*</span></label><InputFile id="imp-archivo" style="font-size:13px" accept=".xlsx" OnChange="LeerAsync" disabled="@(_lee || Ocupado)" /></div>
+            @if (_lee) { <div class="muted" style="margin-top:8px">Leyendo&hellip;</div> }
+            @if (_i is { } i)
+            {
+                @if (i.Errores.Count > 0) { <div class="note red" id="imp-errores" style="margin-top:10px">@MttoSvg.I("alert")<div><b>El archivo tiene datos por corregir. No se import&oacute; nada.</b>@foreach (var x in i.Errores.Take(20)) { <div>@x</div> }</div></div> }
+                else if (i.Cambios.Count == 0) { <div class="note" id="imp-igual" style="margin-top:10px">@MttoSvg.I("check")<div>El archivo dice lo mismo que la matriz: no hay nada que importar.</div></div> }
+                else
+                {
+                    <div class="note amber" id="imp-cambios" style="margin-top:10px">@MttoSvg.I("alert")<div><b>@i.Cambios.Count cambio(s) frente a la matriz de hoy:</b>@foreach (var x in i.Cambios.Take(20)) { <div>@x</div> }@if (i.Cambios.Count > 20) { <div>Y @(i.Cambios.Count - 20) m&aacute;s.</div> }@if (i.SeConservan > 0) { <div>@i.SeConservan fila(s) que el archivo no trae se conservan.</div> }</div></div>
+                    <div class="fld" style="margin-top:10px"><label for="imp-motivo">Motivo <span class="req">*</span></label><input class="in" id="imp-motivo" maxlength="500" placeholder="@("Por qu\u00e9 se importa de nuevo")" @bind="_motivo" /></div>
+                }
+            }
+            @if (_error is not null) { <div class="note red" id="imp-error" style="margin-top:8px"><div>@_error</div></div> }
+        </div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _abre = false">Volver</button><button class="btn btn-sm btn-primary" id="imp-ok" disabled="@(Ocupado || _i is not { Errores.Count: 0, Cambios.Count: > 0 })" @onclick="ImportarAsync">Importar</button></div>
+    </div></div>
+}
+@code {
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+    private bool _abre, _lee;
+    private string? _motivo, _error;
+    private string _nombre = "";
+    private byte[] _bytes = [];
+    private PtImportacionDto? _i;
+
+    private void Abrir() => (_abre, _motivo, _error, _i, _bytes) = (true, null, null, null, []);
+
+    private async Task LeerAsync(InputFileChangeEventArgs a)
+    {
+        (_i, _error) = (null, null);
+        if (a.File.Size > PtMatrizExcel.MaxBytes) { _error = $"El archivo supera {PtMatrizExcel.MaxBytes / 1024 / 1024} MB"; return; }
+        _lee = true;
+        try
+        {
+            using var copia = new MemoryStream();
+            await using (var contenido = a.File.OpenReadStream(PtMatrizExcel.MaxBytes)) { await contenido.CopyToAsync(copia); }
+            (_nombre, _bytes) = (a.File.Name, copia.ToArray());
+            _i = await Runner.Enc(s => s.VerImportacionAsync(Id, _bytes));
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or JSException) { _error = "La carga se interrumpi\u00f3: int\u00e9ntelo de nuevo"; }
+        finally { _lee = false; }
+    }
+
+    private async Task ImportarAsync()
+    {
+        _error = await Accion((s, v) => s.ImportarMatrizAsync(Id, v, _motivo, _nombre, _bytes), true);
+        if (_error is null) { _abre = false; }
+    }
+}

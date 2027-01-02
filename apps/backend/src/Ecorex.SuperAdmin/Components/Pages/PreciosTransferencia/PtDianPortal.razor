@@ -1,0 +1,92 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@using Microsoft.AspNetCore.Components.Forms
+@implements IDisposable
+@* Respuestas de la DIAN al XML 1125. Las carga el cliente; la firma solo las ve. Solo ASCII. *@
+@if (_d is { } d)
+{
+    <div class="sec" id="nv-dian-@Id" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("file")<h5>XML 1125: respuestas de la DIAN</h5><span class="sp"></span>
+            @if (Cliente && d.Carga) { <button class="btn btn-sm" id="nv-dian-up" @onclick="Abrir">@MttoSvg.I("upload")Cargar la respuesta de la DIAN</button> }</div>
+        <div class="muted" style="font-size:11.5px;margin-bottom:6px">@(Cliente ? "Usted env\u00eda el XML 1125 por el portal de la DIAN. Cargue aqu\u00ed la respuesta que recibi\u00f3, sea de aceptaci\u00f3n o de rechazo: si es un rechazo, la firma corrige y le publica un XML nuevo." : "El XML lo env\u00eda el cliente y aqu\u00ed llega la respuesta que \u00e9l carga. La firma no env\u00eda el XML ni registra respuestas.")</div>
+        @if (Cliente && !d.Carga && d.Respuestas.Count > 0 && d.NoPuede is not null) { <div class="note amber" id="nv-dian-no" style="margin-bottom:6px">@MttoSvg.I("alert")<div>@d.NoPuede.</div></div> }
+        @if (d.Respuestas.Count == 0) { <div class="muted" style="font-size:12px">A&uacute;n no hay respuestas cargadas.</div> }
+        @foreach (var r in d.Respuestas)
+        {
+            <details data-intento="@r.Orden" data-aceptada="@(r.Aceptada ? "1" : "0")" @key="r.Orden" style="padding:4px 0"><summary><span class="pill @(r.Aceptada ? "t-green" : "t-rose")">@(r.Aceptada ? "ACEPTADO" : "RECHAZADO")</span> Intento @r.Orden &middot; versi&oacute;n @r.VersionPublicada <span class="src">@(r.Errores.Count > 0 ? $"{r.Errores.Count} error(es) \u00b7 " : null)carg&oacute; @r.Por, @PtFmt.FechaHora(r.Fecha)</span></summary>
+                <div class="src" style="overflow-wrap:anywhere">@r.Xml &middot; <a href="@r.Url" target="_blank" rel="noopener">Abrir la respuesta</a></div>
+                @foreach (var x in r.Errores) { <div class="obl-row"><span class="pill t-rose">@(x.Registro is null && x.Casilla is null ? "General" : $"{(x.Registro is int n ? $"Registro {n}" : "")}{(x.Registro is not null && x.Casilla is not null ? ", " : "")}{(x.Casilla is int c ? $"casilla {c}" : "")}")</span><span>@x.Texto</span></div> }</details>
+        }</div>
+    @if (_abre)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Cargar la respuesta de la DIAN" style="width:min(640px,100%)">
+            <div class="pt-mh"><h3>Cargar la respuesta de la DIAN al XML 1125</h3><button class="pt-x" title="Cerrar" @onclick="() => _abre = false">&times;</button></div>
+            <div class="pt-mb"><PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+                <p class="muted" style="margin:0 0 12px;font-size:12.5px">Sobre el XML de la versi&oacute;n @d.VersionPublicada, publicada el @PtFmt.Fecha(d.PublicadaEn).</p>
+                <div class="fld"><label for="nv-dian-file">Archivo de respuesta (PDF, JPG, PNG, TXT o XML) <span class="req">*</span></label><InputFile id="nv-dian-file" style="font-size:13px" accept=".pdf,.jpg,.png,.txt,.xml" OnChange="e => _archivo = e.File" disabled="@_busy" /></div>
+                <div class="fld" style="margin-top:10px"><label for="nv-dian-res">&iquest;Qu&eacute; respondi&oacute; la DIAN? <span class="req">*</span></label><select class="in" id="nv-dian-res" @bind="_res"><option value="">Elija&hellip;</option><option value="1">Acept&oacute; el XML</option><option value="0">Rechaz&oacute; el XML</option></select></div>
+                @if (_res == "0")
+                {
+                    <div style="margin-top:12px;font-size:12.5px"><b>Errores que trae la respuesta</b><div class="muted">Cop&iacute;elos del archivo. Si dice el registro y la casilla, escr&iacute;balos: as&iacute; la firma llega directo al dato.</div></div>
+                    @for (var i = 0; i < _errores.Count; i++)
+                    {
+                        var x = _errores[i];
+                        <div style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap" @key="x" data-error="@i"><input class="in" type="number" min="1" style="width:92px" placeholder="Registro" aria-label="Registro" @bind="x.Registro" /><input class="in" type="number" min="1" style="width:92px" placeholder="Casilla" aria-label="Casilla" @bind="x.Casilla" /><input class="in" style="flex:1;min-width:200px" maxlength="300" placeholder="Texto del error" aria-label="Texto del error" @bind="x.Texto" />
+                            @if (_errores.Count > 1) { <button class="pt-rm" title="Quitar" @onclick="() => _errores.Remove(x)">&times;</button> }</div>
+                    }
+                    <button class="btn btn-sm btn-ghost" id="nv-dian-mas" style="margin-top:8px" @onclick="() => _errores.Add(new())">@MttoSvg.I("plus")Otro error</button>
+                }
+            </div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _abre = false">Cancelar</button><button class="btn btn-sm btn-primary" id="nv-dian-env" disabled="@_busy" @onclick="EnviarAsync">@(_busy ? "Cargando\u2026" : "Cargar la respuesta")</button></div>
+        </div></div>
+    }
+}
+@code {
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter] public bool Cliente { get; set; }
+    /// <summary>Cambia cuando hay que volver a leer.</summary>
+    [Parameter] public object? Marca { get; set; }
+    [Parameter] public EventCallback<PtResult> Cambio { get; set; }
+    private sealed class Fila { public int? Registro { get; set; } public int? Casilla { get; set; } public string? Texto { get; set; } }
+    private readonly CancellationTokenSource _fin = new();
+    private PtDianDto? _d;
+    private object? _marca;
+    private bool _leido, _abre, _busy;
+    private string? _error;
+    private string _res = "";
+    private IBrowserFile? _archivo;
+    private List<Fila> _errores = [new()];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_leido && Equals(_marca, Marca)) { return; }
+        (_leido, _marca) = (true, Marca);
+        _d = await Runner.Form(s => s.DianAsync(Id));
+    }
+
+    private void Abrir() => (_abre, _error, _res, _archivo, _errores) = (true, null, "", null, [new()]);
+
+    private async Task EnviarAsync()
+    {
+        if (_busy) { return; }
+        if (_archivo is null) { _error = "Adjunte el archivo de respuesta de la DIAN"; return; }
+        (_busy, _error) = (true, null);
+        try
+        {
+            await using var contenido = _archivo.OpenReadStream(Math.Max(1, _archivo.Size), _fin.Token);
+            var lista = _errores.Select(x => new PtErrorDian(x.Registro, x.Casilla, x.Texto ?? "")).ToList();
+            var r = await Runner.Form(s => s.CargarRespuestaDianAsync(Id, _res switch { "1" => true, "0" => false, _ => null }, lista, _archivo.Name, contenido, _fin.Token));
+            if (!r.Ok) { _error = r.Mensaje; return; }
+            _abre = false;
+            _d = await Runner.Form(s => s.DianAsync(Id));
+            await Cambio.InvokeAsync(r);
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or JSException)
+        {
+            if (!_fin.IsCancellationRequested) { _error = "La carga del archivo se interrumpi\u00f3: int\u00e9ntelo de nuevo"; }
+        }
+        finally { _busy = false; }
+    }
+
+    public void Dispose() { _fin.Cancel(); _fin.Dispose(); }
+}

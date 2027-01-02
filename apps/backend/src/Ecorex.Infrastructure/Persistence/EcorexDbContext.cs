@@ -416,6 +416,60 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
     public DbSet<MttoProgramacion> MttoProgramaciones => Set<MttoProgramacion>();
     public DbSet<MttoActividad> MttoActividades => Set<MttoActividad>();
     public DbSet<MttoMovimiento> MttoMovimientos => Set<MttoMovimiento>();
+    // ADR-0264: Precios de Transferencia.
+    public DbSet<PtMiembro> PtMiembros => Set<PtMiembro>();
+    public DbSet<PtParametroAnio> PtParametrosAnio => Set<PtParametroAnio>();
+    public DbSet<PtParametroFuente> PtParametroFuentes => Set<PtParametroFuente>();
+    public DbSet<PtParametroFestivo> PtParametroFestivos => Set<PtParametroFestivo>();
+    public DbSet<PtParametroJnc> PtParametroJurisdicciones => Set<PtParametroJnc>();
+    public DbSet<PtParametroTarifa> PtParametroTarifas => Set<PtParametroTarifa>();
+    public DbSet<PtParametroCambio> PtParametroCambios => Set<PtParametroCambio>();
+    public DbSet<PtParametroReapertura> PtParametroReaperturas => Set<PtParametroReapertura>();
+    public DbSet<PtCliente> PtClientes => Set<PtCliente>();
+    public DbSet<PtEncargo> PtEncargos => Set<PtEncargo>();
+    public DbSet<PtEncargoObligacion> PtEncargoObligaciones => Set<PtEncargoObligacion>();
+    public DbSet<PtEncargoVinculado> PtEncargoVinculados => Set<PtEncargoVinculado>();
+    public DbSet<PtVinculadoDireccion> PtVinculadoDirecciones => Set<PtVinculadoDireccion>();
+    public DbSet<PtEncargoOperacion> PtEncargoOperaciones => Set<PtEncargoOperacion>();
+    public DbSet<PtEncargoProgramacion> PtEncargoProgramaciones => Set<PtEncargoProgramacion>();
+    public DbSet<PtEncargoBitacora> PtEncargoBitacora => Set<PtEncargoBitacora>();
+    public DbSet<PtEncargoAviso> PtEncargoAvisos => Set<PtEncargoAviso>();
+    public DbSet<PtSuplencia> PtSuplencias => Set<PtSuplencia>();
+    public DbSet<PtEncargoLimite> PtEncargoLimites => Set<PtEncargoLimite>();
+    public DbSet<PtConcepto> PtConceptos => Set<PtConcepto>();
+    public DbSet<PtCargo> PtCargos => Set<PtCargo>();
+    public DbSet<PtAcceso> PtAccesos => Set<PtAcceso>();
+    public DbSet<PtAccesoFormulario> PtAccesoFormularios => Set<PtAccesoFormulario>();
+    public DbSet<PtInvitacion> PtInvitaciones => Set<PtInvitacion>();
+    public DbSet<PtCorreo> PtCorreos => Set<PtCorreo>();
+    public DbSet<PtFormulario> PtFormularios => Set<PtFormulario>();
+    public DbSet<PtFormularioVersion> PtFormularioVersiones => Set<PtFormularioVersion>();
+    public DbSet<PtFormularioObservacion> PtFormularioObservaciones => Set<PtFormularioObservacion>();
+    public DbSet<PtBrecha> PtBrechas => Set<PtBrecha>();
+    public DbSet<PtArchivo> PtArchivos => Set<PtArchivo>();
+    public DbSet<PtCompuertaEvento> PtCompuertaEventos => Set<PtCompuertaEvento>();
+    public DbSet<PtEncargoCifra> PtEncargoCifras => Set<PtEncargoCifra>();
+    public DbSet<PtPaquete1125> PtPaquetes1125 => Set<PtPaquete1125>();
+    public DbSet<PtAnalisis> PtAnalisisEconomicos => Set<PtAnalisis>();
+    public DbSet<PtComparable> PtComparables => Set<PtComparable>();
+    public DbSet<PtComparableCambio> PtComparableCambios => Set<PtComparableCambio>();
+    public DbSet<PtConsultaExterna> PtConsultasExternas => Set<PtConsultaExterna>();
+    public DbSet<PtSoporteJnc> PtSoportesJnc => Set<PtSoporteJnc>();
+    public DbSet<PtBibliotecaVersion> PtBibliotecaVersiones => Set<PtBibliotecaVersion>();
+    public DbSet<PtDocumentoSeccion> PtDocumentoSecciones => Set<PtDocumentoSeccion>();
+    public DbSet<PtDocumentoTexto> PtDocumentoTextos => Set<PtDocumentoTexto>();
+    public DbSet<PtHallazgo> PtHallazgos => Set<PtHallazgo>();
+    public DbSet<PtRevisionCalidad> PtRevisionesCalidad => Set<PtRevisionCalidad>();
+    public DbSet<PtPublicacion> PtPublicaciones => Set<PtPublicacion>();
+    public DbSet<PtEntregable> PtEntregables => Set<PtEntregable>();
+    public DbSet<PtDescarga> PtDescargas => Set<PtDescarga>();
+    public DbSet<PtRespuestaDian> PtRespuestasDian => Set<PtRespuestaDian>();
+    public DbSet<PtPropuestaMejora> PtPropuestasMejora => Set<PtPropuestaMejora>();
+    public DbSet<PtEnlaceAprobacion> PtEnlacesAprobacion => Set<PtEnlaceAprobacion>();
+    public DbSet<PtAcuse> PtAcuses => Set<PtAcuse>();
+    public DbSet<PtCbcJurisdiccion> PtCbcJurisdicciones => Set<PtCbcJurisdiccion>();
+    public DbSet<PtCbcEntidad> PtCbcEntidades => Set<PtCbcEntidad>();
+
     // ADR-0263: Conciliacion bancaria.
     public DbSet<CbanCuenta> CbanCuentas => Set<CbanCuenta>();
     public DbSet<CbanPlantilla> CbanPlantillas => Set<CbanPlantilla>();
@@ -4569,6 +4623,577 @@ public class EcorexDbContext : DbContext, IApplicationDbContext, IScopedDbContex
             b.Property(x => x.RegistradoPor).HasMaxLength(150);
             b.HasIndex(x => new { x.TenantId, x.EquipoId, x.Fecha });
             b.HasOne(x => x.Equipo).WithMany().HasForeignKey(x => x.EquipoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0264: Precios de Transferencia. Las filas de detalle viven con su ano (Cascade); el usuario no se arrastra.
+        modelBuilder.Entity<PtMiembro>(b =>
+        {
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.TenantUserId }).IsUnique();
+            b.HasOne(x => x.TenantUser).WithMany().HasForeignKey(x => x.TenantUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtParametroAnio>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Uvt).HasPrecision(18, 2);
+            b.Property(x => x.UvtSancion).HasPrecision(18, 2);
+            b.Property(x => x.UvtAnterior).HasPrecision(18, 2);
+            b.Property(x => x.TopePatrimonio).HasPrecision(18, 2);
+            b.Property(x => x.TopeIngresos).HasPrecision(18, 2);
+            b.Property(x => x.TopeTipoOperacion).HasPrecision(18, 2);
+            b.Property(x => x.TopeJnc).HasPrecision(18, 2);
+            b.Property(x => x.TopeCbc).HasPrecision(18, 2);
+            b.Property(x => x.SancionMinima).HasPrecision(18, 2);
+            b.Property(x => x.Cert118Siempre).HasColumnName("cert118_siempre");
+            b.Property(x => x.Relacion118).HasPrecision(9, 2);
+            b.Property(x => x.ToleranciaEeff).HasPrecision(9, 2);
+            b.Property(x => x.ToleranciaSuma).HasPrecision(9, 2);
+            b.Property(x => x.TasaAlerta).HasPrecision(9, 2);
+            b.Property(x => x.TiposArchivo).HasMaxLength(200);
+            b.Property(x => x.FormulariosFijos).HasMaxLength(40);
+            b.Property(x => x.CodigosPais).HasMaxLength(4000);
+            b.Property(x => x.Version1125).HasMaxLength(80).IsRequired();
+            b.Property(x => x.ReduccionSancion).HasPrecision(9, 2);
+            b.Property(x => x.UmbralTopeMenor).HasPrecision(18, 2);
+            b.Property(x => x.Recordatorios).HasMaxLength(60).IsRequired();
+            b.Property(x => x.AprobadoPor).HasMaxLength(200);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.AnioGravable }).IsUnique();
+        });
+        modelBuilder.Entity<PtParametroFuente>(b =>
+        {
+            b.Property(x => x.Bloque).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Fuente).HasMaxLength(300).IsRequired();
+            b.HasIndex(x => new { x.ParametroAnioId, x.Bloque }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Fuentes).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroFestivo>(b =>
+        {
+            b.HasIndex(x => new { x.ParametroAnioId, x.Fecha }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Festivos).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroJnc>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(120).IsRequired();
+            b.HasIndex(x => new { x.ParametroAnioId, x.Nombre }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Jurisdicciones).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroTarifa>(b =>
+        {
+            b.Property(x => x.Clave).HasMaxLength(30).IsRequired();
+            b.Property(x => x.Valor).HasPrecision(18, 6);
+            b.HasIndex(x => new { x.ParametroAnioId, x.Clave }).IsUnique();
+            b.HasOne(x => x.ParametroAnio).WithMany(p => p.Tarifas).HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroCambio>(b =>
+        {
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Texto).HasMaxLength(700).IsRequired();
+            b.HasIndex(x => new { x.ParametroAnioId, x.Fecha });
+            b.HasOne(x => x.ParametroAnio).WithMany().HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtParametroReapertura>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.FuenteCambio).HasMaxLength(300);
+            b.Property(x => x.PedidaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.AutorizadaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.ParametroAnioId, x.Estado });
+            b.HasOne(x => x.ParametroAnio).WithMany().HasForeignKey(x => x.ParametroAnioId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0266: modulo de la firma. El detalle vive con su encargo (Cascade); personas, terceros y vinculados no se arrastran.
+        modelBuilder.Entity<PtCliente>(b =>
+        {
+            b.Property(x => x.Nit).HasMaxLength(10).IsRequired();
+            b.Property(x => x.Actividad).HasMaxLength(200);
+            b.Property(x => x.AdminNombre).HasMaxLength(200);
+            b.Property(x => x.AdminCorreo).HasMaxLength(200);
+            b.HasIndex(x => new { x.TenantId, x.Nit }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.TerceroId }).IsUnique();
+            b.HasOne(x => x.Tercero).WithMany().HasForeignKey(x => x.TerceroId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtEncargo>(b =>
+        {
+            b.Property(x => x.MotivoVersion).HasMaxLength(500);
+            b.Property(x => x.CerradoPor).HasMaxLength(200);
+            b.Property(x => x.LateralPor).HasMaxLength(200);
+            b.Property(x => x.LateralMotivo).HasMaxLength(500);
+            b.Property(x => x.Cert118Siempre).HasColumnName("cert118_siempre");
+            b.Property(x => x.Relacion118).HasPrecision(9, 2);
+            b.Property(x => x.MatrizConfirmadaPor).HasMaxLength(200);
+            b.Property(x => x.DocumentoHuella).HasMaxLength(64);
+            b.Property(x => x.DocumentoVerificadoPor).HasMaxLength(200);
+            b.Property(x => x.MaestroHuella).HasMaxLength(64);
+            b.Property(x => x.MaestroVerificadoPor).HasMaxLength(200);
+            b.Property(x => x.MatrizDirecta).HasMaxLength(200);
+            b.Property(x => x.CbcEntidad).HasMaxLength(200);
+            b.Property(x => x.CbcPais).HasMaxLength(60);
+            b.Property(x => x.CbcTaxId).HasMaxLength(40);
+            b.Property(x => x.CbcMoneda).HasMaxLength(10);
+            b.Property(x => x.Derivado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.SoloObligacion).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Situacion).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => x.OrigenId);
+            b.Property(x => x.Codigo).HasMaxLength(20).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.RolCbc).HasConversion<string>().HasMaxLength(30);
+            b.Property(x => x.Patrimonio).HasPrecision(20, 2);
+            b.Property(x => x.Ingresos).HasPrecision(20, 2);
+            b.Property(x => x.IngresosConsolidados).HasPrecision(20, 2);
+            b.Property(x => x.Matriz).HasMaxLength(200);
+            b.Property(x => x.TiposDocumentados).HasMaxLength(200).IsRequired();
+            b.Property(x => x.ActivadoPor).HasMaxLength(200);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.TenantId, x.Codigo }).IsUnique();
+            b.HasIndex(x => new { x.TenantId, x.ClienteId, x.AnioGravable, x.NumeroCorreccion }).IsUnique();
+            b.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Gerente).WithMany().HasForeignKey(x => x.GerenteId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Socio).WithMany().HasForeignKey(x => x.SocioId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Documentador).WithMany().HasForeignKey(x => x.DocumentadorId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Calidad).WithMany().HasForeignKey(x => x.CalidadId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtEncargoObligacion>(b =>
+        {
+            b.Ignore(x => x.Aplica);
+            b.Property(x => x.Obligacion).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Regla).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Cifra).HasMaxLength(2000).IsRequired();
+            b.Property(x => x.Fuente).HasMaxLength(200).IsRequired();
+            b.Property(x => x.NaMotivo).HasMaxLength(500);
+            b.Property(x => x.NaPedidaPor).HasMaxLength(200);
+            b.Property(x => x.NaAprobadaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.EncargoId, x.Obligacion }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany(e => e.Obligaciones).HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtEncargoVinculado>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Pais).HasMaxLength(120).IsRequired();
+            b.Property(x => x.TaxId).HasMaxLength(60);
+            b.Property(x => x.SinIdMotivo).HasMaxLength(400);
+            b.Property(x => x.SinIdPor).HasMaxLength(200);
+            b.Property(x => x.Persona).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.PrimerApellido).HasMaxLength(60);
+            b.Property(x => x.SegundoApellido).HasMaxLength(60);
+            b.Property(x => x.PrimerNombre).HasMaxLength(60);
+            b.Property(x => x.OtrosNombres).HasMaxLength(60);
+            b.Property(x => x.Ciudad).HasMaxLength(120);
+            b.HasIndex(x => new { x.EncargoId, x.Orden });
+            b.HasOne(x => x.Encargo).WithMany(e => e.Vinculados).HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne<PtEncargoVinculado>().WithMany().HasForeignKey(x => x.UnidoAId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtVinculadoDireccion>(b =>
+        {
+            b.Property(x => x.Direccion).HasMaxLength(300).IsRequired();
+            b.Property(x => x.Fuente).HasMaxLength(120).IsRequired();
+            b.HasOne(x => x.Vinculado).WithMany(v => v.Direcciones).HasForeignKey(x => x.VinculadoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtEncargoOperacion>(b =>
+        {
+            b.Property(x => x.Tipo).HasMaxLength(2).IsRequired();
+            b.Property(x => x.Monto).HasPrecision(20, 2);
+            b.Property(x => x.Principal).HasPrecision(20, 2);
+            b.Property(x => x.Tasa).HasPrecision(9, 4);
+            b.Property(x => x.Saldo).HasPrecision(20, 2);
+            b.Property(x => x.Origen).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.Metodo).HasMaxLength(10);
+            b.Property(x => x.Pli).HasMaxLength(10);
+            b.HasIndex(x => new { x.EncargoId, x.Orden });
+            b.HasOne(x => x.Encargo).WithMany(e => e.Operaciones).HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Vinculado).WithMany().HasForeignKey(x => x.VinculadoId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtEncargoProgramacion>(b =>
+        {
+            b.Property(x => x.Obligacion).HasConversion<string>().HasMaxLength(10);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.Property(x => x.OmitidaPor).HasMaxLength(200);
+            b.Property(x => x.MotivoOmision).HasMaxLength(500);
+            b.HasIndex(x => x.TaskItemId);
+            b.HasIndex(x => new { x.EncargoId, x.Obligacion }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany(e => e.Programaciones).HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Responsable).WithMany().HasForeignKey(x => x.ResponsableId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtEncargoBitacora>(b =>
+        {
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Texto).HasMaxLength(1000).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Fecha });
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ADR-0268: activacion, disparos y avisos. La tarea se referencia sin FK, como en Mantenimientos: puede borrarse.
+        modelBuilder.Entity<PtEncargoAviso>(b =>
+        {
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.TaskNumber).HasMaxLength(20);
+            b.HasIndex(x => new { x.EncargoId, x.Tipo, x.Referencia, x.Dias }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtEncargoLimite>(b =>
+        {
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Fecha });
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtSuplencia>(b =>
+        {
+            b.Property(x => x.Motivo).HasMaxLength(300).IsRequired();
+            b.Property(x => x.RegistradaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.RevocadaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.TenantId, x.DeId, x.Desde });
+            b.HasOne(x => x.De).WithMany().HasForeignKey(x => x.DeId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Suplente).WithMany().HasForeignKey(x => x.SuplenteId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtConcepto>(b =>
+        {
+            b.Property(x => x.Clave).HasMaxLength(10).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.Clave }).IsUnique();
+            b.HasOne(x => x.Subcategoria).WithMany().HasForeignKey(x => x.SubcategoriaId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtCargo>(b =>
+        {
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantId, x.Rol }).IsUnique();
+            b.HasOne(x => x.OrgUnit).WithMany().HasForeignKey(x => x.OrgUnitId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // ADR-0269: captura del cliente. Todo vive con su encargo (Cascade); personas y clientes no se arrastran.
+        modelBuilder.Entity<PtAcceso>(b =>
+        {
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.HasIndex(x => new { x.TenantUserId, x.ClienteId }).IsUnique();
+            b.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.TenantUser).WithMany().HasForeignKey(x => x.TenantUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtAccesoFormulario>(b =>
+        {
+            b.Property(x => x.Formulario).HasConversion<string>().HasMaxLength(5);
+            b.HasIndex(x => new { x.AccesoId, x.EncargoId, x.Formulario }).IsUnique();
+            b.HasOne(x => x.Acceso).WithMany(a => a.Formularios).HasForeignKey(x => x.AccesoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtInvitacion>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Correo).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Rol).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Formularios).HasMaxLength(60).IsRequired();
+            b.Property(x => x.InvitadaPor).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Correo }).IsUnique();
+            b.HasOne(x => x.Cliente).WithMany().HasForeignKey(x => x.ClienteId).OnDelete(DeleteBehavior.Restrict);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<PtCorreo>(b =>
+        {
+            b.Property(x => x.Para).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Asunto).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Texto).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.Ruta).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Error).HasMaxLength(500);
+            b.HasIndex(x => new { x.TenantId, x.Estado, x.Fecha });
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtFormulario>(b =>
+        {
+            b.Property(x => x.Clave).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.MotivoNoAplica).HasMaxLength(500);
+            b.Property(x => x.DatosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.EnviadoPor).HasMaxLength(200);
+            b.Property(x => x.AceptadoPor).HasMaxLength(200);
+            b.Property(x => x.UltimaDevolucion).HasMaxLength(1000);
+            b.Property(x => x.CamposAbiertos).HasMaxLength(1000);
+            b.Property(x => x.CamposCambiados).HasMaxLength(1000);
+            b.Property(x => x.PedidoPor).HasMaxLength(200);
+            b.Property(x => x.PedidoMotivo).HasMaxLength(500);
+            b.Property(x => x.PedidoRespuesta).HasMaxLength(500);
+            b.Property(x => x.Version).IsConcurrencyToken();
+            b.HasIndex(x => new { x.EncargoId, x.Clave }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtFormularioVersion>(b =>
+        {
+            b.Property(x => x.Motivo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.DatosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.BrechasJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Nota).HasMaxLength(1000);
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.FormularioId, x.Numero }).IsUnique();
+            b.HasOne(x => x.Formulario).WithMany().HasForeignKey(x => x.FormularioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtFormularioObservacion>(b =>
+        {
+            b.Property(x => x.Campo).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Texto).HasMaxLength(1000).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.Property(x => x.HuellaValor).HasMaxLength(64).IsRequired();
+            b.Property(x => x.Respuesta).HasMaxLength(1000);
+            b.Property(x => x.RespondidaPor).HasMaxLength(200);
+            b.Property(x => x.CerradaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.FormularioId, x.Campo });
+            b.HasOne(x => x.Formulario).WithMany().HasForeignKey(x => x.FormularioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtBrecha>(b =>
+        {
+            b.Property(x => x.Campo).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.Property(x => x.DecididaPor).HasMaxLength(200);
+            b.Property(x => x.MotivoDecision).HasMaxLength(500);
+            b.HasIndex(x => new { x.FormularioId, x.Campo });
+            b.HasOne(x => x.Formulario).WithMany().HasForeignKey(x => x.FormularioId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtArchivo>(b =>
+        {
+            b.Property(x => x.Formulario).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Campo).HasMaxLength(60);
+            b.Property(x => x.Nombre).HasMaxLength(260).IsRequired();
+            b.Property(x => x.Sha256).HasMaxLength(64).IsRequired();
+            b.Property(x => x.PorNombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Alertas).HasMaxLength(2000);
+            b.Property(x => x.AvisoCliente).HasMaxLength(500);
+            b.HasIndex(x => new { x.EncargoId, x.Numero, x.VersionArchivo }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtCompuertaEvento>(b =>
+        {
+            b.Property(x => x.Compuerta).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Accion).HasConversion<string>().HasMaxLength(25);
+            b.Property(x => x.Nota).HasMaxLength(1000);
+            b.Property(x => x.UserNombre).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Compuerta, x.Orden }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtEncargoCifra>(b =>
+        {
+            b.Property(x => x.Clave).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Valor).HasPrecision(20, 2);
+            b.Property(x => x.ValorLeido).HasPrecision(20, 2);
+            b.Property(x => x.FuenteLeida).HasMaxLength(300);
+            b.Property(x => x.Fuente).HasMaxLength(300).IsRequired();
+            b.Property(x => x.ValidadaPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.EncargoId, x.Clave }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtPaquete1125>(b =>
+        {
+            b.ToTable("pt_paquetes_1125");
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Huella).HasMaxLength(64).IsRequired();
+            foreach (var total in new[] { nameof(PtPaquete1125.TotalIngresos), nameof(PtPaquete1125.TotalEgresos), nameof(PtPaquete1125.TotalOtras), nameof(PtPaquete1125.TotalInformacion), nameof(PtPaquete1125.SaldoRecibidos), nameof(PtPaquete1125.SaldoOtorgados) })
+            {
+                b.Property(total).HasPrecision(20, 2);
+            }
+            b.Property(x => x.TablaJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.NombreXml).HasMaxLength(120).IsRequired();
+            b.Property(x => x.GeneradoPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.MotivoDesactualizado).HasMaxLength(500);
+            b.HasIndex(x => new { x.EncargoId, x.Numero }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtAnalisis>(b =>
+        {
+            b.ToTable("pt_analisis");
+            b.Property(x => x.RevisionIa).HasMaxLength(8000);
+            b.Property(x => x.RevisionIaSobre).HasMaxLength(60);
+            b.Property(x => x.RevisionIaPor).HasMaxLength(200);
+            b.Property(x => x.Tipo).HasMaxLength(2).IsRequired();
+            b.Property(x => x.Metodo).HasMaxLength(5);
+            b.Property(x => x.Pli).HasMaxLength(10);
+            foreach (var texto in new[] { nameof(PtAnalisis.CriterioHechos), nameof(PtAnalisis.CriterioInformacion), nameof(PtAnalisis.CriterioComparabilidad), nameof(PtAnalisis.CriterioAjustes) }) { b.Property(texto).HasMaxLength(4000); }
+            b.Property(x => x.DescartesJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.MetodoPor).HasMaxLength(200);
+            foreach (var cifra in new[] { nameof(PtAnalisis.Ingresos), nameof(PtAnalisis.Costos), nameof(PtAnalisis.CostoVentas), nameof(PtAnalisis.Activos), nameof(PtAnalisis.AjusteMonto) }) { b.Property(cifra).HasPrecision(20, 2); }
+            b.Property(x => x.Indicador).HasPrecision(20, 4);
+            b.Property(x => x.IndicadorAjustado).HasPrecision(20, 4);
+            foreach (var texto in new[] { nameof(PtAnalisis.FuenteCifras), nameof(PtAnalisis.IndicadorSoporte), nameof(PtAnalisis.AjustesSoporte), nameof(PtAnalisis.PlurianualMotivo), nameof(PtAnalisis.PoliticaPrecio), nameof(PtAnalisis.FormulaPrecio), nameof(PtAnalisis.MotivoSinPc), nameof(PtAnalisis.Garantia), nameof(PtAnalisis.Solvencia), nameof(PtAnalisis.ConfirmadoSoporte) }) { b.Property(texto).HasMaxLength(1000); }
+            b.Property(x => x.TiposAjuste).HasMaxLength(20);
+            b.Property(x => x.Calificacion).HasMaxLength(20);
+            b.Property(x => x.FuentePrecio).HasConversion<string>().HasMaxLength(25);
+            b.Property(x => x.ConfirmadoHuella).HasMaxLength(64);
+            b.Property(x => x.ConfirmadoPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.EncargoId, x.Tipo, x.OperacionId });
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtComparable>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Valor).HasPrecision(20, 4);
+            b.Property(x => x.Anios).HasMaxLength(300);
+            b.Property(x => x.Fuente).HasMaxLength(300);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.HasIndex(x => new { x.AnalisisId, x.Orden });
+            b.HasOne(x => x.Analisis).WithMany(x => x.Comparables).HasForeignKey(x => x.AnalisisId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtComparableCambio>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.HasOne(x => x.Comparable).WithMany(x => x.Cambios).HasForeignKey(x => x.ComparableId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtConsultaExterna>(b =>
+        {
+            b.Property(x => x.Fuente).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Motivo).HasMaxLength(500).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.PedidaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.DecididaPor).HasMaxLength(200);
+            b.Property(x => x.MotivoDecision).HasMaxLength(500);
+            b.HasIndex(x => new { x.EncargoId, x.Numero }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtSoporteJnc>(b =>
+        {
+            foreach (var texto in new[] { nameof(PtSoporteJnc.Funciones), nameof(PtSoporteJnc.Activos), nameof(PtSoporteJnc.Riesgos), nameof(PtSoporteJnc.Costos) }) { b.Property(texto).HasMaxLength(2000); }
+            b.HasIndex(x => new { x.EncargoId, x.VinculadoId }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtBibliotecaVersion>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Cambio).HasMaxLength(500).IsRequired();
+            b.Property(x => x.SeccionesJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.PreparadaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.DecididaPor).HasMaxLength(200);
+            b.Property(x => x.Nota).HasMaxLength(500);
+            b.HasIndex(x => new { x.TenantId, x.Numero }).IsUnique();
+        });
+        modelBuilder.Entity<PtDocumentoSeccion>(b =>
+        {
+            b.Property(x => x.Codigo).HasMaxLength(10).IsRequired();
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Texto).IsRequired();
+            b.Property(x => x.DatosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Numero).IsConcurrencyToken();
+            b.HasIndex(x => new { x.EncargoId, x.Codigo }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtDocumentoTexto>(b =>
+        {
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Texto).IsRequired();
+            b.Property(x => x.Accion).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.SeccionId, x.Numero }).IsUnique();
+            b.HasOne(x => x.Seccion).WithMany().HasForeignKey(x => x.SeccionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtHallazgo>(b =>
+        {
+            b.Property(x => x.Severidad).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Ubicacion).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Dice).HasMaxLength(2000).IsRequired();
+            b.Property(x => x.Evidencia).HasMaxLength(2000);
+            b.Property(x => x.Efecto).HasMaxLength(2000);
+            b.Property(x => x.Correccion).HasMaxLength(2000);
+            b.Property(x => x.Resolucion).HasMaxLength(2000);
+            b.Property(x => x.Falta).HasMaxLength(2000);
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.Property(x => x.ResueltoPor).HasMaxLength(200);
+            b.HasIndex(x => new { x.EncargoId, x.Estado });
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Archivo).WithMany().HasForeignKey(x => x.ArchivoId).OnDelete(DeleteBehavior.NoAction);
+        });
+        modelBuilder.Entity<PtRevisionCalidad>(b =>
+        {
+            b.Property(x => x.Huella).HasMaxLength(64).IsRequired();
+            b.Property(x => x.HallazgosJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.Conclusion).HasMaxLength(2000).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Ronda }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtPublicacion>(b =>
+        {
+            b.Property(x => x.Motivo).HasMaxLength(500);
+            b.Property(x => x.HuellaJson).HasColumnType(jsonColumnType).IsRequired();
+            b.Property(x => x.AprobadaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.PublicadaPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.AjusteVistoPor).HasMaxLength(200);
+            b.Property(x => x.Ajuste).HasPrecision(20, 2);
+            b.HasIndex(x => new { x.EncargoId, x.Numero }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtEntregable>(b =>
+        {
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Sha256).HasMaxLength(64).IsRequired();
+            b.HasIndex(x => new { x.PublicacionId, x.Tipo }).IsUnique();
+            b.HasOne(x => x.Publicacion).WithMany(p => p.Entregables).HasForeignKey(x => x.PublicacionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtDescarga>(b =>
+        {
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Ip).HasMaxLength(64);
+            b.HasIndex(x => x.EntregableId);
+            b.HasOne(x => x.Entregable).WithMany().HasForeignKey(x => x.EntregableId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtPropuestaMejora>(b =>
+        {
+            b.Property(x => x.Tipo).HasConversion<string>().HasMaxLength(20);
+            b.Property(x => x.Estado).HasConversion<string>().HasMaxLength(15);
+            b.Property(x => x.Seccion).HasMaxLength(10).IsRequired();
+            b.Property(x => x.Texto).HasMaxLength(500).IsRequired();
+            b.Property(x => x.PropuestaPor).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.TenantId, x.Tipo });
+        });
+        modelBuilder.Entity<PtEnlaceAprobacion>(b =>
+        {
+            b.Property(x => x.Para).HasMaxLength(200).IsRequired();
+            b.Property(x => x.CreadoPor).HasMaxLength(200).IsRequired();
+            b.Property(x => x.Resultado).HasMaxLength(20);
+            b.HasIndex(x => x.EncargoId);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtRespuestaDian>(b =>
+        {
+            b.Property(x => x.NombreXml).HasMaxLength(200).IsRequired();
+            b.Property(x => x.ErroresJson).IsRequired();
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Orden }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Archivo).WithMany().HasForeignKey(x => x.ArchivoId).OnDelete(DeleteBehavior.NoAction);
+        });
+        modelBuilder.Entity<PtAcuse>(b =>
+        {
+            b.Property(x => x.Obligacion).HasConversion<string>().HasMaxLength(5);
+            b.Property(x => x.Formulario).HasMaxLength(10).IsRequired();
+            b.Property(x => x.Numero).HasMaxLength(30);
+            b.Property(x => x.Por).HasMaxLength(200).IsRequired();
+            b.HasIndex(x => new { x.EncargoId, x.Obligacion, x.Orden }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+            b.HasOne(x => x.Archivo).WithMany().HasForeignKey(x => x.ArchivoId).OnDelete(DeleteBehavior.NoAction);
+        });
+        modelBuilder.Entity<PtCbcJurisdiccion>(b =>
+        {
+            b.Property(x => x.Pais).HasMaxLength(60).IsRequired();
+            foreach (var p in b.Metadata.GetProperties().Where(p => p.ClrType == typeof(decimal?)).Select(p => p.Name).ToList()) { b.Property(p).HasPrecision(24, 2); }
+            b.HasIndex(x => new { x.EncargoId, x.Pais }).IsUnique();
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<PtCbcEntidad>(b =>
+        {
+            b.Property(x => x.Pais).HasMaxLength(60).IsRequired();
+            b.Property(x => x.Nombre).HasMaxLength(200).IsRequired();
+            b.Property(x => x.TaxId).HasMaxLength(40);
+            b.Property(x => x.Actividades).HasMaxLength(40).IsRequired();
+            b.HasIndex(x => x.EncargoId);
+            b.HasOne(x => x.Encargo).WithMany().HasForeignKey(x => x.EncargoId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ADR-0263: Conciliacion bancaria. Los Id nacen en la aplicacion y el motor trabaja sobre el agregado cargado:

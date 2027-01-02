@@ -1,0 +1,120 @@
+@page "/pt-equipo"
+@attribute [Authorize(Policy = "Perm:pt-equipo:View")]
+@* EQUIPO Y SUPLENCIAS de Precios de Transferencia: quien lleva cada encargo y quien aprueba la emision cuando el socio no esta. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="pt" id="tab-equipo">
+    <div class="module-head">
+        <div>
+            <div class="module-eyebrow"><div class="module-icon">@MttoSvg.I("users")</div><span>Precios de Transferencia</span></div>
+            <h1 class="page-title">Equipo y suplencias</h1>
+            <p class="page-sub" style="margin-bottom:0;">Qui&eacute;n es socio, gerente y documentador, y qui&eacute;n aprueba la emisi&oacute;n cuando el socio no est&aacute;.</p>
+        </div>
+    </div>
+
+    <PtAviso Texto="@Aviso" Ok="AvisoOk" Cerrar="() => Aviso = null" />
+
+    @if (_e is { } q)
+    {
+        <div class="sec" id="eq-firma"><div class="sec-h">@MttoSvg.I("users")<h5>Equipo de la firma</h5></div>
+            <table class="dt"><thead><tr><th>Persona</th><th>Rol</th><th class="num">Socio de</th><th class="num">Gerente de</th><th class="num">Documenta</th><th>Suplente vigente</th></tr></thead><tbody>
+                @foreach (var p in q.Personas)
+                {
+                    <tr data-u="@p.TenantUserId"><td class="ro"><b>@p.Nombre</b></td><td class="ro">@Mayuscula(PtParametrosService.RolTexto(p.Rol))</td><td class="ro num">@p.SocioDe</td><td class="ro num">@p.GerenteDe</td><td class="ro num">@p.Documenta</td>
+                        <td class="ro">@if (p.Suplente is null) { <span class="muted">&mdash;</span> } else { @p.Suplente <span class="src">hasta @PtFmt.Fecha(p.SuplenteHasta)</span> }</td></tr>
+                }
+            </tbody></table>
+        </div>
+        <div class="sec" id="supl" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("users")<h5>Suplencias de la aprobaci&oacute;n del socio (C-EMI)</h5><span class="sp"></span>
+                @if (EsSocio) { <button class="btn btn-sm btn-primary" id="sp-add" disabled="@_busy" @onclick="Abrir">@MttoSvg.I("plus")Nueva suplencia</button> }</div>
+            <div class="muted" style="font-size:12px;margin-bottom:8px">Un socio delega su aprobaci&oacute;n de la emisi&oacute;n en otro socio por fechas, por ejemplo en vacaciones. La suplencia vence sola y se puede revocar. El suplente nunca aprueba un encargo que &eacute;l mismo document&oacute;.</div>
+            @if (q.Suplencias.Count == 0) { <div class="muted" id="sp-vacio" style="font-size:12.5px">No hay suplencias registradas.</div> }
+            @foreach (var s in q.Suplencias)
+            {
+                <div class="obl-row" data-sp="@s.Id"><span><b>@s.De</b> delega en <b>@s.Suplente</b> <span class="src">del @PtFmt.Fecha(s.Desde) al @PtFmt.Fecha(s.Hasta) &middot; @s.Motivo</span></span><span class="sp"></span><span class="pill @Tono(s.Estado)" data-est="@s.Estado">@s.Estado</span>
+                    @if (CanEdit && s.DeId == q.MiId && s.Estado is PtSuplenciaEstado.Vigente or PtSuplenciaEstado.Programada) { <button class="btn btn-sm" data-revocar="@s.Id" disabled="@_busy" @onclick="() => _revocar = s">Revocar</button> }</div>
+            }
+        </div>
+
+        @if (_nueva)
+        {
+            <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Nueva suplencia" style="width:min(560px,100%)">
+                <div class="pt-mh"><h3>Nueva suplencia</h3><button class="pt-x" title="Cerrar" @onclick="() => _nueva = false">&times;</button></div>
+                <div class="pt-mb">
+                    <PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+                    @if (Otros.Count == 0) { <div class="note amber" id="sp-sin">@MttoSvg.I("alert")<div>No hay otro socio en el equipo. Un administrador de la empresa asigna los roles en Par&aacute;metros.</div></div> }
+                    <div class="fx">
+                        <div class="fld w3"><label>Delega</label><input class="in" value="@Yo?.Nombre" disabled /></div>
+                        <div class="fld w3"><label for="sp-a">Suplente <span class="req">*</span></label><select class="in" id="sp-a" @bind="_a"><option value="">Elija&hellip;</option>@foreach (var p in Otros) { <option value="@p.TenantUserId">@p.Nombre</option> }</select></div>
+                        <div class="fld w3"><label for="sp-desde">Desde <span class="req">*</span></label><input class="in" type="date" id="sp-desde" @bind="_desde" /></div>
+                        <div class="fld w3"><label for="sp-hasta">Hasta <span class="req">*</span></label><input class="in" type="date" id="sp-hasta" @bind="_hasta" /></div>
+                        <div class="fld w3"><label for="sp-mot">Motivo <span class="req">*</span></label><input class="in" id="sp-mot" maxlength="300" @bind="_motivo" /></div>
+                    </div>
+                </div>
+                <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _nueva = false">Cancelar</button><button class="btn btn-sm btn-primary" id="sp-save" disabled="@(_busy || Otros.Count == 0)" @onclick="GuardarAsync">Guardar suplencia</button></div>
+            </div></div>
+        }
+        @if (_revocar is { } r)
+        {
+            <PtConfirmar Titulo="Revocar la suplencia" Texto="@($"Desde hoy {r.Suplente} deja de aprobar la emisi\u00f3n en su lugar.")" Boton="Revocar" Si="() => RevocarAsync(r)" No="() => _revocar = null" />
+        }
+    }
+</div>
+
+@code {
+    private PtEquipoDto? _e;
+    private bool _nueva, _busy;
+    private PtSuplenciaDto? _revocar;
+    private string? _error, _motivo;
+    private Guid? _a;
+    private DateOnly? _desde, _hasta;
+
+    protected override string Ruta => "pt-equipo";
+    protected override string Titulo => "Equipo y suplencias";
+    private bool EsSocio => CanEdit && Yo?.Rol == PtRol.Socio;
+    private IReadOnlyList<PtIntegranteDto> Otros => _e is null ? [] : _e.Personas.Where(p => p.Rol == PtRol.Socio && p.TenantUserId != _e.MiId).ToList();
+
+    protected override async Task CargarAsync() => _e = await Runner.Enc(s => s.EquipoYSuplenciasAsync());
+
+    private async Task Abrir()
+    {
+        var hoy = await Runner.Enc(s => Task.FromResult(s.Hoy()));
+        (_a, _desde, _hasta, _motivo, _error, _nueva) = (Otros.Count == 1 ? Otros[0].TenantUserId : null, hoy, hoy.AddDays(16), "Vacaciones", null, true);
+    }
+
+    private async Task GuardarAsync()
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Enc(s => s.RegistrarSuplenciaAsync(_a, _desde, _hasta, _motivo));
+            if (!r.Ok) { _error = r.Mensaje; return; }
+            _nueva = false;
+            Avisar(true, r.Mensaje);
+            await CargarAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task RevocarAsync(PtSuplenciaDto s)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Enc(x => x.RevocarSuplenciaAsync(s.Id, s.Version));
+            _revocar = null;
+            Avisar(r.Ok, r.Mensaje);
+            await CargarAsync();
+        }
+        finally { _busy = false; }
+    }
+
+    private static string Mayuscula(string t) => char.ToUpperInvariant(t[0]) + t[1..];
+    private static string Tono(PtSuplenciaEstado e) => e switch { PtSuplenciaEstado.Vigente => "t-green", PtSuplenciaEstado.Programada => "t-blue", _ => "t-slate" };
+}

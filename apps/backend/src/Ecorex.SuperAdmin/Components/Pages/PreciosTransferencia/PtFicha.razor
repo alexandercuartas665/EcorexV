@@ -1,0 +1,477 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Ficha del encargo: Resumen, Vinculados, Matriz, Analisis economico, Maestro y pais por pais, Programacion y Bitacora. Solo ASCII. *@
+@inject ILogger<PtFicha> Registro
+<div class="pt-modal-bg">
+    <div class="pt-modal pt-ficha" role="dialog" aria-modal="true" aria-label="Ficha del encargo">
+        @if (_f is not { } f)
+        {
+            <div class="pt-mh"><h3>@(_cargado ? "Encargo no encontrado" : "Cargando\u2026")</h3><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+        }
+        else
+        {
+            <div class="fx-wrap">
+                <div class="f-side" id="f-side">
+                    <div class="who-c"><span class="tile" style="background:@PtFmt.Color(f.Nit)">@f.Cliente[..1]</span><div><div class="nm">@f.Cliente</div><div class="sb">NIT @PtEncargoTextos.NitConDv(f.Nit)@(f.Ciudad is null ? null : $" \u00b7 {f.Ciudad}")</div></div></div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill @PtFmt.Tono(f.Estado)" data-estado="@f.Estado"><i class="d"></i>@PtEncargoTextos.Estado(f.Estado)</span>@if (f.Reaprobar) { <span class="pill t-amber" id="f-reaprobar" title="Se reabri&oacute; un formulario despu&eacute;s de aprobar el arranque: el socio debe aprobar de nuevo C-ARR">C-ARR requiere re-aprobaci&oacute;n</span> }<span class="pill t-violet">AG @f.AnioGravable</span><PtSem S="f.Semaforo" />@if (f.Congela is { } cg) { <span class="pill t-rose" id="f-congelado" title="@($"Se atiende en {cg.Codigo}")">Requerimiento sobre @PtObligaciones.Corto(cg.Obligacion): expediente congelado</span> }</div>
+                    @if (f.Lateral is { } lat) { <div class="note @(lat.Estado == PtEncargoEstado.Suspendido ? "amber" : "red")" id="nv-pill">@MttoSvg.I("alert")<div><b>@PtEncargoTextos.Estado(lat.Estado) desde el @PtFmt.Fecha(lat.En)</b> por @lat.Por: @lat.Motivo@(lat.DeshacerHasta is DateOnly dh ? $". Se puede deshacer hasta el {PtFmt.Fecha(dh)}" : null)</div></div> }
+                    @if (f.Semaforo.Color != PtColor.Verde) { <div class="src-box" id="f-sem">@f.Semaforo.Motivo</div> }
+                    <h6>Obligaciones y vencimientos</h6>
+                    @if (f.FaltaFirme.Count == 0) { <div class="note" id="suj-origen" data-firme="1">@MttoSvg.I("check")<div><b>Sujeci&oacute;n en firme</b>: calculada con el F1 y la matriz que entreg&oacute; el cliente.</div></div> }
+                    else { <div class="note amber" id="suj-origen" data-firme="0">@MttoSvg.I("alert")<div><b>Sujeci&oacute;n preliminar</b>: @(f.FaltaFirme.Contains(PtForm.MAT) ? "usa las cifras de la firma" : "ya usa las cifras del cliente"). Para quedar en firme falta aceptar @string.Join(" y ", f.FaltaFirme.Select(k => k == PtForm.F1 ? "el F1 (vinculados y operaciones que reporta el cliente)" : "la matriz (patrimonio e ingresos de sus estados financieros)")).</div></div> }
+                    @if (f.Incompletos.Count > 0)
+                    {
+                        <div class="note red" id="suj-incompleta">@MttoSvg.I("alert")<div><b>Sujeci&oacute;n incompleta</b>: falta el principal del tipo @string.Join(", ", f.Incompletos) (RN-PT-12).</div></div>
+                    }
+                    <div>
+                        @foreach (var o in f.Obligaciones)
+                        {
+                            <div class="obl-row" data-obl="@o.Obligacion"><span class="k">@PtObligaciones.Corto(o.Obligacion)</span>@if (o.Aplica) { <span>@PtFmt.Fecha(o.Vence)</span> @if (o.Obligacion == PtObligacion.CBC && !o.Presenta) { <span class="src" id="cbc-como">@(Declara ? "va en el F120" : "por correo")</span> } <span class="sp"></span><span class="pill @(o.Estado == PtObligacionEstado.Pendiente ? "t-amber" : "t-green")">@o.Estado</span> } else { <span class="muted">@(f.NoAplica.GetValueOrDefault(o.Obligacion)?.AprobadaEn is null ? "No aplica" : "No aplica, decidido por el socio")</span> }</div>
+                        }
+                    </div>
+                    @if (f.OpcionPorAplicar.Count > 0)
+                    {
+                        <div class="note amber" id="f-opcion">@MttoSvg.I("alert")<div><b>Opciones del a&ntilde;o por aplicar.</b> El AG @f.AnioGravable cambi&oacute; despu&eacute;s de activar este encargo:@foreach (var c in f.OpcionPorAplicar) { <div>@c</div> }
+                            @if (CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio) { <div style="margin-top:6px"><button class="btn btn-sm" id="f-opcion-btn" disabled="@_busy" @onclick="() => { _error = null; _motivoOpcion = null; _opcion = true; }">Aplicar las opciones del a&ntilde;o</button></div> } else { <div>Las aplica el gerente o el socio.</div> }</div></div>
+                    }
+                    @if (f.CambiosTrasCierre.Count > 0)
+                    {
+                        <div class="note amber" id="f-cierre">@MttoSvg.I("alert")<div><b>Los par&aacute;metros del AG cambiaron despu&eacute;s del cierre.</b> Las obligaciones y fechas son las que se usaron al entregar; las cifras en UVT y la tabla por tipo usan los vigentes. Hoy ser&iacute;a distinto:@foreach (var c in f.CambiosTrasCierre) { <div>@c</div> }</div></div>
+                    }
+                    else
+                    {
+                    <div class="src-box">@if (f.Derivado is not null) { <text>Manda el plazo para corregir o responder: <b>@PtFmt.Fecha(f.Plazo)</b>. El vencimiento original era: </text> }Vence el <b>@(f.Reglas.Ordinal(f.Nit)).&ordm; d&iacute;a h&aacute;bil</b> de septiembre de @(f.AnioGravable + 1) por d&iacute;gito @PtCalendario.UltimoDigito(f.Nit) del NIT &middot; D. 2229/2023 art. 1.6.1.13.2.28.</div>
+                    }
+                    @if (f.Estado != PtEncargoEstado.Borrador)
+                    {
+                        <h6>Insumos del cliente</h6>
+                        <div class="obl-row" id="f-lim"><span class="k">L&iacute;mite</span><span id="f-lim-f">@(f.LimiteInsumos is null ? "Sin fecha" : PtFmt.Fecha(f.LimiteInsumos))</span><span class="sp"></span>@if (!f.SoloLectura) { <span class="pill @Limite.Tono" id="f-lim-pill">@Limite.Texto</span> }</div>
+                        @if (f.Limites.Count > 0) { <div class="src-box" id="f-lim-hist">Fecha cambiada @(f.Limites.Count == 1 ? "una vez" : $"{f.Limites.Count} veces"); la &uacute;ltima, por @f.Limites[0].Por el @PtFmt.Fecha(f.Limites[0].Fecha): @f.Limites[0].Motivo</div> }
+                        @if (CanEdit && Yo?.Rol is not null && !f.SoloLectura) { <div style="margin-top:6px"><button class="btn btn-sm" id="f-lim-btn" disabled="@_busy" @onclick="AbrirLimiteAsync">@MttoSvg.I("calendar")Cambiar la fecha l&iacute;mite</button></div> }
+                    }
+                    <h6>Equipo</h6>
+                    @foreach (var p in f.Equipo)
+                    {
+                        <div class="pt-eq"><span class="muted">@Rol(p.Rol)</span>
+                            @if (Gestiona)
+                            {
+                                <select class="in" id="eq-@p.Rol" aria-label="@Rol(p.Rol)" value="@(p.TenantUserId?.ToString() ?? "")" @onchange="@(e => Hacer((s, v) => s.AsignarAsync(Id, v, p.Rol, Guid.TryParse((string?)e.Value, out var g) ? g : null)))"><option value="">Sin asignar</option>@foreach (var m in _equipo.Where(m => m.Rol == p.Rol || m.TenantUserId == p.TenantUserId)) { <option value="@m.TenantUserId">@m.Nombre</option> }</select>
+                            }
+                            else { <span>@(p.Nombre ?? "Sin asignar")</span> }</div>
+                        @if (p.Actuaron.Count > 0) { <div class="src" data-actuo="@p.Rol" title="El rol permite trabajar sin estar asignado; la asignaci&oacute;n decide a qui&eacute;n se avisa">@(p.Rol == PtRol.Calidad ? "Revis\u00f3" : "Escribi\u00f3 el informe"): @string.Join(", ", p.Actuaron)</div> }
+                    }
+                </div>
+                <div class="f-main">
+                    <div class="f-head" id="f-head">
+                        <div class="f-top"><div style="flex:1"><span class="code">@f.Codigo</span><div class="f-title">@f.Cliente &middot; AG @f.AnioGravable</div>
+                            <div class="f-meta"><span class="chip">@MttoSvg.I("globe")@(f.GrupoMultinacional ? "Grupo multinacional" : "Sin grupo multinacional")</span>@if (f.Matriz is not null) { <span class="chip">@MttoSvg.I("building")@f.Matriz</span> }<span class="chip">@MttoSvg.I("dollar")@PtFmt.Pesos(f.Operaciones.Sum(o => o.Monto)) en operaciones</span>@if (f.Estado == PtEncargoEstado.Borrador) { <span class="pill t-amber" id="f-borrador">Borrador &middot; por activar</span> }</div></div>
+                            <button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+                        @if (Yo?.Rol is not null && CanEdit)
+                        {
+                            <div class="f-actions">
+                                @if (Gestiona && f.Estado == PtEncargoEstado.Borrador) { <button class="btn btn-sm btn-primary" id="f-activar" disabled="@(_busy || !f.Reglas.Aprobado)" @onclick="AbrirActivarAsync">@MttoSvg.I("zap")Activar encargo</button> }
+                                @if (!f.SoloLectura) { <button class="btn btn-sm" id="f-recalc" disabled="@_busy" @onclick="() => Hacer((s, v) => s.RecalcularAsync(Id, v))">@MttoSvg.I("calc")Recalcular obligaciones</button> }
+                                @if (Yo.Rol == PtRol.Socio && f.Estado is PtEncargoEstado.Activo or PtEncargoEstado.EnRecoleccion or PtEncargoEstado.EnValidacion) { <button class="btn btn-sm btn-primary" id="f-arr" disabled="@(_busy || f.FaltaArr is not null)" title="@f.FaltaArr" @onclick="ArrAsync">@MttoSvg.I("lock")Aprobar C-ARR</button>@if (f.FaltaArr is not null) { <span class="muted" id="f-arr-falta" style="font-size:12px;align-self:center">@f.FaltaArr</span> } }
+                                @if (Yo.Rol is PtRol.Gerente or PtRol.Socio && f.Estado != PtEncargoEstado.Borrador) { <button class="btn btn-sm" id="rg-99-copiar" disabled="@_busy" @onclick="() => { _error = null; _copiar = true; }">@MttoSvg.I("copy")Copiar configuraci&oacute;n a otro a&ntilde;o</button> }
+                                <PtLateral Runner="Runner" F="f" Hoy="_hoy" Rol="Yo.Rol" Ocupado="_busy" Accion="DeclararAsync" />
+                            </div>
+                        }
+                        <div class="step-chain" id="est-chain" data-est="@f.Estado" style="margin-top:10px">
+                            @foreach (var e in Cadena)
+                            {
+                                if (e != Cadena[0]) { <i>&rsaquo;</i> }
+                                <span class="@(e == f.Estado ? "cur" : e < f.Estado && f.Estado <= Cadena[^1] ? "done" : null)">@PtEncargoTextos.Estado(e)</span>
+                            }
+                            @if (f.Estado > Cadena[^1]) { <span class="cur">@PtEncargoTextos.Estado(f.Estado)</span> }
+                        </div>
+                        <div class="f-tabs" role="tablist">
+                            @foreach (var t in Tabs)
+                            {
+                                <button class="f-tab @(_tab == t.K ? "on" : null)" role="tab" aria-selected="@(_tab == t.K ? "true" : "false")" data-t="@t.K" @onclick="() => { _tab = t.K; _arr = false; }">@MttoSvg.I(t.Icono)@t.Nombre</button>
+                            }
+                        </div>
+                    </div>
+                    <div class="f-body" id="f-body">
+                        <PtAviso Texto="@_aviso" Ok="_avisoOk" Cerrar="() => _aviso = null" />
+                        @if (!f.Reglas.Aprobado) { <div class="note red" id="wz-block" style="margin-bottom:12px">@MttoSvg.I("lock")<div><b>Par&aacute;metros del AG @f.AnioGravable en Borrador (RN-PT-01):</b> las cifras quedan en consulta hasta que el socio los apruebe; al aprobarlos el encargo se recalcula.</div></div> }
+                        @switch (_tab)
+                        {
+                            case "resumen":
+                                @if (f.Estado != PtEncargoEstado.Borrador) { <PtPulso @key="@($"pulso-{f.Id}")" Runner="Runner" F="f" /> }
+                                <div class="sec"><div class="sec-h">@MttoSvg.I("calc")<h5>&iquest;Por qu&eacute; tiene estas obligaciones?</h5><span class="sp"></span><span class="src" id="f-uvt" title="@f.Reglas.FuenteUvt">UVT @f.AnioGravable = @PtFmt.Uvt(f.Reglas.Topes.Uvt)@(_vigente is { } u && u.AnioGravable != f.AnioGravable ? $" \u00b7 vigente hoy ({u.AnioGravable}): {PtFmt.Uvt(u.Topes.Uvt)}, solo de referencia" : null)</span></div>
+                                    <div class="fx" style="margin-bottom:12px">@Cifra("patrimonio", "Patrimonio bruto (COP)", f.Patrimonio, true)@Cifra("ingresos", "Ingresos brutos (COP)", f.Ingresos, true)</div>
+                                    @if (f.SoloObligacion is PtObligacion unica) { <div class="note blue" id="obl-unica" style="margin-bottom:12px">@MttoSvg.I("alert")<div>Este encargo solo trabaja la obligaci&oacute;n <b>@PtObligaciones.Nombre(unica)</b>. Las dem&aacute;s se muestran como referencia: se atienden en el encargo original.</div></div> }
+                                    <div class="obl-grid" id="obl-grid">
+                                        @foreach (var o in f.Obligaciones)
+                                        {
+                                            <div class="oblcard @(o.Aplica ? null : "off")" data-obl="@o.Obligacion"><span class="big">@PtObligaciones.Corto(o.Obligacion)</span><div><div class="t">@PtObligaciones.Nombre(o.Obligacion)@(o is { Obligacion: PtObligacion.CBC, Aplica: true } ? o.Presenta ? " \u00b7 Presenta" : " \u00b7 Notifica" : null)</div><div class="s">@o.Motivo</div><div class="src-box">@o.Cifra</div><div class="src-box">Regla <b>@o.Regla</b> &middot; Fuente: <b>@o.Fuente</b></div></div></div>
+                                        }
+                                    </div></div>
+                                <PtDespues @key="@($"dp-{f.Id}")" Id="Id" F="f" Hoy="_hoy" Rol="@(CanEdit ? Yo?.Rol : null)" Ocupado="_busy" Accion="DeclararAsync" Creado="Copiado" />
+                                <div class="sec" id="rg-17"><div class="sec-h">@MttoSvg.I("briefcase")<h5>Alcance contratado frente a la sujeci&oacute;n calculada (RN-PT-17)</h5><span class="sp"></span><span class="pill @(Divergen.Count > 0 ? "t-amber" : "t-green")" id="rg-17-est">@(Divergen.Count > 0 ? "Alerta al gerente" : "Coinciden")</span></div>
+                                    <div style="display:flex;gap:16px;flex-wrap:wrap">
+                                        @foreach (var o in f.Obligaciones)
+                                        {
+                                            <label class="pt-chk" @key="@($"{o.Obligacion}-{_rev}")"><input type="checkbox" id="rg-alc-@o.Obligacion" checked="@o.Aplica" disabled="@(o.Exigida || !Gestiona || !f.Reglas.Aprobado)" title="@(o.Exigida ? "Lo exige la ley: no se puede quitar" : null)" @onchange="e => Hacer((s, v) => s.CambiarAlcanceAsync(Id, v, o.Obligacion, e.Value is true))" /> @PtObligaciones.Corto(o.Obligacion) <span class="src">@(o.Exigida ? "exigido por ley" : "opcional")</span></label>
+                                        }
+                                    </div>
+                                    @if (Divergen.Count > 0) { <div class="note amber" id="rg-17-alerta" style="margin-top:8px">@MttoSvg.I("alert")<div>@foreach (var o in Divergen) { <div>@PtObligaciones.Nombre(o.Obligacion): contratado, pero la sujeci&oacute;n calculada no lo exige</div> }</div></div> }
+                                    <div class="src-box">El gerente marca lo contratado; lo que la ley exige no se puede desmarcar. Cualquier diferencia queda como alerta y en la bit&aacute;cora.</div></div>
+                                <div class="sec"><div class="sec-h">@MttoSvg.I("sheet")<h5>Sujeci&oacute;n por tipo de operaci&oacute;n (tope @PtFmt.Num(f.Reglas.Topes.TipoOperacion) UVT; parte JNC @PtFmt.Num(f.Reglas.Topes.Jnc) UVT)</h5></div>
+                                    <PtTipos Tipos="f.Tipos" />
+                                    <div class="src-box" id="f-criterio">@PtCriterio.NombreTope: <b>@PtCriterio.TextoTope(f.Criterio.SoloTopeJnc)</b> &middot; @PtCriterio.NombreNoReflejadas: <b>@PtCriterio.TextoNoReflejadas(f.Criterio.NoReflejadasObligan)</b> &middot; @PtCriterio.NombreCert118: <b>@PtCriterio.TextoCert118(f.Criterio.Cert118Siempre) (@PtCriterio.TextoRelacion(f.Criterio.Relacion118))</b> &middot; @PtCriterio.NombreCbc: <b>@PtCriterio.TextoCbc(f.Criterio.CbcSoloSobreTope)</b> &middot; @PtCriterio.NombreUvtCbc: <b>@PtCriterio.TextoUvtCbc(f.Criterio.CbcUvtAnterior)</b></div>
+                                    @if (f.Tipos.Any(t => PtSujecion.Tipo(t.Tipo)?.Naturaleza == PtNaturaleza.NoReflejada) || f.Operaciones.Any(o => o.Deducible == false)) { <div class="src-box" id="rg-13">Los tipos 61 a 63 y los egresos no deducibles (casilla 66 = NO) se declaran en la DI y no se documentan; el informe local solo los menciona (RN-PT-13).</div> }</div>
+                                break;
+                            case "vinculados":
+                                <div class="form-head"><h5>Vinculados del encargo</h5><span class="sp"></span>@if (Captura) { <button class="btn btn-sm btn-primary" id="v-add" disabled="@_busy" @onclick="() => Hacer((s, v) => s.AgregarVinculadoAsync(Id, v))">@MttoSvg.I("plus")Vinculado</button> }</div>
+                                <table class="dt mtx mtx-ops" id="tab-vinc"><thead><tr><th>Nombre</th><th>Persona</th><th>Pa&iacute;s</th><th>Tipo de vinculaci&oacute;n</th><th>Tax ID</th><th>Ciudad</th><th>Alertas</th><th></th></tr></thead><tbody>
+                                    @foreach (var v in f.Vinculados)
+                                    {
+                                        <tr data-vid="@v.Id" @key="@($"{v.Id}-{_rev}")"><td><input class="in" data-f="nombre" aria-label="Nombre" value="@v.Nombre" maxlength="200" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "nombre", e))" /></td>
+                                            <td><select class="in" data-f="persona" aria-label="Tipo de persona" value="@((int)v.Persona)" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "persona", e))"><option value="1">Jur&iacute;dica</option><option value="2">Natural</option></select>
+                                                @if (v.Persona == PtPersona.Natural) { foreach (var (campo, etiqueta, valor) in new[] { ("apellido1", "Primer apellido", v.PrimerApellido), ("apellido2", "Segundo apellido", v.SegundoApellido), ("nombre1", "Primer nombre", v.PrimerNombre), ("nombre2", "Otros nombres", v.OtrosNombres) }) { <input class="in" data-f="@campo" aria-label="@etiqueta" placeholder="@etiqueta" value="@valor" maxlength="60" style="margin-top:4px" disabled="@(!Captura)" @onchange="@(e => Vinc(v, campo, e))" /> } }</td>
+                                            <td><select class="in" data-f="pais" aria-label="@("Pa\u00eds")" value="@v.Pais" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "pais", e))">@foreach (var p in PtAsistente.Paises(f.Reglas, v.Pais)) { <option value="@p">@p</option> }</select></td>
+                                            <td><select class="in" data-f="tipoVinc" aria-label="@("Tipo de vinculaci\u00f3n")" value="@v.TipoVinculacion" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "tipo", e))">@foreach (var t in PtEncargoTextos.Vinculaciones) { <option value="@t.Key">@t.Key &middot; @t.Value</option> }</select></td>
+                                            <td class="@(v.TaxId is null && v.SinIdMotivo is null ? "cell-bad" : null)"><input class="in" data-f="taxId" aria-label="Tax ID" value="@v.TaxId" placeholder="@(v.SinIdMotivo is null ? "Obligatorio" : "Sin ID fiscal")" maxlength="60" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "taxId", e))" /></td>
+                                            <td><input class="in" data-f="ciudad" aria-label="Ciudad" value="@v.Ciudad" maxlength="120" disabled="@(!Captura)" @onchange="@(e => Vinc(v, "ciudad", e))" /></td>
+                                            <td class="ro">@if (v.EsJnc) { <span class="flag-jnc" title="Lista del DUR 1.2.2.5.1">JNC</span> }
+                                                @if (f.Operaciones.All(o => o.VinculadoId != v.Id)) { <span class="pill t-slate" data-sinops="@v.Id" title="@("No cuenta en los cruces de la matriz ni sale en el informe local")">Sin operaciones</span> }
+                                                @if (v.SinIdMotivo is not null) { <span class="pill t-slate" data-sinid="@v.Id" title="@v.SinIdMotivo">Sin ID fiscal: documento 43, n.&ordm; @v.SinIdNumero</span> }
+                                                else if (v.TaxId is null)
+                                                {
+                                                    <span class="pill t-rose">Falta Tax ID (RN-PT-31)</span>
+                                                    @if (Captura && v.TipoVinculacion != 6) { <button class="btn btn-sm" id="v-sinid-@v.Id" disabled="@_busy" @onclick="() => (_sinId, _error) = (v, null)">No tiene ID fiscal</button> }
+                                                }
+                                                @if (v.MismoTaxIdQue is Guid q && f.Vinculados.FirstOrDefault(x => x.Id == q) is { } otro)
+                                                {
+                                                    <span class="pill t-amber" data-dup="@v.Id">Mismo Tax ID que @otro.Nombre</span>
+                                                    @if (Captura) { <button class="btn btn-sm" id="v-unir-@v.Id" disabled="@_busy" @onclick="() => Hacer((s, ver) => s.UnirVinculadosAsync(Id, ver, q, v.Id))">Unir</button> }
+                                                }</td>
+                                            <td>@if (Captura) { <button class="pt-rm" title="Quitar" @onclick="@(() => Confirmar("Quitar vinculado", $"Se quita {v.Nombre} de este encargo.", () => Hacer((s, ver) => s.QuitarVinculadoAsync(Id, ver, v.Id))))">&times;</button> }</td></tr>
+                                    }
+                                </tbody></table>
+                                <div class="note" style="margin-top:10px">@MttoSvg.I("alert")<div>Al elegir un pa&iacute;s de la lista de <b>jurisdicciones no cooperantes</b> (DUR 1.2.2.5.1) el vinculado se marca JNC: sus operaciones cuentan contra el tope de @PtFmt.Num(f.Reglas.Topes.Jnc) UVT y obligan a declarar aunque no se superen los topes de tama&ntilde;o (ET 260-7).</div></div>
+                                <div class="sec" id="rg-32" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("mappin")<h5>Direcciones por fuente (RN-PT-32)</h5></div>
+                                    @foreach (var v in f.Vinculados)
+                                    {
+                                        <div class="obl-row" data-vid="@v.Id"><b style="min-width:180px">@v.Nombre</b><div style="flex:1">@foreach (var d in v.Direcciones) { <div>@d.Direccion <span class="pill t-slate">@d.Fuente</span></div> }
+                                            @if (v.DireccionesDistintas > 1) { <span class="pill t-rose" id="rg-32-@v.Id">@v.DireccionesDistintas direcciones distintas: revisar con el cliente (RN-PT-32)</span> }</div>
+                                            @if (Captura) { <button class="btn btn-sm" id="rg-32-add-@v.Id" @onclick="@(() => { _dirDe = v; _dir = null; _dirFuente = "Contrato intercompa\u00f1\u00eda"; })">@MttoSvg.I("plus")Direcci&oacute;n de otra fuente</button> }</div>
+                                    }
+                                    <div class="src-box">Cada direcci&oacute;n guarda la fuente de donde sali&oacute;. Dos direcciones distintas para el mismo vinculado producen la alerta.</div></div>
+                                break;
+                            case "matriz":
+                                <div class="form-head"><h5>Matriz de operaciones (fuente del formato 1125)</h5><span class="sp"></span>@if (Captura) { <PtImportar Runner="Runner" Id="Id" Ocupado="_busy" Accion="DeclararAsync" /> <button class="btn btn-sm btn-primary" id="op-add" disabled="@_busy" @onclick="() => Hacer((s, v) => s.AgregarOperacionAsync(Id, v))">@MttoSvg.I("plus")Operaci&oacute;n</button> }</div>
+                                <table class="dt mtx mtx-ops" id="tab-mtx"><thead><tr><th>Fila</th><th>B &middot; Tipo (casilla 61)</th><th>C &middot; Vinculado</th><th class="num">D &middot; Monto</th><th class="num">E &middot; Principal</th><th class="num">F &middot; Tasa %</th><th>M&eacute;todo</th><th>G &middot; PLI</th><th class="num">H &middot; Saldo a 31-dic</th><th>I &middot; Deducci&oacute;n (66) o naturaleza (64)</th><th></th></tr></thead><tbody>
+                                    @{ var fila = 1; }
+                                    @foreach (var o in f.Operaciones)
+                                    {
+                                        var tipo = PtSujecion.Tipo(o.Tipo);
+                                        var pres = tipo?.EsPrestamo == true;
+                                        fila++;
+                                        <tr data-oid="@o.Id" @key="@($"{o.Id}-{_rev}")"><td class="ro muted">@fila</td>
+                                            <td><select class="in" data-f="tipo" aria-label="Tipo" value="@o.Tipo" disabled="@(!Captura)" @onchange="@(e => Op(o, "tipo", e))">@foreach (var t in PtSujecion.Tipos) { <option value="@t.Codigo">@t.Codigo @t.Nombre</option> }</select></td>
+                                            <td><select class="in" data-f="vinculadoId" aria-label="Vinculado" value="@o.VinculadoId" disabled="@(!Captura)" @onchange="@(e => Op(o, "vinculado", e))">@foreach (var v in f.Vinculados) { <option value="@v.Id">@v.Nombre@(v.EsJnc ? " (JNC)" : null)</option> }</select></td>
+                                            <td class="@(o.Monto <= 0 ? "cell-bad" : null)"><input class="in num" data-f="monto" aria-label="Monto" inputmode="numeric" value="@PtFmt.Campo(o.Monto)" disabled="@(!Captura)" @onchange="@(e => Op(o, "monto", e))" /></td>
+                                            <td class="@(pres && o.Principal is null ? "cell-bad" : null)">@if (pres) { <input class="in num" data-f="principal" aria-label="Principal" inputmode="numeric" value="@PtFmt.Campo(o.Principal)" disabled="@(!Captura)" @onchange="@(e => Op(o, "principal", e))" /> } else { <span class="muted">&mdash;</span> }</td>
+                                            <td>@if (pres) { <input class="in num" data-f="tasa" aria-label="Tasa" inputmode="decimal" value="@(o.Tasa?.ToString("0.####", System.Globalization.CultureInfo.GetCultureInfo("es-CO")))" disabled="@(!Captura)" @onchange="@(e => Op(o, "tasa", e))" /> } else { <span class="muted">&mdash;</span> }</td>
+                                            <td><select class="in" data-f="metodo" aria-label="@("M\u00e9todo")" value="@(o.Metodo ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "metodo", e))"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Metodos) { <option value="@m.Key" title="@m.Value">@m.Key</option> }</select></td>
+                                            <td><select class="in" data-f="pli" aria-label="Indicador" value="@(o.Pli ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "pli", e))"><option value="">&mdash;</option>@foreach (var m in PtEncargoTextos.Indicadores) { <option value="@m.Key" title="@m.Value">@m.Key</option> }</select></td>
+                                            <td class="@(pres && o.Deducible != false && o.Saldo is null ? "cell-bad" : null)">@if (pres) { <input class="in num" data-f="saldo" aria-label="Saldo a 31 de diciembre" inputmode="numeric" value="@(o.Saldo is decimal sd ? PtFmt.Num(sd) : "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "saldo", e))" /> } else { <span class="muted">&mdash;</span> }</td>
+                                            <td class="@((tipo?.Naturaleza == PtNaturaleza.Egreso && o.Deducible is null) || (tipo?.Naturaleza == PtNaturaleza.NoReflejada && o.Naturaleza is null) ? "cell-bad" : null)">@if (tipo?.Naturaleza == PtNaturaleza.NoReflejada) { <select class="in" data-f="nat" aria-label="Naturaleza" value="@(o.Naturaleza?.ToString() ?? "")" disabled="@(!Captura)" @onchange="@(e => Op(o, "naturaleza", e))"><option value="">&mdash;</option><option value="1">1 Cr&eacute;dito</option><option value="2">2 D&eacute;bito</option></select> }
+                                                else if (tipo?.Naturaleza == PtNaturaleza.Egreso) { <select class="in" data-f="ded" aria-label="@("Costo o deducci\u00f3n")" value="@(o.Deducible switch { true => "SI", false => "NO", _ => "" })" disabled="@(!Captura)" @onchange="@(e => Op(o, "deducible", e))"><option value="">&mdash;</option><option value="SI">S&iacute;</option><option value="NO">No</option></select> } else { <span class="muted">&mdash;</span> }</td>
+                                            <td>@if (Captura) { <button class="pt-rm" title="Quitar" @onclick="@(() => Confirmar("Quitar operaci\u00f3n", $"Se quita la operaci\u00f3n {PtEncargoTextos.Tipo(o.Tipo)} por {PtFmt.Pesos(o.Monto)}. Las obligaciones se recalculan.", () => Hacer((s, v) => s.QuitarOperacionAsync(Id, v, o.Id))))">&times;</button> }</td></tr>
+                                    }
+                                </tbody></table>
+                                <PtTipos Tipos="f.Tipos" />
+                                <div class="sec" id="val-mtx" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("check")<h5>Validaciones de la matriz</h5><span class="sp"></span><span class="pill @(f.Alertas.Any(a => a.Alta) ? "t-rose" : f.Alertas.Count > 0 ? "t-amber" : "t-green")">@(f.Alertas.Count == 0 ? "Sin alertas" : $"{f.Alertas.Count} alerta(s)")</span></div>
+                                    @foreach (var a in f.Alertas) { <div class="obl-row" data-val="@a.Codigo"><span class="pill @(a.Alta ? "t-rose" : "t-amber")">@a.Codigo</span><b>@a.Celda</b><span>@a.Texto</span></div> }
+                                    <div class="src-box">El cruce con los estados financieros y con el F1 usa lo que el cliente ya envi&oacute;.</div></div>
+                                <PtDianFirma Runner="Runner" Id="Id" Version="f.Version" Estado="f.Estado" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
+                                <PtDeclaracion Runner="Runner" Id="Id" Version="f.Version" Avisos="f.Alertas.Count" Correccion="@(f.Derivado == PtDerivado.Correccion)" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
+                            case "analisis":
+                                <PtEconomico Runner="Runner" Id="Id" Version="f.Version" Edita="Captura" Pide="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Calidad)" Decide="Gestiona" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
+                            case "documento":
+                                <PtDocumento Runner="Runner" Id="Id" Version="f.Version" Edita="Captura" Aprueba="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Socio)" Verifica="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Calidad)" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
+                            case "calidad":
+                                <PtCalidad Runner="Runner" Id="Id" Version="f.Version" Puede="@(CanEdit && !f.SoloLectura)" Rol="Yo?.Rol" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
+                            case "emision":
+                                <PtDianFirma Runner="Runner" Id="Id" Version="f.Version" Estado="f.Estado" Edita="Captura" Ocupado="_busy" Accion="DeclararAsync" />
+                                <PtEmision Runner="Runner" Id="Id" Version="f.Version" Estado="f.Estado" Puede="CanEdit" Rol="Yo?.Rol" Ocupado="_busy" Accion="DeclararAsync" />
+                                break;
+                            case "maestro":
+                                var cbc = f.Obligaciones.First(o => o.Obligacion == PtObligacion.CBC);
+                                <div class="sec"><div class="sec-h">@MttoSvg.I("globe")<h5>Pa&iacute;s por pa&iacute;s</h5><span class="sp"></span><span class="pill @(cbc.Presenta ? "t-blue" : "t-slate")" id="cbc-modo">@(!cbc.Aplica ? "No aplica" : cbc.Presenta ? "Presenta" : "Notifica")</span></div>
+                                    <div class="fx" @key="_rev">
+                                        <div class="fld w2"><label for="cbc-grupo">&iquest;Grupo multinacional?</label><label class="switch"><input type="checkbox" id="cbc-grupo" checked="@f.GrupoMultinacional" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, "grupo", e.Value is true ? "true" : "false")))" /><span></span></label></div>
+                                        <div class="fld w4"><label for="cbc-rol">Rol de la entidad en el grupo</label><select class="in" id="cbc-rol" value="@f.RolCbc" disabled="@(!Cifras || !f.GrupoMultinacional)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, "rolCbc", (string?)e.Value)))">@foreach (var r in Enum.GetValues<PtRolCbc>()) { <option value="@r">@PtEncargoTextos.RolCbc(r)</option> }</select></div>
+                                        @Cifra("consolidados", $"Ingresos consolidados del grupo en {f.AnioGravable - 1} (COP)", f.IngresosConsolidados, false, AyudaCbc(f))
+                                        @if (!f.Obligaciones.Any(o => o is { Obligacion: PtObligacion.IM, Aplica: true })) { <div class="fld w3"><label for="cif-matriz">Matriz controlante</label><input class="in" id="cif-matriz" value="@f.Matriz" maxlength="200" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, "matriz", (string?)e.Value)))" /></div> }
+                                    </div>
+                                    <div class="note blue" id="cbc-motivo" style="margin-top:12px">@MttoSvg.I("calc")<div>@cbc.Motivo<div class="src-box">@cbc.Cifra &middot; Regla @cbc.Regla &middot; @cbc.Fuente</div></div></div></div>
+                                <PtGrupo Runner="Runner" Id="Id" Version="f.Version" Reglas="f.Reglas" Matriz="@f.Matriz" Consolidados="f.IngresosConsolidados" Rol="Yo?.Rol" Puede="@(CanEdit && !f.SoloLectura && f.Reglas.Aprobado)" Dirige="@(CanEdit && Yo?.Rol is PtRol.Gerente or PtRol.Socio)" Estado="f.Estado" Ocupado="_busy" Accion="DeclararAsync" />
+                                @if (f.Obligaciones.Any(o => o is { Obligacion: PtObligacion.IM, Aplica: true }))
+                                {
+                                    <div style="margin-top:12px"><PtDocumento Runner="Runner" Id="Id" Version="f.Version" Maestro="true" Edita="Captura" Aprueba="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Socio)" Verifica="@(CanEdit && !f.SoloLectura && Yo?.Rol is PtRol.Documentador or PtRol.Gerente or PtRol.Calidad)" Ocupado="_busy" Accion="DeclararAsync" /></div>
+                                }
+                                break;
+                            case "formularios":
+                                @if (f.Estado == PtEncargoEstado.Borrador) { <div class="note amber">@MttoSvg.I("alert")<div>El encargo est&aacute; en Borrador: los formularios se env&iacute;an al cliente cuando se active.</div></div> }
+                                else { <PtFormularios @ref="_forms" Runner="Runner" Id="Id" CanEdit="CanEdit" AprobarAlAbrir="_arr" Inicial="_form" Cambio="CambioFormulariosAsync" /> }
+                                break;
+                            case "flujos":
+                                <div class="sec"><div class="sec-h">@MttoSvg.I("repeat")<h5>Flujos y tareas</h5><span class="sp"></span>@if (f.LimiteInsumos is not null) { <span class="src">Fecha l&iacute;mite de insumos: <b id="fm-lim">@PtFmt.Fecha(f.LimiteInsumos)</b></span> }</div>
+                                    @if (f.Estado == PtEncargoEstado.Borrador && f.Programaciones.Count > 0) { <div class="note amber" style="margin-bottom:10px">@MttoSvg.I("alert")<div>El encargo est&aacute; en Borrador: ning&uacute;n flujo sale hasta que se active.</div></div> }
+                                    @foreach (var p in f.Programaciones)
+                                    {
+                                        var (tono, texto) = PtFmt.Programa(p.Estado);
+                                        <div class="pt-flujo" data-obl="@p.Obligacion">
+                                            <div class="pt-flujo-h"><b>@PtObligaciones.Nombre(p.Obligacion)</b><span class="code">@PtObligaciones.Flujo(p.Obligacion)</span><span class="pill @tono" data-estado="@p.Estado">@texto</span>
+                                                @if (p.LeTocaba is DateOnly l) { <span class="src">sali&oacute; tarde: le tocaba el @PtFmt.Fecha(l)</span> }
+                                                <span class="sp"></span>
+                                                @if (p.TareaId is Guid t) { <a class="btn btn-sm" data-tarea="@p.Tarea" href="@($"actividades?task={t}")" target="_blank">@MttoSvg.I("board")Abrir la tarea @p.Tarea</a> }
+                                                <button class="btn btn-sm" data-prog="@p.Obligacion" @onclick="() => _prog = p">@MttoSvg.I("settings")Programaci&oacute;n</button></div>
+                                            @if (p.Pasos.Count > 0) { <PtPasos Pasos="p.Pasos" /> }
+                                            else if (p.Estado == PtProgramaEstado.Omitida) { <div class="muted">Omitida: @p.MotivoOmision</div> }
+                                            else { <div class="muted">Dispara el @PtFmt.Fecha(p.Dispara), @p.DiasAntes d&iacute;a(s) antes del vencimiento &middot; Responsable: @(p.Responsable ?? "Sin asignar")</div> }
+                                        </div>
+                                    }
+                                    @if (f.Programaciones.Count == 0) { <div class="muted">Sin programaciones: ninguna obligaci&oacute;n aplica.</div> }
+                                    <div class="src-box">Cada fecha sale del vencimiento menos los d&iacute;as indicados: si el vencimiento cambia, la programaci&oacute;n y la tarea lo siguen. La tarjeta la mueve el flujo a medida que se cierran los pasos.</div></div>
+                                @if (f.Avisos.Count > 0)
+                                {
+                                    <div class="sec" id="rg-24"><div class="sec-h">@MttoSvg.I("bell")<h5>Recordatorios (RN-PT-24) y RUT e IFE (RN-PT-23)</h5></div>
+                                        <table class="dt"><thead><tr><th>Aviso</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>
+                                            @foreach (var a in f.Avisos) { <tr data-aviso="@a.Tipo-@a.Dias"><td class="ro">@a.Nombre</td><td class="ro">@PtFmt.Fecha(a.Fecha)</td><td class="ro"><span class="pill @(a.Estado == PtAvisoEstado.Enviado ? "t-green" : a.Estado == PtAvisoEstado.Pendiente ? "t-violet" : "t-slate")">@(a.Estado == PtAvisoEstado.FechaPasada ? "Fecha pasada" : a.Estado.ToString())</span> @if (a.TareaId is Guid at) { <a class="code" href="@($"actividades?task={at}")" target="_blank">@a.Tarea</a> }</td></tr> }
+                                        </tbody></table>
+                                        <div class="src-box">Los d&iacute;as de aviso son par&aacute;metro del a&ntilde;o. Llegan al gerente y al documentador como notificaci&oacute;n.</div></div>
+                                }
+                                break;
+                            default:
+                                <div class="tl" id="f-bit">
+                                    @foreach (var b in f.Bitacora)
+                                    {
+                                        <div class="tl-it"><span class="tl-dot"></span><div class="tl-h"><b>@b.Por</b>@if (b.Rol is PtRol r) { <span class="pill t-slate">@Rol(r)</span> }<span class="sp"></span><span class="muted">@PtFmt.FechaHora(b.Fecha)</span></div><div class="tl-d">@b.Texto</div></div>
+                                    }
+                                </div>
+                                break;
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    @if (_confirma is { } cf)
+    {
+        <PtConfirmar Titulo="@cf.Titulo" Texto="@cf.Texto" No="() => _confirma = null" Si="ConfirmadoAsync" />
+    }
+    @if (_activar is { } act) { <PtActivar D="act" Por="@(Yo?.Nombre ?? "")" Error="@_error" LimpiarError="() => _error = null" Ocupado="_busy" Cerrar="() => _activar = null" Si="ActivarAsync" /> }
+    @if (_limite) { <PtLimiteModal F="_f!" Error="@_error" LimpiarError="() => _error = null" Ocupado="_busy" Cerrar="() => _limite = false" Si="CambiarLimiteAsync" /> }
+    @if (_copiar) { <PtCopiar F="_f!" Anios="_anios.Where(a => a.AnioGravable != _f!.AnioGravable).ToList()" Error="@_error" LimpiarError="() => _error = null" Ocupado="_busy" Cerrar="() => _copiar = false" Si="CopiarAsync" /> }
+    @if (_prog is { } pg) { <PtPrograma Runner="Runner" Fila="@(new(Id, _f!.Version, _f.Codigo, _f.Cliente, _f.Nit, _f.Estado, pg, _f.Obligaciones.First(o => o.Obligacion == pg.Obligacion).Vence))" Equipo="_equipo" Edita="Gestiona" Cerrar="() => _prog = null" Hecho="ProgramaHechoAsync" /> }
+    @if (_opcion)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Aplicar las opciones del a\u00f1o")">
+            <div class="pt-mh"><h3>Aplicar las opciones del AG @_f!.AnioGravable a @_f.Codigo</h3><button class="pt-x" title="Cerrar" @onclick="() => _opcion = false">&times;</button></div>
+            <div class="pt-mb"><PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+                @foreach (var c in _f.OpcionPorAplicar) { <p style="margin:0 0 6px;font-size:12.5px">@c</p> }
+                <div class="fld" style="margin-top:12px"><label for="f-opcion-motivo">Motivo <span class="req">*</span></label><textarea class="in" id="f-opcion-motivo" rows="3" maxlength="400" style="height:auto;padding:8px 10px" @bind="_motivoOpcion"></textarea><span class="src">Las obligaciones se recalculan y queda en la bit&aacute;cora.</span></div></div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _opcion = false">Cancelar</button><button class="btn btn-sm btn-primary" id="f-opcion-ok" disabled="@_busy" @onclick="AplicarOpcionAsync">Aplicar</button></div>
+        </div></div>
+    }
+    @if (_sinId is { } si) { <PtMotivo @key="si.Id" Titulo="@("No tiene identificaci\u00f3n fiscal")" Texto="@($"{si.Nombre} saldr\u00e1 en el 1125 con documento 43 y un n\u00famero de la serie 444444001.")" Etiqueta="@("\u00bfPor qu\u00e9 no tiene?")" Boton="Confirmar" Error="@_error" Ocupado="_busy" No="() => _sinId = null" Si="SinIdAsync" /> }
+    @if (_dirDe is { } dv)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Direcci\u00f3n de otra fuente")">
+            <div class="pt-mh"><h3>Direcci&oacute;n de otra fuente</h3><button class="pt-x" title="Cerrar" @onclick="() => _dirDe = null">&times;</button></div>
+            <div class="pt-mb"><p class="muted" style="margin:0 0 12px;font-size:12.5px">@dv.Nombre</p><div class="fld"><label for="rg-dir">Direcci&oacute;n</label><input class="in" id="rg-dir" @bind="_dir" maxlength="300" /></div><div class="fld" style="margin-top:12px"><label for="rg-dir-f">Fuente</label><input class="in" id="rg-dir-f" @bind="_dirFuente" maxlength="120" /></div></div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _dirDe = null">Cancelar</button><button class="btn btn-sm btn-primary" id="rg-dir-ok" disabled="@_busy" @onclick="GuardarDireccionAsync">Guardar</button></div>
+        </div></div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter] public PtYoDto? Yo { get; set; }
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public EventCallback Cerrar { get; set; }
+    /// <summary>Se creo un encargo a partir de este: quien muestra la ficha abre la del nuevo.</summary>
+    [Parameter] public EventCallback<PtCrearResult> Copiado { get; set; }
+
+    /// <summary>Pestana y formulario con que abre (enlace de una tarea).</summary>
+    [Parameter] public string? Pestana { get; set; }
+    [Parameter] public PtForm? Formulario { get; set; }
+
+    private static readonly PtEncargoEstado[] Cadena = Enum.GetValues<PtEncargoEstado>().Where(e => e <= PtEncargoEstado.Archivado).ToArray();
+
+    private static readonly (string K, string Nombre, string Icono)[] Tabs =
+    [
+        ("resumen", "Resumen", "eye"), ("vinculados", "Vinculados", "users"), ("matriz", "Matriz de operaciones", "sheet"), ("analisis", "An\u00e1lisis econ\u00f3mico", "chart"), ("documento", "Documento", "file"), ("calidad", "Calidad", "check"), ("emision", "Emisi\u00f3n y entregables", "download"),
+        ("maestro", "Maestro y pa\u00eds por pa\u00eds", "globe"), ("formularios", "Formularios", "form"), ("flujos", "Flujos y tareas", "repeat"), ("bitacora", "Bit\u00e1cora", "history"),
+    ];
+
+    private readonly SemaphoreSlim _turno = new(1, 1);
+    private PtEncargoFichaDto? _f;
+    private PtReglas? _vigente;
+    private IReadOnlyList<PtReglas> _anios = [];
+    private DateOnly _hoy;
+    private PtActivacionDto? _activar;
+    private PtProgramacionDto? _prog;
+    private bool _limite, _copiar, _opcion;
+    private string? _motivoOpcion;
+    private string? _error;
+    private IReadOnlyList<PtMiembroDto> _equipo = [];
+    private string _tab = "resumen";
+    private string? _aviso;
+    private bool _avisoOk, _busy, _cargado;
+    private int _rev;
+    private PtFormularios? _forms;
+    private bool _arr;
+    private PtForm? _form;
+    private PtVinculadoDto? _dirDe, _sinId;
+    private string? _dir, _dirFuente;
+    private (string Titulo, string Texto, Func<Task> Accion)? _confirma;
+
+    private bool Gestiona => CanEdit && _f is { SoloLectura: false } && Yo?.Rol is PtRol.Gerente or PtRol.Socio;
+    private bool Cifras => Gestiona && _f!.Reglas.Aprobado;
+    private bool Captura => CanEdit && _f is { SoloLectura: false, Reglas.Aprobado: true } && Yo?.Rol is PtRol.Documentador or PtRol.Gerente;
+    private bool Declara => _f!.Obligaciones.Any(o => o is { Obligacion: PtObligacion.DI, Aplica: true });
+    private IReadOnlyList<PtObligacionDto> Divergen => _f!.Obligaciones.Where(o => o.SoloContratada).ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        _hoy = await Runner.Enc(s => Task.FromResult(s.Hoy()));
+        _anios = await Runner.Enc(s => s.ReglasAsync());
+        _vigente = _anios.FirstOrDefault(r => r.AnioGravable == _hoy.Year);
+        _equipo = await Runner.Enc(s => s.EquipoAsync());
+        await RecargarAsync();
+        if (Tabs.Any(t => t.K == Pestana)) { (_tab, _form) = (Pestana!, Formulario); }
+        _cargado = true;
+    }
+
+    private async Task RecargarAsync() => _f = await Runner.Enc(s => s.FichaAsync(Id));
+
+    private async Task<bool> Hacer(Func<IPtEncargosService, long, Task<PtResult>> accion)
+    {
+        // En fila: si se llena otro campo mientras guarda el anterior, tambien se guarda, con la version ya actualizada.
+        await _turno.WaitAsync();
+        _busy = true;
+        StateHasChanged();
+        try
+        {
+            var r = await Runner.Enc(s => accion(s, _f?.Version ?? 0));
+            _aviso = r.Mensaje;
+            _avisoOk = r.Ok;
+            if (!r.Ok || r.Mensaje == "Sin cambios") { _rev++; }
+            await RecargarAsync();
+            return r.Ok;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Una falla inesperada se dice y la pantalla sigue viva.
+            Registro.LogError(ex, "Precios de Transferencia: fallo un cambio del encargo {Encargo}", Id);
+            (_aviso, _avisoOk) = ("No se pudo guardar por una falla del sistema. Actualice la pantalla para ver c\u00f3mo qued\u00f3 y, si se repite, av\u00edsele al administrador", false);
+            _rev++;
+            return false;
+        }
+        finally { _busy = false; _turno.Release(); }
+    }
+
+    /// <summary>La compuerta se decide en la pestana de formularios, con sus brechas a la vista.</summary>
+    private async Task ArrAsync()
+    {
+        if (_tab == "formularios" && _forms is not null) { await _forms.AprobarAsync(); return; }
+        _arr = true;
+        _tab = "formularios";
+    }
+
+    private async Task CambioFormulariosAsync() { (_arr, _form) = (false, null); await RecargarAsync(); }
+
+    private void Confirmar(string titulo, string texto, Func<Task> accion) => _confirma = (titulo, texto, accion);
+
+    private async Task ConfirmadoAsync()
+    {
+        var accion = _confirma?.Accion;
+        _confirma = null;
+        if (accion is not null) { await accion(); }
+    }
+
+    private Task Vinc(PtVinculadoDto v, string campo, ChangeEventArgs e) => Hacer((s, ver) => s.GuardarVinculadoAsync(Id, ver, v.Id, campo, (string?)e.Value));
+    private Task Op(PtOperacionDto o, string campo, ChangeEventArgs e) => Hacer((s, ver) => s.GuardarOperacionAsync(Id, ver, o.Id, campo, (string?)e.Value));
+
+    private (string Tono, string Texto) Limite => _f!.LimiteInsumos is not DateOnly l ? ("t-slate", "Sin fecha")
+        : _f.Estado > PtEncargoEstado.EnValidacion ? ("t-green", "Recibidos")
+        : _f.Estado == PtEncargoEstado.EnValidacion ? ("t-blue", "En revisi\u00f3n")
+        : l == _hoy ? ("t-amber", "Vence hoy") : l < _hoy ? ("t-rose", "Vencida") : ("t-slate", $"Faltan {l.DayNumber - _hoy.DayNumber} d\u00eda(s)");
+
+    /// <summary>Accion desde una ventana: si falla, el mensaje se ve en ella y sigue abierta.</summary>
+    private async Task<bool> EnVentana(Func<IPtEncargosService, long, Task<PtResult>> accion)
+    {
+        var ok = await Hacer(accion);
+        if (!ok) { (_error, _aviso) = (_aviso, null); }
+        return ok;
+    }
+
+    private async Task SinIdAsync(string motivo) { if (_sinId is { } v && await EnVentana((s, ver) => s.DeclararSinIdAsync(Id, ver, v.Id, motivo))) { _sinId = null; } }
+
+    private async Task<string?> DeclararAsync(Func<IPtEncargosService, long, Task<PtResult>> accion, bool enVentana)
+    {
+        if (await Hacer(accion)) { StateHasChanged(); return null; }
+        var error = _aviso;
+        if (enVentana) { _aviso = null; }
+        StateHasChanged();
+        return error;
+    }
+
+    private async Task AbrirActivarAsync() { _error = null; _activar = await Runner.Enc(s => s.PropuestaActivacionAsync(Id)); }
+    private async Task ActivarAsync(DateOnly? limite) { if (await EnVentana((s, v) => s.ActivarAsync(Id, v, limite))) { _activar = null; } }
+
+    private async Task AbrirLimiteAsync()
+    {
+        var r = await Runner.Enc(s => s.PuedeCambiarLimiteAsync(Id));
+        await RecargarAsync();
+        if (r.Ok) { _error = null; _limite = true; } else { (_aviso, _avisoOk) = (r.Mensaje, false); }
+    }
+
+    private async Task CambiarLimiteAsync((DateOnly? Fecha, string? Motivo) x) { if (await EnVentana((s, v) => s.CambiarLimiteAsync(Id, v, x.Fecha, x.Motivo))) { _limite = false; } }
+
+    private async Task AplicarOpcionAsync() { if (await EnVentana((s, v) => s.AplicarOpcionAsync(Id, v, _motivoOpcion))) { _opcion = false; } }
+
+    private async Task CopiarAsync(int ag)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Enc(s => s.CopiarAsync(Id, ag));
+            if (!r.Ok) { _error = r.Mensaje; return; }
+            _copiar = false;
+            await Copiado.InvokeAsync(r);
+        }
+        finally { _busy = false; }
+    }
+
+    private async Task ProgramaHechoAsync(PtResult r) { _prog = null; (_aviso, _avisoOk) = (r.Mensaje, true); await RecargarAsync(); }
+
+    private async Task GuardarDireccionAsync()
+    {
+        if (_dirDe is { } v && await Hacer((s, ver) => s.AgregarDireccionAsync(Id, ver, v.Id, _dir, _dirFuente))) { _dirDe = null; }
+    }
+
+    private static string Rol(PtRol r) { var t = PtParametrosService.RolTexto(r); return char.ToUpperInvariant(t[0]) + t[1..]; }
+
+    private RenderFragment Cifra(string campo, string etiqueta, decimal valor, bool conUvt, string? ayuda = null) =>
+        @<div class="fld w3" @key="@($"{campo}-{_rev}")"><label for="cif-@campo">@etiqueta</label><input class="in num" id="cif-@campo" inputmode="numeric" value="@PtFmt.Campo(valor)" disabled="@(!Cifras)" @onchange="@(e => Hacer((s, v) => s.GuardarCifraAsync(Id, v, campo, (string?)e.Value)))" />@if (conUvt) { <span class="help">@PtFmt.Num(_f!.Reglas.EnUvt(valor)) UVT</span> }@if (ayuda is not null) { <span class="help" id="cif-@campo-uvt">@ayuda</span> }</div>;
+
+    private static string AyudaCbc(PtEncargoFichaDto f)
+    {
+        var t = f.Reglas.Topes with { Criterio = f.Criterio };
+        return $"{(f.IngresosConsolidados > 0 ? $"{PtFmt.Num(f.IngresosConsolidados / t.UvtCbc)} UVT, calculados" : "Se miden")} con la UVT de {t.AnioUvtCbc} ({PtFmt.Uvt(t.UvtCbc)})";
+    }
+}

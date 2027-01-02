@@ -1,0 +1,25 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Copiar la configuracion del encargo a otro ano (RN-PT-99). Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@("Copiar configuraci\u00f3n")" style="width:min(520px,100%)">
+    <div class="pt-mh"><div><h3>Copiar la configuraci&oacute;n de @F.Codigo</h3><p>Se copia c&oacute;mo est&aacute; armado el encargo, nunca su contenido (RN-PT-99).</p></div><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+    <div class="pt-mb">
+        <PtAviso Texto="@Error" Ok="false" Cerrar="LimpiarError" />
+        <div class="fld"><label for="rg-99-ag">A&ntilde;o gravable del encargo nuevo</label><select class="in" id="rg-99-ag" @bind="_ag">@foreach (var a in Anios) { <option value="@a.AnioGravable">AG @a.AnioGravable &middot; par&aacute;metros @(a.Aprobado ? "aprobados" : "en borrador")</option> }</select></div>
+        <div class="note blue" style="margin-top:10px">@MttoSvg.I("check")<div><b>Se copia:</b> cliente, @F.Vinculados.Count vinculado(s), @F.Operaciones.Count tipo(s) de operaci&oacute;n con su m&eacute;todo e indicador (sin montos), alcance, equipo y @F.Programaciones.Count programaci&oacute;n(es).</div></div>
+        <div class="note" style="margin-top:8px">@MttoSvg.I("x")<div><b>No se copia:</b> formularios y respuestas del cliente, archivos, cifras, comparables, documento, hallazgos ni bit&aacute;cora.</div></div>
+    </div>
+    <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="Cerrar">Cancelar</button><button class="btn btn-sm btn-primary" id="rg-99-ok" disabled="@(Ocupado || Anios.Count == 0)" @onclick="() => Si.InvokeAsync(_ag)">@MttoSvg.I("copy")Crear el encargo copiado</button></div>
+</div></div>
+@code {
+    [Parameter, EditorRequired] public PtEncargoFichaDto F { get; set; } = default!;
+    /// <summary>Los demas anos de la empresa.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<PtReglas> Anios { get; set; } = [];
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public EventCallback LimpiarError { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter] public EventCallback<int> Si { get; set; }
+    [Parameter] public EventCallback Cerrar { get; set; }
+    private int _ag;
+    protected override void OnInitialized() => _ag = Anios.FirstOrDefault(a => a.AnioGravable > F.AnioGravable)?.AnioGravable ?? Anios.LastOrDefault()?.AnioGravable ?? 0;
+}

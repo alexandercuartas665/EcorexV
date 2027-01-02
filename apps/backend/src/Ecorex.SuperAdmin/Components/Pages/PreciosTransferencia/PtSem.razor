@@ -1,0 +1,6 @@
+@using Ecorex.Application.PreciosTransferencia
+@* Pildora del semaforo de un encargo, con su motivo al pasar el cursor. Solo ASCII. *@
+<span class="pill @(S.Color switch { PtColor.Rojo => "t-rose", PtColor.Amarillo => "t-amber", _ => "t-green" })" title="@S.Motivo" data-sem="@S.Color"><i class="d"></i>@S.Color</span>
+@code {
+    [Parameter, EditorRequired] public PtSemaforoDto S { get; set; } = default!;
+}

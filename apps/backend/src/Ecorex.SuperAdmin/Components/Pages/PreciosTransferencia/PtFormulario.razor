@@ -1,0 +1,238 @@
+@using System.Text.Json.Nodes
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@implements IDisposable
+@* Un formulario de captura: lo diligencia el cliente y lo revisa la firma (ADR-0269). Solo ASCII. *@
+@if (_f is not { } f)
+{
+    <div class="form-head"><button class="btn btn-sm btn-ghost" @onclick="Volver">@MttoSvg.I("chevl")Formularios</button><span class="muted">@(_cargado ? "Formulario no disponible" : "Cargando\u2026")</span></div>
+}
+else
+{
+    var cli = f.Quien.EsCliente;
+    var revisa = CanEdit && f.Quien.Revisa && f.Item.Estado == PtFormEstado.Enviado && _version is null;
+    <div class="form-head" data-form="@K" data-estado="@f.Item.Estado"><button class="btn btn-sm btn-ghost" id="form-volver" @onclick="Volver">@MttoSvg.I("chevl")Formularios</button><span class="prog-ring" style="--p:@f.Item.Avance"><b id="f-pct">@f.Item.Avance%</b></span>
+        <div style="flex:1"><div style="font-weight:800">@f.Def.Titulo @if (f.Def.Propuesta && !cli) { <span class="pill t-violet" title="El requerimiento no define este formulario">PROPUESTA</span> }</div><div class="muted" style="font-size:12px">@f.Def.Descripcion</div></div><span class="pill @PtFmt.Tono(f.Item.Estado)" id="form-estado"><i class="d"></i>@PtFormTextos.Estado(f.Item.Estado)</span></div>
+    <PtAviso Texto="@_aviso" Ok="_avisoOk" Cerrar="() => _aviso = null" />
+    @if (_version is { } ver)
+    {
+        <div class="note amber" id="f-version" style="margin-bottom:10px">@MttoSvg.I("history")<div style="flex:1"><b>Versi&oacute;n @ver.Numero</b>, @(ver.Motivo == PtVersionMotivo.Enviada ? "enviada" : "aceptada y despu\u00e9s reabierta") por @ver.Por el @PtFmt.Fecha(ver.Fecha)@(ver.Nota is null ? null : $": {ver.Nota}"). Solo consulta.</div><button class="btn btn-sm" id="f-version-salir" @onclick="() => { _version = null; _datosVersion = null; }">Ver la actual</button></div>
+    }
+    else
+    {
+        @if (f.Item.Devolucion is not null) { <div class="note red" style="margin-bottom:10px" id="f-devuelto">@MttoSvg.I("alert")<div><b>Devuelto por la firma:</b> @f.Item.Devolucion</div></div> }
+        @if (f.Item.Pedido is { } ped) { <div class="note @(ped.Respuesta is null ? "blue" : "amber")" style="margin-bottom:10px" id="f-pedido">@MttoSvg.I("history")<div><b>@ped.Por pidi&oacute; reabrir este formulario el @PtFmt.Fecha(ped.En):</b> @ped.Motivo<br />@(ped.Respuesta is null ? (cli ? "La firma a\u00fan no responde." : "Lo responde el gerente en la lista de formularios.") : $"La firma no lo reabri\u00f3: {ped.Respuesta}")</div></div> }
+        @if (f.SoloEstos is { } solo) { <div class="note blue" style="margin-bottom:10px" id="f-devsolo">@MttoSvg.I("lock")<div>La firma devolvi&oacute; solo @(solo.Count == 1 ? "este campo" : $"estos {solo.Count} campos"): <b>@string.Join(", ", solo)</b>. Lo dem&aacute;s queda como usted lo envi&oacute; y ya fue revisado.</div></div> }
+        @if (f.Cambios is { } cam) { <div class="note" style="margin-bottom:10px" id="f-cambios">@MttoSvg.I("history")<div><b>Reenviado tras la devoluci&oacute;n.</b> @(cam.Count > 0 ? $"Cambi\u00f3: {string.Join(", ", cam)}." : "No cambi\u00f3 ning\u00fan dato frente a la versi\u00f3n devuelta.")</div></div> }
+        @if (f.Aparte.Count > 0) { <div class="note amber" style="margin-bottom:10px" id="f-aparte">@MttoSvg.I("alert")<div><b>El archivo de la matriz trae otras cifras.</b> Vale la del formulario; si debe cambiar, devuelva tambi&eacute;n ese campo.@foreach (var a in f.Aparte) { <div>@a.Nombre: @a.Archivo en el archivo y @a.Formulario en el formulario</div> }</div></div> }
+        @if (!cli) { <div class="note" style="margin-bottom:10px">@MttoSvg.I("eye")<div>Vista de revisi&oacute;n de la firma (solo lectura). @(f.Item.Estado == PtFormEstado.Enviado ? "Puede aceptarlo o devolverlo con observaci\u00f3n." : $"Est\u00e1 en estado {PtFormTextos.Estado(f.Item.Estado)}.")
+            @if (f.Item.NumeroConocida is int n) { <div id="f-borrador"><b>@(n == 0 ? "El cliente a\u00fan no lo ha enviado: aqu\u00ed solo est\u00e1n las preguntas y lo que el sistema ya sab\u00eda." : $"El cliente lo est\u00e1 corrigiendo: aqu\u00ed ve la versi\u00f3n {n}, la \u00faltima que conoce la firma.")</b> Avance del borrador: @f.Item.Avance %.</div> }</div></div> }
+    }
+    <div class="fx" id="fx-@K">
+        @{ var seccion = ""; var datos = _datosVersion ?? f.Datos; }
+        @foreach (var c in PtFormReglas.Visibles(f.Def, datos).Where(c => _version is null || c.Tipo != PtCampoTipo.Calculo))
+        {
+            @if (c.Seccion != seccion)
+            {
+                seccion = c.Seccion;
+                var s = f.Def.Secciones.First(x => x.Codigo == c.Seccion);
+                <div class="fsec" data-sec="@s.Codigo"><span>@s.Nombre</span><span class="sp"></span>@if (!cli) { <span class="cod" title="@("C\u00f3digo estable de la secci\u00f3n")">@K.@s.Codigo</span> }@if (!cli && s.Destino is not null) { <span class="dst" title="Nodo del documento que alimenta">&rarr; @s.Destino</span> }</div>
+            }
+            var error = cli && _version is null && f.Errores.TryGetValue(c.Clave, out var e0) && (_errores || !PtFormReglas.Vacio(datos, c)) ? e0 : null;
+            var aviso = _version is null ? f.Avisos.GetValueOrDefault(c.Clave) : null;
+            var o = _version is null ? f.Observaciones.GetValueOrDefault(c.Clave) : null;
+            <div class="fld w@(c.Ancho) @(error is null ? null : "err")" data-fk="@c.Clave" @key="@($"{c.Clave}-{_rev}-{_version?.Numero}")">
+                <div class="lb"><label for="fc-@c.Clave">@c.Nombre @if (PtFormReglas.Obligatorio(f.Def, datos, c, f.Control)) { <span class="req">*</span> }</label>
+                    @if (revisa && c.Tipo != PtCampoTipo.Calculo && o is null or { Estado: PtObservacionEstado.Cerrada }) { <button class="btn btn-ghost" id="obs-@c.Clave" @onclick="@(() => Pedir("Observaci\u00f3n en el campo", c.Nombre, "Observar", "Observaci\u00f3n", t => Firma((s, v) => s.ObservarAsync(Id, K, v, c.Clave, t))))">Observar</button> }</div>
+                <PtCampoIn F="f" C="c" D="datos" Encargo="Id" Ro="@(_version is not null || !f.Editables.Contains(c.Clave))" Cambiar="x => GuardarAsync(c, x)" Subir="a => SubirAsync(c, a)" Quitar="() => Cliente((s, v) => s.QuitarAdjuntoAsync(Id, K, v, c.Clave))"
+                           Declarar="@(() => Pedir($"Declarar brecha en \"{c.Nombre}\"", "Declare que el documento no existe. La firma decide si admite la brecha.", "Declarar", "Por qu\u00e9 el documento no existe", t => Cliente((s, v) => s.DeclararBrechaAsync(Id, K, v, c.Clave, t))))">
+                    <Decision>
+                        @if (revisa && f.Brechas.GetValueOrDefault(c.Clave)?.Estado == PtBrechaEstado.Propuesta)
+                        {
+                            <button class="btn btn-sm" id="br-adm-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.DecidirBrechaAsync(Id, K, v, c.Clave, true, null))">@MttoSvg.I("check")Admitir la brecha</button>
+                            <button class="btn btn-sm btn-ghost" id="br-rech-@c.Clave" @onclick="@(() => Pedir($"No admitir la brecha en \"{c.Nombre}\"", "El cliente ver\u00e1 el motivo y deber\u00e1 adjuntar el documento.", "No admitir", "Motivo", t => Firma((s, v) => s.DecidirBrechaAsync(Id, K, v, c.Clave, false, t))))">No admitir</button>
+                        }
+                    </Decision>
+                </PtCampoIn>
+                @if (_subiendo == c.Clave) { <span class="help" role="status">Subiendo el archivo&hellip;</span> }
+                else if (error is not null) { <span class="msg">@error</span> }
+                else if (aviso is not null) { <span class="msg warn" id="aviso-@c.Clave">@aviso</span> }
+                else if (_version is null && f.Diferencias.GetValueOrDefault(c.Clave) is { } dif) { <span class="msg warn" id="est-@c.Clave">@dif</span> }
+                else if (c.Ayuda is not null) { <span class="help">@c.Ayuda</span> }
+                @if (o is not null)
+                {
+                    <div class="obs-c @(o.Estado == PtObservacionEstado.Cerrada ? "cerrada" : null)" data-obs="@c.Clave" data-estado="@o.Estado"><b>Observaci&oacute;n @o.Estado.ToString().ToLowerInvariant():</b> @o.Texto
+                        @if (o.Respuesta is not null) { <br /><b>Respuesta del cliente:</b>@($" {o.Respuesta}") }
+                        @if (o.SinCambio && o.Estado == PtObservacionEstado.Respondida) { <br /><b id="obs-sincambio-@c.Clave" style="color:var(--t-rose)">El dato no cambi&oacute; con la respuesta</b> }
+                        @if (f.Escribe && o.Estado == PtObservacionEstado.Abierta) { <button class="btn btn-sm" id="obs-resp-@c.Clave" @onclick="@(() => Pedir("Responder la observaci\u00f3n", o.Texto, "Responder", "Respuesta", t => Cliente((s, v) => s.ResponderAsync(Id, K, v, c.Clave, t))))">Responder</button> }
+                        @if (revisa && o.Estado == PtObservacionEstado.Respondida)
+                        {
+                            <button class="btn btn-sm" id="obs-cerrar-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.CerrarObservacionAsync(Id, K, v, c.Clave))">Cerrar observaci&oacute;n</button>
+                            @if (f.Quien.Gestiona) { <button class="btn btn-sm" id="obs-reab-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.ReabrirObservacionAsync(Id, K, v, c.Clave))">Reabrir</button> }
+                        }
+                        else if (revisa && o.Estado == PtObservacionEstado.Abierta) { <button class="btn btn-sm btn-ghost" id="obs-cerrar-@c.Clave" disabled="@_busy" @onclick="() => Firma((s, v) => s.CerrarObservacionAsync(Id, K, v, c.Clave))">Cerrar observaci&oacute;n</button> }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px;align-items:center;flex-wrap:wrap"><span class="muted" style="font-size:11.5px" id="f-saved">@(f.GuardadoEn is null ? null : $"Guardado el {PtFmt.Fecha(f.GuardadoEn)}")@(f.EnviadoPor is null ? null : $" \u00b7 Enviado por {f.EnviadoPor} el {PtFmt.Fecha(f.EnviadoEn)}")</span><span class="sp"></span>
+        @if (cli && !f.Item.Asignado) { <span class="muted" style="font-size:12px" id="sec-ro">@(f.Quien.Acceso == PtAccesoRol.Lector ? "Su acceso es de solo lectura: puede consultar, no diligenciar." : "Este formulario est\u00e1 asignado a otra persona de su empresa.")</span> }
+        @if (f.Escribe && _version is null) { <button class="btn btn-primary" id="form-enviar" disabled="@_busy" @onclick="PedirEnvio">@MttoSvg.I("send")Enviar a la firma</button> }
+        @if (f.Item.PuedePedir && _version is null) { <button class="btn" id="form-pedir" disabled="@_busy" @onclick="@(() => Pedir($"Pedir que se reabra el {K}", "La firma ya lo acept\u00f3. Si autoriza reabrirlo, usted podr\u00e1 corregirlo y enviarlo de nuevo.", "Pedir reapertura", "Motivo", t => Cliente((s, v) => s.PedirReaperturaAsync(Id, K, v, t))))">@MttoSvg.I("history")Pedir reapertura</button> }
+        @if (revisa)
+        {
+            var abiertas = f.Observaciones.Values.Count(x => x.Estado == PtObservacionEstado.Abierta);
+            <button class="btn btn-danger" id="form-devolver" disabled="@_busy" @onclick="@(() => Pedir($"Devolver el {K} al cliente", abiertas > 0 ? $"Hay {abiertas} observaci\u00f3n(es) abierta(s): el cliente solo podr\u00e1 cambiar esos campos." : "El cliente podr\u00e1 cambiar todo el formulario.", "Devolver", abiertas > 0 ? "Nota adicional" : "Observaci\u00f3n para el cliente", t => Firma((s, v) => s.DevolverAsync(Id, K, v, t)), abiertas > 0))">@MttoSvg.I("x")Devolver con observaci&oacute;n</button>
+            <button class="btn btn-primary" id="form-aceptar" disabled="@_busy" @onclick="() => Firma((s, v) => s.AceptarAsync(Id, K, v))">@MttoSvg.I("check")Aceptar</button>
+        }
+    </div>
+    @if (f.Versiones.Count > 0)
+    {
+        <div class="sec" id="f-versiones" style="margin-top:14px"><div class="sec-h">@MttoSvg.I("history")<h5>Versiones guardadas</h5></div>
+            @foreach (var x in f.Versiones) { <div class="obl-row" data-version="@x.Numero"><b>Versi&oacute;n @x.Numero</b><span class="pill @(x.Motivo == PtVersionMotivo.Enviada ? "t-blue" : "t-amber")">@(x.Motivo == PtVersionMotivo.Enviada ? "Enviada" : "Aceptada y reabierta")</span><span>@x.Por &middot; @PtFmt.Fecha(x.Fecha)@(x.Nota is null ? null : $" \u00b7 {x.Nota}")</span><span class="sp"></span><button class="btn btn-sm" @onclick="() => VerAsync(x)">Ver</button></div> }</div>
+    }
+}
+@if (_pide is { } p) { <PtMotivo @key="p" Titulo="@p.Titulo" Texto="@p.Texto" Boton="@p.Boton" Etiqueta="@p.Etiqueta" Opcional="p.Opcional" Error="@_errorVentana" Ocupado="_busy" No="() => _pide = null" Si="ConMotivoAsync" /> }
+@if (_matriz is { } mz) { <PtMatrizResumen R="mz.Resumen" Nombre="@mz.Nombre" Ocupado="_busy" No="() => _matriz = null" Si="ConfirmarMatrizAsync" /> }
+@if (_envio)
+{
+    <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Enviar a la firma" style="width:min(520px,100%)">
+        <div class="pt-mh"><h3>Enviar el @K a la firma</h3><button class="pt-x" title="Cerrar" @onclick="() => _envio = false">&times;</button></div>
+        <div class="pt-mb"><label class="pt-chk" style="align-items:flex-start"><input type="checkbox" id="env-veraz" @bind="_veraz" /> <span>Declaro que la informaci&oacute;n es veraz, completa y corresponde a los registros contables de la compa&ntilde;&iacute;a.</span></label>
+            <p class="muted" style="margin:12px 0 0;font-size:12.5px">Mientras la firma lo revisa no se puede cambiar. Si falta algo, la firma lo devuelve con la observaci&oacute;n.</p>@if (_errorVentana is not null) { <span class="msg">@_errorVentana</span> }</div>
+        <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _envio = false">Volver</button><button class="btn btn-sm btn-primary" id="env-ok" disabled="@(_busy || !_veraz)" @onclick="EnviarAsync">@MttoSvg.I("send")Enviar</button></div>
+    </div></div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public PtForm K { get; set; }
+    /// <summary>Permiso de edicion de la firma. Lo del cliente lo decide su acceso.</summary>
+    [Parameter] public bool CanEdit { get; set; }
+    [Parameter] public EventCallback Volver { get; set; }
+    /// <summary>Una decision de la firma o un envio: cambia el encargo.</summary>
+    [Parameter] public EventCallback Cambio { get; set; }
+
+    private sealed record Pregunta(string Titulo, string Texto, string Boton, string Etiqueta, Func<string, Task<bool>> Accion, bool Opcional);
+
+    private readonly SemaphoreSlim _turno = new(1, 1);
+    private readonly CancellationTokenSource _fin = new();
+    private PtFormularioDto? _f;
+    private PtFormVersionDto? _version;
+    private JsonObject? _datosVersion;
+    private Pregunta? _pide;
+    private (string Nombre, byte[] Archivo, long Version, PtMatResumenDto Resumen)? _matriz;
+    private string? _aviso, _errorVentana, _subiendo;
+    private bool _avisoOk, _busy, _cargado, _errores, _envio, _veraz;
+    private int _rev;
+
+    protected override async Task OnInitializedAsync() { await RecargarAsync(); _cargado = true; }
+
+    private async Task RecargarAsync() => _f = await Runner.Form(s => s.AbrirAsync(Id, K));
+
+    /// <summary>De a un cambio: lo que se llena mientras guarda el anterior espera su turno y sale con la version nueva.</summary>
+    private async Task<bool> EnTurno(Func<long, Task<(bool Ok, string Mensaje)>> accion, bool callado = false)
+    {
+        await _turno.WaitAsync();
+        _busy = true;
+        try
+        {
+            var (ok, mensaje) = await accion(_f?.Item.Version ?? 0);
+            if (_f?.Quien.EsCliente == true) { mensaje = PtTextoCliente.SinCodigos(mensaje); }
+            // La ventana se cierra al guardar, sin esperar a que se recargue la ficha.
+            if (ok) { (_pide, _envio) = (null, false); } else { _rev++; }
+            if (!ok || !callado) { (_aviso, _avisoOk) = (mensaje, ok); } else if (!_avisoOk) { _aviso = null; }
+            await RecargarAsync();
+            return ok;
+        }
+        finally { _busy = false; _turno.Release(); }
+    }
+
+    private Task<bool> Cliente(Func<IPtFormulariosService, long, Task<PtGuardado>> accion, bool callado = false)
+        => EnTurno(async v => { var r = await Runner.Form(s => accion(s, v)); return (r.Ok, r.Mensaje); }, callado);
+
+    private async Task<bool> Firma(Func<IPtFormulariosService, long, Task<PtResult>> accion)
+    {
+        var ok = await EnTurno(async v => { var r = await Runner.Form(s => accion(s, v)); return (r.Ok, r.Mensaje); });
+        await Cambio.InvokeAsync(); // aunque falle: un intento bloqueado queda en la bitacora
+        return ok;
+    }
+
+    private async Task GuardarAsync(PtCampo c, Func<JsonObject, JsonNode?> valor) => await Cliente((s, v) => s.GuardarAsync(Id, K, v, c.Clave, valor(_f!.Datos)), callado: true);
+
+    private async Task SubirAsync(PtCampo c, InputFileChangeEventArgs a)
+    {
+        if (a.File.Size > (_f?.MaxMb ?? 0) * 1024L * 1024L) { (_aviso, _avisoOk) = ($"El archivo supera el tope de {_f?.MaxMb} MB", false); return; }
+        _subiendo = c.Clave;
+        try
+        {
+            await using var contenido = a.File.OpenReadStream(a.File.Size, _fin.Token);
+            if (c.Clave == PtFormulariosService.CampoMatriz) { await LeerMatrizAsync(a.File, contenido); return; }
+            await Cliente((s, v) => s.AdjuntarAsync(Id, K, v, c.Clave, a.File.Name, contenido, _fin.Token));
+        }
+        catch (Exception ex) when (ex is IOException or OperationCanceledException or JSException)
+        {
+            if (!_fin.IsCancellationRequested) { (_aviso, _avisoOk) = ("La carga del archivo se interrumpi\u00f3: int\u00e9ntelo de nuevo", false); }
+        }
+        finally { _subiendo = null; }
+    }
+
+    /// <summary>La plantilla es pequena: se lee en memoria para mostrar el resumen, y solo se guarda al confirmar.</summary>
+    private async Task LeerMatrizAsync(IBrowserFile archivo, Stream contenido)
+    {
+        if (archivo.Size > PtMatrizExcel.MaxBytes) { (_aviso, _avisoOk) = ($"La plantilla supera {PtMatrizExcel.MaxBytes / 1024 / 1024} MB", false); return; }
+        using var copia = new MemoryStream();
+        await contenido.CopyToAsync(copia, _fin.Token);
+        var (bytes, version) = (copia.ToArray(), _f?.Item.Version ?? 0);
+        _matriz = (archivo.Name, bytes, version, await Runner.Form(s => s.LeerMatrizAsync(Id, version, bytes, _fin.Token)));
+    }
+
+    private async Task ConfirmarMatrizAsync()
+    {
+        if (_matriz is not { } m) { return; }
+        // Con la version del resumen: si algo cambio desde entonces, no se confirma a ciegas.
+        await EnTurno(async _ => { var r = await Runner.Form(s => s.ConfirmarMatrizAsync(Id, m.Version, m.Nombre, m.Archivo)); return (r.Ok, r.Mensaje); });
+        _matriz = null;
+        _rev++;
+        await Cambio.InvokeAsync();
+    }
+
+    private void Pedir(string titulo, string texto, string boton, string etiqueta, Func<string, Task<bool>> accion, bool opcional = false)
+    {
+        _errorVentana = null;
+        _pide = new Pregunta(titulo, texto, boton, etiqueta, accion, opcional);
+    }
+
+    private async Task ConMotivoAsync(string texto)
+    {
+        if (_pide is not { } p) { return; }
+        if (!await p.Accion(texto)) { (_errorVentana, _aviso) = (_aviso, null); }
+    }
+
+    private void PedirEnvio()
+    {
+        if (_f!.Errores.Count > 0)
+        {
+            _errores = true;
+            (_aviso, _avisoOk) = (PtFormReglas.NoSePuedeEnviar(_f.Def, _f.Datos, _f.Errores), false);
+            return;
+        }
+        (_envio, _veraz, _errorVentana) = (true, false, null);
+    }
+
+    private async Task EnviarAsync()
+    {
+        if (!await Firma((s, v) => s.EnviarAsync(Id, K, v, _veraz))) { (_errorVentana, _aviso) = (_aviso, null); }
+    }
+
+    private async Task VerAsync(PtFormVersionDto v)
+    {
+        _datosVersion = await Runner.Form(s => s.VersionAsync(v.Id));
+        _version = _datosVersion is null ? null : v;
+    }
+
+    public void Dispose() { _fin.Cancel(); _fin.Dispose(); }
+}

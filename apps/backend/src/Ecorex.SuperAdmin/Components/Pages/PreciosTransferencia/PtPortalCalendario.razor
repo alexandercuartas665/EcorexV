@@ -1,0 +1,97 @@
+@using System.Globalization
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Fechas de los encargos del cliente en Mes, Semana, Dia y Lista. Solo ASCII. *@
+<div class="note blue" style="margin-bottom:14px">@MttoSvg.I("calendar")<div>@if (Proxima is { } px) { <text>Pr&oacute;xima fecha: <b>@px.O.Nombre, @px.E.Titulo.ToLower(Co)@($" de {px.E.Insumos.Cliente}")</b> el <b>@PtFmt.Fecha(px.O.Vence)</b> (@px.O.DiasHabiles d&iacute;as h&aacute;biles). <button class="cc-lnk" id="cc-prox" @onclick="() => IrA(px.O.Vence)">Ir a esa fecha</button></text> } else { <text>No tiene vencimientos pendientes.</text> }</div></div>
+<div class="cal" id="cc-cal" data-v="@_v"><div class="cal-h">
+    @if (_v != "lista") { <button class="btn btn-sm" id="cc-prev" title="Anterior" @onclick="() => Mover(-1)">@MttoSvg.I("chevl")</button><button class="btn btn-sm" id="cc-next" title="Siguiente" @onclick="() => Mover(1)">@MttoSvg.I("chevr")</button><button class="btn btn-sm" id="cc-hoy" @onclick="() => _d = D.Hoy">Hoy</button> }
+    <b id="cc-tit">@Titulo</b><span style="flex:1"></span><span class="cc-seg">@foreach (var (k, n) in Vistas) { <button class="btn btn-sm @(_v == k ? "btn-primary" : null)" id="cc-v-@k" aria-pressed="@(_v == k ? "true" : "false")" @onclick="() => _v = k">@n</button> }</span></div>
+    @if (_v is "mes" or "semana")
+    {
+        var semana = _v == "semana";
+        var inicio = Lunes(semana ? _d : new DateOnly(_d.Year, _d.Month, 1));
+        <div class="cal-g @(semana ? "cc-sem" : null)">
+            @foreach (var n in new[] { "Lun", "Mar", "Mi\u00e9", "Jue", "Vie", "S\u00e1b", "Dom" }) { <div class="cal-dw">@n</div> }
+            @for (var i = 0; i < (semana ? 7 : 42); i++)
+            {
+                var d = inicio.AddDays(i);
+                var es = Del(d);
+                <div class="cal-d @(!semana && d.Month != _d.Month ? "out" : null) @(d == D.Hoy ? "today" : null) @(D.Festivos.Contains(d) ? "fest" : null)" title="@(D.Festivos.Contains(d) ? "Festivo" : null)" data-d="@d.ToString("yyyy-MM-dd")"><button class="dn cc-dn" @onclick="() => Dia(d)">@(semana ? d.ToString("d MMM", Co) : d.Day.ToString())</button>
+                    @if (semana && D.Festivos.Contains(d)) { <span class="muted" style="font-size:10.5px">Festivo</span> }
+                    @foreach (var e in es.Take(semana ? 50 : 3)) { <button class="cal-ev @Tono(e)" title="@e.Texto" @onclick="() => Dia(d)">@e.Texto</button> }
+                    @if (!semana && es.Count > 3) { <button class="cal-more" @onclick="() => Dia(d)">+@(es.Count - 3) m&aacute;s</button> }</div>
+            }
+        </div>
+    }
+    else if (_v == "dia")
+    {
+        var es = Del(_d);
+        <div class="cc-dia" id="cc-dia">
+            @if (D.Festivos.Contains(_d)) { <div class="note red">@MttoSvg.I("calendar")<div>D&iacute;a festivo: no cuenta como d&iacute;a h&aacute;bil.</div></div> }
+            @if (es.Count == 0) { <div class="muted" style="font-size:12.5px;padding:18px 4px">Nada para este d&iacute;a.@if (D.Eventos.FirstOrDefault(e => e.Fecha > _d) is { } sig) { <text>@(" ")Lo siguiente: <b>@sig.Texto</b> el @PtFmt.Fecha(sig.Fecha).</text> }</div> }
+            @foreach (var e in es)
+            {
+                <div class="cc-ev @Tono(e)"><div class="cc-ev-h"><b>@e.Texto</b><span class="sp"></span><span class="pill @(e.Tono == PtPortalTono.Verde ? "t-green" : "t-amber")">@(e.Tono == PtPortalTono.Ambar ? "Inicio del proceso" : e.Estado)</span></div>
+                    <div class="cc-ev-b">@(e.Tono == PtPortalTono.Ambar ? "Ese d\u00eda la firma le solicita diligenciar sus formularios del paso 1." : e.Tono == PtPortalTono.Verde ? "Fecha ante la DIAN." : $"Fecha ante la DIAN: {Habiles(e)}.")</div>
+                    <button class="btn btn-sm" @onclick="() => Abrir.InvokeAsync(e.EncargoId)">@MttoSvg.I("eye")Abrir el encargo</button></div>
+            }
+        </div>
+    }
+    else
+    {
+        <div style="overflow-x:auto"><table class="dt" id="cc-tabla"><thead><tr><th>Fecha l&iacute;mite</th><th>Obligaci&oacute;n</th><th>Encargo</th><th>Faltan</th><th>Estado</th></tr></thead><tbody>
+            @foreach (var (e, o) in D.Encargos.SelectMany(e => e.Obligaciones.Select(o => (e, o))).OrderBy(x => x.o.Vence))
+            {
+                <tr><td class="ro"><b>@PtFmt.Fecha(o.Vence)</b></td><td class="ro">@o.Nombre</td><td class="ro">@e.Titulo@if (D.VariasEmpresas) { <div class="muted" style="font-size:11px">@e.Insumos.Cliente</div> }</td><td class="ro">@(o.Lista || e.Cerrado ? "\u2014" : Dias(o))</td><td class="ro"><span class="pill @(o.Lista ? "t-green" : e.Cerrado ? "t-slate" : "t-amber")">@o.Estado</span></td></tr>
+            }</tbody></table></div>
+    }
+</div>
+<div class="cc-ley"><span class="pill t-blue">Vencimiento</span><span class="pill t-rose">Vence en 10 d&iacute;as h&aacute;biles o menos</span><span class="pill t-green">Presentada</span><span class="pill t-amber">La firma le pide su informaci&oacute;n</span><span class="pill cc-fest">Festivo</span></div>
+
+@code {
+    public static readonly CultureInfo Co = CultureInfo.GetCultureInfo("es-CO");
+    private static readonly (string K, string N)[] Vistas = [("mes", "Mes"), ("semana", "Semana"), ("dia", "D\u00eda"), ("lista", "Lista")];
+
+    [Parameter, EditorRequired] public PtPortalDto D { get; set; } = default!;
+    /// <summary>Lleva al encargo en la pagina de inicio.</summary>
+    [Parameter] public EventCallback<Guid> Abrir { get; set; }
+
+    private string _v = "mes";
+    private DateOnly _d;
+
+    protected override void OnInitialized() => _d = D.Hoy;
+
+    private (PtPortalEncargoDto E, PtPortalObligacionDto O)? Proxima
+    {
+        get
+        {
+            var xs = D.EnCurso.SelectMany(e => e.Obligaciones.Where(o => !o.Lista && o.Vence >= D.Hoy).Select(o => (E: e, O: o))).OrderBy(x => x.O.Vence).ToList();
+            return xs.Count == 0 ? null : xs[0];
+        }
+    }
+
+    private string Titulo => _v switch
+    {
+        "mes" => Mayuscula(_d.ToString("MMMM yyyy", Co)),
+        "semana" => $"Semana del {Lunes(_d).ToString("d MMM", Co)} al {PtFmt.Fecha(Lunes(_d).AddDays(6))}",
+        "dia" => $"{Mayuscula(_d.ToString("dddd", Co))} {PtFmt.Fecha(_d)}",
+        _ => "Todas las fechas ante la DIAN",
+    };
+
+    private static string Mayuscula(string t) => char.ToUpper(t[0], Co) + t[1..];
+    private static DateOnly Lunes(DateOnly d) => d.AddDays(-(((int)d.DayOfWeek + 6) % 7));
+    private List<PtPortalEventoDto> Del(DateOnly d) => D.Eventos.Where(e => e.Fecha == d).ToList();
+    private void Dia(DateOnly d) => (_d, _v) = (d, "dia");
+    private void IrA(DateOnly d) { _d = d; if (_v == "lista") { _v = "mes"; } }
+    private void Mover(int n) => _d = _v switch { "mes" => new DateOnly(_d.Year, _d.Month, 1).AddMonths(n), "semana" => _d.AddDays(7 * n), _ => _d.AddDays(n) };
+    private string Dias(PtPortalObligacionDto o) => o.Vence < D.Hoy ? "Vencida" : o.Vence == D.Hoy ? "Hoy" : $"{o.DiasHabiles} d\u00edas h\u00e1biles";
+
+    private string Habiles(PtPortalEventoDto e)
+    {
+        if (e.Fecha < D.Hoy) { return "ya pas\u00f3"; }
+        var o = D.Encargos.First(x => x.Insumos.EncargoId == e.EncargoId).Obligaciones.First(x => x.Vence == e.Fecha);
+        return $"faltan {o.DiasHabiles} d\u00edas h\u00e1biles";
+    }
+
+    private static string Tono(PtPortalEventoDto e) => e.Tono switch { PtPortalTono.Verde => "t-green", PtPortalTono.Rojo => "t-rose", PtPortalTono.Ambar => "t-amber", _ => "t-blue" };
+}

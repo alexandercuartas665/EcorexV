@@ -1,0 +1,143 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Revision de calidad del encargo: hallazgos con su soporte, semaforo y rondas (RN-PT-91 a 94). Solo ASCII. *@
+@if (_d is { } d)
+{
+    var (tono, luz) = d.Semaforo switch { PtColor.Rojo => ("t-rose", "Rojo"), PtColor.Amarillo => ("t-amber", "Amarillo"), _ => ("t-green", "Verde") };
+    <div class="sec" id="cal-cab"><div class="sec-h">@MttoSvg.I("check")<h5>Revisi&oacute;n de calidad</h5><span class="pill @tono" id="cal-semaforo" data-color="@d.Semaforo">@luz</span><span class="src" id="cal-conteo">Sin resolver: @d.Conteo</span><span class="sp"></span>
+            @if (Puede && d.NoRevisa is null) { <button class="btn btn-sm btn-primary" id="cal-nuevo" disabled="@Ocupado" @onclick="Nuevo">@MttoSvg.I("plus")Registrar hallazgo</button> }</div>
+        <div class="src">Con un hallazgo A abierto no hay emisi&oacute;n (RN-PT-92). El amarillo no bloquea: avisa.</div>
+        @if (Puede && d.NoRevisa is string no && Rol == PtRol.Calidad) { <div class="note amber" id="cal-no" style="margin-top:8px">@MttoSvg.I("alert")<div>@no</div></div> }
+        @if (d.Hallazgos.Count == 0) { <div class="muted" id="cal-vacio" style="margin-top:8px;font-size:12.5px">Todav&iacute;a no hay hallazgos.</div> }
+        @foreach (var h in d.Hallazgos)
+        {
+            var abierto = h.Estado is PtHallazgoEstado.Abierto or PtHallazgoEstado.Parcial;
+            <details data-hallazgo="@h.Codigo" data-estado="@h.Estado" open="@abierto" style="font-size:13px;border-bottom:1px dashed var(--line-2);padding:8px 0" @key="h.Id">
+                <summary><b>@h.Codigo</b> <span class="pill @(h.Severidad switch { PtSeveridad.A => "t-rose", PtSeveridad.B => "t-amber", _ => "t-slate" })">@PtEmisionReglas.Severidad(h.Severidad)</span> <span class="pill @(abierto ? "t-amber" : "t-green")">@PtEmisionReglas.Estado(h.Estado)</span> @h.Ubicacion</summary>
+                <div style="font-size:12.5px;margin-top:6px;overflow-wrap:anywhere">
+                    <div>@h.Dice</div>
+                    <div class="src">@PtEmisionReglas.Tipo(h.Tipo) &middot; @PtEmisionReglas.Capa(h.Capa) &middot; @(h.Soporte ?? "lo abri\u00f3 el sistema") &middot; @h.Por, @PtFmt.FechaHora(h.Fecha)</div>
+                    @if (h.Evidencia is not null) { <div><b>Evidencia:</b> @h.Evidencia</div> }
+                    @if (h.Efecto is not null) { <div><b>Efecto:</b> @h.Efecto</div> }
+                    @if (h.Correccion is not null) { <div><b>Correcci&oacute;n propuesta:</b> @h.Correccion</div> }
+                    @if (h.Resolucion is not null) { <div><b>@(h.Estado == PtHallazgoEstado.Parcial ? "Corregido" : "Resoluci\u00f3n"):</b> @h.Resolucion <span class="src">@h.ResueltoPor, @PtFmt.FechaHora(h.ResueltoEn)</span></div> }
+                    @if (h.Falta is not null) { <div><b>Falta:</b> @h.Falta</div> }
+                    @if (Puede && abierto)
+                    {
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center">
+                            @if (d.NoRevisa is null)
+                            {
+                                @if (h.Capa is null) { <select class="in" style="width:auto" aria-label="@($"Capa de {h.Ubicacion}")" data-capa="@h.Id" disabled="@Ocupado" @onchange="@(e => Hacer((s, v) => s.AsignarCapaAsync(Id, v, h.Id, int.TryParse((string?)e.Value, out var c) ? c : null)))"><option value="">Asignar capa&hellip;</option>@CapasDe(d)</select> }
+                                <button class="btn btn-sm" data-cerrar="@h.Codigo" disabled="@Ocupado" @onclick="() => Resolver(h, PtHallazgoEstado.Cerrado)">Cerrar con evidencia</button>
+                                <button class="btn btn-sm" data-parcial="@h.Codigo" disabled="@Ocupado" @onclick="() => Resolver(h, PtHallazgoEstado.Parcial)">Corregido en parte</button>
+                            }
+                            @if (d.NoFirma is null) { <button class="btn btn-sm" data-aceptar="@h.Codigo" disabled="@Ocupado" @onclick="() => Resolver(h, PtHallazgoEstado.Aceptado)">Aceptar con motivaci&oacute;n</button> }
+                        </div>
+                    }
+                </div>
+            </details>
+        }
+    </div>
+    <div class="sec" id="cal-rondas" style="margin-top:12px"><div class="sec-h">@MttoSvg.I("history")<h5>Rondas</h5><span class="sp"></span>
+            @if (Puede && d.NoRevisa is null && d.ExigeRevision) { <button class="btn btn-sm btn-primary" id="cal-emitir" disabled="@(Ocupado || d.FaltasRevision.Count > 0)" title="@(d.FaltasRevision.Count > 0 ? string.Join(". ", d.FaltasRevision) : null)" @onclick="() => (_emitir, _error) = (true, null)">Emitir la revisi&oacute;n</button> }</div>
+        @if (Puede && d.NoRevisa is null && d.FaltasRevision.Count > 0) { <div class="src" id="cal-faltas">@string.Join(". ", d.FaltasRevision)</div> }
+        @if (d.Rondas.Count == 0) { <div class="muted" style="font-size:12.5px">@(d.ExigeRevision ? "Falta la primera ronda: es requisito de C-EMI." : "Sin rondas.")</div> }
+        @foreach (var r in d.Rondas)
+        {
+            <div class="obl-row" data-ronda="@r.Ronda" style="flex-wrap:wrap"><b>Ronda @r.Ronda</b><span class="pill @(r.Vigente ? "t-green" : "t-slate")">@(r.Vigente ? "Vigente" : "Sin efecto")</span><span style="overflow-wrap:anywhere">@r.Conclusion</span><span class="sp"></span><span class="src">versi&oacute;n @r.ParaVersion &middot; @r.Por, @PtFmt.FechaHora(r.Fecha)</span>
+                <a class="btn btn-sm btn-ghost" href="@($"/pt-portal/archivo/{r.InformeId}")" target="_blank" rel="noopener">Informe</a><a class="btn btn-sm btn-ghost" href="@($"/pt-portal/archivo/{r.MatrizId}")" target="_blank" rel="noopener">Matriz de hallazgos</a></div>
+        }
+        <div class="src-box">Cada ronda deja en el expediente el informe en Word y la matriz de hallazgos en Excel. Si despu&eacute;s cambia el contenido o un hallazgo, la ronda pierde efecto y hace falta otra.</div></div>
+
+    @if (_n is { } n)
+    {
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="Registrar hallazgo">
+            <div class="pt-mh"><h3>Registrar hallazgo</h3><button class="pt-x" title="Cerrar" @onclick="() => _n = null">&times;</button></div>
+            <div class="pt-mb"><PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+                <div class="fld"><label for="ha-sev">Severidad <span class="req">*</span></label><select class="in" id="ha-sev" @bind="n.Severidad"><option value="">Elija&hellip;</option>@foreach (var s in Enum.GetValues<PtSeveridad>()) { <option value="@s">@PtEmisionReglas.Severidad(s)</option> }</select></div>
+                <div class="fld" style="margin-top:10px"><label for="ha-capa">Capa <span class="req">*</span></label><select class="in" id="ha-capa" @bind="n.Capa"><option value="">Elija&hellip;</option>@CapasDe(d)</select></div>
+                <div class="fld" style="margin-top:10px"><label for="ha-tipo">Tipo <span class="req">*</span></label><select class="in" id="ha-tipo" @bind="n.Tipo"><option value="">Elija&hellip;</option>@foreach (var t in Enum.GetValues<PtHallazgoTipo>()) { <option value="@t">@PtEmisionReglas.Tipo(t)</option> }</select></div>
+                <div class="fld" style="margin-top:10px"><label for="ha-ri">Soporte del expediente <span class="req">*</span></label><select class="in" id="ha-ri" @bind="n.ArchivoId"><option value="">Elija&hellip;</option>@foreach (var a in d.Soportes) { <option value="@a.Id">@a.Nombre</option> }</select><span class="help info">Sin soporte el hallazgo no se guarda (RN-PT-91).</span></div>
+                <div class="fld" style="margin-top:10px"><label for="ha-donde">Ubicaci&oacute;n: secci&oacute;n, tabla o p&aacute;gina <span class="req">*</span></label><input class="in" id="ha-donde" maxlength="200" @bind="n.Ubicacion" /></div>
+                @Largo("ha-dice", "Qu\u00e9 dice el documento", true, n.Dice, x => n.Dice = x)
+                @Largo("ha-evid", "Evidencia", false, n.Evidencia, x => n.Evidencia = x)
+                @Largo("ha-efecto", "Efecto", false, n.Efecto, x => n.Efecto = x)
+                @Largo("ha-corr", "Correcci\u00f3n propuesta", false, n.Correccion, x => n.Correccion = x)</div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _n = null">Cancelar</button><button class="btn btn-sm btn-primary" id="ha-ok" disabled="@Ocupado" @onclick="GuardarAsync">Registrar</button></div>
+        </div></div>
+    }
+    @if (_r is { } x)
+    {
+        var titulo = _con switch { PtHallazgoEstado.Cerrado => "Cerrar con evidencia", PtHallazgoEstado.Parcial => "Corregido en parte", _ => "Aceptar con motivaci\u00f3n" };
+        <div class="pt-modal-bg"><div class="pt-modal" role="dialog" aria-modal="true" aria-label="@titulo">
+            <div class="pt-mh"><h3>@titulo &middot; @x.Codigo</h3><button class="pt-x" title="Cerrar" @onclick="() => _r = null">&times;</button></div>
+            <div class="pt-mb"><PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" /><p style="margin:0;font-size:12.5px;overflow-wrap:anywhere">@x.Ubicacion. @x.Dice</p>
+                @Largo("hr-texto", _con switch { PtHallazgoEstado.Cerrado => "Evidencia de la correcci\u00f3n", PtHallazgoEstado.Parcial => "Qu\u00e9 se corrigi\u00f3", _ => $"Por qu\u00e9 se acepta (m\u00ednimo {PtEmisionReglas.MinimoAceptar} caracteres)" }, true, _texto, t => _texto = t)
+                @if (_con == PtHallazgoEstado.Parcial) { @Largo("hr-falta", "Qu\u00e9 falta", true, _falta, t => _falta = t) }</div>
+            <div class="pt-mf"><span class="sp"></span><button class="btn btn-sm" @onclick="() => _r = null">Cancelar</button><button class="btn btn-sm btn-primary" id="hr-ok" disabled="@Ocupado" @onclick="ResolverAsync">Guardar</button></div>
+        </div></div>
+    }
+    @if (_emitir) { <PtMotivo Titulo="@($"Emitir la ronda {d.Rondas.Count + 1}")" Texto="@($"Sem\u00e1foro {luz.ToLowerInvariant()}. Sin resolver: {d.Conteo}. Se guardan en el expediente el informe y la matriz de hallazgos.")" Etiqueta="@("Conclusi\u00f3n")" Boton="@("Emitir la revisi\u00f3n")" Ocupado="Ocupado" Error="@_error" Si="EmitirAsync" No="() => _emitir = false" /> }
+}
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public Guid Id { get; set; }
+    [Parameter, EditorRequired] public long Version { get; set; }
+    /// <summary>El encargo admite cambios y la persona tiene permiso de edicion.</summary>
+    [Parameter] public bool Puede { get; set; }
+    [Parameter] public PtRol? Rol { get; set; }
+    [Parameter] public bool Ocupado { get; set; }
+    [Parameter, EditorRequired] public Func<Func<IPtEncargosService, long, Task<PtResult>>, bool, Task<string?>> Accion { get; set; } = default!;
+
+    private sealed class Borrador { public PtSeveridad? Severidad; public int? Capa; public PtHallazgoTipo? Tipo; public Guid? ArchivoId; public string? Ubicacion, Dice, Evidencia, Efecto, Correccion; }
+
+    private PtEmisionDto? _d;
+    private long _leida = -1;
+    private Borrador? _n;
+    private PtHallazgoDto? _r;
+    private PtHallazgoEstado _con;
+    private string? _texto, _falta, _error;
+    private bool _emitir;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_leida == Version) { return; }
+        _leida = Version;
+        _d = await Runner.Enc(s => s.EmisionAsync(Id));
+    }
+
+    private static RenderFragment CapasDe(PtEmisionDto d) => @<text>@for (var c = 1; c <= PtEmisionReglas.Capas; c++) { if (c == PtEmisionReglas.CapaExterna && !d.HuboConsulta) { continue; } <option value="@c">@PtEmisionReglas.Capa(c)</option> }</text>;
+
+    private RenderFragment Largo(string id, string etiqueta, bool pide, string? valor, Action<string?> pone) =>
+        @<div class="fld" style="margin-top:10px"><label for="@id">@etiqueta @if (pide) { <span class="req">*</span> }</label><textarea class="in" id="@id" rows="3" maxlength="2000" style="height:auto;padding:8px 10px" value="@valor" @onchange="@(e => pone((string?)e.Value))"></textarea></div>;
+
+    private void Nuevo() => (_n, _error) = (new(), null);
+    private void Resolver(PtHallazgoDto h, PtHallazgoEstado con) => (_r, _con, _texto, _falta, _error) = (h, con, null, null, null);
+    private Task Hacer(Func<IPtEncargosService, long, Task<PtResult>> f) => Accion(f, false);
+
+    private async Task GuardarAsync()
+    {
+        var n = _n!;
+        _error = await Accion((s, v) => s.RegistrarHallazgoAsync(Id, v, new(n.Capa, n.Severidad, n.Tipo, n.ArchivoId, n.Ubicacion, n.Dice, n.Evidencia, n.Efecto, n.Correccion)), true);
+        if (_error is null) { _n = null; }
+    }
+
+    private async Task ResolverAsync()
+    {
+        var h = _r!.Id;
+        _error = await Accion((s, v) => _con switch
+        {
+            PtHallazgoEstado.Cerrado => s.CerrarHallazgoAsync(Id, v, h, _texto),
+            PtHallazgoEstado.Parcial => s.HallazgoParcialAsync(Id, v, h, _texto, _falta),
+            _ => s.AceptarHallazgoAsync(Id, v, h, _texto),
+        }, true);
+        if (_error is null) { _r = null; }
+    }
+
+    private async Task EmitirAsync(string conclusion)
+    {
+        _error = await Accion((s, v) => s.EmitirRevisionAsync(Id, v, conclusion), true);
+        if (_error is null) { _emitir = false; }
+    }
+}

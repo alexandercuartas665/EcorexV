@@ -1,0 +1,76 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Ventana de una programacion: dias, responsable, pasos del flujo y sus acciones. La usan el Programador y la ficha. Solo ASCII. *@
+<div class="pt-modal-bg"><div class="pt-modal pt-prog" role="dialog" aria-modal="true" aria-label="@("Programaci\u00f3n")">
+    <div class="pt-mh"><h3>Programaci&oacute;n @PtObligaciones.Flujo(P.Obligacion)</h3><button class="pt-x" title="Cerrar" @onclick="Cerrar">&times;</button></div>
+    <div class="pt-mb">
+        <PtAviso Texto="@_error" Ok="false" Cerrar="() => _error = null" />
+        <div class="kv">
+            <div><div class="k">Encargo</div><div class="v">@Fila.Codigo &middot; @Fila.Cliente</div></div>
+            <div><div class="k">Obligaci&oacute;n</div><div class="v">@PtObligaciones.Nombre(P.Obligacion)</div></div>
+            <div><div class="k">Vence</div><div class="v">@PtFmt.Fecha(Fila.Vence)</div></div>
+            <div><div class="k">Dispara</div><div class="v" id="pg-dispara">@PtFmt.Fecha(Fila.Vence?.AddDays(-_dias))</div></div>
+            <div><div class="k">Estado</div><div class="v"><span class="pill @PtFmt.Programa(P.Estado).Tono" id="pg-estado">@PtFmt.Programa(P.Estado).Texto</span>@if (P.LeTocaba is DateOnly l) { <span class="src"> sali&oacute; tarde: le tocaba el @PtFmt.Fecha(l)</span> }</div></div>
+            <div><div class="k">Tarea</div><div class="v">@if (P.TareaId is Guid t) { <a class="code" id="pg-tarea" href="@($"actividades?task={t}")" target="_blank">@P.Tarea</a> } else { @("A\u00fan no se crea") }</div></div>
+        </div>
+        @if (P.Estado == PtProgramaEstado.PorRevisar) { <div class="note amber" id="pg-revisar" style="margin-top:12px">@MttoSvg.I("alert")<div>Este flujo debi&oacute; salir el @PtFmt.Fecha(P.Dispara) y el encargo ya pas&oacute; su primera etapa. Om&iacute;talo con un motivo, o disp&aacute;relo si el trabajo todav&iacute;a hace falta.</div></div> }
+        @if (P.MotivoOmision is not null) { <div class="src-box" style="margin-top:12px">Omitida: @P.MotivoOmision</div> }
+        <div class="fx" style="margin-top:14px">
+            <div class="fld w3"><label for="pg-dias">D&iacute;as antes</label><input class="in" type="number" min="0" max="365" id="pg-dias" disabled="@(!Edita || P.TareaId is not null)" @bind="_dias" @bind:event="oninput" /></div>
+            <div class="fld w3"><label for="pg-resp">Responsable</label><select class="in" id="pg-resp" disabled="@(!Edita)" @bind="_resp"><option value="">Sin asignar</option>@foreach (var m in Equipo) { <option value="@m.TenantUserId">@m.Nombre &middot; @PtParametrosService.RolTexto(m.Rol)</option> }</select></div>
+        </div>
+        <div class="pt-sub">Pasos del flujo @PtObligaciones.Flujo(P.Obligacion)</div>
+        @if (_pasos.Count > 0) { <PtPasos Pasos="_pasos" Id="pg-pasos" /> } else if (_listo) { <div class="note amber">@MttoSvg.I("alert")<div>Los flujos de Precios de Transferencia a&uacute;n no est&aacute;n instalados.</div></div> }
+    </div>
+    <div class="pt-mf">
+        @if (Edita && P.TareaId is null && P.Estado != PtProgramaEstado.Omitida)
+        {
+            <button class="btn btn-sm" id="pg-disparar" disabled="@(_busy || !P.Activa || Fila.EstadoEncargo == PtEncargoEstado.Borrador)" title="@(Fila.EstadoEncargo == PtEncargoEstado.Borrador ? "Active primero el encargo" : !P.Activa ? "Est\u00e1 en pausa: rean\u00fadela primero" : null)" @onclick="@(() => Hacer(s => s.DispararProgramacionAsync(P.Id)))">@MttoSvg.I("zap")Disparar ahora</button>
+            @if (P.Estado == PtProgramaEstado.PorRevisar) { <button class="btn btn-sm" id="pg-omitir" disabled="@_busy" @onclick="() => _omitir = true">Omitir</button> }
+            else { <button class="btn btn-sm" id="pg-activa" disabled="@_busy" @onclick="@(() => Hacer(s => s.PausarProgramacionAsync(Fila.EncargoId, Fila.Version, P.Obligacion, !P.Activa)))">@MttoSvg.I(P.Activa ? "pause" : "play")@(P.Activa ? "Pausar" : "Reanudar")</button> }
+        }
+        <span class="sp"></span><button class="btn btn-sm" @onclick="Cerrar">Cerrar</button>
+        @if (Edita) { <button class="btn btn-sm btn-primary" id="pg-ok" disabled="@_busy" @onclick="@(() => Hacer(s => s.GuardarProgramacionAsync(Fila.EncargoId, Fila.Version, P.Obligacion, _dias, Guid.TryParse(_resp, out var g) ? g : null)))">Guardar</button> }
+    </div>
+</div></div>
+@if (_omitir)
+{
+    <PtMotivo Titulo="Omitir el disparo" Texto="@($"{PtObligaciones.Flujo(P.Obligacion)} de {Fila.Codigo} no crear\u00e1 tarea. El motivo queda en la bit\u00e1cora.")" Boton="Omitir"
+              No="() => _omitir = false" Si="@(m => { _omitir = false; return Hacer(s => s.OmitirProgramacionAsync(Fila.EncargoId, Fila.Version, P.Obligacion, m)); })" />
+}
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PtProgramaRowDto Fila { get; set; } = default!;
+    [Parameter] public IReadOnlyList<PtMiembroDto> Equipo { get; set; } = [];
+    [Parameter] public bool Edita { get; set; }
+    [Parameter] public EventCallback Cerrar { get; set; }
+    /// <summary>Se guardo algo: quien abrio la ventana la cierra, avisa y recarga.</summary>
+    [Parameter] public EventCallback<PtResult> Hecho { get; set; }
+
+    private PtProgramacionDto P => Fila.Programacion;
+    private IReadOnlyList<PtPasoDto> _pasos = [];
+    private int _dias;
+    private string? _resp, _error;
+    private bool _busy, _omitir, _listo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _dias = P.DiasAntes;
+        _resp = P.ResponsableId?.ToString() ?? "";
+        _pasos = await Runner.Enc(s => s.PasosAsync(P.Id));
+        _listo = true;
+    }
+
+    private async Task Hacer(Func<IPtEncargosService, Task<PtResult>> accion)
+    {
+        if (_busy) { return; }
+        _busy = true;
+        try
+        {
+            var r = await Runner.Enc(accion);
+            if (r.Ok) { await Hecho.InvokeAsync(r); } else { _error = r.Mensaje; }
+        }
+        finally { _busy = false; }
+    }
+}

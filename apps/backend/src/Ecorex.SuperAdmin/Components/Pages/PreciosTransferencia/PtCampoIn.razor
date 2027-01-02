@@ -1,0 +1,151 @@
+@using System.Text.Json.Nodes
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Control de un campo de los formularios de captura (ADR-0269). Solo ASCII. *@
+@{ var v = PtFormReglas.Texto(D, C.Clave); }
+@switch (C.Tipo)
+{
+    case PtCampoTipo.Calculo:
+        <div class="in fijo" id="calc-@C.Clave">@F.Calculos.GetValueOrDefault(C.Clave)</div>
+        break;
+    case PtCampoTipo.Parrafo:
+        <textarea class="in" id="@Dom" maxlength="5000" disabled="@Ro" value="@v" @onchange="Texto"></textarea>
+        break;
+    case PtCampoTipo.Lista:
+        @Lista(Dom, C.Nombre, C.Opciones, v, Texto)
+        break;
+    case PtCampoTipo.Varias:
+        <div style="display:flex;gap:6px;flex-wrap:wrap" role="group" aria-label="@C.Nombre">
+            @foreach (var o in C.Opciones)
+            {
+                var on = PtFormReglas.Marcadas(D, C.Clave).Contains(o);
+                <button class="btn btn-sm @(on ? "btn-primary" : null)" aria-pressed="@(on ? "true" : "false")" disabled="@Ro" @onclick="() => MarcarAsync(o)">@o</button>
+            }
+        </div>
+        break;
+    case PtCampoTipo.Tabla:
+        var filas = PtFormReglas.Filas(D, C.Clave);
+        <div class="ftbl" data-tbl="@C.Clave"><table class="dt"><thead><tr>@foreach (var col in C.Columnas) { <th class="@(EsNumero(col.Tipo) ? "num" : null)">@col.Nombre</th> }@if (!Ro) { <th></th> }</tr></thead><tbody>
+            @for (var i = 0; i < filas.Count; i++)
+            {
+                var n = i;
+                <tr data-row="@n">@foreach (var col in C.Columnas) { var mal = Ro ? null : PtFormReglas.ErrorCelda(col, filas[n].GetValueOrDefault(col.Clave) ?? "", D, F.Control); <td><input class="in @(EsNumero(col.Tipo) ? "num" : null)" aria-label="@($"{col.Nombre}, fila {n + 1}")" maxlength="300" disabled="@Ro" value="@Ver(col.Tipo, filas[n].GetValueOrDefault(col.Clave) ?? "")" @onchange="e => CeldaAsync(n, col.Clave, (string?)e.Value)" aria-invalid="@(mal is null ? null : "true")" />@if (mal is not null) { <span class="msg" data-celda="@($"{col.Clave}-{n}")" style="display:block;padding:2px 6px">@mal</span> }</td> }
+                    @if (!Ro) { <td><button class="pt-rm" title="Quitar fila" @onclick="() => TablaAsync(t => { if (n < t.Count) { t.RemoveAt(n); } })">&times;</button></td> }</tr>
+            }
+            @if (filas.Count == 0) { <tr><td class="ro muted" style="text-align:center" colspan="@(C.Columnas.Count + 1)">Sin filas</td></tr> }
+        </tbody>@if (C.Suma100 is not null && filas.Count > 0)
+            {
+                var s = PtFormReglas.Suma(D, C);
+                <tfoot><tr><td class="ro num" id="sum-@C.Clave" style="font-weight:700" colspan="@(C.Columnas.Count + 1)">Suma: @s.ToString("0.##", Co) %@(F.Control.Suma100(s) ? null : " (debe ser 100 %)")</td></tr></tfoot>
+            }</table>
+            @if (!Ro) { <button class="btn btn-sm" id="tadd-@C.Clave" @onclick="() => TablaAsync(t => t.Add((JsonNode)new JsonObject()))">@MttoSvg.I("plus")Agregar fila</button> }</div>
+        break;
+    case PtCampoTipo.Matriz:
+        <div class="fmat" data-mat="@C.Clave"><table class="dt"><thead><tr><th>Riesgo</th><th>&iquest;Aplica?</th><th>Probabilidad</th><th>Impacto</th><th class="num">Inherente</th><th>Control</th><th class="num">Residual</th></tr></thead><tbody>
+            @foreach (var g in PtFormCatalogo.Riesgos.GroupBy(r => r.Familia))
+            {
+                <tr class="fam"><td colspan="7">@g.Key <span class="muted">(@g.Count())</span></td></tr>
+                @foreach (var r in g)
+                {
+                    var x = (D[C.Clave] as JsonObject)?[r.Id] as JsonObject ?? new JsonObject();
+                    var si = PtFormReglas.Texto(x, "aplica") == PtFormCatalogo.Si;
+                    var cc = si ? PtFormReglas.Riesgo(D, r.Id) : null;
+                    <tr data-riesgo="@r.Id" class="@(si && cc is null ? "inc" : si || PtFormReglas.Texto(x, "aplica") is { Length: > 0 } ? "ok" : null)"><td class="ro">@r.Nombre</td>
+                        <td>@Lista(null, $"{r.Nombre}: \u00bfaplica?", SiNo, PtFormReglas.Texto(x, "aplica"), e => RiesgoAsync(r.Id, "aplica", e))</td>
+                        @if (si)
+                        {
+                            <td>@Lista(null, $"{r.Nombre}: probabilidad", Notas, PtFormReglas.Texto(x, "prob"), e => RiesgoAsync(r.Id, "prob", e))</td>
+                            <td>@Lista(null, $"{r.Nombre}: impacto", Notas, PtFormReglas.Texto(x, "imp"), e => RiesgoAsync(r.Id, "imp", e))</td>
+                        }
+                        else { <td class="ro muted">&mdash;</td><td class="ro muted">&mdash;</td> }
+                        <td class="ro num"><b>@(cc?.Inherente.ToString(Co) ?? "\u2014")</b></td>
+                        @if (si) { <td>@Lista(null, $"{r.Nombre}: control", PtFormCatalogo.Controles, PtFormReglas.Texto(x, "ctrl"), e => RiesgoAsync(r.Id, "ctrl", e))</td> } else { <td class="ro muted">&mdash;</td> }
+                        <td class="ro num"><b>@(cc?.Residual.ToString("0.0", Co) ?? "\u2014")</b></td></tr>
+                }
+            }
+        </tbody></table></div>
+        break;
+    case PtCampoTipo.Archivo:
+        if (F.Brechas.GetValueOrDefault(C.Clave) is { } b)
+        {
+            <div class="fitem chico" data-brecha="@C.Clave" data-brest="@b.Estado"><span class="pill @(b.Estado == PtBrechaEstado.Admitida ? "t-green" : b.Estado == PtBrechaEstado.Rechazada ? "t-rose" : "t-amber")">Brecha @(b.Estado == PtBrechaEstado.Rechazada ? "no admitida" : b.Estado.ToString().ToLowerInvariant())</span>
+                <span>@b.Motivo@(b.Estado == PtBrechaEstado.Propuesta ? " \u00b7 la firma decide si la admite" : $" \u00b7 {(b.Estado == PtBrechaEstado.Admitida ? "admitida" : "no admitida")} por {b.DecididaPor}{(b.MotivoDecision is null ? null : ": " + b.MotivoDecision)}")</span><span class="sp"></span>
+                @if (!Ro) { @Adjuntar <button class="pt-rm" title="Retirar la brecha" @onclick="Quitar">&times;</button> }
+                @Decision</div>
+        }
+        else if (v.Length > 0)
+        {
+            <div class="fitem chico" data-file="@C.Clave">@MttoSvg.I("file")
+                @if (F.Archivos.GetValueOrDefault(C.Clave) is { } a && a.Id.ToString() == v) { <a href="@a.Url" target="_blank" rel="noopener">@a.Nombre</a> <span class="src" title="@(F.Quien.EsCliente ? null : $"SHA-256 {a.Sha256}")">@PtFormTextos.Archivo(a, PtFmt.Fecha(a.Fecha), F.Quien.EsCliente)</span> }
+                else { <span>Archivo de esa versi&oacute;n</span> }
+                <span class="sp"></span>@if (!Ro) { @Adjuntar <button class="pt-rm" title="Quitar del campo" @onclick="Quitar">&times;</button> }</div>
+            @foreach (var t in F.Archivos.GetValueOrDefault(C.Clave) is { } al && al.Id.ToString() == v ? al.Alertas : []) { <span class="msg warn" data-exal="@C.Clave">@t</span> }
+        }
+        else
+        {
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">@if (Ro) { <span class="muted" style="font-size:12.5px">Sin archivo</span> } else { @Adjuntar @if (C.AdmiteBrecha) { <button class="btn btn-sm btn-ghost" id="brecha-@C.Clave" @onclick="Declarar">No existe: declarar brecha</button> } }</div>
+        }
+        break;
+    default:
+        <input class="in @(EsNumero(C.Tipo) ? "num" : null)" id="@Dom" maxlength="300" disabled="@Ro" type="@(C.Tipo == PtCampoTipo.Correo ? "email" : "text")" inputmode="@(EsNumero(C.Tipo) ? "decimal" : null)" placeholder="@(C.Tipo == PtCampoTipo.Porcentaje ? "0 a 100" : C.Tipo == PtCampoTipo.Pesos ? "0" : null)" value="@Ver(C.Tipo, v)" @onchange="Texto" />
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public PtFormularioDto F { get; set; } = default!;
+    [Parameter, EditorRequired] public PtCampo C { get; set; } = default!;
+    /// <summary>Respuestas que se muestran: las actuales o las de una version guardada.</summary>
+    [Parameter, EditorRequired] public JsonObject D { get; set; } = default!;
+    [Parameter] public bool Ro { get; set; }
+    [Parameter] public Guid Encargo { get; set; }
+    /// <summary>Recibe como se arma el valor nuevo a partir de las respuestas mas recientes: dos cambios seguidos no se pisan.</summary>
+    [Parameter] public EventCallback<Func<JsonObject, JsonNode?>> Cambiar { get; set; }
+    [Parameter] public EventCallback<InputFileChangeEventArgs> Subir { get; set; }
+    [Parameter] public EventCallback Quitar { get; set; }
+    [Parameter] public EventCallback Declarar { get; set; }
+    /// <summary>Botones de la firma para decidir una brecha propuesta.</summary>
+    [Parameter] public RenderFragment? Decision { get; set; }
+
+    private static readonly System.Globalization.CultureInfo Co = System.Globalization.CultureInfo.GetCultureInfo("es-CO");
+    private static readonly IReadOnlyList<string> SiNo = [PtFormCatalogo.Si, PtFormCatalogo.No];
+    private static readonly IReadOnlyList<string> Notas = ["1", "2", "3", "4", "5"];
+
+    private string Dom => "fc-" + C.Clave;
+    private bool EsMatriz => C.Clave == PtFormulariosService.CampoMatriz;
+    private static bool EsNumero(PtCampoTipo t) => t is PtCampoTipo.Pesos or PtCampoTipo.Porcentaje or PtCampoTipo.Tasa or PtCampoTipo.Entero;
+    private static string Ver(PtCampoTipo t, string v) => t == PtCampoTipo.Pesos && PtEncargosService.TryPesos(v, out var n) ? PtFmt.Num(n) : v;
+
+    private Task Texto(ChangeEventArgs e) => Cambiar.InvokeAsync(_ => JsonValue.Create((string?)e.Value ?? ""));
+
+    private Task MarcarAsync(string o) => Cambiar.InvokeAsync(d =>
+    {
+        var m = PtFormReglas.Marcadas(d, C.Clave).ToList();
+        if (!m.Remove(o)) { m.Add(o); }
+        return new JsonArray(m.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
+    });
+
+    private Task TablaAsync(Action<JsonArray> cambio) => Cambiar.InvokeAsync(d =>
+    {
+        var t = d[C.Clave]?.DeepClone() as JsonArray ?? [];
+        cambio(t);
+        return t;
+    });
+
+    private Task CeldaAsync(int fila, string col, string? valor) => TablaAsync(t => { if (fila < t.Count && t[fila] is JsonObject o) { o[col] = valor ?? ""; } });
+
+    private Task RiesgoAsync(string id, string dato, ChangeEventArgs e) => Cambiar.InvokeAsync(d =>
+    {
+        var m = d[C.Clave]?.DeepClone() as JsonObject ?? [];
+        var r = m[id] as JsonObject ?? [];
+        r[dato] = (string?)e.Value ?? "";
+        m[id] = r.Parent is null ? r : r.DeepClone();
+        return m;
+    });
+
+    private RenderFragment Lista(string? id, string nombre, IReadOnlyList<string> opciones, string valor, Func<ChangeEventArgs, Task> cambio) =>
+        @<select class="in" id="@id" aria-label="@nombre" value="@valor" disabled="@Ro" @onchange="cambio"><option value="">Seleccione...</option>@foreach (var o in opciones) { <option value="@o">@o</option> }</select>;
+
+    private RenderFragment Adjuntar =>
+        @<text>@if (EsMatriz) { <a class="btn btn-sm btn-ghost" id="mat-plantilla" href="@($"/pt-portal/plantilla/{Encargo}")" target="_blank" rel="noopener">Descargar la plantilla</a> }<label class="btn btn-sm">@MttoSvg.I("up")@(EsMatriz ? "Cargar la plantilla" : "Adjuntar")<InputFile class="pt-oculto" id="@Dom" aria-label="@($"Adjuntar {C.Nombre}")" accept="@(EsMatriz ? ".xlsx" : string.Join(',', F.Tipos.Select(t => t == "jpg" ? ".jpg,.jpeg" : $".{t}")))" OnChange="Subir" /></label></text>;
+}

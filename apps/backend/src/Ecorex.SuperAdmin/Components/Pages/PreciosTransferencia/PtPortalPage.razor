@@ -1,0 +1,90 @@
+@page "/pt-portal"
+@attribute [Authorize(Policy = "TenantMember")]
+@* Portal del cliente (ADR-0269): sus encargos en tres pasos, los entregables y el calendario. El servicio solo entrega lo de la persona
+   en sesion. El usuario externo no tiene menu de modulos (ADR-0270): las tres opciones estan aqui. Solo ASCII. *@
+@rendermode @(new InteractiveServerRenderMode(prerender: false))
+@inherits PtPagina
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+
+<div class="pt" id="pt-portal">
+    @if (_abierto is { } ab)
+    {
+        <PtFormulario @key="ab" Runner="Runner" Id="ab.Encargo" K="ab.Form" CanEdit="CanEdit" Volver="VolverAsync" />
+    }
+    else if (_p is not { } p) { <div class="muted">Cargando&hellip;</div> }
+    else
+    {
+        <div class="f-tabs pt-menu" id="portal-menu" role="tablist">
+            @foreach (var (k, nombre, icono) in Menu.Where(m => m.K != Entregables || p.ConEntregables)) { <button class="f-tab @(_v == k ? "on" : null)" role="tab" aria-selected="@(_v == k ? "true" : "false")" id="pm-@k" @onclick="() => Ir(k)">@MttoSvg.I(icono)@nombre</button> }
+        </div>
+        <PtAviso Texto="@Aviso" Ok="AvisoOk" Cerrar="() => Aviso = null" />
+        @if (p.Encargos.Count == 0) { <div class="note" id="portal-vacio">@MttoSvg.I("alert")<div>No tiene encargos para ver: su acceso puede haber vencido o a&uacute;n no le han asignado formularios. Escriba al administrador de su empresa o al gerente de su encargo en la firma.</div></div> }
+        else if (_v == Calendario) { <PtPortalCalendario D="p" Abrir="VerEncargo" /> }
+        else if (_v == Entregables && p.ConEntregables)
+        {
+            <div class="note blue" style="margin-bottom:14px">@MttoSvg.I("download")<div>@(p.Encargos.Any(e => e.Publicaciones.Count > 0) ? "" : "La firma todav\u00eda no ha publicado entregables. ")Cada descarga usa un enlace temporal de 15 minutos y queda registrada.</div></div>
+            @foreach (var e in p.EnCurso.Concat(p.Anteriores).Where(e => e.VeEntregables)) { <PtPortalEntregables @key="e.Insumos.EncargoId" E="e" Runner="Runner" Empresa="Empresa" Cambio="CambioAsync" /> }
+        }
+        else { <PtPortalInicio D="p" Empresa="Empresa" Runner="Runner" Mirar="_mirar" Ir="Ir" Abrir="x => AbrirForm(x.Encargo, x.Form)" Leer="LeerAsync" Recargar="RecargarAsync" /> }
+    }
+</div>
+
+@code {
+    public const string Inicio = "inicio", Entregables = "entregables", Calendario = "calendario";
+    private static readonly (string K, string Nombre, string Icono)[] Menu = [(Inicio, "Mis encargos", "form"), (Entregables, "Entregables", "download"), (Calendario, "Calendario", "calendar")];
+
+    protected override string Ruta => "pt-portal";
+    protected override string Titulo => "Mi expediente";
+
+    [SupplyParameterFromQuery(Name = "id")] public Guid? Id { get; set; }
+    [SupplyParameterFromQuery(Name = "f")] public string? F { get; set; }
+
+    private PtPortalDto? _p;
+    private string _v = Inicio;
+    private (Guid Encargo, PtForm Form)? _abierto;
+    private Guid? _mirar;
+
+    protected override async Task CargarAsync()
+    {
+        await RecargarAsync();
+        if (Id is not Guid id) { return; }
+        if (Enum.TryParse<PtForm>(F, out var k) && Enum.IsDefined(k)) { AbrirForm(id, k); } else { VerEncargo(id); }
+    }
+
+    private async Task RecargarAsync() => _p = await Runner.Form(s => s.PortalAsync());
+
+    /// <summary>De que empresa es: sale siempre, para que nadie dude de quien es el encargo.</summary>
+    private RenderFragment Empresa(PtPortalEncargoDto e) => @<span class="chip">@MttoSvg.I("building")@e.Insumos.Cliente</span>;
+
+    private void Ir(string v)
+    {
+        (_v, Aviso, _mirar) = (v, null, null);
+        if (v == Entregables) { _ = InvokeAsync(() => Runner.Form(async s => { await s.RegistrarVistaAsync(); return true; })); }
+    }
+
+    private async Task CambioAsync(PtResult r) { Avisar(r.Ok, r.Mensaje); await RecargarAsync(); }
+
+    private void VerEncargo(Guid id) { Ir(Inicio); _mirar = id; }
+
+    private void AbrirForm(Guid encargo, PtForm k)
+    {
+        Ir(Inicio);
+        var f = _p!.Encargos.FirstOrDefault(e => e.Insumos.EncargoId == encargo)?.Insumos.Formularios.FirstOrDefault(f => f.Clave == k);
+        if (f is null) { Avisar(false, "No tiene acceso a ese formulario"); }
+        else if (!f.Abre) { Avisar(false, "Ese formulario lo llena otra persona de su empresa"); }
+        else if (f.Estado == PtFormEstado.NoAplica) { Avisar(false, "Ese formulario no aplica a este encargo"); }
+        else { _abierto = (encargo, k); }
+    }
+
+    private async Task VolverAsync() { _abierto = null; await RecargarAsync(); }
+
+    private async Task LeerAsync(PtPortalAvisoDto? a)
+    {
+        await Runner.Form(async s => { await s.MarcarLeidosAsync(a?.Id); return true; });
+        await RecargarAsync();
+        if (a is null) { return; }
+        if (a.Formulario is PtForm k) { AbrirForm(a.EncargoId, k); } else { VerEncargo(a.EncargoId); }
+    }
+}

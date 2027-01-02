@@ -1,0 +1,43 @@
+@using Ecorex.Application.PreciosTransferencia
+@using Ecorex.Domain.Entities
+@using Ecorex.SuperAdmin.Components.Pages.Mantenimientos
+@* Pulso del encargo: vencimiento, avance, reloj y compuertas. Todas las cifras salen del sistema. Solo ASCII. *@
+@if (_p is { } p)
+{
+    <div class="sec vv-pulso" id="vv-pulso"><div class="sec-h">@MttoSvg.I("chart")<h5>Pulso del encargo</h5></div>
+        <div class="vv-grid">
+            @if (p.Vence is DateOnly v)
+            {
+                <div class="vv-tile">@Anillo(p.Presentado ? 1 : Math.Clamp(p.Dias / 180.0, 0, 1), Tono, p.Presentado ? "\u2713" : Math.Max(0, p.Dias).ToString(), p.Presentado ? "present." : "d\u00edas")
+                    <div class="vv-tx"><small>VENCIMIENTO</small><b id="vv-vence">@PtFmt.Fecha(v)</b><span class="vv-sem @Tono">@(p.Presentado ? "Presentado" : p.Dias < 0 ? $"Venci\u00f3 hace {-p.Dias} d\u00eda(s)" : $"{p.DiasHabiles} d\u00eda(s) h\u00e1bil(es)")</span></div></div>
+            }
+            <div class="vv-tile">@Anillo(p.Avance / 100.0, "violeta", $"{p.Avance}%", "avance")
+                <div class="vv-tx"><small>AVANCE DEL ENCARGO</small><b id="vv-avance">@PtEncargoTextos.Estado(F.Estado)</b><span class="muted">@p.Aceptados de @p.Formularios formularios aceptados &middot; @p.Archivos archivo(s) en el expediente</span></div></div>
+            @if (p.Limite is DateTimeOffset l)
+            {
+                <div class="vv-tile"><div class="vv-tx" style="flex:1"><small>TIEMPO PARA EL VENCIMIENTO</small><PtReloj Hasta="l" Ahora="p.Ahora" /><span class="muted">Hasta el final del d&iacute;a, hora de Colombia</span></div></div>
+            }
+        </div>
+        <div class="vv-steps" id="vv-steps">@foreach (var e in Cadena) { <div class="vv-st @(e == Actual ? "cur" : e < Actual ? "done" : null)"><i></i><span>@PtEncargoTextos.Estado(e)</span></div> }</div>
+        <h6 style="margin:14px 0 6px">Compuertas (decide una persona)</h6>
+        <div class="gate-l" id="vv-puntos">@foreach (var c in p.Puntos) { <div class="gate-it @(c.NoAplica ? "na" : c.Ok ? "ok" : "no")" data-gate="@c.Codigo" data-est="@c.Estado"><span class="ic">@(c.NoAplica ? "\u2013" : c.Ok ? "\u2713" : "!")</span><div><b>@c.Codigo &middot; @c.Nombre: @c.Estado</b><span>@c.Motivo</span></div></div> }</div></div>
+}
+@code {
+    [Parameter, EditorRequired] public PtRunner Runner { get; set; } = default!;
+    [Parameter, EditorRequired] public PtEncargoFichaDto F { get; set; } = default!;
+    private static readonly PtEncargoEstado[] Cadena = Enum.GetValues<PtEncargoEstado>().Where(e => e <= PtEncargoEstado.Entregado).Order().ToArray();
+    private PtPulsoDto? _p;
+    private long _version = -1;
+    private PtEncargoEstado Actual => F.Lateral?.Previo ?? F.Estado;
+    private string Tono => _p!.Presentado ? "verde" : F.Semaforo.Color switch { PtColor.Rojo => "rojo", PtColor.Amarillo => "amarillo", _ => "verde" };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_version == F.Version) { return; }
+        _version = F.Version;
+        _p = await Runner.Enc(s => s.PulsoAsync(F.Id));
+    }
+
+    private static RenderFragment Anillo(double parte, string tono, string dentro, string debajo) =>
+        @<div class="vv-ringw"><svg class="vv-ring" viewBox="0 0 64 64" aria-hidden="true"><circle class="bg" cx="32" cy="32" r="26" /><circle class="fg @tono" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="@((163.36 * (1 - parte)).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture))" /></svg><div class="vv-rin"><b>@dentro</b><small>@debajo</small></div></div>;
+}

@@ -420,6 +420,29 @@ public static class DependencyInjection
         services.AddScoped<Mantenimientos.IMttoKitService, Mantenimientos.MttoKitService>();
         services.AddScoped<Mantenimientos.IMttoDocumentosService, Mantenimientos.MttoDocumentosService>();
         services.AddScoped<Mantenimientos.IMttoProgramacionDispatcher, Mantenimientos.MttoProgramacionDispatcher>();
+        // ADR-0264: Precios de Transferencia (parametros del regimen por ano gravable).
+        services.AddScoped<PreciosTransferencia.IPtParametrosService, PreciosTransferencia.PtParametrosService>();
+        services.AddScoped<PreciosTransferencia.IPtEncargosService, PreciosTransferencia.PtEncargosService>();
+        services.AddScoped<PreciosTransferencia.IPtSegundoPaso, PreciosTransferencia.PtConfirmaEnPantalla>();
+        services.AddScoped<PreciosTransferencia.IPtIa, PreciosTransferencia.PtIa>();
+        services.AddSingleton<PreciosTransferencia.IPtReloj, PreciosTransferencia.PtReloj>();
+        services.AddScoped<PreciosTransferencia.PtKitService>();
+        services.AddScoped<PreciosTransferencia.IPtKitService>(sp => sp.GetRequiredService<PreciosTransferencia.PtKitService>());
+        services.AddScoped<PreciosTransferencia.IPtDisparador, PreciosTransferencia.PtDisparador>();
+        services.AddScoped<PreciosTransferencia.IPtEmpresas, PreciosTransferencia.PtEmpresas>();
+        services.AddScoped<PreciosTransferencia.PtEjemplos>();
+        // ADR-0269: captura del cliente, compuerta C-ARR y guarda de avance.
+        services.TryAddSingleton(new PreciosTransferencia.PtArchivosOpciones());
+        services.AddScoped<PreciosTransferencia.IPtFlujos, PreciosTransferencia.PtFlujos>();
+        services.AddScoped<PreciosTransferencia.IPtFormulariosService, PreciosTransferencia.PtFormulariosService>();
+        services.AddScoped<Workflows.ITaskAdvanceGuard, PreciosTransferencia.PtAdvanceGuard>();
+        services.AddSingleton<PreciosTransferencia.PtIntentos>();
+        services.AddScoped<PreciosTransferencia.PtIntentosBitacora>();
+        // ADR-0270: las personas del cliente solo entran a este portal. Los correos no salen hasta que la configuracion lo diga.
+        services.AddExternalPortal(PreciosTransferencia.PtFormulariosService.Modulo, "/pt-portal", "Mi expediente");
+        services.TryAddSingleton(new PreciosTransferencia.PtCorreoOpciones());
+        services.AddScoped<PreciosTransferencia.IPtCorreos, PreciosTransferencia.PtCorreos>();
+
         // ADR-0263: Conciliacion bancaria (el motor es puro; estos servicios cargan, operan y guardan).
         services.AddScoped<ConciliacionBancaria.ICbanConfigService, ConciliacionBancaria.CbanConfigService>();
         services.AddScoped<ConciliacionBancaria.IConciliacionBancariaService, ConciliacionBancaria.ConciliacionBancariaService>();

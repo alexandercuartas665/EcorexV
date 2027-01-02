@@ -3361,6 +3361,31 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             ("Historicos", "pronosticos/historicos"),
         ], cancellationToken);
 
+    /// <summary>
+    /// Seccion "Precios de Transferencia" (ADR-0264) SOLO en la empresa indicada: el modulo se activa empresa por empresa,
+    /// no viene en el arbol canonico. Idempotente.
+    /// </summary>
+    public async Task EnsurePreciosTransferenciaMenuAsync(Guid tenantId, CancellationToken cancellationToken = default)
+    {
+        // Quien activo el modulo antes tiene el nombre sin tildes. Un nombre que la empresa haya cambiado no se toca.
+        await _db.MenuNodes.IgnoreQueryFilters().Where(n => n.TenantId == tenantId && n.Route == "pt-parametros" && n.Name == "Parametros del ano gravable")
+            .ExecuteUpdateAsync(s => s.SetProperty(n => n.Name, PtParametrosMenu), cancellationToken);
+        await EnsureMenuSectionAsync("pt-sec", "Precios de Transferencia", "briefcase",
+        [
+            ("Encargos", "pt-encargos"),
+            ("Clientes de precios de transferencia", "pt-clientes"),
+            ("Programador de flujos", "pt-programador"),
+            ("Calendario de vencimientos", "pt-calendario"),
+            ("Cartera de encargos", "pt-cartera"),
+            ("Equipo y suplencias", "pt-equipo"),
+            ("Biblioteca metodol\u00f3gica", "pt-biblioteca"),
+            (PtParametrosMenu, "pt-parametros"),
+        ], cancellationToken, tenantId);
+    }
+
+    private const string PtParametrosMenu = "Par\u00e1metros del a\u00f1o gravable";
+
+
     /// <summary>Clave por empresa (TenantConfiguration): secciones, separadas por coma, que el arranque no agrega a su menu.</summary>
     public const string MenuSeccionesExcluidasKey = "menu.secciones_excluidas";
 
@@ -3373,9 +3398,9 @@ public sealed class DatabaseSeeder : IMenuProvisioningService
             .Select(f => f.TenantId).ToHashSet();
     }
 
-    private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken)
+    private async Task EnsureMenuSectionAsync(string sectionSlug, string sectionName, string iconKey, (string Name, string Route)[] items, CancellationToken cancellationToken, Guid? soloTenant = null)
     {
-        var views = await _db.MenuViews.IgnoreQueryFilters().OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
+        var views = await _db.MenuViews.IgnoreQueryFilters().Where(v => soloTenant == null || v.TenantId == soloTenant).OrderBy(v => v.TenantId).ThenBy(v => v.SortOrder).ToListAsync(cancellationToken);
         var excluidas = await EmpresasSinSeccionAsync(sectionSlug, cancellationToken);
         foreach (var view in views.Where(v => !excluidas.Contains(v.TenantId)))
         {

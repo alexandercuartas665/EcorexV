@@ -231,7 +231,11 @@ public sealed partial class PtEncargosTests_Postgres
         await Bien(e, c, e.Diego, (s, v) => s.GuardarOperacionAsync(c, v, op.Id, "monto", "2700000000"));
         foreach (var a in (await Analisis(e, c)).Analisis.Where(a => !a.Z.R.Completo)) { await Bien(e, c, e.Diego, (s, v) => s.ConfirmarAnalisisAsync(c, v, a.Z.Clave, a.Z.R.Propuesto?.ToString("0", System.Globalization.CultureInfo.InvariantCulture), null)); }
         await ConfirmadaSiHaceFalta(e, c);
+        Assert.Equal(PtEncargoEstado.ArranqueAprobado, (await e.Ficha(c)).Estado);
+        Assert.Contains("no hay una emisi\u00f3n", (await e.Como(e.Gerente, s => s.EnlazarAprobacionAsync(c))).Mensaje);
         await Bien(e, c, e.Diego, (s, v) => s.GenerarPaqueteAsync(c, v, 2, 2));
+        Assert.Equal(PtEncargoEstado.EnElaboracion, (await e.Ficha(c)).Estado); // sin metodo que guardar, el paquete es el que arranca
+        Assert.True((await e.Como(e.Gerente, s => s.EnlazarAprobacionAsync(c))).Ok);
         Assert.Contains((await Emision(e, c)).Faltas, x => x.Contains("calidad"));
         await Bien(e, c, carla, (s, v) => s.EmitirRevisionAsync(c, v, "Correccion revisada"));
         Assert.Equal([], (await Emision(e, c)).Faltas);

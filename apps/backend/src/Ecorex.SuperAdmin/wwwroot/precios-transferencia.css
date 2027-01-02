@@ -303,7 +303,7 @@
 .pt .p-step .p-s { font-size: 12.5px; color: var(--ink-3); margin-top: 2px; }
 .pt .p-step .flist { margin-top: 10px; }
 .pt .p-step.lock .p-num, .pt .p-step.lock .p-t { opacity: .65; }
-.pt .p-step:not(.lock) > div { grid-column: 2 / -1; }
+.pt .p-step:not(.lock) > div:last-child { grid-column: 2 / -1; }
 .pt .p-arch { margin-top: 10px; font-size: 12.5px; }
 .pt .p-arch summary { cursor: pointer; font-weight: 700; color: var(--ink-2); }
 .pt .fitem.fitem-otro { background: var(--surface-2); }

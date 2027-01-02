@@ -2,6 +2,21 @@
 
 > Bitacora de avance por sesion. Formato: fecha, agentes, hecho, siguiente, bloqueos, decisiones.
 
+## 2027-01-02 - ECOREX.transferencia.dev: recorridos pendientes de E11 en pantalla (ADR-0269, rama claude/kind-jackson-ff1981)
+
+- **Visto en pantalla** con datos ficticios: rechazo de la DIAN, correccion, version 2 y aceptacion (ENC-24-015, nuevo); aprobar de verdad con el
+  enlace del celular, enlace usado y enlace vencido; proponer, aceptar y aprobar una mejora (biblioteca version 4); XML ilustrativo 2025 (ENC-25-016, nuevo).
+- **Parametros 2025**: reapertura y aprobacion por las pantallas para encender el XML ilustrativo. Impacto: 14 encargos, 0 cambian.
+- **Arreglos** de lo hallado en el recorrido:
+  - Un encargo que solo lleva declaracion informativa pasa a En elaboracion al generar el paquete 1125; antes no se podia pedir la aprobacion al celular.
+  - Al abrir una version nueva, C-EMI vuelve a salir pendiente en el pulso y en el celular; antes mostraba la aprobacion de la version anterior.
+  - Portal: los botones "Ver entregables" y "Cargar acuses" salian cortados con la version publicada.
+  - El aviso del rechazo ya no pide generar de nuevo un paquete recien generado.
+- **Texto**: "Anos anteriores" del portal pasa a "Otros encargos" (decision de la coordinadora).
+- **Solo con prueba automatica**: C-EMI pendiente al abrir una version nueva. El aviso del rechazo con su texto nuevo no se volvio a ver.
+- Pruebas: solo las de lo cambiado, 13 y 11 pruebas de PostgreSQL en verde en las dos tandas, mas formato y compilacion Release; no se repitio la suite completa.
+- Pendiente de decidir: un archivo cargado "para la firma" no se ofrece como soporte de un hallazgo de calidad.
+
 ## 2027-01-02 - ECOREX.transferencia.dev: cierre de E11, respuesta de la DIAN y suite completa (ADR-0269, rama claude/kind-jackson-ff1981)
 
 - **Arreglo** (ed2da1d1): la respuesta de la DIAN se liga al XML publicado por el nombre de su archivo, no por la hora de generacion.

@@ -69,7 +69,8 @@ public sealed partial class PtEncargosService
         var arr = ins.Arr.Count > 0 && ins.Arr[^1].Accion == PtCompuertaAccion.Aprobada;
         var im = os.Any(o => o.Obligacion == PtObligacion.IM);
         var consultas = await db.PtConsultasExternas.AsNoTracking().Where(c => c.EncargoId == id).Select(c => c.Estado).ToListAsync(ct);
-        var (pedidas, emi) = (consultas.Count(c => c == PtConsultaEstado.Pedida), e.EmisionHuellaJson is not null || await db.PtPublicaciones.AsNoTracking().AnyAsync(p => p.EncargoId == id, ct));
+        // Una version nueva vuelve a pedir C-EMI: lo ya publicado solo cuenta mientras el encargo siga entregado.
+        var (pedidas, emi) = (consultas.Count(c => c == PtConsultaEstado.Pedida), e.EmisionHuellaJson is not null || ((e.EstadoPrevio ?? e.Estado) >= PtEncargoEstado.Entregado && await db.PtPublicaciones.AsNoTracking().AnyAsync(p => p.EncargoId == id, ct)));
         static string Por(PtCompuertaEvento x) => $"La aprob\u00f3 {x.UserNombre} el {PtZona.Local(x.Fecha):dd/MM/yyyy}";
         string FaltaF() => aplican.Where(f => f.Estado != PtFormEstado.Aceptado).Select(f => f.Clave.ToString()).ToList() is { Count: > 0 } f ? $"Falta aceptar {string.Join(", ", f)}" : "Falta la aprobaci\u00f3n del socio";
         var estado = e.EstadoPrevio ?? e.Estado;

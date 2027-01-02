@@ -284,7 +284,10 @@ public sealed partial class PtEncargosService
                 foreach (var x in anteriores.Where(x => x.Estado == PtPaqueteEstado.Generado)) { (x.Estado, x.DesactualizadoEn, x.MotivoDesactualizado) = (PtPaqueteEstado.Desactualizado, ahora, $"Lo reemplaza el paquete {p.Numero}"); }
                 p.TenantId = e.TenantId;
                 db.PtPaquetes1125.Add(p);
-                return Cambio.Con($"Paquete 1125 n.\u00ba {p.Numero} generado: {t.Registros} registro(s), archivo {nombre}");
+                // Si solo lleva declaracion informativa no guarda metodo (F-C3): empieza a elaborarse con el paquete.
+                var pasa = e.Estado == PtEncargoEstado.ArranqueAprobado;
+                if (pasa) { e.Estado = PtEncargoEstado.EnElaboracion; }
+                return Cambio.Con($"Paquete 1125 n.\u00ba {p.Numero} generado: {t.Registros} registro(s), archivo {nombre}{(pasa ? ". El encargo pasa a En elaboraci\u00f3n" : "")}");
             }, ct, calcula: false, alGuardar: (_, yo) => p.GeneradoPor = yo.Nombre);
         }
         catch

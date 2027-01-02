@@ -5,7 +5,7 @@
 @if (_r is { } r)
 {
     <div class="note @(r.Pendientes > 0 ? "red" : "amber")" id="nv-dian-al" style="margin-bottom:12px">@MttoSvg.I("alert")<div style="flex:1"><b>La DIAN rechaz&oacute; el XML 1125</b> (intento @r.Orden, versi&oacute;n @r.VersionPublicada; respuesta cargada por @r.Por).
-        @(r.Pendientes == 0 ? "Los errores ya se corrigieron: genere de nuevo el paquete 1125 y siga con la versi\u00f3n nueva (calidad, C-EMI y publicaci\u00f3n)." : Estado == PtEncargoEstado.Entregado ? "El gerente debe abrir una versi\u00f3n nueva en Emisi\u00f3n y entregables para corregirlo." : "Mientras quede un error por corregir, el paquete 1125 no se genera.")
+        @(r.Pendientes == 0 ? "Los errores ya se corrigieron. Siga con la versi\u00f3n nueva: paquete 1125 generado despu\u00e9s de la correcci\u00f3n, calidad, C-EMI y publicaci\u00f3n." : Estado == PtEncargoEstado.Entregado ? "El gerente debe abrir una versi\u00f3n nueva en Emisi\u00f3n y entregables para corregirlo." : "Mientras quede un error por corregir, el paquete 1125 no se genera.")
         @foreach (var x in r.Errores)
         {
             <div class="obl-row" data-dian-error="@x.Indice" data-pendiente="@(x.Pendiente ? "1" : "0")" style="flex-wrap:wrap"><span class="pill @(x.Pendiente ? "t-rose" : "t-green")">@x.Celda</span><span>@x.Texto</span><span class="src">@x.Como</span><span class="sp"></span>

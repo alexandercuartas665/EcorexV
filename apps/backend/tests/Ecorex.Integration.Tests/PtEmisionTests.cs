@@ -220,7 +220,10 @@ public sealed partial class PtEncargosTests_Postgres
 
         // Version nueva: sin una correccion real no se vuelve a publicar (RN-PT-106).
         Assert.False((await Con(e, id, e.Gerente, (s, v) => s.NuevaVersionAsync(id, v, ""))).Ok);
+        async Task<bool> Emi() => (await e.Como(e.Gerente, s => s.PulsoAsync(id)))!.Puntos.Single(c => c.Codigo == "C-EMI").Ok;
+        Assert.True(await Emi());
         await Bien(e, id, e.Gerente, (s, v) => s.NuevaVersionAsync(id, v, "Corregir la ciudad"));
+        Assert.False(await Emi()); // la aprobacion de la version anterior no vale para la nueva
         Assert.Contains("versi\u00f3n nueva", (await Acuse(paula, PtObligacion.IL, a)).Mensaje);
         Assert.Contains((await Emision(e, id)).Faltas, f => f.Contains("RN-PT-106") && f.Contains("ninguna correcci"));
         Assert.Single(Assert.Single((await e.Form(lina, s => s.PortalAsync())).Encargos).Publicaciones);
